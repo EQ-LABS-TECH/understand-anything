@@ -203,7 +203,7 @@ Las dependencias runtime del tarball publicado deben contener versiones/rangos e
 ## 7. Validaciones obligatorias antes de publicar
 
 - Inspeccionar el contenido real de cada paquete empaquetado.
-- Verificar con `pnpm pack --dry-run --json` que los manifiestos empaquetados no contienen dependencias `workspace:`.
+- Verificar con `pnpm pack` que los manifiestos empaquetados no contienen dependencias `workspace:`.
 - Instalar Core, MCP y los paquetes WASM desde registry en un proyecto temporal externo.
 - Instalar el plugin desde el mecanismo oficial de la plataforma.
 - Ejecutar Skills sin checkout del monorepo.
@@ -231,7 +231,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - El comando ejecutado por ese lifecycle es `pnpm run build`, que genera `dist/` antes de crear el tarball o publicar el paquete.
 - Esto reduce el riesgo de generar un paquete vacío o incompleto cuando el empaquetado se ejecuta sin un build previo explícito.
 - La modificación está versionada en la rama `feat/distribution-independence`.
-- **Pendiente de validación:** ejecutar `pnpm pack --dry-run` y comprobar el contenido del tarball en un entorno con dependencias instaladas. No se afirma que el empaquetado haya sido probado.
+- **Pendiente de validación:** ejecutar `pnpm pack` y comprobar el contenido del tarball en un entorno con dependencias instaladas. No se afirma que el empaquetado haya sido probado.
 ### 9.2 Documentación del Viewer
 
 - Se actualizaron los dos enlaces del README del Viewer que todavía apuntaban al repositorio anterior.
@@ -276,7 +276,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Se añadió `prepack` a `understand-anything-viewer`, que ejecuta `build:with-deps` antes de generar el paquete.
 - `pack:release` delega ahora el empaquetado a `npm pack`; el lifecycle `prepack` prepara previamente Core, Dashboard y los artefactos autocontenidos del Viewer.
 - Esto evita depender de que alguien recuerde ejecutar manualmente el build antes de empaquetar.
-- **Pendiente de validación:** ejecutar `pnpm pack --dry-run` y `pnpm run pack:release`, inspeccionar el tarball y probarlo fuera del workspace.
+- **Pendiente de validación:** ejecutar `pnpm pack` y `pnpm run pack:release`, inspeccionar el tarball y probarlo fuera del workspace.
 
 
 ### 9.8 Metadatos de instalación en la raíz del repositorio
@@ -300,6 +300,6 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 
 ### 9.10 Verificación de empaquetado integrada en CI
 
-- El workflow de CI ahora incluye un empaquetado en seco del paquete MCP mediante `pnpm pack --dry-run`, para comprobar el lifecycle `prepack` y la sustitución de dependencias `workspace:*` en el tarball.
-- También ejecuta `npm pack --dry-run` mediante el script `pack:release` del Viewer, comprobando su lifecycle de build antes de empaquetar.
-- Estos pasos quedan configurados para CI; no se han ejecutado todavía en esta fase.
+- El workflow de CI empaqueta el paquete MCP mediante `pnpm pack` desde su directorio de paquete, para comprobar el lifecycle `prepack` y la sustitución de dependencias `workspace:*` en el tarball. El archivo generado queda en el entorno efímero del runner.
+- También ejecuta `npm pack --dry-run` desde el directorio del Viewer, comprobando su lifecycle de build antes de empaquetar.
+- Estos pasos quedan configurados para CI; no se han ejecutado todavía en esta fase. Se evita `pnpm pack --dry-run` porque el workspace fija pnpm `10.6.2` y esa opción se incorporó en `10.26.0`.
