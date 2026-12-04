@@ -12,8 +12,10 @@
 Swift repo and verified the dashboard shows non-empty edges" is better. -->
 
 - [ ] `pnpm --dir source lint`
-- [ ] `pnpm --dir source --filter @understand-anything/core test`
 - [ ] `pnpm --dir source test`
+- [ ] `pnpm --dir source/marketplace/plugins/understand-anything build`
+- [ ] `pnpm --dir source/marketplace/plugins/understand-anything test`
+- [ ] MCP and Viewer package archives created and inspected
 - [ ] Manual smoke test (describe above)
 
 ## Versioning

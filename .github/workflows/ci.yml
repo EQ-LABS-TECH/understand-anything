@@ -40,6 +40,8 @@ jobs:
         run: pnpm install
       - name: Lint
         run: pnpm lint
+      - name: Test source workspace
+        run: pnpm test
       - name: Build core
         working-directory: source/marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/core build

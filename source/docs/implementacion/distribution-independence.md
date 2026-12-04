@@ -292,7 +292,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 ### 9.9 Configuración de GitHub en la raíz efectiva del repositorio
 
 - Se trasladaron los workflows de CI y despliegue de GitHub Pages desde `source/.github/workflows` a `.github/workflows`, ubicación que GitHub Actions reconoce.
-- El workflow de CI instala por separado los dos workspaces pnpm: `source/` (lint y homepage) y `source/marketplace/plugins/understand-anything/` (Core, Skill, MCP, Viewer, Dashboard y WASM), usando ambos lockfiles.
+- El workflow de CI instala por separado los dos workspaces pnpm: `source/` (lint, homepage y sus pruebas) y `source/marketplace/plugins/understand-anything/` (Core, Skill, MCP, Viewer, Dashboard, WASM y sus pruebas), usando ambos lockfiles.
 - Se trasladaron las plantillas de Issues y Pull Requests a `.github/`; se corrigieron los enlaces de contacto al repositorio vigente.
 - Se actualizaron los workflows para observar las rutas reales de homepage, Core y Dashboard bajo `source/`.
 - Los README en inglés, español y demás idiomas ahora apuntan a las rutas reales de los instaladores locales y al repositorio vigente en Star History.
