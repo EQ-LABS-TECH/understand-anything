@@ -230,7 +230,7 @@ Para habilidades personales (disponibles en todos los proyectos), ejecuta el `in
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:understand-anything-plugin
+copilot plugin install EQ-LABS-TECH/understand-anything:source/marketplace/plugins/understand-anything
 ```
 
 ### Kiro CLI / IDE

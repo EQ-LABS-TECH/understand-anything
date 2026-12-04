@@ -240,7 +240,7 @@ For personal skills (available across all projects), run the `install.sh` above 
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:understand-anything-plugin
+copilot plugin install EQ-LABS-TECH/understand-anything:source/marketplace/plugins/understand-anything
 ```
 
 ### Kiro CLI / IDE
@@ -274,20 +274,20 @@ Then, in any project:
 
 **Skills only.** This uses the one-line installer above with the `devin` platform. It symlinks the skills into `~/.agents/skills/`, which Devin loads globally, and gives you un-namespaced `/understand`, `/understand-chat`, etc. It does not register the auto-update hooks.
 
-**MCP server (optional).** It serves an existing graph to Devin (status / search / explain / diff / onboard / dashboard). Build the workspace once (`pnpm install && pnpm -r build`), then register the server in the project's `.devin/config.json`:
+**MCP server (optional).** It serves an existing graph to Devin (status / search / explain / diff / onboard / dashboard). The current source-checkout workflow is documented in the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md); run its commands from `source/marketplace/plugins/understand-anything/`. The MCP package is not yet independently installable outside this workspace.
 
 ```json
 {
   "mcpServers": {
     "understand-anything": {
       "command": "node",
-      "args": ["/absolute/path/to/Understand-Anything/understand-anything-plugin/packages/mcp/bin/understand-anything-mcp.mjs"]
+      "args": ["/absolute/path/to/understand-anything/source/marketplace/plugins/understand-anything/packages/mcp/bin/understand-anything-mcp.mjs"]
     }
   }
 }
 ```
 
-The full tool reference and examples for other clients are in [`understand-anything-plugin/packages/mcp/README.md`](understand-anything-plugin/packages/mcp/README.md).
+The full tool reference and examples for other clients are in the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md).
 
 ### Platform Compatibility
 
