@@ -20,7 +20,7 @@ Everything is served read-only from local disk, bound to `127.0.0.1`, and gated 
 
 ```bash
 pnpm --filter understand-anything-viewer pack:release
-gh release upload <tag> understand-anything-plugin/packages/viewer/understand-anything-viewer-*.tgz
+gh release upload <tag> packages/viewer/understand-anything-viewer-*.tgz
 ```
 
 The pack step builds the dashboard and embeds its compiled `dist/` into the package, producing a fully self-contained, zero-dependency tarball.
