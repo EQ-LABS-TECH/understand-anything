@@ -9,8 +9,8 @@
 #   ./install.sh --help
 #
 # Curl-pipe usage:
-#   curl -fsSL https://raw.githubusercontent.com/Egonex-AI/Understand-Anything/main/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/Egonex-AI/Understand-Anything/main/install.sh | bash -s codex
+#   curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s codex
 #
 # Environment:
 #   UA_REPO_URL  Override clone URL (default: official GitHub repo)
@@ -18,9 +18,10 @@
 
 set -euo pipefail
 
-REPO_URL="${UA_REPO_URL:-https://github.com/Egonex-AI/Understand-Anything.git}"
+REPO_URL="${UA_REPO_URL:-https://github.com/EQ-LABS-TECH/understand-anything.git}"
 REPO_DIR="${UA_DIR:-$HOME/.understand-anything/repo}"
 PLUGIN_LINK="$HOME/.understand-anything-plugin"
+PLUGIN_ROOT=""
 
 # Platform table — id|skills-target-dir|style
 # style "per-skill": one symlink per skill into the target dir
@@ -102,7 +103,22 @@ clone_or_update() {
   fi
 }
 
-skills_root() { printf '%s\n' "$REPO_DIR/marketplace/plugins/understand-anything/skills"; }
+resolve_plugin_root() {
+  local candidate
+  for candidate in \
+    "$REPO_DIR/marketplace/plugins/understand-anything" \
+    "$REPO_DIR/source/marketplace/plugins/understand-anything"; do
+    if [[ -d "$candidate/skills" && -d "$candidate/agents" ]]; then
+      PLUGIN_ROOT="$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+skills_root() {
+  printf '%s\n' "${PLUGIN_ROOT:-$REPO_DIR/marketplace/plugins/understand-anything}/skills"
+}
 
 list_skills() {
   local root
@@ -174,8 +190,8 @@ link_plugin_root() {
   if [[ -L "$PLUGIN_LINK" || -e "$PLUGIN_LINK" ]]; then
     printf '  • %s already exists, leaving as-is\n' "$PLUGIN_LINK"
   else
-    ln -s "$REPO_DIR/marketplace/plugins/understand-anything" "$PLUGIN_LINK"
-    printf '  ✓ %s → %s\n' "$PLUGIN_LINK" "$REPO_DIR/marketplace/plugins/understand-anything"
+    ln -s "$PLUGIN_ROOT" "$PLUGIN_LINK"
+    printf '  ✓ %s → %s\n' "$PLUGIN_LINK" "$PLUGIN_ROOT"
   fi
 }
 
@@ -187,6 +203,10 @@ cmd_install() {
   style="$(printf '%s\n' "$row" | cut -d'|' -f3)"
 
   clone_or_update
+  if ! resolve_plugin_root; then
+    printf 'Plugin directory not found under %s or %s/source\n' "$REPO_DIR" "$REPO_DIR" >&2
+    exit 1
+  fi
   printf -- '→ Linking skills for %s (%s → %s)\n' "$id" "$style" "$target"
   link_skills "$target" "$style"
   printf -- '→ Linking universal plugin root\n'
@@ -195,7 +215,7 @@ cmd_install() {
   if [[ "$id" == "kiro" ]]; then
     printf -- '→ Creating Kiro agent configuration\n'
     mkdir -p "$HOME/.kiro/agents"
-    local plugin_root="$REPO_DIR/marketplace/plugins/understand-anything"
+    local plugin_root="$PLUGIN_ROOT"
 
     # Build the "resources" list dynamically from the agent definitions in the
     # repo so it never drifts as agents are added or removed. Deterministic
@@ -236,7 +256,7 @@ KIROEOF
   if [[ "$id" == "devin" ]]; then
     printf '\n  Tip: for auto-update hooks and the namespaced /understand-anything:* skills,\n'
     printf '       install as a Devin plugin instead:\n'
-    printf '       devin plugins install Egonex-AI/Understand-Anything#understand-anything-plugin\n'
+    printf '       devin plugins install EQ-LABS-TECH/understand-anything#understand-anything-plugin\n'
   fi
 }
 
@@ -247,6 +267,7 @@ cmd_uninstall() {
   target="$(printf '%s\n' "$row" | cut -d'|' -f2)"
   style="$(printf '%s\n' "$row" | cut -d'|' -f3)"
 
+  resolve_plugin_root || true
   printf -- '→ Removing skill links for %s\n' "$id"
   unlink_skills "$target" "$style"
   if [[ "$id" == "kiro" && -f "$HOME/.kiro/agents/understand.json" ]]; then

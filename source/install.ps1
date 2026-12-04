@@ -22,9 +22,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$RepoUrl    = if ($env:UA_REPO_URL) { $env:UA_REPO_URL } else { 'https://github.com/Egonex-AI/Understand-Anything.git' }
+$RepoUrl    = if ($env:UA_REPO_URL) { $env:UA_REPO_URL } else { 'https://github.com/EQ-LABS-TECH/understand-anything.git' }
 $RepoDir    = if ($env:UA_DIR)      { $env:UA_DIR }      else { Join-Path $HOME '.understand-anything\repo' }
 $PluginLink = Join-Path $HOME '.understand-anything-plugin'
+$script:PluginRoot = $null
 
 # Platform table - Target = skills directory; Style = "per-skill" | "folder"
 $Platforms = [ordered]@{
@@ -85,7 +86,24 @@ function Prompt-Platform {
     return $ids[$n - 1]
 }
 
-function Get-SkillsRoot { Join-Path $RepoDir 'marketplace\plugins\understand-anything\skills' }
+function Resolve-PluginRoot {
+    $candidates = @(
+        (Join-Path $RepoDir 'marketplace\plugins\understand-anything'),
+        (Join-Path $RepoDir 'source\marketplace\plugins\understand-anything')
+    )
+    foreach ($candidate in $candidates) {
+        if ((Test-Path (Join-Path $candidate 'skills')) -and (Test-Path (Join-Path $candidate 'agents'))) {
+            $script:PluginRoot = $candidate
+            return $true
+        }
+    }
+    return $false
+}
+
+function Get-SkillsRoot {
+    $root = if ($script:PluginRoot) { $script:PluginRoot } else { Join-Path $RepoDir 'marketplace\plugins\understand-anything' }
+    Join-Path $root 'skills'
+}
 
 function Clone-Or-Update {
     if (Test-Path (Join-Path $RepoDir '.git')) {
@@ -189,7 +207,7 @@ function Link-Plugin-Root {
     if (Test-Path $PluginLink) {
         Write-Host "  * $PluginLink already exists, leaving as-is"
     } else {
-        $src = Join-Path $RepoDir 'marketplace\plugins\understand-anything'
+        $src = $script:PluginRoot
         New-Item -ItemType Junction -Path $PluginLink -Target $src | Out-Null
         Write-Host "  OK $PluginLink -> $src"
     }
@@ -203,6 +221,7 @@ function ConvertTo-FileUri([string]$Path) {
 function Cmd-Install([string]$Id) {
     $cfg = Resolve-Platform $Id
     Clone-Or-Update
+    if (-not (Resolve-PluginRoot)) { Write-Error "Plugin directory not found under $RepoDir or $RepoDir\source" }
     Write-Host "-> Linking skills for $Id ($($cfg.Style) -> $($cfg.Target))"
     Link-Skills $cfg.Target $cfg.Style
     Write-Host '-> Linking universal plugin root'
@@ -212,7 +231,7 @@ function Cmd-Install([string]$Id) {
         Write-Host '-> Creating Kiro agent configuration'
         $agentsDir = Join-Path $HOME '.kiro\agents'
         if (-not (Test-Path $agentsDir)) { New-Item -ItemType Directory -Path $agentsDir | Out-Null }
-        $pluginRoot = Join-Path $RepoDir 'marketplace\plugins\understand-anything'
+        $pluginRoot = $script:PluginRoot
 
         # Build the "resources" list dynamically from the agent definitions in
         # the repo so it never drifts as agents are added or removed.
@@ -249,12 +268,13 @@ function Cmd-Install([string]$Id) {
     if ($Id -eq 'devin') {
         Write-Host "`n  Tip: for auto-update hooks and the namespaced /understand-anything:* skills,"
         Write-Host '       install as a Devin plugin instead:'
-        Write-Host '       devin plugins install Egonex-AI/Understand-Anything#understand-anything-plugin'
+        Write-Host '       devin plugins install EQ-LABS-TECH/understand-anything#understand-anything-plugin'
     }
 }
 
 function Cmd-Uninstall([string]$Id) {
     $cfg = Resolve-Platform $Id
+    Resolve-PluginRoot | Out-Null
     Write-Host "-> Removing skill links for $Id"
     Unlink-Skills $cfg.Target $cfg.Style
     if ($Id -eq 'kiro') {
