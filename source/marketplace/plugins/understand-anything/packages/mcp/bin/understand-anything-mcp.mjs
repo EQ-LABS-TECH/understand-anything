@@ -38,13 +38,29 @@ import {
 import { changedFiles } from "../lib/changed-files.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const VIEWER_BIN = path.resolve(__dirname, "../../viewer/bin/viewer.mjs");
-const VIEWER_DIST = path.resolve(__dirname, "../../viewer/dist");
-const VIEWER_STALENESS = path.resolve(
-  __dirname,
-  "../../viewer/bin/dist/staleness.js",
-);
 const DASHBOARD_TIMEOUT_MS = 15_000;
+
+/**
+ * Resolve the separately distributed Viewer.
+ *
+ * Installed MCP deployments should set UNDERSTAND_ANYTHING_VIEWER_DIR to the
+ * root of an extracted Viewer distribution. The sibling path is retained
+ * only as a development-workspace fallback.
+ */
+function resolveViewerPaths() {
+  const configuredDir = process.env.UNDERSTAND_ANYTHING_VIEWER_DIR;
+  const packageDir = configuredDir
+    ? path.resolve(configuredDir)
+    : path.resolve(__dirname, "../../viewer");
+
+  return {
+    packageDir,
+    bin: path.join(packageDir, "bin", "viewer.mjs"),
+    dist: path.join(packageDir, "dist"),
+    staleness: path.join(packageDir, "bin", "dist", "staleness.js"),
+    configured: Boolean(configuredDir),
+  };
+}
 const { version: SERVER_VERSION } = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, "../package.json"), "utf8"),
 );
@@ -155,7 +171,7 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
 }
 process.stdin.on("close", () => process.exit(0));
 
-function startDashboard(root, port) {
+function startDashboard(root, port, viewerBin) {
   const key = `${root}::${port ?? "auto"}`;
   const existing = dashboards.get(key);
   if (existing && existing.child.exitCode === null && !existing.child.killed) {
@@ -165,7 +181,7 @@ function startDashboard(root, port) {
   return new Promise((resolvePromise, rejectPromise) => {
     const child = spawn(
       process.execPath,
-      [VIEWER_BIN, root, "--port", String(port ?? 0), "--no-open"],
+      [viewerBin, root, "--port", String(port ?? 0), "--no-open"],
       { stdio: ["ignore", "pipe", "pipe"] },
     );
     viewers.add(child);
@@ -472,15 +488,19 @@ server.registerTool(
       const { error } = requireGraph(root);
       if (error) return error;
 
-      if (!fs.existsSync(path.join(VIEWER_DIST, "index.html")) || !fs.existsSync(VIEWER_STALENESS)) {
-        return errorResult(
-          "Dashboard build not found. Build it first:\n" +
-            "  pnpm --filter understand-anything-viewer build\n" +
-            `(from ${path.resolve(__dirname, "../../..")})`,
-        );
+      const viewer = resolveViewerPaths();
+      if (
+        !fs.existsSync(viewer.bin) ||
+        !fs.existsSync(path.join(viewer.dist, "index.html")) ||
+        !fs.existsSync(viewer.staleness)
+      ) {
+        const guidance = viewer.configured
+          ? `Configured Viewer directory: ${viewer.packageDir}. Verify it contains bin/viewer.mjs, dist/index.html and bin/dist/staleness.js.`
+          : "Set UNDERSTAND_ANYTHING_VIEWER_DIR to the root of an extracted Viewer distribution. In a source checkout, build it with: pnpm --filter understand-anything-viewer build";
+        return errorResult(`Viewer distribution not found or incomplete.\n${guidance}`);
       }
 
-      const url = await startDashboard(root, port);
+      const url = await startDashboard(root, port, viewer.bin);
       return textResult(
         [
           `Dashboard is running at ${url}`,

@@ -244,3 +244,12 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - El empaquetado/publicación ejecuta el build ya definido por el paquete antes de incluir `dist/`.
 - Esto no incorpora `skills/`, `agents/` ni `hooks/` al paquete npm: el paquete de biblioteca y el plugin instalable siguen siendo artefactos distintos.
 - **Pendiente de validación:** empaquetar el Skill con pnpm y revisar el contenido real del tarball. No se afirma que se haya probado.
+
+
+### 9.4 MCP: desacoplamiento de la ruta del Viewer
+
+- MCP ya no fija las rutas del Viewer directamente en constantes relativas al workspace.
+- Se añadió la variable `UNDERSTAND_ANYTHING_VIEWER_DIR`, que permite indicar la raíz de una distribución Viewer extraída y valida los tres artefactos requeridos antes de iniciar el dashboard.
+- Se conserva la resolución relativa a `packages/viewer` únicamente como fallback para desarrollo dentro del monorepo cuando la variable no está configurada.
+- El README documenta la configuración para instalaciones externas y aclara que el mecanismo de distribución de Viewer sigue pendiente de decisión.
+- **Pendiente de validación:** ejecutar pruebas MCP, verificar el arranque con una distribución Viewer externa y probar el caso de configuración ausente/incompleta. No se afirma que estas pruebas se hayan ejecutado.

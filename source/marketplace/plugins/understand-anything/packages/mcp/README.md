@@ -16,7 +16,7 @@ LLM-agent pipeline described below.
                                   └──────────────────────────┘           └──────────────────────────┘
                                            │ spawns (understand_dashboard)
                                            ▼
-                                  packages/viewer → http://127.0.0.1:<port>/?token=…
+                                  configured Viewer distribution → http://127.0.0.1:<port>/?token=…
 ```
 
 ---
@@ -30,7 +30,7 @@ pnpm install
 pnpm --filter @understand-anything/core build    # analysis engine (dist/)
 pnpm --filter @understand-anything/skill build   # context builders (dist/)
 
-# Only needed for the understand_dashboard tool:
+# Only needed for the understand_dashboard tool when developing in this workspace:
 pnpm --filter understand-anything-viewer build
 ```
 
@@ -41,7 +41,32 @@ pnpm --filter understand-anything-viewer build
 
 ---
 
-## 2. Starting the server
+## 2. Viewer runtime
+
+MCP no longer assumes that Viewer is installed in a sibling `packages/viewer`
+directory. For an installed MCP package, provide the root directory of an
+extracted Viewer distribution through `UNDERSTAND_ANYTHING_VIEWER_DIR`.
+
+The configured directory must contain:
+
+- `bin/viewer.mjs`
+- `dist/index.html`
+- `bin/dist/staleness.js`
+
+PowerShell:
+
+```powershell
+$env:UNDERSTAND_ANYTHING_VIEWER_DIR = "C:\tools\understand-anything-viewer"
+```
+
+When the variable is not set, MCP retains a sibling-path fallback for
+development inside this monorepo only. The distribution mechanism and release
+source for Viewer remain a separate decision; this setting defines the runtime
+boundary without choosing npm versus GitHub Release.
+
+---
+
+## 3. Starting the server
 
 The server speaks JSON-RPC over **stdio** and is normally **spawned by the
 client** (section 4). To run it by hand for debugging:
@@ -60,7 +85,7 @@ There are no CLI flags. Behavior is controlled per tool call:
 
 ---
 
-## 3. Ingesting a repository
+## 4. Ingesting a repository
 
 The MCP server consumes `.ua/knowledge-graph.json` (or the legacy
 `.understand-anything/knowledge-graph.json`). Producing that file is the
@@ -107,7 +132,7 @@ Run Understand Anything's /understand analysis on this project first, then call 
 
 ---
 
-## 4. Connecting a client
+## 5. Connecting a client
 
 All MCP clients use the same pattern: register a stdio server whose command is
 `node <absolute path to understand-anything-mcp.mjs>`.
@@ -165,7 +190,7 @@ Any client accepting standard `mcpServers` JSON:
 
 ---
 
-## 5. Tool reference
+## 6. Tool reference
 
 All tools return markdown (or JSON-ish text) in a single `text` content item.
 `projectPath` is always optional (see resolution order in §2).
@@ -190,7 +215,7 @@ Recommended agent flow (encoded in the server's `instructions`):
 
 ---
 
-## 6. Examples
+## 7. Examples
 
 ### 6.1 Server registration (Devin project config)
 
@@ -310,7 +335,7 @@ Run: `node client.mjs`
 
 ---
 
-## 7. Operational notes
+## 8. Operational notes
 
 - **One server process per client session.** The dashboard tool keeps the
   spawned viewer alive across calls within that session (URL reuse keyed by
