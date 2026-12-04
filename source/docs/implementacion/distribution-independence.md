@@ -286,3 +286,13 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Los manifiestos Copilot y Cursor apuntan a los directorios versionados de Skills y agentes bajo `source/marketplace/plugins/understand-anything`.
 - Se conservaron los manifiestos dentro de `source/` para el uso del workspace fuente; sus rutas relativas se alinearon con su estructura.
 - **Pendiente de validación:** validar los manifiestos con las herramientas oficiales de cada plataforma y realizar una instalación limpia desde el repositorio remoto.
+
+
+### 9.9 Configuración de GitHub en la raíz efectiva del repositorio
+
+- Se trasladaron los workflows de CI y despliegue de GitHub Pages desde `source/.github/workflows` a `.github/workflows`, ubicación que GitHub Actions reconoce.
+- Los workflows ejecutan pnpm desde `source/` y utilizan el lockfile `source/pnpm-lock.yaml`.
+- Se trasladaron las plantillas de Issues y Pull Requests a `.github/`; se corrigieron los enlaces de contacto al repositorio vigente.
+- Se actualizaron los workflows para observar las rutas reales de homepage, Core y Dashboard bajo `source/`.
+- Los README en inglés, español y demás idiomas ahora apuntan a las rutas reales de los instaladores locales y al repositorio vigente en Star History.
+- **Pendiente de validación:** confirmar en GitHub que los workflows se detectan, revisar sus disparadores y ejecutar CI en la fase final de pruebas. No se ejecutaron builds ni pruebas en este cambio.

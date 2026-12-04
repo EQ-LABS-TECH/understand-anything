@@ -207,8 +207,8 @@ El instalador clona el repositorio en `~/.understand-anything/repo` y crea los e
 > **Nota sobre cómo invocar las skills:** el prefijo de invocación varía según la plataforma. La mayoría usa comandos con barra (`/understand`), pero **Codex usa `$`** — escribe `$understand`, no `/understand`. Si ningún prefijo funciona, pídelo en lenguaje natural: *«Usa la skill understand para analizar este proyecto»*.
 
 - Valores soportados de `<platform>`: `gemini`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`
-- Actualizar más adelante: `./install.sh --update`
-- Desinstalar: `./install.sh --uninstall <platform>`
+- Actualizar más adelante: `./source/install.sh --update`
+- Desinstalar: `./source/install.sh --uninstall <platform>`
 
 ### Cursor
 
@@ -368,7 +368,7 @@ Para cambios importantes, abre primero un issue para que podamos discutir el enf
 
 ## Historial de Stars
 
-<a href="https://www.star-history.com/?repos=Egonex-AI%2FUnderstand-Anything&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=EQ-LABS-TECH%2Funderstand-anything&type=date&legend=top-left">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=EQ-LABS-TECH/understand-anything&type=date&theme=dark&legend=top-left" />
    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=EQ-LABS-TECH/understand-anything&type=date&legend=top-left" />

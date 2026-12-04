@@ -207,8 +207,8 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 > **關於技能呼叫方式：** 不同平台的呼叫前綴不同。大多數平台使用斜線指令（`/understand`），但 **Codex 使用 `$`** —— 請輸入 `$understand`，而不是 `/understand`。如果兩種前綴都無法辨識，直接用自然語言請求即可：*「使用 understand 技能分析這個專案」*。
 
 - 支援的 `<platform>` 取值：`gemini`、`codex`、`opencode`、`pi`、`openclaw`、`antigravity`、`vibe`、`vscode`、`hermes`、`cline`、`kimi`、`trae`、`nanobot`、`kiro`
-- 後續更新：`./install.sh --update`
-- 解除安裝：`./install.sh --uninstall <platform>`
+- 後續更新：`./source/install.sh --update`
+- 解除安裝：`./source/install.sh --uninstall <platform>`
 
 ### Cursor
 
@@ -368,7 +368,7 @@ npx https://github.com/EQ-LABS-TECH/understand-anything/releases/latest/download
 
 ## Star 歷史記錄
 
-<a href="https://www.star-history.com/?repos=Egonex-AI%2FUnderstand-Anything&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=EQ-LABS-TECH%2Funderstand-anything&type=date&legend=top-left">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=EQ-LABS-TECH/understand-anything&type=date&theme=dark&legend=top-left" />
    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=EQ-LABS-TECH/understand-anything&type=date&legend=top-left" />

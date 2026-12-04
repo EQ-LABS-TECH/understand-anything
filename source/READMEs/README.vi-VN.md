@@ -213,11 +213,11 @@ Trình cài đặt clone repo vào `~/.understand-anything/repo` và tạo symli
 
 - Các giá trị `<platform>` được hỗ trợ: `gemini`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`
 - Cập nhật sau:
-  - macOS / Linux: `./install.sh --update`
-  - Windows: `& "$HOME/.understand-anything/repo/install.ps1" -Update`
+  - macOS / Linux: `./source/install.sh --update`
+  - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Update`
 - Gỡ cài đặt:
-  - macOS / Linux: `./install.sh --uninstall <platform>`
-  - Windows: `& "$HOME/.understand-anything/repo/install.ps1" -Uninstall <platform>`
+  - macOS / Linux: `./source/install.sh --uninstall <platform>`
+  - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Uninstall <platform>`
 
 ### Cursor
 
@@ -381,7 +381,7 @@ Vui lòng mở issue trước cho các thay đổi lớn để chúng ta có th�
 
 ## Star History
 
-<a href="https://www.star-history.com/?repos=Egonex-AI%2FUnderstand-Anything&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=EQ-LABS-TECH%2Funderstand-anything&type=date&legend=top-left">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=EQ-LABS-TECH/understand-anything&type=date&theme=dark&legend=top-left" />
    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=EQ-LABS-TECH/understand-anything&type=date&theme=light&legend=top-left" />

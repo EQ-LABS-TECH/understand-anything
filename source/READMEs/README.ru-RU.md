@@ -208,8 +208,8 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 > **Как вызывать skills:** префикс вызова зависит от платформы. Большинство платформ используют слэш-команды (`/understand`), но **Codex использует `$`** — вводите `$understand`, а не `/understand`. Если ни один префикс не распознаётся, просто попросите обычным языком: *«Используй skill understand, чтобы проанализировать этот проект»*.
 
 - Поддерживаемые значения `<platform>`: `gemini`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`
-- Обновление: `./install.sh --update`
-- Удаление: `./install.sh --uninstall <platform>`
+- Обновление: `./source/install.sh --update`
+- Удаление: `./source/install.sh --uninstall <platform>`
 
 ### Cursor
 
@@ -369,7 +369,7 @@ npx https://github.com/EQ-LABS-TECH/understand-anything/releases/latest/download
 
 ## История звёзд
 
-<a href="https://www.star-history.com/?repos=Egonex-AI%2FUnderstand-Anything&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=EQ-LABS-TECH%2Funderstand-anything&type=date&legend=top-left">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=EQ-LABS-TECH/understand-anything&type=date&theme=dark&legend=top-left" />
    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=EQ-LABS-TECH/understand-anything&type=date&legend=top-left" />

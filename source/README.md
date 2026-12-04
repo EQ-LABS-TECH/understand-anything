@@ -214,11 +214,11 @@ The installer clones the repo to `~/.understand-anything/repo` and creates the r
 
 - Supported `<platform>` values: `gemini`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`
 - Update later:
-  - macOS / Linux: `./install.sh --update`
-  - Windows: `& "$HOME/.understand-anything/repo/install.ps1" -Update`
+  - macOS / Linux: `./source/install.sh --update`
+  - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Update`
 - Uninstall:
-  - macOS / Linux: `./install.sh --uninstall <platform>`
-  - Windows: `& "$HOME/.understand-anything/repo/install.ps1" -Uninstall <platform>`
+  - macOS / Linux: `./source/install.sh --uninstall <platform>`
+  - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Uninstall <platform>`
 
 ### Cursor
 
@@ -417,7 +417,7 @@ Please open an issue first for major changes so we can discuss the approach.
 
 ## Star History
 
-<a href="https://www.star-history.com/?repos=Egonex-AI%2FUnderstand-Anything&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=EQ-LABS-TECH%2Funderstand-anything&type=date&legend=top-left">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=EQ-LABS-TECH/understand-anything&type=date&theme=dark&legend=top-left" />
    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=EQ-LABS-TECH/understand-anything&type=date&legend=top-left" />
