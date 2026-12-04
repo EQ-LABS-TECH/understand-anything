@@ -14,5 +14,7 @@
     "architecture",
     "onboarding",
     "dashboard"
-  ]
+  ],
+  "skills": "./marketplace/plugins/understand-anything/skills/",
+  "agents": "./marketplace/plugins/understand-anything/agents/"
 }
