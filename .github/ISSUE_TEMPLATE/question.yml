@@ -9,14 +9,12 @@ body:
         For general usage questions. If you found a bug, please use the bug
         report template instead — it asks for the information needed to
         reproduce.
-
   - type: textarea
     id: question
     attributes:
       label: Your question
     validations:
       required: true
-
   - type: textarea
     id: tried
     attributes:

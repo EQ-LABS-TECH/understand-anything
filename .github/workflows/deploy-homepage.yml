@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'homepage/**'
-      - 'understand-anything-plugin/packages/dashboard/**'
-      - 'understand-anything-plugin/packages/core/**'
+      - 'source/homepage/**'
+      - 'source/marketplace/plugins/understand-anything/packages/dashboard/**'
+      - 'source/marketplace/plugins/understand-anything/packages/core/**'
       - '.github/workflows/deploy-homepage.yml'
   workflow_dispatch:
 
@@ -24,39 +24,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
       - uses: pnpm/action-setup@v6
-
       - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
+          cache-dependency-path: source/pnpm-lock.yaml
       - name: Install dependencies
+        working-directory: source
         run: pnpm install
-
       - name: Build homepage
-        working-directory: homepage
-        run: pnpm build
-
+        working-directory: source
+        run: pnpm --filter homepage build
       - name: Build core
+        working-directory: source
         run: pnpm --filter @understand-anything/core build
-
       - name: Build demo dashboard
+        working-directory: source
         run: pnpm --filter @understand-anything/dashboard build:demo
         env:
           VITE_GRAPH_URL: ${{ vars.DEMO_GRAPH_URL }}
           VITE_DOMAIN_GRAPH_URL: ${{ vars.DEMO_DOMAIN_GRAPH_URL }}
           VITE_META_URL: ${{ vars.DEMO_META_URL }}
-
       - name: Merge demo into homepage output
-        run: cp -r understand-anything-plugin/packages/dashboard/dist homepage/dist/demo
-
+        working-directory: source
+        run: cp -r marketplace/plugins/understand-anything/packages/dashboard/dist homepage/dist/demo
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: homepage/dist
-
+          path: source/homepage/dist
   deploy:
     needs: build
     runs-on: ubuntu-latest

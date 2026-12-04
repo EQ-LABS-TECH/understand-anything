@@ -9,7 +9,6 @@ body:
         Thanks for taking the time to file a bug. The more concrete you can be,
         the faster it gets fixed. If you can include the analyzed project's
         primary language and an approximate file count, that's gold.
-
   - type: textarea
     id: what-happened
     attributes:
@@ -21,7 +20,6 @@ body:
         3. Got: dashboard shows "Failed to load graph: schema validation error"
     validations:
       required: true
-
   - type: textarea
     id: reproduce
     attributes:
@@ -29,7 +27,6 @@ body:
       description: Smallest set of steps (or a link to a public repo) that reproduces the issue.
     validations:
       required: false
-
   - type: input
     id: version
     attributes:
@@ -38,7 +35,6 @@ body:
       placeholder: "e.g. 2.7.4"
     validations:
       required: true
-
   - type: dropdown
     id: platform
     attributes:
@@ -54,7 +50,6 @@ body:
         - Other (please describe in "What happened?")
     validations:
       required: true
-
   - type: input
     id: os
     attributes:
@@ -62,19 +57,16 @@ body:
       placeholder: "e.g. macOS 14.5 (arm64), Node v22.6.0"
     validations:
       required: true
-
   - type: input
     id: project-language
     attributes:
       label: Primary language of the analyzed project
       placeholder: "e.g. TypeScript, Python, Swift…"
-
   - type: input
     id: file-count
     attributes:
       label: Approximate file count of the analyzed project
       placeholder: "e.g. ~3,000"
-
   - type: textarea
     id: logs
     attributes:

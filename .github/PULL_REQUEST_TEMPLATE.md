@@ -11,9 +11,9 @@
 <!-- Concrete steps. "Ran the test suite" is fine; "Ran /understand on a 3k-file
 Swift repo and verified the dashboard shows non-empty edges" is better. -->
 
-- [ ] `pnpm lint`
-- [ ] `pnpm --filter @understand-anything/core test`
-- [ ] `pnpm test`
+- [ ] `pnpm --dir source lint`
+- [ ] `pnpm --dir source --filter @understand-anything/core test`
+- [ ] `pnpm --dir source test`
 - [ ] Manual smoke test (describe above)
 
 ## Versioning
