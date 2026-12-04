@@ -276,3 +276,12 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - `pack:release` delega ahora el empaquetado a `npm pack`; el lifecycle `prepack` prepara previamente Core, Dashboard y los artefactos autocontenidos del Viewer.
 - Esto evita depender de que alguien recuerde ejecutar manualmente el build antes de empaquetar.
 - **Pendiente de validación:** ejecutar `pnpm pack --dry-run` y `pnpm run pack:release`, inspeccionar el tarball y probarlo fuera del workspace.
+
+
+### 9.8 Metadatos de instalación en la raíz del repositorio
+
+- Se añadieron los manifiestos de marketplace Claude Code, Copilot y Cursor en la raíz real del repositorio.
+- El marketplace Claude Code utiliza `git-subdir` para instalar únicamente `source/marketplace/plugins/understand-anything`, sin descargar el resto del repositorio como contenido del plugin.
+- Los manifiestos Copilot y Cursor apuntan a los directorios versionados de Skills y agentes bajo `source/marketplace/plugins/understand-anything`.
+- Se conservaron los manifiestos dentro de `source/` para el uso del workspace fuente; sus rutas relativas se alinearon con su estructura.
+- **Pendiente de validación:** validar los manifiestos con las herramientas oficiales de cada plataforma y realizar una instalación limpia desde el repositorio remoto.
