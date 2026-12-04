@@ -23,7 +23,7 @@ LLM-agent pipeline described below.
 
 ## 1. Prerequisites
 
-From the **monorepo root**:
+From the **plugin workspace root** (`source/marketplace/plugins/understand-anything/` in this repository):
 
 ```bash
 pnpm install
@@ -38,6 +38,10 @@ pnpm --filter understand-anything-viewer build
 - The server imports `@understand-anything/core` and `@understand-anything/skill`
   via workspace links — **their `dist/` output must exist** or the server exits
   on first tool call.
+- These commands describe development from the repository checkout. The MCP
+  package is not yet an independently installable release: its manifest still
+  uses `workspace:*` dependencies, and the external distribution contract is
+  pending.
 
 ---
 
@@ -90,7 +94,7 @@ The server speaks JSON-RPC over **stdio** and is normally **spawned by the
 client** (section 4). To run it by hand for debugging:
 
 ```bash
-node understand-anything-plugin/packages/mcp/bin/understand-anything-mcp.mjs
+node packages/mcp/bin/understand-anything-mcp.mjs
 # [understand-anything-mcp] server ready on stdio   ← goes to stderr; stdout stays JSON-RPC-only
 ```
 
@@ -127,9 +131,8 @@ that keeps the graph fresh automatically — the graphs this server serves:
 
 ```bash
 devin auth login
-devin plugins install EQ-LABS-TECH/understand-anything#understand-anything-plugin
-# or, from a local checkout (linked, edits apply live):
-devin plugins install --local ./understand-anything-plugin
+# Run from the repository root:
+devin plugins install --local ./source/marketplace/plugins/understand-anything
 ```
 
 **Option B — check freshness later:** re-run `/understand` (incremental by
@@ -166,7 +169,7 @@ All MCP clients use the same pattern: register a stdio server whose command is
     "understand-anything": {
       "command": "node",
       "args": [
-        "/absolute/path/to/understand-anything-plugin/packages/mcp/bin/understand-anything-mcp.mjs"
+        "/absolute/path/to/plugin-workspace/packages/mcp/bin/understand-anything-mcp.mjs"
       ]
     }
   }
@@ -177,7 +180,7 @@ Or via the CLI (`-s project` writes the same file):
 
 ```bash
 devin mcp add -s project understand-anything -- \
-  node /absolute/path/to/understand-anything-plugin/packages/mcp/bin/understand-anything-mcp.mjs
+  node /absolute/path/to/plugin-workspace/packages/mcp/bin/understand-anything-mcp.mjs
 devin mcp list   # verify
 ```
 
@@ -188,7 +191,7 @@ Tools appear to the agent as
 
 ```bash
 claude mcp add understand-anything -- \
-  node /absolute/path/to/understand-anything-plugin/packages/mcp/bin/understand-anything-mcp.mjs
+  node /absolute/path/to/plugin-workspace/packages/mcp/bin/understand-anything-mcp.mjs
 ```
 
 ### Cursor / generic clients
@@ -244,7 +247,7 @@ Recommended agent flow (encoded in the server's `instructions`):
     "understand-anything": {
       "command": "node",
       "args": [
-        "/home/alice/Understand-Anything/understand-anything-plugin/packages/mcp/bin/understand-anything-mcp.mjs"
+        "/home/alice/understand-anything/source/marketplace/plugins/understand-anything/packages/mcp/bin/understand-anything-mcp.mjs"
       ]
     }
   }
@@ -298,7 +301,7 @@ Tool errors arrive with `isError: true` in the result (not as JSON-RPC errors):
 import { spawn } from "node:child_process";
 
 const SERVER =
-  "/absolute/path/to/understand-anything-plugin/packages/mcp/bin/understand-anything-mcp.mjs";
+  "/absolute/path/to/plugin-workspace/packages/mcp/bin/understand-anything-mcp.mjs";
 const PROJECT = "/home/alice/my-app";
 
 const child = spawn("node", [SERVER], { stdio: ["pipe", "pipe", "inherit"] });
