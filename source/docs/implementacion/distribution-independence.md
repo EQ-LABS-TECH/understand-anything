@@ -296,3 +296,10 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Se actualizaron los workflows para observar las rutas reales de homepage, Core y Dashboard bajo `source/`.
 - Los README en inglés, español y demás idiomas ahora apuntan a las rutas reales de los instaladores locales y al repositorio vigente en Star History.
 - **Pendiente de validación:** confirmar en GitHub que los workflows se detectan, revisar sus disparadores y ejecutar CI en la fase final de pruebas. No se ejecutaron builds ni pruebas en este cambio.
+
+
+### 9.10 Verificación de empaquetado integrada en CI
+
+- El workflow de CI ahora incluye un empaquetado en seco del paquete MCP mediante `pnpm pack --dry-run`, para comprobar el lifecycle `prepack` y la sustitución de dependencias `workspace:*` en el tarball.
+- También ejecuta `npm pack --dry-run` mediante el script `pack:release` del Viewer, comprobando su lifecycle de build antes de empaquetar.
+- Estos pasos quedan configurados para CI; no se han ejecutado todavía en esta fase.
