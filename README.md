@@ -28,5 +28,5 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 - `source/marketplace/plugins/understand-anything/`: plugin, Skills, agents, hooks, and packages.
 - `source/docs/`: project documentation.
-- `.github/`: repository-level GitHub Actions workflows and contribution templates.
+- `source/.github/`: GitHub Actions workflow definitions, issue and pull-request templates, and platform metadata retained with the source workspace.
 
