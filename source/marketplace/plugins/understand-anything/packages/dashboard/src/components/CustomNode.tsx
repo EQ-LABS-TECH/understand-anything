@@ -145,7 +145,7 @@ function CustomNodeComponent({
 
   return (
     <div
-      className={`relative rounded-lg bg-elevated border border-border-subtle ${extraClass} min-w-[180px] max-w-[220px] overflow-hidden transition-[box-shadow,outline,opacity,filter] duration-200 cursor-pointer shadow-[0_2px_8px_rgba(0,0,0,0.3)]`}
+      className={`relative rounded-lg bg-[#EFF6FF] border border-[#93C5FD] ${extraClass} min-w-[180px] max-w-[220px] overflow-hidden transition-[box-shadow,outline,opacity,filter] duration-200 cursor-pointer shadow-[0_2px_8px_rgba(0,0,0,0.3)]`}
       onClick={() => data.onNodeClick?.(id)}
     >
       {/* Left color bar */}
@@ -157,7 +157,7 @@ function CustomNodeComponent({
       <Handle
         type="target"
         position={Position.Top}
-        className="!bg-text-muted !w-2 !h-2"
+        className="!bg-[#64748B] !w-2 !h-2"
       />
 
       <div className="pl-4 pr-3 py-2">
@@ -180,11 +180,11 @@ function CustomNodeComponent({
           </div>
         </div>
 
-        <div className="text-sm font-heading text-text-primary truncate" title={data.label}>
+        <div className="text-sm font-heading text-[#172554] truncate" title={data.label}>
           {truncatedName}
         </div>
 
-        <div className="text-[11px] text-text-secondary mt-1 line-clamp-2 leading-tight">
+        <div className="text-[11px] text-[#334155] mt-1 line-clamp-2 leading-tight">
           {data.summary}
         </div>
       </div>
@@ -192,7 +192,7 @@ function CustomNodeComponent({
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!bg-text-muted !w-2 !h-2"
+        className="!bg-[#64748B] !w-2 !h-2"
       />
     </div>
   );

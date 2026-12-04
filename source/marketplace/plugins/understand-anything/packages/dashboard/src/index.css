@@ -24,7 +24,7 @@
   --color-border-medium: rgba(212, 165, 116, 0.25);
 
   /* Node types */
-  --color-node-file: #4a7c9b;
+  --color-node-file: #3B82F6;
   --color-node-function: #5a9e6f;
   --color-node-class: #8b6fb0;
   --color-node-module: #c9a06c;

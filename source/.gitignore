@@ -19,3 +19,6 @@ venv/
 *.pyo
 Thumbs.db
 *.tgz
+
+/backups/
+**/.git/
