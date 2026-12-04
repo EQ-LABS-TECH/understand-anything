@@ -288,17 +288,19 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Se conservaron los manifiestos dentro de `source/` para el uso del workspace fuente; sus rutas relativas se alinearon con su estructura.
 - **Pendiente de validación:** validar los manifiestos con las herramientas oficiales de cada plataforma y realizar una instalación limpia desde el repositorio remoto.
 
-### 9.9 Configuración de GitHub en la raíz efectiva del repositorio
+### 9.9 Configuración de GitHub conservada en `source/.github/`
 
-- Se trasladaron los workflows de CI y despliegue de GitHub Pages desde `source/.github/workflows` a `.github/workflows`, ubicación que GitHub Actions reconoce.
-- El workflow de CI instala por separado los dos workspaces pnpm: `source/` (lint, homepage y sus pruebas) y `source/marketplace/plugins/understand-anything/` (Core, Skill, MCP, Viewer, Dashboard, WASM y sus pruebas), usando ambos lockfiles.
-- Se trasladaron las plantillas de Issues y Pull Requests a `.github/`; se corrigieron los enlaces de contacto al repositorio vigente.
-- Se actualizaron los workflows para observar las rutas reales de homepage, Core y Dashboard bajo `source/`.
-- Los README en inglés, español y demás idiomas ahora apuntan a las rutas reales de los instaladores locales y al repositorio vigente en Star History.
-- **Pendiente de validación:** confirmar en GitHub que los workflows se detectan, revisar sus disparadores y ejecutar CI en la fase final de pruebas. No se ejecutaron builds ni pruebas en este cambio.
+- Los workflows de CI y despliegue de GitHub Pages se conservan en `source/.github/workflows/`; no se trasladan a la raíz de este repositorio durante esta fase.
+- Las plantillas de Issues y Pull Requests y las configuraciones asociadas también permanecen bajo `source/.github/`.
+- Esta ubicación conserva la estructura de staging de `source/`; no debe interpretarse como la ubicación activa de GitHub Actions en la raíz del repositorio actual.
+- Los workflows están preparados para operar sobre los dos workspaces pnpm: `source/` (lint, homepage y sus pruebas) y `source/marketplace/plugins/understand-anything/` (Core, Skill, MCP, Viewer, Dashboard, WASM y sus pruebas), usando ambos lockfiles.
+- Los filtros y referencias de rutas de los workflows apuntan a los contenidos reales bajo `source/`.
+- Los README en inglés, español y demás idiomas apuntan a las rutas actuales de los instaladores locales y al repositorio vigente en Star History.
+- **Pendiente:** activar e integrar selectivamente esta configuración cuando se complete la consolidación final. No se ejecutaron builds ni pruebas.
 
-### 9.10 Verificación de empaquetado integrada en CI
+### 9.10 Verificación de empaquetado preparada, pendiente de activación
 
-- El workflow instala ambos workspaces y empaqueta el paquete MCP mediante `pnpm pack` desde su directorio de paquete, para comprobar el lifecycle `prepack` y la sustitución de dependencias `workspace:*` en el tarball. El archivo generado queda en el entorno efímero del runner.
-- También ejecuta `npm pack --dry-run` desde el directorio del Viewer, comprobando su lifecycle de build antes de empaquetar.
-- Estos pasos quedan configurados para CI; no se han ejecutado todavía en esta fase. Se evita `pnpm pack --dry-run` porque el workspace fija pnpm `10.6.2` y esa opción se incorporó en `10.26.0`.
+- La definición de CI contempla instalar ambos workspaces y empaquetar el paquete MCP mediante `pnpm pack` desde su directorio de paquete, para comprobar el lifecycle `prepack` y la sustitución de dependencias `workspace:*` en el tarball.
+- También contempla ejecutar `npm pack --dry-run` desde el directorio del Viewer, comprobando su lifecycle de build antes de empaquetar.
+- Estos pasos están definidos en el workflow conservado bajo `source/.github/workflows/`; no se ejecutan automáticamente desde la raíz de este repositorio en su ubicación actual.
+- La activación y ejecución de CI queda pendiente de la integración final. Se evita `pnpm pack --dry-run` porque el workspace fija pnpm `10.6.2` y esa opción se incorporó en `10.26.0`.
