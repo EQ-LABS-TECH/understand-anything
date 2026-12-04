@@ -222,3 +222,12 @@ Quedan pendientes de decisión antes de cerrar la implementación:
 4. Registry y política de publicación de paquetes npm.
 
 No se deben cambiar estos puntos por suposición. Mientras se resuelven, se puede avanzar en la eliminación de acoplamientos verificables que no dependen de esas decisiones.
+## 9. Avance de implementación
+
+### 9.1 Core: build automático al empaquetar
+
+- Se añadió el lifecycle `prepack` al manifiesto de `@understand-anything/core`.
+- El comando ejecutado por ese lifecycle es `pnpm run build`, que genera `dist/` antes de crear el tarball o publicar el paquete.
+- Esto reduce el riesgo de generar un paquete vacío o incompleto cuando el empaquetado se ejecuta sin un build previo explícito.
+- La modificación está versionada en la rama `feat/distribution-independence`.
+- **Pendiente de validación:** ejecutar `pnpm pack --dry-run` y comprobar el contenido del tarball en un entorno con dependencias instaladas. No se afirma que el empaquetado haya sido probado.
