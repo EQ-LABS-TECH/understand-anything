@@ -279,14 +279,14 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Esto evita depender de que alguien recuerde ejecutar manualmente el build antes de empaquetar.
 - **Pendiente de validación:** ejecutar `pnpm pack` y `pnpm run pack:release`, inspeccionar el tarball y probarlo fuera del workspace.
 
-### 9.8 Metadatos de instalación en la raíz del repositorio
+### 9.8 Manifiestos de plataforma dentro de `source/`
 
-- Se añadieron los manifiestos de marketplace Claude Code, Copilot y Cursor en la raíz real del repositorio.
-- El marketplace Claude Code utiliza `git-subdir` para instalar únicamente `source/marketplace/plugins/understand-anything`, sin descargar el resto del repositorio como contenido del plugin.
-- Los manifiestos Copilot y Cursor apuntan a los directorios versionados de Skills y agentes bajo `source/marketplace/plugins/understand-anything`.
-- Se añadió `.github/plugin.json`, una ubicación de manifiesto reconocida por GitHub Copilot CLI para repositorios existentes; conserva las rutas configurables de Skills y agentes. Se mantiene `.copilot-plugin/plugin.json` para la integración de VS Code ya documentada.
-- Se conservaron los manifiestos dentro de `source/` para el uso del workspace fuente; sus rutas relativas se alinearon con su estructura.
-- **Pendiente de validación:** validar los manifiestos con las herramientas oficiales de cada plataforma y realizar una instalación limpia desde el repositorio remoto.
+- Los manifiestos de Claude Code, Copilot y Cursor se conservan dentro de `source/`; no deben existir copias equivalentes en la raíz del repositorio.
+- Claude Code utiliza `source/.claude-plugin/marketplace.json` y `source/.claude-plugin/plugin.json`. El marketplace apunta mediante ruta relativa a `./marketplace/plugins/understand-anything`.
+- Copilot conserva `source/.copilot-plugin/plugin.json` para la integración de VS Code y `source/.github/plugin.json` para Copilot CLI. Ambos manifiestos apuntan a Skills y agentes bajo `source/marketplace/plugins/understand-anything`.
+- Cursor conserva `source/.cursor-plugin/plugin.json`, con las rutas de Skills y agentes relativas a `source/`.
+- La implementación compartida (Skills, agentes, hooks y paquetes) permanece en `source/marketplace/plugins/understand-anything/`; los manifiestos de plataforma no duplican esa implementación.
+- **Pendiente de validación:** validar cada manifiesto con las herramientas oficiales de su plataforma y realizar una instalación limpia desde el repositorio remoto.
 
 ### 9.9 Configuración de GitHub conservada en `source/.github/`
 
