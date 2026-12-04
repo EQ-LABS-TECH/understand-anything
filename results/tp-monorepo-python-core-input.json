@@ -1,0 +1,2232 @@
+{
+  "projectRoot": "C:\\Users\\Edus\\Desktop\\Proyectos\\EQ-LABS-TECH\\product-ecosystems\\tp-monorepo",
+  "batchFiles": [
+    {
+      "path": "apps/api/src/trading_platform/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/common.py",
+      "language": "python",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/dashboardProjection.py",
+      "language": "python",
+      "sizeLines": 17,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/identity.py",
+      "language": "python",
+      "sizeLines": 117,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/researchProjection.py",
+      "language": "python",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/security.py",
+      "language": "python",
+      "sizeLines": 206,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/trading.py",
+      "language": "python",
+      "sizeLines": 135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/worker.py",
+      "language": "python",
+      "sizeLines": 227,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/workspace/__init__.py",
+      "language": "python",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/workspace/auditReads.py",
+      "language": "python",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/workspace/configuration.py",
+      "language": "python",
+      "sizeLines": 127,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/workspace/core.py",
+      "language": "python",
+      "sizeLines": 152,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/workspace/dashboard.py",
+      "language": "python",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/workspace/marketReads.py",
+      "language": "python",
+      "sizeLines": 124,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/workspace/portfolioReads.py",
+      "language": "python",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/workspace/researchReads.py",
+      "language": "python",
+      "sizeLines": 163,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/application/workspace/routing.py",
+      "language": "python",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/bootstrap/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/bootstrap/compositionRoot.py",
+      "language": "python",
+      "sizeLines": 135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/bootstrap/seed.py",
+      "language": "python",
+      "sizeLines": 150,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/bootstrap/settings.py",
+      "language": "python",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/administration.py",
+      "language": "python",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/brokers.py",
+      "language": "python",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/commands.py",
+      "language": "python",
+      "sizeLines": 141,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/fx.py",
+      "language": "python",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/identity.py",
+      "language": "python",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/instruments.py",
+      "language": "python",
+      "sizeLines": 133,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/models.py",
+      "language": "python",
+      "sizeLines": 221,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/risk.py",
+      "language": "python",
+      "sizeLines": 74,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/security.py",
+      "language": "python",
+      "sizeLines": 127,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/strategyCatalog.py",
+      "language": "python",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/trading.py",
+      "language": "python",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/worker.py",
+      "language": "python",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/contracts/workspace.py",
+      "language": "python",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/ai/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/ai/disabled/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/ai/disabled/provider.py",
+      "language": "python",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/ai/ollama/provider.py",
+      "language": "python",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/brokers/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/brokers/alpaca_paper/__init__.py",
+      "language": "python",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/brokers/alpaca_paper/adapter.py",
+      "language": "python",
+      "sizeLines": 294,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/brokers/ibkr_paper/__init__.py",
+      "language": "python",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/brokers/ibkr_paper/adapter.py",
+      "language": "python",
+      "sizeLines": 160,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/brokers/simulated/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/brokers/simulated/broker.py",
+      "language": "python",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/brokers/simulated/mockPaper.py",
+      "language": "python",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/market_data/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/integrations/market_data/syntheticFeed.py",
+      "language": "python",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/app.py",
+      "language": "python",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/cookies.py",
+      "language": "python",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/deps.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/errors.py",
+      "language": "python",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/middleware/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/middleware/observability.py",
+      "language": "python",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/middleware/security.py",
+      "language": "python",
+      "sizeLines": 110,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/ai.py",
+      "language": "python",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/audit.py",
+      "language": "python",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/brokers.py",
+      "language": "python",
+      "sizeLines": 64,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/events.py",
+      "language": "python",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/health.py",
+      "language": "python",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/identity.py",
+      "language": "python",
+      "sizeLines": 74,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/market.py",
+      "language": "python",
+      "sizeLines": 103,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/portfolio.py",
+      "language": "python",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/research.py",
+      "language": "python",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/risk.py",
+      "language": "python",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/routes/trading.py",
+      "language": "python",
+      "sizeLines": 132,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/schemas.py",
+      "language": "python",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/securityRoutes.py",
+      "language": "python",
+      "sizeLines": 146,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/securitySchemas.py",
+      "language": "python",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/http/sse.py",
+      "language": "python",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/jobs/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/interfaces/jobs/worker.py",
+      "language": "python",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/ai_orchestrator/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/ai_orchestrator/application/gateway.py",
+      "language": "python",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/ai_orchestrator/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/ai_orchestrator/ports/ai.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/audit_observability/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/audit_observability/contracts/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/audit_observability/contracts/decisionSnapshot.py",
+      "language": "python",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/audit_observability/contracts/eventReplay.py",
+      "language": "python",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/audit_observability/contracts/replay.py",
+      "language": "python",
+      "sizeLines": 117,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/audit_observability/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/audit_observability/ports/events.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/backtest_simulation/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/backtest_simulation/contracts/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/backtest_simulation/contracts/public.py",
+      "language": "python",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/backtest_simulation/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/backtest_simulation/domain/adverseFills.py",
+      "language": "python",
+      "sizeLines": 138,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/backtest_simulation/domain/engine.py",
+      "language": "python",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/backtest_simulation/domain/validatedBacktest.py",
+      "language": "python",
+      "sizeLines": 162,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/backtest_simulation/domain/walkForward.py",
+      "language": "python",
+      "sizeLines": 187,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/application/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/application/service.py",
+      "language": "python",
+      "sizeLines": 100,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/contracts/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/contracts/accountRegistry.py",
+      "language": "python",
+      "sizeLines": 521,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/contracts/capabilities.py",
+      "language": "python",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/contracts/destination.py",
+      "language": "python",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/contracts/mockCapabilities.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/domain/balances.py",
+      "language": "python",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/domain/connectivity.py",
+      "language": "python",
+      "sizeLines": 71,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/domain/paperMode.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/broker_gateway/ports/broker.py",
+      "language": "python",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/compliance/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/compliance/contracts/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/compliance/contracts/public.py",
+      "language": "python",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/compliance/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/compliance/domain/complianceAudit.py",
+      "language": "python",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/compliance/domain/policy.py",
+      "language": "python",
+      "sizeLines": 13,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/compliance/domain/policyCatalog.py",
+      "language": "python",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/compliance/domain/policyEligibility.py",
+      "language": "python",
+      "sizeLines": 64,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/compliance/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/compliance/ports/policy.py",
+      "language": "python",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/configuration_features/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/configuration_features/contracts/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/configuration_features/contracts/public.py",
+      "language": "python",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/continuous_learning/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/continuous_learning/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/continuous_learning/ports/models.py",
+      "language": "python",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/decision_engine/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/decision_engine/application/service.py",
+      "language": "python",
+      "sizeLines": 127,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/decision_engine/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/decision_engine/domain/approvalModes.py",
+      "language": "python",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/decision_engine/domain/decisionClassification.py",
+      "language": "python",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/decision_engine/domain/evidenceConsolidation.py",
+      "language": "python",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/decision_engine/domain/signalConflict.py",
+      "language": "python",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/application/haltControl.py",
+      "language": "python",
+      "sizeLines": 134,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/application/haltState.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/application/service.py",
+      "language": "python",
+      "sizeLines": 515,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/domain/brokerReconciliation.py",
+      "language": "python",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/domain/dispatchProtocol.py",
+      "language": "python",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/domain/orderCapabilities.py",
+      "language": "python",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/domain/orderTransitions.py",
+      "language": "python",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/domain/uncertainRecovery.py",
+      "language": "python",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/execution_router/ports/gateway.py",
+      "language": "python",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/forecast_performance/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/forecast_performance/application/service.py",
+      "language": "python",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/forecast_performance/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/forecast_performance/domain/datedReturns.py",
+      "language": "python",
+      "sizeLines": 119,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/forecast_performance/domain/metrics.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/forecast_performance/domain/periodAggregation.py",
+      "language": "python",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/identity_access/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/identity_access/application/administration.py",
+      "language": "python",
+      "sizeLines": 261,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/identity_access/application/auth.py",
+      "language": "python",
+      "sizeLines": 204,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/identity_access/application/enrollment.py",
+      "language": "python",
+      "sizeLines": 166,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/identity_access/application/invitations.py",
+      "language": "python",
+      "sizeLines": 185,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/identity_access/application/oidc.py",
+      "language": "python",
+      "sizeLines": 208,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/identity_access/infrastructure/encryptedSecrets.py",
+      "language": "python",
+      "sizeLines": 178,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/identity_access/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/identity_access/ports/secrets.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/instrument_registry/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/instrument_registry/contracts/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/instrument_registry/contracts/public.py",
+      "language": "python",
+      "sizeLines": 234,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/instrument_registry/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/instrument_registry/domain/identity.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/instrument_registry/domain/marketSessions.py",
+      "language": "python",
+      "sizeLines": 124,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/instrument_registry/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/instrument_registry/ports/catalog.py",
+      "language": "python",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/instrument_registry/ports/fx.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/contracts/feed.py",
+      "language": "python",
+      "sizeLines": 126,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/contracts/fx.py",
+      "language": "python",
+      "sizeLines": 228,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/contracts/public.py",
+      "language": "python",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/domain/fx.py",
+      "language": "python",
+      "sizeLines": 167,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/domain/normalization.py",
+      "language": "python",
+      "sizeLines": 210,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/domain/quality.py",
+      "language": "python",
+      "sizeLines": 151,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/infrastructure/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/infrastructure/fxRepository.py",
+      "language": "python",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/market_data/ports/data.py",
+      "language": "python",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/catalog.py",
+      "language": "python",
+      "sizeLines": 315,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/public.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/domain/catalog.py",
+      "language": "python",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/domain/indicators.py",
+      "language": "python",
+      "sizeLines": 103,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/domain/opportunityScan.py",
+      "language": "python",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/domain/signalRules.py",
+      "language": "python",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/domain/strategy.py",
+      "language": "python",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/opportunity_strategy/ports/strategy.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/platform_operations/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/platform_operations/contracts/jobs.py",
+      "language": "python",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/platform_operations/contracts/recovery.py",
+      "language": "python",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/platform_operations/infrastructure/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/platform_operations/infrastructure/recovery.py",
+      "language": "python",
+      "sizeLines": 325,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/platform_operations/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/platform_operations/ports/notification.py",
+      "language": "python",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/portfolio/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/portfolio/contracts/public.py",
+      "language": "python",
+      "sizeLines": 83,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/portfolio/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/portfolio/domain/accounting.py",
+      "language": "python",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/portfolio/domain/currencyValuation.py",
+      "language": "python",
+      "sizeLines": 70,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/portfolio/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/portfolio/ports/repository.py",
+      "language": "python",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/reporting_analytics/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/reporting_analytics/application/researchAnalytics.py",
+      "language": "python",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/contracts/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/contracts/configuration.py",
+      "language": "python",
+      "sizeLines": 177,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/contracts/portfolios.py",
+      "language": "python",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/contracts/protections.py",
+      "language": "python",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/contracts/public.py",
+      "language": "python",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/contracts/sizing.py",
+      "language": "python",
+      "sizeLines": 51,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/domain/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/domain/policies.py",
+      "language": "python",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/domain/portfolioPolicy.py",
+      "language": "python",
+      "sizeLines": 70,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/domain/protections.py",
+      "language": "python",
+      "sizeLines": 197,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/domain/sizing.py",
+      "language": "python",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/domain/snapshot.py",
+      "language": "python",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/ports/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/risk/ports/policy.py",
+      "language": "python",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/modules/tenant_workspace/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/kernel/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/kernel/currencies.py",
+      "language": "python",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/kernel/types.py",
+      "language": "python",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/observability/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/observability/telemetry.py",
+      "language": "python",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/security/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/standards/__init__.py",
+      "language": "python",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/transactions/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/transactions/database.py",
+      "language": "python",
+      "sizeLines": 544,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/transactions/financial.py",
+      "language": "python",
+      "sizeLines": 458,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/transactions/naming.py",
+      "language": "python",
+      "sizeLines": 108,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/transactions/security.py",
+      "language": "python",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/transactions/sqlite.py",
+      "language": "python",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/shared/transactions/temporal.py",
+      "language": "python",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/tooling/__init__.py",
+      "language": "python",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/api/src/trading_platform/tooling/identityVerification.py",
+      "language": "python",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "apps/api/src/trading_platform/__init__.py": [],
+    "apps/api/src/trading_platform/application/__init__.py": [],
+    "apps/api/src/trading_platform/application/common.py": [
+      "apps/api/src/trading_platform/modules/identity_access/application/auth.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/application/dashboardProjection.py": [],
+    "apps/api/src/trading_platform/application/identity.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/contracts/models.py",
+      "apps/api/src/trading_platform/contracts/security.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/application/researchProjection.py": [],
+    "apps/api/src/trading_platform/application/security.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/contracts/risk.py",
+      "apps/api/src/trading_platform/contracts/security.py",
+      "apps/api/src/trading_platform/modules/configuration_features/contracts/public.py",
+      "apps/api/src/trading_platform/modules/identity_access/application/auth.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/__init__.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/configuration.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/application/trading.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/contracts/commands.py",
+      "apps/api/src/trading_platform/modules/portfolio/contracts/public.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/configuration.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/application/worker.py": [
+      "apps/api/src/trading_platform/modules/backtest_simulation/contracts/public.py",
+      "apps/api/src/trading_platform/modules/configuration_features/contracts/public.py",
+      "apps/api/src/trading_platform/modules/execution_router/application/haltState.py",
+      "apps/api/src/trading_platform/modules/forecast_performance/application/service.py",
+      "apps/api/src/trading_platform/modules/identity_access/application/auth.py",
+      "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/__init__.py",
+      "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/catalog.py",
+      "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/public.py",
+      "apps/api/src/trading_platform/modules/platform_operations/contracts/recovery.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/application/workspace/__init__.py": [
+      "apps/api/src/trading_platform/application/workspace/core.py"
+    ],
+    "apps/api/src/trading_platform/application/workspace/auditReads.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/contracts/models.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/application/workspace/configuration.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/contracts/models.py",
+      "apps/api/src/trading_platform/modules/ai_orchestrator/application/gateway.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/application/workspace/core.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/application/workspace/auditReads.py",
+      "apps/api/src/trading_platform/application/workspace/configuration.py",
+      "apps/api/src/trading_platform/application/workspace/dashboard.py",
+      "apps/api/src/trading_platform/application/workspace/marketReads.py",
+      "apps/api/src/trading_platform/application/workspace/portfolioReads.py",
+      "apps/api/src/trading_platform/application/workspace/researchReads.py",
+      "apps/api/src/trading_platform/application/workspace/routing.py"
+    ],
+    "apps/api/src/trading_platform/application/workspace/dashboard.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/application/dashboardProjection.py",
+      "apps/api/src/trading_platform/modules/portfolio/contracts/public.py"
+    ],
+    "apps/api/src/trading_platform/application/workspace/marketReads.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/contracts/fx.py",
+      "apps/api/src/trading_platform/contracts/instruments.py",
+      "apps/api/src/trading_platform/modules/instrument_registry/contracts/__init__.py",
+      "apps/api/src/trading_platform/modules/instrument_registry/contracts/public.py",
+      "apps/api/src/trading_platform/modules/portfolio/contracts/public.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/application/workspace/portfolioReads.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/application/workspace/researchReads.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/application/researchProjection.py",
+      "apps/api/src/trading_platform/contracts/models.py",
+      "apps/api/src/trading_platform/contracts/strategyCatalog.py",
+      "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/__init__.py",
+      "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/catalog.py",
+      "apps/api/src/trading_platform/modules/platform_operations/contracts/jobs.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/application/workspace/routing.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/contracts/models.py",
+      "apps/api/src/trading_platform/modules/market_data/contracts/public.py",
+      "apps/api/src/trading_platform/modules/portfolio/contracts/public.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/bootstrap/__init__.py": [],
+    "apps/api/src/trading_platform/bootstrap/compositionRoot.py": [
+      "apps/api/src/trading_platform/application/identity.py",
+      "apps/api/src/trading_platform/application/security.py",
+      "apps/api/src/trading_platform/application/trading.py",
+      "apps/api/src/trading_platform/application/worker.py",
+      "apps/api/src/trading_platform/application/workspace/__init__.py",
+      "apps/api/src/trading_platform/contracts/administration.py",
+      "apps/api/src/trading_platform/contracts/identity.py",
+      "apps/api/src/trading_platform/contracts/trading.py",
+      "apps/api/src/trading_platform/contracts/worker.py",
+      "apps/api/src/trading_platform/contracts/workspace.py",
+      "apps/api/src/trading_platform/integrations/brokers/alpaca_paper/__init__.py",
+      "apps/api/src/trading_platform/integrations/brokers/ibkr_paper/__init__.py",
+      "apps/api/src/trading_platform/integrations/brokers/simulated/broker.py",
+      "apps/api/src/trading_platform/integrations/brokers/simulated/mockPaper.py",
+      "apps/api/src/trading_platform/modules/broker_gateway/application/service.py",
+      "apps/api/src/trading_platform/modules/execution_router/application/service.py",
+      "apps/api/src/trading_platform/modules/identity_access/application/oidc.py",
+      "apps/api/src/trading_platform/modules/identity_access/infrastructure/encryptedSecrets.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/bootstrap/seed.py": [
+      "apps/api/src/trading_platform/modules/identity_access/application/auth.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/bootstrap/settings.py": [],
+    "apps/api/src/trading_platform/contracts/__init__.py": [],
+    "apps/api/src/trading_platform/contracts/administration.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/contracts/brokers.py": [
+      "apps/api/src/trading_platform/contracts/commands.py"
+    ],
+    "apps/api/src/trading_platform/contracts/commands.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/contracts/fx.py": [
+      "apps/api/src/trading_platform/contracts/commands.py",
+      "apps/api/src/trading_platform/shared/kernel/currencies.py"
+    ],
+    "apps/api/src/trading_platform/contracts/identity.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/contracts/instruments.py": [
+      "apps/api/src/trading_platform/contracts/commands.py"
+    ],
+    "apps/api/src/trading_platform/contracts/models.py": [
+      "apps/api/src/trading_platform/contracts/commands.py"
+    ],
+    "apps/api/src/trading_platform/contracts/risk.py": [
+      "apps/api/src/trading_platform/contracts/commands.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/contracts/security.py": [
+      "apps/api/src/trading_platform/contracts/commands.py"
+    ],
+    "apps/api/src/trading_platform/contracts/strategyCatalog.py": [
+      "apps/api/src/trading_platform/contracts/commands.py"
+    ],
+    "apps/api/src/trading_platform/contracts/trading.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/contracts/worker.py": [],
+    "apps/api/src/trading_platform/contracts/workspace.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/integrations/__init__.py": [],
+    "apps/api/src/trading_platform/integrations/ai/__init__.py": [],
+    "apps/api/src/trading_platform/integrations/ai/disabled/__init__.py": [],
+    "apps/api/src/trading_platform/integrations/ai/disabled/provider.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/integrations/ai/ollama/provider.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/integrations/brokers/__init__.py": [],
+    "apps/api/src/trading_platform/integrations/brokers/alpaca_paper/__init__.py": [
+      "apps/api/src/trading_platform/integrations/brokers/alpaca_paper/adapter.py"
+    ],
+    "apps/api/src/trading_platform/integrations/brokers/alpaca_paper/adapter.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/integrations/brokers/ibkr_paper/__init__.py": [
+      "apps/api/src/trading_platform/integrations/brokers/ibkr_paper/adapter.py"
+    ],
+    "apps/api/src/trading_platform/integrations/brokers/ibkr_paper/adapter.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/integrations/brokers/simulated/__init__.py": [],
+    "apps/api/src/trading_platform/integrations/brokers/simulated/broker.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/integrations/brokers/simulated/mockPaper.py": [
+      "apps/api/src/trading_platform/integrations/brokers/simulated/broker.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/integrations/market_data/__init__.py": [],
+    "apps/api/src/trading_platform/integrations/market_data/syntheticFeed.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/__init__.py": [],
+    "apps/api/src/trading_platform/interfaces/http/__init__.py": [],
+    "apps/api/src/trading_platform/interfaces/http/app.py": [
+      "apps/api/src/trading_platform/bootstrap/compositionRoot.py",
+      "apps/api/src/trading_platform/bootstrap/settings.py",
+      "apps/api/src/trading_platform/contracts/trading.py",
+      "apps/api/src/trading_platform/interfaces/http/deps.py",
+      "apps/api/src/trading_platform/interfaces/http/errors.py",
+      "apps/api/src/trading_platform/interfaces/http/middleware/observability.py",
+      "apps/api/src/trading_platform/interfaces/http/middleware/security.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/ai.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/audit.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/brokers.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/events.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/health.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/identity.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/market.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/portfolio.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/research.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/risk.py",
+      "apps/api/src/trading_platform/interfaces/http/routes/trading.py",
+      "apps/api/src/trading_platform/interfaces/http/securityRoutes.py",
+      "apps/api/src/trading_platform/shared/observability/telemetry.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/cookies.py": [],
+    "apps/api/src/trading_platform/interfaces/http/deps.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/errors.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/middleware/__init__.py": [],
+    "apps/api/src/trading_platform/interfaces/http/middleware/observability.py": [],
+    "apps/api/src/trading_platform/interfaces/http/middleware/security.py": [
+      "apps/api/src/trading_platform/interfaces/http/errors.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/__init__.py": [],
+    "apps/api/src/trading_platform/interfaces/http/routes/ai.py": [
+      "apps/api/src/trading_platform/interfaces/http/deps.py",
+      "apps/api/src/trading_platform/interfaces/http/schemas.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/audit.py": [
+      "apps/api/src/trading_platform/interfaces/http/deps.py",
+      "apps/api/src/trading_platform/interfaces/http/schemas.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/brokers.py": [
+      "apps/api/src/trading_platform/contracts/brokers.py",
+      "apps/api/src/trading_platform/interfaces/http/deps.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/events.py": [
+      "apps/api/src/trading_platform/interfaces/http/deps.py",
+      "apps/api/src/trading_platform/interfaces/http/sse.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/health.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/identity.py": [
+      "apps/api/src/trading_platform/interfaces/http/cookies.py",
+      "apps/api/src/trading_platform/interfaces/http/deps.py",
+      "apps/api/src/trading_platform/interfaces/http/schemas.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/market.py": [
+      "apps/api/src/trading_platform/contracts/fx.py",
+      "apps/api/src/trading_platform/contracts/instruments.py",
+      "apps/api/src/trading_platform/interfaces/http/deps.py",
+      "apps/api/src/trading_platform/interfaces/http/schemas.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/portfolio.py": [
+      "apps/api/src/trading_platform/interfaces/http/deps.py",
+      "apps/api/src/trading_platform/interfaces/http/schemas.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/research.py": [
+      "apps/api/src/trading_platform/contracts/strategyCatalog.py",
+      "apps/api/src/trading_platform/interfaces/http/deps.py",
+      "apps/api/src/trading_platform/interfaces/http/schemas.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/risk.py": [
+      "apps/api/src/trading_platform/contracts/risk.py",
+      "apps/api/src/trading_platform/interfaces/http/deps.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/routes/trading.py": [
+      "apps/api/src/trading_platform/contracts/commands.py",
+      "apps/api/src/trading_platform/contracts/models.py",
+      "apps/api/src/trading_platform/interfaces/http/deps.py",
+      "apps/api/src/trading_platform/interfaces/http/schemas.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/schemas.py": [
+      "apps/api/src/trading_platform/contracts/models.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/securityRoutes.py": [
+      "apps/api/src/trading_platform/interfaces/http/cookies.py",
+      "apps/api/src/trading_platform/interfaces/http/securitySchemas.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/securitySchemas.py": [
+      "apps/api/src/trading_platform/contracts/security.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/http/sse.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/interfaces/jobs/__init__.py": [],
+    "apps/api/src/trading_platform/interfaces/jobs/worker.py": [
+      "apps/api/src/trading_platform/bootstrap/compositionRoot.py",
+      "apps/api/src/trading_platform/bootstrap/settings.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/__init__.py": [],
+    "apps/api/src/trading_platform/modules/ai_orchestrator/__init__.py": [],
+    "apps/api/src/trading_platform/modules/ai_orchestrator/application/gateway.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/ai_orchestrator/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/ai_orchestrator/ports/ai.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/audit_observability/__init__.py": [],
+    "apps/api/src/trading_platform/modules/audit_observability/contracts/__init__.py": [],
+    "apps/api/src/trading_platform/modules/audit_observability/contracts/decisionSnapshot.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/audit_observability/contracts/eventReplay.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/audit_observability/contracts/replay.py": [
+      "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/public.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/audit_observability/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/audit_observability/ports/events.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/backtest_simulation/__init__.py": [],
+    "apps/api/src/trading_platform/modules/backtest_simulation/contracts/__init__.py": [],
+    "apps/api/src/trading_platform/modules/backtest_simulation/contracts/public.py": [
+      "apps/api/src/trading_platform/modules/backtest_simulation/domain/engine.py"
+    ],
+    "apps/api/src/trading_platform/modules/backtest_simulation/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/backtest_simulation/domain/adverseFills.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/backtest_simulation/domain/engine.py": [
+      "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/public.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/backtest_simulation/domain/validatedBacktest.py": [
+      "apps/api/src/trading_platform/modules/backtest_simulation/domain/engine.py",
+      "apps/api/src/trading_platform/modules/market_data/contracts/public.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/backtest_simulation/domain/walkForward.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/broker_gateway/__init__.py": [],
+    "apps/api/src/trading_platform/modules/broker_gateway/application/__init__.py": [],
+    "apps/api/src/trading_platform/modules/broker_gateway/application/service.py": [
+      "apps/api/src/trading_platform/application/common.py",
+      "apps/api/src/trading_platform/modules/broker_gateway/contracts/__init__.py",
+      "apps/api/src/trading_platform/modules/broker_gateway/contracts/accountRegistry.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/broker_gateway/contracts/__init__.py": [],
+    "apps/api/src/trading_platform/modules/broker_gateway/contracts/accountRegistry.py": [
+      "apps/api/src/trading_platform/contracts/brokers.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py",
+      "apps/api/src/trading_platform/shared/transactions/security.py"
+    ],
+    "apps/api/src/trading_platform/modules/broker_gateway/contracts/capabilities.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/broker_gateway/contracts/destination.py": [
+      "apps/api/src/trading_platform/modules/broker_gateway/contracts/accountRegistry.py",
+      "apps/api/src/trading_platform/modules/broker_gateway/contracts/mockCapabilities.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/broker_gateway/contracts/mockCapabilities.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/broker_gateway/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/broker_gateway/domain/balances.py": [],
+    "apps/api/src/trading_platform/modules/broker_gateway/domain/connectivity.py": [],
+    "apps/api/src/trading_platform/modules/broker_gateway/domain/paperMode.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/broker_gateway/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/broker_gateway/ports/broker.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/compliance/__init__.py": [],
+    "apps/api/src/trading_platform/modules/compliance/contracts/__init__.py": [],
+    "apps/api/src/trading_platform/modules/compliance/contracts/public.py": [
+      "apps/api/src/trading_platform/modules/compliance/domain/policy.py"
+    ],
+    "apps/api/src/trading_platform/modules/compliance/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/compliance/domain/complianceAudit.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/compliance/domain/policy.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/compliance/domain/policyCatalog.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/compliance/domain/policyEligibility.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/compliance/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/compliance/ports/policy.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/configuration_features/__init__.py": [],
+    "apps/api/src/trading_platform/modules/configuration_features/contracts/__init__.py": [],
+    "apps/api/src/trading_platform/modules/configuration_features/contracts/public.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/modules/continuous_learning/__init__.py": [],
+    "apps/api/src/trading_platform/modules/continuous_learning/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/continuous_learning/ports/models.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/decision_engine/__init__.py": [],
+    "apps/api/src/trading_platform/modules/decision_engine/application/service.py": [
+      "apps/api/src/trading_platform/modules/audit_observability/contracts/replay.py",
+      "apps/api/src/trading_platform/modules/compliance/contracts/public.py",
+      "apps/api/src/trading_platform/modules/configuration_features/contracts/public.py",
+      "apps/api/src/trading_platform/modules/market_data/contracts/public.py",
+      "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/catalog.py",
+      "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/public.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/decision_engine/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/decision_engine/domain/approvalModes.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/decision_engine/domain/decisionClassification.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/decision_engine/domain/evidenceConsolidation.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/decision_engine/domain/signalConflict.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/execution_router/__init__.py": [],
+    "apps/api/src/trading_platform/modules/execution_router/application/haltControl.py": [
+      "apps/api/src/trading_platform/modules/execution_router/application/haltState.py",
+      "apps/api/src/trading_platform/modules/platform_operations/contracts/recovery.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/public.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/modules/execution_router/application/haltState.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/execution_router/application/service.py": [
+      "apps/api/src/trading_platform/modules/broker_gateway/contracts/destination.py",
+      "apps/api/src/trading_platform/modules/compliance/contracts/public.py",
+      "apps/api/src/trading_platform/modules/configuration_features/contracts/public.py",
+      "apps/api/src/trading_platform/modules/execution_router/application/haltControl.py",
+      "apps/api/src/trading_platform/modules/execution_router/application/haltState.py",
+      "apps/api/src/trading_platform/modules/market_data/contracts/public.py",
+      "apps/api/src/trading_platform/modules/platform_operations/contracts/jobs.py",
+      "apps/api/src/trading_platform/modules/portfolio/contracts/public.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/configuration.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/portfolios.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/protections.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/public.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/sizing.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/execution_router/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/execution_router/domain/brokerReconciliation.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/execution_router/domain/dispatchProtocol.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/execution_router/domain/orderCapabilities.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/execution_router/domain/orderTransitions.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/execution_router/domain/uncertainRecovery.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/execution_router/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/execution_router/ports/gateway.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/forecast_performance/__init__.py": [],
+    "apps/api/src/trading_platform/modules/forecast_performance/application/service.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/forecast_performance/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/forecast_performance/domain/datedReturns.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/forecast_performance/domain/metrics.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/forecast_performance/domain/periodAggregation.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/identity_access/__init__.py": [],
+    "apps/api/src/trading_platform/modules/identity_access/application/administration.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py",
+      "apps/api/src/trading_platform/shared/transactions/security.py"
+    ],
+    "apps/api/src/trading_platform/modules/identity_access/application/auth.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/modules/identity_access/application/enrollment.py": [
+      "apps/api/src/trading_platform/modules/identity_access/application/invitations.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py",
+      "apps/api/src/trading_platform/shared/transactions/security.py"
+    ],
+    "apps/api/src/trading_platform/modules/identity_access/application/invitations.py": [
+      "apps/api/src/trading_platform/modules/identity_access/application/auth.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py",
+      "apps/api/src/trading_platform/shared/transactions/security.py"
+    ],
+    "apps/api/src/trading_platform/modules/identity_access/application/oidc.py": [
+      "apps/api/src/trading_platform/modules/identity_access/application/auth.py",
+      "apps/api/src/trading_platform/modules/identity_access/application/enrollment.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/modules/identity_access/infrastructure/encryptedSecrets.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/security.py"
+    ],
+    "apps/api/src/trading_platform/modules/identity_access/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/identity_access/ports/secrets.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/instrument_registry/__init__.py": [],
+    "apps/api/src/trading_platform/modules/instrument_registry/contracts/__init__.py": [],
+    "apps/api/src/trading_platform/modules/instrument_registry/contracts/public.py": [
+      "apps/api/src/trading_platform/contracts/instruments.py",
+      "apps/api/src/trading_platform/modules/instrument_registry/domain/identity.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/modules/instrument_registry/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/instrument_registry/domain/identity.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/instrument_registry/domain/marketSessions.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/instrument_registry/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/instrument_registry/ports/catalog.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/instrument_registry/ports/fx.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/market_data/__init__.py": [],
+    "apps/api/src/trading_platform/modules/market_data/contracts/feed.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/market_data/contracts/fx.py": [
+      "apps/api/src/trading_platform/contracts/fx.py",
+      "apps/api/src/trading_platform/modules/market_data/domain/fx.py",
+      "apps/api/src/trading_platform/modules/market_data/infrastructure/__init__.py",
+      "apps/api/src/trading_platform/modules/market_data/infrastructure/fxRepository.py",
+      "apps/api/src/trading_platform/shared/kernel/currencies.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/modules/market_data/contracts/public.py": [
+      "apps/api/src/trading_platform/modules/market_data/domain/normalization.py",
+      "apps/api/src/trading_platform/modules/market_data/domain/quality.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/market_data/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/market_data/domain/fx.py": [
+      "apps/api/src/trading_platform/shared/kernel/currencies.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/market_data/domain/normalization.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/market_data/domain/quality.py": [
+      "apps/api/src/trading_platform/modules/market_data/domain/normalization.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/market_data/infrastructure/__init__.py": [],
+    "apps/api/src/trading_platform/modules/market_data/infrastructure/fxRepository.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/financial.py"
+    ],
+    "apps/api/src/trading_platform/modules/market_data/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/market_data/ports/data.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/__init__.py": [],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/__init__.py": [],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/catalog.py": [
+      "apps/api/src/trading_platform/contracts/strategyCatalog.py",
+      "apps/api/src/trading_platform/modules/configuration_features/contracts/public.py",
+      "apps/api/src/trading_platform/modules/opportunity_strategy/domain/catalog.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/contracts/public.py": [
+      "apps/api/src/trading_platform/modules/opportunity_strategy/domain/catalog.py",
+      "apps/api/src/trading_platform/modules/opportunity_strategy/domain/strategy.py"
+    ],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/domain/catalog.py": [
+      "apps/api/src/trading_platform/modules/opportunity_strategy/domain/strategy.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/domain/indicators.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/domain/opportunityScan.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/domain/signalRules.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/domain/strategy.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/opportunity_strategy/ports/strategy.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/platform_operations/__init__.py": [],
+    "apps/api/src/trading_platform/modules/platform_operations/contracts/jobs.py": [
+      "apps/api/src/trading_platform/modules/configuration_features/contracts/public.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/platform_operations/contracts/recovery.py": [],
+    "apps/api/src/trading_platform/modules/platform_operations/infrastructure/__init__.py": [],
+    "apps/api/src/trading_platform/modules/platform_operations/infrastructure/recovery.py": [
+      "apps/api/src/trading_platform/modules/platform_operations/contracts/recovery.py"
+    ],
+    "apps/api/src/trading_platform/modules/platform_operations/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/platform_operations/ports/notification.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/portfolio/__init__.py": [],
+    "apps/api/src/trading_platform/modules/portfolio/contracts/public.py": [
+      "apps/api/src/trading_platform/modules/portfolio/domain/accounting.py",
+      "apps/api/src/trading_platform/shared/kernel/currencies.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/portfolio/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/portfolio/domain/accounting.py": [],
+    "apps/api/src/trading_platform/modules/portfolio/domain/currencyValuation.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/portfolio/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/portfolio/ports/repository.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/reporting_analytics/__init__.py": [],
+    "apps/api/src/trading_platform/modules/reporting_analytics/application/researchAnalytics.py": [],
+    "apps/api/src/trading_platform/modules/risk/__init__.py": [],
+    "apps/api/src/trading_platform/modules/risk/contracts/__init__.py": [],
+    "apps/api/src/trading_platform/modules/risk/contracts/configuration.py": [
+      "apps/api/src/trading_platform/contracts/risk.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py"
+    ],
+    "apps/api/src/trading_platform/modules/risk/contracts/portfolios.py": [
+      "apps/api/src/trading_platform/modules/risk/contracts/configuration.py",
+      "apps/api/src/trading_platform/modules/risk/domain/portfolioPolicy.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/risk/contracts/protections.py": [
+      "apps/api/src/trading_platform/modules/risk/domain/protections.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/risk/contracts/public.py": [
+      "apps/api/src/trading_platform/modules/market_data/contracts/public.py",
+      "apps/api/src/trading_platform/modules/portfolio/contracts/public.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/configuration.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/portfolios.py",
+      "apps/api/src/trading_platform/modules/risk/domain/policies.py",
+      "apps/api/src/trading_platform/modules/risk/domain/snapshot.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/risk/contracts/sizing.py": [
+      "apps/api/src/trading_platform/modules/portfolio/contracts/public.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/configuration.py",
+      "apps/api/src/trading_platform/modules/risk/contracts/public.py",
+      "apps/api/src/trading_platform/modules/risk/domain/sizing.py",
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/risk/domain/__init__.py": [],
+    "apps/api/src/trading_platform/modules/risk/domain/policies.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/risk/domain/portfolioPolicy.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/risk/domain/protections.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/risk/domain/sizing.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/risk/domain/snapshot.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/risk/ports/__init__.py": [],
+    "apps/api/src/trading_platform/modules/risk/ports/policy.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/modules/tenant_workspace/__init__.py": [],
+    "apps/api/src/trading_platform/shared/__init__.py": [],
+    "apps/api/src/trading_platform/shared/kernel/__init__.py": [],
+    "apps/api/src/trading_platform/shared/kernel/currencies.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py"
+    ],
+    "apps/api/src/trading_platform/shared/kernel/types.py": [],
+    "apps/api/src/trading_platform/shared/observability/__init__.py": [],
+    "apps/api/src/trading_platform/shared/observability/telemetry.py": [],
+    "apps/api/src/trading_platform/shared/security/__init__.py": [],
+    "apps/api/src/trading_platform/shared/standards/__init__.py": [],
+    "apps/api/src/trading_platform/shared/transactions/__init__.py": [],
+    "apps/api/src/trading_platform/shared/transactions/database.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/standards/__init__.py",
+      "apps/api/src/trading_platform/shared/transactions/temporal.py"
+    ],
+    "apps/api/src/trading_platform/shared/transactions/financial.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/transactions/database.py",
+      "apps/api/src/trading_platform/shared/transactions/temporal.py"
+    ],
+    "apps/api/src/trading_platform/shared/transactions/naming.py": [
+      "apps/api/src/trading_platform/shared/standards/__init__.py"
+    ],
+    "apps/api/src/trading_platform/shared/transactions/security.py": [
+      "apps/api/src/trading_platform/shared/transactions/database.py",
+      "apps/api/src/trading_platform/shared/transactions/temporal.py"
+    ],
+    "apps/api/src/trading_platform/shared/transactions/sqlite.py": [
+      "apps/api/src/trading_platform/shared/kernel/types.py",
+      "apps/api/src/trading_platform/shared/standards/__init__.py"
+    ],
+    "apps/api/src/trading_platform/shared/transactions/temporal.py": [],
+    "apps/api/src/trading_platform/tooling/__init__.py": [],
+    "apps/api/src/trading_platform/tooling/identityVerification.py": []
+  }
+}
