@@ -256,7 +256,7 @@ KIROEOF
   if [[ "$id" == "devin" ]]; then
     printf '\n  Tip: for auto-update hooks and the namespaced /understand-anything:* skills,\n'
     printf '       install as a Devin plugin instead:\n'
-    printf '       devin plugins install EQ-LABS-TECH/understand-anything#understand-anything-plugin\n'
+    printf '       devin plugins install EQ-LABS-TECH/understand-anything#source/marketplace/plugins/understand-anything\n'
   fi
 }
 

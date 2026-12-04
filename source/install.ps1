@@ -268,7 +268,7 @@ function Cmd-Install([string]$Id) {
     if ($Id -eq 'devin') {
         Write-Host "`n  Tip: for auto-update hooks and the namespaced /understand-anything:* skills,"
         Write-Host '       install as a Devin plugin instead:'
-        Write-Host '       devin plugins install EQ-LABS-TECH/understand-anything#understand-anything-plugin'
+        Write-Host '       devin plugins install EQ-LABS-TECH/understand-anything#source/marketplace/plugins/understand-anything'
     }
 }
 
