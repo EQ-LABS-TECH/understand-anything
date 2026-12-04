@@ -477,7 +477,7 @@ server.registerTool(
         const guidance = viewer.configured
           ? `Configured Viewer directory: ${viewer.packageDir}. Missing: ${missingArtifacts.join(", ")}.`
           : `Workspace Viewer directory: ${viewer.packageDir}. Missing: ${missingArtifacts.join(", ")}. Set UNDERSTAND_ANYTHING_VIEWER_DIR to an extracted Viewer distribution or build it with: pnpm --filter understand-anything-viewer build`;
-        return errorResult(`Viewer distribution not found or incomplete.\\n${guidance}`);
+        return errorResult(`Viewer distribution not found or incomplete.\n${guidance}`);
       }
 
       const url = await startDashboard(root, port, viewer.bin);
