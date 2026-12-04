@@ -239,7 +239,7 @@ VS Code với GitHub Copilot (v1.108+) tự động phát hiện plugin qua `.co
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:understand-anything-plugin
+copilot plugin install EQ-LABS-TECH/understand-anything:source/marketplace/plugins/understand-anything
 ```
 
 ### Kiro CLI / IDE

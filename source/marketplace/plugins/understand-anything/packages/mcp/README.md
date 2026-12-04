@@ -124,7 +124,7 @@ server.
 This runs the multi-agent pipeline and writes `.ua/knowledge-graph.json`,
 `meta.json`, and `config.json` into the target repo.
 
-**Option A′ — inside Devin itself:** install `understand-anything-plugin` as a
+**Option A′ — inside Devin itself:** install the `understand-anything` plugin as a
 Devin plugin (Devin loads it through its Claude-plugin compatibility). It ships
 the same pipeline as `/understand-anything:understand` plus a post-commit hook
 that keeps the graph fresh automatically — the graphs this server serves:
