@@ -29,18 +29,23 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: source/pnpm-lock.yaml
+          cache-dependency-path: |
+            source/pnpm-lock.yaml
+            source/marketplace/plugins/understand-anything/pnpm-lock.yaml
       - name: Install dependencies
         working-directory: source
+        run: pnpm install
+      - name: Install plugin workspace dependencies
+        working-directory: source/marketplace/plugins/understand-anything
         run: pnpm install
       - name: Build homepage
         working-directory: source
         run: pnpm --filter homepage build
       - name: Build core
-        working-directory: source
+        working-directory: source/marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/core build
       - name: Build demo dashboard
-        working-directory: source
+        working-directory: source/marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/dashboard build:demo
         env:
           VITE_GRAPH_URL: ${{ vars.DEMO_GRAPH_URL }}
