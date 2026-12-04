@@ -14,7 +14,7 @@ Este documento registra el diagnóstico estático y fija el contrato objetivo. N
 
 ## 2. Estado de referencia
 
-El análisis se realizó sobre `main` en el commit indicado. El checkout local fue contrastado por el usuario y coincide con ese SHA.
+Los apartados 2.1–2.7 describen el estado de referencia auditado sobre `main` en el commit indicado; no representan el estado actual de la rama de trabajo. El checkout local fue contrastado por el usuario y coincide con ese SHA.
 
 ### 2.1 Workspaces
 
@@ -66,9 +66,9 @@ Conclusión: mantener Dashboard privado es correcto si solo es una dependencia d
 
 ### 2.6 Metadatos de origen heredados
 
-El repositorio correcto contiene referencias versionadas a `Egonex-AI/Understand-Anything` en metadatos, manifiestos y documentación, incluyendo `source/package.json`, los manifiestos MCP/Viewer y el manifiesto del plugin.
+En el estado de referencia se encontraron URLs heredadas de `Egonex-AI/Understand-Anything` en metadatos y documentación. Durante la implementación se actualizaron las URLs de repositorio, homepage, issues, instalación, Viewer y Star History a `EQ-LABS-TECH/understand-anything`.
 
-Estas referencias identifican el origen heredado del proyecto. No cambian cuál es el repositorio auditado: el repositorio de trabajo es `EQ-LABS-TECH/understand-anything`. Antes de modificar el campo `author` se debe confirmar el titular/atribución que corresponde. Las URLs de repositorio, homepage, issues e instrucciones de instalación sí deben alinearse con el repositorio vigente cuando se apruebe ese cambio.
+La atribución `author` / `owner` se conserva como estaba porque la titularidad no ha sido confirmada. La referencia histórica al origen del proyecto no debe confundirse con el repositorio vigente de trabajo.
 
 ### 2.7 Versiones y automatización
 
