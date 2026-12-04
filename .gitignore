@@ -1,24 +1,25 @@
-node_modules
-dist
-.understand-anything
-*.tsbuildinfo
-.DS_Store
-.env
-.env.*
-coverage/
-benchmark-results/
-*.log
-__pycache__/
-.claude/
-.worktrees/
-homepage/public/demo/
-.private/
-.venv/
-venv/
-*.pyc
-*.pyo
-Thumbs.db
-*.tgz
-
+﻿# Backups
 /backups/
+
+# Dependencias y compilados
+**/node_modules/
+**/dist/
+**/coverage/
+
+# Repositorios Git anidados
 **/.git/
+
+# Entornos y datos privados
+**/.venv/
+**/venv/
+**/.private/
+**/.env
+**/.env.*
+
+# Cachés y archivos temporales
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.log
+**/.DS_Store
+**/Thumbs.db
