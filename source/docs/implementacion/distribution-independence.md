@@ -330,6 +330,9 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 - Skill depende de Core mediante `workspace:*`; MCP depende tanto de Core como de Skill mediante el mismo protocolo.
 - La secuencia de publicación, si se aprueba publicar estos paquetes en un registry, debe respetar el grafo: WASM primero, Core después, Skill y finalmente MCP. No se ejecutó ni autorizó ninguna publicación.
 - Los paquetes WASM deben incluir sus binarios `.wasm` en el tarball; Core debe conservar las dependencias de runtime necesarias para resolverlos mediante Node.js.
+- Core resuelve cada gramática con `createRequire(import.meta.url)` y `require.resolve(<paquete>/<archivo>.wasm)`. Los paquetes WASM no declaran `exports`, por lo que el subpath del binario depende de que el archivo figure en `files` y esté presente en el tarball.
+- Los manifiestos WASM incluyen los binarios en `files`. Dart incorpora también `LICENSE` y declara `SEE LICENSE IN LICENSE`: el manifiesto upstream declara `ISC`, pero su archivo `LICENSE` contiene texto MIT. Esta discrepancia queda como bloqueo de revisión legal antes de publicar; no se debe inferir una licencia SPDX distinta del archivo distribuido.
+- Swift incluye el archivo `LICENSE` del repositorio `alex-pinkus/tree-sitter-swift` y fija el commit de la gramática en `.swift-grammar-pin`. El binario distribuido procede del paquete `@plurnk/plurnk-mimetypes-text-swift@0.2.3`; la procedencia exacta del artefacto debe mantenerse documentada.
 - Dashboard es privado y Viewer lo consume durante el build. No forma parte de la cadena de dependencias runtime publicada de Core/Skill/MCP.
 - **Pendiente de validación:** inspeccionar los manifiestos dentro de cada tarball real y probar una instalación limpia sin workspace pnpm. La sustitución de `workspace:*` se considera una expectativa del empaquetador, no una validación ya ejecutada.
 
