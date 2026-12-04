@@ -316,3 +316,27 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - La Skill de Dashboard obtiene la versión del Viewer desde `packages/viewer/package.json`, no desde la versión del plugin, respetando el versionado independiente de los paquetes.
 - Las Skills principales y de Dashboard reconocen también la ruta de checkout creada por el instalador predeterminado.
 - **Pendiente de validación:** revisar los cambios en los entornos de cada plataforma y ejecutar builds, pruebas y empaquetados en la fase final. No se ejecutaron en esta etapa.
+
+### 9.12 Contrato de dependencias para distribución npm
+
+Los manifiestos actuales establecen esta cadena de dependencias de publicación:
+
+`@understand-anything/tree-sitter-dart-wasm` y `@understand-anything/tree-sitter-swift-wasm`
+→ `@understand-anything/core`
+→ `@understand-anything/skill`
+→ `@understand-anything/mcp`
+
+- Core declara los dos paquetes WASM como dependencias de runtime mediante `workspace:*`; al empaquetar desde el workspace pnpm, esas referencias deben quedar convertidas en versiones concretas en el manifiesto del tarball.
+- Skill depende de Core mediante `workspace:*`; MCP depende tanto de Core como de Skill mediante el mismo protocolo.
+- La secuencia de publicación, si se aprueba publicar estos paquetes en un registry, debe respetar el grafo: WASM primero, Core después, Skill y finalmente MCP. No se ejecutó ni autorizó ninguna publicación.
+- Los paquetes WASM deben incluir sus binarios `.wasm` en el tarball; Core debe conservar las dependencias de runtime necesarias para resolverlos mediante Node.js.
+- Dashboard es privado y Viewer lo consume durante el build. No forma parte de la cadena de dependencias runtime publicada de Core/Skill/MCP.
+- **Pendiente de validación:** inspeccionar los manifiestos dentro de cada tarball real y probar una instalación limpia sin workspace pnpm. La sustitución de `workspace:*` se considera una expectativa del empaquetador, no una validación ya ejecutada.
+
+### 9.13 Versionado y compatibilidad entre artefactos
+
+- Los manifiestos mantienen versionado independiente: Core y los paquetes WASM usan actualmente `0.1.0`; Skill y Viewer usan `2.9.8`; MCP usa `2.9.7`.
+- No se deben igualar versiones automáticamente: cada paquete tiene ciclo de publicación propio.
+- El protocolo `workspace:*` genera dependencias exactas al empaquetar; por ello, cada publicación de Skill o MCP debe consumir versiones de Core/WASM que ya estén publicadas y disponibles en el registry configurado.
+- Antes de publicar, se debe confirmar que las versiones declaradas por los tarballs dependientes coinciden con artefactos existentes y compatibles. La política de compatibilidad y el registry siguen pendientes de decisión.
+
