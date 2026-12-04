@@ -27,6 +27,7 @@
     "zod": "^4.3.6"
   },
   "scripts": {
+    "prepack": "pnpm --filter @understand-anything/core build && pnpm --filter @understand-anything/skill exec tsc",
     "test": "vitest run"
   },
   "devDependencies": {
