@@ -227,7 +227,7 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source/marketplace/plugins/understand-anything
+copilot plugin install EQ-LABS-TECH/understand-anything:source
 ```
 
 ### Kiro CLI / IDE

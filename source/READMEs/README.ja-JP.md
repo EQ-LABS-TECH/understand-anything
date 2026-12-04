@@ -230,7 +230,7 @@ GitHub Copilot拡張機能（v1.108+）をインストールしたVS Codeは、`
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source/marketplace/plugins/understand-anything
+copilot plugin install EQ-LABS-TECH/understand-anything:source
 ```
 
 ### Kiro CLI / IDE

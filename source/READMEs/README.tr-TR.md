@@ -228,7 +228,7 @@ Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıda
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source/marketplace/plugins/understand-anything
+copilot plugin install EQ-LABS-TECH/understand-anything:source
 ```
 
 ### Kiro CLI / IDE
