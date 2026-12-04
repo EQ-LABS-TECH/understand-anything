@@ -19,7 +19,7 @@ cd /tmp/tree-sitter-swift
 git checkout d42e9bb24646c4dbf1f5ec476a35b96d817da448
 npx -y tree-sitter-cli@0.26.9 build --wasm --output tree-sitter-swift.wasm .
 cp tree-sitter-swift.wasm \
-   /path/to/understand-anything-plugin/packages/tree-sitter-swift-wasm/
+   /path/to/understand-anything/source/marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/
 ```
 
 Verify the resulting wasm:

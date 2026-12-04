@@ -38,7 +38,7 @@ head -c 30 tree-sitter-dart.wasm | xxd | head -1
 - Grammar source: `UserNobody14/tree-sitter-dart`, version `1.0.0` — `grammar.js`
   unchanged, only the wasm artifact is regenerated.
 - Built with: `tree-sitter-cli@0.26.x`, `wasi-sdk-29-arm64-macos`.
-- License file: MIT, copyright `UserNobody14 and others` (2020–2023).\n- **Release review required:** the upstream repository's `package.json` declares\n  `ISC`, while its `LICENSE` file contains MIT license text. This package\n  includes that upstream `LICENSE` and records `MIT` in its manifest; confirm\n  the intended licensing metadata before publishing.
+- License file: MIT text, copyright `UserNobody14 and others` (2020–2023).\n- **Release review required:** the upstream repository's `package.json` declares\n  `ISC`, while its `LICENSE` file contains MIT license text. This package\n  includes that upstream `LICENSE` and uses `SEE LICENSE IN LICENSE` in its manifest to avoid contradicting the upstream package metadata; confirm\n  the intended licensing metadata before publishing.
 
 ## When to remove this package
 
