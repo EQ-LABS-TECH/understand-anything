@@ -283,7 +283,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 
 - Los manifiestos de Claude Code, Copilot y Cursor se conservan dentro de `source/`; no deben existir copias equivalentes en la raíz del repositorio.
 - Claude Code utiliza `source/.claude-plugin/marketplace.json` y `source/.claude-plugin/plugin.json`. El marketplace apunta mediante ruta relativa a `./marketplace/plugins/understand-anything`.
-- Copilot conserva `source/.copilot-plugin/plugin.json` para la integración de VS Code y `source/.github/plugin.json` para Copilot CLI. Ambos manifiestos apuntan a Skills y agentes bajo `source/marketplace/plugins/understand-anything`.
+- Copilot conserva `source/.copilot-plugin/plugin.json` para la integración de VS Code y `source/.github/plugin/plugin.json` para Copilot CLI. Ambos manifiestos apuntan a Skills y agentes bajo `source/marketplace/plugins/understand-anything`.
 - Cursor conserva `source/.cursor-plugin/plugin.json`, con las rutas de Skills y agentes relativas a `source/`.
 - La implementación compartida (Skills, agentes, hooks y paquetes) permanece en `source/marketplace/plugins/understand-anything/`; los manifiestos de plataforma no duplican esa implementación.
 - **Pendiente de validación:** validar cada manifiesto con las herramientas oficiales de su plataforma y realizar una instalación limpia desde el repositorio remoto.
@@ -310,7 +310,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - El README de MCP ahora documenta los comandos desde la raíz real del workspace del plugin y distingue el flujo de desarrollo de una instalación externa. El paquete MCP continúa pendiente de un contrato de distribución independiente.
 - Los ejemplos de configuración MCP y sus enlaces de documentación se actualizaron a las rutas actuales del repositorio.
 - Copilot CLI instala `source/` como raíz del plugin porque allí se encuentra `source/.github/plugin/plugin.json`; las rutas `skills` y `agents` del manifiesto resuelven los recursos compartidos bajo `source/marketplace/plugins/understand-anything/`. VS Code conserva su manifiesto `.copilot-plugin/plugin.json` y su flujo de marketplaces, separado de los comandos interactivos de Copilot CLI.
-- Se actualizaron las instrucciones equivalentes en los README traducidos.
+- Se actualizaron las instrucciones de instalación de Copilot CLI en los README en inglés y español; las demás traducciones conservan el comando anterior y quedan pendientes de sincronización.
 - El README raíz identifica `source/.github/` como ubicación actual de los workflows y plantillas, sin presentarla como configuración activa en la raíz del repositorio.
 - El bootstrap de las Skills usa exclusivamente `pnpm install --frozen-lockfile`; se eliminó el fallback a una instalación no bloqueada que podía resolver versiones distintas y modificar el lockfile.
 - La Skill de Dashboard obtiene la versión del Viewer desde `packages/viewer/package.json`, no desde la versión del plugin, respetando el versionado independiente de los paquetes.
