@@ -9,7 +9,11 @@
   "plugins": [
     {
       "name": "understand-anything",
-      "source": "./marketplace/plugins/understand-anything"
+      "source": {
+        "source": "git-subdir",
+        "url": "EQ-LABS-TECH/understand-anything",
+        "path": "source/marketplace/plugins/understand-anything"
+      }
     }
   ]
 }

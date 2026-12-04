@@ -107,7 +107,7 @@ Understand Anything — это [плагин для Claude Code](https://code.cl
 ### 1. Установите плагин
 
 ```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -185,7 +185,7 @@ Understand-Anything работает с несколькими платформ�
 ### Claude Code (нативно)
 
 ```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 

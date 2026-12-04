@@ -108,7 +108,7 @@ Point `/understand-knowledge` at a [Karpathy-pattern LLM wiki](https://gist.gith
 ### 1. Install the plugin
 
 ```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -188,7 +188,7 @@ Understand-Anything works across multiple AI coding platforms.
 ### Claude Code (Native)
 
 ```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 

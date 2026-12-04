@@ -106,7 +106,7 @@ Understand Anything은 [Claude Code Plugin](https://code.claude.com/docs/en/plug
 ### 1. 플러그인 설치
 
 ```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -184,7 +184,7 @@ Understand-Anything은 다양한 AI 코딩 플랫폼에서 사용할 수 있습�
 ### Claude Code (네이티브)
 
 ```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 

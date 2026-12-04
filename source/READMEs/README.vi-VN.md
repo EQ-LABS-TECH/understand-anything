@@ -107,7 +107,7 @@ Trỏ `/understand-knowledge` vào một [wiki LLM kiểu Karpathy](https://gist
 ### 1. Cài đặt plugin
 
 ```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -187,7 +187,7 @@ Understand-Anything hoạt động trên nhiều nền tảng AI coding.
 ### Claude Code (Bản địa)
 
 ```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 

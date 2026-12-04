@@ -282,7 +282,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 ### 9.8 Manifiestos de plataforma dentro de `source/`
 
 - Los manifiestos de Claude Code, Copilot y Cursor se conservan dentro de `source/`; no deben existir copias equivalentes en la raíz del repositorio.
-- Claude Code utiliza `source/.claude-plugin/marketplace.json` y `source/.claude-plugin/plugin.json`. El marketplace apunta mediante ruta relativa a `./marketplace/plugins/understand-anything`.
+- Claude Code utiliza `source/.claude-plugin/marketplace.json` y `source/.claude-plugin/plugin.json`. Como el marketplace se publica desde un subdirectorio del repositorio, los README lo agregan mediante la URL directa al JSON; su entrada usa `git-subdir` para obtener `source/marketplace/plugins/understand-anything` sin depender de rutas relativas descargadas desde una URL.
 - Copilot conserva `source/.copilot-plugin/plugin.json` para la integración de VS Code y `source/.github/plugin/plugin.json` para Copilot CLI. Ambos manifiestos apuntan a Skills y agentes bajo `source/marketplace/plugins/understand-anything`.
 - Cursor conserva `source/.cursor-plugin/plugin.json`, con las rutas de Skills y agentes relativas a `source/`.
 - La implementación compartida (Skills, agentes, hooks y paquetes) permanece en `source/marketplace/plugins/understand-anything/`; los manifiestos de plataforma no duplican esa implementación.
