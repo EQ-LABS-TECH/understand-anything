@@ -328,6 +328,7 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 
 - Core declara los dos paquetes WASM como dependencias de runtime mediante `workspace:*`; al empaquetar desde el workspace pnpm, esas referencias deben quedar convertidas en versiones concretas en el manifiesto del tarball.
 - Skill depende de Core mediante `workspace:*`; MCP depende tanto de Core como de Skill mediante el mismo protocolo.
+- El paquete npm `@understand-anything/skill` es la biblioteca runtime consumida por MCP: su manifiesto publica `dist/` y excluye deliberadamente `skills/`, `agents/`, `hooks/` y los manifiestos de plataforma. La instalación del plugin de cada plataforma consume el árbol del repositorio mediante sus manifiestos, no este tarball npm. No confundir ambos canales.
 - La secuencia de publicación, si se aprueba publicar estos paquetes en un registry, debe respetar el grafo: WASM primero, Core después, Skill y finalmente MCP. No se ejecutó ni autorizó ninguna publicación.
 - Los paquetes WASM deben incluir sus binarios `.wasm` en el tarball; Core debe conservar las dependencias de runtime necesarias para resolverlos mediante Node.js.
 - Core resuelve cada gramática con `createRequire(import.meta.url)` y `require.resolve(<paquete>/<archivo>.wasm)`. Los paquetes WASM no declaran `exports`, por lo que el subpath del binario depende de que el archivo figure en `files` y esté presente en el tarball.
