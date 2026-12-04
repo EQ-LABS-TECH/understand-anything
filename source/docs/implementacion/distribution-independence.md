@@ -231,3 +231,8 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Esto reduce el riesgo de generar un paquete vacío o incompleto cuando el empaquetado se ejecuta sin un build previo explícito.
 - La modificación está versionada en la rama `feat/distribution-independence`.
 - **Pendiente de validación:** ejecutar `pnpm pack --dry-run` y comprobar el contenido del tarball en un entorno con dependencias instaladas. No se afirma que el empaquetado haya sido probado.
+### 9.2 Documentación del Viewer
+
+- Se actualizaron los dos enlaces del README del Viewer que todavía apuntaban al repositorio anterior.
+- Los enlaces de uso y descarga ahora apuntan a `EQ-LABS-TECH/understand-anything`.
+- No se modificó el mecanismo de distribución del Viewer; sigue pendiente decidir y validar si se conserva exclusivamente el tarball de GitHub Release.
