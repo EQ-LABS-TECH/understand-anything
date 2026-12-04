@@ -309,7 +309,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 
 - El README de MCP ahora documenta los comandos desde la raíz real del workspace del plugin y distingue el flujo de desarrollo de una instalación externa. El paquete MCP continúa pendiente de un contrato de distribución independiente.
 - Los ejemplos de configuración MCP y sus enlaces de documentación se actualizaron a las rutas actuales del repositorio.
-- Las instrucciones de Copilot CLI ahora apuntan al subdirectorio real del plugin. Las instrucciones de VS Code usan el flujo de instalación de marketplaces de VS Code, separado de los comandos interactivos de Copilot CLI.
+- Copilot CLI instala `source/` como raíz del plugin porque allí se encuentra `source/.github/plugin/plugin.json`; las rutas `skills` y `agents` del manifiesto resuelven los recursos compartidos bajo `source/marketplace/plugins/understand-anything/`. VS Code conserva su manifiesto `.copilot-plugin/plugin.json` y su flujo de marketplaces, separado de los comandos interactivos de Copilot CLI.
 - Se actualizaron las instrucciones equivalentes en los README traducidos.
 - El README raíz identifica `source/.github/` como ubicación actual de los workflows y plantillas, sin presentarla como configuración activa en la raíz del repositorio.
 - El bootstrap de las Skills usa exclusivamente `pnpm install --frozen-lockfile`; se eliminó el fallback a una instalación no bloqueada que podía resolver versiones distintas y modificar el lockfile.
