@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "understand-anything",
-      "source": "./understand-anything-plugin"
+      "source": "./marketplace/plugins/understand-anything"
     }
   ]
 }

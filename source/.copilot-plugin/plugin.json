@@ -9,6 +9,6 @@
   "repository": "https://github.com/EQ-LABS-TECH/understand-anything",
   "license": "MIT",
   "keywords": ["codebase-analysis", "knowledge-graph", "architecture", "onboarding", "dashboard"],
-  "skills": "./understand-anything-plugin/skills/",
-  "agents": "./understand-anything-plugin/agents/"
+  "skills": "./marketplace/plugins/understand-anything/skills/",
+  "agents": "./marketplace/plugins/understand-anything/agents/"
 }
