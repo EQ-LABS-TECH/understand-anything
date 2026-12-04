@@ -21,13 +21,31 @@ describe("resolveViewerPaths", () => {
     );
   });
 
+  it("uses the environment variable when no explicit directory is passed", () => {
+    const previous = process.env.UNDERSTAND_ANYTHING_VIEWER_DIR;
+    process.env.UNDERSTAND_ANYTHING_VIEWER_DIR = "/opt/configured-viewer";
+
+    try {
+      const viewer = resolveViewerPaths({ fallbackDir: "/workspace/packages/viewer" });
+
+      expect(viewer.packageDir).toBe(path.resolve("/opt/configured-viewer"));
+      expect(viewer.configured).toBe(true);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.UNDERSTAND_ANYTHING_VIEWER_DIR;
+      } else {
+        process.env.UNDERSTAND_ANYTHING_VIEWER_DIR = previous;
+      }
+    }
+  });
+
   it("uses the workspace fallback only when no directory is configured", () => {
     const viewer = resolveViewerPaths({
       configuredDir: "",
       fallbackDir: "/workspace/packages/viewer",
     });
 
-    expect(viewer.packageDir).toBe("/workspace/packages/viewer");
+    expect(viewer.packageDir).toBe(path.resolve("/workspace/packages/viewer"));
     expect(viewer.configured).toBe(false);
   });
 
