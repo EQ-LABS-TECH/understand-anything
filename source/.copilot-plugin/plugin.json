@@ -5,8 +5,8 @@
   "author": {
     "name": "Egonex"
   },
-  "homepage": "https://github.com/Egonex-AI/Understand-Anything",
-  "repository": "https://github.com/Egonex-AI/Understand-Anything",
+  "homepage": "https://github.com/EQ-LABS-TECH/understand-anything",
+  "repository": "https://github.com/EQ-LABS-TECH/understand-anything",
   "license": "MIT",
   "keywords": ["codebase-analysis", "knowledge-graph", "architecture", "onboarding", "dashboard"],
   "skills": "./understand-anything-plugin/skills/",
