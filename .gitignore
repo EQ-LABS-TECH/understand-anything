@@ -5,6 +5,9 @@
 **/node_modules/
 **/dist/
 **/coverage/
+benchmark-results/
+*.tsbuildinfo
+*.tgz
 
 # Repositorios Git anidados
 **/.git/
@@ -15,6 +18,8 @@
 **/.private/
 **/.env
 **/.env.*
+.env
+.env.*
 
 # Cachés y archivos temporales
 **/__pycache__/
@@ -23,3 +28,9 @@
 **/*.log
 **/.DS_Store
 **/Thumbs.db
+
+# Datos y configuración local de herramientas
+.understand-anything/
+.claude/
+.worktrees/
+homepage/public/demo/
