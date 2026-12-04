@@ -23,7 +23,7 @@ tar xzf tree-sitter-dart-1.0.0.tgz
 cd package
 tree-sitter build --wasm
 cp tree-sitter-dart.wasm \
-   /path/to/understand-anything-plugin/packages/tree-sitter-dart-wasm/
+   /path/to/understand-anything/source/marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/
 ```
 
 Verify the resulting wasm:
