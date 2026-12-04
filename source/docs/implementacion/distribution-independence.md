@@ -253,3 +253,26 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Se conserva la resolución relativa a `packages/viewer` únicamente como fallback para desarrollo dentro del monorepo cuando la variable no está configurada.
 - El README documenta la configuración para instalaciones externas y aclara que el mecanismo de distribución de Viewer sigue pendiente de decisión.
 - **Pendiente de validación:** ejecutar pruebas MCP, verificar el arranque con una distribución Viewer externa y probar el caso de configuración ausente/incompleta. No se afirma que estas pruebas se hayan ejecutado.
+
+
+### 9.5 MCP: resolución del Viewer aislada y cubierta
+
+- La resolución de rutas del Viewer se extrajo a `packages/mcp/lib/viewer-runtime.mjs`, separándola del arranque del servidor MCP.
+- La validación informa los artefactos ausentes mediante rutas relativas a la distribución configurada.
+- Se añadieron pruebas unitarias para directorio externo, fallback del workspace, configuración ausente, distribución incompleta y distribución completa.
+- **Pendiente de validación:** ejecutar las pruebas MCP y el conjunto de pruebas del workspace. La incorporación de pruebas no implica que ya se hayan ejecutado.
+
+### 9.6 Instaladores: detección de la raíz del plugin
+
+- Los instaladores Bash y PowerShell detectan el plugin tanto en la raíz del checkout como bajo `source/marketplace/plugins/understand-anything`.
+- Los enlaces de Skills, el enlace universal del plugin y la configuración de Kiro utilizan la raíz detectada, evitando asumir una estructura única del repositorio.
+- Se alinearon las URLs del repositorio y las rutas de descarga de los instaladores con `EQ-LABS-TECH/understand-anything` y su ubicación versionada bajo `source/`.
+- Se actualizaron los enlaces de instalación de Devin para señalar el directorio real del plugin.
+- **Pendiente de validación:** ejecutar ambos instaladores en sus sistemas operativos soportados y comprobar instalación, actualización y desinstalación.
+
+### 9.7 Viewer: build de dependencias antes de empaquetar
+
+- Se añadió `prepack` a `understand-anything-viewer`, que ejecuta `build:with-deps` antes de generar el paquete.
+- `pack:release` delega ahora el empaquetado a `npm pack`; el lifecycle `prepack` prepara previamente Core, Dashboard y los artefactos autocontenidos del Viewer.
+- Esto evita depender de que alguien recuerde ejecutar manualmente el build antes de empaquetar.
+- **Pendiente de validación:** ejecutar `pnpm pack --dry-run` y `pnpm run pack:release`, inspeccionar el tarball y probarlo fuera del workspace.

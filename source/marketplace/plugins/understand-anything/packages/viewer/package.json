@@ -22,9 +22,10 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "pack:release": "pnpm run build:with-deps && npm pack",
+    "pack:release": "npm pack",
     "test": "vitest run",
-    "build:with-deps": "pnpm --filter \"...^understand-anything-viewer\" run build && pnpm run build"
+    "build:with-deps": "pnpm --filter \"...^understand-anything-viewer\" run build && pnpm run build",
+    "prepack": "pnpm run build:with-deps"
   },
   "devDependencies": {
     "@understand-anything/core": "workspace:*",
