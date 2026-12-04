@@ -238,3 +238,9 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Los enlaces de uso y descarga ahora apuntan a `EQ-LABS-TECH/understand-anything`.
 - No se modificó el mecanismo de distribución del Viewer; sigue pendiente decidir y validar si se conserva exclusivamente el tarball de GitHub Release.
 - También se corrigió la ruta del asset en el comando de carga de GitHub Release: ahora apunta a `packages/viewer/...`, relativa al workspace del plugin.
+### 9.3 Skill: build automático del paquete npm
+
+- Se añadió `prepack: pnpm run build` al manifiesto raíz de `@understand-anything/skill`.
+- El empaquetado/publicación ejecuta el build ya definido por el paquete antes de incluir `dist/`.
+- Esto no incorpora `skills/`, `agents/` ni `hooks/` al paquete npm: el paquete de biblioteca y el plugin instalable siguen siendo artefactos distintos.
+- **Pendiente de validación:** empaquetar el Skill con pnpm y revisar el contenido real del tarball. No se afirma que se haya probado.
