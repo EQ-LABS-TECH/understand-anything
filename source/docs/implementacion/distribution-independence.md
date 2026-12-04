@@ -304,3 +304,15 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - También contempla ejecutar `npm pack --dry-run` desde el directorio del Viewer, comprobando su lifecycle de build antes de empaquetar.
 - Estos pasos están definidos en el workflow conservado bajo `source/.github/workflows/`; no se ejecutan automáticamente desde la raíz de este repositorio en su ubicación actual.
 - La activación y ejecución de CI queda pendiente de la integración final. Se evita `pnpm pack --dry-run` porque el workspace fija pnpm `10.6.2` y esa opción se incorporó en `10.26.0`.
+
+### 9.11 Correcciones de instalación y bootstrap reproducible
+
+- El README de MCP ahora documenta los comandos desde la raíz real del workspace del plugin y distingue el flujo de desarrollo de una instalación externa. El paquete MCP continúa pendiente de un contrato de distribución independiente.
+- Los ejemplos de configuración MCP y sus enlaces de documentación se actualizaron a las rutas actuales del repositorio.
+- Las instrucciones de Copilot CLI ahora apuntan al subdirectorio real del plugin. Las instrucciones de VS Code usan el flujo de instalación de marketplaces de VS Code, separado de los comandos interactivos de Copilot CLI.
+- Se actualizaron las instrucciones equivalentes en los README traducidos.
+- El README raíz identifica `source/.github/` como ubicación actual de los workflows y plantillas, sin presentarla como configuración activa en la raíz del repositorio.
+- El bootstrap de las Skills usa exclusivamente `pnpm install --frozen-lockfile`; se eliminó el fallback a una instalación no bloqueada que podía resolver versiones distintas y modificar el lockfile.
+- La Skill de Dashboard obtiene la versión del Viewer desde `packages/viewer/package.json`, no desde la versión del plugin, respetando el versionado independiente de los paquetes.
+- Las Skills principales y de Dashboard reconocen también la ruta de checkout creada por el instalador predeterminado.
+- **Pendiente de validación:** revisar los cambios en los entornos de cada plataforma y ejecutar builds, pruebas y empaquetados en la fase final. No se ejecutaron en esta etapa.
