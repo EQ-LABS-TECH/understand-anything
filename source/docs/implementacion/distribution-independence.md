@@ -223,6 +223,7 @@ Quedan pendientes de decisión antes de cerrar la implementación:
 4. Registry y política de publicación de paquetes npm.
 
 No se deben cambiar estos puntos por suposición. Mientras se resuelven, se puede avanzar en la eliminación de acoplamientos verificables que no dependen de esas decisiones.
+
 ## 9. Avance de implementación
 
 ### 9.1 Core: build automático al empaquetar
@@ -232,19 +233,20 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Esto reduce el riesgo de generar un paquete vacío o incompleto cuando el empaquetado se ejecuta sin un build previo explícito.
 - La modificación está versionada en la rama `feat/distribution-independence`.
 - **Pendiente de validación:** ejecutar `pnpm pack` y comprobar el contenido del tarball en un entorno con dependencias instaladas. No se afirma que el empaquetado haya sido probado.
+
 ### 9.2 Documentación del Viewer
 
 - Se actualizaron los dos enlaces del README del Viewer que todavía apuntaban al repositorio anterior.
 - Los enlaces de uso y descarga ahora apuntan a `EQ-LABS-TECH/understand-anything`.
 - No se modificó el mecanismo de distribución del Viewer; sigue pendiente decidir y validar si se conserva exclusivamente el tarball de GitHub Release.
 - También se corrigió la ruta del asset en el comando de carga de GitHub Release: ahora apunta a `packages/viewer/...`, relativa al workspace del plugin.
+
 ### 9.3 Skill: build automático del paquete npm
 
 - Se añadió `prepack: pnpm run build` al manifiesto raíz de `@understand-anything/skill`.
 - El empaquetado/publicación ejecuta el build ya definido por el paquete antes de incluir `dist/`.
 - Esto no incorpora `skills/`, `agents/` ni `hooks/` al paquete npm: el paquete de biblioteca y el plugin instalable siguen siendo artefactos distintos.
 - **Pendiente de validación:** empaquetar el Skill con pnpm y revisar el contenido real del tarball. No se afirma que se haya probado.
-
 
 ### 9.4 MCP: desacoplamiento de la ruta del Viewer
 
@@ -253,7 +255,6 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Se conserva la resolución relativa a `packages/viewer` únicamente como fallback para desarrollo dentro del monorepo cuando la variable no está configurada.
 - El README documenta la configuración para instalaciones externas y aclara que el mecanismo de distribución de Viewer sigue pendiente de decisión.
 - **Pendiente de validación:** ejecutar pruebas MCP, verificar el arranque con una distribución Viewer externa y probar el caso de configuración ausente/incompleta. No se afirma que estas pruebas se hayan ejecutado.
-
 
 ### 9.5 MCP: resolución del Viewer aislada y cubierta
 
@@ -278,7 +279,6 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Esto evita depender de que alguien recuerde ejecutar manualmente el build antes de empaquetar.
 - **Pendiente de validación:** ejecutar `pnpm pack` y `pnpm run pack:release`, inspeccionar el tarball y probarlo fuera del workspace.
 
-
 ### 9.8 Metadatos de instalación en la raíz del repositorio
 
 - Se añadieron los manifiestos de marketplace Claude Code, Copilot y Cursor en la raíz real del repositorio.
@@ -288,7 +288,6 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Se conservaron los manifiestos dentro de `source/` para el uso del workspace fuente; sus rutas relativas se alinearon con su estructura.
 - **Pendiente de validación:** validar los manifiestos con las herramientas oficiales de cada plataforma y realizar una instalación limpia desde el repositorio remoto.
 
-
 ### 9.9 Configuración de GitHub en la raíz efectiva del repositorio
 
 - Se trasladaron los workflows de CI y despliegue de GitHub Pages desde `source/.github/workflows` a `.github/workflows`, ubicación que GitHub Actions reconoce.
@@ -297,7 +296,6 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Se actualizaron los workflows para observar las rutas reales de homepage, Core y Dashboard bajo `source/`.
 - Los README en inglés, español y demás idiomas ahora apuntan a las rutas reales de los instaladores locales y al repositorio vigente en Star History.
 - **Pendiente de validación:** confirmar en GitHub que los workflows se detectan, revisar sus disparadores y ejecutar CI en la fase final de pruebas. No se ejecutaron builds ni pruebas en este cambio.
-
 
 ### 9.10 Verificación de empaquetado integrada en CI
 
