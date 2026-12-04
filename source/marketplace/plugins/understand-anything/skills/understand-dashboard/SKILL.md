@@ -123,7 +123,7 @@ Start the Understand Anything dashboard to visualize the knowledge graph for the
    ```bash
    : "${PLUGIN_ROOT:?Run step 3 first so PLUGIN_ROOT is set}"
    DASHBOARD_DIR="${DASHBOARD_DIR:-$PLUGIN_ROOT/packages/dashboard}"
-   cd "$DASHBOARD_DIR" && (pnpm install --frozen-lockfile 2>/dev/null || pnpm install)
+   cd "$DASHBOARD_DIR" && pnpm install --frozen-lockfile
    ```
    Then ensure the core package is built (the dashboard depends on it):
    ```bash
