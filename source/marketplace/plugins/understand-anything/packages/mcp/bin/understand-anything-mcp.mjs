@@ -36,31 +36,11 @@ import {
   buildOnboardingGuide,
 } from "@understand-anything/skill";
 import { changedFiles } from "../lib/changed-files.mjs";
+import { resolveViewerPaths, getMissingViewerArtifacts } from "../lib/viewer-runtime.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DASHBOARD_TIMEOUT_MS = 15_000;
 
-/**
- * Resolve the separately distributed Viewer.
- *
- * Installed MCP deployments should set UNDERSTAND_ANYTHING_VIEWER_DIR to the
- * root of an extracted Viewer distribution. The sibling path is retained
- * only as a development-workspace fallback.
- */
-function resolveViewerPaths() {
-  const configuredDir = process.env.UNDERSTAND_ANYTHING_VIEWER_DIR;
-  const packageDir = configuredDir
-    ? path.resolve(configuredDir)
-    : path.resolve(__dirname, "../../viewer");
-
-  return {
-    packageDir,
-    bin: path.join(packageDir, "bin", "viewer.mjs"),
-    dist: path.join(packageDir, "dist"),
-    staleness: path.join(packageDir, "bin", "dist", "staleness.js"),
-    configured: Boolean(configuredDir),
-  };
-}
 const { version: SERVER_VERSION } = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, "../package.json"), "utf8"),
 );
@@ -488,16 +468,16 @@ server.registerTool(
       const { error } = requireGraph(root);
       if (error) return error;
 
-      const viewer = resolveViewerPaths();
-      if (
-        !fs.existsSync(viewer.bin) ||
-        !fs.existsSync(path.join(viewer.dist, "index.html")) ||
-        !fs.existsSync(viewer.staleness)
-      ) {
+      const viewer = resolveViewerPaths({
+        configuredDir: process.env.UNDERSTAND_ANYTHING_VIEWER_DIR,
+        fallbackDir: path.resolve(__dirname, "../../viewer"),
+      });
+      const missingArtifacts = getMissingViewerArtifacts(viewer, fs.existsSync);
+      if (missingArtifacts.length > 0) {
         const guidance = viewer.configured
-          ? `Configured Viewer directory: ${viewer.packageDir}. Verify it contains bin/viewer.mjs, dist/index.html and bin/dist/staleness.js.`
-          : "Set UNDERSTAND_ANYTHING_VIEWER_DIR to the root of an extracted Viewer distribution. In a source checkout, build it with: pnpm --filter understand-anything-viewer build";
-        return errorResult(`Viewer distribution not found or incomplete.\n${guidance}`);
+          ? `Configured Viewer directory: ${viewer.packageDir}. Missing: ${missingArtifacts.join(", ")}.`
+          : `Workspace Viewer directory: ${viewer.packageDir}. Missing: ${missingArtifacts.join(", ")}. Set UNDERSTAND_ANYTHING_VIEWER_DIR to an extracted Viewer distribution or build it with: pnpm --filter understand-anything-viewer build`;
+        return errorResult(`Viewer distribution not found or incomplete.\\n${guidance}`);
       }
 
       const url = await startDashboard(root, port, viewer.bin);
