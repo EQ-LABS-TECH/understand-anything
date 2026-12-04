@@ -7,7 +7,7 @@ on:
       - 'source/homepage/**'
       - 'source/marketplace/plugins/understand-anything/packages/dashboard/**'
       - 'source/marketplace/plugins/understand-anything/packages/core/**'
-      - '.github/workflows/deploy-homepage.yml'
+      - 'source/.github/workflows/deploy-homepage.yml'
   workflow_dispatch:
 
 permissions:
