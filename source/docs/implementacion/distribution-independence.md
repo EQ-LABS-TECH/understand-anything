@@ -43,7 +43,7 @@ Conclusión: el paquete npm de biblioteca `@understand-anything/skill` y el conj
 - Los manifiestos WASM declaran los binarios y documentación en `files`.
 - El código Core localiza los binarios mediante resolución de paquetes.
 
-Conclusión: el diseño ya separa los binarios WASM en paquetes, pero no se ha verificado que estén publicados ni que una instalación limpia de Core resuelva y cargue ambas gramáticas correctamente.
+Conclusión: el diseño ya separa los binarios WASM en paquetes, pero no se ha verificado que estén publicados ni que una instalación limpia de Core resuelva y cargue ambas gramáticas correctamente. El uso de `workspace:*` en los manifiestos del workspace es válido: pnpm lo convierte a versiones/rangos normales al ejecutar `pnpm pack` o `pnpm publish`.
 
 ### 2.4 MCP
 
@@ -53,7 +53,7 @@ Conclusión: el diseño ya separa los binarios WASM en paquetes, pero no se ha v
 - Si faltan artefactos de Viewer, solicita ejecutar el build del Viewer en el workspace.
 - El README exige pnpm y builds previos de Core, Skill y Viewer desde el monorepo.
 
-Conclusión: MCP no tiene todavía un contrato de instalación independiente. Sus rutas relativas y dependencias workspace deben eliminarse o sustituirse por dependencias distribuidas explícitamente.
+Conclusión: MCP no tiene todavía un contrato de instalación independiente. Las dependencias `workspace:*` pueden mantenerse en el manifiesto fuente; pnpm las convierte al empaquetar/publicar. El acoplamiento que sí impide la instalación independiente es la resolución de Viewer mediante rutas relativas al monorepo.
 
 ### 2.5 Viewer y Dashboard
 
@@ -121,7 +121,7 @@ Conclusión: no imponer una única versión a todos los paquetes. Definir compat
 **Contrato:**
 - Publicar ESM y declaraciones TypeScript en `dist/`.
 - Mantener exports explícitos y estables.
-- Declarar como dependencias npm todos los paquetes runtime; no usar `workspace:*` en el manifiesto publicado.
+- Mantener `workspace:*` en los manifiestos fuente para enlazar paquetes locales; comprobar que `pnpm pack`/`pnpm publish` los convierten en versiones/rangos normales dentro del manifiesto empaquetado.
 - Resolver las gramáticas WASM desde los paquetes instalados, sin rutas de monorepo.
 - Documentar versiones de Node soportadas y APIs públicas.
 
@@ -145,7 +145,7 @@ Conclusión: no imponer una única versión a todos los paquetes. Definir compat
 
 **Contrato:**
 - Publicar un ejecutable npm instalable con `npx` o equivalente.
-- Declarar Core y Skill como dependencias de registry con versiones compatibles.
+- Mantener las dependencias locales de Core y Skill mediante `workspace:*` en el workspace; verificar que el manifiesto del tarball publicado contenga versiones/rangos normales y compatibles.
 - No resolver Viewer por rutas relativas del monorepo.
 - Resolver la interfaz Viewer mediante un mecanismo distribuido: dependencia npm empaquetada o CLI/asset de Viewer con versión fijada. La opción concreta queda pendiente de decidir según el contrato de instalación deseado.
 - Documentar configuración del cliente MCP y requisitos de Node.
@@ -188,7 +188,7 @@ Mantener una matriz de compatibilidad versionada que relacione:
 - versión del Viewer consumida por MCP;
 - versiones de los paquetes WASM y rango compatible de `web-tree-sitter`.
 
-Las dependencias runtime publicadas deben usar rangos explícitos y compatibles. Los releases deben probar la combinación exacta publicada. Los lockfiles del monorepo fijan el entorno de desarrollo, pero no sustituyen las dependencias declaradas por cada paquete.
+Las dependencias runtime del tarball publicado deben contener versiones/rangos explícitos y compatibles. pnpm sustituye `workspace:*`, `workspace:^` y variantes por versiones/rangos al empaquetar o publicar; por tanto, no se deben eliminar esos protocolos de los manifiestos fuente solo por motivos de publicación. Los releases deben probar la combinación exacta publicada. Los lockfiles del monorepo fijan el entorno de desarrollo, pero no sustituyen las dependencias declaradas por cada paquete.
 
 ## 6. Secuencia de implementación
 
@@ -203,6 +203,7 @@ Las dependencias runtime publicadas deben usar rangos explícitos y compatibles.
 ## 7. Validaciones obligatorias antes de publicar
 
 - Inspeccionar el contenido real de cada paquete empaquetado.
+- Verificar con `pnpm pack --dry-run --json` que los manifiestos empaquetados no contienen dependencias `workspace:`.
 - Instalar Core, MCP y los paquetes WASM desde registry en un proyecto temporal externo.
 - Instalar el plugin desde el mecanismo oficial de la plataforma.
 - Ejecutar Skills sin checkout del monorepo.
