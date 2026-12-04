@@ -292,7 +292,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 ### 9.9 Configuración de GitHub en la raíz efectiva del repositorio
 
 - Se trasladaron los workflows de CI y despliegue de GitHub Pages desde `source/.github/workflows` a `.github/workflows`, ubicación que GitHub Actions reconoce.
-- Los workflows ejecutan pnpm desde `source/` y utilizan el lockfile `source/pnpm-lock.yaml`.
+- El workflow de CI instala por separado los dos workspaces pnpm: `source/` (lint y homepage) y `source/marketplace/plugins/understand-anything/` (Core, Skill, MCP, Viewer, Dashboard y WASM), usando ambos lockfiles.
 - Se trasladaron las plantillas de Issues y Pull Requests a `.github/`; se corrigieron los enlaces de contacto al repositorio vigente.
 - Se actualizaron los workflows para observar las rutas reales de homepage, Core y Dashboard bajo `source/`.
 - Los README en inglés, español y demás idiomas ahora apuntan a las rutas reales de los instaladores locales y al repositorio vigente en Star History.
@@ -301,6 +301,6 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 
 ### 9.10 Verificación de empaquetado integrada en CI
 
-- El workflow de CI empaqueta el paquete MCP mediante `pnpm pack` desde su directorio de paquete, para comprobar el lifecycle `prepack` y la sustitución de dependencias `workspace:*` en el tarball. El archivo generado queda en el entorno efímero del runner.
+- El workflow instala ambos workspaces y empaqueta el paquete MCP mediante `pnpm pack` desde su directorio de paquete, para comprobar el lifecycle `prepack` y la sustitución de dependencias `workspace:*` en el tarball. El archivo generado queda en el entorno efímero del runner.
 - También ejecuta `npm pack --dry-run` desde el directorio del Viewer, comprobando su lifecycle de build antes de empaquetar.
 - Estos pasos quedan configurados para CI; no se han ejecutado todavía en esta fase. Se evita `pnpm pack --dry-run` porque el workspace fija pnpm `10.6.2` y esa opción se incorporó en `10.26.0`.
