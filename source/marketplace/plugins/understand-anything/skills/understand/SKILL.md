@@ -90,6 +90,7 @@ Determine whether to run a full analysis or incremental update.
      "${DEVIN_PLUGIN_ROOT}" \
      "$SKILL_DIR_RELATIVE" \
      "$HOME/.understand-anything-plugin" \
+     "$HOME/.understand-anything/repo/source/marketplace/plugins/understand-anything" \
      "$SELF_RELATIVE" \
      "$COPILOT_SELF_RELATIVE" \
      "$HOME/.codex/understand-anything/understand-anything-plugin" \
@@ -109,6 +110,7 @@ Determine whether to run a full analysis or incremental update.
      echo "  - ${DEVIN_PLUGIN_ROOT:-<unset DEVIN_PLUGIN_ROOT>}"
      echo "  - ${SKILL_DIR_RELATIVE:-<unresolved path derived from the skill directory>}"
      echo "  - $HOME/.understand-anything-plugin"
+     echo "  - $HOME/.understand-anything/repo/source/marketplace/plugins/understand-anything"
      echo "  - ${SELF_RELATIVE:-<unresolved path derived from ~/.agents/skills/understand>}"
      echo "  - ${COPILOT_SELF_RELATIVE:-<unresolved path derived from ~/.copilot/skills/understand>}"
      echo "  - $HOME/.codex/understand-anything/understand-anything-plugin"

@@ -54,6 +54,7 @@ Start the Understand Anything dashboard to visualize the knowledge graph for the
    - `${DEVIN_PLUGIN_ROOT}/packages/dashboard/` (explicit override, when set)
    - Two levels up from this skill's own directory, `<SKILL_DIR>` (the base directory your platform reported when loading this skill — covers plugin installs with no fixed location, such as Devin's)
    - `~/.understand-anything-plugin/packages/dashboard/` (universal symlink, all installs)
+   - `~/.understand-anything/repo/source/marketplace/plugins/understand-anything/packages/dashboard/` (default installer checkout)
    - Two levels up from `~/.agents/skills/understand-dashboard` real path (self-relative fallback)
    - Two levels up from `~/.copilot/skills/understand-dashboard` real path (Copilot personal skills fallback)
    - Common clone-based install roots:
@@ -76,6 +77,7 @@ Start the Understand Anything dashboard to visualize the knowledge graph for the
      "${DEVIN_PLUGIN_ROOT}" \
      "$SKILL_DIR_RELATIVE" \
      "$HOME/.understand-anything-plugin" \
+     "$HOME/.understand-anything/repo/source/marketplace/plugins/understand-anything" \
      "$SELF_RELATIVE" \
      "$COPILOT_SELF_RELATIVE" \
      "$HOME/.codex/understand-anything/understand-anything-plugin" \
@@ -94,6 +96,7 @@ Start the Understand Anything dashboard to visualize the knowledge graph for the
      echo "  - ${DEVIN_PLUGIN_ROOT:-<unset DEVIN_PLUGIN_ROOT>}"
      echo "  - ${SKILL_DIR_RELATIVE:-<unresolved path derived from the skill directory>}"
      echo "  - $HOME/.understand-anything-plugin"
+     echo "  - $HOME/.understand-anything/repo/source/marketplace/plugins/understand-anything"
      echo "  - ${SELF_RELATIVE:-<unresolved path derived from ~/.agents/skills/understand-dashboard>}"
      echo "  - ${COPILOT_SELF_RELATIVE:-<unresolved path derived from ~/.copilot/skills/understand-dashboard>}"
      echo "  - $HOME/.codex/understand-anything/understand-anything-plugin"
@@ -107,12 +110,12 @@ Start the Understand Anything dashboard to visualize the knowledge graph for the
    DASHBOARD_DIR="$PLUGIN_ROOT/packages/dashboard"
    ```
 
-4. **Fast path — try the prebuilt viewer first (no install, no build).** Each release ships a self-contained viewer tarball; run it pinned to the installed plugin version:
+4. **Fast path — try the prebuilt viewer first (no install, no build).** Each release ships a self-contained viewer tarball; run it pinned to the Viewer package version declared by the installed plugin:
    ```bash
    : "${PLUGIN_ROOT:?Run step 3 first so PLUGIN_ROOT is set}"
    : "${PROJECT_DIR:?Run step 1 first so PROJECT_DIR is set}"
-   PLUGIN_VERSION=$(node -p "require('$PLUGIN_ROOT/package.json').version")
-   VIEWER_URL="https://github.com/EQ-LABS-TECH/understand-anything/releases/download/v${PLUGIN_VERSION}/understand-anything-viewer.tgz"
+   VIEWER_VERSION=$(node -p "require('$PLUGIN_ROOT/packages/viewer/package.json').version")
+   VIEWER_URL="https://github.com/EQ-LABS-TECH/understand-anything/releases/download/v${VIEWER_VERSION}/understand-anything-viewer.tgz"
    npx --yes "$VIEWER_URL" "$PROJECT_DIR"
    ```
    Run this in the background. It prints the same `🔑  Dashboard URL` line as the dev server:
