@@ -59,6 +59,24 @@ PowerShell:
 $env:UNDERSTAND_ANYTHING_VIEWER_DIR = "C:\tools\understand-anything-viewer"
 ```
 
+When configuring the MCP server in a client instead of inheriting the launching
+shell's environment, pass the same variable in that client's server definition:
+
+```json
+{
+  "mcpServers": {
+    "understand-anything": {
+      "command": "node",
+      "args": ["/absolute/path/to/understand-anything-mcp.mjs"],
+      "env": {
+        "UNDERSTAND_ANYTHING_VIEWER_DIR": "/opt/understand-anything-viewer"
+      }
+    }
+  }
+}
+
+```
+
 When the variable is not set, MCP retains a sibling-path fallback for
 development inside this monorepo only. The distribution mechanism and release
 source for Viewer remain a separate decision; this setting defines the runtime

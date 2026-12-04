@@ -259,6 +259,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 
 - La resolución de rutas del Viewer se extrajo a `packages/mcp/lib/viewer-runtime.mjs`, separándola del arranque del servidor MCP.
 - La validación informa los artefactos ausentes mediante rutas relativas a la distribución configurada.
+- El README documenta cómo propagar `UNDERSTAND_ANYTHING_VIEWER_DIR` en la configuración del cliente MCP, además de configurarlo en el entorno de la shell.
 - Se añadieron pruebas unitarias para directorio externo, fallback del workspace, configuración ausente, distribución incompleta y distribución completa.
 - **Pendiente de validación:** ejecutar las pruebas MCP y el conjunto de pruebas del workspace. La incorporación de pruebas no implica que ya se hayan ejecutado.
 
