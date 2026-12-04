@@ -237,3 +237,4 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Se actualizaron los dos enlaces del README del Viewer que todavía apuntaban al repositorio anterior.
 - Los enlaces de uso y descarga ahora apuntan a `EQ-LABS-TECH/understand-anything`.
 - No se modificó el mecanismo de distribución del Viewer; sigue pendiente decidir y validar si se conserva exclusivamente el tarball de GitHub Release.
+- También se corrigió la ruta del asset en el comando de carga de GitHub Release: ahora apunta a `packages/viewer/...`, relativa al workspace del plugin.
