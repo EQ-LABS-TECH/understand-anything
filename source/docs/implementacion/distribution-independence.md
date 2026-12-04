@@ -284,6 +284,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Se añadieron los manifiestos de marketplace Claude Code, Copilot y Cursor en la raíz real del repositorio.
 - El marketplace Claude Code utiliza `git-subdir` para instalar únicamente `source/marketplace/plugins/understand-anything`, sin descargar el resto del repositorio como contenido del plugin.
 - Los manifiestos Copilot y Cursor apuntan a los directorios versionados de Skills y agentes bajo `source/marketplace/plugins/understand-anything`.
+- Se añadió `.github/plugin.json`, una ubicación de manifiesto reconocida por GitHub Copilot CLI para repositorios existentes; conserva las rutas configurables de Skills y agentes. Se mantiene `.copilot-plugin/plugin.json` para la integración de VS Code ya documentada.
 - Se conservaron los manifiestos dentro de `source/` para el uso del workspace fuente; sus rutas relativas se alinearon con su estructura.
 - **Pendiente de validación:** validar los manifiestos con las herramientas oficiales de cada plataforma y realizar una instalación limpia desde el repositorio remoto.
 
