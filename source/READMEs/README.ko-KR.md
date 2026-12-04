@@ -218,10 +218,7 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 ### VS Code + GitHub Copilot
 
-```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
-/plugin install understand-anything@understand-anything
-```
+
 
 GitHub Copilot(v1.108+)이 설치된 VS Code는 `.copilot-plugin/plugin.json`을 통해 플러그인을 자동으로 인식합니다. 수동 설치가 필요 없습니다. 클론 후 VS Code에서 열기만 하면 됩니다.
 

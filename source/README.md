@@ -228,10 +228,7 @@ If auto-discovery doesn't pick it up, install it manually: open **Cursor Setting
 
 ### VS Code + GitHub Copilot
 
-```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
-/plugin install understand-anything@understand-anything
-```
+To install from a marketplace in VS Code, run `Chat: Manage Plugin Marketplaces` from the Command Palette, add the repository, then install the plugin from **Customize → Browse**.
 
 VS Code with GitHub Copilot (v1.108+) auto-discovers the plugin via `.copilot-plugin/plugin.json` when this repo is cloned. No manual installation needed — just clone and open in VS Code.
 

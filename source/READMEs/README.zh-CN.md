@@ -218,10 +218,7 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 ### VS Code + GitHub Copilot
 
-```bash
-/plugin marketplace add EQ-LABS-TECH/understand-anything
-/plugin install understand-anything@understand-anything
-```
+
 
 安装 GitHub Copilot 扩展（v1.108+）后，VS Code 会通过 `.copilot-plugin/plugin.json` 自动发现插件，克隆后直接在 VS Code 中打开即可，无需手动安装。
 
