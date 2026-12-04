@@ -193,10 +193,10 @@ Las dependencias runtime del tarball publicado deben contener versiones/rangos e
 ## 6. Secuencia de implementación
 
 1. **Contrato y decisiones:** confirmar el mecanismo de distribución del plugin y la relación MCP–Viewer; confirmar la atribución/autoría que debe aparecer en metadatos.
-2. **Core/WASM:** eliminar dependencias workspace de los manifiestos publicables y verificar resolución real de binarios.
+2. **Core/WASM:** conservar `workspace:*` en los manifiestos fuente y verificar que pnpm genere manifiestos empaquetados con versiones normales, además de validar la resolución real de binarios.
 3. **Plugin/Skills:** empaquetar `skills/` y recursos; sustituir el bootstrap que exige clonar/compilar el monorepo por dependencias instalables.
 4. **Viewer:** asegurar el tarball autocontenido y su versión reproducible.
-5. **MCP:** reemplazar dependencias workspace y resolución relativa de Viewer por contratos distribuidos.
+5. **MCP:** conservar las dependencias workspace en el manifiesto fuente y reemplazar la resolución relativa de Viewer por un contrato distribuido.
 6. **Automatización:** añadir validación de empaquetado, instalación externa y publicación controlada.
 7. **Validación final:** instalar cada artefacto en un entorno limpio y ejecutar pruebas de extremo a extremo.
 
