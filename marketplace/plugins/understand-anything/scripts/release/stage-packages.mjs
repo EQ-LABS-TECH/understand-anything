@@ -78,8 +78,8 @@ function verifyTarball(tarball, expectedName, expectedVersion) {
   assertPackedFiles(packedManifest, entries);
 }
 
-const sourceRoot = resolve(workspaceRoot, "../../..");
-const sourceManifest = JSON.parse(readFileSync(join(sourceRoot, "package.json"), "utf8"));
+const repoRoot = resolve(workspaceRoot, "../../..");
+const sourceManifest = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
 const expectedPnpmVersion = rootManifest.packageManager?.match(/^pnpm@([^+]+)/)?.[1];
 if (!expectedPnpmVersion || sourceManifest.packageManager !== rootManifest.packageManager) {
   throw new Error("The source and plugin workspaces must pin the same pnpm version and integrity hash.");
@@ -97,7 +97,7 @@ if (rootManifest.name !== "@understand-anything/skill") {
   throw new Error("Run this release command from the Understand-Anything plugin workspace root.");
 }
 const pluginVersions = PLUGIN_MANIFESTS.map((relativePath) => {
-  const manifestPath = join(sourceRoot, relativePath);
+  const manifestPath = join(repoRoot, relativePath);
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   if (!manifest.version) throw new Error(`Plugin manifest has no version: ${relativePath}`);
   return [relativePath, manifest.version];
@@ -128,11 +128,11 @@ if (pnpmVersion !== expectedPnpmVersion) {
   throw new Error(`This workspace requires pnpm ${expectedPnpmVersion}; found ${pnpmVersion}.`);
 }
 
-console.log("Validating the source workspace (homepage, lint and tests)...");
-run("pnpm", ["install", "--frozen-lockfile"], { cwd: sourceRoot });
-run("pnpm", ["run", "lint"], { cwd: sourceRoot });
-run("pnpm", ["test"], { cwd: sourceRoot });
-run("pnpm", ["run", "build"], { cwd: sourceRoot });
+console.log("Validating the repository workspace (homepage, lint and tests)...");
+run("pnpm", ["install", "--frozen-lockfile"], { cwd: repoRoot });
+run("pnpm", ["run", "lint"], { cwd: repoRoot });
+run("pnpm", ["test"], { cwd: repoRoot });
+run("pnpm", ["run", "build"], { cwd: repoRoot });
 
 console.log("Validating the plugin workspace (all packages, builds and tests)...");
 run("pnpm", ["install", "--frozen-lockfile"]);
