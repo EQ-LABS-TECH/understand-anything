@@ -173,11 +173,11 @@ is_managed_plugin_target() {
 
 is_shared_skills_target() {
   local target="$1" target_real id default_target style candidate candidate_real count=0
-  target_real="$(canonical_existing_dir "$target")" || return 1
+  target_real="$(canonical_existing_dir "$target")" || return 0
   while IFS='|' read -r id default_target style; do
     candidate="$(resolve_skills_target "$id" "$default_target")"
     [[ -d "$candidate" ]] || continue
-    candidate_real="$(canonical_existing_dir "$candidate")" || continue
+    candidate_real="$(canonical_existing_dir "$candidate")" || return 0
     [[ "$candidate_real" == "$target_real" ]] && count=$((count + 1))
   done < <(platforms_table)
   (( count > 1 ))
