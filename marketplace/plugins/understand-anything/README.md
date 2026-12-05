@@ -2,7 +2,7 @@
 
 This npm package contains the compiled runtime library used by Understand Anything's Node-based tooling and MCP server.
 
-It is **not** the platform plugin bundle and does not distribute the Agent Skills, agents, hooks, or platform manifests. Those resources are shipped by the platform-specific plugin manifests under this repository's `marketplace/plugins/understand-anything/` directory.
+It is **not** the platform plugin bundle and does not distribute the Agent Skills, agents, hooks, or platform manifests. Those resources live in `marketplace/plugins/understand-anything/` and are exposed by platform manifests at the repository root.
 
 ## Requirements
 
