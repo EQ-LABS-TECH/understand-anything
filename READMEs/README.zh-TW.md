@@ -106,7 +106,7 @@ Understand Anything 是一個 [Claude Code Plugin](https://code.claude.com/docs/
 ### 1. 安裝外掛程式
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -184,7 +184,7 @@ Understand-Anything 可在多個 AI 編碼平台上執行。
 ### Claude Code（原生）
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -192,14 +192,14 @@ Understand-Anything 可在多個 AI 編碼平台上執行。
 
 **macOS / Linux：**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash
 # 也可以直接傳入平台名稱跳過互動提示：
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s codex
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s codex
 ```
 
 **Windows（PowerShell）：**
 ```powershell
-iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1 | iex
 ```
 
 安裝指令稿會將儲存庫複製到 `~/.understand-anything/repo`，並為所選平台建立相應的符號連結。安裝完成後請重新啟動 CLI 或 IDE。
@@ -208,29 +208,29 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 - 支援的 `<platform>` 取值：`gemini`、`grok`、`codex`、`opencode`、`pi`、`openclaw`、`antigravity`、`vibe`、`vscode`、`hermes`、`cline`、`kimi`、`trae`、`nanobot`、`kiro`、 `devin`、`trae-cn`
 Trae CN 使用 `~/.trae-cn/skills/`；`trae` 保留給國際版。
-- 後續更新：`./source/install.sh --update`
-- 解除安裝：`./source/install.sh --uninstall <platform>`
+- 後續更新：`./install.sh --update`
+- 解除安裝：`./install.sh --uninstall <platform>`
 
 ### Cursor
 
-Cursor 會從 `~/.cursor/plugins/local/` 載入本機外掛程式。將此儲存庫中 `source/` 目錄的內容（包括隱藏目錄 `.cursor-plugin/`）複製到 `~/.cursor/plugins/local/understand-anything/`，然後重新啟動 Cursor 或執行 **Developer: Reload Window**。儲存庫根目錄不是外掛程式根目錄。
+Cursor 會從 `~/.cursor/plugins/local/` 載入本機外掛程式。將此儲存庫中 `repository root` 目錄的內容（包括隱藏目錄 `.cursor-plugin/`）複製到 `~/.cursor/plugins/local/understand-anything/`，然後重新啟動 Cursor 或執行 **Developer: Reload Window**。儲存庫根目錄不是外掛程式根目錄。
 
 ### VS Code + GitHub Copilot
 
-在 VS Code 中執行 **Chat: Install Plugin from Source**，並選取此儲存庫本機的 `source/` 目錄。VS Code 可辨識位於 `source/.claude-plugin/plugin.json` 的 Claude 格式資訊清單；請選取 `source/`，而非儲存庫根目錄。
+在 VS Code 中執行 **Chat: Install Plugin from Source**，並選取此儲存庫本機的 `repository root` 目錄。VS Code 可辨識位於 `.claude-plugin/plugin.json` 的 Claude 格式資訊清單；請選取 `repository root`，而非儲存庫根目錄。
 
 若要在所有專案中使用個人技能，請使用上方的 `install.sh` 並選擇 `vscode` 平台。
 
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source
+copilot plugin install EQ-LABS-TECH/understand-anything
 ```
 
 ### Kiro CLI / IDE
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s kiro
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s kiro
 ```
 
 安裝完成後：
@@ -272,7 +272,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 | 產品 | 環境 | 狀態 | 安裝方式 |
 |---|---|---|---|
-| Copilot | VS Code | 支援 | Install from `source/` |
+| Copilot | VS Code | 支援 | Install from `repository root` |
 | Copilot | Copilot CLI | 支援 | Plugin install |
 
 #### 其他支援的平台

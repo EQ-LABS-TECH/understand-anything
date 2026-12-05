@@ -107,7 +107,7 @@ Trỏ `/understand-knowledge` vào một [wiki LLM kiểu Karpathy](https://gist
 ### 1. Cài đặt plugin
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -187,7 +187,7 @@ Understand-Anything hoạt động trên nhiều nền tảng AI coding.
 ### Claude Code (Bản địa)
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -197,14 +197,14 @@ Understand-Anything hoạt động trên nhiều nền tảng AI coding.
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash
 # hoặc bỏ qua lời nhắc bằng cách truyền nền tảng:
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s codex
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s codex
 ```
 
 **Windows (PowerShell):**
 ```powershell
-iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1 | iex
 ```
 
 Trình cài đặt clone repo vào `~/.understand-anything/repo` và tạo symlink phù hợp cho nền tảng đã chọn. Khởi động lại CLI/IDE sau đó.
@@ -214,32 +214,32 @@ Trình cài đặt clone repo vào `~/.understand-anything/repo` và tạo symli
 - Các giá trị `<platform>` được hỗ trợ: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
 Trae CN sử dụng `~/.trae-cn/skills/`; `trae` được giữ cho bản quốc tế.
 - Cập nhật sau:
-  - macOS / Linux: `./source/install.sh --update`
-  - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Update`
+  - macOS / Linux: `./install.sh --update`
+  - Windows: `& "$HOME/.understand-anything/repo/install.ps1" -Update`
 - Gỡ cài đặt:
-  - macOS / Linux: `./source/install.sh --uninstall <platform>`
-  - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Uninstall <platform>`
+  - macOS / Linux: `./install.sh --uninstall <platform>`
+  - Windows: `& "$HOME/.understand-anything/repo/install.ps1" -Uninstall <platform>`
 
 ### Cursor
 
-Cursor tải plugin cục bộ từ `~/.cursor/plugins/local/`. Sao chép nội dung thư mục `source/` của kho lưu trữ này, bao gồm cả thư mục ẩn `.cursor-plugin/`, vào `~/.cursor/plugins/local/understand-anything/`, sau đó khởi động lại Cursor hoặc chạy **Developer: Reload Window**. Thư mục gốc của kho lưu trữ không phải là thư mục gốc của plugin.
+Cursor tải plugin cục bộ từ `~/.cursor/plugins/local/`. Sao chép nội dung thư mục `repository root` của kho lưu trữ này, bao gồm cả thư mục ẩn `.cursor-plugin/`, vào `~/.cursor/plugins/local/understand-anything/`, sau đó khởi động lại Cursor hoặc chạy **Developer: Reload Window**. Thư mục gốc của kho lưu trữ không phải là thư mục gốc của plugin.
 
 ### VS Code + GitHub Copilot
 
-Trong VS Code, chạy **Chat: Install Plugin from Source** và chọn thư mục `source/` cục bộ của kho lưu trữ này. VS Code nhận diện manifest định dạng Claude tại `source/.claude-plugin/plugin.json`; hãy chọn `source/`, không chọn thư mục gốc của kho lưu trữ.
+Trong VS Code, chạy **Chat: Install Plugin from Source** và chọn thư mục `repository root` cục bộ của kho lưu trữ này. VS Code nhận diện manifest định dạng Claude tại `.claude-plugin/plugin.json`; hãy chọn `repository root`, không chọn thư mục gốc của kho lưu trữ.
 
 Để sử dụng skill cá nhân trong mọi dự án, chạy `install.sh` ở trên với nền tảng `vscode`.
 
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source
+copilot plugin install EQ-LABS-TECH/understand-anything
 ```
 
 ### Kiro CLI / IDE
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s kiro
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s kiro
 ```
 
 Sau khi cài đặt:
@@ -281,7 +281,7 @@ Sau khi cài đặt:
 
 | Sản phẩm | Môi trường | Trạng thái | Cách cài đặt |
 |---|---|---|---|
-| Copilot | VS Code | Hỗ trợ | Install from `source/` |
+| Copilot | VS Code | Hỗ trợ | Install from `repository root` |
 | Copilot | Copilot CLI | Hỗ trợ | Plugin install |
 
 #### Các nền tảng được hỗ trợ khác
