@@ -21,6 +21,14 @@ const demoUrl = `${base.endsWith('/') ? base : base + '/'}demo/index.html`;
       <span class="dot yellow"></span>
       <span class="dot green"></span>
       <span class="showcase-titlebar-text">Interactive Dashboard</span>
+      <a
+        class="showcase-open-link"
+        href={demoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open full screen ↗
+      </a>
     </div>
     <div class="showcase-iframe-wrap">
       <iframe
@@ -141,6 +149,19 @@ const demoUrl = `${base.endsWith('/') ? base : base + '/'}demo/index.html`;
     font-size: 0.75rem;
     color: var(--text-muted-on-dark);
     margin-right: 30px; /* offset for dots */
+  }
+
+  .showcase-open-link {
+    flex: 0 0 auto;
+    color: #c9baff;
+    font-size: 0.72rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .showcase-open-link:hover {
+    color: #ffffff;
+    text-decoration: underline;
   }
 
   .dot {
