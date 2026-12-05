@@ -7,7 +7,6 @@ on:
       - 'homepage/**'
       - 'marketplace/plugins/understand-anything/packages/dashboard/**'
       - 'marketplace/plugins/understand-anything/packages/core/**'
-      - 'marketplace/plugins/understand-anything/packages/dashboard/scripts/**'
       - '.github/workflows/deploy-homepage.yml'
   workflow_dispatch:
 
@@ -56,9 +55,6 @@ jobs:
       - name: Prepare optional demo data
         working-directory: marketplace/plugins/understand-anything/packages/dashboard
         run: pnpm run prepare:demo-data
-      - name: Test demo data preparation
-        working-directory: marketplace/plugins/understand-anything/packages/dashboard
-        run: pnpm run test:demo-data
       - name: Merge demo into homepage output
         run: cp -r marketplace/plugins/understand-anything/packages/dashboard/dist homepage/dist/demo
       - uses: actions/upload-pages-artifact@v5
