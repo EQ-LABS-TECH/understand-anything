@@ -362,3 +362,14 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 - Grok Build Terminal UI reconoce Skills globales en `~/.agents/skills/`; se incorpora el identificador `grok` a ambos instaladores para instalar las Skills sin afirmar que esa vía instala el plugin completo.
 - Grok Build Terminal UI también documenta compatibilidad con plugins Claude Code, pero no se cambia el instalador para registrar marketplaces o instalar plugins completos sin un flujo explícito y validado.
 - **Pendiente de validación:** instalar el marketplace en ChatGPT Desktop, comprobar el descubrimiento de Skills y validar el plugin local en Grok Build Agents Window y Terminal UI. No se ejecutaron pruebas ni instalaciones en esta etapa.
+
+
+### 9.15 Clasificación de plataformas por proveedor y entorno
+
+- La matriz de distribución se organiza por proveedor, producto y entorno de ejecución; no presenta productos del mismo proveedor como plataformas de IA independientes.
+- OpenAI agrupa ChatGPT (Desktop / Work) y Codex CLI.
+- Google agrupa Gemini CLI y Antigravity (IDE). Antigravity conserva el identificador técnico `antigravity` en los instaladores porque su ruta de descubrimiento de Skills es distinta de Gemini CLI.
+- xAI agrupa Grok Build Agents Window y Grok Build Terminal UI. Cursor se mantiene en «Otras plataformas compatibles» como producto independiente, aunque Grok Build Agents Window pueda consumir el manifiesto compatible con Cursor.
+- Anthropic agrupa Claude Code; Microsoft agrupa GitHub Copilot para VS Code y Copilot CLI.
+- Las demás plataformas se conservan en una sección separada de compatibilidad, sin atribuirlas a los cinco proveedores principales.
+- Esta clasificación es documental: no cambia IDs, rutas, manifiestos ni comportamiento de los instaladores.

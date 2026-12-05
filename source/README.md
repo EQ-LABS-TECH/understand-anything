@@ -307,31 +307,54 @@ Then, in any project:
 
 The full tool reference and examples for other clients are in the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md).
 
-### Platform Compatibility
+### Platform Compatibility by Provider
 
-| Platform | Status | Install Method |
-|----------|--------|----------------|
-| ChatGPT (Desktop / Work) | ✅ Supported | Repository marketplace |
-| Claude Code | ✅ Native | Plugin marketplace |
-| Grok Build (Agents Window) | ✅ Supported | Local plugin copy |
-| Grok Build TUI | ✅ Supported | `install.sh grok` |
-| Cursor | ✅ Supported | Local plugin copy |
-| VS Code + GitHub Copilot | ✅ Supported | Install from source (`source/`) |
-| Copilot CLI | ✅ Supported | Plugin install |
-| Codex | ✅ Supported | `install.sh codex` |
-| OpenCode | ✅ Supported | `install.sh opencode` |
-| OpenClaw | ✅ Supported | `install.sh openclaw` |
-| Antigravity | ✅ Supported | `install.sh antigravity` |
-| Gemini CLI | ✅ Supported | `install.sh gemini` |
-| Pi Agent | ✅ Supported | `install.sh pi` |
-| Vibe CLI | ✅ Supported | `install.sh vibe` |
-| Hermes | ✅ Supported | `install.sh hermes` |
-| Cline | ✅ Supported | `install.sh cline` |
-| KIMI CLI | ✅ Supported | `install.sh kimi` |
-| Trae | ✅ Supported | `install.sh trae` |
-| Nanobot | ✅ Supported | `install.sh nanobot` |
-| Kiro CLI / IDE | ✅ Supported | `install.sh kiro` |
-| Devin | ✅ Supported | `devin plugins install` or `install.sh devin` |
+#### OpenAI
+| Product | Environment | Status | Install Method |
+|---------|-------------|--------|----------------|
+| ChatGPT | Desktop / Work | ✅ Supported | Repository marketplace |
+| Codex | CLI | ✅ Supported | `install.sh codex` |
+
+#### Google
+| Product | Environment | Status | Install Method |
+|---------|-------------|--------|----------------|
+| Gemini | Gemini CLI | ✅ Supported | `install.sh gemini` |
+| Gemini | Antigravity (IDE) | ✅ Supported | `install.sh antigravity` |
+
+Antigravity is grouped under Google/Gemini. It remains a separate installer target because it has its own skills discovery path.
+
+#### xAI
+| Product | Environment | Status | Install Method |
+|---------|-------------|--------|----------------|
+| Grok | Build — Agents Window | ✅ Supported | Local plugin copy (Cursor-compatible manifest) |
+| Grok | Build — Terminal UI | ✅ Supported | `install.sh grok` |
+
+#### Anthropic
+| Product | Environment | Status | Install Method |
+|---------|-------------|--------|----------------|
+| Claude | Claude Code | ✅ Native | Plugin marketplace |
+
+#### Microsoft
+| Product | Environment | Status | Install Method |
+|---------|-------------|--------|----------------|
+| Copilot | VS Code | ✅ Supported | Install from source (`source/`) |
+| Copilot | Copilot CLI | ✅ Supported | Plugin install |
+
+#### Other compatible platforms
+| Product / Platform | Environment | Status | Install Method |
+|--------------------|-------------|--------|----------------|
+| Cursor | IDE | ✅ Supported | Local plugin copy |
+| OpenCode | CLI | ✅ Supported | `install.sh opencode` |
+| OpenClaw | CLI | ✅ Supported | `install.sh openclaw` |
+| Pi Agent | CLI | ✅ Supported | `install.sh pi` |
+| Vibe | CLI | ✅ Supported | `install.sh vibe` |
+| Hermes | CLI | ✅ Supported | `install.sh hermes` |
+| Cline | IDE | ✅ Supported | `install.sh cline` |
+| KIMI | CLI | ✅ Supported | `install.sh kimi` |
+| Trae | IDE | ✅ Supported | `install.sh trae` |
+| Nanobot | CLI | ✅ Supported | `install.sh nanobot` |
+| Kiro | CLI / IDE | ✅ Supported | `install.sh kiro` |
+| Devin | Platform | ✅ Supported | `devin plugins install` or `install.sh devin` |
 
 
 ---

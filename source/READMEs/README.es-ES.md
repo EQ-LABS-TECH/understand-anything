@@ -263,31 +263,54 @@ Tras la instalación:
 
 Para habilidades personales (disponibles en todos los proyectos), ejecuta el `install.sh` de arriba con la plataforma `kiro`.
 
-### Compatibilidad de Plataformas
+### Compatibilidad de Plataformas por Proveedor
 
-| Plataforma | Estado | Método de Instalación |
-|----------|--------|----------------|
-| ChatGPT (Desktop / Work) | ✅ Soportado | Marketplace del repositorio |
-| Claude Code | ✅ Nativo | Marketplace de plugins |
-| Grok Build (Agents Window) | ✅ Soportado | Copia de plugin local |
-| Grok Build TUI | ✅ Soportado | `install.sh grok` |
-| Cursor | ✅ Soportado | Copia de plugin local |
-| VS Code + GitHub Copilot | ✅ Soportado | Instalar desde `source/` |
-| Copilot CLI | ✅ Soportado | Instalación de plugin |
-| Codex | ✅ Soportado | `install.sh codex` |
-| OpenCode | ✅ Soportado | `install.sh opencode` |
-| OpenClaw | ✅ Soportado | `install.sh openclaw` |
-| Antigravity | ✅ Soportado | `install.sh antigravity` |
-| Gemini CLI | ✅ Soportado | `install.sh gemini` |
-| Pi Agent | ✅ Soportado | `install.sh pi` |
-| Vibe CLI | ✅ Soportado | `install.sh vibe` |
-| Hermes | ✅ Soportado | `install.sh hermes` |
-| Cline | ✅ Soportado | `install.sh cline` |
-| KIMI CLI | ✅ Soportado | `install.sh kimi` |
-| Trae | ✅ Soportado | `install.sh trae` |
-| Nanobot | ✅ Soportado | `install.sh nanobot` |
-| Kiro CLI / IDE | ✅ Soportado | `install.sh kiro` |
-| Devin | ✅ Soportado | `devin plugins install` or `install.sh devin` |
+#### OpenAI
+| Producto | Entorno | Estado | Método de instalación |
+|----------|---------|--------|-----------------------|
+| ChatGPT | Desktop / Work | ✅ Soportado | Marketplace del repositorio |
+| Codex | CLI | ✅ Soportado | `install.sh codex` |
+
+#### Google
+| Producto | Entorno | Estado | Método de instalación |
+|----------|---------|--------|-----------------------|
+| Gemini | Gemini CLI | ✅ Soportado | `install.sh gemini` |
+| Gemini | Antigravity (IDE) | ✅ Soportado | `install.sh antigravity` |
+
+Antigravity se agrupa bajo Google/Gemini. Conserva un identificador de instalación independiente porque utiliza su propia ruta de descubrimiento de Skills.
+
+#### xAI
+| Producto | Entorno | Estado | Método de instalación |
+|----------|---------|--------|-----------------------|
+| Grok | Build — Agents Window | ✅ Soportado | Copia de plugin local (manifiesto compatible con Cursor) |
+| Grok | Build — Terminal UI | ✅ Soportado | `install.sh grok` |
+
+#### Anthropic
+| Producto | Entorno | Estado | Método de instalación |
+|----------|---------|--------|-----------------------|
+| Claude | Claude Code | ✅ Nativo | Marketplace de plugins |
+
+#### Microsoft
+| Producto | Entorno | Estado | Método de instalación |
+|----------|---------|--------|-----------------------|
+| Copilot | VS Code | ✅ Soportado | Instalar desde `source/` |
+| Copilot | Copilot CLI | ✅ Soportado | Instalación de plugin |
+
+#### Otras plataformas compatibles
+| Producto / Plataforma | Entorno | Estado | Método de instalación |
+|-----------------------|---------|--------|-----------------------|
+| Cursor | IDE | ✅ Soportado | Copia de plugin local |
+| OpenCode | CLI | ✅ Soportado | `install.sh opencode` |
+| OpenClaw | CLI | ✅ Soportado | `install.sh openclaw` |
+| Pi Agent | CLI | ✅ Soportado | `install.sh pi` |
+| Vibe | CLI | ✅ Soportado | `install.sh vibe` |
+| Hermes | CLI | ✅ Soportado | `install.sh hermes` |
+| Cline | IDE | ✅ Soportado | `install.sh cline` |
+| KIMI | CLI | ✅ Soportado | `install.sh kimi` |
+| Trae | IDE | ✅ Soportado | `install.sh trae` |
+| Nanobot | CLI | ✅ Soportado | `install.sh nanobot` |
+| Kiro | CLI / IDE | ✅ Soportado | `install.sh kiro` |
+| Devin | Plataforma | ✅ Soportado | `devin plugins install` o `install.sh devin` |
 
 ---
 
