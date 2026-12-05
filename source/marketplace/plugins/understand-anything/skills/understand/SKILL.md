@@ -123,7 +123,7 @@ Determine whether to run a full analysis or incremental update.
 
    # Install the published Core runtime once. The npm package contains its
    # compiled ESM output and production dependencies, including the WASM grammars.
-   CORE_PACKAGE="$PLUGIN_ROOT/node_modules/@understand-anything/core/package.json"
+   CORE_ENTRY="$PLUGIN_ROOT/node_modules/@understand-anything/core/dist/index.js"
 
    if ! command -v npm >/dev/null 2>&1; then
      echo "Error: npm is required to install the Understand Anything runtime."
@@ -131,9 +131,9 @@ Determine whether to run a full analysis or incremental update.
      exit 1
    fi
 
-   # npm ls validates the complete production dependency tree against the
-   # plugin manifest; npm install repairs missing or incompatible dependencies.
-   if ! (cd "$PLUGIN_ROOT" && npm ls --omit=dev >/dev/null 2>&1); then
+   # Check both the compiled entry point and its production dependency tree.
+   # A local pnpm workspace can satisfy the package link but still lack dist/.
+   if [ ! -f "$CORE_ENTRY" ] || ! (cd "$PLUGIN_ROOT" && npm ls --omit=dev >/dev/null 2>&1); then
      echo "[understand] Installing Core runtime dependencies from npm..."
      if ! (cd "$PLUGIN_ROOT" && npm install --omit=dev --no-package-lock --no-audit --no-fund); then
        echo "Error: Core runtime installation failed."
@@ -142,8 +142,9 @@ Determine whether to run a full analysis or incremental update.
      fi
    fi
 
-   if [ ! -f "$CORE_PACKAGE" ]; then
-     echo "Error: Core runtime installation did not produce $CORE_PACKAGE"
+   if [ ! -f "$CORE_ENTRY" ]; then
+     echo "Error: Core runtime entry is missing: $CORE_ENTRY"
+     echo "For local workspace development, build it with: pnpm --filter @understand-anything/core build"
      exit 1
    fi
    ```
