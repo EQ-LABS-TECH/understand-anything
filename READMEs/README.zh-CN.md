@@ -213,11 +213,11 @@ Trae CN 使用 `~/.trae-cn/skills/`；`trae` 保留给国际版。
 
 ### Cursor
 
-Cursor 从 `~/.cursor/plugins/local/` 加载本地插件。将此仓库中 `仓库根目录` 目录的内容（包括隐藏目录 `.cursor-plugin/`）复制到 `~/.cursor/plugins/local/understand-anything/`，然后重启 Cursor 或运行 **Developer: Reload Window**。仓库根目录就是插件根目录。
+Cursor 从 `~/.cursor/plugins/local/` 加载本地插件。将此仓库中 仓库根目录 目录的内容（包括隐藏目录 `.cursor-plugin/`）复制到 `~/.cursor/plugins/local/understand-anything/`，然后重启 Cursor 或运行 **Developer: Reload Window**。仓库根目录就是插件根目录。
 
 ### VS Code + GitHub Copilot
 
-在 VS Code 中运行 **Chat: Install Plugin from Source**，并选择此仓库本地的 `仓库根目录` 目录。VS Code 可识别位于 `.claude-plugin/plugin.json` 的 Claude 格式清单；请选择仓库根目录。
+在 VS Code 中运行 **Chat: Install Plugin from Source**，并选择此仓库本地的 仓库根目录 目录。VS Code 可识别位于 `.claude-plugin/plugin.json` 的 Claude 格式清单；请选择仓库根目录。
 
 如需在所有项目中使用个人技能，请使用上方的 `install.sh` 并选择 `vscode` 平台。
 
