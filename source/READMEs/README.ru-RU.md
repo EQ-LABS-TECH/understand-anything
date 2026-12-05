@@ -189,7 +189,7 @@ Understand-Anything работает с несколькими платформ�
 /plugin install understand-anything
 ```
 
-### Установка одной командой (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Nanobot / Kiro / Devin)
+### Установка одной командой (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro / Devin)
 
 **macOS / Linux:**
 ```bash
@@ -207,7 +207,8 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 > **Как вызывать skills:** префикс вызова зависит от платформы. Большинство платформ используют слэш-команды (`/understand`), но **Codex использует `$`** — вводите `$understand`, а не `/understand`. Если ни один префикс не распознаётся, просто попросите обычным языком: *«Используй skill understand, чтобы проанализировать этот проект»*.
 
-- Поддерживаемые значения `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`
+- Поддерживаемые значения `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
+Trae CN использует `~/.trae-cn/skills/`; `trae` сохранён для международной версии.
 - Обновление: `./source/install.sh --update`
 - Удаление: `./source/install.sh --uninstall <platform>`
 
@@ -288,6 +289,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | Cline | IDE | Поддерживается | `install.sh cline` |
 | KIMI | CLI | Поддерживается | `install.sh kimi` |
 | Trae | IDE | Поддерживается | `install.sh trae` |
+| Trae (китайская версия) | CLI / IDE | Поддерживается | `install.sh trae-cn` |
 | Nanobot | CLI | Поддерживается | `install.sh nanobot` |
 | Kiro | CLI / IDE | Поддерживается | `install.sh kiro` |
 | Devin | Platform | Поддерживается | `install.sh devin` |

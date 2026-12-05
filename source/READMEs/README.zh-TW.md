@@ -188,7 +188,7 @@ Understand-Anything 可在多個 AI 編碼平台上執行。
 /plugin install understand-anything
 ```
 
-### 一行指令安裝（Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Nanobot / Kiro / Devin）
+### 一行指令安裝（Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro / Devin）
 
 **macOS / Linux：**
 ```bash
@@ -206,7 +206,8 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 > **關於技能呼叫方式：** 不同平台的呼叫前綴不同。大多數平台使用斜線指令（`/understand`），但 **Codex 使用 `$`** —— 請輸入 `$understand`，而不是 `/understand`。如果兩種前綴都無法辨識，直接用自然語言請求即可：*「使用 understand 技能分析這個專案」*。
 
-- 支援的 `<platform>` 取值：`gemini`、`grok`、`codex`、`opencode`、`pi`、`openclaw`、`antigravity`、`vibe`、`vscode`、`hermes`、`cline`、`kimi`、`trae`、`nanobot`、`kiro`, `devin`
+- 支援的 `<platform>` 取值：`gemini`、`grok`、`codex`、`opencode`、`pi`、`openclaw`、`antigravity`、`vibe`、`vscode`、`hermes`、`cline`、`kimi`、`trae`、`nanobot`、`kiro`, `devin`、`trae-cn`
+Trae CN 使用 `~/.trae-cn/skills/`；`trae` 保留給國際版。
 - 後續更新：`./source/install.sh --update`
 - 解除安裝：`./source/install.sh --uninstall <platform>`
 
@@ -287,6 +288,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | Cline | IDE | 支援 | `install.sh cline` |
 | KIMI | CLI | 支援 | `install.sh kimi` |
 | Trae | IDE | 支援 | `install.sh trae` |
+| Trae（中國版） | CLI / IDE | 支援 | `install.sh trae-cn` |
 | Nanobot | CLI | 支援 | `install.sh nanobot` |
 | Kiro | CLI / IDE | 支援 | `install.sh kiro` |
 | Devin | Platform | 支援 | `install.sh devin` |

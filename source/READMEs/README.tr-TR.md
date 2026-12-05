@@ -189,7 +189,7 @@ Understand-Anything birden fazla AI kodlama platformunda çalışır.
 /plugin install understand-anything
 ```
 
-### Tek satırlık kurulum (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Nanobot / Kiro / Devin)
+### Tek satırlık kurulum (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro / Devin)
 
 **macOS / Linux:**
 ```bash
@@ -207,7 +207,8 @@ Kurulum betiği depoyu `~/.understand-anything/repo` dizinine klonlar ve seçile
 
 > **Skill çağırma hakkında not:** Çağırma öneki platforma göre değişir. Çoğu platform eğik çizgi komutları (`/understand`) kullanır, ancak **Codex `$` kullanır** — `/understand` değil, `$understand` yaz. İki önek de tanınmıyorsa doğal dille iste: *"understand skill'ini kullanarak bu projeyi analiz et."*
 
-- Desteklenen `<platform>` değerleri: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`
+- Desteklenen `<platform>` değerleri: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
+Trae CN `~/.trae-cn/skills/` dizinini kullanır; `trae` uluslararası sürüm için korunur.
 - Daha sonra güncelle: `./source/install.sh --update`
 - Kaldır: `./source/install.sh --uninstall <platform>`
 
@@ -288,6 +289,7 @@ Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıda
 | Cline | IDE | Destekleniyor | `install.sh cline` |
 | KIMI | CLI | Destekleniyor | `install.sh kimi` |
 | Trae | IDE | Destekleniyor | `install.sh trae` |
+| Trae (Çin sürümü) | CLI / IDE | Destekleniyor | `install.sh trae-cn` |
 | Nanobot | CLI | Destekleniyor | `install.sh nanobot` |
 | Kiro | CLI / IDE | Destekleniyor | `install.sh kiro` |
 | Devin | Platform | Destekleniyor | `install.sh devin` |

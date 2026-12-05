@@ -192,7 +192,7 @@ Understand-Anything hoạt động trên nhiều nền tảng AI coding.
 ```
 
 
-### Cài đặt một dòng (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Nanobot / Kiro / Devin)
+### Cài đặt một dòng (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro / Devin)
 
 
 **macOS / Linux:**
@@ -211,7 +211,8 @@ Trình cài đặt clone repo vào `~/.understand-anything/repo` và tạo symli
 
 > **Lưu ý về cách gọi skill:** tiền tố gọi khác nhau tùy nền tảng. Hầu hết nền tảng dùng slash command (`/understand`), nhưng **Codex dùng `$`** — gõ `$understand`, không phải `/understand`. Nếu nền tảng của bạn không nhận cả hai tiền tố, chỉ cần hỏi bằng ngôn ngữ tự nhiên: *"Use the understand skill to analyze this project."*
 
-- Các giá trị `<platform>` được hỗ trợ: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`
+- Các giá trị `<platform>` được hỗ trợ: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
+Trae CN sử dụng `~/.trae-cn/skills/`; `trae` được giữ cho bản quốc tế.
 - Cập nhật sau:
   - macOS / Linux: `./source/install.sh --update`
   - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Update`
@@ -296,6 +297,7 @@ Sau khi cài đặt:
 | Cline | IDE | Hỗ trợ | `install.sh cline` |
 | KIMI | CLI | Hỗ trợ | `install.sh kimi` |
 | Trae | IDE | Hỗ trợ | `install.sh trae` |
+| Trae (bản Trung Quốc) | CLI / IDE | Hỗ trợ | `install.sh trae-cn` |
 | Nanobot | CLI | Hỗ trợ | `install.sh nanobot` |
 | Kiro | CLI / IDE | Hỗ trợ | `install.sh kiro` |
 | Devin | Platform | Hỗ trợ | `install.sh devin` |
