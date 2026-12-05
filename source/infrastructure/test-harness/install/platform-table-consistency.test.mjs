@@ -178,6 +178,7 @@ describe('installer platform table consistency', () => {
     expect(releaseScript).toContain('--dry-run');
     expect(releaseScript).toContain('--confirm-stage');
     expect(releaseScript).toContain('verifyTarball(tarball, manifest.name, version)');
+    expect(releaseScript).toContain('package/.swift-grammar-pin');
     expect(releaseScript).not.toMatch(/run\("npm",\s*\["stage",\s*"approve"/);
     const order = [
       '@understand-anything/tree-sitter-dart-wasm',

@@ -70,9 +70,9 @@ function verifyTarball(tarball, expectedName, expectedVersion) {
   );
   const required = ["package/LICENSE", "package/README.md"];
   if (expectedName === "@understand-anything/tree-sitter-dart-wasm") {
-    required.push("package/tree-sitter-dart.wasm");
+    required.push("package/tree-sitter-dart.wasm", "package/BUILD.md");
   } else if (expectedName === "@understand-anything/tree-sitter-swift-wasm") {
-    required.push("package/tree-sitter-swift.wasm");
+    required.push("package/tree-sitter-swift.wasm", "package/BUILD.md", "package/.swift-grammar-pin");
   } else if (expectedName === "@understand-anything/core" || expectedName === "@understand-anything/skill") {
     required.push("package/dist/index.js", "package/dist/index.d.ts");
   } else if (expectedName === "understand-anything-viewer") {
