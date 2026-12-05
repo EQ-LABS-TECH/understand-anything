@@ -16,4 +16,4 @@ Tree-sitter grammars for Dart and Swift are installed as runtime dependencies. C
 
 Use the package's declared exports in `package.json`. Deep imports into `dist/` are not a supported public API.
 
-See the [distribution contract](https://github.com/EQ-LABS-TECH/understand-anything/blob/main/source/docs/implementacion/distribution-independence.md).
+See the [distribution contract](https://github.com/EQ-LABS-TECH/understand-anything/blob/main/docs/implementacion/distribution-independence.md).
