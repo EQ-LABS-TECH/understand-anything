@@ -226,6 +226,8 @@ Trae CN uses the documented `~/.trae-cn/skills/` directory; the existing `trae` 
   - macOS / Linux: `./install.sh --uninstall <platform>`
   - Windows: `& "$HOME/.understand-anything/repo/install.ps1" -Uninstall <platform>`
 
+Uninstall safety: shared global Skills and the universal plugin-root link are preserved by default because multiple platforms may use them. To remove those shared links intentionally, set `UA_FORCE_UNINSTALL_SHARED=1` for the uninstall command.
+
 ### ChatGPT (Desktop / Work)
 
 The portable Agent Plugin is defined by `marketplace/plugins/understand-anything/plugin.json`. Its repository-scoped marketplace is `.agents/plugins/marketplace.json`.
