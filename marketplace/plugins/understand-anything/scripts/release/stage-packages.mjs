@@ -82,7 +82,7 @@ const repoRoot = resolve(workspaceRoot, "../../..");
 const repoManifest = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
 const expectedPnpmVersion = rootManifest.packageManager?.match(/^pnpm@([^+]+)/)?.[1];
 if (!expectedPnpmVersion || repoManifest.packageManager !== rootManifest.packageManager) {
-  throw new Error("The source and plugin workspaces must pin the same pnpm version and integrity hash.");
+  throw new Error("The repository and plugin workspaces must pin the same pnpm version and integrity hash.");
 }
 const PLUGIN_MANIFESTS = [
   ".claude-plugin/plugin.json",
