@@ -201,8 +201,6 @@ try {
       tarball,
       "--access",
       "public",
-      "--registry",
-      "https://registry.npmjs.org/",
     ]);
     staged.push(`${manifest.name}@${version}`);
   }
