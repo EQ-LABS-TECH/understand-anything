@@ -64,6 +64,7 @@ $($Platforms.Keys -join ', ')
 Environment:
   UA_REPO_URL   Override clone URL
   UA_DIR        Override clone destination (default: %USERPROFILE%\.understand-anything\repo)
+  UA_FORCE_UNINSTALL_SHARED=1  Also remove shared Agent Skills and plugin-root links
   UA_SKILLS_DIR Override the selected platform skills directory
   KIMI_CODE_HOME Kimi data root; installer uses its skills\ directory
 "@
@@ -159,8 +160,7 @@ function Test-ManagedPluginLink([string]$Path) {
     $linkTarget = @($item.Target) -join ''
     if ([string]::IsNullOrWhiteSpace($linkTarget)) { return $false }
 
-    # Resolve relative link targets against the link's parent directory.
-    # Use the one-argument GetFullPath overload for Windows PowerShell 5.1 compatibility.
+    # Resolve relative targets and reparse points before checking ownership.
     $linkParent = Split-Path -Parent $Path
     try {
         $targetCandidate = if ([System.IO.Path]::IsPathRooted($linkTarget)) {
@@ -168,11 +168,12 @@ function Test-ManagedPluginLink([string]$Path) {
         } else {
             Join-Path $linkParent $linkTarget
         }
-        $targetFullPath = [System.IO.Path]::GetFullPath($targetCandidate)
+        $targetFullPath = (Resolve-Path -LiteralPath $targetCandidate -ErrorAction Stop).ProviderPath.TrimEnd([char[]]@('\', '/'))
         $managedRoots = @(
             (Join-Path $RepoDir 'marketplace\plugins\understand-anything'),
             (Join-Path $RepoDir 'source\marketplace\plugins\understand-anything')
-        ) | ForEach-Object { [System.IO.Path]::GetFullPath($_).TrimEnd([char[]]@('\', '/')) }
+        ) | Where-Object { Test-Path -LiteralPath $_ } |
+            ForEach-Object { (Resolve-Path -LiteralPath $_ -ErrorAction Stop).ProviderPath.TrimEnd([char[]]@('\', '/')) }
         foreach ($root in $managedRoots) {
             if ($targetFullPath.Equals($root, [System.StringComparison]::OrdinalIgnoreCase) -or
                 $targetFullPath.StartsWith($root + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) -or
@@ -183,8 +184,7 @@ function Test-ManagedPluginLink([string]$Path) {
     } catch {
         return $false
     }
-    return $false
-}
+
 
 function Remove-Reparse([string]$Path) {
     $item = Get-ReparseItem $Path
@@ -241,8 +241,29 @@ function Link-Skills([string]$Target, [string]$Style) {
     }
 }
 
+function Test-SharedSkillsTarget([string]$Target) {
+    try {
+        $targetFull = (Resolve-Path -LiteralPath $Target -ErrorAction Stop).ProviderPath
+        $matches = 0
+        foreach ($id in $Platforms.Keys) {
+            $candidate = Resolve-SkillsTarget $id $Platforms[$id].Target
+            if (Test-Path -LiteralPath $candidate) {
+                $candidateFull = (Resolve-Path -LiteralPath $candidate -ErrorAction Stop).ProviderPath
+                if ($candidateFull.Equals($targetFull, [System.StringComparison]::OrdinalIgnoreCase)) { $matches++ }
+            }
+        }
+        return ($matches -gt 1)
+    } catch {
+        return $false
+    }
+}
+
 function Unlink-Skills([string]$Target, [string]$Style) {
     if (-not (Test-Path $Target)) { return }
+    if ((Test-SharedSkillsTarget $Target) -and $env:UA_FORCE_UNINSTALL_SHARED -ne '1') {
+        Write-Warning "$Target is shared by multiple platforms; keeping its links. Set UA_FORCE_UNINSTALL_SHARED=1 to remove them."
+        return
+    }
     switch ($Style) {
         'per-skill' {
             $skillsRoot = Get-SkillsRoot
@@ -348,7 +369,7 @@ function Cmd-Install([string]$Id) {
     }
     if ($Id -eq 'vscode') {
         Write-Host "`n  Tip: to install the full plugin in VS Code, run Chat: Install Plugin from Source"
-        Write-Host '       and select the source/ directory in this checkout.'
+        Write-Host '       and select the repository root in this checkout.'
     }
     if ($Id -eq 'kiro') {
         Write-Host "`n  Usage: kiro-cli chat --agent understand `"Analyze this project`""
@@ -356,7 +377,7 @@ function Cmd-Install([string]$Id) {
     if ($Id -eq 'devin') {
         Write-Host "`n  Tip: for auto-update hooks and the namespaced /understand-anything:* skills,"
         Write-Host '       install as a Devin plugin instead:'
-        Write-Host '       devin plugins install EQ-LABS-TECH/understand-anything#source/marketplace/plugins/understand-anything'
+        Write-Host '       devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything'
     }
 }
 
@@ -385,8 +406,10 @@ function Cmd-Uninstall([string]$Id) {
             Write-Warning "Kiro agent config is not marked as installer-managed; leaving it untouched: $agentJson"
         }
     }
-    if (Remove-Reparse $PluginLink) {
-        Write-Host "  OK removed $PluginLink"
+    if ($env:UA_FORCE_UNINSTALL_SHARED -eq '1') {
+        if (Remove-Reparse $PluginLink) { Write-Host "  OK removed $PluginLink" }
+    } else {
+        Write-Warning "Keeping the universal plugin-root link. Set UA_FORCE_UNINSTALL_SHARED=1 to remove shared links."
     }
     if (Test-Path $RepoDir) {
         Write-Host "`nThe checkout at $RepoDir was kept (other platforms may still use it)."

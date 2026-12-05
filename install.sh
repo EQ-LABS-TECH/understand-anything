@@ -9,12 +9,13 @@
 #   ./install.sh --help
 #
 # Curl-pipe usage:
-#   curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s codex
+#   curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s codex
 #
 # Environment:
 #   UA_REPO_URL  Override clone URL (default: official GitHub repo)
 #   UA_DIR       Override clone destination (default: $HOME/.understand-anything/repo)
+  UA_FORCE_UNINSTALL_SHARED=1  Also remove shared Agent Skills and plugin-root links
 
 set -euo pipefail
 
@@ -147,18 +148,36 @@ list_skills() {
   done
 }
 
+canonical_existing_dir() {
+  local path="$1"
+  (cd -P -- "$path" 2>/dev/null && pwd -P)
+}
+
 is_managed_plugin_target() {
-  local target="$1" root
-  # Only paths inside this installer's configured checkout are owned.
-  # A matching directory name elsewhere is not proof of ownership.
+  local target="$1" resolved root root_real
+  resolved="$(canonical_existing_dir "$target")" || return 1
   for root in \
     "$REPO_DIR/marketplace/plugins/understand-anything" \
     "$REPO_DIR/source/marketplace/plugins/understand-anything"; do
-    case "$target" in
-      "$root"|"$root"/*) return 0 ;;
+    [[ -d "$root" ]] || continue
+    root_real="$(canonical_existing_dir "$root")" || continue
+    case "$resolved" in
+      "$root_real"|"$root_real"/*) return 0 ;;
     esac
   done
   return 1
+}
+
+is_shared_skills_target() {
+  local target="$1" target_real id default_target style candidate candidate_real count=0
+  target_real="$(canonical_existing_dir "$target")" || return 1
+  while IFS='|' read -r id default_target style; do
+    candidate="$(resolve_skills_target "$id" "$default_target")"
+    [[ -d "$candidate" ]] || continue
+    candidate_real="$(canonical_existing_dir "$candidate")" || continue
+    [[ "$candidate_real" == "$target_real" ]] && count=$((count + 1))
+  done < <(platforms_table)
+  (( count > 1 ))
 }
 
 safe_link() {
@@ -216,6 +235,10 @@ link_skills() {
 unlink_skills() {
   local target="$1" style="$2"
   [[ -d "$target" ]] || return 0
+  if is_shared_skills_target "$target" && [[ "${UA_FORCE_UNINSTALL_SHARED:-0}" != "1" ]]; then
+    printf '  • %s is shared by multiple platforms; keeping its links. Set UA_FORCE_UNINSTALL_SHARED=1 to remove them.\n' "$target" >&2
+    return 0
+  fi
   case "$style" in
     per-skill)
       if [[ -d "$(skills_root)" ]]; then
@@ -335,7 +358,7 @@ KIROEOF
   fi
   if [[ "$id" == "vscode" ]]; then
     printf '\n  Tip: to install the full plugin in VS Code, run Chat: Install Plugin from Source\n'
-    printf '       and select the source/ directory in this checkout.\n'
+    printf '       and select the repository root in this checkout.\n'
   fi
   if [[ "$id" == "kiro" ]]; then
     printf '\n  Usage: kiro-cli chat --agent understand "Analyze this project"\n'
@@ -343,7 +366,7 @@ KIROEOF
   if [[ "$id" == "devin" ]]; then
     printf '\n  Tip: for auto-update hooks and the namespaced /understand-anything:* skills,\n'
     printf '       install as a Devin plugin instead:\n'
-    printf '       devin plugins install EQ-LABS-TECH/understand-anything#source/marketplace/plugins/understand-anything\n'
+    printf '       devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything\n'
   fi
 }
 
@@ -373,8 +396,10 @@ cmd_uninstall() {
       printf '  • Kiro agent config is not marked as installer-managed; leaving it untouched: %s\n' "$agent_json"
     fi
   fi
-  if [[ -L "$PLUGIN_LINK" ]]; then
+  if [[ "${UA_FORCE_UNINSTALL_SHARED:-0}" == "1" && -L "$PLUGIN_LINK" ]]; then
     remove_managed_link "$PLUGIN_LINK"
+  else
+    printf '  • Keeping the universal plugin-root link; set UA_FORCE_UNINSTALL_SHARED=1 to remove shared links.\n'
   fi
   if [[ -d "$REPO_DIR" ]]; then
     printf '\nThe checkout at %s was kept (other platforms may still use it).\n' "$REPO_DIR"
