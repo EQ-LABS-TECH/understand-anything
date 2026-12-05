@@ -134,6 +134,38 @@ list_skills() {
   done
 }
 
+is_managed_plugin_target() {
+  [[ "$1" == *"/marketplace/plugins/understand-anything"* ]]
+}
+
+safe_link() {
+  local link="$1" target="$2" current
+  if [[ -L "$link" ]]; then
+    current="$(readlink "$link" 2>/dev/null || true)"
+    [[ "$current" == "$target" ]] && return 0
+    if ! is_managed_plugin_target "$current"; then
+      printf 'Refusing to replace existing user link: %s -> %s\n' "$link" "$current" >&2
+      return 1
+    fi
+    rm -- "$link"
+  elif [[ -e "$link" ]]; then
+    printf 'Refusing to overwrite existing file/directory: %s\n' "$link" >&2
+    return 1
+  fi
+  ln -s "$target" "$link"
+}
+
+remove_managed_link() {
+  local link="$1" current
+  [[ -L "$link" ]] || return 0
+  current="$(readlink "$link" 2>/dev/null || true)"
+  if is_managed_plugin_target "$current"; then
+    rm -- "$link"
+  else
+    printf '  • Leaving unrelated link untouched: %s -> %s\n' "$link" "$current" >&2
+  fi
+}
+
 link_skills() {
   local target="$1" style="$2"
   local root
@@ -143,12 +175,12 @@ link_skills() {
     per-skill)
       local skill
       while IFS= read -r skill; do
-        ln -sfn "$root/$skill" "$target/$skill"
+        safe_link "$target/$skill" "$root/$skill"
         printf '  ✓ %s → %s\n' "$target/$skill" "$root/$skill"
       done < <(list_skills)
       ;;
     folder)
-      ln -sfn "$root" "$target/understand-anything"
+      safe_link "$target/understand-anything" "$root"
       printf '  ✓ %s → %s\n' "$target/understand-anything" "$root"
       ;;
     *)
@@ -166,7 +198,7 @@ unlink_skills() {
       if [[ -d "$(skills_root)" ]]; then
         local skill
         while IFS= read -r skill; do
-          [[ -L "$target/$skill" ]] && rm -f "$target/$skill"
+          remove_managed_link "$target/$skill"
         done < <(list_skills)
       else
         # Checkout is gone — scan the target dir for stale links pointing into
@@ -181,7 +213,7 @@ unlink_skills() {
       fi
       ;;
     folder)
-      [[ -L "$target/understand-anything" ]] && rm -f "$target/understand-anything"
+      remove_managed_link "$target/understand-anything"
       ;;
   esac
 }
@@ -275,8 +307,7 @@ cmd_uninstall() {
     printf '  ✓ removed %s\n' "$HOME/.kiro/agents/understand.json"
   fi
   if [[ -L "$PLUGIN_LINK" ]]; then
-    rm -f "$PLUGIN_LINK"
-    printf '  ✓ removed %s\n' "$PLUGIN_LINK"
+    remove_managed_link "$PLUGIN_LINK"
   fi
   if [[ -d "$REPO_DIR" ]]; then
     printf '\nThe checkout at %s was kept (other platforms may still use it).\n' "$REPO_DIR"

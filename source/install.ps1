@@ -124,29 +124,45 @@ function Get-SkillNames {
 }
 
 function Test-IsReparse([string]$Path) {
-    if (-not (Test-Path $Path)) { return $false }
+    if (-not (Test-Path -LiteralPath $Path)) { return $false }
     $item = Get-Item -LiteralPath $Path -Force
     return ($item.LinkType -eq 'Junction' -or $item.LinkType -eq 'SymbolicLink')
 }
 
-function Remove-Reparse([string]$Path) {
-    # Removes a junction/symlink without touching its target. Refuses to touch
-    # real files or directories so an existing user folder at the same path is
-    # never destroyed.
-    if (-not (Test-Path $Path)) { return $false }
+function Test-ManagedPluginLink([string]$Path) {
+    if (-not (Test-IsReparse $Path)) { return $false }
     $item = Get-Item -LiteralPath $Path -Force
-    if ($item.LinkType -eq 'Junction' -or $item.LinkType -eq 'SymbolicLink') {
-        $item.Delete()
-        return $true
+    $linkTarget = @($item.Target) -join ''
+    return ($linkTarget -match '(?i)[\\/]+marketplace[\\/]+plugins[\\/]+understand-anything(?:[\\/]|$)')
+}
+
+function Remove-Reparse([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { return $false }
+    if (Test-IsReparse $Path) {
+        if (Test-ManagedPluginLink $Path) {
+            (Get-Item -LiteralPath $Path -Force).Delete()
+            return $true
+        }
+        Write-Warning "Leaving unrelated junction/symlink untouched: $Path"
+        return $false
     }
-    Write-Warning "Refusing to delete $Path - it is a real file/directory, not a junction/symlink we created. Remove it manually if you intended to."
+    Write-Warning "Refusing to delete $Path - it is a real file/directory, not a junction/symlink."
     return $false
 }
 
 function New-Junction([string]$LinkPath, [string]$TargetPath) {
-    if (Test-Path $LinkPath) {
+    if (Test-Path -LiteralPath $LinkPath) {
         if (Test-IsReparse $LinkPath) {
-            (Get-Item -LiteralPath $LinkPath -Force).Delete()
+            $item = Get-Item -LiteralPath $LinkPath -Force
+            $existingTarget = @($item.Target) -join ''
+            $expectedTarget = [System.IO.Path]::GetFullPath($TargetPath)
+            if ([System.IO.Path]::GetFullPath($existingTarget) -eq $expectedTarget) {
+                return
+            }
+            if (-not (Test-ManagedPluginLink $LinkPath)) {
+                Write-Error "Refusing to replace unrelated junction/symlink at $LinkPath -> $existingTarget"
+            }
+            $item.Delete()
         } else {
             Write-Error "Refusing to overwrite $LinkPath - it is a real file/directory, not a junction. Move or remove it first."
         }
