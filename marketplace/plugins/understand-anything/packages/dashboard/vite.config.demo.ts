@@ -16,6 +16,7 @@ export default defineConfig({
 
   define: {
     "import.meta.env.VITE_DEMO_MODE": JSON.stringify("true"),
+    "import.meta.env.VITE_DEMO_REPOSITORY_URL": JSON.stringify("https://github.com/Egonex-AI/Understand-Anything"),
   },
 
   build: {
