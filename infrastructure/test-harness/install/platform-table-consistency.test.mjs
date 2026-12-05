@@ -255,7 +255,7 @@ describe('installer platform table consistency', () => {
     const section = readme.match(/### Devin\n([\s\S]*?)\n### Platform Compatibility/);
     expect(section?.[1]).toContain('devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything');
     expect(section?.[1]).toContain('~/.agents/skills/');
-    expect(section?.[1]).toContain('install.sh devin');
+    expect(section?.[1]).toContain('one-line installer above with the `devin` platform');
   });
 
   it('portable plugin manifest declares the shared Understand-Anything identity', () => {
@@ -280,7 +280,7 @@ describe('installer platform table consistency', () => {
 
   it('provider compatibility matrix keeps environments under their provider', () => {
     const section = readme.match(
-      /### Platform Compatibility by Provider\\n([\\s\\S]*?)\\n## /,
+      /### Platform Compatibility by Provider\n([\s\s\S]*?)\n## /,
     );
     expect(section, 'provider compatibility section').not.toBeNull();
     const matrix = section?.[1] ?? '';
@@ -289,12 +289,12 @@ describe('installer platform table consistency', () => {
       expect(matrix).toContain(`#### ${provider}`);
     }
 
-    const google = matrix.match(/#### Google\\n([\\s\\S]*?)(?=\\n#### |$)/)?.[1] ?? '';
+    const google = matrix.match(/#### Google\n([\s\S]*?)(?=\n#### |$)/)?.[1] ?? '';
     expect(google).toContain('| Gemini | Gemini CLI |');
     expect(google).toContain('| Gemini | Antigravity (IDE) |');
     expect(google).not.toMatch(/^\\| Antigravity \\|/m);
 
-    const xai = matrix.match(/#### xAI\\n([\\s\\S]*?)(?=\\n#### |$)/)?.[1] ?? '';
+    const xai = matrix.match(/#### xAI\n([\s\S]*?)(?=\n#### |$)/)?.[1] ?? '';
     expect(xai).toContain('Build — Agents Window');
     expect(xai).toContain('Build — Terminal UI');
   });
@@ -306,7 +306,7 @@ describe('installer platform table consistency', () => {
     const traePs1 = ps1Rows.find((row) => row.id === 'trae');
 
     expect(traeCnSh?.target).toBe('$HOME/.trae-cn/skills');
-    expect(traeCnPs1?.target).toBe('.trae-cn\\\\skills');
+    expect(traeCnPs1?.target).toBe('.trae-cn\\skills');
     expect(traeSh?.target).toBe('$HOME/.trae/skills');
     expect(installSh).toContain('UA_SKILLS_DIR');
     expect(installPs1).toContain('UA_SKILLS_DIR');
