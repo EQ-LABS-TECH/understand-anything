@@ -11,7 +11,7 @@
  * platform-specific plugin-root env var is required. Set
  * UNDERSTAND_AUTO_UPDATE_PROMPT to override the prompt path.
  *
- * Registered in hooks/hooks.json, which both Claude Code and Devin load.
+ * Registered in hooks/hooks.json for Claude Code and in the plugin-root hooks.json for native Devin plugins.
  * Emitting JSON (rather than plain stdout) is what lets Devin inject the
  * reminder; Claude Code accepts the same shape.
  */
