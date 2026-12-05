@@ -123,49 +123,60 @@ function Get-SkillNames {
     Get-ChildItem -Path $root -Directory | Select-Object -ExpandProperty Name
 }
 
+function Get-ReparseItem([string]$Path) {
+    # Test-Path follows links and can return false for a dangling symlink.
+    # Get-Item -Force can still expose the link object itself.
+    try {
+        $item = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
+        if ($item.LinkType -eq 'Junction' -or $item.LinkType -eq 'SymbolicLink') {
+            return $item
+        }
+    } catch {
+        # Missing path or an entry that cannot be inspected.
+    }
+    return $null
+}
+
 function Test-IsReparse([string]$Path) {
-    if (-not (Test-Path -LiteralPath $Path)) { return $false }
-    $item = Get-Item -LiteralPath $Path -Force
-    return ($item.LinkType -eq 'Junction' -or $item.LinkType -eq 'SymbolicLink')
+    return ($null -ne (Get-ReparseItem $Path))
 }
 
 function Test-ManagedPluginLink([string]$Path) {
-    if (-not (Test-IsReparse $Path)) { return $false }
-    $item = Get-Item -LiteralPath $Path -Force
+    $item = Get-ReparseItem $Path
+    if ($null -eq $item) { return $false }
     $linkTarget = @($item.Target) -join ''
     return ($linkTarget -match '(?i)[\\/]+marketplace[\\/]+plugins[\\/]+understand-anything(?:[\\/]|$)')
 }
 
 function Remove-Reparse([string]$Path) {
-    if (-not (Test-Path -LiteralPath $Path)) { return $false }
-    if (Test-IsReparse $Path) {
+    $item = Get-ReparseItem $Path
+    if ($null -ne $item) {
         if (Test-ManagedPluginLink $Path) {
-            (Get-Item -LiteralPath $Path -Force).Delete()
+            $item.Delete()
             return $true
         }
         Write-Warning "Leaving unrelated junction/symlink untouched: $Path"
         return $false
     }
+    if (-not (Test-Path -LiteralPath $Path)) { return $false }
     Write-Warning "Refusing to delete $Path - it is a real file/directory, not a junction/symlink."
     return $false
 }
 
 function New-Junction([string]$LinkPath, [string]$TargetPath) {
-    if (Test-Path -LiteralPath $LinkPath) {
-        if (Test-IsReparse $LinkPath) {
-            $item = Get-Item -LiteralPath $LinkPath -Force
-            $existingTarget = @($item.Target) -join ''
-            $expectedTarget = [System.IO.Path]::GetFullPath($TargetPath)
-            if ([System.IO.Path]::GetFullPath($existingTarget) -eq $expectedTarget) {
-                return
-            }
-            if (-not (Test-ManagedPluginLink $LinkPath)) {
-                Write-Error "Refusing to replace unrelated junction/symlink at $LinkPath -> $existingTarget"
-            }
-            $item.Delete()
-        } else {
-            Write-Error "Refusing to overwrite $LinkPath - it is a real file/directory, not a junction. Move or remove it first."
+    $item = Get-ReparseItem $LinkPath
+    if ($null -ne $item) {
+        $existingTarget = @($item.Target) -join ''
+        $expectedTarget = [System.IO.Path]::GetFullPath($TargetPath)
+        if ([System.IO.Path]::GetFullPath($existingTarget) -eq $expectedTarget) {
+            return
         }
+        if (-not (Test-ManagedPluginLink $LinkPath)) {
+            Write-Error "Refusing to replace unrelated junction/symlink at $LinkPath -> $existingTarget"
+        }
+        $item.Delete()
+    } elseif (Test-Path -LiteralPath $LinkPath) {
+        Write-Error "Refusing to overwrite $LinkPath - it is a real file/directory, not a junction. Move or remove it first."
     }
     New-Item -ItemType Junction -Path $LinkPath -Target $TargetPath | Out-Null
 }
@@ -220,7 +231,7 @@ function Unlink-Skills([string]$Target, [string]$Style) {
 }
 
 function Link-Plugin-Root {
-    if (Test-Path $PluginLink) {
+    if ((Get-ReparseItem $PluginLink) -or (Test-Path -LiteralPath $PluginLink)) {
         Write-Host "  * $PluginLink already exists, leaving as-is"
     } else {
         $src = $script:PluginRoot

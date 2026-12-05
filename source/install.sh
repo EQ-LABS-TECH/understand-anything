@@ -135,7 +135,10 @@ list_skills() {
 }
 
 is_managed_plugin_target() {
-  [[ "$1" == *"/marketplace/plugins/understand-anything"* ]]
+  case "$1" in
+    */marketplace/plugins/understand-anything|*/marketplace/plugins/understand-anything/*) return 0 ;;
+    *) return 1 ;;
+  esac
 }
 
 safe_link() {
@@ -207,7 +210,10 @@ unlink_skills() {
         for link in "$target"/*; do
           [[ -L "$link" ]] || continue
           resolved="$(readlink "$link" 2>/dev/null || true)"
-          [[ "$resolved" == *"/marketplace/plugins/understand-anything/skills/"* ]] || continue
+          case "$resolved" in
+            */marketplace/plugins/understand-anything/skills/*) ;;
+            *) continue ;;
+          esac
           rm -f "$link"
         done
       fi
