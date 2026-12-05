@@ -17,6 +17,7 @@ const portablePlugin = JSON.parse(readRepoText('marketplace/plugins/understand-a
 const devinPlugin = JSON.parse(readRepoText('marketplace/plugins/understand-anything/.devin-plugin/plugin.json'));
 const devinHooks = JSON.parse(readRepoText('marketplace/plugins/understand-anything/hooks.json'));
 const chatgptMarketplace = JSON.parse(readRepoText('.agents/plugins/marketplace.json'));
+const claudeMarketplace = JSON.parse(readRepoText('.claude-plugin/marketplace.json'));
 const pluginPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/package.json'));
 const sourcePackage = JSON.parse(readRepoText('package.json'));
 const pluginWorkspace = readRepoText('marketplace/plugins/understand-anything/pnpm-workspace.yaml');
@@ -259,6 +260,12 @@ describe('installer platform table consistency', () => {
   it('portable plugin manifest declares the shared Understand-Anything identity', () => {
     expect(portablePlugin.name).toBe('understand-anything');
     expect(portablePlugin.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
+  });
+
+  it('Claude marketplace resolves the plugin from the repository root', () => {
+    expect(claudeMarketplace.plugins).toHaveLength(1);
+    expect(claudeMarketplace.plugins[0].source.path).toBe('marketplace/plugins/understand-anything');
+    expect(claudeMarketplace.plugins[0].source.path).not.toContain('source/');
   });
 
   it('ChatGPT repository marketplace points to the shared plugin directory', () => {
