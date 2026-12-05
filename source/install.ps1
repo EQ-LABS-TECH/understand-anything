@@ -280,10 +280,19 @@ function Cmd-Install([string]$Id) {
         }
         $agentJson = Join-Path $agentsDir 'understand.json'
         $agentMarker = "$agentJson.understand-anything.sha256"
+        if ((Get-ReparseItem $agentJson) -or (Get-ReparseItem $agentMarker)) {
+            Write-Error "Refusing to replace a Kiro agent configuration or ownership marker symlink."
+        }
         if (Test-Path -LiteralPath $agentJson) {
-            if (-not (Test-Path -LiteralPath $agentMarker) -or
+            $agentItem = Get-Item -LiteralPath $agentJson -Force
+            if ($agentItem.PSIsContainer -or -not (Test-Path -LiteralPath $agentMarker) -or
+                (Get-Item -LiteralPath $agentMarker -Force).PSIsContainer -or
                 (Get-Content -LiteralPath $agentMarker -Raw).Trim() -ne (Get-FileSha256 $agentJson)) {
                 Write-Error "Refusing to overwrite an existing Kiro agent configuration not owned by this installer: $agentJson"
+            }
+        } elseif ((Test-Path -LiteralPath $agentMarker)) {
+            if ((Get-Item -LiteralPath $agentMarker -Force).PSIsContainer) {
+                Write-Error "Refusing to overwrite an unrelated Kiro ownership marker: $agentMarker"
             }
         }
         $agentTemp = "$agentJson.tmp-$PID"
@@ -321,12 +330,17 @@ function Cmd-Uninstall([string]$Id) {
     if ($Id -eq 'kiro') {
         $agentJson = Join-Path $HOME '.kiro\agents\understand.json'
         $agentMarker = "$agentJson.understand-anything.sha256"
-        if ((Test-Path -LiteralPath $agentJson) -and (Test-Path -LiteralPath $agentMarker)) {
-            if ((Get-Content -LiteralPath $agentMarker -Raw).Trim() -eq (Get-FileSha256 $agentJson)) {
+        if ((Get-ReparseItem $agentJson) -or (Get-ReparseItem $agentMarker)) {
+            Write-Warning 'Kiro agent config or ownership marker is a symlink; leaving both untouched.'
+        } elseif ((Test-Path -LiteralPath $agentJson) -and (Test-Path -LiteralPath $agentMarker)) {
+            $agentItem = Get-Item -LiteralPath $agentJson -Force
+            $markerItem = Get-Item -LiteralPath $agentMarker -Force
+            if (-not $agentItem.PSIsContainer -and -not $markerItem.PSIsContainer -and
+                (Get-Content -LiteralPath $agentMarker -Raw).Trim() -eq (Get-FileSha256 $agentJson)) {
                 Remove-Item -LiteralPath $agentJson, $agentMarker -Force
                 Write-Host "  OK removed installer-managed $agentJson"
             } else {
-                Write-Warning "Kiro agent config was modified; leaving it untouched: $agentJson"
+                Write-Warning "Kiro agent config or ownership marker is not an intact installer-managed file; leaving it untouched: $agentJson"
             }
         } elseif (Test-Path -LiteralPath $agentJson) {
             Write-Warning "Kiro agent config is not marked as installer-managed; leaving it untouched: $agentJson"

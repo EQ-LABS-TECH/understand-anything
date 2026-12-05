@@ -278,11 +278,17 @@ cmd_install() {
 
     local agent_json="$HOME/.kiro/agents/understand.json"
     local agent_marker="$agent_json.understand-anything.sha256"
-    if [[ -e "$agent_json" ]]; then
-      if [[ ! -f "$agent_marker" ]] || [[ "$(cat "$agent_marker")" != "$(sha256_file "$agent_json")" ]]; then
+    if [[ -L "$agent_json" ]]; then
+      printf 'Refusing to replace a Kiro agent configuration symlink: %s\n' "$agent_json" >&2
+      exit 1
+    elif [[ -e "$agent_json" ]]; then
+      if [[ ! -f "$agent_json" ]] || [[ -L "$agent_marker" ]] || [[ ! -f "$agent_marker" ]] || [[ "$(cat "$agent_marker")" != "$(sha256_file "$agent_json")" ]]; then
         printf 'Refusing to overwrite an existing Kiro agent configuration not owned by this installer: %s\n' "$agent_json" >&2
         exit 1
       fi
+    elif [[ -L "$agent_marker" ]] || [[ -e "$agent_marker" && ! -f "$agent_marker" ]]; then
+      printf 'Refusing to overwrite an unrelated Kiro ownership marker: %s\n' "$agent_marker" >&2
+      exit 1
     fi
     local agent_tmp="$agent_json.tmp.$$"
     cat > "$agent_tmp" <<KIROEOF
@@ -333,7 +339,9 @@ cmd_uninstall() {
   if [[ "$id" == "kiro" ]]; then
     local agent_json="$HOME/.kiro/agents/understand.json"
     local agent_marker="$agent_json.understand-anything.sha256"
-    if [[ -f "$agent_json" && -f "$agent_marker" ]]; then
+    if [[ -L "$agent_json" || -L "$agent_marker" ]]; then
+      printf '  • Kiro agent config or ownership marker is a symlink; leaving both untouched.\n' >&2
+    elif [[ -f "$agent_json" && -f "$agent_marker" ]]; then
       if [[ "$(cat "$agent_marker")" == "$(sha256_file "$agent_json")" ]]; then
         rm -f "$agent_json" "$agent_marker"
         printf '  ✓ removed installer-managed %s\n' "$agent_json"
