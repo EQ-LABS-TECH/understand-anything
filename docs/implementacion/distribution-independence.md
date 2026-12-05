@@ -6,6 +6,21 @@
 - Base: `ba57e115331cd33290602c7e3ba2a3a9cc66369f`
 - Alcance: auditoría de empaquetado, instalación y desacoplamiento del monorepo.
 
+## Estado actual tras la migración a la raíz (2026-12-05)
+
+La rama `feat/distribution-independence` deja el contenido versionado directamente en la raíz Git; no existe una carpeta `source/` anidada.
+
+- Workspace principal: raíz del repositorio (`package.json`, `pnpm-lock.yaml`, `homepage/`).
+- Workspace del plugin: `marketplace/plugins/understand-anything/`.
+- Workflows activos: `.github/workflows/`.
+- Manifiestos de plataforma: `.claude-plugin/`, `.cursor-plugin/`, `.copilot-plugin/`, `.github/plugin/` y `.agents/plugins/`.
+- Instaladores: `install.sh` e `install.ps1` en la raíz.
+- Los campos npm `repository.directory`, las instrucciones de instalación y las rutas de GitHub Actions son relativas a esta raíz.
+- Los instaladores detectan también el layout antiguo `source/marketplace/plugins/understand-anything` para permitir actualizar checkouts heredados.
+
+Los apartados 2.1–2.7 documentan explícitamente la línea base anterior. Las decisiones de los apartados 9.8–9.9 que sitúan manifiestos y workflows bajo `source/` son históricas y quedan sustituidas por este estado actual. No deben usarse como instrucciones de instalación vigentes.
+
+
 ## 1. Objetivo
 
 Permitir que cada componente se construya, distribuya, instale y ejecute según un contrato explícito, sin depender de rutas internas del checkout completo. Mantener el plugin como unidad de instalación para los agentes que lo consumen y ofrecer paquetes independientes para los componentes reutilizables.
