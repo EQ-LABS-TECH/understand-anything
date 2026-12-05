@@ -142,8 +142,8 @@ describe('installer platform table consistency', () => {
     expect(understandSkill).toContain('npm ls --omit=dev');
     expect(understandSkill).toContain('node_modules/@understand-anything/core/dist/index.js');
     expect(understandSkill).toContain('@understand-anything/core@^0.1.0 has been published to npm');
-    expect(understandSkill).not.toMatch(/^\\s*pnpm install --frozen-lockfile\\s*$/m);
-    expect(understandSkill).not.toMatch(/^\\s*pnpm --filter @understand-anything\\/core build\\s*$/m);
+    expect(understandSkill).not.toMatch(/^\s*pnpm install --frozen-lockfile\s*$/m);
+    expect(understandSkill).not.toMatch(/^\s*pnpm --filter @understand-anything\/core build\s*$/m);
   });
 
   it('dashboard skill launches the plugin-pinned npm Viewer without building the workspace', () => {
