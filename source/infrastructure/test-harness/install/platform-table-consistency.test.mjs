@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(__dirname, '../..');
+const repoRoot = resolve(__dirname, '../../..');
 
 function readRepoText(path) {
   return readFileSync(resolve(repoRoot, path), 'utf-8').replace(/\r\n?/g, '\n');
@@ -122,7 +122,10 @@ describe('installer platform table consistency', () => {
   it('ChatGPT repository marketplace points to the shared plugin directory', () => {
     expect(chatgptMarketplace.plugins).toHaveLength(1);
     expect(chatgptMarketplace.plugins[0].name).toBe('understand-anything');
-    expect(chatgptMarketplace.plugins[0].source.path).toBe('../../marketplace/plugins/understand-anything');
+    expect(chatgptMarketplace.plugins[0].source.path).toBe('./marketplace/plugins/understand-anything');
+    const pluginRoot = resolve(repoRoot, chatgptMarketplace.plugins[0].source.path);
+    expect(existsSync(resolve(pluginRoot, 'plugin.json'))).toBe(true);
+    expect(existsSync(resolve(pluginRoot, 'skills'))).toBe(true);
   });
 
   it('provider compatibility matrix keeps environments under their provider', () => {
