@@ -64,9 +64,14 @@ describe('skill command hardening', () => {
     expect(content).toMatch(/: "\$\{DASHBOARD_DIR:\?Run step 5 first so DASHBOARD_DIR is set\}"/);
     expect(content).toMatch(/cd "\$PLUGIN_ROOT" && pnpm --filter @understand-anything\/core build/);
     expect(content).toMatch(/cd "\$DASHBOARD_DIR" && GRAPH_DIR="\$PROJECT_DIR" npx vite/);
-    // Fast path: the viewer URL is version-pinned and both npx arguments are quoted.
-    expect(content).toMatch(/VIEWER_URL="https:\/\/github\.com\/Egonex-AI\/Understand-Anything\/releases\/download\/v\$\{PLUGIN_VERSION\}\/understand-anything-viewer\.tgz"/);
-    expect(content).toMatch(/npx --yes "\$VIEWER_URL" "\$PROJECT_DIR"/);
+
+    // The published Viewer is pinned to the version declared by the plugin.
+    expect(content).toContain(
+      'VIEWER_VERSION=$(node -p "require(\'$PLUGIN_ROOT/packages/viewer/package.json\').version")',
+    );
+    expect(content).toContain(
+      'npx --yes "understand-anything-viewer@${VIEWER_VERSION}" "$PROJECT_DIR"',
+    );
   });
 
   it('marks project-controlled context as untrusted data', () => {
