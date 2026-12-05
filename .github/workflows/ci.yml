@@ -49,6 +49,9 @@ jobs:
       - name: Build skill
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/skill build
+      - name: Build dashboard
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm --filter @understand-anything/dashboard build
       - name: Build viewer
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter understand-anything-viewer build:with-deps
