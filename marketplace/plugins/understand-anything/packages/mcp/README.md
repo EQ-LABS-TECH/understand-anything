@@ -39,7 +39,7 @@ The executable is `understand-anything-mcp`. Register it in an MCP client with
 
 ### Workspace development
 
-From `source/marketplace/plugins/understand-anything/`:
+From `marketplace/plugins/understand-anything/`:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -142,7 +142,7 @@ that keeps the graph fresh automatically — the graphs this server serves:
 ```bash
 devin auth login
 # Run from the repository root:
-devin plugins install --local ./source/marketplace/plugins/understand-anything
+devin plugins install --local ./marketplace/plugins/understand-anything
 ```
 
 **Option B — check freshness later:** re-run `/understand` (incremental by
@@ -255,7 +255,7 @@ Recommended agent flow (encoded in the server's `instructions`):
     "understand-anything": {
       "command": "node",
       "args": [
-        "/home/alice/understand-anything/source/marketplace/plugins/understand-anything/packages/mcp/bin/understand-anything-mcp.mjs"
+        "/home/alice/understand-anything/marketplace/plugins/understand-anything/packages/mcp/bin/understand-anything-mcp.mjs"
       ]
     }
   }
