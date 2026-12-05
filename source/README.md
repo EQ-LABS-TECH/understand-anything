@@ -226,7 +226,19 @@ Trae CN uses the documented `~/.trae-cn/skills/` directory; the existing `trae` 
 
 The portable Agent Plugin is defined by `source/marketplace/plugins/understand-anything/plugin.json`. Its repository-scoped marketplace is `source/.agents/plugins/marketplace.json`.
 
-Open `source/` as the project root in the ChatGPT desktop app, restart the app, then open **Plugins → Personal** and install **Understand Anything** from the repository marketplace. This package exposes the portable Skills; platform-specific hooks and subagents are not part of the ChatGPT portable format.
+**Local desktop installation:** add the local marketplace to `~/.codex/config.toml` (the path must be absolute and point to `source/`):
+
+```toml
+[marketplaces.understand_anything]
+source = "/absolute/path/to/understand-anything/source"
+source_type = "local"
+```
+
+Restart the ChatGPT desktop app, open **Plugins**, and install **Understand Anything** from the configured marketplace.
+
+**Workspace installation:** a workspace admin can import the GitHub marketplace from **Admin → Plugins → Add → Import marketplace**. Set Source to `https://github.com/EQ-LABS-TECH/understand-anything` and Path to `source` (the directory containing `.agents/plugins/marketplace.json`). Workspace import requires admin access.
+
+This package exposes portable Skills; platform-specific hooks and subagents are not part of the ChatGPT portable format.
 
 ### Grok Build
 

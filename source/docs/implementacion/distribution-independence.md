@@ -356,7 +356,7 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 ### 9.14 ChatGPT y Grok Build como plataformas objetivo
 
 - Se incorpora un manifiesto portátil Agent Plugins en `source/marketplace/plugins/understand-anything/plugin.json`, junto a la implementación compartida. El formato estándar descubre las Skills del directorio `skills/` sin duplicarlas.
-- Se incorpora el marketplace local del repositorio en `source/.agents/plugins/marketplace.json`, con una ruta relativa a la implementación compartida. Para que ChatGPT Desktop lo descubra como marketplace de proyecto, se abre `source/` como raíz del proyecto.
+- Se incorpora el marketplace local del repositorio en `source/.agents/plugins/marketplace.json`; la ruta del plugin es relativa a la raíz seleccionada del marketplace (`source/`). En clientes de escritorio, el marketplace local se configura en `~/.codex/config.toml` con `source_type = "local"` y una ruta absoluta a `source/`. Para importación administrada desde GitHub, el administrador selecciona el repositorio y establece Path = `source`.
 - El alcance de ChatGPT es el paquete portátil de Skills. No se declara compatibilidad de hooks, subagentes ni del MCP de desarrollo, que aún no tiene contrato de distribución independiente.
 - Grok Build Agents Window admite el formato `.cursor-plugin/plugin.json`; se documenta la misma instalación local por copia de `source/` que Cursor, en `~/.cursor/plugins/local/understand-anything/`.
 - Grok Build Terminal UI reconoce Skills globales en `~/.agents/skills/`; se incorpora el identificador `grok` a ambos instaladores para instalar las Skills sin afirmar que esa vía instala el plugin completo.
