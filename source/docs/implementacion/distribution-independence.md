@@ -154,12 +154,12 @@ Conclusión: no imponer una única versión a todos los paquetes. Definir compat
 
 **Criterio de aceptación:** instalar y arrancar MCP desde un proyecto limpio, sin pnpm workspace ni checkout del repositorio, y abrir el Viewer sin depender de rutas hermanas.
 
-### 4.5 Viewer (tarball autónomo de GitHub Release)
+### 4.5 Viewer (paquete npm autónomo; tarball alternativo)
 
 **Responsabilidad:** servir la visualización del grafo y sus recursos estáticos.
 
 **Contrato:**
-- Mantener el tarball como unidad distribuible si se confirma que es el formato deseado.
+- Publicar Viewer como paquete npm autónomo y conservar el tarball de GitHub Release como canal alternativo.
 - Incluir dashboard compilado, runtime, scripts y recursos requeridos.
 - No requerir dependencias npm en tiempo de ejecución.
 - No acceder al workspace ni al árbol fuente.
@@ -194,7 +194,7 @@ Las dependencias runtime del tarball publicado deben contener versiones/rangos e
 
 ## 6. Secuencia de implementación
 
-1. **Contrato y decisiones:** confirmar el mecanismo de distribución del plugin y la relación MCP–Viewer; confirmar la atribución/autoría que debe aparecer en metadatos.
+1. **Contrato y decisiones:** decisiones de distribución, registry, MCP–Viewer y atribución documental adoptadas en la sección 9.18; queda ejecutar la configuración operativa de npm y GitHub.
 2. **Core/WASM:** conservar `workspace:*` en los manifiestos fuente y verificar que pnpm genere manifiestos empaquetados con versiones normales, además de validar la resolución real de binarios.
 3. **Plugin/Skills:** distribuir `skills/` y recursos mediante los manifiestos de plataforma; resolver Core mediante su paquete npm publicado y un bootstrap npm único, sin checkout de desarrollo ni compilación.
 4. **Viewer:** asegurar el tarball autocontenido y su versión reproducible.
@@ -218,14 +218,15 @@ Las dependencias runtime del tarball publicado deben contener versiones/rangos e
 
 Este diagnóstico es estático y se basa en manifiestos, código e instrucciones versionados. No se ejecutaron instalaciones, builds, tests, empaquetados ni publicaciones.
 
-Quedan pendientes de decisión antes de cerrar la implementación:
-1. Mecanismo oficial de instalación del plugin y plataformas objetivo.
-2. Si MCP debe instalar Viewer como dependencia npm o consumir un asset/CLI independiente.
-3. Autoría legal: no sobrescribir ni reinterpretar atribuciones heredadas sin evidencia documental. Las URLs de proyecto, issues y homepage apuntan a `EQ-LABS-TECH/understand-anything`; se omite `author` cuando no existe titular legal confirmado.
-4. Registry: npmjs público para paquetes reutilizables `@understand-anything/*` y `understand-anything-viewer`. GitHub Releases queda para binarios y tarballs alternativos.
-5. Publicación: GitHub Actions con OIDC/Trusted Publishing y provenance de npm una vez configurado el publisher. No guardar tokens npm de larga duración ni publicar desde pushes ordinarios.
+Las decisiones de arquitectura están cerradas y registradas en la sección 9.18. No quedan alternativas técnicas abiertas. Permanecen bloqueos operativos para completar el release:
 
-No se deben cambiar estos puntos por suposición. Mientras se resuelven, se puede avanzar en la eliminación de acoplamientos verificables que no dependen de esas decisiones.
+1. Crear o confirmar el scope npm `@understand-anything` y los permisos de publicación de los paquetes scoped; comprobar también la disponibilidad de `understand-anything-viewer`.
+2. Configurar Trusted Publishing OIDC en npm para el repositorio y el workflow que se active en la etapa de integración final.
+3. Publicar en orden los paquetes WASM, Core, Skill, Viewer y MCP. No se ha autorizado ni ejecutado ninguna publicación.
+4. Ejecutar empaquetados, instalaciones externas y pruebas de extremo a extremo.
+5. Cerrar la revisión de licencias y procedencia de los binarios de terceros.
+
+Estos puntos son configuración, publicación y validación; no requieren reabrir las decisiones de arquitectura.
 
 ## 9. Avance de implementación
 
@@ -315,14 +316,14 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 
 ### 9.11 Correcciones de instalación y bootstrap reproducible
 
-- El README de MCP ahora documenta los comandos desde la raíz real del workspace del plugin y distingue el flujo de desarrollo de una instalación externa. El paquete MCP continúa pendiente de un contrato de distribución independiente.
+- El README de MCP documenta el flujo npm independiente y separa el desarrollo desde el workspace. El contrato MCP–Viewer está implementado en manifiestos y resolución runtime; falta publicar los paquetes y validar la instalación externa.
 - Los ejemplos de configuración MCP y sus enlaces de documentación se actualizaron a las rutas actuales del repositorio.
 - Copilot CLI instala `source/` como raíz del plugin porque allí se encuentra `source/.github/plugin/plugin.json`; las rutas `skills` y `agents` del manifiesto resuelven los recursos compartidos bajo `source/marketplace/plugins/understand-anything/`.
 - VS Code instala la carpeta local `source/` mediante `Chat: Install Plugin from Source`; su descubrimiento documentado reconoce el manifiesto Claude `source/.claude-plugin/plugin.json`, no `.copilot-plugin/plugin.json`.
 - Cursor requiere copiar el contenido de `source/` a `~/.cursor/plugins/local/understand-anything/`, porque `.cursor-plugin/plugin.json` está dentro de `source/` y no en la raíz del repositorio.
 - Se actualizaron en los nueve README las instrucciones de instalación de Cursor y VS Code para usar el plugin root real `source/`, además del comando de instalación de Copilot CLI.
 - El README raíz identifica `source/.github/` como ubicación actual de los workflows y plantillas, sin presentarla como configuración activa en la raíz del repositorio.
-- El bootstrap de la Skill instala Core y sus dependencias de producción desde npm con `npm install --omit=dev --no-package-lock --no-audit --no-fund`; no ejecuta pnpm ni compila Core en tiempo de uso.
+- El bootstrap de la Skill instala Core y sus dependencias de producción desde npm con `npm install --omit=dev --no-package-lock --no-audit --no-fund`; no ejecuta pnpm ni compila Core en tiempo de uso. El paquete Core debe publicarse antes de que el bootstrap funcione fuera del workspace.
 - El workspace habilita el enlace local por rango de versión para mantener el desarrollo con pnpm mientras el plugin usa el paquete publicado.
 - La Skill de Dashboard obtiene la versión del Viewer desde `packages/viewer/package.json`, no desde la versión del plugin, respetando el versionado independiente de los paquetes.
 - Las Skills principales y de Dashboard reconocen también la ruta de checkout creada por el instalador predeterminado.
@@ -338,10 +339,10 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 → `@understand-anything/mcp`
 
 - Core declara los dos paquetes WASM como dependencias de runtime mediante `workspace:*`; al empaquetar desde el workspace pnpm, esas referencias deben quedar convertidas en versiones concretas en el manifiesto del tarball.
-- Skill depende de Core mediante `workspace:*`; MCP depende tanto de Core como de Skill mediante el mismo protocolo.
+- Skill declara Core mediante `^0.1.0` para permitir el bootstrap npm; pnpm enlaza la versión local durante el desarrollo con `linkWorkspacePackages: true`. MCP depende de Core y Skill mediante `workspace:*`.
 - El paquete npm `@understand-anything/skill` es la biblioteca runtime consumida por MCP: su manifiesto publica `dist/` y excluye deliberadamente `skills/`, `agents/`, `hooks/` y los manifiestos de plataforma. La instalación del plugin de cada plataforma consume el árbol del repositorio mediante sus manifiestos, no este tarball npm.
 - MCP incorpora `understand-anything-viewer` como dependencia runtime; Viewer es un paquete autocontenido que incorpora los artefactos compilados del Dashboard.
-- La secuencia de publicación, si se aprueba publicar estos paquetes en un registry, debe respetar el grafo: WASM primero, Core después, Skill y finalmente MCP. No se ejecutó ni autorizó ninguna publicación.
+- La secuencia de publicación debe respetar el grafo: WASM → Core → Skill → Viewer → MCP. No se ejecutó ni autorizó ninguna publicación.
 - Los paquetes WASM deben incluir sus binarios `.wasm` en el tarball; Core debe conservar las dependencias de runtime necesarias para resolverlos mediante Node.js.
 - Core resuelve cada gramática con `createRequire(import.meta.url)` y `require.resolve(<paquete>/<archivo>.wasm)`. Los paquetes WASM no declaran `exports`, por lo que el subpath del binario depende de que el archivo figure en `files` y esté presente en el tarball.
 - Los manifiestos WASM incluyen los binarios en `files`. Dart incorpora también `LICENSE` y declara `SEE LICENSE IN LICENSE`: el manifiesto upstream declara `ISC`, pero su archivo `LICENSE` contiene texto MIT. Esta discrepancia queda como bloqueo de revisión legal antes de publicar; no se debe inferir una licencia SPDX distinta del archivo distribuido.
@@ -352,7 +353,7 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 
 ### 9.13 Versionado y compatibilidad entre artefactos
 
-- Los manifiestos mantienen versionado independiente: Core y los paquetes WASM usan actualmente `0.1.0`; Skill y Viewer usan `2.9.8`; MCP usa `2.9.7`.
+- Los manifiestos mantienen versionado independiente: Core y los paquetes WASM usan actualmente `0.1.0`; Skill, Viewer y MCP usan `2.9.8`.
 - No se deben igualar versiones automáticamente: cada paquete tiene ciclo de publicación propio.
 - El protocolo `workspace:*` genera dependencias exactas al empaquetar; por ello, cada publicación de Skill o MCP debe consumir versiones de Core/WASM que ya estén publicadas y disponibles en el registry configurado.
 - Antes de publicar, se debe confirmar que las versiones declaradas por los tarballs dependientes coinciden con artefactos existentes y compatibles. La política de compatibilidad se versiona por relación de dependencia; npmjs es el registry adoptado. La publicación permanece deshabilitada hasta configurar Trusted Publishing y aprobar un release.
@@ -363,7 +364,7 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 
 - Se incorpora un manifiesto portátil Agent Plugins en `source/marketplace/plugins/understand-anything/plugin.json`, junto a la implementación compartida. El formato estándar descubre las Skills del directorio `skills/` sin duplicarlas.
 - Se incorpora el marketplace local del repositorio en `source/.agents/plugins/marketplace.json`; la ruta del plugin es relativa a la raíz seleccionada del marketplace (`source/`). En clientes de escritorio, el marketplace local se configura en `~/.codex/config.toml` con `source_type = "local"` y una ruta absoluta a `source/`. Para importación administrada desde GitHub, el administrador selecciona el repositorio y establece Path = `source`.
-- El alcance de ChatGPT es el paquete portátil de Skills. No se declara compatibilidad de hooks, subagentes ni del MCP de desarrollo, que aún no tiene contrato de distribución independiente.
+- El alcance de ChatGPT es el paquete portátil de Skills. Hooks y subagentes específicos no forman parte de ese formato. MCP se distribuye por separado como paquete npm y no forma parte del plugin portátil de ChatGPT.
 - Grok Build Agents Window admite el formato `.cursor-plugin/plugin.json`; se documenta la misma instalación local por copia de `source/` que Cursor, en `~/.cursor/plugins/local/understand-anything/`.
 - Grok Build Terminal UI reconoce Skills globales en `~/.agents/skills/`; se incorpora el identificador `grok` a ambos instaladores para instalar las Skills sin afirmar que esa vía instala el plugin completo.
 - Grok Build Terminal UI también documenta compatibilidad con plugins Claude Code, pero no se cambia el instalador para registrar marketplaces o instalar plugins completos sin un flujo explícito y validado.
@@ -414,4 +415,4 @@ Las siguientes decisiones sustituyen las alternativas abiertas de la sección 8:
 6. **Dashboard:** permanece privado y se incorpora como artefacto estático en Viewer; no se publica como dependencia runtime independiente.
 7. **Plugin y Skills:** el plugin sigue siendo la unidad de instalación de cada plataforma. El paquete npm `@understand-anything/skill` es la biblioteca runtime consumida por MCP; no sustituye ni representa el directorio de Skills del plugin.
 
-**Estado de implementación:** MCP conecta Viewer como dependencia del workspace; el plugin instala Core desde npm sin pnpm ni compilación durante el uso; los manifiestos configuran npmjs como registry objetivo. No demuestra todavía que los tarballs sean instalables, que los paquetes estén publicados ni que el bootstrap funcione en una instalación limpia. Esas condiciones requieren las validaciones de la sección 7.
+**Estado de implementación:** MCP conecta Viewer como dependencia del workspace; el plugin instala Core desde npm sin pnpm ni compilación durante el uso; los manifiestos configuran npmjs como registry objetivo e incluyen archivos de licencia. No demuestra todavía que los tarballs sean instalables, que los paquetes estén publicados ni que el bootstrap funcione en una instalación limpia. Core debe publicarse antes de que el bootstrap funcione fuera del workspace.

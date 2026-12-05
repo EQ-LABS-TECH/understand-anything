@@ -308,11 +308,11 @@ Tool errors arrive with `isError: true` in the result (not as JSON-RPC errors):
 // client.mjs — spawn the server, list tools, search a repo
 import { spawn } from "node:child_process";
 
-const SERVER =
-  "/absolute/path/to/plugin-workspace/packages/mcp/bin/understand-anything-mcp.mjs";
 const PROJECT = "/home/alice/my-app";
 
-const child = spawn("node", [SERVER], { stdio: ["pipe", "pipe", "inherit"] });
+const child = spawn("npx", ["--yes", "@understand-anything/mcp"], {
+  stdio: ["pipe", "pipe", "inherit"],
+});
 let buf = "";
 const pending = new Map();
 let nextId = 1;
