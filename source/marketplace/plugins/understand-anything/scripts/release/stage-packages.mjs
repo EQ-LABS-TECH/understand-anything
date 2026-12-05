@@ -59,8 +59,17 @@ function verifyTarball(tarball, expectedName, expectedVersion) {
     }
   }
 
-  if (packedManifest.scripts?.prepack || packedManifest.scripts?.prepare) {
-    throw new Error(`Packed ${expectedName} still contains a workspace lifecycle script.`);
+  // prepack is intentionally retained: it runs while creating the tarball,
+  // before publication. Reject scripts that can execute during consumer installs
+  // or when installing a package from a Git source.
+  const consumerLifecycleScripts = ["preinstall", "install", "postinstall", "prepare", "prepublish"];
+  const leakedLifecycleScripts = consumerLifecycleScripts.filter(
+    (name) => typeof packedManifest.scripts?.[name] === "string",
+  );
+  if (leakedLifecycleScripts.length > 0) {
+    throw new Error(
+      `Packed ${expectedName} contains consumer lifecycle scripts: ${leakedLifecycleScripts.join(", ")}.`,
+    );
   }
 
   const entries = new Set(
