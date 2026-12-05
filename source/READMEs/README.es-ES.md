@@ -207,7 +207,7 @@ El instalador clona el repositorio en `~/.understand-anything/repo` y crea los e
 > **Nota sobre cómo invocar las skills:** el prefijo de invocación varía según la plataforma. La mayoría usa comandos con barra (`/understand`), pero **Codex usa `$`** — escribe `$understand`, no `/understand`. Si ningún prefijo funciona, pídelo en lenguaje natural: *«Usa la skill understand para analizar este proyecto»*.
 
 - Valores soportados de `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
-Trae CN uses the documented `~/.trae-cn/skills/` directory; the existing `trae` target remains for the international edition.
+Trae CN utiliza el directorio documentado `~/.trae-cn/skills/`; el destino `trae` se conserva para la edición internacional.
 - Actualizar más adelante: `./source/install.sh --update`
 - Desinstalar: `./source/install.sh --uninstall <platform>`
 
@@ -309,7 +309,7 @@ Antigravity se agrupa bajo Google/Gemini. Conserva un identificador de instalaci
 | Cline | IDE | ✅ Soportado | `install.sh cline` |
 | KIMI | CLI | ✅ Soportado | `install.sh kimi` |
 | Trae | IDE | ✅ Soportado | `install.sh trae` |
-| Trae (China edition) | CLI / IDE | ✅ Supported | `install.sh trae-cn` |
+| Trae (edición China) | CLI / IDE | ✅ Soportado | `install.sh trae-cn` |
 | Nanobot | CLI | ✅ Soportado | `install.sh nanobot` |
 | Kiro | CLI / IDE | ✅ Soportado | `install.sh kiro` |
 | Devin | Plataforma | ✅ Soportado | `devin plugins install` o `install.sh devin` |

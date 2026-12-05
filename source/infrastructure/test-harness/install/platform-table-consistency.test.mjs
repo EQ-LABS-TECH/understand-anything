@@ -66,7 +66,7 @@ function parseReadmeSupportedValues(source) {
 
 /** Ids referenced as `install.sh <id>` in the Platform Compatibility table. */
 function parseReadmeCompatTableIds(source) {
-  const section = source.match(/### Platform Compatibility(?: by Provider)?\n([\s\S]*?)\n#{2,3} /);
+  const section = source.match(/### Platform Compatibility(?: by Provider)?\n([\s\S]*?)\n## /);
   if (!section) return [];
   return [...section[1].matchAll(/`install\.sh ([a-z0-9][a-z0-9-]*)`/g)].map((m) => m[1]);
 }
