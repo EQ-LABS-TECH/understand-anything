@@ -222,11 +222,11 @@ Trae CN sử dụng `~/.trae-cn/skills/`; `trae` được giữ cho bản quốc
 
 ### Cursor
 
-Cursor tải plugin cục bộ từ `~/.cursor/plugins/local/`. Sao chép nội dung thư mục `thư mục gốc của kho lưu trữ` của kho lưu trữ này, bao gồm cả thư mục ẩn `.cursor-plugin/`, vào `~/.cursor/plugins/local/understand-anything/`, sau đó khởi động lại Cursor hoặc chạy **Developer: Reload Window**. Thư mục gốc của kho lưu trữ cũng là thư mục gốc của plugin.
+Cursor tải plugin cục bộ từ `~/.cursor/plugins/local/`. Sao chép nội dung thư mục thư mục gốc của kho lưu trữ của kho lưu trữ này, bao gồm cả thư mục ẩn `.cursor-plugin/`, vào `~/.cursor/plugins/local/understand-anything/`, sau đó khởi động lại Cursor hoặc chạy **Developer: Reload Window**. Thư mục gốc của kho lưu trữ cũng là thư mục gốc của plugin.
 
 ### VS Code + GitHub Copilot
 
-Trong VS Code, chạy **Chat: Install Plugin from Source** và chọn thư mục `thư mục gốc của kho lưu trữ` cục bộ của kho lưu trữ này. VS Code nhận diện manifest định dạng Claude tại `.claude-plugin/plugin.json`; hãy chọn thư mục gốc của kho lưu trữ.
+Trong VS Code, chạy **Chat: Install Plugin from Source** và chọn thư mục thư mục gốc của kho lưu trữ cục bộ của kho lưu trữ này. VS Code nhận diện manifest định dạng Claude tại `.claude-plugin/plugin.json`; hãy chọn thư mục gốc của kho lưu trữ.
 
 Để sử dụng skill cá nhân trong mọi dự án, chạy `install.sh` ở trên với nền tảng `vscode`.
 
