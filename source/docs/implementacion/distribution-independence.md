@@ -428,7 +428,7 @@ Las siguientes decisiones sustituyen las alternativas abiertas de la sección 8:
 Se incorpora `pnpm release:stage -- --confirm-stage` como flujo manual de release. El script:
 
 1. exige Node.js `>=22.14.0`, npm CLI `>=11.15.0`, pnpm `10.6.2` y la utilidad `tar`;
-2. instala el workspace con lockfile congelado y ejecuta `pnpm run validate`;
+2. instala con lockfile congelado y valida el workspace `source/` (lint, tests y build de homepage), luego instala y valida el workspace del plugin con `pnpm run validate`;
 3. empaqueta cada componente en el orden de dependencias;
 4. inspecciona el manifiesto de cada tarball para rechazar dependencias `workspace:` y lifecycle scripts de desarrollo;
 5. verifica binarios WASM, `dist/`, ejecutables, recursos del Viewer y archivos LICENSE;

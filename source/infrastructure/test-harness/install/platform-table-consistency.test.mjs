@@ -163,6 +163,9 @@ describe('installer platform table consistency', () => {
   it('release script validates, packs in dependency order, and stages without auto-approval', () => {
     expect(pluginPackage.scripts['release:stage']).toBe('node scripts/release/stage-packages.mjs');
     expect(releaseScript).toContain('pnpm", ["run", "validate"]');
+    expect(releaseScript).toContain('pnpm", ["run", "lint"]');
+    expect(releaseScript).toContain('pnpm", ["test"]');
+    expect(releaseScript).toContain('pnpm", ["run", "build"]');
     expect(releaseScript).toContain('"stage",\n      "publish"');
     expect(releaseScript).toContain('--confirm-stage');
     expect(releaseScript).toContain('verifyTarball(tarball, manifest.name, version)');

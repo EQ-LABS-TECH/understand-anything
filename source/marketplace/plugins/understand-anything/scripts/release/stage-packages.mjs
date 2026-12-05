@@ -130,9 +130,14 @@ if (pnpmVersion !== "10.6.2") {
   throw new Error(`This workspace requires pnpm 10.6.2; found ${pnpmVersion}.`);
 }
 
-console.log("Installing the frozen workspace before release validation...");
+console.log("Validating the source workspace (homepage, lint and tests)...");
+run("pnpm", ["install", "--frozen-lockfile"], { cwd: sourceRoot });
+run("pnpm", ["run", "lint"], { cwd: sourceRoot });
+run("pnpm", ["test"], { cwd: sourceRoot });
+run("pnpm", ["run", "build"], { cwd: sourceRoot });
+
+console.log("Validating the plugin workspace (all packages, builds and tests)...");
 run("pnpm", ["install", "--frozen-lockfile"]);
-console.log("Running the complete workspace validation...");
 run("pnpm", ["run", "validate"]);
 
 const packDir = mkdtempSync(join(tmpdir(), "understand-anything-npm-stage-"));
