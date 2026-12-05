@@ -227,6 +227,17 @@ link_plugin_root() {
   fi
 }
 
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | awk '{print $1}'
+  else
+    printf 'A SHA-256 utility (sha256sum or shasum) is required for Kiro config ownership checks.\n' >&2
+    return 1
+  fi
+}
+
 cmd_install() {
   local id="$1"
   local row target style
@@ -259,7 +270,16 @@ cmd_install() {
       resources+="    \"file://$agent_md\""
     done < <(find "$plugin_root/agents" -maxdepth 1 -type f -name '*.md' | LC_ALL=C sort)
 
-    cat > "$HOME/.kiro/agents/understand.json" <<KIROEOF
+    local agent_json="$HOME/.kiro/agents/understand.json"
+    local agent_marker="$agent_json.understand-anything.sha256"
+    if [[ -e "$agent_json" ]]; then
+      if [[ ! -f "$agent_marker" ]] || [[ "$(cat "$agent_marker")" != "$(sha256_file "$agent_json")" ]]; then
+        printf 'Refusing to overwrite an existing Kiro agent configuration not owned by this installer: %s\n' "$agent_json" >&2
+        exit 1
+      fi
+    fi
+    local agent_tmp="$agent_json.tmp.$$"
+    cat > "$agent_tmp" <<KIROEOF
 {
   "name": "understand",
   "description": "Analyze codebase into interactive knowledge graph — Understand Anything",
@@ -270,7 +290,9 @@ $resources
   ]
 }
 KIROEOF
-    printf '  ✓ %s\n' "$HOME/.kiro/agents/understand.json"
+    mv -f "$agent_tmp" "$agent_json"
+    sha256_file "$agent_json" > "$agent_marker"
+    printf '  ✓ %s\n' "$agent_json"
   fi
 
   printf '\n✓ Installed Understand-Anything for %s\n' "$id"
@@ -279,8 +301,8 @@ KIROEOF
     printf '\n  Tip: Codex invokes skills with $ instead of / — type $understand, not /understand.\n'
   fi
   if [[ "$id" == "vscode" ]]; then
-    printf '\n  Tip: VS Code can also auto-discover the plugin by opening this repo\n'
-    printf '       directly (it reads .copilot-plugin/plugin.json), no symlinks needed.\n'
+    printf '\n  Tip: to install the full plugin in VS Code, run Chat: Install Plugin from Source\n'
+    printf '       and select the source/ directory in this checkout.\n'
   fi
   if [[ "$id" == "kiro" ]]; then
     printf '\n  Usage: kiro-cli chat --agent understand "Analyze this project"\n'
@@ -302,9 +324,19 @@ cmd_uninstall() {
   resolve_plugin_root || true
   printf -- '→ Removing skill links for %s\n' "$id"
   unlink_skills "$target" "$style"
-  if [[ "$id" == "kiro" && -f "$HOME/.kiro/agents/understand.json" ]]; then
-    rm -f "$HOME/.kiro/agents/understand.json"
-    printf '  ✓ removed %s\n' "$HOME/.kiro/agents/understand.json"
+  if [[ "$id" == "kiro" ]]; then
+    local agent_json="$HOME/.kiro/agents/understand.json"
+    local agent_marker="$agent_json.understand-anything.sha256"
+    if [[ -f "$agent_json" && -f "$agent_marker" ]]; then
+      if [[ "$(cat "$agent_marker")" == "$(sha256_file "$agent_json")" ]]; then
+        rm -f "$agent_json" "$agent_marker"
+        printf '  ✓ removed installer-managed %s\n' "$agent_json"
+      else
+        printf '  • Kiro agent config was modified; leaving it untouched: %s\n' "$agent_json"
+      fi
+    elif [[ -e "$agent_json" ]]; then
+      printf '  • Kiro agent config is not marked as installer-managed; leaving it untouched: %s\n' "$agent_json"
+    fi
   fi
   if [[ -L "$PLUGIN_LINK" ]]; then
     remove_managed_link "$PLUGIN_LINK"

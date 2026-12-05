@@ -234,6 +234,10 @@ function ConvertTo-FileUri([string]$Path) {
     return 'file:///' + ($Path -replace '\\', '/')
 }
 
+function Get-FileSha256([string]$Path) {
+    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+
 function Cmd-Install([string]$Id) {
     $cfg = Resolve-Platform $Id
     Clone-Or-Update
@@ -264,8 +268,18 @@ function Cmd-Install([string]$Id) {
             resources   = $resources
         }
         $agentJson = Join-Path $agentsDir 'understand.json'
+        $agentMarker = "$agentJson.understand-anything.sha256"
+        if (Test-Path -LiteralPath $agentJson) {
+            if (-not (Test-Path -LiteralPath $agentMarker) -or
+                (Get-Content -LiteralPath $agentMarker -Raw).Trim() -ne (Get-FileSha256 $agentJson)) {
+                Write-Error "Refusing to overwrite an existing Kiro agent configuration not owned by this installer: $agentJson"
+            }
+        }
+        $agentTemp = "$agentJson.tmp-$PID"
         # WriteAllText emits UTF-8 without a BOM on every PowerShell version.
-        [System.IO.File]::WriteAllText($agentJson, ($agent | ConvertTo-Json -Depth 5))
+        [System.IO.File]::WriteAllText($agentTemp, ($agent | ConvertTo-Json -Depth 5))
+        Move-Item -LiteralPath $agentTemp -Destination $agentJson -Force
+        [System.IO.File]::WriteAllText($agentMarker, (Get-FileSha256 $agentJson))
         Write-Host "  OK $agentJson"
     }
 
@@ -275,8 +289,8 @@ function Cmd-Install([string]$Id) {
         Write-Host "`n  Tip: Codex invokes skills with `$ instead of / - type `$understand, not /understand."
     }
     if ($Id -eq 'vscode') {
-        Write-Host "`n  Tip: VS Code can also auto-discover the plugin by opening this repo"
-        Write-Host '       directly (it reads .copilot-plugin/plugin.json), no symlinks needed.'
+        Write-Host "`n  Tip: to install the full plugin in VS Code, run Chat: Install Plugin from Source"
+        Write-Host '       and select the source/ directory in this checkout.'
     }
     if ($Id -eq 'kiro') {
         Write-Host "`n  Usage: kiro-cli chat --agent understand `"Analyze this project`""
@@ -295,9 +309,16 @@ function Cmd-Uninstall([string]$Id) {
     Unlink-Skills $cfg.Target $cfg.Style
     if ($Id -eq 'kiro') {
         $agentJson = Join-Path $HOME '.kiro\agents\understand.json'
-        if (Test-Path $agentJson) {
-            Remove-Item -LiteralPath $agentJson -Force
-            Write-Host "  OK removed $agentJson"
+        $agentMarker = "$agentJson.understand-anything.sha256"
+        if ((Test-Path -LiteralPath $agentJson) -and (Test-Path -LiteralPath $agentMarker)) {
+            if ((Get-Content -LiteralPath $agentMarker -Raw).Trim() -eq (Get-FileSha256 $agentJson)) {
+                Remove-Item -LiteralPath $agentJson, $agentMarker -Force
+                Write-Host "  OK removed installer-managed $agentJson"
+            } else {
+                Write-Warning "Kiro agent config was modified; leaving it untouched: $agentJson"
+            }
+        } elseif (Test-Path -LiteralPath $agentJson) {
+            Write-Warning "Kiro agent config is not marked as installer-managed; leaving it untouched: $agentJson"
         }
     }
     if (Remove-Reparse $PluginLink) {
