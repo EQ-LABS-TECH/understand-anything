@@ -203,6 +203,7 @@ describe('installer platform table consistency', () => {
     expect(devinHooks.PostToolUse).toBeDefined();
     expect(devinHooks.SessionStart).toBeDefined();
     expect(JSON.stringify(devinHooks)).toContain('CLAUDE_PLUGIN_ROOT');
+    expect(JSON.stringify(devinHooks)).not.toContain('"hooks":{');
   });
 
   it('Devin uses its native plugin install path rather than a generic global Skills symlink', () => {
