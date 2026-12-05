@@ -30,6 +30,7 @@ PLUGIN_ROOT=""
 platforms_table() {
   cat <<EOF
 gemini|$HOME/.agents/skills|per-skill
+grok|$HOME/.agents/skills|per-skill
 codex|$HOME/.agents/skills|per-skill
 opencode|$HOME/.agents/skills|per-skill
 pi|$HOME/.agents/skills|per-skill

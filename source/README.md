@@ -193,7 +193,7 @@ Understand-Anything works across multiple AI coding platforms.
 ```
 
 
-### One-line install (Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Nanobot / Kiro / Devin)
+### One-line install (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Nanobot / Kiro / Devin)
 
 
 **macOS / Linux:**
@@ -212,13 +212,38 @@ The installer clones the repo to `~/.understand-anything/repo` and creates the r
 
 > **Note on invoking skills:** the invocation prefix differs per platform. Most platforms use slash commands (`/understand`), but **Codex uses `$` instead** — type `$understand`, not `/understand`. If neither prefix is recognized on your platform, just ask in plain language: *"Use the understand skill to analyze this project."*
 
-- Supported `<platform>` values: `gemini`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`
+- Supported `<platform>` values: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`
 - Update later:
   - macOS / Linux: `./source/install.sh --update`
   - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Update`
 - Uninstall:
   - macOS / Linux: `./source/install.sh --uninstall <platform>`
   - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Uninstall <platform>`
+
+### ChatGPT (Desktop / Work)
+
+The portable Agent Plugin is defined by `source/marketplace/plugins/understand-anything/plugin.json`. Its repository-scoped marketplace is `source/.agents/plugins/marketplace.json`.
+
+Open `source/` as the project root in the ChatGPT desktop app, restart the app, then open **Plugins → Personal** and install **Understand Anything** from the repository marketplace. This package exposes the portable Skills; platform-specific hooks and subagents are not part of the ChatGPT portable format.
+
+### Grok Build
+
+Grok Build has two supported surfaces:
+
+- **Agents Window (desktop editor):** like Cursor, copy the contents of `source/` into `~/.cursor/plugins/local/understand-anything/`, including `.cursor-plugin/`. Restart Grok Build or run **Developer: Reload Window**. Grok Build supports the `.cursor-plugin/plugin.json` format.
+- **Terminal UI (`grok`):** run the one-line installer with the `grok` platform. It installs the portable Skills into `~/.agents/skills/`, which Grok discovers globally. This installer path provides Skills; it does not install the full desktop plugin bundle.
+
+**macOS / Linux:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s grok
+```
+
+**Windows (PowerShell):**
+```powershell
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+# Then select grok, or use the locally cloned installer:
+& "$HOME/.understand-anything/repo/source/install.ps1" grok
+```
 
 ### Cursor
 
@@ -286,7 +311,10 @@ The full tool reference and examples for other clients are in the [MCP package R
 
 | Platform | Status | Install Method |
 |----------|--------|----------------|
+| ChatGPT (Desktop / Work) | ✅ Supported | Repository marketplace |
 | Claude Code | ✅ Native | Plugin marketplace |
+| Grok Build (Agents Window) | ✅ Supported | Local plugin copy |
+| Grok Build TUI | ✅ Supported | `install.sh grok` |
 | Cursor | ✅ Supported | Local plugin copy |
 | VS Code + GitHub Copilot | ✅ Supported | Install from source (`source/`) |
 | Copilot CLI | ✅ Supported | Plugin install |

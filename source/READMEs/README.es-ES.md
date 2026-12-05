@@ -188,7 +188,7 @@ Understand-Anything funciona en múltiples plataformas de codificación con IA.
 /plugin install understand-anything
 ```
 
-### Instalación de una línea (Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Nanobot / Kiro / Devin)
+### Instalación de una línea (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Nanobot / Kiro / Devin)
 
 **macOS / Linux:**
 ```bash
@@ -206,9 +206,34 @@ El instalador clona el repositorio en `~/.understand-anything/repo` y crea los e
 
 > **Nota sobre cómo invocar las skills:** el prefijo de invocación varía según la plataforma. La mayoría usa comandos con barra (`/understand`), pero **Codex usa `$`** — escribe `$understand`, no `/understand`. Si ningún prefijo funciona, pídelo en lenguaje natural: *«Usa la skill understand para analizar este proyecto»*.
 
-- Valores soportados de `<platform>`: `gemini`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`
+- Valores soportados de `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`
 - Actualizar más adelante: `./source/install.sh --update`
 - Desinstalar: `./source/install.sh --uninstall <platform>`
+
+### ChatGPT (Desktop / Work)
+
+El plugin portátil Agent Plugins se define en `source/marketplace/plugins/understand-anything/plugin.json`. Su marketplace asociado al repositorio está en `source/.agents/plugins/marketplace.json`.
+
+Abre `source/` como raíz del proyecto en la aplicación de escritorio de ChatGPT, reinicia la aplicación y entra en **Plugins → Personal** para instalar **Understand Anything** desde el marketplace del repositorio. Este paquete expone las Skills portátiles; los hooks y subagentes específicos de otras plataformas no forman parte del formato portátil de ChatGPT.
+
+### Grok Build
+
+Grok Build tiene dos superficies compatibles:
+
+- **Agents Window (editor de escritorio):** igual que Cursor, copia el contenido de `source/` en `~/.cursor/plugins/local/understand-anything/`, incluida la carpeta `.cursor-plugin/`. Reinicia Grok Build o ejecuta **Developer: Reload Window**. Grok Build admite el formato `.cursor-plugin/plugin.json`.
+- **Terminal UI (`grok`):** ejecuta el instalador con la plataforma `grok`. Instala las Skills portátiles en `~/.agents/skills/`, directorio global que Grok reconoce. Esta vía instala Skills; no instala el paquete completo del editor de escritorio.
+
+**macOS / Linux:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s grok
+```
+
+**Windows (PowerShell):**
+```powershell
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+# Después selecciona grok, o usa el instalador del repositorio clonado:
+& "$HOME/.understand-anything/repo/source/install.ps1" grok
+```
 
 ### Cursor
 
@@ -242,7 +267,10 @@ Para habilidades personales (disponibles en todos los proyectos), ejecuta el `in
 
 | Plataforma | Estado | Método de Instalación |
 |----------|--------|----------------|
+| ChatGPT (Desktop / Work) | ✅ Soportado | Marketplace del repositorio |
 | Claude Code | ✅ Nativo | Marketplace de plugins |
+| Grok Build (Agents Window) | ✅ Soportado | Copia de plugin local |
+| Grok Build TUI | ✅ Soportado | `install.sh grok` |
 | Cursor | ✅ Soportado | Copia de plugin local |
 | VS Code + GitHub Copilot | ✅ Soportado | Instalar desde `source/` |
 | Copilot CLI | ✅ Soportado | Instalación de plugin |

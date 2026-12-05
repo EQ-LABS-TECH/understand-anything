@@ -13,6 +13,8 @@ function readRepoText(path) {
 const installSh = readRepoText('install.sh');
 const installPs1 = readRepoText('install.ps1');
 const readme = readRepoText('README.md');
+const portablePlugin = JSON.parse(readRepoText('marketplace/plugins/understand-anything/plugin.json'));
+const chatgptMarketplace = JSON.parse(readRepoText('.agents/plugins/marketplace.json'));
 
 /**
  * Parse the platforms_table() heredoc in install.sh:
@@ -110,6 +112,17 @@ describe('installer platform table consistency', () => {
     const readmeIds = parseReadmeSupportedValues(readme);
     expect(readmeIds.length).toBeGreaterThanOrEqual(10);
     expect([...readmeIds].sort()).toEqual(shRows.map((r) => r.id).sort());
+  });
+
+  it('portable plugin manifest declares the shared Understand-Anything identity', () => {
+    expect(portablePlugin.name).toBe('understand-anything');
+    expect(portablePlugin.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
+  });
+
+  it('ChatGPT repository marketplace points to the shared plugin directory', () => {
+    expect(chatgptMarketplace.plugins).toHaveLength(1);
+    expect(chatgptMarketplace.plugins[0].name).toBe('understand-anything');
+    expect(chatgptMarketplace.plugins[0].source.path).toBe('../../marketplace/plugins/understand-anything');
   });
 
   it('README Platform Compatibility table only references real installer platforms', () => {

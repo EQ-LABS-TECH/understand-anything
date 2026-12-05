@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "understand-anything",
+  "version": "2.9.8",
+  "description": "AI-powered codebase understanding — analyze, visualize, and explain any project",
+  "author": {
+    "name": "Egonex"
+  },
+  "homepage": "https://github.com/EQ-LABS-TECH/understand-anything",
+  "repository": "https://github.com/EQ-LABS-TECH/understand-anything",
+  "license": "MIT",
+  "keywords": [
+    "codebase-analysis",
+    "knowledge-graph",
+    "architecture",
+    "onboarding",
+    "dashboard"
+  ]
+}

@@ -351,3 +351,14 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 - El protocolo `workspace:*` genera dependencias exactas al empaquetar; por ello, cada publicación de Skill o MCP debe consumir versiones de Core/WASM que ya estén publicadas y disponibles en el registry configurado.
 - Antes de publicar, se debe confirmar que las versiones declaradas por los tarballs dependientes coinciden con artefactos existentes y compatibles. La política de compatibilidad y el registry siguen pendientes de decisión.
 
+
+
+### 9.14 ChatGPT y Grok Build como plataformas objetivo
+
+- Se incorpora un manifiesto portátil Agent Plugins en `source/marketplace/plugins/understand-anything/plugin.json`, junto a la implementación compartida. El formato estándar descubre las Skills del directorio `skills/` sin duplicarlas.
+- Se incorpora el marketplace local del repositorio en `source/.agents/plugins/marketplace.json`, con una ruta relativa a la implementación compartida. Para que ChatGPT Desktop lo descubra como marketplace de proyecto, se abre `source/` como raíz del proyecto.
+- El alcance de ChatGPT es el paquete portátil de Skills. No se declara compatibilidad de hooks, subagentes ni del MCP de desarrollo, que aún no tiene contrato de distribución independiente.
+- Grok Build Agents Window admite el formato `.cursor-plugin/plugin.json`; se documenta la misma instalación local por copia de `source/` que Cursor, en `~/.cursor/plugins/local/understand-anything/`.
+- Grok Build Terminal UI reconoce Skills globales en `~/.agents/skills/`; se incorpora el identificador `grok` a ambos instaladores para instalar las Skills sin afirmar que esa vía instala el plugin completo.
+- Grok Build Terminal UI también documenta compatibilidad con plugins Claude Code, pero no se cambia el instalador para registrar marketplaces o instalar plugins completos sin un flujo explícito y validado.
+- **Pendiente de validación:** instalar el marketplace en ChatGPT Desktop, comprobar el descubrimiento de Skills y validar el plugin local en Grok Build Agents Window y Terminal UI. No se ejecutaron pruebas ni instalaciones en esta etapa.
