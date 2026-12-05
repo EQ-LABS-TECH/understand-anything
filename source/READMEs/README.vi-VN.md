@@ -249,28 +249,42 @@ Sau khi cài đặt:
 
 ### Tương thích nền tảng theo nhà cung cấp
 
+#### OpenAI
+
 | Sản phẩm | Môi trường | Trạng thái | Cách cài đặt |
 |---|---|---|---|
-**OpenAI**
 | ChatGPT | Desktop / Work | Hỗ trợ | Repository marketplace |
 | Codex | CLI | Hỗ trợ | `install.sh codex` |
 
-**Google**
+#### Google
+
+| Sản phẩm | Môi trường | Trạng thái | Cách cài đặt |
+|---|---|---|---|
 | Gemini | Gemini CLI | Hỗ trợ | `install.sh gemini` |
 | Gemini | Antigravity (IDE) | Hỗ trợ | `install.sh antigravity` |
 
-**xAI**
+#### xAI
+
+| Sản phẩm | Môi trường | Trạng thái | Cách cài đặt |
+|---|---|---|---|
 | Grok | Build — Agents Window | Hỗ trợ | Local plugin copy |
 | Grok | Build — Terminal UI | Hỗ trợ | `install.sh grok` |
 
-**Anthropic**
+#### Anthropic
+
+| Sản phẩm | Môi trường | Trạng thái | Cách cài đặt |
+|---|---|---|---|
 | Claude | Claude Code | Bản địa | Plugin marketplace |
 
-**Microsoft**
+#### Microsoft
+
+| Sản phẩm | Môi trường | Trạng thái | Cách cài đặt |
+|---|---|---|---|
 | Copilot | VS Code | Hỗ trợ | Install from `source/` |
 | Copilot | Copilot CLI | Hỗ trợ | Plugin install |
 
-**Các nền tảng được hỗ trợ khác**
+#### Các nền tảng được hỗ trợ khác
+
 | Sản phẩm / Platform | Môi trường | Trạng thái | Cách cài đặt |
 |---|---|---|---|
 | Cursor | IDE | Hỗ trợ | Local plugin copy |

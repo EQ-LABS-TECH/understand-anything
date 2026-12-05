@@ -241,28 +241,42 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 ### Совместимость платформ по поставщикам
 
+#### OpenAI
+
 | Продукт | Среда | Статус | Способ установки |
 |---|---|---|---|
-**OpenAI**
 | ChatGPT | Desktop / Work | Поддерживается | Repository marketplace |
 | Codex | CLI | Поддерживается | `install.sh codex` |
 
-**Google**
+#### Google
+
+| Продукт | Среда | Статус | Способ установки |
+|---|---|---|---|
 | Gemini | Gemini CLI | Поддерживается | `install.sh gemini` |
 | Gemini | Antigravity (IDE) | Поддерживается | `install.sh antigravity` |
 
-**xAI**
+#### xAI
+
+| Продукт | Среда | Статус | Способ установки |
+|---|---|---|---|
 | Grok | Build — Agents Window | Поддерживается | Local plugin copy |
 | Grok | Build — Terminal UI | Поддерживается | `install.sh grok` |
 
-**Anthropic**
+#### Anthropic
+
+| Продукт | Среда | Статус | Способ установки |
+|---|---|---|---|
 | Claude | Claude Code | Нативно | Plugin marketplace |
 
-**Microsoft**
+#### Microsoft
+
+| Продукт | Среда | Статус | Способ установки |
+|---|---|---|---|
 | Copilot | VS Code | Поддерживается | Install from `source/` |
 | Copilot | Copilot CLI | Поддерживается | Plugin install |
 
-**Другие поддерживаемые платформы**
+#### Другие поддерживаемые платформы
+
 | Продукт / Platform | Среда | Статус | Способ установки |
 |---|---|---|---|
 | Cursor | IDE | Поддерживается | Local plugin copy |

@@ -241,28 +241,42 @@ Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıda
 
 ### Sağlayıcıya Göre Platform Uyumluluğu
 
+#### OpenAI
+
 | Ürün | Ortam | Durum | Kurulum Yöntemi |
 |---|---|---|---|
-**OpenAI**
 | ChatGPT | Desktop / Work | Destekleniyor | Repository marketplace |
 | Codex | CLI | Destekleniyor | `install.sh codex` |
 
-**Google**
+#### Google
+
+| Ürün | Ortam | Durum | Kurulum Yöntemi |
+|---|---|---|---|
 | Gemini | Gemini CLI | Destekleniyor | `install.sh gemini` |
 | Gemini | Antigravity (IDE) | Destekleniyor | `install.sh antigravity` |
 
-**xAI**
+#### xAI
+
+| Ürün | Ortam | Durum | Kurulum Yöntemi |
+|---|---|---|---|
 | Grok | Build — Agents Window | Destekleniyor | Local plugin copy |
 | Grok | Build — Terminal UI | Destekleniyor | `install.sh grok` |
 
-**Anthropic**
+#### Anthropic
+
+| Ürün | Ortam | Durum | Kurulum Yöntemi |
+|---|---|---|---|
 | Claude | Claude Code | Yerel | Plugin marketplace |
 
-**Microsoft**
+#### Microsoft
+
+| Ürün | Ortam | Durum | Kurulum Yöntemi |
+|---|---|---|---|
 | Copilot | VS Code | Destekleniyor | Install from `source/` |
 | Copilot | Copilot CLI | Destekleniyor | Plugin install |
 
-**Diğer desteklenen platformlar**
+#### Diğer desteklenen platformlar
+
 | Ürün / Platform | Ortam | Durum | Kurulum Yöntemi |
 |---|---|---|---|
 | Cursor | IDE | Destekleniyor | Local plugin copy |

@@ -243,28 +243,42 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 ### プロバイダー別のプラットフォーム互換性
 
+#### OpenAI
+
 | 製品 | 環境 | ステータス | インストール方法 |
 |---|---|---|---|
-**OpenAI**
 | ChatGPT | Desktop / Work | サポート | Repository marketplace |
 | Codex | CLI | サポート | `install.sh codex` |
 
-**Google**
+#### Google
+
+| 製品 | 環境 | ステータス | インストール方法 |
+|---|---|---|---|
 | Gemini | Gemini CLI | サポート | `install.sh gemini` |
 | Gemini | Antigravity (IDE) | サポート | `install.sh antigravity` |
 
-**xAI**
+#### xAI
+
+| 製品 | 環境 | ステータス | インストール方法 |
+|---|---|---|---|
 | Grok | Build — Agents Window | サポート | Local plugin copy |
 | Grok | Build — Terminal UI | サポート | `install.sh grok` |
 
-**Anthropic**
+#### Anthropic
+
+| 製品 | 環境 | ステータス | インストール方法 |
+|---|---|---|---|
 | Claude | Claude Code | ネイティブ | Plugin marketplace |
 
-**Microsoft**
+#### Microsoft
+
+| 製品 | 環境 | ステータス | インストール方法 |
+|---|---|---|---|
 | Copilot | VS Code | サポート | Install from `source/` |
 | Copilot | Copilot CLI | サポート | Plugin install |
 
-**その他の対応プラットフォーム**
+#### その他の対応プラットフォーム
+
 | 製品 / Platform | 環境 | ステータス | インストール方法 |
 |---|---|---|---|
 | Cursor | IDE | サポート | Local plugin copy |

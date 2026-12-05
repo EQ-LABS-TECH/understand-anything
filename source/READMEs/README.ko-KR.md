@@ -240,28 +240,42 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 ### 공급자별 플랫폼 호환성
 
+#### OpenAI
+
 | 제품 | 환경 | 상태 | 설치 방법 |
 |---|---|---|---|
-**OpenAI**
 | ChatGPT | Desktop / Work | 지원 | Repository marketplace |
 | Codex | CLI | 지원 | `install.sh codex` |
 
-**Google**
+#### Google
+
+| 제품 | 환경 | 상태 | 설치 방법 |
+|---|---|---|---|
 | Gemini | Gemini CLI | 지원 | `install.sh gemini` |
 | Gemini | Antigravity (IDE) | 지원 | `install.sh antigravity` |
 
-**xAI**
+#### xAI
+
+| 제품 | 환경 | 상태 | 설치 방법 |
+|---|---|---|---|
 | Grok | Build — Agents Window | 지원 | Local plugin copy |
 | Grok | Build — Terminal UI | 지원 | `install.sh grok` |
 
-**Anthropic**
+#### Anthropic
+
+| 제품 | 환경 | 상태 | 설치 방법 |
+|---|---|---|---|
 | Claude | Claude Code | 네이티브 | Plugin marketplace |
 
-**Microsoft**
+#### Microsoft
+
+| 제품 | 환경 | 상태 | 설치 방법 |
+|---|---|---|---|
 | Copilot | VS Code | 지원 | Install from `source/` |
 | Copilot | Copilot CLI | 지원 | Plugin install |
 
-**기타 지원 플랫폼**
+#### 기타 지원 플랫폼
+
 | 제품 / Platform | 환경 | 상태 | 설치 방법 |
 |---|---|---|---|
 | Cursor | IDE | 지원 | Local plugin copy |

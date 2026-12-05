@@ -240,28 +240,42 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 ### 按提供商分类的平台兼容性
 
+#### OpenAI
+
 | 产品 | 环境 | 状态 | 安装方式 |
 |---|---|---|---|
-**OpenAI**
 | ChatGPT | Desktop / Work | 支持 | Repository marketplace |
 | Codex | CLI | 支持 | `install.sh codex` |
 
-**Google**
+#### Google
+
+| 产品 | 环境 | 状态 | 安装方式 |
+|---|---|---|---|
 | Gemini | Gemini CLI | 支持 | `install.sh gemini` |
 | Gemini | Antigravity (IDE) | 支持 | `install.sh antigravity` |
 
-**xAI**
+#### xAI
+
+| 产品 | 环境 | 状态 | 安装方式 |
+|---|---|---|---|
 | Grok | Build — Agents Window | 支持 | Local plugin copy |
 | Grok | Build — Terminal UI | 支持 | `install.sh grok` |
 
-**Anthropic**
+#### Anthropic
+
+| 产品 | 环境 | 状态 | 安装方式 |
+|---|---|---|---|
 | Claude | Claude Code | 原生 | Plugin marketplace |
 
-**Microsoft**
+#### Microsoft
+
+| 产品 | 环境 | 状态 | 安装方式 |
+|---|---|---|---|
 | Copilot | VS Code | 支持 | Install from `source/` |
 | Copilot | Copilot CLI | 支持 | Plugin install |
 
-**其他支持的平台**
+#### 其他支持的平台
+
 | 产品 / Platform | 环境 | 状态 | 安装方式 |
 |---|---|---|---|
 | Cursor | IDE | 支持 | Local plugin copy |
