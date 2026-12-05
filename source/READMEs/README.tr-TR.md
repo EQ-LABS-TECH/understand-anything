@@ -246,7 +246,7 @@ Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıda
 
 | Ürün | Ortam | Durum | Kurulum Yöntemi |
 |---|---|---|---|
-| ChatGPT | Desktop / Work | Destekleniyor | Repository marketplace |
+| ChatGPT | Desktop / Work | Destekleniyor | Yerel config.toml / workspace içe aktarma |
 | Codex | CLI | Destekleniyor | `install.sh codex` |
 
 #### Google

@@ -254,7 +254,7 @@ Sau khi cài đặt:
 
 | Sản phẩm | Môi trường | Trạng thái | Cách cài đặt |
 |---|---|---|---|
-| ChatGPT | Desktop / Work | Hỗ trợ | Repository marketplace |
+| ChatGPT | Desktop / Work | Hỗ trợ | config.toml cục bộ / nhập workspace |
 | Codex | CLI | Hỗ trợ | `install.sh codex` |
 
 #### Google

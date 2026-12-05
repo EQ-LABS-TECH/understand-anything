@@ -245,7 +245,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 | 제품 | 환경 | 상태 | 설치 방법 |
 |---|---|---|---|
-| ChatGPT | Desktop / Work | 지원 | Repository marketplace |
+| ChatGPT | Desktop / Work | 지원 | 로컬 config.toml / workspace 가져오기 |
 | Codex | CLI | 지원 | `install.sh codex` |
 
 #### Google

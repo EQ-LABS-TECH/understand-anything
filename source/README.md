@@ -328,7 +328,7 @@ The full tool reference and examples for other clients are in the [MCP package R
 #### OpenAI
 | Product | Environment | Status | Install Method |
 |---------|-------------|--------|----------------|
-| ChatGPT | Desktop / Work | ✅ Supported | Repository marketplace |
+| ChatGPT | Desktop / Work | ✅ Supported | Local config.toml / workspace import |
 | Codex | CLI | ✅ Supported | `install.sh codex` |
 
 #### Google

@@ -34,7 +34,7 @@ El workspace del plugin reconoce siete proyectos: Skill, Core, Dashboard, MCP, V
 - Las instrucciones de Skill localizan la raíz instalada del plugin y, si falta Core en `node_modules`, instalan una sola vez las dependencias de producción desde npm. No ejecutan pnpm ni compilan Core durante el uso normal.
 - Los scripts de Skill resuelven Core mediante una dependencia instalada o un fallback a `packages/core/dist/index.js`.
 
-Conclusión: el paquete npm de biblioteca `@understand-anything/skill` y el conjunto de instrucciones `skills/` son artefactos distintos. No deben tratarse como si publicar el primero distribuyera automáticamente el segundo. El flujo actual de Skills conserva dependencias del workspace.
+Conclusión: el paquete npm de biblioteca `@understand-anything/skill` y el conjunto de instrucciones `skills/` son artefactos distintos. No deben tratarse como si publicar el primero distribuyera automáticamente el segundo. El paquete npm Skill declara Core mediante `^0.1.0`; el workspace pnpm enlaza el Core local mediante `linkWorkspacePackages: true`. El plugin distribuye sus instrucciones por los manifiestos de plataforma y descarga el runtime compilado desde npm en el primer uso.
 
 ### 2.3 Core y gramáticas WASM
 
@@ -47,13 +47,12 @@ Conclusión: el diseño ya separa los binarios WASM en paquetes, pero no se ha v
 
 ### 2.4 MCP
 
-- `@understand-anything/mcp@2.9.7` declara dependencias workspace de Core y Skill.
-- El manifiesto incluye `bin`, `lib` y README.
-- El ejecutable resuelve Viewer mediante rutas relativas dentro del monorepo.
-- Si faltan artefactos de Viewer, solicita ejecutar el build del Viewer en el workspace.
+- `@understand-anything/mcp@2.9.8` declara dependencias workspace de Core, Skill y Viewer.
+- El manifiesto incluye `bin`, `lib`, README y LICENSE.
+- El ejecutable resuelve Viewer desde el paquete npm instalado; `UNDERSTAND_ANYTHING_VIEWER_DIR` es un override opcional y la ruta del workspace solo se usa en desarrollo.
 - El README original describía pnpm y builds previos desde el workspace; el contrato actualizado separa ese flujo de desarrollo de la instalación npm independiente.
 
-Conclusión: MCP declara Core, Skill y Viewer como dependencias runtime del workspace. pnpm debe convertir los protocolos workspace en versiones al empaquetar; el runtime resuelve Viewer desde npm y no requiere rutas del monorepo.
+Conclusión: MCP tiene un contrato de instalación npm independiente. pnpm debe convertir los protocolos workspace en versiones al empaquetar; el runtime resuelve Viewer desde npm y no requiere rutas del monorepo.
 
 ### 2.5 Viewer y Dashboard
 
@@ -62,7 +61,7 @@ Conclusión: MCP declara Core, Skill y Viewer como dependencias runtime del work
 - npmjs es el canal primario adoptado; GitHub Release conserva un tarball alternativo para instalaciones manuales.
 - Dashboard es privado y depende de Core; Vite usa alias hacia `packages/core/dist`.
 
-Conclusión: mantener Dashboard privado es correcto si solo es una dependencia de build y su salida queda embebida en Viewer. Viewer puede conservar el tarball de GitHub Release si la prueba externa confirma que es autocontenido.
+Conclusión: Dashboard permanece privado y su salida queda embebida en Viewer. Viewer se distribuye principalmente como paquete npm autónomo y conserva el tarball de GitHub Release como alternativa; ambos formatos requieren validación externa.
 
 ### 2.6 Metadatos de origen heredados
 
@@ -72,12 +71,12 @@ La atribución `author` / `owner` se conserva como estaba porque la titularidad 
 
 ### 2.7 Versiones y automatización
 
-- Las versiones actuales no están alineadas: Skill y Viewer `2.9.8`, MCP `2.9.7`, Core y WASM `0.1.0`.
+- Las versiones son independientes: Skill, Viewer y MCP `2.9.8`; Core y WASM `0.1.0`.
 - Dashboard es privado.
-- No se identificó un workflow de publicación npm para estos paquetes.
-- Viewer documenta un proceso manual de empaquetado y carga a GitHub Release.
+- No hay un workflow GitHub Actions activo de publicación npm porque la configuración de GitHub permanece en staging bajo `source/.github/`.
+- Se incorporó un script manual que valida, empaqueta e inicia el staging npm; no publica automáticamente.
 
-Conclusión: no imponer una única versión a todos los paquetes. Definir compatibilidad y política de release por componente.
+Conclusión: mantener versiones independientes y derivar la compatibilidad de los manifiestos, el lockfile y la verificación de tarballs del script de release.
 
 ## 3. Hallazgos consolidados
 
@@ -85,14 +84,14 @@ Conclusión: no imponer una única versión a todos los paquetes. Definir compat
 | --- | --- | --- |
 | D-01 | Dos workspaces pnpm independientes y lockfiles separados | La instalación/build debe ejecutarse en el workspace correcto |
 | D-02 | El paquete npm Skill no incluye explícitamente `skills/` | Riesgo de distribuir la biblioteca sin las instrucciones ejecutables |
-| D-03 | Las Skills requieren el checkout y el build de Core | La instalación del plugin no es autónoma |
+| D-03 | Las Skills necesitan Core desde npm en el primer uso | El bootstrap depende de la publicación inicial de Core |
 | D-04 | Core depende de WASM mediante `workspace:*` | La publicación debe resolver dependencias npm reales |
-| D-05 | MCP depende de Core/Skill workspace y rutas relativas a Viewer | No es instalable de forma independiente |
-| D-06 | Viewer se diseña como tarball autocontenido de GitHub Release | Requiere validar el tarball en un proyecto limpio |
+| D-05 | MCP consume Core, Skill y Viewer mediante dependencias workspace empaquetables | Requiere validar tarball npm fuera del workspace |
+| D-06 | Viewer se distribuye como paquete npm autónomo con tarball GitHub alternativo | Requiere validar ambos formatos fuera del workspace |
 | D-07 | Dashboard es privado y se embebe en Viewer | No necesita publicación independiente si se mantiene ese diseño |
 | D-08 | Los paquetes WASM incluyen binarios en sus manifiestos | Falta validar publicación y carga real |
 | D-09 | Metadatos conservan URLs del repositorio de origen | La información pública de instalación/repositorio puede dirigir al lugar equivocado |
-| D-10 | Las versiones son independientes y no existe release automatizado identificado | Hace falta matriz de compatibilidad y proceso de publicación |
+| D-10 | Versiones independientes y staging npm manual preparado; falta workflow OIDC activo | Requiere configurar trusted publisher tras la integración final |
 
 ## 4. Contrato objetivo por componente
 
@@ -165,7 +164,7 @@ Conclusión: no imponer una única versión a todos los paquetes. Definir compat
 - No acceder al workspace ni al árbol fuente.
 - Versionar el asset de forma inequívoca y documentar instalación/actualización.
 
-**Criterio de aceptación:** extraer/ejecutar el tarball en un proyecto externo limpio y servir el dashboard sin instalar dependencias ni compilar.
+**Criterio de aceptación:** instalar el paquete npm o extraer el tarball alternativo en un proyecto externo limpio y servir el dashboard sin instalar dependencias adicionales ni compilar.
 
 ### 4.6 Dashboard (paquete privado de build)
 
@@ -202,9 +201,9 @@ Las dependencias runtime del tarball publicado deben contener versiones/rangos e
 1. **Contrato y decisiones:** decisiones de distribución, registry, MCP–Viewer y atribución documental adoptadas en la sección 9.18; queda ejecutar la configuración operativa de npm y GitHub.
 2. **Core/WASM:** conservar `workspace:*` en los manifiestos fuente y verificar que pnpm genere manifiestos empaquetados con versiones normales, además de validar la resolución real de binarios.
 3. **Plugin/Skills:** distribuir `skills/` y recursos mediante los manifiestos de plataforma; resolver Core mediante su paquete npm publicado y un bootstrap npm único, sin checkout de desarrollo ni compilación.
-4. **Viewer:** asegurar el tarball autocontenido y su versión reproducible.
-5. **MCP:** conservar las dependencias workspace en el manifiesto fuente y reemplazar la resolución relativa de Viewer por un contrato distribuido.
-6. **Automatización:** añadir validación de empaquetado, instalación externa y publicación controlada.
+4. **Viewer:** publicar el paquete npm autónomo y conservar el tarball GitHub como alternativa.
+5. **MCP:** mantener la dependencia runtime de Viewer y validar la instalación externa.
+6. **Automatización:** usar el script de staging npm; activar Trusted Publishing OIDC cuando el workflow quede integrado en su repositorio definitivo.
 7. **Validación final:** instalar cada artefacto en un entorno limpio y ejecutar pruebas de extremo a extremo.
 
 ## 7. Validaciones obligatorias antes de publicar
@@ -227,8 +226,8 @@ Las decisiones de arquitectura están cerradas y registradas en la sección 9.18
 
 1. Crear o confirmar el scope npm `@understand-anything` y los permisos de publicación de los paquetes scoped; comprobar también la disponibilidad de `understand-anything-viewer`.
 2. Configurar Trusted Publishing OIDC en npm para el repositorio y el workflow que se active en la etapa de integración final.
-3. Publicar en orden los paquetes WASM, Core, Skill, Viewer y MCP. No se ha autorizado ni ejecutado ninguna publicación.
-4. Ejecutar empaquetados, instalaciones externas y pruebas de extremo a extremo.
+3. Ejecutar el staging de los paquetes WASM, Core, Skill, Viewer y MCP. No se ha autorizado ni ejecutado ninguna publicación.
+4. Revisar y aprobar cada paquete staged con 2FA.
 5. Ejecutar instalaciones externas y pruebas de extremo a extremo.
 6. Cerrar la revisión de licencias y procedencia de los binarios de terceros.
 
@@ -248,7 +247,7 @@ Estos puntos son configuración, publicación y validación; no requieren reabri
 
 - Se actualizaron los dos enlaces del README del Viewer que todavía apuntaban al repositorio anterior.
 - Los enlaces de uso y descarga ahora apuntan a `EQ-LABS-TECH/understand-anything`.
-- No se modificó el mecanismo de distribución del Viewer; sigue pendiente decidir y validar si se conserva exclusivamente el tarball de GitHub Release.
+- Se adoptó npm como canal primario del Viewer y se conserva GitHub Release como alternativa; falta validar ambos artefactos.
 - También se corrigió la ruta del asset en el comando de carga de GitHub Release: ahora apunta a `packages/viewer/...`, relativa al workspace del plugin.
 
 ### 9.3 Skill: build automático del paquete npm

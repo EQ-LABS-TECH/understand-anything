@@ -246,7 +246,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 | Продукт | Среда | Статус | Способ установки |
 |---|---|---|---|
-| ChatGPT | Desktop / Work | Поддерживается | Repository marketplace |
+| ChatGPT | Desktop / Work | Поддерживается | Локальный config.toml / импорт в workspace |
 | Codex | CLI | Поддерживается | `install.sh codex` |
 
 #### Google

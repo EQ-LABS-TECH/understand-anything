@@ -284,7 +284,7 @@ Para habilidades personales (disponibles en todos los proyectos), ejecuta el `in
 #### OpenAI
 | Producto | Entorno | Estado | Método de instalación |
 |----------|---------|--------|-----------------------|
-| ChatGPT | Desktop / Work | ✅ Soportado | Marketplace del repositorio |
+| ChatGPT | Desktop / Work | ✅ Soportado | config.toml local / importación en workspace |
 | Codex | CLI | ✅ Soportado | `install.sh codex` |
 
 #### Google
