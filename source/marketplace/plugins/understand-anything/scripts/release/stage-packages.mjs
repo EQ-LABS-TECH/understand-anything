@@ -121,14 +121,18 @@ for (const [relativePath, version] of pluginVersions) {
 }
 console.log(`Platform plugin manifests: ${expectedPluginVersion}`);
 
-if (!process.argv.includes("--confirm-stage")) {
+const dryRun = process.argv.includes("--dry-run");
+const confirmStage = process.argv.includes("--confirm-stage");
+if (dryRun === confirmStage) {
   throw new Error(
-    "No packages were staged. To run the validated pack-and-stage flow explicitly, use: pnpm release:stage -- --confirm-stage",
+    "Choose exactly one mode: pnpm release:stage -- --dry-run OR pnpm release:stage -- --confirm-stage",
   );
 }
 
 assertMinimum(process.versions.node, "22.14.0", "Node.js");
-assertMinimum(run("npm", ["--version"], { capture: true }), "11.15.0", "npm CLI");
+if (confirmStage) {
+  assertMinimum(run("npm", ["--version"], { capture: true }), "11.15.0", "npm CLI");
+}
 run("tar", ["--version"], { capture: true });
 const pnpmVersion = run("pnpm", ["--version"], { capture: true });
 if (pnpmVersion !== expectedPnpmVersion) {
@@ -147,6 +151,7 @@ run("pnpm", ["run", "validate"]);
 
 const packDir = mkdtempSync(join(tmpdir(), "understand-anything-npm-stage-"));
 const staged = [];
+const validated = [];
 
 try {
   for (const [relativeDir, expectedName] of PACKAGES) {
@@ -173,13 +178,15 @@ try {
     }
 
     const version = manifest.version;
-    const existing = spawnSync("npm", ["view", `${manifest.name}@${version}`, "version"], {
-      cwd: workspaceRoot,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    if (existing.status === 0) {
-      throw new Error(`${manifest.name}@${version} already exists on npm. Bump its version before staging.`);
+    if (confirmStage) {
+      const existing = spawnSync("npm", ["view", `${manifest.name}@${version}`, "version"], {
+        cwd: workspaceRoot,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      if (existing.status === 0) {
+        throw new Error(`${manifest.name}@${version} already exists on npm. Bump its version before staging.`);
+      }
     }
 
     const before = new Set(readdirSync(packDir).filter((name) => name.endsWith(".tgz")));
@@ -194,23 +201,26 @@ try {
 
     const tarball = join(packDir, created[0]);
     verifyTarball(tarball, manifest.name, version);
-    console.log(`Staging ${manifest.name}@${version} (not publishing live)...`);
-    run("npm", [
-      "stage",
-      "publish",
-      tarball,
-      "--access",
-      "public",
-    ]);
-    staged.push(`${manifest.name}@${version}`);
+    if (confirmStage) {
+      console.log(`Staging ${manifest.name}@${version} (not publishing live)...`);
+      run("npm", ["stage", "publish", tarball, "--access", "public"]);
+      staged.push(`${manifest.name}@${version}`);
+    } else {
+      validated.push(`${manifest.name}@${version}`);
+    }
   }
 } finally {
   rmSync(packDir, { recursive: true, force: true });
 }
 
-console.log("\nStaged package versions (not yet public):");
-for (const item of staged) console.log(`- ${item}`);
-console.log(
-  "\nReview each staged package on npmjs.com and approve it with 2FA. " +
-  "This script never runs npm stage approve or publishes directly.",
-);
+if (dryRun) {
+  console.log("\nValidated tarballs (not staged or published):");
+  for (const item of validated) console.log(`- ${item}`);
+} else {
+  console.log("\nStaged package versions (not yet public):");
+  for (const item of staged) console.log(`- ${item}`);
+  console.log(
+    "\nReview each staged package on npmjs.com and approve it with 2FA. " +
+    "This script never runs npm stage approve or publishes directly.",
+  );
+}

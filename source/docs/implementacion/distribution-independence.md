@@ -354,7 +354,7 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 - Swift incluye el archivo `LICENSE` del repositorio `alex-pinkus/tree-sitter-swift` y fija el commit de la gramática en `.swift-grammar-pin`. El binario distribuido procede del paquete `@plurnk/plurnk-mimetypes-text-swift@0.2.3`; la procedencia exacta del artefacto debe mantenerse documentada.
 - Dashboard es privado y Viewer lo consume durante el build. No forma parte de la cadena de dependencias runtime publicada de Core/Skill/MCP.
 - MCP declara Viewer como dependencia runtime; el paquete Viewer incorpora el Dashboard compilado y el módulo de staleness, por lo que no depende de rutas del workspace durante la ejecución.
-- **Pendiente de validación:** inspeccionar los manifiestos dentro de cada tarball real, confirmar la conversión de `workspace:*` y probar una instalación limpia sin workspace pnpm. La sustitución sigue siendo una expectativa del empaquetador, no una validación ya ejecutada.
+- **Pendiente de validación:** ejecutar el modo `--dry-run`, inspeccionar los manifiestos dentro de cada tarball real, confirmar la conversión de `workspace:*` y probar una instalación limpia sin workspace pnpm. La sustitución sigue siendo una expectativa del empaquetador, no una validación ya ejecutada.
 
 ### 9.13 Versionado y compatibilidad entre artefactos
 
@@ -425,7 +425,7 @@ Las siguientes decisiones sustituyen las alternativas abiertas de la sección 8:
 
 ### 9.19 Staging de releases npm
 
-Se incorpora `pnpm release:stage -- --confirm-stage` como flujo manual de release. El script:
+Se incorpora `pnpm release:stage` como flujo manual de release. Ejecuta `pnpm release:stage -- --dry-run` para validar builds, pruebas, tarballs y metadatos sin escribir en npm; utiliza `pnpm release:stage -- --confirm-stage` solo cuando se quiera enviar los paquetes a staging. El script:
 
 1. exige Node.js `>=22.14.0`, npm CLI `>=11.15.0`, la versión de pnpm fijada con integrity hash en ambos workspaces y la utilidad `tar`;
 2. instala con lockfile congelado y valida el workspace `source/` (lint, tests y build de homepage), luego instala y valida el workspace del plugin con `pnpm run validate`;

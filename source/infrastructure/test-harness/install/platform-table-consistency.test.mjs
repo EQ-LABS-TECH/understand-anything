@@ -174,7 +174,8 @@ describe('installer platform table consistency', () => {
     expect(releaseScript).toContain('pnpm", ["run", "lint"]');
     expect(releaseScript).toContain('pnpm", ["test"]');
     expect(releaseScript).toContain('pnpm", ["run", "build"]');
-    expect(releaseScript).toContain('"stage",\n      "publish"');
+    expect(releaseScript).toContain('["stage", "publish", tarball, "--access", "public"]');
+    expect(releaseScript).toContain('--dry-run');
     expect(releaseScript).toContain('--confirm-stage');
     expect(releaseScript).toContain('verifyTarball(tarball, manifest.name, version)');
     expect(releaseScript).not.toMatch(/run\("npm",\s*\["stage",\s*"approve"/);
