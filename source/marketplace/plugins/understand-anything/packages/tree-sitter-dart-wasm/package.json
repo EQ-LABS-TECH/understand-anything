@@ -9,5 +9,14 @@
     "BUILD.md",
     "LICENSE"
   ],
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EQ-LABS-TECH/understand-anything.git",
+    "directory": "source/marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

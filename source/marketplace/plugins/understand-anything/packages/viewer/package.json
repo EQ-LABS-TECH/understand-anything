@@ -31,5 +31,9 @@
     "@understand-anything/core": "workspace:*",
     "@understand-anything/dashboard": "workspace:*",
     "vitest": "^3.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

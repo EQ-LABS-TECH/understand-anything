@@ -43,5 +43,15 @@
             "tree-sitter-scala",
             "tree-sitter-typescript"
         ]
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/EQ-LABS-TECH/understand-anything.git",
+        "directory": "source/marketplace/plugins/understand-anything"
+    },
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org/"
     }
 }

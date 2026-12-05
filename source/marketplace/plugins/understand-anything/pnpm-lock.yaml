@@ -194,6 +194,9 @@ importers:
       '@understand-anything/skill':
         specifier: workspace:*
         version: link:../..
+      understand-anything-viewer:
+        specifier: workspace:*
+        version: link:../viewer
       zod:
         specifier: ^4.3.6
         version: 4.3.6

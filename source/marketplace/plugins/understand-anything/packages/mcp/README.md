@@ -23,35 +23,46 @@ LLM-agent pipeline described below.
 
 ## 1. Prerequisites
 
-From the **plugin workspace root** (`source/marketplace/plugins/understand-anything/` in this repository):
+### Installed package (recommended)
+
+The public npm package includes its runtime dependencies: Core, Skill and the
+standalone Viewer. No repository checkout, pnpm workspace or separate Viewer
+download is required.
 
 ```bash
-pnpm install
-pnpm --filter @understand-anything/core build    # analysis engine (dist/)
-pnpm --filter @understand-anything/skill build   # context builders (dist/)
-
-# Only needed for the understand_dashboard tool when developing in this workspace:
-pnpm --filter understand-anything-viewer build
+npx --yes @understand-anything/mcp
 ```
 
-- Node.js ≥ 22, pnpm ≥ 10.
-- The server imports `@understand-anything/core` and `@understand-anything/skill`
-  via workspace links — **their `dist/` output must exist** or the server exits
-  on first tool call.
-- These commands describe development from the repository checkout. The MCP
-  package is not yet an independently installable release: its manifest still
-  uses `workspace:*` dependencies, and the external distribution contract is
-  pending.
+The executable is `understand-anything-mcp`. Register it in an MCP client with
+`command: "npx"` and `args: ["--yes", "@understand-anything/mcp"]`.
+
+### Workspace development
+
+From `source/marketplace/plugins/understand-anything/`:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @understand-anything/core build
+pnpm --filter @understand-anything/skill exec tsc
+pnpm --filter understand-anything-viewer build:with-deps
+```
+
+- Installed MCP requires Node.js ≥ 22. Workspace development uses pnpm ≥ 10.
+- The installed package resolves Viewer from its npm dependency by default.
+- `UNDERSTAND_ANYTHING_VIEWER_DIR` is an optional override for custom or
+  externally managed Viewer distributions.
+- The sibling workspace path is only a development fallback.
 
 ---
 
 ## 2. Viewer runtime
 
-MCP no longer assumes that Viewer is installed in a sibling `packages/viewer`
-directory. For an installed MCP package, provide the root directory of an
-extracted Viewer distribution through `UNDERSTAND_ANYTHING_VIEWER_DIR`.
+MCP resolves Viewer from the `understand-anything-viewer` npm dependency
+installed with the server. The optional `UNDERSTAND_ANYTHING_VIEWER_DIR`
+environment variable overrides that dependency when an operator needs to pin
+a separately managed distribution.
 
-The configured directory must contain:
+An override directory must contain:
 
 - `bin/viewer.mjs`
 - `dist/index.html`
@@ -70,8 +81,8 @@ shell's environment, pass the same variable in that client's server definition:
 {
   "mcpServers": {
     "understand-anything": {
-      "command": "node",
-      "args": ["/absolute/path/to/understand-anything-mcp.mjs"],
+      "command": "npx",
+      "args": ["--yes", "@understand-anything/mcp"],
       "env": {
         "UNDERSTAND_ANYTHING_VIEWER_DIR": "/opt/understand-anything-viewer"
       }
@@ -81,10 +92,8 @@ shell's environment, pass the same variable in that client's server definition:
 
 ```
 
-When the variable is not set, MCP retains a sibling-path fallback for
-development inside this monorepo only. The distribution mechanism and release
-source for Viewer remain a separate decision; this setting defines the runtime
-boundary without choosing npm versus GitHub Release.
+When the variable is not set, the installed npm dependency is used. The
+sibling workspace path is retained only for development inside this repository.
 
 ---
 
@@ -155,8 +164,10 @@ Run Understand Anything's /understand analysis on this project first, then call 
 
 ## 5. Connecting a client
 
-All MCP clients use the same pattern: register a stdio server whose command is
-`node <absolute path to understand-anything-mcp.mjs>`.
+All MCP clients register the published executable. Prefer `npx --yes
+@understand-anything/mcp` (command `npx`, args
+`["--yes", "@understand-anything/mcp"]`). A source-checkout path is only for
+local development.
 
 ### Devin
 
@@ -167,10 +178,8 @@ All MCP clients use the same pattern: register a stdio server whose command is
 {
   "mcpServers": {
     "understand-anything": {
-      "command": "node",
-      "args": [
-        "/absolute/path/to/plugin-workspace/packages/mcp/bin/understand-anything-mcp.mjs"
-      ]
+      "command": "npx",
+      "args": ["--yes", "@understand-anything/mcp"]
     }
   }
 }
@@ -202,8 +211,8 @@ Any client accepting standard `mcpServers` JSON:
 {
   "mcpServers": {
     "understand-anything": {
-      "command": "node",
-      "args": ["/absolute/path/to/understand-anything-mcp.mjs"]
+      "command": "npx",
+      "args": ["--yes", "@understand-anything/mcp"]
     }
   }
 }

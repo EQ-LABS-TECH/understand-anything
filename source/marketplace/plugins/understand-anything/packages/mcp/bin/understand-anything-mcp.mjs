@@ -476,7 +476,9 @@ server.registerTool(
       if (missingArtifacts.length > 0) {
         const guidance = viewer.configured
           ? `Configured Viewer directory: ${viewer.packageDir}. Missing: ${missingArtifacts.join(", ")}.`
-          : `Workspace Viewer directory: ${viewer.packageDir}. Missing: ${missingArtifacts.join(", ")}. Set UNDERSTAND_ANYTHING_VIEWER_DIR to an extracted Viewer distribution or build it with: pnpm --filter understand-anything-viewer build`;
+          : viewer.source === "dependency"
+            ? `Installed Viewer package: ${viewer.packageDir}. Missing: ${missingArtifacts.join(", ")}. Reinstall @understand-anything/mcp to restore its bundled Viewer dependency.`
+            : `Workspace Viewer directory: ${viewer.packageDir}. Missing: ${missingArtifacts.join(", ")}. Build it with: pnpm --filter understand-anything-viewer build`;
         return errorResult(`Viewer distribution not found or incomplete.\n${guidance}`);
       }
 

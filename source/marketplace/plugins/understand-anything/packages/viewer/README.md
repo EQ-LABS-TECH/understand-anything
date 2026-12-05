@@ -4,7 +4,15 @@ Standalone read-only viewer for [Understand-Anything](https://github.com/EQ-LABS
 
 ## Usage
 
-Run the tarball attached to each GitHub release directly (no npm registry involved):
+Install and run the published npm package (recommended):
+
+```bash
+npx --yes understand-anything-viewer /path/to/analyzed/project
+```
+
+The package is published independently to the public npm registry. The
+versioned GitHub Release tarball remains available as an alternative for
+air-gapped or manually managed installations:
 
 ```bash
 npx https://github.com/EQ-LABS-TECH/understand-anything/releases/latest/download/understand-anything-viewer.tgz /path/to/analyzed/project
@@ -23,4 +31,4 @@ pnpm --filter understand-anything-viewer pack:release
 gh release upload <tag> packages/viewer/understand-anything-viewer-*.tgz
 ```
 
-The pack step builds the dashboard and embeds its compiled `dist/` into the package, producing a fully self-contained, zero-dependency tarball.
+The pack step builds the dashboard and embeds its compiled `dist/` into the package. The published package is self-contained at runtime; its Node.js runtime dependencies are not supplied by a pnpm workspace.

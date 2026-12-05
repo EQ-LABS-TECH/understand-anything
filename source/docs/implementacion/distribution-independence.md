@@ -147,7 +147,9 @@ Conclusión: no imponer una única versión a todos los paquetes. Definir compat
 - Publicar un ejecutable npm instalable con `npx` o equivalente.
 - Mantener las dependencias locales de Core y Skill mediante `workspace:*` en el workspace; verificar que el manifiesto del tarball publicado contenga versiones/rangos normales y compatibles.
 - No resolver Viewer por rutas relativas del monorepo.
-- Resolver la interfaz Viewer mediante un mecanismo distribuido: dependencia npm empaquetada o CLI/asset de Viewer con versión fijada. La opción concreta queda pendiente de decidir según el contrato de instalación deseado.
+- Declarar `understand-anything-viewer` como dependencia runtime de MCP mediante `workspace:*` en el workspace; pnpm debe convertirla a una versión SemVer normal en el tarball publicado.
+- Resolver Viewer desde esa dependencia instalada; conservar `UNDERSTAND_ANYTHING_VIEWER_DIR` solo como override explícito y la ruta hermana únicamente como fallback de desarrollo.
+- Mantener Viewer como herramienta opcional: MCP no debe iniciar el Viewer hasta que se invoque `understand_dashboard`.
 - Documentar configuración del cliente MCP y requisitos de Node.
 
 **Criterio de aceptación:** instalar y arrancar MCP desde un proyecto limpio, sin pnpm workspace ni checkout del repositorio, y abrir el Viewer sin depender de rutas hermanas.
@@ -219,8 +221,9 @@ Este diagnóstico es estático y se basa en manifiestos, código e instrucciones
 Quedan pendientes de decisión antes de cerrar la implementación:
 1. Mecanismo oficial de instalación del plugin y plataformas objetivo.
 2. Si MCP debe instalar Viewer como dependencia npm o consumir un asset/CLI independiente.
-3. Titular/autoría que debe declararse en metadatos.
-4. Registry y política de publicación de paquetes npm.
+3. Autoría legal: no sobrescribir ni reinterpretar atribuciones heredadas sin evidencia documental. Las URLs de proyecto, issues y homepage apuntan a `EQ-LABS-TECH/understand-anything`; se omite `author` cuando no existe titular legal confirmado.
+4. Registry: npmjs público para paquetes reutilizables `@understand-anything/*` y `understand-anything-viewer`. GitHub Releases queda para binarios y tarballs alternativos.
+5. Publicación: GitHub Actions con OIDC/Trusted Publishing y provenance de npm una vez configurado el publisher. No guardar tokens npm de larga duración ni publicar desde pushes ordinarios.
 
 No se deben cambiar estos puntos por suposición. Mientras se resuelven, se puede avanzar en la eliminación de acoplamientos verificables que no dependen de esas decisiones.
 
@@ -251,17 +254,17 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 ### 9.4 MCP: desacoplamiento de la ruta del Viewer
 
 - MCP ya no fija las rutas del Viewer directamente en constantes relativas al workspace.
-- Se añadió la variable `UNDERSTAND_ANYTHING_VIEWER_DIR`, que permite indicar la raíz de una distribución Viewer extraída y valida los tres artefactos requeridos antes de iniciar el dashboard.
-- Se conserva la resolución relativa a `packages/viewer` únicamente como fallback para desarrollo dentro del monorepo cuando la variable no está configurada.
-- El README documenta la configuración para instalaciones externas y aclara que el mecanismo de distribución de Viewer sigue pendiente de decisión.
-- **Pendiente de validación:** ejecutar pruebas MCP, verificar el arranque con una distribución Viewer externa y probar el caso de configuración ausente/incompleta. No se afirma que estas pruebas se hayan ejecutado.
+- MCP declara `understand-anything-viewer` como dependencia runtime del workspace; pnpm debe convertir `workspace:*` en una versión compatible al empaquetar.
+- El runtime prioriza `UNDERSTAND_ANYTHING_VIEWER_DIR` cuando se configura, luego resuelve el paquete npm instalado y conserva la ruta relativa a `packages/viewer` solo como fallback de desarrollo.
+- El dashboard sigue siendo opcional y se inicia únicamente al invocar `understand_dashboard`.
+- **Pendiente de validación:** ejecutar pruebas MCP, verificar la resolución desde el paquete npm y probar el override y la distribución incompleta. No se afirma que estas pruebas se hayan ejecutado.
 
 ### 9.5 MCP: resolución del Viewer aislada y cubierta
 
 - La resolución de rutas del Viewer se extrajo a `packages/mcp/lib/viewer-runtime.mjs`, separándola del arranque del servidor MCP.
 - La validación informa los artefactos ausentes mediante rutas relativas a la distribución configurada.
-- El README documenta cómo propagar `UNDERSTAND_ANYTHING_VIEWER_DIR` en la configuración del cliente MCP, además de configurarlo en el entorno de la shell.
-- Se añadieron pruebas unitarias para directorio externo, fallback del workspace, configuración ausente, distribución incompleta y distribución completa.
+- El README documenta la dependencia npm instalada y el override opcional `UNDERSTAND_ANYTHING_VIEWER_DIR`.
+- Se añadieron pruebas unitarias para precedencia de resolución, dependencia instalada, fallback de desarrollo, configuración ausente, distribución incompleta y distribución completa.
 - **Pendiente de validación:** ejecutar las pruebas MCP y el conjunto de pruebas del workspace. La incorporación de pruebas no implica que ya se hayan ejecutado.
 
 ### 9.6 Instaladores: detección de la raíz del plugin
@@ -335,21 +338,23 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 
 - Core declara los dos paquetes WASM como dependencias de runtime mediante `workspace:*`; al empaquetar desde el workspace pnpm, esas referencias deben quedar convertidas en versiones concretas en el manifiesto del tarball.
 - Skill depende de Core mediante `workspace:*`; MCP depende tanto de Core como de Skill mediante el mismo protocolo.
-- El paquete npm `@understand-anything/skill` es la biblioteca runtime consumida por MCP: su manifiesto publica `dist/` y excluye deliberadamente `skills/`, `agents/`, `hooks/` y los manifiestos de plataforma. La instalación del plugin de cada plataforma consume el árbol del repositorio mediante sus manifiestos, no este tarball npm. No confundir ambos canales.
+- El paquete npm `@understand-anything/skill` es la biblioteca runtime consumida por MCP: su manifiesto publica `dist/` y excluye deliberadamente `skills/`, `agents/`, `hooks/` y los manifiestos de plataforma. La instalación del plugin de cada plataforma consume el árbol del repositorio mediante sus manifiestos, no este tarball npm.
+- MCP incorpora `understand-anything-viewer` como dependencia runtime; Viewer es un paquete autocontenido que incorpora los artefactos compilados del Dashboard.
 - La secuencia de publicación, si se aprueba publicar estos paquetes en un registry, debe respetar el grafo: WASM primero, Core después, Skill y finalmente MCP. No se ejecutó ni autorizó ninguna publicación.
 - Los paquetes WASM deben incluir sus binarios `.wasm` en el tarball; Core debe conservar las dependencias de runtime necesarias para resolverlos mediante Node.js.
 - Core resuelve cada gramática con `createRequire(import.meta.url)` y `require.resolve(<paquete>/<archivo>.wasm)`. Los paquetes WASM no declaran `exports`, por lo que el subpath del binario depende de que el archivo figure en `files` y esté presente en el tarball.
 - Los manifiestos WASM incluyen los binarios en `files`. Dart incorpora también `LICENSE` y declara `SEE LICENSE IN LICENSE`: el manifiesto upstream declara `ISC`, pero su archivo `LICENSE` contiene texto MIT. Esta discrepancia queda como bloqueo de revisión legal antes de publicar; no se debe inferir una licencia SPDX distinta del archivo distribuido.
 - Swift incluye el archivo `LICENSE` del repositorio `alex-pinkus/tree-sitter-swift` y fija el commit de la gramática en `.swift-grammar-pin`. El binario distribuido procede del paquete `@plurnk/plurnk-mimetypes-text-swift@0.2.3`; la procedencia exacta del artefacto debe mantenerse documentada.
 - Dashboard es privado y Viewer lo consume durante el build. No forma parte de la cadena de dependencias runtime publicada de Core/Skill/MCP.
-- **Pendiente de validación:** inspeccionar los manifiestos dentro de cada tarball real y probar una instalación limpia sin workspace pnpm. La sustitución de `workspace:*` se considera una expectativa del empaquetador, no una validación ya ejecutada.
+- MCP declara Viewer como dependencia runtime; el paquete Viewer incorpora el Dashboard compilado y el módulo de staleness, por lo que no depende de rutas del workspace durante la ejecución.
+- **Pendiente de validación:** inspeccionar los manifiestos dentro de cada tarball real, confirmar la conversión de `workspace:*` y probar una instalación limpia sin workspace pnpm. La sustitución sigue siendo una expectativa del empaquetador, no una validación ya ejecutada.
 
 ### 9.13 Versionado y compatibilidad entre artefactos
 
 - Los manifiestos mantienen versionado independiente: Core y los paquetes WASM usan actualmente `0.1.0`; Skill y Viewer usan `2.9.8`; MCP usa `2.9.7`.
 - No se deben igualar versiones automáticamente: cada paquete tiene ciclo de publicación propio.
 - El protocolo `workspace:*` genera dependencias exactas al empaquetar; por ello, cada publicación de Skill o MCP debe consumir versiones de Core/WASM que ya estén publicadas y disponibles en el registry configurado.
-- Antes de publicar, se debe confirmar que las versiones declaradas por los tarballs dependientes coinciden con artefactos existentes y compatibles. La política de compatibilidad y el registry siguen pendientes de decisión.
+- Antes de publicar, se debe confirmar que las versiones declaradas por los tarballs dependientes coinciden con artefactos existentes y compatibles. La política de compatibilidad se versiona por relación de dependencia; npmjs es el registry adoptado. La publicación permanece deshabilitada hasta configurar Trusted Publishing y aprobar un release.
 
 
 
@@ -394,3 +399,18 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 - **Hermes:** `~/.hermes/skills/` está documentada como ubicación principal global y coincide con el destino del instalador. Referencia: [Hermes Skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills).
 
 **Criterio operativo:** las rutas predeterminadas se mantienen para instalaciones simples y compatibles. Los instaladores no deben afirmar que detectan configuraciones personalizadas si no leen ni validan la configuración efectiva de cada producto.
+
+
+### 9.18 Decisiones de distribución adoptadas
+
+Las siguientes decisiones sustituyen las alternativas abiertas de la sección 8:
+
+1. **MCP–Viewer:** `@understand-anything/mcp` declara `understand-anything-viewer` como dependencia runtime. El Viewer se resuelve desde el paquete instalado; `UNDERSTAND_ANYTHING_VIEWER_DIR` es un override administrativo y el fallback al workspace existe solo para desarrollo. La herramienta de dashboard se inicia bajo demanda.
+2. **Registry:** npmjs (`https://registry.npmjs.org/`) es el registry público de los paquetes reutilizables. Los paquetes con scope `@understand-anything` declaran `publishConfig.access = public`; Viewer conserva el nombre npm no scoped ya definido. GitHub Releases queda como canal alternativo de tarballs.
+3. **Identidad y atribución:** las URLs y campos `repository` apuntan a `EQ-LABS-TECH/understand-anything`. No se inventa autoría legal ni se reemplaza la procedencia upstream. Las licencias y archivos de terceros se preservan y deben pasar revisión antes de publicar.
+4. **Versionado:** cada paquete conserva SemVer independiente. Los consumidores declaran rangos compatibles en los tarballs publicados; `workspace:*` se conserva en los manifiestos fuente y debe convertirse durante el empaquetado.
+5. **Publicación:** los releases públicos se realizarán desde GitHub Actions con OIDC/Trusted Publishing y provenance de npm. No se habilita publicación en pushes ordinarios ni se almacenan tokens npm de larga duración. La publicación real requiere configurar el publisher en npm y GitHub.
+6. **Dashboard:** permanece privado y se incorpora como artefacto estático en Viewer; no se publica como dependencia runtime independiente.
+7. **Plugin y Skills:** el plugin sigue siendo la unidad de instalación de cada plataforma. El paquete npm `@understand-anything/skill` es la biblioteca runtime consumida por MCP; no sustituye ni representa el directorio de Skills del plugin.
+
+**Estado de implementación:** esta revisión conecta MCP con Viewer como dependencia del workspace y configura metadatos de publicación. No demuestra todavía que los tarballs sean instalables, que los paquetes estén publicados ni que el bootstrap de las Skills del plugin sea independiente del checkout. Esas condiciones requieren las validaciones de la sección 7 y el trabajo de empaquetado del plugin descrito en la sección 6.
