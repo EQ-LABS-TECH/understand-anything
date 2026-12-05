@@ -292,7 +292,7 @@ describe('installer platform table consistency', () => {
     const google = matrix.match(/#### Google\n([\s\S]*?)(?=\n#### |$)/)?.[1] ?? '';
     expect(google).toContain('| Gemini | Gemini CLI |');
     expect(google).toContain('| Gemini | Antigravity (IDE) |');
-    expect(google).not.toMatch(/^\\| Antigravity \\|/m);
+    expect(google).not.toMatch(/^\| Antigravity \|/m);
 
     const xai = matrix.match(/#### xAI\n([\s\S]*?)(?=\n#### |$)/)?.[1] ?? '';
     expect(xai).toContain('Build — Agents Window');
@@ -312,7 +312,7 @@ describe('installer platform table consistency', () => {
     expect(installPs1).toContain('UA_SKILLS_DIR');
     expect(installSh).toContain('KIMI_CODE_HOME');
     expect(installPs1).toContain('KIMI_CODE_HOME');
-    expect(traePs1?.target).toBe('.trae\\\\skills');
+    expect(traePs1?.target).toBe('.trae\\skills');
   });
 
   it('README Platform Compatibility table only references real installer platforms', () => {
