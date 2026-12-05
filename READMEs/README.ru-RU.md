@@ -107,7 +107,7 @@ Understand Anything — это [плагин для Claude Code](https://code.cl
 ### 1. Установите плагин
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -185,7 +185,7 @@ Understand-Anything работает с несколькими платформ�
 ### Claude Code (нативно)
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -193,14 +193,14 @@ Understand-Anything работает с несколькими платформ�
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash
 # или передайте платформу, чтобы пропустить интерактивный выбор:
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s codex
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s codex
 ```
 
 **Windows (PowerShell):**
 ```powershell
-iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1 | iex
 ```
 
 Установщик клонирует репозиторий в `~/.understand-anything/repo` и создаёт нужные симлинки для выбранной платформы. После установки перезапустите свой CLI/IDE.
@@ -209,29 +209,29 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 - Поддерживаемые значения `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
 Trae CN использует `~/.trae-cn/skills/`; `trae` сохранён для международной версии.
-- Обновление: `./source/install.sh --update`
-- Удаление: `./source/install.sh --uninstall <platform>`
+- Обновление: `./install.sh --update`
+- Удаление: `./install.sh --uninstall <platform>`
 
 ### Cursor
 
-Cursor загружает локальные плагины из `~/.cursor/plugins/local/`. Скопируйте содержимое каталога `source/` этого репозитория, включая скрытый каталог `.cursor-plugin/`, в `~/.cursor/plugins/local/understand-anything/`, затем перезапустите Cursor или выполните **Developer: Reload Window**. Корень репозитория не является корнем плагина.
+Cursor загружает локальные плагины из `~/.cursor/plugins/local/`. Скопируйте содержимое каталога `repository root` этого репозитория, включая скрытый каталог `.cursor-plugin/`, в `~/.cursor/plugins/local/understand-anything/`, затем перезапустите Cursor или выполните **Developer: Reload Window**. Корень репозитория не является корнем плагина.
 
 ### VS Code + GitHub Copilot
 
-В VS Code выполните **Chat: Install Plugin from Source** и выберите локальный каталог `source/` этого репозитория. VS Code распознаёт манифест формата Claude в `source/.claude-plugin/plugin.json`; выбирайте `source/`, а не корень репозитория.
+В VS Code выполните **Chat: Install Plugin from Source** и выберите локальный каталог `repository root` этого репозитория. VS Code распознаёт манифест формата Claude в `.claude-plugin/plugin.json`; выбирайте `repository root`, а не корень репозитория.
 
 Для личных skills, доступных во всех проектах, запустите приведённый выше `install.sh` с платформой `vscode`.
 
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source
+copilot plugin install EQ-LABS-TECH/understand-anything
 ```
 
 ### Kiro CLI / IDE
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s kiro
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s kiro
 ```
 
 После установки:
@@ -273,7 +273,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 | Продукт | Среда | Статус | Способ установки |
 |---|---|---|---|
-| Copilot | VS Code | Поддерживается | Install from `source/` |
+| Copilot | VS Code | Поддерживается | Install from `repository root` |
 | Copilot | Copilot CLI | Поддерживается | Plugin install |
 
 #### Другие поддерживаемые платформы

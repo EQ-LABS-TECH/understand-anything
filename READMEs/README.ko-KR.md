@@ -106,7 +106,7 @@ Understand Anything은 [Claude Code Plugin](https://code.claude.com/docs/en/plug
 ### 1. 플러그인 설치
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -184,7 +184,7 @@ Understand-Anything은 다양한 AI 코딩 플랫폼에서 사용할 수 있습�
 ### Claude Code (네이티브)
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -192,14 +192,14 @@ Understand-Anything은 다양한 AI 코딩 플랫폼에서 사용할 수 있습�
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash
 # 플랫폼 이름을 직접 전달하여 프롬프트를 건너뛸 수도 있습니다:
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s codex
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s codex
 ```
 
 **Windows (PowerShell):**
 ```powershell
-iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1 | iex
 ```
 
 설치 스크립트는 저장소를 `~/.understand-anything/repo`에 클론하고 선택한 플랫폼에 맞는 심볼릭 링크를 생성합니다. 설치 후 CLI 또는 IDE를 재시작하세요.
@@ -208,29 +208,29 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 - 지원되는 `<platform>` 값: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
 Trae CN은 `~/.trae-cn/skills/`를 사용하며, `trae`는 국제 버전용으로 유지합니다.
-- 이후 업데이트: `./source/install.sh --update`
-- 제거: `./source/install.sh --uninstall <platform>`
+- 이후 업데이트: `./install.sh --update`
+- 제거: `./install.sh --uninstall <platform>`
 
 ### Cursor
 
-Cursor는 `~/.cursor/plugins/local/`에서 로컬 플러그인을 불러옵니다. 이 저장소의 `source/` 디렉터리 내용을 숨김 폴더 `.cursor-plugin/`까지 포함해 `~/.cursor/plugins/local/understand-anything/`에 복사한 다음 Cursor를 다시 시작하거나 **Developer: Reload Window**를 실행하세요. 저장소 루트는 플러그인 루트가 아닙니다.
+Cursor는 `~/.cursor/plugins/local/`에서 로컬 플러그인을 불러옵니다. 이 저장소의 `repository root` 디렉터리 내용을 숨김 폴더 `.cursor-plugin/`까지 포함해 `~/.cursor/plugins/local/understand-anything/`에 복사한 다음 Cursor를 다시 시작하거나 **Developer: Reload Window**를 실행하세요. 저장소 루트는 플러그인 루트가 아닙니다.
 
 ### VS Code + GitHub Copilot
 
-VS Code에서 **Chat: Install Plugin from Source**를 실행하고 이 저장소의 로컬 `source/` 디렉터리를 선택하세요. VS Code는 `source/.claude-plugin/plugin.json`의 Claude 형식 매니페스트를 인식합니다. 저장소 루트가 아닌 `source/`를 선택해야 합니다.
+VS Code에서 **Chat: Install Plugin from Source**를 실행하고 이 저장소의 로컬 `repository root` 디렉터리를 선택하세요. VS Code는 `.claude-plugin/plugin.json`의 Claude 형식 매니페스트를 인식합니다. 저장소 루트가 아닌 `repository root`를 선택해야 합니다.
 
 모든 프로젝트에서 사용할 개인 스킬은 위의 `install.sh`를 `vscode` 플랫폼으로 실행하세요.
 
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source
+copilot plugin install EQ-LABS-TECH/understand-anything
 ```
 
 ### Kiro CLI / IDE
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s kiro
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s kiro
 ```
 
 설치 후:
@@ -272,7 +272,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 | 제품 | 환경 | 상태 | 설치 방법 |
 |---|---|---|---|
-| Copilot | VS Code | 지원 | Install from `source/` |
+| Copilot | VS Code | 지원 | Install from `repository root` |
 | Copilot | Copilot CLI | 지원 | Plugin install |
 
 #### 기타 지원 플랫폼

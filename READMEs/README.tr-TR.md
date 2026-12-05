@@ -107,7 +107,7 @@ Alan görünümüne geçin ve kodunuzun gerçek iş süreçleriyle nasıl eşle�
 ### 1. Eklentiyi yükle
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -185,7 +185,7 @@ Understand-Anything birden fazla AI kodlama platformunda çalışır.
 ### Claude Code (Yerli)
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -193,14 +193,14 @@ Understand-Anything birden fazla AI kodlama platformunda çalışır.
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash
 # veya platformu doğrudan geçirerek soruyu atla:
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s codex
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s codex
 ```
 
 **Windows (PowerShell):**
 ```powershell
-iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1 | iex
 ```
 
 Kurulum betiği depoyu `~/.understand-anything/repo` dizinine klonlar ve seçilen platform için uygun sembolik bağlantıları oluşturur. Sonrasında CLI/IDE'ni yeniden başlat.
@@ -209,29 +209,29 @@ Kurulum betiği depoyu `~/.understand-anything/repo` dizinine klonlar ve seçile
 
 - Desteklenen `<platform>` değerleri: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
 Trae CN `~/.trae-cn/skills/` dizinini kullanır; `trae` uluslararası sürüm için korunur.
-- Daha sonra güncelle: `./source/install.sh --update`
-- Kaldır: `./source/install.sh --uninstall <platform>`
+- Daha sonra güncelle: `./install.sh --update`
+- Kaldır: `./install.sh --uninstall <platform>`
 
 ### Cursor
 
-Cursor yerel eklentileri `~/.cursor/plugins/local/` konumundan yükler. Bu deponun `source/` dizininin içeriğini, gizli `.cursor-plugin/` klasörü de dahil olmak üzere `~/.cursor/plugins/local/understand-anything/` konumuna kopyalayın; ardından Cursor'ı yeniden başlatın veya **Developer: Reload Window** komutunu çalıştırın. Depo kökü eklenti kökü değildir.
+Cursor yerel eklentileri `~/.cursor/plugins/local/` konumundan yükler. Bu deponun `repository root` dizininin içeriğini, gizli `.cursor-plugin/` klasörü de dahil olmak üzere `~/.cursor/plugins/local/understand-anything/` konumuna kopyalayın; ardından Cursor'ı yeniden başlatın veya **Developer: Reload Window** komutunu çalıştırın. Depo kökü eklenti kökü değildir.
 
 ### VS Code + GitHub Copilot
 
-VS Code'da **Chat: Install Plugin from Source** komutunu çalıştırın ve bu deponun yerel `source/` dizinini seçin. VS Code, `source/.claude-plugin/plugin.json` konumundaki Claude biçimli bildirimi tanır; depo kökünü değil `source/` dizinini seçin.
+VS Code'da **Chat: Install Plugin from Source** komutunu çalıştırın ve bu deponun yerel `repository root` dizinini seçin. VS Code, `.claude-plugin/plugin.json` konumundaki Claude biçimli bildirimi tanır; depo kökünü değil `repository root` dizinini seçin.
 
 Tüm projelerde kullanılabilen kişisel skill'ler için yukarıdaki `install.sh` dosyasını `vscode` platformuyla çalıştırın.
 
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source
+copilot plugin install EQ-LABS-TECH/understand-anything
 ```
 
 ### Kiro CLI / IDE
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s kiro
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s kiro
 ```
 
 Kurulumdan sonra:
@@ -273,7 +273,7 @@ Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıda
 
 | Ürün | Ortam | Durum | Kurulum Yöntemi |
 |---|---|---|---|
-| Copilot | VS Code | Destekleniyor | Install from `source/` |
+| Copilot | VS Code | Destekleniyor | Install from `repository root` |
 | Copilot | Copilot CLI | Destekleniyor | Plugin install |
 
 #### Diğer desteklenen platformlar
