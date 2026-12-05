@@ -6,6 +6,7 @@ import type { CodeLessonSection, CodeLessons } from "@understand-anything/core/t
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 import { normalizeCodeLessons } from "../utils/codeLessons";
+import { buildDemoSourceUrl } from "../utils/demoSourceUrl";
 
 interface CodeViewerProps {
   accessToken: string;
@@ -224,6 +225,16 @@ export default function CodeViewer({
   const codeScrollRef = useRef<HTMLDivElement | null>(null);
   const { t } = useI18n();
 
+  const demoSourceUrl =
+    accessToken === "__demo__" && node?.filePath
+      ? buildDemoSourceUrl(
+          import.meta.env.VITE_DEMO_REPOSITORY_URL,
+          graph?.project.gitCommitHash,
+          node.filePath,
+          node.lineRange,
+        )
+      : null;
+
   // A lesson-section selection is scoped to the node it was chosen from —
   // clear it whenever another node is opened so the node's own lineRange
   // highlight and header range take over again (review #2).
@@ -255,7 +266,7 @@ export default function CodeViewer({
       setState({
         status: "error",
         source: null,
-        error: "Source preview is available only when the local dashboard server is running.",
+        error: "The demo does not bundle source files. Open the analyzed source on GitHub instead.",
       });
       return;
     }
@@ -428,6 +439,16 @@ export default function CodeViewer({
               <div className="rounded-lg border border-border-subtle bg-elevated p-4">
                 <div className="text-sm font-medium text-text-primary mb-2">{t.codeViewer.sourceUnavailable}</div>
                 <p className="text-sm text-text-secondary leading-relaxed">{state.error}</p>
+                {demoSourceUrl && (
+                  <a
+                    href={demoSourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex mt-3 text-sm font-medium text-accent hover:underline"
+                  >
+                    Open source at analyzed revision on GitHub ↗
+                  </a>
+                )}
               </div>
             </div>
           )}
