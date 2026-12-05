@@ -230,11 +230,11 @@ Trae CN uses the documented `~/.trae-cn/skills/` directory; the existing `trae` 
 
 The portable Agent Plugin is defined by `marketplace/plugins/understand-anything/plugin.json`. Its repository-scoped marketplace is `.agents/plugins/marketplace.json`.
 
-**Local desktop installation:** add the local marketplace to `~/.codex/config.toml` (the path must be absolute and point to `repository root`):
+**Local desktop installation:** add the local marketplace to `~/.codex/config.toml` (the path must be absolute and point to the repository root):
 
 ```toml
 [marketplaces.understand_anything]
-source = "/absolute/path/to/understand-anything/source"
+source = "/absolute/path/to/understand-anything"
 source_type = "local"
 ```
 
@@ -248,7 +248,7 @@ This package exposes portable Skills; platform-specific hooks and subagents are 
 
 Grok Build has two supported surfaces:
 
-- **Agents Window (desktop editor):** like Cursor, copy the contents of `repository root` into `~/.cursor/plugins/local/understand-anything/`, including `.cursor-plugin/`. Restart Grok Build or run **Developer: Reload Window**. Grok Build supports the `.cursor-plugin/plugin.json` format.
+- **Agents Window (desktop editor):** like Cursor, copy the contents of the repository root into `~/.cursor/plugins/local/understand-anything/`, including `.cursor-plugin/`. Restart Grok Build or run **Developer: Reload Window**. Grok Build supports the `.cursor-plugin/plugin.json` format.
 - **Terminal UI (`grok`):** run the one-line installer with the `grok` platform. It installs the portable Skills into `~/.agents/skills/`, which Grok discovers globally. This installer path provides Skills; it does not install the full desktop plugin bundle.
 
 **macOS / Linux:**
@@ -265,7 +265,7 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 ### Cursor
 
-Cursor loads local plugins from `~/.cursor/plugins/local/`. Copy the contents of this repository's `repository root` directory into `~/.cursor/plugins/local/understand-anything/`, including the hidden `.cursor-plugin/` directory, then restart Cursor or run **Developer: Reload Window**. The repository root is the plugin root.
+Cursor loads local plugins from `~/.cursor/plugins/local/`. Copy the contents of this repository's root directory into `~/.cursor/plugins/local/understand-anything/`, including the hidden `.cursor-plugin/` directory, then restart Cursor or run **Developer: Reload Window**. The repository root is the plugin root.
 
 ### VS Code + GitHub Copilot
 
@@ -355,7 +355,7 @@ Antigravity is grouped under Google/Gemini. It remains a separate installer targ
 #### Microsoft
 | Product | Environment | Status | Install Method |
 |---------|-------------|--------|----------------|
-| Copilot | VS Code | ✅ Supported | Install from source (`repository root`) |
+| Copilot | VS Code | ✅ Supported | Install from the repository root |
 | Copilot | Copilot CLI | ✅ Supported | Plugin install |
 
 #### Other compatible platforms
