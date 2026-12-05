@@ -204,7 +204,7 @@ remove_managed_link() {
   local link="$1" current
   [[ -L "$link" ]] || return 0
   current="$(readlink "$link" 2>/dev/null || true)"
-  if is_managed_plugin_target "$current"; then
+  if is_managed_plugin_target "$current" "$link"; then
     rm -- "$link"
   else
     printf '  • Leaving unrelated link untouched: %s -> %s\n' "$link" "$current" >&2
