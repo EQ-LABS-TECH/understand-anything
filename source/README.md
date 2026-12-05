@@ -210,7 +210,7 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 The installer clones the plugin repository to `~/.understand-anything/repo` and creates the right symlinks for the chosen platform. Restart your CLI/IDE afterwards.
 
-For a non-default target, set `UA_SKILLS_DIR` before running the installer; use the same value when uninstalling. Kimi also honors `KIMI_CODE_HOME` automatically and links into `$KIMI_CODE_HOME/skills/` when set. For OpenClaw, point `UA_SKILLS_DIR` at a directory already configured as a skill root (for example `skills.load.extraDirs`). For Nanobot, point it at `<configured-workspace>/skills/` when using a non-default workspace.
+For a non-default target, set `UA_SKILLS_DIR` before running the installer; use the same value when uninstalling. Kimi also honors `KIMI_CODE_HOME` automatically and links into `$KIMI_CODE_HOME/skills/` when set. For OpenClaw, point `UA_SKILLS_DIR` at a configured `skills.load.extraDirs` root and add the plugin's real Skills directory to `skills.load.allowSymlinkTargets`. For Nanobot, point it at `<configured-workspace>/skills/` when using a non-default workspace.
 
 **Runtime requirements:** Node.js ≥ 22 (including npm). On the first `/understand` run, the plugin installs the published Core runtime and its production dependencies from npm if they are missing. It does not run pnpm or compile Core during normal use.
 

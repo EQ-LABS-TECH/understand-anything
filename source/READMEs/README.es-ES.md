@@ -202,7 +202,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
 ```
 
-El instalador clona el repositorio del plugin en `~/.understand-anything/repo` y crea los enlaces simbólicos correspondientes para la plataforma elegida. Reinicia tu CLI/IDE al terminar. Para rutas personalizadas, define `UA_SKILLS_DIR` antes de instalar y conserva el mismo valor al desinstalar. Kimi respeta automáticamente `KIMI_CODE_HOME` y utiliza su subdirectorio `skills/`.
+El instalador clona el repositorio del plugin en `~/.understand-anything/repo` y crea los enlaces simbólicos correspondientes para la plataforma elegida. Reinicia tu CLI/IDE al terminar. Para rutas personalizadas, define `UA_SKILLS_DIR` antes de instalar y conserva el mismo valor al desinstalar. Kimi respeta automáticamente `KIMI_CODE_HOME` y utiliza su subdirectorio `skills/`. Para OpenClaw, configura `UA_SKILLS_DIR` con una raíz `skills.load.extraDirs` y autoriza el destino real en `skills.load.allowSymlinkTargets`; para Nanobot, apunta a `<workspace-configurado>/skills/`.
 
 **Requisitos de ejecución:** Node.js ≥ 22 (incluye npm). En la primera ejecución de `/understand`, el plugin instala desde npm el runtime Core publicado y sus dependencias de producción si aún no están disponibles. No ejecuta pnpm ni compila Core durante el uso normal.
 

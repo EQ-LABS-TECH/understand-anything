@@ -34,6 +34,7 @@ const platformPluginVersions = [
   JSON.parse(readRepoText('.copilot-plugin/plugin.json')).version,
   JSON.parse(readRepoText('.github/plugin/plugin.json')).version,
   JSON.parse(readRepoText('marketplace/plugins/understand-anything/.claude-plugin/plugin.json')).version,
+  devinPlugin.version,
   portablePlugin.version,
 ];
 
@@ -203,6 +204,8 @@ describe('installer platform table consistency', () => {
     expect(devinHooks.PostToolUse).toBeDefined();
     expect(devinHooks.SessionStart).toBeDefined();
     expect(JSON.stringify(devinHooks)).toContain('CLAUDE_PLUGIN_ROOT');
+    expect(JSON.stringify(devinHooks)).toContain('hooks/post-tool-use-auto-update.mjs');
+    expect(JSON.stringify(devinHooks)).toContain('hooks/session-start-stale-check.mjs');
     expect(JSON.stringify(devinHooks)).not.toContain('"hooks":{');
   });
 
