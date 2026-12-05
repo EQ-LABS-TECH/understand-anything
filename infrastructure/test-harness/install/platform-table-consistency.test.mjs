@@ -23,6 +23,8 @@ const pluginWorkspace = readRepoText('marketplace/plugins/understand-anything/pn
 const understandSkill = readRepoText('marketplace/plugins/understand-anything/skills/understand/SKILL.md');
 const dashboardSkill = readRepoText('marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md');
 const releaseScript = readRepoText('marketplace/plugins/understand-anything/scripts/release/stage-packages.mjs');
+const ciWorkflow = readRepoText('.github/workflows/ci.yml');
+const deployWorkflow = readRepoText('.github/workflows/deploy-homepage.yml');
 const corePackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/packages/core/package.json'));
 const mcpPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/packages/mcp/package.json'));
 const viewerPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/packages/viewer/package.json'));
@@ -136,6 +138,42 @@ describe('installer platform table consistency', () => {
     expect([...readmeIds].sort()).toEqual(shRows.map((r) => r.id).sort());
   });
 
+  it('GitHub Actions workflows use repository-root paths after the layout migration', () => {
+    expect(ciWorkflow).not.toContain('working-directory: source');
+    expect(ciWorkflow).toContain('pnpm-lock.yaml');
+    expect(ciWorkflow).toContain('marketplace/plugins/understand-anything/pnpm-lock.yaml');
+    expect(ciWorkflow).toContain('working-directory: marketplace/plugins/understand-anything');
+    expect(deployWorkflow).toContain("'homepage/**'");
+    expect(deployWorkflow).toContain("'marketplace/plugins/understand-anything/packages/dashboard/**'");
+    expect(deployWorkflow).toContain('path: homepage/dist');
+    expect(deployWorkflow).not.toContain('source/');
+  });
+
+  it('installer resolves canonical targets and preserves shared links unless explicitly forced', () => {
+    expect(installSh).toContain('canonical_existing_dir');
+    expect(installSh).toContain('is_shared_skills_target');
+    expect(installSh).toContain('UA_FORCE_UNINSTALL_SHARED');
+    expect(installPs1).toContain('Resolve-Path -LiteralPath $targetCandidate');
+    expect(installPs1).toContain('Test-SharedSkillsTarget');
+    expect(installPs1).toContain('UA_FORCE_UNINSTALL_SHARED');
+  });
+
+  it('npm repository.directory metadata matches actual root-relative package locations', () => {
+    expect(pluginPackage.repository.directory).toBe('marketplace/plugins/understand-anything');
+    expect(corePackage.repository.directory).toBe('marketplace/plugins/understand-anything/packages/core');
+    expect(mcpPackage.repository.directory).toBe('marketplace/plugins/understand-anything/packages/mcp');
+    expect(viewerPackage.repository.directory).toBe('marketplace/plugins/understand-anything/packages/viewer');
+    expect(dartWasmPackage.repository.directory).toBe('marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm');
+    expect(swiftWasmPackage.repository.directory).toBe('marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm');
+  });
+
+  it('README install links resolve from the repository root', () => {
+    expect(readme).toContain('https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh');
+    expect(readme).not.toContain('main/source/');
+    expect(readme).toContain('understand-anything#marketplace/plugins/understand-anything');
+    expect(readme).not.toContain('#source/marketplace/');
+  });
+
   it('plugin installs the published Core runtime without a pnpm build at first use', () => {
     expect(pluginPackage.dependencies['@understand-anything/core']).toBe('^0.1.0');
     expect(pluginPackage.engines.node).toBe('>=22');
@@ -213,7 +251,7 @@ describe('installer platform table consistency', () => {
     expect(shRows.find((row) => row.id === 'devin')?.target).toBe('$HOME/.agents/skills');
     expect(ps1Rows.find((row) => row.id === 'devin')?.target).toBe('.agents\\skills');
     const section = readme.match(/### Devin\n([\s\S]*?)\n### Platform Compatibility/);
-    expect(section?.[1]).toContain('devin plugins install EQ-LABS-TECH/understand-anything#source/marketplace/plugins/understand-anything');
+    expect(section?.[1]).toContain('devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything');
     expect(section?.[1]).toContain('~/.agents/skills/');
     expect(section?.[1]).toContain('install.sh devin');
   });
