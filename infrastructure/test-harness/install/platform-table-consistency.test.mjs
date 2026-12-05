@@ -142,6 +142,7 @@ describe('installer platform table consistency', () => {
   it('GitHub Actions workflows use repository-root paths after the layout migration', () => {
     expect(ciWorkflow).not.toContain('working-directory: source');
     expect(ciWorkflow).toContain('pnpm-lock.yaml');
+    expect(ciWorkflow).toContain('run: pnpm run build');
     expect(ciWorkflow).toContain('marketplace/plugins/understand-anything/pnpm-lock.yaml');
     expect(ciWorkflow).toContain('working-directory: marketplace/plugins/understand-anything');
     expect(deployWorkflow).toContain("'homepage/**'");
