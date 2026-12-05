@@ -214,6 +214,8 @@ Trae CN utiliza el directorio documentado `~/.trae-cn/skills/`; el destino `trae
 - Actualizar más adelante: `./install.sh --update`
 - Desinstalar: `./install.sh --uninstall <platform>`
 
+Por seguridad, la desinstalación conserva por defecto las Skills globales compartidas y el enlace universal del plugin, porque pueden ser utilizados por varias plataformas. Para eliminarlos deliberadamente, establece `UA_FORCE_UNINSTALL_SHARED=1` al ejecutar la desinstalación.
+
 ### ChatGPT (Desktop / Work)
 
 El plugin portátil Agent Plugins se define en `marketplace/plugins/understand-anything/plugin.json`. Su marketplace asociado al repositorio está en `.agents/plugins/marketplace.json`.
