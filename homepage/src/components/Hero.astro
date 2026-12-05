@@ -1,11 +1,12 @@
 ---
 const githubUrl = 'https://github.com/Egonex-AI/Understand-Anything';
+const baseUrl = import.meta.env.BASE_URL;
 const egonexUrl = 'https://egonex.ai';
 ---
 
-<section class="hero" id="top">
+<section class="hero" id="top" style={`--hero-image: url("${baseUrl}images/hero.jpg")`}>
   <div class="hero-bg">
-    <img src="/images/hero.jpg" alt="" class="hero-bg-img" loading="eager" />
+    <img src={`${baseUrl}images/hero.jpg`} alt="" class="hero-bg-img" loading="eager" />
     <div class="hero-overlay"></div>
   </div>
 
@@ -116,7 +117,7 @@ const egonexUrl = 'https://egonex.ai';
     content: '';
     position: absolute;
     inset: 0;
-    background-image: url('/images/hero.jpg');
+    background-image: var(--hero-image);
     background-size: cover;
     background-position: center;
     opacity: 0.14;
