@@ -15,6 +15,7 @@ const installPs1 = readRepoText('install.ps1');
 const readme = readRepoText('README.md');
 const portablePlugin = JSON.parse(readRepoText('marketplace/plugins/understand-anything/plugin.json'));
 const devinPlugin = JSON.parse(readRepoText('marketplace/plugins/understand-anything/.devin-plugin/plugin.json'));
+const devinHooks = JSON.parse(readRepoText('marketplace/plugins/understand-anything/hooks.json'));
 const chatgptMarketplace = JSON.parse(readRepoText('.agents/plugins/marketplace.json'));
 const pluginPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/package.json'));
 const sourcePackage = JSON.parse(readRepoText('package.json'));
@@ -199,6 +200,9 @@ describe('installer platform table consistency', () => {
     expect(devinPlugin.version).toBe(portablePlugin.version);
     expect(devinPlugin.description).toBeTruthy();
     expect(existsSync(resolve(repoRoot, 'marketplace/plugins/understand-anything/.devin-plugin/plugin.json'))).toBe(true);
+    expect(devinHooks.PostToolUse).toBeDefined();
+    expect(devinHooks.SessionStart).toBeDefined();
+    expect(JSON.stringify(devinHooks)).toContain('CLAUDE_PLUGIN_ROOT');
   });
 
   it('Devin uses its native plugin install path rather than a generic global Skills symlink', () => {
