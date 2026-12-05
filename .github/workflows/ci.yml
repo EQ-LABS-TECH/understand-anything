@@ -34,6 +34,9 @@ jobs:
       - name: Install plugin workspace dependencies
         working-directory: marketplace/plugins/understand-anything
         run: pnpm install
+      - name: Test demo data preparation
+        working-directory: marketplace/plugins/understand-anything/packages/dashboard
+        run: pnpm run test:demo-data
       - name: Lint
         run: pnpm lint
       - name: Test repository workspace
