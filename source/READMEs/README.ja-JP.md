@@ -209,7 +209,7 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 > **スキルの呼び出し方について：** 呼び出しのプレフィックスはプラットフォームごとに異なります。多くのプラットフォームはスラッシュコマンド（`/understand`）を使いますが、**Codexは`$`を使います** — `/understand`ではなく`$understand`と入力してください。どちらのプレフィックスも認識されない場合は、*「understandスキルを使ってこのプロジェクトを分析して」*のように自然言語で依頼できます。
 
-- サポートされる `<platform>` 値：`gemini`、`grok`、`codex`、`opencode`、`pi`、`openclaw`、`antigravity`、`vibe`、`vscode`、`hermes`、`cline`、`kimi`、`trae`、`nanobot`、`kiro`, `devin`、`trae-cn`
+- サポートされる `<platform>` 値：`gemini`、`grok`、`codex`、`opencode`、`pi`、`openclaw`、`antigravity`、`vibe`、`vscode`、`hermes`、`cline`、`kimi`、`trae`、`nanobot`、`kiro`、`trae-cn`
 Trae CN は `~/.trae-cn/skills/` を使用し、`trae` は国際版用に維持します。
 - 後で更新：`./source/install.sh --update`
 - アンインストール：`./source/install.sh --uninstall <platform>`
@@ -294,7 +294,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | Trae (中国版) | CLI / IDE | サポート | `install.sh trae-cn` |
 | Nanobot | CLI | サポート | `install.sh nanobot` |
 | Kiro | CLI / IDE | サポート | `install.sh kiro` |
-| Devin | Platform | サポート | `install.sh devin` |
+| Devin | Platform | サポート | `devin plugins install` (native plugin) |
 
 Antigravity は Google/Gemini の環境として分類します。Gemini CLI とは Skills の検出パスが異なるため、インストーラー ID `antigravity` は独立して維持します。
 

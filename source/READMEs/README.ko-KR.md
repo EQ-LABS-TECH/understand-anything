@@ -188,7 +188,7 @@ Understand-Anything은 다양한 AI 코딩 플랫폼에서 사용할 수 있습�
 /plugin install understand-anything
 ```
 
-### 한 줄 설치 (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro / Devin)
+### 한 줄 설치 (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro)
 
 **macOS / Linux:**
 ```bash
@@ -206,7 +206,7 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 > **스킬 호출 방식 안내:** 호출 접두사는 플랫폼마다 다릅니다. 대부분의 플랫폼은 슬래시 명령(`/understand`)을 사용하지만, **Codex는 `$`를 사용합니다** — `/understand`가 아니라 `$understand`를 입력하세요. 두 접두사 모두 인식되지 않으면 *"understand 스킬로 이 프로젝트를 분석해 줘"* 처럼 자연어로 요청하면 됩니다.
 
-- 지원되는 `<platform>` 값: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
+- 지원되는 `<platform>` 값: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `trae-cn`
 Trae CN은 `~/.trae-cn/skills/`를 사용하며, `trae`는 국제 버전용으로 유지합니다.
 - 이후 업데이트: `./source/install.sh --update`
 - 제거: `./source/install.sh --uninstall <platform>`
@@ -291,7 +291,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | Trae (중국 버전) | CLI / IDE | 지원 | `install.sh trae-cn` |
 | Nanobot | CLI | 지원 | `install.sh nanobot` |
 | Kiro | CLI / IDE | 지원 | `install.sh kiro` |
-| Devin | Platform | 지원 | `install.sh devin` |
+| Devin | Platform | 지원 | `devin plugins install` (native plugin) |
 
 Antigravity는 Google/Gemini 환경으로 분류합니다. Gemini CLI와 Skills 검색 경로가 다르므로 설치 프로그램 ID `antigravity`는 별도로 유지합니다.
 
