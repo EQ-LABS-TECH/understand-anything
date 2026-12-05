@@ -31,6 +31,7 @@ const platformPluginVersions = [
   JSON.parse(readRepoText('.cursor-plugin/plugin.json')).version,
   JSON.parse(readRepoText('.copilot-plugin/plugin.json')).version,
   JSON.parse(readRepoText('.github/plugin/plugin.json')).version,
+  JSON.parse(readRepoText('marketplace/plugins/understand-anything/.claude-plugin/plugin.json')).version,
   portablePlugin.version,
 ];
 
