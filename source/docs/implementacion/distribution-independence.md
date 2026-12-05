@@ -431,7 +431,7 @@ Se incorpora `pnpm release:stage` como flujo manual de release. Ejecuta `pnpm re
 2. instala con lockfile congelado y valida el workspace `source/` (lint, tests y build de homepage), luego instala y valida el workspace del plugin con `pnpm run validate`;
 3. empaqueta cada componente en el orden de dependencias;
 4. inspecciona el manifiesto de cada tarball para rechazar dependencias `workspace:` y scripts de ciclo de vida que puedan ejecutarse durante la instalación del consumidor (`preinstall`, `install`, `postinstall`, `prepare`, `prepublish`); conserva `prepack`, que es necesario para generar los artefactos antes de empaquetar;
-5. verifica README y LICENSE, binarios WASM, `BUILD.md`, `.swift-grammar-pin`, `dist/`, ejecutables y recursos del Viewer;
+5. verifica README y LICENSE, binarios WASM, `BUILD.md`, `.swift-grammar-pin`, `dist/`, ejecutables y recursos del Viewer; `prepack` se conserva para el ciclo de empaquetado y no se ejecuta al instalar el tarball publicado desde npm;
 6. en modo `--confirm-stage`, ejecuta `npm stage publish` para cada tarball, sin ejecutar aprobación ni publicación directa; el modo `--dry-run` no escribe en npm.
 
 **Aprobación:** revisar las versiones staged en npmjs.com y aprobar cada una con 2FA. Si el nombre del paquete aún no existe, npm puede crear el placeholder público `0.0.0-stage`; el contenido staged no queda disponible hasta su aprobación. Una falla intermedia puede dejar paquetes anteriores staged, pero ninguno se publica automáticamente.

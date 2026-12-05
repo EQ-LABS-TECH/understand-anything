@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertPackedManifest } from "./verify-package.mjs";
 
 const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const rootManifest = JSON.parse(readFileSync(join(workspaceRoot, "package.json"), "utf8"));
@@ -47,30 +48,7 @@ function assertMinimum(actual, minimum, label) {
 function verifyTarball(tarball, expectedName, expectedVersion) {
   const manifestText = run("tar", ["-xOf", tarball, "package/package.json"], { capture: true });
   const packedManifest = JSON.parse(manifestText);
-  if (packedManifest.name !== expectedName || packedManifest.version !== expectedVersion) {
-    throw new Error(`Packed manifest mismatch for ${expectedName}@${expectedVersion}.`);
-  }
-
-  for (const section of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
-    for (const [name, version] of Object.entries(packedManifest[section] ?? {})) {
-      if (version.startsWith("workspace:")) {
-        throw new Error(`Packed ${expectedName} still contains workspace dependency ${name}: ${version}.`);
-      }
-    }
-  }
-
-  // prepack is intentionally retained: it runs while creating the tarball,
-  // before publication. Reject scripts that can execute during consumer installs
-  // or when installing a package from a Git source.
-  const consumerLifecycleScripts = ["preinstall", "install", "postinstall", "prepare", "prepublish"];
-  const leakedLifecycleScripts = consumerLifecycleScripts.filter(
-    (name) => typeof packedManifest.scripts?.[name] === "string",
-  );
-  if (leakedLifecycleScripts.length > 0) {
-    throw new Error(
-      `Packed ${expectedName} contains consumer lifecycle scripts: ${leakedLifecycleScripts.join(", ")}.`,
-    );
-  }
+  assertPackedManifest(packedManifest, expectedName, expectedVersion);
 
   const entries = new Set(
     run("tar", ["-tzf", tarball], { capture: true })
