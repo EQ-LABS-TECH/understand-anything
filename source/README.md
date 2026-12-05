@@ -208,7 +208,9 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
 ```
 
-The installer clones the repo to `~/.understand-anything/repo` and creates the right symlinks for the chosen platform. Restart your CLI/IDE afterwards.
+The installer clones the plugin repository to `~/.understand-anything/repo` and creates the right symlinks for the chosen platform. Restart your CLI/IDE afterwards.
+
+**Runtime requirements:** Node.js ≥ 22 (including npm). On the first `/understand` run, the plugin installs the published Core runtime and its production dependencies from npm if they are missing. It does not run pnpm or compile Core during normal use.
 
 > **Note on invoking skills:** the invocation prefix differs per platform. Most platforms use slash commands (`/understand`), but **Codex uses `$` instead** — type `$understand`, not `/understand`. If neither prefix is recognized on your platform, just ask in plain language: *"Use the understand skill to analyze this project."*
 
@@ -306,14 +308,14 @@ Then, in any project:
 
 **Skills only.** This uses the one-line installer above with the `devin` platform. It symlinks the skills into `~/.agents/skills/`, which Devin loads globally, and gives you un-namespaced `/understand`, `/understand-chat`, etc. It does not register the auto-update hooks.
 
-**MCP server (optional).** It serves an existing graph to Devin (status / search / explain / diff / onboard / dashboard). The current source-checkout workflow is documented in the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md); run its commands from `source/marketplace/plugins/understand-anything/`. The MCP package is not yet independently installable outside this workspace.
+**MCP server (optional).** It serves an existing graph to Devin (status / search / explain / diff / onboard / dashboard). The MCP server is independently installable from npm. Use `npx --yes @understand-anything/mcp`; see the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md) for client configuration.
 
 ```json
 {
   "mcpServers": {
     "understand-anything": {
-      "command": "node",
-      "args": ["/absolute/path/to/understand-anything/source/marketplace/plugins/understand-anything/packages/mcp/bin/understand-anything-mcp.mjs"]
+      "command": "npx",
+      "args": ["--yes", "@understand-anything/mcp"]
     }
   }
 }
@@ -402,7 +404,7 @@ git add .gitattributes .ua/
 Once a graph has been generated and committed, anyone on the team can open it with one command — no Claude Code, no LLM, no API key. Only Node.js (>= 18) is required:
 
 ```bash
-npx https://github.com/EQ-LABS-TECH/understand-anything/releases/latest/download/understand-anything-viewer.tgz /path/to/analyzed/project
+npx --yes understand-anything-viewer /path/to/analyzed/project
 ```
 
 The terminal prints a tokenized URL (`http://127.0.0.1:5173/?token=…`) and opens the full interactive dashboard in your browser. The project directory (default: current directory) must contain the committed data directory (`.ua/`, or legacy `.understand-anything/`). Everything is served read-only from local disk — no LLM calls, no data leaves your machine.

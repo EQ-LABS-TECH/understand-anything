@@ -15,6 +15,10 @@ const installPs1 = readRepoText('install.ps1');
 const readme = readRepoText('README.md');
 const portablePlugin = JSON.parse(readRepoText('marketplace/plugins/understand-anything/plugin.json'));
 const chatgptMarketplace = JSON.parse(readRepoText('.agents/plugins/marketplace.json'));
+const pluginPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/package.json'));
+const pluginWorkspace = readRepoText('marketplace/plugins/understand-anything/pnpm-workspace.yaml');
+const understandSkill = readRepoText('marketplace/plugins/understand-anything/skills/understand/SKILL.md');
+const dashboardSkill = readRepoText('marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md');
 
 /**
  * Parse the platforms_table() heredoc in install.sh:
@@ -112,6 +116,20 @@ describe('installer platform table consistency', () => {
     const readmeIds = parseReadmeSupportedValues(readme);
     expect(readmeIds.length).toBeGreaterThanOrEqual(10);
     expect([...readmeIds].sort()).toEqual(shRows.map((r) => r.id).sort());
+  });
+
+  it('plugin installs the published Core runtime without a pnpm build at first use', () => {
+    expect(pluginPackage.dependencies['@understand-anything/core']).toBe('^0.1.0');
+    expect(pluginPackage.engines.node).toBe('>=22');
+    expect(pluginWorkspace).toContain('linkWorkspacePackages: true');
+    expect(understandSkill).toContain('npm install --omit=dev --ignore-scripts --no-package-lock');
+    expect(understandSkill).not.toContain('pnpm install --frozen-lockfile');
+    expect(understandSkill).not.toContain('pnpm --filter @understand-anything/core build');
+  });
+
+  it('dashboard skill launches the plugin-pinned npm Viewer without building the workspace', () => {
+    expect(dashboardSkill).toContain('npx --yes "understand-anything-viewer@${VIEWER_VERSION}"');
+    expect(dashboardSkill).toContain('Development fallback only');
   });
 
   it('portable plugin manifest declares the shared Understand-Anything identity', () => {

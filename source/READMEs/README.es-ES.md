@@ -202,7 +202,9 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
 ```
 
-El instalador clona el repositorio en `~/.understand-anything/repo` y crea los enlaces simbólicos correspondientes para la plataforma elegida. Reinicia tu CLI/IDE al terminar.
+El instalador clona el repositorio del plugin en `~/.understand-anything/repo` y crea los enlaces simbólicos correspondientes para la plataforma elegida. Reinicia tu CLI/IDE al terminar.
+
+**Requisitos de ejecución:** Node.js ≥ 22 (incluye npm). En la primera ejecución de `/understand`, el plugin instala desde npm el runtime Core publicado y sus dependencias de producción si aún no están disponibles. No ejecuta pnpm ni compila Core durante el uso normal.
 
 > **Nota sobre cómo invocar las skills:** el prefijo de invocación varía según la plataforma. La mayoría usa comandos con barra (`/understand`), pero **Codex usa `$`** — escribe `$understand`, no `/understand`. Si ningún prefijo funciona, pídelo en lenguaje natural: *«Usa la skill understand para analizar este proyecto»*.
 
@@ -357,7 +359,7 @@ git add .gitattributes .ua/
 Una vez que el grafo se ha generado y subido al repositorio, cualquier persona del equipo puede abrirlo con un solo comando: sin Claude Code, sin LLM, sin clave de API. Solo hace falta Node.js (>= 18):
 
 ```bash
-npx https://github.com/EQ-LABS-TECH/understand-anything/releases/latest/download/understand-anything-viewer.tgz /path/to/analyzed/project
+npx --yes understand-anything-viewer /path/to/analyzed/project
 ```
 
 La terminal imprime una URL con token (`http://127.0.0.1:5173/?token=…`) y abre el dashboard interactivo completo en tu navegador. El directorio del proyecto (por defecto: el directorio actual) debe contener el directorio de datos versionado (`.ua/`, o el heredado `.understand-anything/`). Todo se sirve en modo solo lectura desde el disco local: sin llamadas al LLM, sin que ningún dato salga de tu máquina.

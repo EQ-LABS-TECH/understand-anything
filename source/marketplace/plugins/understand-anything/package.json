@@ -17,7 +17,7 @@
         "prepack": "pnpm run build"
     },
     "dependencies": {
-        "@understand-anything/core": "workspace:*",
+        "@understand-anything/core": "^0.1.0",
         "graphology": "~0.26.0",
         "graphology-communities-louvain": "^2.0.2"
     },
@@ -53,5 +53,8 @@
     "publishConfig": {
         "access": "public",
         "registry": "https://registry.npmjs.org/"
+    },
+    "engines": {
+        "node": ">=22"
     }
 }

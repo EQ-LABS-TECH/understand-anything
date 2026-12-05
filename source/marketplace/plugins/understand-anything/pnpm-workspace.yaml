@@ -15,3 +15,5 @@ allowBuilds:
   tree-sitter-rust: true
   tree-sitter-scala: true
   tree-sitter-typescript: true
+
+linkWorkspacePackages: true

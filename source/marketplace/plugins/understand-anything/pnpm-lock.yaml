@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       '@understand-anything/core':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/core
       graphology:
         specifier: ~0.26.0
