@@ -36,7 +36,7 @@ describe("assertPackedManifest", () => {
     }
   });
 
-  it.each(["preinstall", "install", "postinstall", "prepare", "prepublish"])(
+  it.each(["preinstall", "install", "postinstall", "prepare", "prepublish", "predependencies", "dependencies", "postdependencies"])(
     "rejects consumer lifecycle script %s",
     (scriptName) => {
       expect(() =>

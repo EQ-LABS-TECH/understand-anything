@@ -10,6 +10,9 @@ const CONSUMER_LIFECYCLE_SCRIPTS = [
   "postinstall",
   "prepare",
   "prepublish",
+  "predependencies",
+  "dependencies",
+  "postdependencies",
 ];
 
 /**
