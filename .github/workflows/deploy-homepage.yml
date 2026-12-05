@@ -33,12 +33,12 @@ jobs:
             pnpm-lock.yaml
             marketplace/plugins/understand-anything/pnpm-lock.yaml
       - name: Install dependencies
-                run: pnpm install
+        run: pnpm install
       - name: Install plugin workspace dependencies
         working-directory: marketplace/plugins/understand-anything
         run: pnpm install
       - name: Build homepage
-                run: pnpm --filter homepage build
+        run: pnpm --filter homepage build
       - name: Build core
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/core build
@@ -50,7 +50,7 @@ jobs:
           VITE_DOMAIN_GRAPH_URL: ${{ vars.DEMO_DOMAIN_GRAPH_URL }}
           VITE_META_URL: ${{ vars.DEMO_META_URL }}
       - name: Merge demo into homepage output
-                run: cp -r marketplace/plugins/understand-anything/packages/dashboard/dist homepage/dist/demo
+        run: cp -r marketplace/plugins/understand-anything/packages/dashboard/dist homepage/dist/demo
       - uses: actions/upload-pages-artifact@v5
         with:
           path: homepage/dist
