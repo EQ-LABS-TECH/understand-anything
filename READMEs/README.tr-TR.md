@@ -214,11 +214,11 @@ Trae CN `~/.trae-cn/skills/` dizinini kullanır; `trae` uluslararası sürüm i�
 
 ### Cursor
 
-Cursor yerel eklentileri `~/.cursor/plugins/local/` konumundan yükler. Bu deponun `repository root` dizininin içeriğini, gizli `.cursor-plugin/` klasörü de dahil olmak üzere `~/.cursor/plugins/local/understand-anything/` konumuna kopyalayın; ardından Cursor'ı yeniden başlatın veya **Developer: Reload Window** komutunu çalıştırın. Depo kökü eklenti kökü değildir.
+Cursor yerel eklentileri `~/.cursor/plugins/local/` konumundan yükler. Bu deponun `depo kökü` dizininin içeriğini, gizli `.cursor-plugin/` klasörü de dahil olmak üzere `~/.cursor/plugins/local/understand-anything/` konumuna kopyalayın; ardından Cursor'ı yeniden başlatın veya **Developer: Reload Window** komutunu çalıştırın. Depo kökü eklenti köküdür.
 
 ### VS Code + GitHub Copilot
 
-VS Code'da **Chat: Install Plugin from Source** komutunu çalıştırın ve bu deponun yerel `repository root` dizinini seçin. VS Code, `.claude-plugin/plugin.json` konumundaki Claude biçimli bildirimi tanır; depo kökünü değil `repository root` dizinini seçin.
+VS Code'da **Chat: Install Plugin from Source** komutunu çalıştırın ve bu deponun yerel `depo kökü` dizinini seçin. VS Code, `.claude-plugin/plugin.json` konumundaki Claude biçimli bildirimi tanır; depo kökünü seçin.
 
 Tüm projelerde kullanılabilen kişisel skill'ler için yukarıdaki `install.sh` dosyasını `vscode` platformuyla çalıştırın.
 
@@ -273,7 +273,7 @@ Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıda
 
 | Ürün | Ortam | Durum | Kurulum Yöntemi |
 |---|---|---|---|
-| Copilot | VS Code | Destekleniyor | Install from `repository root` |
+| Copilot | VS Code | Destekleniyor | Depo kökünden yükle |
 | Copilot | Copilot CLI | Destekleniyor | Plugin install |
 
 #### Diğer desteklenen platformlar
