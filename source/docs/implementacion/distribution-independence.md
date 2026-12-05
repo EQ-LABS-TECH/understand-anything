@@ -322,7 +322,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 - Cursor requiere copiar el contenido de `source/` a `~/.cursor/plugins/local/understand-anything/`, porque `.cursor-plugin/plugin.json` está dentro de `source/` y no en la raíz del repositorio.
 - Se actualizaron en los nueve README las instrucciones de instalación de Cursor y VS Code para usar el plugin root real `source/`, además del comando de instalación de Copilot CLI.
 - El README raíz identifica `source/.github/` como ubicación actual de los workflows y plantillas, sin presentarla como configuración activa en la raíz del repositorio.
-- El bootstrap de la Skill instala Core y sus dependencias de producción desde npm con `npm install --omit=dev --ignore-scripts --no-package-lock`; no ejecuta pnpm ni compila Core en tiempo de uso.
+- El bootstrap de la Skill instala Core y sus dependencias de producción desde npm con `npm install --omit=dev --no-package-lock --no-audit --no-fund`; no ejecuta pnpm ni compila Core en tiempo de uso.
 - El workspace habilita el enlace local por rango de versión para mantener el desarrollo con pnpm mientras el plugin usa el paquete publicado.
 - La Skill de Dashboard obtiene la versión del Viewer desde `packages/viewer/package.json`, no desde la versión del plugin, respetando el versionado independiente de los paquetes.
 - Las Skills principales y de Dashboard reconocen también la ruta de checkout creada por el instalador predeterminado.

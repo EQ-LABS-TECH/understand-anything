@@ -122,7 +122,8 @@ describe('installer platform table consistency', () => {
     expect(pluginPackage.dependencies['@understand-anything/core']).toBe('^0.1.0');
     expect(pluginPackage.engines.node).toBe('>=22');
     expect(pluginWorkspace).toContain('linkWorkspacePackages: true');
-    expect(understandSkill).toContain('npm install --omit=dev --ignore-scripts --no-package-lock');
+    expect(understandSkill).toContain('npm install --omit=dev --no-package-lock --no-audit --no-fund');
+    expect(understandSkill).toContain('npm ls --omit=dev');
     expect(understandSkill).not.toContain('pnpm install --frozen-lockfile');
     expect(understandSkill).not.toContain('pnpm --filter @understand-anything/core build');
   });

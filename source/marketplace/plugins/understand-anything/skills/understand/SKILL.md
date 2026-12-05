@@ -124,17 +124,18 @@ Determine whether to run a full analysis or incremental update.
    # Install the published Core runtime once. The npm package contains its
    # compiled ESM output and production dependencies, including the WASM grammars.
    CORE_PACKAGE="$PLUGIN_ROOT/node_modules/@understand-anything/core/package.json"
-   EXPECTED_CORE_VERSION=$(node -p "require('$PLUGIN_ROOT/package.json').dependencies['@understand-anything/core'].replace(/^[~^]/, '')")
-   INSTALLED_CORE_VERSION=$(node -p "require('$CORE_PACKAGE').version" 2>/dev/null || echo "")
 
-   if [ "$INSTALLED_CORE_VERSION" != "$EXPECTED_CORE_VERSION" ]; then
-     if ! command -v npm >/dev/null 2>&1; then
-       echo "Error: npm is required to install the Understand Anything runtime."
-       echo "Install Node.js >= 22 (which includes npm), then retry."
-       exit 1
-     fi
+   if ! command -v npm >/dev/null 2>&1; then
+     echo "Error: npm is required to install the Understand Anything runtime."
+     echo "Install Node.js >= 22 (which includes npm), then retry."
+     exit 1
+   fi
+
+   # npm ls validates the complete production dependency tree against the
+   # plugin manifest; npm install repairs missing or incompatible dependencies.
+   if ! (cd "$PLUGIN_ROOT" && npm ls --omit=dev >/dev/null 2>&1); then
      echo "[understand] Installing Core runtime dependencies from npm..."
-     (cd "$PLUGIN_ROOT" && npm install --omit=dev --ignore-scripts --no-package-lock --no-audit --no-fund)
+     (cd "$PLUGIN_ROOT" && npm install --omit=dev --no-package-lock --no-audit --no-fund)
    fi
 
    if [ ! -f "$CORE_PACKAGE" ]; then
