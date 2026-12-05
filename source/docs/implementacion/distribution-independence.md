@@ -28,8 +28,8 @@ El workspace del plugin reconoce siete proyectos: Skill, Core, Dashboard, MCP, V
 ### 2.2 Skill / plugin
 
 - El manifiesto raíz del plugin declara `@understand-anything/skill@2.9.8`.
-- El paquete declara `main: dist/index.js`, `types: dist/index.d.ts` y `files: ["dist", "!dist/__tests__"]`.
-- Tiene dependencia `workspace:*` de Core.
+- El paquete declara `main: dist/index.js`, `types: dist/index.d.ts` y publica `dist/` más `LICENSE`.
+- Declara Core mediante el rango npm `^0.1.0`; el workspace pnpm enlaza la versión local con `linkWorkspacePackages: true`.
 - Las instrucciones ejecutables están bajo `skills/` y se distribuyen con el plugin de plataforma; el paquete npm Skill es una biblioteca runtime distinta.
 - Las instrucciones de Skill localizan la raíz instalada del plugin y, si falta Core en `node_modules`, instalan una sola vez las dependencias de producción desde npm. No ejecutan pnpm ni compilan Core durante el uso normal.
 - Los scripts de Skill resuelven Core mediante una dependencia instalada o un fallback a `packages/core/dist/index.js`.
@@ -56,7 +56,7 @@ Conclusión: MCP tiene un contrato de instalación npm independiente. pnpm debe 
 
 ### 2.5 Viewer y Dashboard
 
-- Viewer `2.9.8` declara un binario y distribuye `bin`, `dist` y README.
+- Viewer `2.9.8` declara un binario y distribuye `bin`, `dist`, README y LICENSE.
 - Su build copia el Dashboard compilado y un artefacto de staleness de Core a su propia distribución.
 - npmjs es el canal primario adoptado; GitHub Release conserva un tarball alternativo para instalaciones manuales.
 - Dashboard es privado y depende de Core; Vite usa alias hacia `packages/core/dist`.
