@@ -154,7 +154,10 @@ canonical_existing_dir() {
 }
 
 is_managed_plugin_target() {
-  local target="$1" resolved root root_real
+  local target="$1" link_path="${2:-}" resolved root root_real
+  if [[ "$target" != /* && -n "$link_path" ]]; then
+    target="$(dirname "$link_path")/$target"
+  fi
   resolved="$(canonical_existing_dir "$target")" || return 1
   for root in \
     "$REPO_DIR/marketplace/plugins/understand-anything" \
@@ -185,7 +188,7 @@ safe_link() {
   if [[ -L "$link" ]]; then
     current="$(readlink "$link" 2>/dev/null || true)"
     [[ "$current" == "$target" ]] && return 0
-    if ! is_managed_plugin_target "$current"; then
+    if ! is_managed_plugin_target "$current" "$link"; then
       printf 'Refusing to replace existing user link: %s -> %s\n' "$link" "$current" >&2
       return 1
     fi
@@ -253,7 +256,7 @@ unlink_skills() {
         for link in "$target"/*; do
           [[ -L "$link" ]] || continue
           resolved="$(readlink "$link" 2>/dev/null || true)"
-          is_managed_plugin_target "$resolved" || continue
+          is_managed_plugin_target "$resolved" "$link" || continue
           case "$resolved" in
             */marketplace/plugins/understand-anything/skills/*) ;;
             *) continue ;;
