@@ -290,10 +290,8 @@ function Cmd-Install([string]$Id) {
                 (Get-Content -LiteralPath $agentMarker -Raw).Trim() -ne (Get-FileSha256 $agentJson)) {
                 Write-Error "Refusing to overwrite an existing Kiro agent configuration not owned by this installer: $agentJson"
             }
-        } elseif ((Test-Path -LiteralPath $agentMarker)) {
-            if ((Get-Item -LiteralPath $agentMarker -Force).PSIsContainer) {
-                Write-Error "Refusing to overwrite an unrelated Kiro ownership marker: $agentMarker"
-            }
+        } elseif (Test-Path -LiteralPath $agentMarker) {
+            Write-Error "Refusing to overwrite an existing Kiro ownership marker without its configuration: $agentMarker"
         }
         $agentTemp = "$agentJson.tmp-$PID"
         # WriteAllText emits UTF-8 without a BOM on every PowerShell version.

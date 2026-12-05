@@ -286,8 +286,8 @@ cmd_install() {
         printf 'Refusing to overwrite an existing Kiro agent configuration not owned by this installer: %s\n' "$agent_json" >&2
         exit 1
       fi
-    elif [[ -L "$agent_marker" ]] || [[ -e "$agent_marker" && ! -f "$agent_marker" ]]; then
-      printf 'Refusing to overwrite an unrelated Kiro ownership marker: %s\n' "$agent_marker" >&2
+    elif [[ -e "$agent_marker" || -L "$agent_marker" ]]; then
+      printf 'Refusing to overwrite an existing Kiro ownership marker without its configuration: %s\n' "$agent_marker" >&2
       exit 1
     fi
     local agent_tmp="$agent_json.tmp.$$"
