@@ -312,7 +312,7 @@ Then, in any project:
 
 **Skills only.** Use the one-line installer above with the `devin` platform. It links the skills into `~/.agents/skills/`, which Devin CLI [officially scans](https://docs.devin.ai/cli/extensibility/skills/overview) as a global Agent Skills location. This gives you un-namespaced `/understand`, `/understand-chat`, etc.; it does not install the native plugin hooks or subagents.
 
-**MCP server (optional).** It serves an existing graph to Devin (status / search / explain / diff / onboard / dashboard). The MCP server is designed for independent npm installation. After its first public release, use `npx --yes @understand-anything/mcp`; see the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md) for client configuration.
+**MCP server (optional).** It serves an existing graph to Devin (status / search / explain / diff / onboard / dashboard). The MCP server is designed for independent npm installation. After its first public release, use `npx --yes @understand-anything/mcp`; see the [MCP package README](marketplace/plugins/understand-anything/packages/mcp/README.md) for client configuration.
 
 ```json
 {
@@ -325,7 +325,7 @@ Then, in any project:
 }
 ```
 
-The full tool reference and examples for other clients are in the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md).
+The full tool reference and examples for other clients are in the [MCP package README](marketplace/plugins/understand-anything/packages/mcp/README.md).
 
 ### Platform Compatibility by Provider
 
