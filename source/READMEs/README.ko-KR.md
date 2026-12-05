@@ -238,28 +238,46 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 모든 프로젝트에서 사용하는 개인 스킬로 설치하려면 위 `install.sh`를 `kiro` 플랫폼으로 실행하세요.
 
-### 플랫폼 호환성
+### 공급자별 플랫폼 호환성
 
-| 플랫폼 | 상태 | 설치 방법 |
-|----------|--------|----------------|
-| Claude Code | ✅ 네이티브 | 플러그인 마켓플레이스 |
-| Cursor | ✅ 지원 | 로컬 플러그인 복사 |
-| VS Code + GitHub Copilot | ✅ 지원 | `source/`에서 설치 |
-| Copilot CLI | ✅ 지원 | 플러그인 설치 |
-| Codex | ✅ 지원 | `install.sh codex` |
-| OpenCode | ✅ 지원 | `install.sh opencode` |
-| OpenClaw | ✅ 지원 | `install.sh openclaw` |
-| Antigravity | ✅ 지원 | `install.sh antigravity` |
-| Gemini CLI | ✅ 지원 | `install.sh gemini` |
-| Pi Agent | ✅ 지원 | `install.sh pi` |
-| Vibe CLI | ✅ 지원 | `install.sh vibe` |
-| Hermes | ✅ 지원 | `install.sh hermes` |
-| Cline | ✅ 지원 | `install.sh cline` |
-| KIMI CLI | ✅ 지원 | `install.sh kimi` |
-| Trae | ✅ 지원 | `install.sh trae` |
-| Nanobot | ✅ 지원 | `install.sh nanobot` |
-| Kiro CLI / IDE | ✅ 지원 | `install.sh kiro` |
-| Devin | ✅ 지원 | `devin plugins install` or `install.sh devin` |
+| 제품 | 환경 | 상태 | 설치 방법 |
+|---|---|---|---|
+**OpenAI**
+| ChatGPT | Desktop / Work | 지원 | Repository marketplace |
+| Codex | CLI | 지원 | `install.sh codex` |
+
+**Google**
+| Gemini | Gemini CLI | 지원 | `install.sh gemini` |
+| Gemini | Antigravity (IDE) | 지원 | `install.sh antigravity` |
+
+**xAI**
+| Grok | Build — Agents Window | 지원 | Local plugin copy |
+| Grok | Build — Terminal UI | 지원 | `install.sh grok` |
+
+**Anthropic**
+| Claude | Claude Code | 네이티브 | Plugin marketplace |
+
+**Microsoft**
+| Copilot | VS Code | 지원 | Install from `source/` |
+| Copilot | Copilot CLI | 지원 | Plugin install |
+
+**기타 지원 플랫폼**
+| 제품 / Platform | 환경 | 상태 | 설치 방법 |
+|---|---|---|---|
+| Cursor | IDE | 지원 | Local plugin copy |
+| OpenCode | CLI | 지원 | `install.sh opencode` |
+| OpenClaw | CLI | 지원 | `install.sh openclaw` |
+| Pi Agent | CLI | 지원 | `install.sh pi` |
+| Vibe | CLI | 지원 | `install.sh vibe` |
+| Hermes | CLI | 지원 | `install.sh hermes` |
+| Cline | IDE | 지원 | `install.sh cline` |
+| KIMI | CLI | 지원 | `install.sh kimi` |
+| Trae | IDE | 지원 | `install.sh trae` |
+| Nanobot | CLI | 지원 | `install.sh nanobot` |
+| Kiro | CLI / IDE | 지원 | `install.sh kiro` |
+| Devin | Platform | 지원 | `install.sh devin` |
+
+Antigravity는 Google/Gemini 환경으로 분류합니다. Gemini CLI와 Skills 검색 경로가 다르므로 설치 프로그램 ID `antigravity`는 별도로 유지합니다.
 
 ---
 

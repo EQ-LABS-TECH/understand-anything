@@ -247,29 +247,46 @@ Sau khi cài đặt:
 
 Để sử dụng skill cá nhân (khả dụng trên mọi dự án), chạy `install.sh` ở trên với nền tảng `kiro`.
 
-### Tương thích nền tảng
+### Tương thích nền tảng theo nhà cung cấp
 
-| Nền tảng | Trạng thái | Phương thức cài đặt |
-|----------|------------|---------------------|
-| Claude Code | ✅ Bản địa | Plugin marketplace |
-| Cursor | ✅ Hỗ trợ | Sao chép plugin cục bộ |
-| VS Code + GitHub Copilot | ✅ Hỗ trợ | Cài đặt từ `source/` |
-| Copilot CLI | ✅ Hỗ trợ | Plugin install |
-| Codex | ✅ Hỗ trợ | `install.sh codex` |
-| OpenCode | ✅ Hỗ trợ | `install.sh opencode` |
-| OpenClaw | ✅ Hỗ trợ | `install.sh openclaw` |
-| Antigravity | ✅ Hỗ trợ | `install.sh antigravity` |
-| Gemini CLI | ✅ Hỗ trợ | `install.sh gemini` |
-| Pi Agent | ✅ Hỗ trợ | `install.sh pi` |
-| Vibe CLI | ✅ Hỗ trợ | `install.sh vibe` |
-| Hermes | ✅ Hỗ trợ | `install.sh hermes` |
-| Cline | ✅ Hỗ trợ | `install.sh cline` |
-| KIMI CLI | ✅ Hỗ trợ | `install.sh kimi` |
-| Trae | ✅ Hỗ trợ | `install.sh trae` |
-| Nanobot | ✅ Hỗ trợ | `install.sh nanobot` |
-| Kiro CLI / IDE | ✅ Hỗ trợ | `install.sh kiro` |
-| Devin | ✅ Hỗ trợ | `devin plugins install` or `install.sh devin` |
+| Sản phẩm | Môi trường | Trạng thái | Cách cài đặt |
+|---|---|---|---|
+**OpenAI**
+| ChatGPT | Desktop / Work | Hỗ trợ | Repository marketplace |
+| Codex | CLI | Hỗ trợ | `install.sh codex` |
 
+**Google**
+| Gemini | Gemini CLI | Hỗ trợ | `install.sh gemini` |
+| Gemini | Antigravity (IDE) | Hỗ trợ | `install.sh antigravity` |
+
+**xAI**
+| Grok | Build — Agents Window | Hỗ trợ | Local plugin copy |
+| Grok | Build — Terminal UI | Hỗ trợ | `install.sh grok` |
+
+**Anthropic**
+| Claude | Claude Code | Bản địa | Plugin marketplace |
+
+**Microsoft**
+| Copilot | VS Code | Hỗ trợ | Install from `source/` |
+| Copilot | Copilot CLI | Hỗ trợ | Plugin install |
+
+**Các nền tảng được hỗ trợ khác**
+| Sản phẩm / Platform | Môi trường | Trạng thái | Cách cài đặt |
+|---|---|---|---|
+| Cursor | IDE | Hỗ trợ | Local plugin copy |
+| OpenCode | CLI | Hỗ trợ | `install.sh opencode` |
+| OpenClaw | CLI | Hỗ trợ | `install.sh openclaw` |
+| Pi Agent | CLI | Hỗ trợ | `install.sh pi` |
+| Vibe | CLI | Hỗ trợ | `install.sh vibe` |
+| Hermes | CLI | Hỗ trợ | `install.sh hermes` |
+| Cline | IDE | Hỗ trợ | `install.sh cline` |
+| KIMI | CLI | Hỗ trợ | `install.sh kimi` |
+| Trae | IDE | Hỗ trợ | `install.sh trae` |
+| Nanobot | CLI | Hỗ trợ | `install.sh nanobot` |
+| Kiro | CLI / IDE | Hỗ trợ | `install.sh kiro` |
+| Devin | Platform | Hỗ trợ | `install.sh devin` |
+
+Antigravity được xếp dưới Google/Gemini. ID cài đặt `antigravity` vẫn riêng biệt vì đường dẫn phát hiện Skills khác với Gemini CLI.
 
 ---
 

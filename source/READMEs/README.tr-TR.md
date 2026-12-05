@@ -239,28 +239,46 @@ Kurulumdan sonra:
 
 Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıdaki `install.sh`'ı `kiro` platformuyla çalıştır.
 
-### Platform Uyumluluğu
+### Sağlayıcıya Göre Platform Uyumluluğu
 
-| Platform | Durum | Kurulum Yöntemi |
-|----------|--------|----------------|
-| Claude Code | ✅ Yerli | Eklenti pazarı |
-| Cursor | ✅ Destekleniyor | Yerel eklenti kopyası |
-| VS Code + GitHub Copilot | ✅ Destekleniyor | `source/` dizininden kurulum |
-| Copilot CLI | ✅ Destekleniyor | Eklenti kurulumu |
-| Codex | ✅ Destekleniyor | `install.sh codex` |
-| OpenCode | ✅ Destekleniyor | `install.sh opencode` |
-| OpenClaw | ✅ Destekleniyor | `install.sh openclaw` |
-| Antigravity | ✅ Destekleniyor | `install.sh antigravity` |
-| Gemini CLI | ✅ Destekleniyor | `install.sh gemini` |
-| Pi Agent | ✅ Destekleniyor | `install.sh pi` |
-| Vibe CLI | ✅ Destekleniyor | `install.sh vibe` |
-| Hermes | ✅ Destekleniyor | `install.sh hermes` |
-| Cline | ✅ Destekleniyor | `install.sh cline` |
-| KIMI CLI | ✅ Destekleniyor | `install.sh kimi` |
-| Trae | ✅ Destekleniyor | `install.sh trae` |
-| Nanobot | ✅ Destekleniyor | `install.sh nanobot` |
-| Kiro CLI / IDE | ✅ Destekleniyor | `install.sh kiro` |
-| Devin | ✅ Destekleniyor | `devin plugins install` or `install.sh devin` |
+| Ürün | Ortam | Durum | Kurulum Yöntemi |
+|---|---|---|---|
+**OpenAI**
+| ChatGPT | Desktop / Work | Destekleniyor | Repository marketplace |
+| Codex | CLI | Destekleniyor | `install.sh codex` |
+
+**Google**
+| Gemini | Gemini CLI | Destekleniyor | `install.sh gemini` |
+| Gemini | Antigravity (IDE) | Destekleniyor | `install.sh antigravity` |
+
+**xAI**
+| Grok | Build — Agents Window | Destekleniyor | Local plugin copy |
+| Grok | Build — Terminal UI | Destekleniyor | `install.sh grok` |
+
+**Anthropic**
+| Claude | Claude Code | Yerel | Plugin marketplace |
+
+**Microsoft**
+| Copilot | VS Code | Destekleniyor | Install from `source/` |
+| Copilot | Copilot CLI | Destekleniyor | Plugin install |
+
+**Diğer desteklenen platformlar**
+| Ürün / Platform | Ortam | Durum | Kurulum Yöntemi |
+|---|---|---|---|
+| Cursor | IDE | Destekleniyor | Local plugin copy |
+| OpenCode | CLI | Destekleniyor | `install.sh opencode` |
+| OpenClaw | CLI | Destekleniyor | `install.sh openclaw` |
+| Pi Agent | CLI | Destekleniyor | `install.sh pi` |
+| Vibe | CLI | Destekleniyor | `install.sh vibe` |
+| Hermes | CLI | Destekleniyor | `install.sh hermes` |
+| Cline | IDE | Destekleniyor | `install.sh cline` |
+| KIMI | CLI | Destekleniyor | `install.sh kimi` |
+| Trae | IDE | Destekleniyor | `install.sh trae` |
+| Nanobot | CLI | Destekleniyor | `install.sh nanobot` |
+| Kiro | CLI / IDE | Destekleniyor | `install.sh kiro` |
+| Devin | Platform | Destekleniyor | `install.sh devin` |
+
+Antigravity, Google/Gemini altında sınıflandırılır. Skills keşif yolu Gemini CLI'den farklı olduğu için `antigravity` kurulum kimliği ayrı tutulur.
 
 ---
 

@@ -239,28 +239,46 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 Для персональных skills (доступных во всех проектах) запустите `install.sh` выше с платформой `kiro`.
 
-### Совместимость с платформами
+### Совместимость платформ по поставщикам
 
-| Платформа | Статус | Способ установки |
-|----------|--------|----------------|
-| Claude Code | ✅ Нативно | Marketplace плагинов |
-| Cursor | ✅ Поддерживается | Локальная копия плагина |
-| VS Code + GitHub Copilot | ✅ Поддерживается | Установка из `source/` |
-| Copilot CLI | ✅ Поддерживается | Установка плагина |
-| Codex | ✅ Поддерживается | `install.sh codex` |
-| OpenCode | ✅ Поддерживается | `install.sh opencode` |
-| OpenClaw | ✅ Поддерживается | `install.sh openclaw` |
-| Antigravity | ✅ Поддерживается | `install.sh antigravity` |
-| Gemini CLI | ✅ Поддерживается | `install.sh gemini` |
-| Pi Agent | ✅ Поддерживается | `install.sh pi` |
-| Vibe CLI | ✅ Поддерживается | `install.sh vibe` |
-| Hermes | ✅ Поддерживается | `install.sh hermes` |
-| Cline | ✅ Поддерживается | `install.sh cline` |
-| KIMI CLI | ✅ Поддерживается | `install.sh kimi` |
-| Trae | ✅ Поддерживается | `install.sh trae` |
-| Nanobot | ✅ Поддерживается | `install.sh nanobot` |
-| Kiro CLI / IDE | ✅ Поддерживается | `install.sh kiro` |
-| Devin | ✅ Поддерживается | `devin plugins install` or `install.sh devin` |
+| Продукт | Среда | Статус | Способ установки |
+|---|---|---|---|
+**OpenAI**
+| ChatGPT | Desktop / Work | Поддерживается | Repository marketplace |
+| Codex | CLI | Поддерживается | `install.sh codex` |
+
+**Google**
+| Gemini | Gemini CLI | Поддерживается | `install.sh gemini` |
+| Gemini | Antigravity (IDE) | Поддерживается | `install.sh antigravity` |
+
+**xAI**
+| Grok | Build — Agents Window | Поддерживается | Local plugin copy |
+| Grok | Build — Terminal UI | Поддерживается | `install.sh grok` |
+
+**Anthropic**
+| Claude | Claude Code | Нативно | Plugin marketplace |
+
+**Microsoft**
+| Copilot | VS Code | Поддерживается | Install from `source/` |
+| Copilot | Copilot CLI | Поддерживается | Plugin install |
+
+**Другие поддерживаемые платформы**
+| Продукт / Platform | Среда | Статус | Способ установки |
+|---|---|---|---|
+| Cursor | IDE | Поддерживается | Local plugin copy |
+| OpenCode | CLI | Поддерживается | `install.sh opencode` |
+| OpenClaw | CLI | Поддерживается | `install.sh openclaw` |
+| Pi Agent | CLI | Поддерживается | `install.sh pi` |
+| Vibe | CLI | Поддерживается | `install.sh vibe` |
+| Hermes | CLI | Поддерживается | `install.sh hermes` |
+| Cline | IDE | Поддерживается | `install.sh cline` |
+| KIMI | CLI | Поддерживается | `install.sh kimi` |
+| Trae | IDE | Поддерживается | `install.sh trae` |
+| Nanobot | CLI | Поддерживается | `install.sh nanobot` |
+| Kiro | CLI / IDE | Поддерживается | `install.sh kiro` |
+| Devin | Platform | Поддерживается | `install.sh devin` |
+
+Antigravity относится к Google/Gemini. Идентификатор установщика `antigravity` сохранён отдельно, поскольку путь обнаружения Skills отличается от Gemini CLI.
 
 ---
 

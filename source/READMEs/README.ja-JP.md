@@ -241,28 +241,46 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 全プロジェクトで使用するパーソナルスキルとして導入したい場合は、上記の `install.sh` を `kiro` プラットフォームで実行してください。
 
-### プラットフォーム互換性
+### プロバイダー別のプラットフォーム互換性
 
-| プラットフォーム | ステータス | インストール方法 |
-|----------|--------|----------------|
-| Claude Code | ✅ ネイティブ | プラグインマーケットプレイス |
-| Cursor | ✅ サポート | ローカルコピー |
-| VS Code + GitHub Copilot | ✅ サポート | `source/` からインストール |
-| Copilot CLI | ✅ サポート | プラグインインストール |
-| Codex | ✅ サポート | `install.sh codex` |
-| OpenCode | ✅ サポート | `install.sh opencode` |
-| OpenClaw | ✅ サポート | `install.sh openclaw` |
-| Antigravity | ✅ サポート | `install.sh antigravity` |
-| Gemini CLI | ✅ サポート | `install.sh gemini` |
-| Pi Agent | ✅ サポート | `install.sh pi` |
-| Vibe CLI | ✅ サポート | `install.sh vibe` |
-| Hermes | ✅ サポート | `install.sh hermes` |
-| Cline | ✅ サポート | `install.sh cline` |
-| KIMI CLI | ✅ サポート | `install.sh kimi` |
-| Trae | ✅ サポート | `install.sh trae` |
-| Nanobot | ✅ サポート | `install.sh nanobot` |
-| Kiro CLI / IDE | ✅ サポート | `install.sh kiro` |
-| Devin | ✅ サポート | `devin plugins install` or `install.sh devin` |
+| 製品 | 環境 | ステータス | インストール方法 |
+|---|---|---|---|
+**OpenAI**
+| ChatGPT | Desktop / Work | サポート | Repository marketplace |
+| Codex | CLI | サポート | `install.sh codex` |
+
+**Google**
+| Gemini | Gemini CLI | サポート | `install.sh gemini` |
+| Gemini | Antigravity (IDE) | サポート | `install.sh antigravity` |
+
+**xAI**
+| Grok | Build — Agents Window | サポート | Local plugin copy |
+| Grok | Build — Terminal UI | サポート | `install.sh grok` |
+
+**Anthropic**
+| Claude | Claude Code | ネイティブ | Plugin marketplace |
+
+**Microsoft**
+| Copilot | VS Code | サポート | Install from `source/` |
+| Copilot | Copilot CLI | サポート | Plugin install |
+
+**その他の対応プラットフォーム**
+| 製品 / Platform | 環境 | ステータス | インストール方法 |
+|---|---|---|---|
+| Cursor | IDE | サポート | Local plugin copy |
+| OpenCode | CLI | サポート | `install.sh opencode` |
+| OpenClaw | CLI | サポート | `install.sh openclaw` |
+| Pi Agent | CLI | サポート | `install.sh pi` |
+| Vibe | CLI | サポート | `install.sh vibe` |
+| Hermes | CLI | サポート | `install.sh hermes` |
+| Cline | IDE | サポート | `install.sh cline` |
+| KIMI | CLI | サポート | `install.sh kimi` |
+| Trae | IDE | サポート | `install.sh trae` |
+| Nanobot | CLI | サポート | `install.sh nanobot` |
+| Kiro | CLI / IDE | サポート | `install.sh kiro` |
+| Devin | Platform | サポート | `install.sh devin` |
+
+Antigravity は Google/Gemini の環境として分類します。Gemini CLI とは Skills の検出パスが異なるため、インストーラー ID `antigravity` は独立して維持します。
 
 ---
 
