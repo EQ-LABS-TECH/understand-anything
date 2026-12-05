@@ -7,6 +7,7 @@ on:
       - 'homepage/**'
       - 'marketplace/plugins/understand-anything/packages/dashboard/**'
       - 'marketplace/plugins/understand-anything/packages/core/**'
+      - 'marketplace/plugins/understand-anything/packages/dashboard/scripts/**'
       - '.github/workflows/deploy-homepage.yml'
   workflow_dispatch:
 
@@ -49,6 +50,15 @@ jobs:
           VITE_GRAPH_URL: ${{ vars.DEMO_GRAPH_URL }}
           VITE_DOMAIN_GRAPH_URL: ${{ vars.DEMO_DOMAIN_GRAPH_URL }}
           VITE_META_URL: ${{ vars.DEMO_META_URL }}
+          VITE_DIFF_OVERLAY_URL: ${{ vars.DEMO_DIFF_OVERLAY_URL }}
+          VITE_CONFIG_URL: ${{ vars.DEMO_CONFIG_URL }}
+          VITE_STALENESS_URL: ${{ vars.DEMO_STALENESS_URL }}
+      - name: Prepare optional demo data
+        working-directory: marketplace/plugins/understand-anything/packages/dashboard
+        run: pnpm run prepare:demo-data
+      - name: Test demo data preparation
+        working-directory: marketplace/plugins/understand-anything/packages/dashboard
+        run: pnpm run test:demo-data
       - name: Merge demo into homepage output
         run: cp -r marketplace/plugins/understand-anything/packages/dashboard/dist homepage/dist/demo
       - uses: actions/upload-pages-artifact@v5
