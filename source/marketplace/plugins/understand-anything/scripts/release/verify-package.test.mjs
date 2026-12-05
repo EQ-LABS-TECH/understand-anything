@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertPackedManifest } from "./verify-package.mjs";
+import { assertPackedFiles, assertPackedManifest, getDeclaredPackageFiles } from "./verify-package.mjs";
 
 const baseManifest = {
   name: "@understand-anything/core",

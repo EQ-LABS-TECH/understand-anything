@@ -52,7 +52,7 @@ export function getDeclaredPackageFiles(manifest) {
   const add = (value) => {
     if (typeof value !== "string" || value.length === 0) return;
     const relative = value.startsWith("./") ? value.slice(2) : value;
-    if (relative.startsWith("../") || relative.startsWith("/") || relative.includes("\\\\")) {
+    if (relative.startsWith("/") || relative.includes("\\\\") || relative.split("/").includes("..")) {
       throw new Error(`Package entry point escapes the package: ${value}.`);
     }
     files.add(relative);
