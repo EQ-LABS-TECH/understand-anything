@@ -214,11 +214,11 @@ Trae CN использует `~/.trae-cn/skills/`; `trae` сохранён дл�
 
 ### Cursor
 
-Cursor загружает локальные плагины из `~/.cursor/plugins/local/`. Скопируйте содержимое каталога `корень репозитория` этого репозитория, включая скрытый каталог `.cursor-plugin/`, в `~/.cursor/plugins/local/understand-anything/`, затем перезапустите Cursor или выполните **Developer: Reload Window**. Корень репозитория является корнем плагина.
+Cursor загружает локальные плагины из `~/.cursor/plugins/local/`. Скопируйте содержимое каталога корень репозитория этого репозитория, включая скрытый каталог `.cursor-plugin/`, в `~/.cursor/plugins/local/understand-anything/`, затем перезапустите Cursor или выполните **Developer: Reload Window**. Корень репозитория является корнем плагина.
 
 ### VS Code + GitHub Copilot
 
-В VS Code выполните **Chat: Install Plugin from Source** и выберите локальный каталог `корень репозитория` этого репозитория. VS Code распознаёт манифест формата Claude в `.claude-plugin/plugin.json`; выбирайте корень репозитория.
+В VS Code выполните **Chat: Install Plugin from Source** и выберите локальный каталог корень репозитория этого репозитория. VS Code распознаёт манифест формата Claude в `.claude-plugin/plugin.json`; выбирайте корень репозитория.
 
 Для личных skills, доступных во всех проектах, запустите приведённый выше `install.sh` с платформой `vscode`.
 
