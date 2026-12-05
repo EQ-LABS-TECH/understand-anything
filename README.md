@@ -269,7 +269,7 @@ Cursor loads local plugins from `~/.cursor/plugins/local/`. Copy the contents of
 
 ### VS Code + GitHub Copilot
 
-Run **Chat: Install Plugin from Source** in VS Code and select this repository's local `repository root` directory. VS Code recognizes the Claude-format manifest at `.claude-plugin/plugin.json`; the repository root is the plugin root.
+Run **Chat: Install Plugin from Source** in VS Code and select this repository's root directory. VS Code recognizes the Claude-format manifest at `.claude-plugin/plugin.json`; the repository root is the plugin root.
 
 For personal skills (available across all projects), run the `install.sh` above with the `vscode` platform.
 
