@@ -280,7 +280,7 @@ describe('installer platform table consistency', () => {
 
   it('provider compatibility matrix keeps environments under their provider', () => {
     const section = readme.match(
-      /### Platform Compatibility by Provider\n([\s\s\S]*?)\n## /,
+      /### Platform Compatibility by Provider\n([\s\S]*?)\n## /,
     );
     expect(section, 'provider compatibility section').not.toBeNull();
     const matrix = section?.[1] ?? '';
