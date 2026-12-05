@@ -135,10 +135,17 @@ list_skills() {
 }
 
 is_managed_plugin_target() {
-  case "$1" in
-    */marketplace/plugins/understand-anything|*/marketplace/plugins/understand-anything/*) return 0 ;;
-    *) return 1 ;;
-  esac
+  local target="$1" root
+  # Only paths inside this installer's configured checkout are owned.
+  # A matching directory name elsewhere is not proof of ownership.
+  for root in \
+    "$REPO_DIR/marketplace/plugins/understand-anything" \
+    "$REPO_DIR/source/marketplace/plugins/understand-anything"; do
+    case "$target" in
+      "$root"|"$root"/*) return 0 ;;
+    esac
+  done
+  return 1
 }
 
 safe_link() {
@@ -210,6 +217,7 @@ unlink_skills() {
         for link in "$target"/*; do
           [[ -L "$link" ]] || continue
           resolved="$(readlink "$link" 2>/dev/null || true)"
+          is_managed_plugin_target "$resolved" || continue
           case "$resolved" in
             */marketplace/plugins/understand-anything/skills/*) ;;
             *) continue ;;

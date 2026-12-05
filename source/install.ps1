@@ -145,7 +145,27 @@ function Test-ManagedPluginLink([string]$Path) {
     $item = Get-ReparseItem $Path
     if ($null -eq $item) { return $false }
     $linkTarget = @($item.Target) -join ''
-    return ($linkTarget -match '(?i)[\\/]+marketplace[\\/]+plugins[\\/]+understand-anything(?:[\\/]|$)')
+    if ([string]::IsNullOrWhiteSpace($linkTarget)) { return $false }
+
+    # Resolve relative link targets against the link's parent directory.
+    $linkParent = Split-Path -Parent $Path
+    try {
+        $targetFullPath = [System.IO.Path]::GetFullPath($linkTarget, [System.IO.Path]::GetFullPath($linkParent))
+        $managedRoots = @(
+            (Join-Path $RepoDir 'marketplace\\plugins\\understand-anything'),
+            (Join-Path $RepoDir 'source\\marketplace\\plugins\\understand-anything')
+        ) | ForEach-Object { [System.IO.Path]::GetFullPath($_).TrimEnd('\\', '/') }
+        foreach ($root in $managedRoots) {
+            if ($targetFullPath.Equals($root, [System.StringComparison]::OrdinalIgnoreCase) -or
+                $targetFullPath.StartsWith($root + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) -or
+                $targetFullPath.StartsWith($root + [System.IO.Path]::AltDirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) {
+                return $true
+            }
+        }
+    } catch {
+        return $false
+    }
+    return $false
 }
 
 function Remove-Reparse([string]$Path) {
@@ -217,7 +237,8 @@ function Unlink-Skills([string]$Target, [string]$Style) {
                 # into our plugin tree so we can still clean up.
                 Get-ChildItem -LiteralPath $Target -Force | ForEach-Object {
                     if ($_.LinkType -eq 'Junction' -or $_.LinkType -eq 'SymbolicLink') {
-                        if ($_.Target -match 'marketplace[\\/]+plugins[\\/]+understand-anything[\\/]+skills[\\/]+') {
+                        if ((Test-ManagedPluginLink $_.FullName) -and
+                            ((@($_.Target) -join '') -match 'marketplace[\\/]+plugins[\\/]+understand-anything[\\/]+skills[\\/]+')) {
                             Remove-Reparse $_.FullName | Out-Null
                         }
                     }

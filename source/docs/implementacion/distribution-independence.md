@@ -268,7 +268,7 @@ No se deben cambiar estos puntos por suposición. Mientras se resuelven, se pued
 
 - Los instaladores Bash y PowerShell detectan el plugin tanto en la raíz del checkout como bajo `source/marketplace/plugins/understand-anything`.
 - Los enlaces de Skills, el enlace universal del plugin y la configuración de Kiro utilizan la raíz detectada, evitando asumir una estructura única del repositorio.
-- La instalación y desinstalación solo reemplazan o eliminan enlaces que apuntan al árbol del plugin; los enlaces, archivos y directorios ajenos se conservan. La identificación exige el segmento exacto de ruta del plugin, no una coincidencia parcial del nombre.
+- La instalación y desinstalación solo reemplazan o eliminan enlaces que apuntan al árbol del plugin dentro del checkout configurado (UA_DIR o su valor predeterminado). Una carpeta externa que simplemente tenga el mismo nombre no se considera propiedad del instalador; los enlaces relativos que no puedan verificarse se conservan.
 - Los instaladores Bash y PowerShell detectan enlaces simbólicos/junctions rotos sin depender exclusivamente de una comprobación de existencia que siga el destino; los enlaces ajenos se conservan también durante reinstalación y desinstalación.
 - La configuración Kiro y su marcador SHA-256 no se sobrescriben si son enlaces simbólicos/junctions, archivos ajenos o marcadores huérfanos. La desinstalación solo elimina archivos regulares generados por el instalador cuyo hash siga coincidiendo con el registrado.
 - Se alinearon las URLs del repositorio y las rutas de descarga de los instaladores con `EQ-LABS-TECH/understand-anything` y su ubicación versionada bajo `source/`.
