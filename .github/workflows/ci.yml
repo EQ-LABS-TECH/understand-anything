@@ -38,6 +38,8 @@ jobs:
         run: pnpm lint
       - name: Test repository workspace
         run: pnpm test
+      - name: Build homepage
+        run: pnpm run build
       - name: Build core
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/core build
