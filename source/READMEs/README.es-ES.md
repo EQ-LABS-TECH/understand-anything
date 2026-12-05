@@ -327,7 +327,7 @@ Antigravity se agrupa bajo Google/Gemini. Conserva un identificador de instalaci
 | Trae (edición China) | CLI / IDE | ✅ Soportado | `install.sh trae-cn` |
 | Nanobot | CLI | ✅ Soportado | `install.sh nanobot` |
 | Kiro | CLI / IDE | ✅ Soportado | `install.sh kiro` |
-| Devin | Plataforma | ✅ Soportado | `devin plugins install` or `install.sh devin` |
+| Devin | Plataforma | ✅ Soportado | `devin plugins install` o `install.sh devin` |
 
 ---
 
