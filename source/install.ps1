@@ -148,13 +148,19 @@ function Test-ManagedPluginLink([string]$Path) {
     if ([string]::IsNullOrWhiteSpace($linkTarget)) { return $false }
 
     # Resolve relative link targets against the link's parent directory.
+    # Use the one-argument GetFullPath overload for Windows PowerShell 5.1 compatibility.
     $linkParent = Split-Path -Parent $Path
     try {
-        $targetFullPath = [System.IO.Path]::GetFullPath($linkTarget, [System.IO.Path]::GetFullPath($linkParent))
+        $targetCandidate = if ([System.IO.Path]::IsPathRooted($linkTarget)) {
+            $linkTarget
+        } else {
+            Join-Path $linkParent $linkTarget
+        }
+        $targetFullPath = [System.IO.Path]::GetFullPath($targetCandidate)
         $managedRoots = @(
-            (Join-Path $RepoDir 'marketplace\\plugins\\understand-anything'),
-            (Join-Path $RepoDir 'source\\marketplace\\plugins\\understand-anything')
-        ) | ForEach-Object { [System.IO.Path]::GetFullPath($_).TrimEnd('\\', '/') }
+            (Join-Path $RepoDir 'marketplace\plugins\understand-anything'),
+            (Join-Path $RepoDir 'source\marketplace\plugins\understand-anything')
+        ) | ForEach-Object { [System.IO.Path]::GetFullPath($_).TrimEnd([char[]]@('\', '/')) }
         foreach ($root in $managedRoots) {
             if ($targetFullPath.Equals($root, [System.StringComparison]::OrdinalIgnoreCase) -or
                 $targetFullPath.StartsWith($root + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) -or
