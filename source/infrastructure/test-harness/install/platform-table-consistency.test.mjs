@@ -19,6 +19,7 @@ const pluginPackage = JSON.parse(readRepoText('marketplace/plugins/understand-an
 const pluginWorkspace = readRepoText('marketplace/plugins/understand-anything/pnpm-workspace.yaml');
 const understandSkill = readRepoText('marketplace/plugins/understand-anything/skills/understand/SKILL.md');
 const dashboardSkill = readRepoText('marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md');
+const releaseScript = readRepoText('marketplace/plugins/understand-anything/scripts/release/stage-packages.mjs');
 
 /**
  * Parse the platforms_table() heredoc in install.sh:
@@ -132,6 +133,25 @@ describe('installer platform table consistency', () => {
   it('dashboard skill launches the plugin-pinned npm Viewer without building the workspace', () => {
     expect(dashboardSkill).toContain('npx --yes "understand-anything-viewer@${VIEWER_VERSION}"');
     expect(dashboardSkill).toContain('Development fallback only');
+  });
+
+  it('release script validates, packs in dependency order, and stages without auto-approval', () => {
+    expect(pluginPackage.scripts['release:stage']).toBe('node scripts/release/stage-packages.mjs');
+    expect(releaseScript).toContain('pnpm", ["run", "validate"]');
+    expect(releaseScript).toContain('"stage",\n      "publish"');
+    expect(releaseScript).toContain('--confirm-stage');
+    expect(releaseScript).toContain('verifyTarball(tarball, manifest.name, version)');
+    expect(releaseScript).not.toMatch(/run\("npm",\s*\["stage",\s*"approve"/);
+    const order = [
+      '@understand-anything/tree-sitter-dart-wasm',
+      '@understand-anything/tree-sitter-swift-wasm',
+      '@understand-anything/core',
+      '@understand-anything/skill',
+      'understand-anything-viewer',
+      '@understand-anything/mcp',
+    ].map((name) => releaseScript.indexOf(name));
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
   it('portable plugin manifest declares the shared Understand-Anything identity', () => {

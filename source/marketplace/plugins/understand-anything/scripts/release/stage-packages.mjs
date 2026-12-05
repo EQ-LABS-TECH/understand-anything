@@ -1,0 +1,178 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const rootManifest = JSON.parse(readFileSync(join(workspaceRoot, "package.json"), "utf8"));
+const PACKAGES = [
+  ["packages/tree-sitter-dart-wasm", "@understand-anything/tree-sitter-dart-wasm"],
+  ["packages/tree-sitter-swift-wasm", "@understand-anything/tree-sitter-swift-wasm"],
+  ["packages/core", "@understand-anything/core"],
+  [".", "@understand-anything/skill"],
+  ["packages/viewer", "understand-anything-viewer"],
+  ["packages/mcp", "@understand-anything/mcp"],
+];
+
+function run(command, args, { cwd = workspaceRoot, capture = false } = {}) {
+  const result = spawnSync(command, args, {
+    cwd,
+    encoding: "utf8",
+    stdio: capture ? ["ignore", "pipe", "pipe"] : "inherit",
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    const detail = capture ? `\n${result.stderr || result.stdout}` : "";
+    throw new Error(`${command} ${args.join(" ")} failed with exit code ${result.status}.${detail}`);
+  }
+  return capture ? result.stdout.trim() : "";
+}
+
+function parseVersion(value) {
+  return value.trim().replace(/^v/, "").split(".").map(Number);
+}
+
+function assertMinimum(actual, minimum, label) {
+  const a = parseVersion(actual);
+  const m = parseVersion(minimum);
+  for (let i = 0; i < 3; i += 1) {
+    if ((a[i] ?? 0) > (m[i] ?? 0)) return;
+    if ((a[i] ?? 0) < (m[i] ?? 0)) {
+      throw new Error(`${label} ${minimum} or newer is required; found ${actual}.`);
+    }
+  }
+}
+
+function verifyTarball(tarball, expectedName, expectedVersion) {
+  const manifestText = run("tar", ["-xOf", tarball, "package/package.json"], { capture: true });
+  const packedManifest = JSON.parse(manifestText);
+  if (packedManifest.name !== expectedName || packedManifest.version !== expectedVersion) {
+    throw new Error(`Packed manifest mismatch for ${expectedName}@${expectedVersion}.`);
+  }
+
+  for (const section of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
+    for (const [name, version] of Object.entries(packedManifest[section] ?? {})) {
+      if (version.startsWith("workspace:")) {
+        throw new Error(`Packed ${expectedName} still contains workspace dependency ${name}: ${version}.`);
+      }
+    }
+  }
+
+  if (packedManifest.scripts?.prepack || packedManifest.scripts?.prepare) {
+    throw new Error(`Packed ${expectedName} still contains a workspace lifecycle script.`);
+  }
+
+  const entries = new Set(
+    run("tar", ["-tzf", tarball], { capture: true })
+      .split(/\r?\n/)
+      .map((entry) => entry.replace(/^\.\//, "")),
+  );
+  const required = ["package/LICENSE"];
+  if (expectedName === "@understand-anything/tree-sitter-dart-wasm") {
+    required.push("package/tree-sitter-dart.wasm");
+  } else if (expectedName === "@understand-anything/tree-sitter-swift-wasm") {
+    required.push("package/tree-sitter-swift.wasm");
+  } else if (expectedName === "@understand-anything/core" || expectedName === "@understand-anything/skill") {
+    required.push("package/dist/index.js", "package/dist/index.d.ts");
+  } else if (expectedName === "understand-anything-viewer") {
+    required.push(
+      "package/bin/viewer.mjs",
+      "package/dist/index.html",
+      "package/bin/dist/staleness.js",
+    );
+  } else if (expectedName === "@understand-anything/mcp") {
+    required.push("package/bin/understand-anything-mcp.mjs", "package/lib/viewer-runtime.mjs");
+  }
+
+  for (const entry of required) {
+    if (!entries.has(entry)) throw new Error(`Tarball ${expectedName} is missing ${entry}.`);
+  }
+}
+
+if (rootManifest.name !== "@understand-anything/skill") {
+  throw new Error("Run this release command from the Understand-Anything plugin workspace root.");
+}
+if (!process.argv.includes("--confirm-stage")) {
+  throw new Error(
+    "No packages were staged. To run the validated pack-and-stage flow explicitly, use: pnpm release:stage -- --confirm-stage",
+  );
+}
+
+assertMinimum(process.versions.node, "22.14.0", "Node.js");
+assertMinimum(run("npm", ["--version"], { capture: true }), "11.15.0", "npm CLI");
+const pnpmVersion = run("pnpm", ["--version"], { capture: true });
+if (pnpmVersion !== "10.6.2") {
+  throw new Error(`This workspace requires pnpm 10.6.2; found ${pnpmVersion}.`);
+}
+
+console.log("Installing the frozen workspace before release validation...");
+run("pnpm", ["install", "--frozen-lockfile"]);
+console.log("Running the complete workspace validation...");
+run("pnpm", ["run", "validate"]);
+
+const packDir = mkdtempSync(join(tmpdir(), "understand-anything-npm-stage-"));
+const staged = [];
+
+try {
+  for (const [relativeDir, expectedName] of PACKAGES) {
+    const packageDir = resolve(workspaceRoot, relativeDir);
+    const manifest = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"));
+
+    if (manifest.name !== expectedName) {
+      throw new Error(`Expected ${expectedName} at ${relativeDir}; found ${manifest.name}.`);
+    }
+    if (manifest.private === true) {
+      throw new Error(`Refusing to stage private package ${manifest.name}.`);
+    }
+    if (
+      manifest.publishConfig?.registry !== "https://registry.npmjs.org/" ||
+      manifest.publishConfig?.access !== "public"
+    ) {
+      throw new Error(`Package ${manifest.name} is not configured for public npmjs publication.`);
+    }
+
+    const version = manifest.version;
+    const existing = spawnSync("npm", ["view", `${manifest.name}@${version}`, "version"], {
+      cwd: workspaceRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    if (existing.status === 0) {
+      throw new Error(`${manifest.name}@${version} already exists on npm. Bump its version before staging.`);
+    }
+
+    const before = new Set(readdirSync(packDir).filter((name) => name.endsWith(".tgz")));
+    console.log(`Packing ${manifest.name}@${version}...`);
+    run("pnpm", ["pack", "--pack-destination", packDir], { cwd: packageDir });
+    const created = readdirSync(packDir).filter(
+      (name) => name.endsWith(".tgz") && !before.has(name),
+    );
+    if (created.length !== 1) {
+      throw new Error(`Expected one tarball for ${manifest.name}; found ${created.length}.`);
+    }
+
+    const tarball = join(packDir, created[0]);
+    verifyTarball(tarball, manifest.name, version);
+    console.log(`Staging ${manifest.name}@${version} (not publishing live)...`);
+    run("npm", [
+      "stage",
+      "publish",
+      tarball,
+      "--access",
+      "public",
+      "--registry",
+      "https://registry.npmjs.org/",
+    ]);
+    staged.push(`${manifest.name}@${version}`);
+  }
+} finally {
+  rmSync(packDir, { recursive: true, force: true });
+}
+
+console.log("\nStaged package versions (not yet public):");
+for (const item of staged) console.log(`- ${item}`);
+console.log(
+  "\nReview each staged package on npmjs.com and approve it with 2FA. " +
+  "This script never runs npm stage approve or publishes directly.",
+);

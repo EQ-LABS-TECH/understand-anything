@@ -15,7 +15,8 @@
         "build:packages": "pnpm -r --if-present run build",
         "test:packages": "pnpm -r --if-present run test",
         "validate": "pnpm run build && pnpm run test",
-        "prepack": "pnpm run build"
+        "prepack": "pnpm run build",
+        "release:stage": "node scripts/release/stage-packages.mjs"
     },
     "dependencies": {
         "@understand-anything/core": "^0.1.0",

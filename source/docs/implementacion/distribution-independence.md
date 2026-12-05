@@ -224,7 +224,8 @@ Las decisiones de arquitectura están cerradas y registradas en la sección 9.18
 2. Configurar Trusted Publishing OIDC en npm para el repositorio y el workflow que se active en la etapa de integración final.
 3. Publicar en orden los paquetes WASM, Core, Skill, Viewer y MCP. No se ha autorizado ni ejecutado ninguna publicación.
 4. Ejecutar empaquetados, instalaciones externas y pruebas de extremo a extremo.
-5. Cerrar la revisión de licencias y procedencia de los binarios de terceros.
+5. Ejecutar instalaciones externas y pruebas de extremo a extremo.
+6. Cerrar la revisión de licencias y procedencia de los binarios de terceros.
 
 Estos puntos son configuración, publicación y validación; no requieren reabrir las decisiones de arquitectura.
 
@@ -411,8 +412,24 @@ Las siguientes decisiones sustituyen las alternativas abiertas de la sección 8:
 2. **Registry:** npmjs (`https://registry.npmjs.org/`) es el registry público de los paquetes reutilizables. Los paquetes con scope `@understand-anything` declaran `publishConfig.access = public`; Viewer conserva el nombre npm no scoped ya definido. GitHub Releases queda como canal alternativo de tarballs.
 3. **Identidad y atribución:** las URLs y campos `repository` apuntan a `EQ-LABS-TECH/understand-anything`. No se inventa autoría legal ni se reemplaza la procedencia upstream. Las licencias y archivos de terceros se preservan y deben pasar revisión antes de publicar.
 4. **Versionado:** cada paquete conserva SemVer independiente. Los consumidores declaran rangos compatibles en los tarballs publicados; `workspace:*` se conserva en los manifiestos fuente y debe convertirse durante el empaquetado.
-5. **Publicación:** los releases públicos se realizarán desde GitHub Actions con OIDC/Trusted Publishing y provenance de npm. No se habilita publicación en pushes ordinarios ni se almacenan tokens npm de larga duración. La publicación real requiere configurar el publisher en npm y GitHub.
+5. **Publicación:** utilizar npm Trusted Publishing con OIDC y staged publishing. El pipeline prepara y envía los tarballs a staging; una persona revisa y aprueba cada paquete con 2FA antes de publicarlo. No se habilita publicación directa desde pushes ni se almacenan tokens npm de larga duración. Referencias: [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) y [npm Staged Publishing](https://docs.npmjs.com/staged-publishing/).
 6. **Dashboard:** permanece privado y se incorpora como artefacto estático en Viewer; no se publica como dependencia runtime independiente.
 7. **Plugin y Skills:** el plugin sigue siendo la unidad de instalación de cada plataforma. El paquete npm `@understand-anything/skill` es la biblioteca runtime consumida por MCP; no sustituye ni representa el directorio de Skills del plugin.
 
 **Estado de implementación:** MCP conecta Viewer como dependencia del workspace; el plugin instala Core desde npm sin pnpm ni compilación durante el uso; los manifiestos configuran npmjs como registry objetivo e incluyen archivos de licencia. No demuestra todavía que los tarballs sean instalables, que los paquetes estén publicados ni que el bootstrap funcione en una instalación limpia. Core debe publicarse antes de que el bootstrap funcione fuera del workspace.
+
+
+### 9.19 Staging de releases npm
+
+Se incorpora `pnpm release:stage -- --confirm-stage` como flujo manual de release. El script:
+
+1. exige Node.js `>=22.14.0`, npm CLI `>=11.15.0` y pnpm `10.6.2`;
+2. instala el workspace con lockfile congelado y ejecuta `pnpm run validate`;
+3. empaqueta cada componente en el orden de dependencias;
+4. inspecciona el manifiesto de cada tarball para rechazar dependencias `workspace:` y lifecycle scripts de desarrollo;
+5. verifica binarios WASM, `dist/`, ejecutables, recursos del Viewer y archivos LICENSE;
+6. ejecuta `npm stage publish` para cada tarball, sin ejecutar aprobación ni publicación directa.
+
+**Aprobación:** revisar las versiones staged en npmjs.com y aprobar cada una con 2FA. Si el nombre del paquete aún no existe, npm puede crear el placeholder público `0.0.0-stage`; el contenido staged no queda disponible hasta su aprobación. Una falla intermedia puede dejar paquetes anteriores staged, pero ninguno se publica automáticamente.
+
+**Bloqueo operativo:** antes de ejecutar el script, confirmar la propiedad del scope `@understand-anything`, disponibilidad de `understand-anything-viewer` y permisos de publicación. El script no se ha ejecutado y no se ha enviado ningún paquete a npm.
