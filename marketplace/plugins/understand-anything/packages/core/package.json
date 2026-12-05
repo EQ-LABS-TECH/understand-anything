@@ -76,7 +76,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/EQ-LABS-TECH/understand-anything.git",
-    "directory": "source/marketplace/plugins/understand-anything/packages/core"
+    "directory": "marketplace/plugins/understand-anything/packages/core"
   },
   "publishConfig": {
     "access": "public",
