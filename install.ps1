@@ -309,6 +309,7 @@ function Remove-SkillLink {
 
 function New-PluginRootLink {
     [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
+    param()
     if ((Get-ReparseItem $PluginLink) -or (Test-Path -LiteralPath $PluginLink)) {
         Write-Information -InformationAction Continue "  * $PluginLink already exists, leaving as-is"
     } else {
@@ -445,6 +446,7 @@ function Uninstall-Platform {
 
 function Update-Repository {
     [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
+    param()
     if (-not (Test-Path (Join-Path $RepoDir '.git'))) {
         Write-Error "No installation found at $RepoDir. Run install first."
     }
