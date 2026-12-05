@@ -212,17 +212,13 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 ### Cursor
 
-克隆此仓库后，Cursor 会自动通过 `.cursor-plugin/plugin.json`文件发现插件。无需手动安装 — 只需克隆并在 Cursor 中打开即可。
-
-若自动发现未生效，可手动安装：打开 **Cursor Settings → Plugins**，在搜索框中粘贴 `https://github.com/EQ-LABS-TECH/understand-anything` 并添加。
+Cursor 从 `~/.cursor/plugins/local/` 加载本地插件。将此仓库中 `source/` 目录的内容（包括隐藏目录 `.cursor-plugin/`）复制到 `~/.cursor/plugins/local/understand-anything/`，然后重启 Cursor 或运行 **Developer: Reload Window**。仓库根目录不是插件根目录。
 
 ### VS Code + GitHub Copilot
 
+在 VS Code 中运行 **Chat: Install Plugin from Source**，并选择此仓库本地的 `source/` 目录。VS Code 可识别位于 `source/.claude-plugin/plugin.json` 的 Claude 格式清单；请选取 `source/`，而不是仓库根目录。
 
-
-安装 GitHub Copilot 扩展（v1.108+）后，VS Code 会通过 `.copilot-plugin/plugin.json` 自动发现插件，克隆后直接在 VS Code 中打开即可，无需手动安装。
-
-若需要在所有项目中使用（个人技能），运行上面的 `install.sh` 并选择 `vscode` 平台即可。
+如需在所有项目中使用个人技能，请使用上方的 `install.sh` 并选择 `vscode` 平台。
 
 ### Copilot CLI
 
@@ -247,8 +243,8 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | 平台 | 状态 | 安装方式 |
 |----------|--------|----------------|
 | Claude Code | ✅ 原生 | 插件市场 |
-| Cursor | ✅ 支持 | 自动发现 |
-| VS Code + GitHub Copilot | ✅ 支持 | 自动发现 |
+| Cursor | ✅ 支持 | 复制本地插件 |
+| VS Code + GitHub Copilot | ✅ 支持 | 从 `source/` 安装 |
 | Copilot CLI | ✅ 支持 | 插件安装 |
 | Codex | ✅ 支持 | `install.sh codex` |
 | OpenCode | ✅ 支持 | `install.sh opencode` |

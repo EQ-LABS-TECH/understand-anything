@@ -221,17 +221,13 @@ Trình cài đặt clone repo vào `~/.understand-anything/repo` và tạo symli
 
 ### Cursor
 
-Cursor tự động phát hiện plugin qua `.cursor-plugin/plugin.json` khi repo này được clone. Không cần cài đặt thủ công — chỉ cần clone và mở trong Cursor.
-
-Nếu tự động phát hiện không hoạt động, hãy cài đặt thủ công: mở **Cursor Settings → Plugins**, dán `https://github.com/EQ-LABS-TECH/understand-anything` vào ô tìm kiếm và thêm từ đó.
+Cursor tải plugin cục bộ từ `~/.cursor/plugins/local/`. Sao chép nội dung thư mục `source/` của kho lưu trữ này, bao gồm cả thư mục ẩn `.cursor-plugin/`, vào `~/.cursor/plugins/local/understand-anything/`, sau đó khởi động lại Cursor hoặc chạy **Developer: Reload Window**. Thư mục gốc của kho lưu trữ không phải là thư mục gốc của plugin.
 
 ### VS Code + GitHub Copilot
 
+Trong VS Code, chạy **Chat: Install Plugin from Source** và chọn thư mục `source/` cục bộ của kho lưu trữ này. VS Code nhận diện manifest định dạng Claude tại `source/.claude-plugin/plugin.json`; hãy chọn `source/`, không chọn thư mục gốc của kho lưu trữ.
 
-
-VS Code với GitHub Copilot (v1.108+) tự động phát hiện plugin qua `.copilot-plugin/plugin.json` khi repo này được clone. Không cần cài đặt thủ công — chỉ cần clone và mở trong VS Code.
-
-Để sử dụng skill cá nhân (khả dụng trên mọi dự án), chạy `install.sh` ở trên với nền tảng `vscode`.
+Để sử dụng skill cá nhân trong mọi dự án, chạy `install.sh` ở trên với nền tảng `vscode`.
 
 ### Copilot CLI
 
@@ -256,8 +252,8 @@ Sau khi cài đặt:
 | Nền tảng | Trạng thái | Phương thức cài đặt |
 |----------|------------|---------------------|
 | Claude Code | ✅ Bản địa | Plugin marketplace |
-| Cursor | ✅ Hỗ trợ | Tự động phát hiện |
-| VS Code + GitHub Copilot | ✅ Hỗ trợ | Tự động phát hiện |
+| Cursor | ✅ Hỗ trợ | Sao chép plugin cục bộ |
+| VS Code + GitHub Copilot | ✅ Hỗ trợ | Cài đặt từ `source/` |
 | Copilot CLI | ✅ Hỗ trợ | Plugin install |
 | Codex | ✅ Hỗ trợ | `install.sh codex` |
 | OpenCode | ✅ Hỗ trợ | `install.sh opencode` |

@@ -213,17 +213,13 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 ### Cursor
 
-Cursor автоматически обнаруживает плагин через `.cursor-plugin/plugin.json` при клонировании этого репозитория. Ручная установка не требуется — просто склонируйте и откройте в Cursor.
-
-Если автообнаружение не сработало, установите вручную: откройте **Cursor Settings → Plugins**, вставьте `https://github.com/EQ-LABS-TECH/understand-anything` в поле поиска и добавьте оттуда.
+Cursor загружает локальные плагины из `~/.cursor/plugins/local/`. Скопируйте содержимое каталога `source/` этого репозитория, включая скрытый каталог `.cursor-plugin/`, в `~/.cursor/plugins/local/understand-anything/`, затем перезапустите Cursor или выполните **Developer: Reload Window**. Корень репозитория не является корнем плагина.
 
 ### VS Code + GitHub Copilot
 
+В VS Code выполните **Chat: Install Plugin from Source** и выберите локальный каталог `source/` этого репозитория. VS Code распознаёт манифест формата Claude в `source/.claude-plugin/plugin.json`; выбирайте `source/`, а не корень репозитория.
 
-
-VS Code с GitHub Copilot (v1.108+) автоматически обнаруживает плагин через `.copilot-plugin/plugin.json` при клонировании этого репозитория. Ручная установка не требуется — просто склонируйте и откройте в VS Code.
-
-Для персональных skills (доступных во всех проектах) запустите `install.sh` выше с платформой `vscode`.
+Для личных skills, доступных во всех проектах, запустите приведённый выше `install.sh` с платформой `vscode`.
 
 ### Copilot CLI
 
@@ -248,8 +244,8 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | Платформа | Статус | Способ установки |
 |----------|--------|----------------|
 | Claude Code | ✅ Нативно | Marketplace плагинов |
-| Cursor | ✅ Поддерживается | Автообнаружение |
-| VS Code + GitHub Copilot | ✅ Поддерживается | Автообнаружение |
+| Cursor | ✅ Поддерживается | Локальная копия плагина |
+| VS Code + GitHub Copilot | ✅ Поддерживается | Установка из `source/` |
 | Copilot CLI | ✅ Поддерживается | Установка плагина |
 | Codex | ✅ Поддерживается | `install.sh codex` |
 | OpenCode | ✅ Поддерживается | `install.sh opencode` |

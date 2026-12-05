@@ -215,17 +215,13 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 ### Cursor
 
-Cursorはこのリポジトリをクローンすると `.cursor-plugin/plugin.json` 経由でプラグインを自動検出します。手動インストールは不要です — クローンしてCursorで開くだけです。
-
-自動検出されない場合は、手動でインストールしてください：**Cursor Settings → Plugins** を開き、検索欄に `https://github.com/EQ-LABS-TECH/understand-anything` を貼り付けて追加します。
+Cursorはローカルプラグインを `~/.cursor/plugins/local/` から読み込みます。このリポジトリの `source/` の内容を、隠しフォルダー `.cursor-plugin/` も含めて `~/.cursor/plugins/local/understand-anything/` にコピーし、Cursorを再起動するか **Developer: Reload Window** を実行してください。リポジトリのルートはプラグインのルートではありません。
 
 ### VS Code + GitHub Copilot
 
+VS Codeで **Chat: Install Plugin from Source** を実行し、このリポジトリ内のローカル `source/` ディレクトリを選択してください。VS Codeは `source/.claude-plugin/plugin.json` のClaude形式マニフェストを認識します。リポジトリのルートではなく `source/` を選択してください。
 
-
-GitHub Copilot拡張機能（v1.108+）をインストールしたVS Codeは、`.copilot-plugin/plugin.json` 経由でプラグインを自動検出します。クローンしてVS Codeで開くだけで、手動インストールは不要です。
-
-全プロジェクトで使用するパーソナルスキルとして導入したい場合は、上記の `install.sh` を `vscode` プラットフォームで実行してください。
+全プロジェクトで使用するパーソナルスキルは、上記の `install.sh` を `vscode` プラットフォームで実行してください。
 
 ### Copilot CLI
 
@@ -250,8 +246,8 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | プラットフォーム | ステータス | インストール方法 |
 |----------|--------|----------------|
 | Claude Code | ✅ ネイティブ | プラグインマーケットプレイス |
-| Cursor | ✅ サポート | 自動検出 |
-| VS Code + GitHub Copilot | ✅ サポート | 自動検出 |
+| Cursor | ✅ サポート | ローカルコピー |
+| VS Code + GitHub Copilot | ✅ サポート | `source/` からインストール |
 | Copilot CLI | ✅ サポート | プラグインインストール |
 | Codex | ✅ サポート | `install.sh codex` |
 | OpenCode | ✅ サポート | `install.sh opencode` |

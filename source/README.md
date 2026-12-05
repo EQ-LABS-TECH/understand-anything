@@ -222,15 +222,11 @@ The installer clones the repo to `~/.understand-anything/repo` and creates the r
 
 ### Cursor
 
-Cursor auto-discovers the plugin via `.cursor-plugin/plugin.json` when this repo is cloned. No manual installation needed — just clone and open in Cursor.
-
-If auto-discovery doesn't pick it up, install it manually: open **Cursor Settings → Plugins**, paste `https://github.com/EQ-LABS-TECH/understand-anything` into the search field, and add it from there.
+Cursor loads local plugins from `~/.cursor/plugins/local/`. Copy the contents of this repository's `source/` directory into `~/.cursor/plugins/local/understand-anything/`, including the hidden `.cursor-plugin/` directory, then restart Cursor or run **Developer: Reload Window**. The repository root is not the plugin root.
 
 ### VS Code + GitHub Copilot
 
-To install from a marketplace in VS Code, run `Chat: Manage Plugin Marketplaces` from the Command Palette, add the repository, then install the plugin from **Customize → Browse**.
-
-VS Code with GitHub Copilot (v1.108+) auto-discovers the plugin via `.copilot-plugin/plugin.json` when this repo is cloned. No manual installation needed — just clone and open in VS Code.
+Run **Chat: Install Plugin from Source** in VS Code and select this repository's local `source/` directory. VS Code recognizes the Claude-format manifest at `source/.claude-plugin/plugin.json`; the repository root is not the plugin root.
 
 For personal skills (available across all projects), run the `install.sh` above with the `vscode` platform.
 
@@ -291,8 +287,8 @@ The full tool reference and examples for other clients are in the [MCP package R
 | Platform | Status | Install Method |
 |----------|--------|----------------|
 | Claude Code | ✅ Native | Plugin marketplace |
-| Cursor | ✅ Supported | Auto-discovery |
-| VS Code + GitHub Copilot | ✅ Supported | Auto-discovery |
+| Cursor | ✅ Supported | Local plugin copy |
+| VS Code + GitHub Copilot | ✅ Supported | Install from source (`source/`) |
 | Copilot CLI | ✅ Supported | Plugin install |
 | Codex | ✅ Supported | `install.sh codex` |
 | OpenCode | ✅ Supported | `install.sh opencode` |

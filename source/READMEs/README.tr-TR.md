@@ -213,17 +213,13 @@ Kurulum betiği depoyu `~/.understand-anything/repo` dizinine klonlar ve seçile
 
 ### Cursor
 
-Bu depo klonlandığında Cursor, eklentiyi `.cursor-plugin/plugin.json` aracılığıyla otomatik olarak keşfeder. Manuel kurulum gerekmez — sadece klonla ve Cursor'da aç.
-
-Otomatik keşif çalışmazsa manuel kur: **Cursor Settings → Plugins**'i aç, arama alanına `https://github.com/EQ-LABS-TECH/understand-anything` yapıştır ve oradan ekle.
+Cursor yerel eklentileri `~/.cursor/plugins/local/` konumundan yükler. Bu deponun `source/` dizininin içeriğini, gizli `.cursor-plugin/` klasörü de dahil olmak üzere `~/.cursor/plugins/local/understand-anything/` konumuna kopyalayın; ardından Cursor'ı yeniden başlatın veya **Developer: Reload Window** komutunu çalıştırın. Depo kökü eklenti kökü değildir.
 
 ### VS Code + GitHub Copilot
 
+VS Code'da **Chat: Install Plugin from Source** komutunu çalıştırın ve bu deponun yerel `source/` dizinini seçin. VS Code, `source/.claude-plugin/plugin.json` konumundaki Claude biçimli bildirimi tanır; depo kökünü değil `source/` dizinini seçin.
 
-
-GitHub Copilot uzantısı (v1.108+) yüklü VS Code, `.copilot-plugin/plugin.json` aracılığıyla eklentiyi otomatik keşfeder. Manuel kurulum gerekmez — sadece klonla ve VS Code'da aç.
-
-Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıdaki `install.sh`'ı `vscode` platformuyla çalıştır.
+Tüm projelerde kullanılabilen kişisel skill'ler için yukarıdaki `install.sh` dosyasını `vscode` platformuyla çalıştırın.
 
 ### Copilot CLI
 
@@ -248,8 +244,8 @@ Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıda
 | Platform | Durum | Kurulum Yöntemi |
 |----------|--------|----------------|
 | Claude Code | ✅ Yerli | Eklenti pazarı |
-| Cursor | ✅ Destekleniyor | Otomatik keşif |
-| VS Code + GitHub Copilot | ✅ Destekleniyor | Otomatik keşif |
+| Cursor | ✅ Destekleniyor | Yerel eklenti kopyası |
+| VS Code + GitHub Copilot | ✅ Destekleniyor | `source/` dizininden kurulum |
 | Copilot CLI | ✅ Destekleniyor | Eklenti kurulumu |
 | Codex | ✅ Destekleniyor | `install.sh codex` |
 | OpenCode | ✅ Destekleniyor | `install.sh opencode` |

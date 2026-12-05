@@ -212,17 +212,13 @@ El instalador clona el repositorio en `~/.understand-anything/repo` y crea los e
 
 ### Cursor
 
-Cursor detecta automáticamente el plugin a través de `.cursor-plugin/plugin.json` cuando se clona este repositorio. No requiere instalación manual: simplemente clona y abre en Cursor.
-
-Si la detección automática no lo reconoce, instálalo manualmente: abre **Cursor Settings → Plugins**, pega `https://github.com/EQ-LABS-TECH/understand-anything` en el campo de búsqueda y añádelo desde allí.
+Cursor carga los plugins locales desde `~/.cursor/plugins/local/`. Copia el contenido del directorio `source/` de este repositorio en `~/.cursor/plugins/local/understand-anything/`, incluida la carpeta oculta `.cursor-plugin/`; después, reinicia Cursor o ejecuta **Developer: Reload Window**. La raíz del repositorio no es la raíz del plugin.
 
 ### VS Code + GitHub Copilot
 
-Para instalar desde un marketplace en VS Code, ejecuta `Chat: Manage Plugin Marketplaces` desde la paleta de comandos, agrega el repositorio y luego instala el plugin desde **Customize → Browse**.
+En VS Code, ejecuta **Chat: Install Plugin from Source** y selecciona el directorio local `source/` de este repositorio. VS Code reconoce el manifiesto de formato Claude ubicado en `source/.claude-plugin/plugin.json`; la raíz del repositorio no es la raíz del plugin.
 
-VS Code con GitHub Copilot (v1.108+) detecta automáticamente el plugin a través de `.copilot-plugin/plugin.json` cuando se clona este repositorio. No requiere instalación manual: simplemente clona y abre en VS Code.
-
-Para habilidades personales (disponibles en todos los proyectos), ejecuta el `install.sh` de arriba con la plataforma `vscode`.
+Para disponer de habilidades personales en todos los proyectos, ejecuta el `install.sh` anterior con la plataforma `vscode`.
 
 ### Copilot CLI
 
@@ -247,8 +243,8 @@ Para habilidades personales (disponibles en todos los proyectos), ejecuta el `in
 | Plataforma | Estado | Método de Instalación |
 |----------|--------|----------------|
 | Claude Code | ✅ Nativo | Marketplace de plugins |
-| Cursor | ✅ Soportado | Detección automática |
-| VS Code + GitHub Copilot | ✅ Soportado | Detección automática |
+| Cursor | ✅ Soportado | Copia de plugin local |
+| VS Code + GitHub Copilot | ✅ Soportado | Instalar desde `source/` |
 | Copilot CLI | ✅ Soportado | Instalación de plugin |
 | Codex | ✅ Soportado | `install.sh codex` |
 | OpenCode | ✅ Soportado | `install.sh opencode` |

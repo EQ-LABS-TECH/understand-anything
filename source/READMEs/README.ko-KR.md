@@ -212,17 +212,13 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 ### Cursor
 
-이 저장소를 클론하면 Cursor가 `.cursor-plugin/plugin.json`을 통해 플러그인을 자동으로 인식합니다. 수동 설치가 필요 없습니다. 클론 후 Cursor에서 열기만 하면 됩니다.
-
-자동 인식이 되지 않으면 수동으로 설치하세요: **Cursor Settings → Plugins**를 열고 검색란에 `https://github.com/EQ-LABS-TECH/understand-anything`를 붙여넣은 뒤 추가하세요.
+Cursor는 `~/.cursor/plugins/local/`에서 로컬 플러그인을 불러옵니다. 이 저장소의 `source/` 디렉터리 내용을 숨김 폴더 `.cursor-plugin/`까지 포함해 `~/.cursor/plugins/local/understand-anything/`에 복사한 다음 Cursor를 다시 시작하거나 **Developer: Reload Window**를 실행하세요. 저장소 루트는 플러그인 루트가 아닙니다.
 
 ### VS Code + GitHub Copilot
 
+VS Code에서 **Chat: Install Plugin from Source**를 실행하고 이 저장소의 로컬 `source/` 디렉터리를 선택하세요. VS Code는 `source/.claude-plugin/plugin.json`의 Claude 형식 매니페스트를 인식합니다. 저장소 루트가 아닌 `source/`를 선택해야 합니다.
 
-
-GitHub Copilot(v1.108+)이 설치된 VS Code는 `.copilot-plugin/plugin.json`을 통해 플러그인을 자동으로 인식합니다. 수동 설치가 필요 없습니다. 클론 후 VS Code에서 열기만 하면 됩니다.
-
-모든 프로젝트에서 사용하는 개인 스킬로 설치하려면 위 `install.sh`를 `vscode` 플랫폼으로 실행하세요.
+모든 프로젝트에서 사용할 개인 스킬은 위의 `install.sh`를 `vscode` 플랫폼으로 실행하세요.
 
 ### Copilot CLI
 
@@ -247,8 +243,8 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | 플랫폼 | 상태 | 설치 방법 |
 |----------|--------|----------------|
 | Claude Code | ✅ 네이티브 | 플러그인 마켓플레이스 |
-| Cursor | ✅ 지원 | 자동 인식 |
-| VS Code + GitHub Copilot | ✅ 지원 | 자동 인식 |
+| Cursor | ✅ 지원 | 로컬 플러그인 복사 |
+| VS Code + GitHub Copilot | ✅ 지원 | `source/`에서 설치 |
 | Copilot CLI | ✅ 지원 | 플러그인 설치 |
 | Codex | ✅ 지원 | `install.sh codex` |
 | OpenCode | ✅ 지원 | `install.sh opencode` |
