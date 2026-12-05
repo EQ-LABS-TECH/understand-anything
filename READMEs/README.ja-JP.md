@@ -216,11 +216,11 @@ Trae CN は `~/.trae-cn/skills/` を使用し、`trae` は国際版用に維持�
 
 ### Cursor
 
-Cursorはローカルプラグインを `~/.cursor/plugins/local/` から読み込みます。このリポジトリの `リポジトリのルート` の内容を、隠しフォルダー `.cursor-plugin/` も含めて `~/.cursor/plugins/local/understand-anything/` にコピーし、Cursorを再起動するか **Developer: Reload Window** を実行してください。リポジトリのルートがプラグインのルートです。
+Cursorはローカルプラグインを `~/.cursor/plugins/local/` から読み込みます。このリポジトリの リポジトリのルート の内容を、隠しフォルダー `.cursor-plugin/` も含めて `~/.cursor/plugins/local/understand-anything/` にコピーし、Cursorを再起動するか **Developer: Reload Window** を実行してください。リポジトリのルートがプラグインのルートです。
 
 ### VS Code + GitHub Copilot
 
-VS Codeで **Chat: Install Plugin from Source** を実行し、このリポジトリ内のローカル `リポジトリのルート` ディレクトリを選択してください。VS Codeは `.claude-plugin/plugin.json` のClaude形式マニフェストを認識します。リポジトリのルートではなく `リポジトリのルート` を選択してください。
+VS Codeで **Chat: Install Plugin from Source** を実行し、このリポジトリ内のローカル リポジトリのルート ディレクトリを選択してください。VS Codeは `.claude-plugin/plugin.json` のClaude形式マニフェストを認識します。リポジトリのルートではなく リポジトリのルート を選択してください。
 
 全プロジェクトで使用するパーソナルスキルは、上記の `install.sh` を `vscode` プラットフォームで実行してください。
 
