@@ -329,7 +329,7 @@ Estos puntos son configuración, publicación y validación; no requieren reabri
 - Se actualizaron en los nueve README las instrucciones de instalación de Cursor y VS Code para usar el plugin root real `source/`, además del comando de instalación de Copilot CLI.
 - El README raíz identifica `source/.github/` como ubicación actual de los workflows y plantillas, sin presentarla como configuración activa en la raíz del repositorio.
 - El bootstrap comprueba `node_modules/@understand-anything/core/dist/index.js` y el árbol de dependencias de producción; si falta, instala Core desde npm con `npm install --omit=dev --no-package-lock --no-audit --no-fund`. No ejecuta pnpm ni compila Core durante el uso normal. En un workspace de desarrollo, la ausencia de `dist/` produce una instrucción explícita para compilar Core localmente. El paquete Core debe publicarse antes de que el bootstrap funcione fuera del workspace.
-- El workspace habilita el enlace local por rango de versión para mantener el desarrollo con pnpm mientras el plugin usa el paquete publicado.
+- El workspace habilita el enlace local por rango de versión para mantener el desarrollo con pnpm mientras el plugin usa el paquete publicado. Ambos workspaces fijan la misma versión de pnpm con integrity hash.
 - La Skill de Dashboard obtiene la versión del Viewer desde `packages/viewer/package.json`, no desde la versión del plugin, respetando el versionado independiente de los paquetes.
 - Las Skills principales y de Dashboard reconocen también la ruta de checkout creada por el instalador predeterminado.
 - **Pendiente de validación:** comprobar el bootstrap npm en una instalación limpia de cada tipo de plugin, además de builds, pruebas y empaquetados en la fase final. No se ejecutaron en esta etapa.
@@ -427,7 +427,7 @@ Las siguientes decisiones sustituyen las alternativas abiertas de la sección 8:
 
 Se incorpora `pnpm release:stage -- --confirm-stage` como flujo manual de release. El script:
 
-1. exige Node.js `>=22.14.0`, npm CLI `>=11.15.0`, pnpm `10.6.2` y la utilidad `tar`;
+1. exige Node.js `>=22.14.0`, npm CLI `>=11.15.0`, la versión de pnpm fijada con integrity hash en ambos workspaces y la utilidad `tar`;
 2. instala con lockfile congelado y valida el workspace `source/` (lint, tests y build de homepage), luego instala y valida el workspace del plugin con `pnpm run validate`;
 3. empaqueta cada componente en el orden de dependencias;
 4. inspecciona el manifiesto de cada tarball para rechazar dependencias `workspace:` y lifecycle scripts de desarrollo;

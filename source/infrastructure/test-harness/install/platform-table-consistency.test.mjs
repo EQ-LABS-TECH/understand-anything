@@ -16,6 +16,7 @@ const readme = readRepoText('README.md');
 const portablePlugin = JSON.parse(readRepoText('marketplace/plugins/understand-anything/plugin.json'));
 const chatgptMarketplace = JSON.parse(readRepoText('.agents/plugins/marketplace.json'));
 const pluginPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/package.json'));
+const sourcePackage = JSON.parse(readRepoText('package.json'));
 const pluginWorkspace = readRepoText('marketplace/plugins/understand-anything/pnpm-workspace.yaml');
 const understandSkill = readRepoText('marketplace/plugins/understand-anything/skills/understand/SKILL.md');
 const dashboardSkill = readRepoText('marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md');
@@ -134,6 +135,7 @@ describe('installer platform table consistency', () => {
   it('plugin installs the published Core runtime without a pnpm build at first use', () => {
     expect(pluginPackage.dependencies['@understand-anything/core']).toBe('^0.1.0');
     expect(pluginPackage.engines.node).toBe('>=22');
+    expect(pluginPackage.packageManager).toBe(sourcePackage.packageManager);
     expect(pluginWorkspace).toContain('linkWorkspacePackages: true');
     expect(understandSkill).toContain('npm install --omit=dev --no-package-lock --no-audit --no-fund');
     expect(understandSkill).toContain('npm ls --omit=dev');
@@ -159,6 +161,11 @@ describe('installer platform table consistency', () => {
     expect(viewerPackage.devDependencies['@understand-anything/core']).toBe('workspace:*');
     expect(viewerPackage.devDependencies['@understand-anything/dashboard']).toBe('workspace:*');
     expect(new Set(platformPluginVersions).size).toBe(1);
+    const npmPackages = [pluginPackage, corePackage, mcpPackage, viewerPackage, dartWasmPackage, swiftWasmPackage];
+    expect(npmPackages.every((pkg) =>
+      pkg.repository?.url === 'git+https://github.com/EQ-LABS-TECH/understand-anything.git' &&
+      Boolean(pkg.repository.directory),
+    )).toBe(true);
   });
 
   it('release script validates, packs in dependency order, and stages without auto-approval', () => {

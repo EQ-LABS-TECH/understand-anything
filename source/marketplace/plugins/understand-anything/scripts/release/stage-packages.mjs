@@ -91,6 +91,11 @@ function verifyTarball(tarball, expectedName, expectedVersion) {
 }
 
 const sourceRoot = resolve(workspaceRoot, "../../..");
+const sourceManifest = JSON.parse(readFileSync(join(sourceRoot, "package.json"), "utf8"));
+const expectedPnpmVersion = rootManifest.packageManager?.match(/^pnpm@([^+]+)/)?.[1];
+if (!expectedPnpmVersion || sourceManifest.packageManager !== rootManifest.packageManager) {
+  throw new Error("The source and plugin workspaces must pin the same pnpm version and integrity hash.");
+}
 const PLUGIN_MANIFESTS = [
   ".claude-plugin/plugin.json",
   ".cursor-plugin/plugin.json",
@@ -126,8 +131,8 @@ assertMinimum(process.versions.node, "22.14.0", "Node.js");
 assertMinimum(run("npm", ["--version"], { capture: true }), "11.15.0", "npm CLI");
 run("tar", ["--version"], { capture: true });
 const pnpmVersion = run("pnpm", ["--version"], { capture: true });
-if (pnpmVersion !== "10.6.2") {
-  throw new Error(`This workspace requires pnpm 10.6.2; found ${pnpmVersion}.`);
+if (pnpmVersion !== expectedPnpmVersion) {
+  throw new Error(`This workspace requires pnpm ${expectedPnpmVersion}; found ${pnpmVersion}.`);
 }
 
 console.log("Validating the source workspace (homepage, lint and tests)...");
@@ -159,6 +164,12 @@ try {
       manifest.publishConfig?.access !== "public"
     ) {
       throw new Error(`Package ${manifest.name} is not configured for public npmjs publication.`);
+    }
+    if (
+      manifest.repository?.url !== "git+https://github.com/EQ-LABS-TECH/understand-anything.git" ||
+      !manifest.repository?.directory
+    ) {
+      throw new Error(`Package ${manifest.name} is missing its verified repository URL or directory metadata.`);
     }
 
     const version = manifest.version;
