@@ -42,7 +42,7 @@ $Platforms = [ordered]@{
     cline       = @{ Target = (Join-Path $HOME '.cline\skills');              Style = 'folder' }
     kimi        = @{ Target = (Join-Path $HOME '.kimi-code\skills');          Style = 'folder' }
     trae        = @{ Target = (Join-Path $HOME '.trae\skills');               Style = 'per-skill' }
-    trae-cn     = @{ Target = (Join-Path $HOME '.trae-cn\skills');             Style = 'per-skill' }
+    'trae-cn'     = @{ Target = (Join-Path $HOME '.trae-cn\skills');             Style = 'per-skill' }
     nanobot     = @{ Target = (Join-Path $HOME '.nanobot\workspace\skills');  Style = 'per-skill' }
     kiro        = @{ Target = (Join-Path $HOME '.kiro\skills');               Style = 'per-skill' }
     devin       = @{ Target = (Join-Path $HOME '.agents\skills');              Style = 'per-skill' }
@@ -85,7 +85,7 @@ function Resolve-SkillsTarget([string]$Id, [string]$DefaultTarget) {
     return $DefaultTarget
 }
 
-function Prompt-Platform {
+function Read-PlatformChoice {
     $ids = @($Platforms.Keys)
     Write-Host 'Which platform are you installing for?'
     for ($i = 0; $i -lt $ids.Count; $i++) {
@@ -118,7 +118,7 @@ function Get-SkillsRoot {
     Join-Path $root 'skills'
 }
 
-function Clone-Or-Update {
+function Sync-Repository {
     if (Test-Path (Join-Path $RepoDir '.git')) {
         Write-Host "-> Updating existing checkout at $RepoDir"
         git -C $RepoDir pull --ff-only
@@ -220,7 +220,7 @@ function New-Junction([string]$LinkPath, [string]$TargetPath) {
     New-Item -ItemType Junction -Path $LinkPath -Target $TargetPath | Out-Null
 }
 
-function Link-Skills([string]$Target, [string]$Style) {
+function New-SkillLinks([string]$Target, [string]$Style) {
     $root = Get-SkillsRoot
     if (-not (Test-Path $Target)) { New-Item -ItemType Directory -Path $Target | Out-Null }
 
@@ -245,21 +245,21 @@ function Link-Skills([string]$Target, [string]$Style) {
 function Test-SharedSkillsTarget([string]$Target) {
     try {
         $targetFull = (Resolve-Path -LiteralPath $Target -ErrorAction Stop).ProviderPath
-        $matches = 0
+        $matchCount = 0
         foreach ($id in $Platforms.Keys) {
             $candidate = Resolve-SkillsTarget $id $Platforms[$id].Target
             if (Test-Path -LiteralPath $candidate) {
                 $candidateFull = (Resolve-Path -LiteralPath $candidate -ErrorAction Stop).ProviderPath
-                if ($candidateFull.Equals($targetFull, [System.StringComparison]::OrdinalIgnoreCase)) { $matches++ }
+                if ($candidateFull.Equals($targetFull, [System.StringComparison]::OrdinalIgnoreCase)) { $matchCount++ }
             }
         }
-        return ($matches -gt 1)
+        return ($matchCount -gt 1)
     } catch {
         return $true
     }
 }
 
-function Unlink-Skills([string]$Target, [string]$Style) {
+function Remove-SkillLinks([string]$Target, [string]$Style) {
     if (-not (Test-Path $Target)) { return }
     if ((Test-SharedSkillsTarget $Target) -and $env:UA_FORCE_UNINSTALL_SHARED -ne '1') {
         Write-Warning "$Target is shared by multiple platforms; keeping its links. Set UA_FORCE_UNINSTALL_SHARED=1 to remove them."
@@ -312,11 +312,11 @@ function Get-FileSha256([string]$Path) {
 
 function Cmd-Install([string]$Id) {
     $cfg = Resolve-Platform $Id
-    Clone-Or-Update
+    Sync-Repository
     if (-not (Resolve-PluginRoot)) { Write-Error "Plugin directory not found under $RepoDir or $RepoDir\source" }
     $target = Resolve-SkillsTarget $Id $cfg.Target
     Write-Host "-> Linking skills for $Id ($($cfg.Style) -> $target)"
-    Link-Skills $target $cfg.Style
+    New-SkillLinks $target $cfg.Style
     Write-Host '-> Linking universal plugin root'
     Link-Plugin-Root
 
@@ -387,7 +387,7 @@ function Cmd-Uninstall([string]$Id) {
     Resolve-PluginRoot | Out-Null
     Write-Host "-> Removing skill links for $Id"
     $target = Resolve-SkillsTarget $Id $cfg.Target
-    Unlink-Skills $target $cfg.Style
+    Remove-SkillLinks $target $cfg.Style
     if ($Id -eq 'kiro') {
         $agentJson = Join-Path $HOME '.kiro\agents\understand.json'
         $agentMarker = "$agentJson.understand-anything.sha256"
@@ -430,5 +430,5 @@ if ($Help) { Show-Usage; return }
 if ($Update) { Cmd-Update; return }
 if ($Uninstall) { Cmd-Uninstall $Uninstall; return }
 
-if (-not $Platform) { $Platform = Prompt-Platform }
+if (-not $Platform) { $Platform = Read-PlatformChoice }
 Cmd-Install $Platform
