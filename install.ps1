@@ -184,7 +184,8 @@ function Test-ManagedPluginLink([string]$Path) {
     } catch {
         return $false
     }
-
+    return $false
+}
 
 function Remove-Reparse([string]$Path) {
     $item = Get-ReparseItem $Path
