@@ -255,7 +255,7 @@ function Test-SharedSkillsTarget([string]$Target) {
         }
         return ($matches -gt 1)
     } catch {
-        return $false
+        return $true
     }
 }
 
