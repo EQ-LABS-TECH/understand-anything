@@ -6,7 +6,8 @@
     "types": "dist/index.d.ts",
     "files": [
         "dist",
-        "!dist/__tests__"
+        "!dist/__tests__",
+        "LICENSE"
     ],
     "scripts": {
         "build": "pnpm run build:packages && pnpm exec tsc",
@@ -56,5 +57,6 @@
     },
     "engines": {
         "node": ">=22"
-    }
+    },
+    "packageManager": "pnpm@10.6.2"
 }

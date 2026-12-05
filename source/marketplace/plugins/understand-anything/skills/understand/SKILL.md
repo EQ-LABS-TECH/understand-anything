@@ -135,7 +135,11 @@ Determine whether to run a full analysis or incremental update.
    # plugin manifest; npm install repairs missing or incompatible dependencies.
    if ! (cd "$PLUGIN_ROOT" && npm ls --omit=dev >/dev/null 2>&1); then
      echo "[understand] Installing Core runtime dependencies from npm..."
-     (cd "$PLUGIN_ROOT" && npm install --omit=dev --no-package-lock --no-audit --no-fund)
+     if ! (cd "$PLUGIN_ROOT" && npm install --omit=dev --no-package-lock --no-audit --no-fund); then
+       echo "Error: Core runtime installation failed."
+       echo "Verify that @understand-anything/core@^0.1.0 has been published to npm and that registry access is available."
+       exit 1
+     fi
    fi
 
    if [ ! -f "$CORE_PACKAGE" ]; then

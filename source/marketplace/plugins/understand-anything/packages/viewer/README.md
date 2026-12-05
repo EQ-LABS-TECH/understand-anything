@@ -4,13 +4,13 @@ Standalone read-only viewer for [Understand-Anything](https://github.com/EQ-LABS
 
 ## Usage
 
-Install and run the published npm package (recommended):
+After the first public npm release, install and run the npm package (recommended):
 
 ```bash
 npx --yes understand-anything-viewer /path/to/analyzed/project
 ```
 
-The package is published independently to the public npm registry. The
+The package is configured for independent publication to the public npm registry. The
 versioned GitHub Release tarball remains available as an alternative for
 air-gapped or manually managed installations:
 

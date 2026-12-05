@@ -25,11 +25,12 @@ LLM-agent pipeline described below.
 
 ### Installed package (recommended)
 
-The public npm package includes its runtime dependencies: Core, Skill and the
-standalone Viewer. No repository checkout, pnpm workspace or separate Viewer
-download is required.
+The first public npm release will include the runtime dependencies: Core,
+Skill and the standalone Viewer. After that release, no repository checkout,
+pnpm workspace or separate Viewer download will be required.
 
 ```bash
+# Available after the first public npm release
 npx --yes @understand-anything/mcp
 ```
 
@@ -188,8 +189,7 @@ local development.
 Or via the CLI (`-s project` writes the same file):
 
 ```bash
-devin mcp add -s project understand-anything -- \
-  node /absolute/path/to/plugin-workspace/packages/mcp/bin/understand-anything-mcp.mjs
+devin mcp add -s project understand-anything -- npx --yes @understand-anything/mcp
 devin mcp list   # verify
 ```
 
@@ -199,8 +199,7 @@ Tools appear to the agent as
 ### Claude Code
 
 ```bash
-claude mcp add understand-anything -- \
-  node /absolute/path/to/plugin-workspace/packages/mcp/bin/understand-anything-mcp.mjs
+claude mcp add understand-anything -- npx --yes @understand-anything/mcp
 ```
 
 ### Cursor / generic clients

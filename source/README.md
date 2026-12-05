@@ -308,7 +308,7 @@ Then, in any project:
 
 **Skills only.** This uses the one-line installer above with the `devin` platform. It symlinks the skills into `~/.agents/skills/`, which Devin loads globally, and gives you un-namespaced `/understand`, `/understand-chat`, etc. It does not register the auto-update hooks.
 
-**MCP server (optional).** It serves an existing graph to Devin (status / search / explain / diff / onboard / dashboard). The MCP server is independently installable from npm. Use `npx --yes @understand-anything/mcp`; see the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md) for client configuration.
+**MCP server (optional).** It serves an existing graph to Devin (status / search / explain / diff / onboard / dashboard). The MCP server is designed for independent npm installation. After its first public release, use `npx --yes @understand-anything/mcp`; see the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md) for client configuration.
 
 ```json
 {
@@ -401,7 +401,7 @@ git add .gitattributes .ua/
 
 ### View the dashboard without Claude Code
 
-Once a graph has been generated and committed, anyone on the team can open it with one command — no Claude Code, no LLM, no API key. Only Node.js (>= 18) is required:
+Once a graph has been generated and committed, anyone on the team can open it with one command — no Claude Code, no LLM, no API key. After the first public npm release, only Node.js (>= 18) is required:
 
 ```bash
 npx --yes understand-anything-viewer /path/to/analyzed/project

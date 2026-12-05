@@ -124,6 +124,7 @@ describe('installer platform table consistency', () => {
     expect(pluginWorkspace).toContain('linkWorkspacePackages: true');
     expect(understandSkill).toContain('npm install --omit=dev --no-package-lock --no-audit --no-fund');
     expect(understandSkill).toContain('npm ls --omit=dev');
+    expect(understandSkill).toContain('@understand-anything/core@^0.1.0 has been published to npm');
     expect(understandSkill).not.toContain('pnpm install --frozen-lockfile');
     expect(understandSkill).not.toContain('pnpm --filter @understand-anything/core build');
   });

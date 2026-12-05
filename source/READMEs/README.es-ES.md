@@ -356,7 +356,7 @@ git add .gitattributes .ua/
 
 ### Ver el dashboard sin Claude Code
 
-Una vez que el grafo se ha generado y subido al repositorio, cualquier persona del equipo puede abrirlo con un solo comando: sin Claude Code, sin LLM, sin clave de API. Solo hace falta Node.js (>= 18):
+Una vez que el grafo se ha generado y subido al repositorio, cualquier persona del equipo puede abrirlo con un solo comando: sin Claude Code, sin LLM, sin clave de API. Después de la primera publicación en npm, solo hace falta Node.js (>= 18):
 
 ```bash
 npx --yes understand-anything-viewer /path/to/analyzed/project
