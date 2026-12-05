@@ -213,11 +213,11 @@ Trae CN은 `~/.trae-cn/skills/`를 사용하며, `trae`는 국제 버전용으�
 
 ### Cursor
 
-Cursor는 `~/.cursor/plugins/local/`에서 로컬 플러그인을 불러옵니다. 이 저장소의 `repository root` 디렉터리 내용을 숨김 폴더 `.cursor-plugin/`까지 포함해 `~/.cursor/plugins/local/understand-anything/`에 복사한 다음 Cursor를 다시 시작하거나 **Developer: Reload Window**를 실행하세요. 저장소 루트는 플러그인 루트가 아닙니다.
+Cursor는 `~/.cursor/plugins/local/`에서 로컬 플러그인을 불러옵니다. 이 저장소의 `저장소 루트` 디렉터리 내용을 숨김 폴더 `.cursor-plugin/`까지 포함해 `~/.cursor/plugins/local/understand-anything/`에 복사한 다음 Cursor를 다시 시작하거나 **Developer: Reload Window**를 실행하세요. 저장소 루트가 플러그인 루트입니다.
 
 ### VS Code + GitHub Copilot
 
-VS Code에서 **Chat: Install Plugin from Source**를 실행하고 이 저장소의 로컬 `repository root` 디렉터리를 선택하세요. VS Code는 `.claude-plugin/plugin.json`의 Claude 형식 매니페스트를 인식합니다. 저장소 루트가 아닌 `repository root`를 선택해야 합니다.
+VS Code에서 **Chat: Install Plugin from Source**를 실행하고 이 저장소의 로컬 `저장소 루트` 디렉터리를 선택하세요. VS Code는 `.claude-plugin/plugin.json`의 Claude 형식 매니페스트를 인식합니다. 저장소 루트가 아닌 `저장소 루트`를 선택해야 합니다.
 
 모든 프로젝트에서 사용할 개인 스킬은 위의 `install.sh`를 `vscode` 플랫폼으로 실행하세요.
 
@@ -272,7 +272,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 | 제품 | 환경 | 상태 | 설치 방법 |
 |---|---|---|---|
-| Copilot | VS Code | 지원 | Install from `repository root` |
+| Copilot | VS Code | 지원 | 저장소 루트에서 설치 |
 | Copilot | Copilot CLI | 지원 | Plugin install |
 
 #### 기타 지원 플랫폼
