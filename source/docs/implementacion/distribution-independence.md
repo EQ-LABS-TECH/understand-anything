@@ -28,7 +28,7 @@ El workspace del plugin reconoce siete proyectos: Skill, Core, Dashboard, MCP, V
 ### 2.2 Skill / plugin
 
 - El manifiesto raíz del plugin declara `@understand-anything/skill@2.9.8`.
-- El paquete declara `main: dist/index.js`, `types: dist/index.d.ts` y publica `dist/` más `LICENSE`.
+- El paquete declara `main: dist/index.js`, `types: dist/index.d.ts` y publica `dist/`, `README.md` y `LICENSE`.
 - Declara Core mediante el rango npm `^0.1.0`; el workspace pnpm enlaza la versión local con `linkWorkspacePackages: true`.
 - Las instrucciones ejecutables están bajo `skills/` y se distribuyen con el plugin de plataforma; el paquete npm Skill es una biblioteca runtime distinta.
 - Las instrucciones de Skill localizan la raíz instalada del plugin y, si falta Core en `node_modules`, instalan una sola vez las dependencias de producción desde npm. No ejecutan pnpm ni compilan Core durante el uso normal.
@@ -40,7 +40,7 @@ Conclusión: el paquete npm de biblioteca `@understand-anything/skill` y el conj
 
 - Core declara exports públicos que apuntan a `dist/`, compila `src/` mediante TypeScript y exige Node.js `>=22`.
 - Core depende de paquetes WASM Dart y Swift mediante `workspace:*`, además de gramáticas y dependencias npm.
-- Los manifiestos WASM declaran los binarios y documentación en `files`.
+- Los manifiestos WASM declaran los binarios, `README.md` y `LICENSE` en `files`.
 - El código Core localiza los binarios mediante resolución de paquetes.
 
 Conclusión: el diseño ya separa los binarios WASM en paquetes, pero no se ha verificado que estén publicados ni que una instalación limpia de Core resuelva y cargue ambas gramáticas correctamente. El uso de `workspace:*` en los manifiestos del workspace es válido: pnpm lo convierte a versiones/rangos normales al ejecutar `pnpm pack` o `pnpm publish`.
@@ -48,7 +48,7 @@ Conclusión: el diseño ya separa los binarios WASM en paquetes, pero no se ha v
 ### 2.4 MCP
 
 - `@understand-anything/mcp@2.9.8` declara dependencias workspace de Core, Skill y Viewer.
-- El manifiesto incluye `bin`, `lib`, README y LICENSE.
+- El manifiesto incluye `bin`, `lib`, `README.md` y `LICENSE`.
 - El ejecutable resuelve Viewer desde el paquete npm instalado; `UNDERSTAND_ANYTHING_VIEWER_DIR` es un override opcional y la ruta del workspace solo se usa en desarrollo.
 - El README original describía pnpm y builds previos desde el workspace; el contrato actualizado separa ese flujo de desarrollo de la instalación npm independiente.
 
@@ -56,7 +56,7 @@ Conclusión: MCP tiene un contrato de instalación npm independiente. pnpm debe 
 
 ### 2.5 Viewer y Dashboard
 
-- Viewer `2.9.8` declara un binario y distribuye `bin`, `dist`, README y LICENSE.
+- Viewer `2.9.8` declara un binario y distribuye `bin`, `dist`, `README.md` y `LICENSE`.
 - Su build copia el Dashboard compilado y un artefacto de staleness de Core a su propia distribución.
 - npmjs es el canal primario adoptado; GitHub Release conserva un tarball alternativo para instalaciones manuales.
 - Dashboard es privado y depende de Core; Vite usa alias hacia `packages/core/dist`.
@@ -345,7 +345,7 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 
 - Core declara los dos paquetes WASM como dependencias de runtime mediante `workspace:*`; al empaquetar desde el workspace pnpm, esas referencias deben quedar convertidas en versiones concretas en el manifiesto del tarball.
 - Skill declara Core mediante `^0.1.0` para permitir el bootstrap npm; pnpm enlaza la versión local durante el desarrollo con `linkWorkspacePackages: true`. MCP depende de Core y Skill mediante `workspace:*`.
-- El paquete npm `@understand-anything/skill` es la biblioteca runtime consumida por MCP: su manifiesto publica `dist/` y excluye deliberadamente `skills/`, `agents/`, `hooks/` y los manifiestos de plataforma. La instalación del plugin de cada plataforma consume el árbol del repositorio mediante sus manifiestos, no este tarball npm.
+- El paquete npm `@understand-anything/skill` es la biblioteca runtime consumida por MCP: su manifiesto publica `dist/`, `README.md` y `LICENSE`; excluye deliberadamente `skills/`, `agents/`, `hooks/` y los manifiestos de plataforma. La instalación del plugin de cada plataforma consume el árbol del repositorio mediante sus manifiestos, no este tarball npm.
 - MCP incorpora `understand-anything-viewer` como dependencia runtime; Viewer es un paquete autocontenido que incorpora los artefactos compilados del Dashboard.
 - La secuencia de publicación debe respetar el grafo: WASM → Core → Skill → Viewer → MCP. No se ejecutó ni autorizó ninguna publicación.
 - Los paquetes WASM deben incluir sus binarios `.wasm` en el tarball; Core debe conservar las dependencias de runtime necesarias para resolverlos mediante Node.js.
@@ -431,7 +431,7 @@ Se incorpora `pnpm release:stage` como flujo manual de release. Ejecuta `pnpm re
 2. instala con lockfile congelado y valida el workspace `source/` (lint, tests y build de homepage), luego instala y valida el workspace del plugin con `pnpm run validate`;
 3. empaqueta cada componente en el orden de dependencias;
 4. inspecciona el manifiesto de cada tarball para rechazar dependencias `workspace:` y lifecycle scripts de desarrollo;
-5. verifica binarios WASM, `dist/`, ejecutables, recursos del Viewer y archivos LICENSE;
+5. verifica README y LICENSE, binarios WASM, `dist/`, ejecutables y recursos del Viewer;
 6. ejecuta `npm stage publish` para cada tarball, sin ejecutar aprobación ni publicación directa.
 
 **Aprobación:** revisar las versiones staged en npmjs.com y aprobar cada una con 2FA. Si el nombre del paquete aún no existe, npm puede crear el placeholder público `0.0.0-stage`; el contenido staged no queda disponible hasta su aprobación. Una falla intermedia puede dejar paquetes anteriores staged, pero ninguno se publica automáticamente.
