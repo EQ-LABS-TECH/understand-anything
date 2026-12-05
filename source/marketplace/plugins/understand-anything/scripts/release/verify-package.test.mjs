@@ -58,3 +58,39 @@ describe("assertPackedManifest", () => {
     ).toThrow(/manifest mismatch/);
   });
 });
+
+describe("assertPackedFiles", () => {
+  it("requires every main, types, bin and exports target in the tarball", () => {
+    const manifest = {
+      name: "@understand-anything/example",
+      main: "dist/index.js",
+      types: "dist/index.d.ts",
+      bin: { example: "bin/example.mjs" },
+      exports: {
+        ".": { types: "./dist/index.d.ts", default: "./dist/index.js" },
+        "./subpath": "./dist/subpath.js",
+      },
+    };
+    const entries = new Set([
+      "package/dist/index.js",
+      "package/dist/index.d.ts",
+      "package/bin/example.mjs",
+      "package/dist/subpath.js",
+    ]);
+    expect(() => assertPackedFiles(manifest, entries)).not.toThrow();
+  });
+
+  it("rejects a tarball that omits a declared export", () => {
+    const manifest = {
+      name: "@understand-anything/example",
+      exports: { "./subpath": "./dist/subpath.js" },
+    };
+    expect(() => assertPackedFiles(manifest, new Set())).toThrow(/dist\/subpath\.js/);
+  });
+
+  it("rejects package entry points that escape the package directory", () => {
+    expect(() =>
+      getDeclaredPackageFiles({ name: "unsafe", main: "../outside.js" }),
+    ).toThrow(/escapes the package/);
+  });
+});

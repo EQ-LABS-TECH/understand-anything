@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertPackedManifest } from "./verify-package.mjs";
+import { assertPackedFiles, assertPackedManifest } from "./verify-package.mjs";
 
 const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const rootManifest = JSON.parse(readFileSync(join(workspaceRoot, "package.json"), "utf8"));
@@ -75,6 +75,7 @@ function verifyTarball(tarball, expectedName, expectedVersion) {
   for (const entry of required) {
     if (!entries.has(entry)) throw new Error(`Tarball ${expectedName} is missing ${entry}.`);
   }
+  assertPackedFiles(packedManifest, entries);
 }
 
 const sourceRoot = resolve(workspaceRoot, "../../..");
