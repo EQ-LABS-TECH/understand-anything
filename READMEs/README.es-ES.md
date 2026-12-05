@@ -218,11 +218,11 @@ Trae CN utiliza el directorio documentado `~/.trae-cn/skills/`; el destino `trae
 
 El plugin portátil Agent Plugins se define en `marketplace/plugins/understand-anything/plugin.json`. Su marketplace asociado al repositorio está en `.agents/plugins/marketplace.json`.
 
-**Instalación local en escritorio:** agrega el marketplace local a `~/.codex/config.toml` (la ruta debe ser absoluta y apuntar a `repository root`):
+**Instalación local en escritorio:** agrega el marketplace local a `~/.codex/config.toml` (la ruta debe ser absoluta y apuntar a la raíz del repositorio):
 
 ```toml
 [marketplaces.understand_anything]
-source = "/ruta/absoluta/understand-anything/source"
+source = "/ruta/absoluta/understand-anything"
 source_type = "local"
 ```
 
@@ -236,7 +236,7 @@ Este paquete expone Skills portátiles; los hooks y subagentes específicos de o
 
 Grok Build tiene dos superficies compatibles:
 
-- **Agents Window (editor de escritorio):** igual que Cursor, copia el contenido de `repository root` en `~/.cursor/plugins/local/understand-anything/`, incluida la carpeta `.cursor-plugin/`. Reinicia Grok Build o ejecuta **Developer: Reload Window**. Grok Build admite el formato `.cursor-plugin/plugin.json`.
+- **Agents Window (editor de escritorio):** igual que Cursor, copia el contenido de la raíz del repositorio en `~/.cursor/plugins/local/understand-anything/`, incluida la carpeta `.cursor-plugin/`. Reinicia Grok Build o ejecuta **Developer: Reload Window**. Grok Build admite el formato `.cursor-plugin/plugin.json`.
 - **Terminal UI (`grok`):** ejecuta el instalador con la plataforma `grok`. Instala las Skills portátiles en `~/.agents/skills/`, directorio global que Grok reconoce. Esta vía instala Skills; no instala el paquete completo del editor de escritorio.
 
 **macOS / Linux:**
@@ -253,11 +253,11 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 ### Cursor
 
-Cursor carga los plugins locales desde `~/.cursor/plugins/local/`. Copia el contenido del directorio `repository root` de este repositorio en `~/.cursor/plugins/local/understand-anything/`, incluida la carpeta oculta `.cursor-plugin/`; después, reinicia Cursor o ejecuta **Developer: Reload Window**. La raíz del repositorio no es la raíz del plugin.
+Cursor carga los plugins locales desde `~/.cursor/plugins/local/`. Copia el contenido dla raíz de este repositorio en `~/.cursor/plugins/local/understand-anything/`, incluida la carpeta oculta `.cursor-plugin/`; después, reinicia Cursor o ejecuta **Developer: Reload Window**. La raíz del repositorio no es la raíz del plugin.
 
 ### VS Code + GitHub Copilot
 
-En VS Code, ejecuta **Chat: Install Plugin from Source** y selecciona el directorio local `repository root` de este repositorio. VS Code reconoce el manifiesto de formato Claude ubicado en `.claude-plugin/plugin.json`; la raíz del repositorio no es la raíz del plugin.
+En VS Code, ejecuta **Chat: Install Plugin from Source** y selecciona el raíz local del repositorio de este repositorio. VS Code reconoce el manifiesto de formato Claude ubicado en `.claude-plugin/plugin.json`; la raíz del repositorio también es la raíz del plugin.
 
 Para disponer de habilidades personales en todos los proyectos, ejecuta el `install.sh` anterior con la plataforma `vscode`.
 
