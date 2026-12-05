@@ -208,7 +208,7 @@ Actividades:
 
 Actividades:
 
-1. Completar documentación de arquitectura y contratos.
+1. Completar documentación de arquitectura y contratos; mantener los planes y las especificaciones de ingeniería en `docs/engineering/plans/` y `docs/engineering/specs/`, respectivamente.
 2. Documentar instalación, configuración, actualización y desinstalación.
 3. Documentar plataformas, versiones y limitaciones.
 4. Documentar APIs, dependencias y compatibilidad.
