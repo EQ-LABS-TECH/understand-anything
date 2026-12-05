@@ -87,9 +87,9 @@ function Resolve-SkillsTarget([string]$Id, [string]$DefaultTarget) {
 
 function Read-PlatformChoice {
     $ids = @($Platforms.Keys)
-    Write-Host 'Which platform are you installing for?'
+    Write-Information -InformationAction Continue 'Which platform are you installing for?'
     for ($i = 0; $i -lt $ids.Count; $i++) {
-        Write-Host ("  {0}) {1}" -f ($i + 1), $ids[$i])
+        Write-Information -InformationAction Continue ("  {0}) {1}" -f ($i + 1), $ids[$i])
     }
     $choice = Read-Host ("Choose [1-{0}]" -f $ids.Count)
     $n = 0
@@ -120,17 +120,17 @@ function Get-SkillsRoot {
 
 function Sync-Repository {
     if (Test-Path (Join-Path $RepoDir '.git')) {
-        Write-Host "-> Updating existing checkout at $RepoDir"
+        Write-Information -InformationAction Continue "-> Updating existing checkout at $RepoDir"
         git -C $RepoDir pull --ff-only
     } else {
-        Write-Host "-> Cloning $RepoUrl -> $RepoDir"
+        Write-Information -InformationAction Continue "-> Cloning $RepoUrl -> $RepoDir"
         $parent = Split-Path -Parent $RepoDir
         if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent | Out-Null }
         git clone $RepoUrl $RepoDir
     }
 }
 
-function Get-SkillNames {
+function Get-SkillName {
     $root = Get-SkillsRoot
     if (-not (Test-Path $root)) { Write-Error "Skills directory not found: $root" }
     Get-ChildItem -Path $root -Directory | Select-Object -ExpandProperty Name
@@ -145,7 +145,7 @@ function Get-ReparseItem([string]$Path) {
             return $item
         }
     } catch {
-        # Missing path or an entry that cannot be inspected.
+        Write-Verbose "Unable to inspect reparse point at '$Path': $($_.Exception.Message)"
     }
     return $null
 }
@@ -187,12 +187,17 @@ function Test-ManagedPluginLink([string]$Path) {
     return $false
 }
 
-function Remove-Reparse([string]$Path) {
+function Remove-Reparse {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
+    param([string]$Path)
     $item = Get-ReparseItem $Path
     if ($null -ne $item) {
         if (Test-ManagedPluginLink $Path) {
-            $item.Delete()
-            return $true
+            if ($PSCmdlet.ShouldProcess($Path, 'Remove installer-managed junction/symlink')) {
+                $item.Delete()
+                return $true
+            }
+            return $false
         }
         Write-Warning "Leaving unrelated junction/symlink untouched: $Path"
         return $false
@@ -202,7 +207,9 @@ function Remove-Reparse([string]$Path) {
     return $false
 }
 
-function New-Junction([string]$LinkPath, [string]$TargetPath) {
+function New-Junction {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
+    param([string]$LinkPath, [string]$TargetPath)
     $item = Get-ReparseItem $LinkPath
     if ($null -ne $item) {
         $existingTarget = @($item.Target) -join ''
@@ -213,30 +220,36 @@ function New-Junction([string]$LinkPath, [string]$TargetPath) {
         if (-not (Test-ManagedPluginLink $LinkPath)) {
             Write-Error "Refusing to replace unrelated junction/symlink at $LinkPath -> $existingTarget"
         }
+        if (-not $PSCmdlet.ShouldProcess($LinkPath, 'Replace installer-managed junction/symlink')) { return }
         $item.Delete()
     } elseif (Test-Path -LiteralPath $LinkPath) {
         Write-Error "Refusing to overwrite $LinkPath - it is a real file/directory, not a junction. Move or remove it first."
     }
-    New-Item -ItemType Junction -Path $LinkPath -Target $TargetPath | Out-Null
+    if ($PSCmdlet.ShouldProcess($LinkPath, "Create junction to $TargetPath")) {
+        New-Item -ItemType Junction -Path $LinkPath -Target $TargetPath | Out-Null
+    }
 }
 
-function New-SkillLinks([string]$Target, [string]$Style) {
+function New-SkillLink {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
+    param([string]$Target, [string]$Style)
     $root = Get-SkillsRoot
+    if (-not $PSCmdlet.ShouldProcess($Target, "Create $Style skill links")) { return }
     if (-not (Test-Path $Target)) { New-Item -ItemType Directory -Path $Target | Out-Null }
 
     switch ($Style) {
         'per-skill' {
-            foreach ($skill in Get-SkillNames) {
+            foreach ($skill in Get-SkillName) {
                 $link = Join-Path $Target $skill
                 $src  = Join-Path $root $skill
-                New-Junction $link $src
-                Write-Host "  OK $link -> $src"
+                New-Junction $link $src -Confirm:$false
+                Write-Information -InformationAction Continue "  OK $link -> $src"
             }
         }
         'folder' {
             $link = Join-Path $Target 'understand-anything'
-            New-Junction $link $root
-            Write-Host "  OK $link -> $root"
+            New-Junction $link $root -Confirm:$false
+            Write-Information -InformationAction Continue "  OK $link -> $root"
         }
         default { Write-Error "Unknown style: $Style" }
     }
@@ -259,8 +272,11 @@ function Test-SharedSkillsTarget([string]$Target) {
     }
 }
 
-function Remove-SkillLinks([string]$Target, [string]$Style) {
+function Remove-SkillLink {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
+    param([string]$Target, [string]$Style)
     if (-not (Test-Path $Target)) { return }
+    if (-not $PSCmdlet.ShouldProcess($Target, "Remove $Style skill links")) { return }
     if ((Test-SharedSkillsTarget $Target) -and $env:UA_FORCE_UNINSTALL_SHARED -ne '1') {
         Write-Warning "$Target is shared by multiple platforms; keeping its links. Set UA_FORCE_UNINSTALL_SHARED=1 to remove them."
         return
@@ -269,8 +285,8 @@ function Remove-SkillLinks([string]$Target, [string]$Style) {
         'per-skill' {
             $skillsRoot = Get-SkillsRoot
             if (Test-Path $skillsRoot) {
-                foreach ($skill in Get-SkillNames) {
-                    Remove-Reparse (Join-Path $Target $skill) | Out-Null
+                foreach ($skill in Get-SkillName) {
+                    Remove-Reparse (Join-Path $Target $skill) -Confirm:$false | Out-Null
                 }
             } else {
                 # Checkout is gone - scan the target dir for stale links pointing
@@ -279,25 +295,28 @@ function Remove-SkillLinks([string]$Target, [string]$Style) {
                     if ($_.LinkType -eq 'Junction' -or $_.LinkType -eq 'SymbolicLink') {
                         if ((Test-ManagedPluginLink $_.FullName) -and
                             ((@($_.Target) -join '') -match 'marketplace[\\/]+plugins[\\/]+understand-anything[\\/]+skills[\\/]+')) {
-                            Remove-Reparse $_.FullName | Out-Null
+                            Remove-Reparse $_.FullName -Confirm:$false | Out-Null
                         }
                     }
                 }
             }
         }
         'folder' {
-            Remove-Reparse (Join-Path $Target 'understand-anything') | Out-Null
+            Remove-Reparse (Join-Path $Target 'understand-anything') -Confirm:$false | Out-Null
         }
     }
 }
 
-function Link-Plugin-Root {
+function New-PluginRootLink {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
     if ((Get-ReparseItem $PluginLink) -or (Test-Path -LiteralPath $PluginLink)) {
-        Write-Host "  * $PluginLink already exists, leaving as-is"
+        Write-Information -InformationAction Continue "  * $PluginLink already exists, leaving as-is"
     } else {
         $src = $script:PluginRoot
-        New-Item -ItemType Junction -Path $PluginLink -Target $src | Out-Null
-        Write-Host "  OK $PluginLink -> $src"
+        if ($PSCmdlet.ShouldProcess($PluginLink, "Create junction to $src")) {
+            New-Item -ItemType Junction -Path $PluginLink -Target $src | Out-Null
+        }
+        Write-Information -InformationAction Continue "  OK $PluginLink -> $src"
     }
 }
 
@@ -310,18 +329,21 @@ function Get-FileSha256([string]$Path) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
-function Cmd-Install([string]$Id) {
+function Install-Platform {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
+    param([string]$Id)
     $cfg = Resolve-Platform $Id
+    if (-not $PSCmdlet.ShouldProcess("Platform $Id", 'Install Understand-Anything')) { return }
     Sync-Repository
     if (-not (Resolve-PluginRoot)) { Write-Error "Plugin directory not found under $RepoDir or $RepoDir\source" }
     $target = Resolve-SkillsTarget $Id $cfg.Target
-    Write-Host "-> Linking skills for $Id ($($cfg.Style) -> $target)"
-    New-SkillLinks $target $cfg.Style
-    Write-Host '-> Linking universal plugin root'
-    Link-Plugin-Root
+    Write-Information -InformationAction Continue "-> Linking skills for $Id ($($cfg.Style) -> $target)"
+    New-SkillLink $target $cfg.Style -Confirm:$false
+    Write-Information -InformationAction Continue '-> Linking universal plugin root'
+    New-PluginRootLink -Confirm:$false
 
     if ($Id -eq 'kiro') {
-        Write-Host '-> Creating Kiro agent configuration'
+        Write-Information -InformationAction Continue '-> Creating Kiro agent configuration'
         $agentsDir = Join-Path $HOME '.kiro\agents'
         if (-not (Test-Path $agentsDir)) { New-Item -ItemType Directory -Path $agentsDir | Out-Null }
         $pluginRoot = $script:PluginRoot
@@ -360,34 +382,37 @@ function Cmd-Install([string]$Id) {
         [System.IO.File]::WriteAllText($agentTemp, ($agent | ConvertTo-Json -Depth 5))
         Move-Item -LiteralPath $agentTemp -Destination $agentJson -Force
         [System.IO.File]::WriteAllText($agentMarker, (Get-FileSha256 $agentJson))
-        Write-Host "  OK $agentJson"
+        Write-Information -InformationAction Continue "  OK $agentJson"
     }
 
-    Write-Host "`nOK Installed Understand-Anything for $Id"
-    Write-Host '  Restart your CLI or IDE to pick up the skills.'
+    Write-Information -InformationAction Continue "`nOK Installed Understand-Anything for $Id"
+    Write-Information -InformationAction Continue '  Restart your CLI or IDE to pick up the skills.'
     if ($Id -eq 'codex') {
-        Write-Host "`n  Tip: Codex invokes skills with `$ instead of / - type `$understand, not /understand."
+        Write-Information -InformationAction Continue "`n  Tip: Codex invokes skills with `$ instead of / - type `$understand, not /understand."
     }
     if ($Id -eq 'vscode') {
-        Write-Host "`n  Tip: to install the full plugin in VS Code, run Chat: Install Plugin from Source"
-        Write-Host '       and select the repository root in this checkout.'
+        Write-Information -InformationAction Continue "`n  Tip: to install the full plugin in VS Code, run Chat: Install Plugin from Source"
+        Write-Information -InformationAction Continue '       and select the repository root in this checkout.'
     }
     if ($Id -eq 'kiro') {
-        Write-Host "`n  Usage: kiro-cli chat --agent understand `"Analyze this project`""
+        Write-Information -InformationAction Continue "`n  Usage: kiro-cli chat --agent understand `"Analyze this project`""
     }
     if ($Id -eq 'devin') {
-        Write-Host "`n  Tip: for auto-update hooks and the namespaced /understand-anything:* skills,"
-        Write-Host '       install as a Devin plugin instead:'
-        Write-Host '       devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything'
+        Write-Information -InformationAction Continue "`n  Tip: for auto-update hooks and the namespaced /understand-anything:* skills,"
+        Write-Information -InformationAction Continue '       install as a Devin plugin instead:'
+        Write-Information -InformationAction Continue '       devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything'
     }
 }
 
-function Cmd-Uninstall([string]$Id) {
+function Uninstall-Platform {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
+    param([string]$Id)
     $cfg = Resolve-Platform $Id
+    if (-not $PSCmdlet.ShouldProcess("Platform $Id", 'Uninstall Understand-Anything')) { return }
     Resolve-PluginRoot | Out-Null
-    Write-Host "-> Removing skill links for $Id"
+    Write-Information -InformationAction Continue "-> Removing skill links for $Id"
     $target = Resolve-SkillsTarget $Id $cfg.Target
-    Remove-SkillLinks $target $cfg.Style
+    Remove-SkillLink $target $cfg.Style -Confirm:$false
     if ($Id -eq 'kiro') {
         $agentJson = Join-Path $HOME '.kiro\agents\understand.json'
         $agentMarker = "$agentJson.understand-anything.sha256"
@@ -399,7 +424,7 @@ function Cmd-Uninstall([string]$Id) {
             if (-not $agentItem.PSIsContainer -and -not $markerItem.PSIsContainer -and
                 (Get-Content -LiteralPath $agentMarker -Raw).Trim() -eq (Get-FileSha256 $agentJson)) {
                 Remove-Item -LiteralPath $agentJson, $agentMarker -Force
-                Write-Host "  OK removed installer-managed $agentJson"
+                Write-Information -InformationAction Continue "  OK removed installer-managed $agentJson"
             } else {
                 Write-Warning "Kiro agent config or ownership marker is not an intact installer-managed file; leaving it untouched: $agentJson"
             }
@@ -408,27 +433,30 @@ function Cmd-Uninstall([string]$Id) {
         }
     }
     if ($env:UA_FORCE_UNINSTALL_SHARED -eq '1') {
-        if (Remove-Reparse $PluginLink) { Write-Host "  OK removed $PluginLink" }
+        if (Remove-Reparse $PluginLink -Confirm:$false) { Write-Information -InformationAction Continue "  OK removed $PluginLink" }
     } else {
         Write-Warning "Keeping the universal plugin-root link. Set UA_FORCE_UNINSTALL_SHARED=1 to remove shared links."
     }
     if (Test-Path $RepoDir) {
-        Write-Host "`nThe checkout at $RepoDir was kept (other platforms may still use it)."
-        Write-Host "To remove it: Remove-Item -Recurse -Force '$RepoDir'"
+        Write-Information -InformationAction Continue "`nThe checkout at $RepoDir was kept (other platforms may still use it)."
+        Write-Information -InformationAction Continue "To remove it: Remove-Item -Recurse -Force '$RepoDir'"
     }
 }
 
-function Cmd-Update {
+function Update-Repository {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
     if (-not (Test-Path (Join-Path $RepoDir '.git'))) {
         Write-Error "No installation found at $RepoDir. Run install first."
     }
-    git -C $RepoDir pull --ff-only
-    Write-Host 'OK Updated.'
+    if ($PSCmdlet.ShouldProcess($RepoDir, 'Update repository from remote')) {
+        git -C $RepoDir pull --ff-only
+    }
+    Write-Information -InformationAction Continue 'OK Updated.'
 }
 
 if ($Help) { Show-Usage; return }
-if ($Update) { Cmd-Update; return }
-if ($Uninstall) { Cmd-Uninstall $Uninstall; return }
+if ($Update) { Update-Repository; return }
+if ($Uninstall) { Uninstall-Platform $Uninstall; return }
 
 if (-not $Platform) { $Platform = Read-PlatformChoice }
-Cmd-Install $Platform
+Install-Platform $Platform
