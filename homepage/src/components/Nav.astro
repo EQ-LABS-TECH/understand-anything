@@ -1,5 +1,6 @@
 ---
 const githubUrl = 'https://github.com/Egonex-AI/Understand-Anything';
+const baseUrl = import.meta.env.BASE_URL;
 const egonexProductUrl = 'https://www.egonex.ai/';
 const egonexShopUrl = 'https://egonex.shop/';
 const configuredMotherSiteUrl = (import.meta.env.PUBLIC_MOTHER_SITE_URL ?? '')
@@ -25,7 +26,7 @@ const navigation = {
   <nav class="brand-nav" aria-label="Primary navigation">
     <a class="brand-home" href={motherHomeUrl} data-mother-site-link aria-label="EgonexAI home">
       <img
-        src="/assets/egonexai/egonex-logo.png"
+        src={`${baseUrl}assets/egonexai/egonex-logo.png`}
         width="28"
         height="28"
         alt=""
@@ -54,7 +55,7 @@ const navigation = {
             <strong>Egonex Shop</strong>
             <span>Things and services people sell on Egonex</span>
           </a>
-          <a href="/" role="menuitem" aria-current="page">
+          <a href={baseUrl} role="menuitem" aria-current="page">
             <strong>Understand Anything</strong>
             <span>Understand codebases through guided context</span>
           </a>
@@ -110,7 +111,7 @@ const navigation = {
           <strong>Egonex Shop</strong>
           <span>Things and services people sell on Egonex</span>
         </a>
-        <a href="/" aria-current="page">
+        <a href={baseUrl} aria-current="page">
           <strong>Understand Anything</strong>
           <span>Understand codebases through guided context</span>
         </a>
