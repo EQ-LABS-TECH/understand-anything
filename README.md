@@ -108,7 +108,7 @@ Point `/understand-knowledge` at a [Karpathy-pattern LLM wiki](https://gist.gith
 ### 1. Install the plugin
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -188,7 +188,7 @@ Understand-Anything works across multiple AI coding platforms.
 ### Claude Code (Native)
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -198,14 +198,14 @@ Understand-Anything works across multiple AI coding platforms.
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash
 # or skip the prompt by passing the platform:
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s codex
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s codex
 ```
 
 **Windows (PowerShell):**
 ```powershell
-iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1 | iex
 ```
 
 The installer clones the plugin repository to `~/.understand-anything/repo` and creates the right symlinks for the chosen platform. Restart your CLI/IDE afterwards.
@@ -220,17 +220,17 @@ For a non-default target, set `UA_SKILLS_DIR` before running the installer; use 
 The `openclaw` and `nanobot` installer targets use their default state/workspace directories. If either product is configured with a custom state directory or workspace, install the skill into that configured location instead.
 Trae CN uses the documented `~/.trae-cn/skills/` directory; the existing `trae` target remains for the international edition.
 - Update later:
-  - macOS / Linux: `./source/install.sh --update`
-  - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Update`
+  - macOS / Linux: `./install.sh --update`
+  - Windows: `& "$HOME/.understand-anything/repo/install.ps1" -Update`
 - Uninstall:
-  - macOS / Linux: `./source/install.sh --uninstall <platform>`
-  - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Uninstall <platform>`
+  - macOS / Linux: `./install.sh --uninstall <platform>`
+  - Windows: `& "$HOME/.understand-anything/repo/install.ps1" -Uninstall <platform>`
 
 ### ChatGPT (Desktop / Work)
 
-The portable Agent Plugin is defined by `source/marketplace/plugins/understand-anything/plugin.json`. Its repository-scoped marketplace is `source/.agents/plugins/marketplace.json`.
+The portable Agent Plugin is defined by `marketplace/plugins/understand-anything/plugin.json`. Its repository-scoped marketplace is `.agents/plugins/marketplace.json`.
 
-**Local desktop installation:** add the local marketplace to `~/.codex/config.toml` (the path must be absolute and point to `source/`):
+**Local desktop installation:** add the local marketplace to `~/.codex/config.toml` (the path must be absolute and point to `repository root`):
 
 ```toml
 [marketplaces.understand_anything]
@@ -240,7 +240,7 @@ source_type = "local"
 
 Restart the ChatGPT desktop app, open **Plugins**, and install **Understand Anything** from the configured marketplace.
 
-**Workspace installation:** a workspace admin can import the GitHub marketplace from **Admin → Plugins → Add → Import marketplace**. Set Source to `https://github.com/EQ-LABS-TECH/understand-anything` and Path to `source` (the directory containing `.agents/plugins/marketplace.json`). Workspace import requires admin access.
+**Workspace installation:** a workspace admin can import the GitHub marketplace from **Admin → Plugins → Add → Import marketplace**. Set Source to `https://github.com/EQ-LABS-TECH/understand-anything` and Path to `.` (the directory containing `.agents/plugins/marketplace.json`). Workspace import requires admin access.
 
 This package exposes portable Skills; platform-specific hooks and subagents are not part of the ChatGPT portable format.
 
@@ -248,41 +248,41 @@ This package exposes portable Skills; platform-specific hooks and subagents are 
 
 Grok Build has two supported surfaces:
 
-- **Agents Window (desktop editor):** like Cursor, copy the contents of `source/` into `~/.cursor/plugins/local/understand-anything/`, including `.cursor-plugin/`. Restart Grok Build or run **Developer: Reload Window**. Grok Build supports the `.cursor-plugin/plugin.json` format.
+- **Agents Window (desktop editor):** like Cursor, copy the contents of `repository root` into `~/.cursor/plugins/local/understand-anything/`, including `.cursor-plugin/`. Restart Grok Build or run **Developer: Reload Window**. Grok Build supports the `.cursor-plugin/plugin.json` format.
 - **Terminal UI (`grok`):** run the one-line installer with the `grok` platform. It installs the portable Skills into `~/.agents/skills/`, which Grok discovers globally. This installer path provides Skills; it does not install the full desktop plugin bundle.
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s grok
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s grok
 ```
 
 **Windows (PowerShell):**
 ```powershell
-iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1 | iex
 # Then select grok, or use the locally cloned installer:
-& "$HOME/.understand-anything/repo/source/install.ps1" grok
+& "$HOME/.understand-anything/repo/install.ps1" grok
 ```
 
 ### Cursor
 
-Cursor loads local plugins from `~/.cursor/plugins/local/`. Copy the contents of this repository's `source/` directory into `~/.cursor/plugins/local/understand-anything/`, including the hidden `.cursor-plugin/` directory, then restart Cursor or run **Developer: Reload Window**. The repository root is not the plugin root.
+Cursor loads local plugins from `~/.cursor/plugins/local/`. Copy the contents of this repository's `repository root` directory into `~/.cursor/plugins/local/understand-anything/`, including the hidden `.cursor-plugin/` directory, then restart Cursor or run **Developer: Reload Window**. The repository root is the plugin root.
 
 ### VS Code + GitHub Copilot
 
-Run **Chat: Install Plugin from Source** in VS Code and select this repository's local `source/` directory. VS Code recognizes the Claude-format manifest at `source/.claude-plugin/plugin.json`; the repository root is not the plugin root.
+Run **Chat: Install Plugin from Source** in VS Code and select this repository's local `repository root` directory. VS Code recognizes the Claude-format manifest at `.claude-plugin/plugin.json`; the repository root is the plugin root.
 
 For personal skills (available across all projects), run the `install.sh` above with the `vscode` platform.
 
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source
+copilot plugin install EQ-LABS-TECH/understand-anything
 ```
 
 ### Kiro CLI / IDE
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s kiro
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s kiro
 ```
 
 After installation:
@@ -299,7 +299,7 @@ Devin support comes in two parts: a **plugin** that generates graphs, and an opt
 
 ```bash
 devin auth login   # plugin management requires sign-in
-devin plugins install EQ-LABS-TECH/understand-anything#source/marketplace/plugins/understand-anything
+devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything
 ```
 
 Then, in any project:
@@ -355,7 +355,7 @@ Antigravity is grouped under Google/Gemini. It remains a separate installer targ
 #### Microsoft
 | Product | Environment | Status | Install Method |
 |---------|-------------|--------|----------------|
-| Copilot | VS Code | ✅ Supported | Install from source (`source/`) |
+| Copilot | VS Code | ✅ Supported | Install from source (`repository root`) |
 | Copilot | Copilot CLI | ✅ Supported | Plugin install |
 
 #### Other compatible platforms

@@ -106,7 +106,7 @@ Apunta `/understand-knowledge` a un [wiki LLM con patrón Karpathy](https://gist
 ### 1. Instala el plugin
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -184,7 +184,7 @@ Understand-Anything funciona en múltiples plataformas de codificación con IA.
 ### Claude Code (Nativo)
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -192,14 +192,14 @@ Understand-Anything funciona en múltiples plataformas de codificación con IA.
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash
 # o pasa la plataforma directamente para saltar el prompt:
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s codex
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s codex
 ```
 
 **Windows (PowerShell):**
 ```powershell
-iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1 | iex
 ```
 
 El instalador clona el repositorio del plugin en `~/.understand-anything/repo` y crea los enlaces simbólicos correspondientes para la plataforma elegida. Reinicia tu CLI/IDE al terminar. Para rutas personalizadas, define `UA_SKILLS_DIR` antes de instalar y conserva el mismo valor al desinstalar. Kimi respeta automáticamente `KIMI_CODE_HOME` y utiliza su subdirectorio `skills/`. Para OpenClaw, configura `UA_SKILLS_DIR` con una raíz `skills.load.extraDirs` y autoriza el destino real en `skills.load.allowSymlinkTargets`; para Nanobot, apunta a `<workspace-configurado>/skills/`.
@@ -211,14 +211,14 @@ El instalador clona el repositorio del plugin en `~/.understand-anything/repo` y
 - Valores soportados de `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
 Los destinos de instalación `openclaw` y `nanobot` utilizan sus directorios predeterminados de estado/workspace. Si alguno está configurado con un directorio de estado o workspace personalizado, instala la Skill en esa ubicación configurada.
 Trae CN utiliza el directorio documentado `~/.trae-cn/skills/`; el destino `trae` se conserva para la edición internacional.
-- Actualizar más adelante: `./source/install.sh --update`
-- Desinstalar: `./source/install.sh --uninstall <platform>`
+- Actualizar más adelante: `./install.sh --update`
+- Desinstalar: `./install.sh --uninstall <platform>`
 
 ### ChatGPT (Desktop / Work)
 
-El plugin portátil Agent Plugins se define en `source/marketplace/plugins/understand-anything/plugin.json`. Su marketplace asociado al repositorio está en `source/.agents/plugins/marketplace.json`.
+El plugin portátil Agent Plugins se define en `marketplace/plugins/understand-anything/plugin.json`. Su marketplace asociado al repositorio está en `.agents/plugins/marketplace.json`.
 
-**Instalación local en escritorio:** agrega el marketplace local a `~/.codex/config.toml` (la ruta debe ser absoluta y apuntar a `source/`):
+**Instalación local en escritorio:** agrega el marketplace local a `~/.codex/config.toml` (la ruta debe ser absoluta y apuntar a `repository root`):
 
 ```toml
 [marketplaces.understand_anything]
@@ -228,7 +228,7 @@ source_type = "local"
 
 Reinicia la aplicación de escritorio de ChatGPT, abre **Plugins** e instala **Understand Anything** desde el marketplace configurado.
 
-**Instalación en un workspace:** un administrador puede importar el marketplace de GitHub desde **Admin → Plugins → Add → Import marketplace**. Configura Source como `https://github.com/EQ-LABS-TECH/understand-anything` y Path como `source` (el directorio que contiene `.agents/plugins/marketplace.json`). Esta importación requiere permisos de administrador.
+**Instalación en un workspace:** un administrador puede importar el marketplace de GitHub desde **Admin → Plugins → Add → Import marketplace**. Configura Source como `https://github.com/EQ-LABS-TECH/understand-anything` y Path como `.` (el directorio que contiene `.agents/plugins/marketplace.json`). Esta importación requiere permisos de administrador.
 
 Este paquete expone Skills portátiles; los hooks y subagentes específicos de otras plataformas no forman parte del formato portátil de ChatGPT.
 
@@ -236,41 +236,41 @@ Este paquete expone Skills portátiles; los hooks y subagentes específicos de o
 
 Grok Build tiene dos superficies compatibles:
 
-- **Agents Window (editor de escritorio):** igual que Cursor, copia el contenido de `source/` en `~/.cursor/plugins/local/understand-anything/`, incluida la carpeta `.cursor-plugin/`. Reinicia Grok Build o ejecuta **Developer: Reload Window**. Grok Build admite el formato `.cursor-plugin/plugin.json`.
+- **Agents Window (editor de escritorio):** igual que Cursor, copia el contenido de `repository root` en `~/.cursor/plugins/local/understand-anything/`, incluida la carpeta `.cursor-plugin/`. Reinicia Grok Build o ejecuta **Developer: Reload Window**. Grok Build admite el formato `.cursor-plugin/plugin.json`.
 - **Terminal UI (`grok`):** ejecuta el instalador con la plataforma `grok`. Instala las Skills portátiles en `~/.agents/skills/`, directorio global que Grok reconoce. Esta vía instala Skills; no instala el paquete completo del editor de escritorio.
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s grok
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s grok
 ```
 
 **Windows (PowerShell):**
 ```powershell
-iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1 | iex
 # Después selecciona grok, o usa el instalador del repositorio clonado:
-& "$HOME/.understand-anything/repo/source/install.ps1" grok
+& "$HOME/.understand-anything/repo/install.ps1" grok
 ```
 
 ### Cursor
 
-Cursor carga los plugins locales desde `~/.cursor/plugins/local/`. Copia el contenido del directorio `source/` de este repositorio en `~/.cursor/plugins/local/understand-anything/`, incluida la carpeta oculta `.cursor-plugin/`; después, reinicia Cursor o ejecuta **Developer: Reload Window**. La raíz del repositorio no es la raíz del plugin.
+Cursor carga los plugins locales desde `~/.cursor/plugins/local/`. Copia el contenido del directorio `repository root` de este repositorio en `~/.cursor/plugins/local/understand-anything/`, incluida la carpeta oculta `.cursor-plugin/`; después, reinicia Cursor o ejecuta **Developer: Reload Window**. La raíz del repositorio no es la raíz del plugin.
 
 ### VS Code + GitHub Copilot
 
-En VS Code, ejecuta **Chat: Install Plugin from Source** y selecciona el directorio local `source/` de este repositorio. VS Code reconoce el manifiesto de formato Claude ubicado en `source/.claude-plugin/plugin.json`; la raíz del repositorio no es la raíz del plugin.
+En VS Code, ejecuta **Chat: Install Plugin from Source** y selecciona el directorio local `repository root` de este repositorio. VS Code reconoce el manifiesto de formato Claude ubicado en `.claude-plugin/plugin.json`; la raíz del repositorio no es la raíz del plugin.
 
 Para disponer de habilidades personales en todos los proyectos, ejecuta el `install.sh` anterior con la plataforma `vscode`.
 
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source
+copilot plugin install EQ-LABS-TECH/understand-anything
 ```
 
 ### Kiro CLI / IDE
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s kiro
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s kiro
 ```
 
 Tras la instalación:
@@ -309,7 +309,7 @@ Antigravity se agrupa bajo Google/Gemini. Conserva un identificador de instalaci
 #### Microsoft
 | Producto | Entorno | Estado | Método de instalación |
 |----------|---------|--------|-----------------------|
-| Copilot | VS Code | ✅ Soportado | Instalar desde `source/` |
+| Copilot | VS Code | ✅ Soportado | Instalar desde `repository root` |
 | Copilot | Copilot CLI | ✅ Soportado | Instalación de plugin |
 
 #### Otras plataformas compatibles

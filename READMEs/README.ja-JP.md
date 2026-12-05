@@ -107,7 +107,7 @@ Understand Anything は [Claude Code Plugin](https://code.claude.com/docs/en/plu
 ### 1. プラグインをインストール
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -187,7 +187,7 @@ Understand-Anythingは複数のAIコーディングプラットフォームで�
 ### Claude Code（ネイティブ）
 
 ```bash
-/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/.claude-plugin/marketplace.json
+/plugin marketplace add https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/.claude-plugin/marketplace.json
 /plugin install understand-anything
 ```
 
@@ -195,14 +195,14 @@ Understand-Anythingは複数のAIコーディングプラットフォームで�
 
 **macOS / Linux：**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash
 # プラットフォームを直接指定して対話プロンプトをスキップすることもできます：
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s codex
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s codex
 ```
 
 **Windows（PowerShell）：**
 ```powershell
-iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1 | iex
 ```
 
 インストーラーはリポジトリを `~/.understand-anything/repo` にクローンし、選択したプラットフォーム用のシンボリックリンクを作成します。完了後はCLI/IDEを再起動してください。
@@ -211,29 +211,29 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 - サポートされる `<platform>` 値：`gemini`、`grok`、`codex`、`opencode`、`pi`、`openclaw`、`antigravity`、`vibe`、`vscode`、`hermes`、`cline`、`kimi`、`trae`、`nanobot`、`kiro`、 `devin`、`trae-cn`
 Trae CN は `~/.trae-cn/skills/` を使用し、`trae` は国際版用に維持します。
-- 後で更新：`./source/install.sh --update`
-- アンインストール：`./source/install.sh --uninstall <platform>`
+- 後で更新：`./install.sh --update`
+- アンインストール：`./install.sh --uninstall <platform>`
 
 ### Cursor
 
-Cursorはローカルプラグインを `~/.cursor/plugins/local/` から読み込みます。このリポジトリの `source/` の内容を、隠しフォルダー `.cursor-plugin/` も含めて `~/.cursor/plugins/local/understand-anything/` にコピーし、Cursorを再起動するか **Developer: Reload Window** を実行してください。リポジトリのルートはプラグインのルートではありません。
+Cursorはローカルプラグインを `~/.cursor/plugins/local/` から読み込みます。このリポジトリの `repository root` の内容を、隠しフォルダー `.cursor-plugin/` も含めて `~/.cursor/plugins/local/understand-anything/` にコピーし、Cursorを再起動するか **Developer: Reload Window** を実行してください。リポジトリのルートはプラグインのルートではありません。
 
 ### VS Code + GitHub Copilot
 
-VS Codeで **Chat: Install Plugin from Source** を実行し、このリポジトリ内のローカル `source/` ディレクトリを選択してください。VS Codeは `source/.claude-plugin/plugin.json` のClaude形式マニフェストを認識します。リポジトリのルートではなく `source/` を選択してください。
+VS Codeで **Chat: Install Plugin from Source** を実行し、このリポジトリ内のローカル `repository root` ディレクトリを選択してください。VS Codeは `.claude-plugin/plugin.json` のClaude形式マニフェストを認識します。リポジトリのルートではなく `repository root` を選択してください。
 
 全プロジェクトで使用するパーソナルスキルは、上記の `install.sh` を `vscode` プラットフォームで実行してください。
 
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything:source
+copilot plugin install EQ-LABS-TECH/understand-anything
 ```
 
 ### Kiro CLI / IDE
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/source/install.sh | bash -s kiro
+curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh | bash -s kiro
 ```
 
 インストール後：
@@ -275,7 +275,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 | 製品 | 環境 | ステータス | インストール方法 |
 |---|---|---|---|
-| Copilot | VS Code | サポート | Install from `source/` |
+| Copilot | VS Code | サポート | Install from `repository root` |
 | Copilot | Copilot CLI | サポート | Plugin install |
 
 #### その他の対応プラットフォーム
