@@ -124,6 +124,7 @@ if (!process.argv.includes("--confirm-stage")) {
 
 assertMinimum(process.versions.node, "22.14.0", "Node.js");
 assertMinimum(run("npm", ["--version"], { capture: true }), "11.15.0", "npm CLI");
+run("tar", ["--version"], { capture: true });
 const pnpmVersion = run("pnpm", ["--version"], { capture: true });
 if (pnpmVersion !== "10.6.2") {
   throw new Error(`This workspace requires pnpm 10.6.2; found ${pnpmVersion}.`);
