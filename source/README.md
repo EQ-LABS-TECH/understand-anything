@@ -193,7 +193,7 @@ Understand-Anything works across multiple AI coding platforms.
 ```
 
 
-### One-line install (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Nanobot / Kiro / Devin)
+### One-line install (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro / Devin)
 
 
 **macOS / Linux:**
@@ -212,7 +212,8 @@ The installer clones the repo to `~/.understand-anything/repo` and creates the r
 
 > **Note on invoking skills:** the invocation prefix differs per platform. Most platforms use slash commands (`/understand`), but **Codex uses `$` instead** — type `$understand`, not `/understand`. If neither prefix is recognized on your platform, just ask in plain language: *"Use the understand skill to analyze this project."*
 
-- Supported `<platform>` values: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`
+- Supported `<platform>` values: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
+Trae CN uses the documented `~/.trae-cn/skills/` directory; the existing `trae` target remains for the international edition.
 - Update later:
   - macOS / Linux: `./source/install.sh --update`
   - Windows: `& "$HOME/.understand-anything/repo/source/install.ps1" -Update`
@@ -352,6 +353,7 @@ Antigravity is grouped under Google/Gemini. It remains a separate installer targ
 | Cline | IDE | ✅ Supported | `install.sh cline` |
 | KIMI | CLI | ✅ Supported | `install.sh kimi` |
 | Trae | IDE | ✅ Supported | `install.sh trae` |
+| Trae (China edition) | CLI / IDE | ✅ Supported | `install.sh trae-cn` |
 | Nanobot | CLI | ✅ Supported | `install.sh nanobot` |
 | Kiro | CLI / IDE | ✅ Supported | `install.sh kiro` |
 | Devin | Platform | ✅ Supported | `devin plugins install` or `install.sh devin` |

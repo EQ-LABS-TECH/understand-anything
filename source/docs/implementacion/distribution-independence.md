@@ -373,3 +373,11 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 - Anthropic agrupa Claude Code; Microsoft agrupa GitHub Copilot para VS Code y Copilot CLI.
 - Las demás plataformas se conservan en una sección separada de compatibilidad, sin atribuirlas a los cinco proveedores principales.
 - Esta clasificación es documental: no cambia IDs, rutas, manifiestos ni comportamiento de los instaladores.
+
+
+### 9.16 Trae IDE: destinos internacional y China
+
+- Se conserva `trae` con destino global `~/.trae/skills` para la edición internacional de Trae IDE.
+- Se añade `trae-cn` con destino global `~/.trae-cn/skills` para la edición de China, según la documentación oficial de Trae CN.
+- Ambos destinos usan el mismo formato Agent Skills y la misma implementación compartida; el identificador separado evita asumir que ambas distribuciones comparten el directorio global.
+- La documentación internacional consultada describe el formato y el soporte de Skills, pero no publica una ruta global en texto accesible. Por ello, `~/.trae/skills` se mantiene como destino existente de compatibilidad, sin presentarlo como ruta global confirmada por la documentación oficial internacional.
