@@ -88,6 +88,7 @@ const PLUGIN_MANIFESTS = [
   ".cursor-plugin/plugin.json",
   ".copilot-plugin/plugin.json",
   ".github/plugin/plugin.json",
+  "marketplace/plugins/understand-anything/.claude-plugin/plugin.json",
   "marketplace/plugins/understand-anything/plugin.json",
 ];
 
