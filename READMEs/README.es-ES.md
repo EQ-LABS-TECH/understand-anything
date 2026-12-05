@@ -309,7 +309,7 @@ Antigravity se agrupa bajo Google/Gemini. Conserva un identificador de instalaci
 #### Microsoft
 | Producto | Entorno | Estado | Método de instalación |
 |----------|---------|--------|-----------------------|
-| Copilot | VS Code | ✅ Soportado | Instalar desde `repository root` |
+| Copilot | VS Code | ✅ Soportado | Instalar desde la raíz del repositorio |
 | Copilot | Copilot CLI | ✅ Soportado | Instalación de plugin |
 
 #### Otras plataformas compatibles
