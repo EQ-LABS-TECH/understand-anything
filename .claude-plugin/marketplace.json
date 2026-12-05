@@ -12,7 +12,7 @@
       "source": {
         "source": "git-subdir",
         "url": "EQ-LABS-TECH/understand-anything",
-        "path": "source/marketplace/plugins/understand-anything"
+        "path": "marketplace/plugins/understand-anything"
       }
     }
   ]

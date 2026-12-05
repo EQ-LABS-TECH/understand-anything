@@ -4,10 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'source/homepage/**'
-      - 'source/marketplace/plugins/understand-anything/packages/dashboard/**'
-      - 'source/marketplace/plugins/understand-anything/packages/core/**'
-      - 'source/.github/workflows/deploy-homepage.yml'
+      - 'homepage/**'
+      - 'marketplace/plugins/understand-anything/packages/dashboard/**'
+      - 'marketplace/plugins/understand-anything/packages/core/**'
+      - '.github/workflows/deploy-homepage.yml'
   workflow_dispatch:
 
 permissions:
@@ -30,33 +30,30 @@ jobs:
           node-version: 22
           cache: pnpm
           cache-dependency-path: |
-            source/pnpm-lock.yaml
-            source/marketplace/plugins/understand-anything/pnpm-lock.yaml
+            pnpm-lock.yaml
+            marketplace/plugins/understand-anything/pnpm-lock.yaml
       - name: Install dependencies
-        working-directory: source
-        run: pnpm install
+                run: pnpm install
       - name: Install plugin workspace dependencies
-        working-directory: source/marketplace/plugins/understand-anything
+        working-directory: marketplace/plugins/understand-anything
         run: pnpm install
       - name: Build homepage
-        working-directory: source
-        run: pnpm --filter homepage build
+                run: pnpm --filter homepage build
       - name: Build core
-        working-directory: source/marketplace/plugins/understand-anything
+        working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/core build
       - name: Build demo dashboard
-        working-directory: source/marketplace/plugins/understand-anything
+        working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/dashboard build:demo
         env:
           VITE_GRAPH_URL: ${{ vars.DEMO_GRAPH_URL }}
           VITE_DOMAIN_GRAPH_URL: ${{ vars.DEMO_DOMAIN_GRAPH_URL }}
           VITE_META_URL: ${{ vars.DEMO_META_URL }}
       - name: Merge demo into homepage output
-        working-directory: source
-        run: cp -r marketplace/plugins/understand-anything/packages/dashboard/dist homepage/dist/demo
+                run: cp -r marketplace/plugins/understand-anything/packages/dashboard/dist homepage/dist/demo
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: source/homepage/dist
+          path: homepage/dist
   deploy:
     needs: build
     runs-on: ubuntu-latest
