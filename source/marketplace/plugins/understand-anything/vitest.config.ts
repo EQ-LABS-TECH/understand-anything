@@ -5,6 +5,7 @@ export default defineConfig({
     include: [
       'src/**/*.test.{js,mjs,ts,tsx}',
       'tests/**/*.test.{js,mjs,ts,tsx}',
+      'scripts/**/*.test.{js,mjs,ts,tsx}',
     ],
     exclude: [
       '**/node_modules/**',
