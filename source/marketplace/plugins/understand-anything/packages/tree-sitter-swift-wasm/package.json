@@ -8,7 +8,8 @@
     "tree-sitter-swift.wasm",
     "BUILD.md",
     ".swift-grammar-pin",
-    "LICENSE"
+    "LICENSE",
+    "README.md"
   ],
   "license": "MIT",
   "repository": {

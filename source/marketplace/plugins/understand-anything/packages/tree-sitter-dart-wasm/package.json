@@ -7,7 +7,8 @@
   "files": [
     "tree-sitter-dart.wasm",
     "BUILD.md",
-    "LICENSE"
+    "LICENSE",
+    "README.md"
   ],
   "license": "SEE LICENSE IN LICENSE",
   "repository": {

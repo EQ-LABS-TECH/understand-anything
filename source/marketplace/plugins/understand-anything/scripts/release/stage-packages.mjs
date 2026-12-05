@@ -68,7 +68,7 @@ function verifyTarball(tarball, expectedName, expectedVersion) {
       .split(/\r?\n/)
       .map((entry) => entry.replace(/^\.\//, "")),
   );
-  const required = ["package/LICENSE"];
+  const required = ["package/LICENSE", "package/README.md"];
   if (expectedName === "@understand-anything/tree-sitter-dart-wasm") {
     required.push("package/tree-sitter-dart.wasm");
   } else if (expectedName === "@understand-anything/tree-sitter-swift-wasm") {
