@@ -45,7 +45,6 @@ $Platforms = [ordered]@{
     trae-cn     = @{ Target = (Join-Path $HOME '.trae-cn\skills');             Style = 'per-skill' }
     nanobot     = @{ Target = (Join-Path $HOME '.nanobot\workspace\skills');  Style = 'per-skill' }
     kiro        = @{ Target = (Join-Path $HOME '.kiro\skills');               Style = 'per-skill' }
-    devin       = @{ Target = (Join-Path $HOME '.agents\skills');             Style = 'per-skill' }
 }
 
 function Show-Usage {
@@ -64,6 +63,8 @@ $($Platforms.Keys -join ', ')
 Environment:
   UA_REPO_URL   Override clone URL
   UA_DIR        Override clone destination (default: %USERPROFILE%\.understand-anything\repo)
+  UA_SKILLS_DIR Override the selected platform skills directory
+  KIMI_CODE_HOME Kimi data root; installer uses its skills\ directory
 "@
 }
 
@@ -72,6 +73,14 @@ function Resolve-Platform([string]$Id) {
         Write-Error "Unknown platform: $Id. Supported: $($Platforms.Keys -join ', ')"
     }
     return $Platforms[$Id]
+}
+
+function Resolve-SkillsTarget([string]$Id, [string]$DefaultTarget) {
+    if ($env:UA_SKILLS_DIR) { return $env:UA_SKILLS_DIR }
+    if ($Id -eq 'kimi' -and $env:KIMI_CODE_HOME) {
+        return (Join-Path $env:KIMI_CODE_HOME 'skills')
+    }
+    return $DefaultTarget
 }
 
 function Prompt-Platform {
@@ -282,8 +291,9 @@ function Cmd-Install([string]$Id) {
     $cfg = Resolve-Platform $Id
     Clone-Or-Update
     if (-not (Resolve-PluginRoot)) { Write-Error "Plugin directory not found under $RepoDir or $RepoDir\source" }
-    Write-Host "-> Linking skills for $Id ($($cfg.Style) -> $($cfg.Target))"
-    Link-Skills $cfg.Target $cfg.Style
+    $target = Resolve-SkillsTarget $Id $cfg.Target
+    Write-Host "-> Linking skills for $Id ($($cfg.Style) -> $target)"
+    Link-Skills $target $cfg.Style
     Write-Host '-> Linking universal plugin root'
     Link-Plugin-Root
 
@@ -353,7 +363,8 @@ function Cmd-Uninstall([string]$Id) {
     $cfg = Resolve-Platform $Id
     Resolve-PluginRoot | Out-Null
     Write-Host "-> Removing skill links for $Id"
-    Unlink-Skills $cfg.Target $cfg.Style
+    $target = Resolve-SkillsTarget $Id $cfg.Target
+    Unlink-Skills $target $cfg.Style
     if ($Id -eq 'kiro') {
         $agentJson = Join-Path $HOME '.kiro\agents\understand.json'
         $agentMarker = "$agentJson.understand-anything.sha256"

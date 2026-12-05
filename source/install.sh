@@ -45,11 +45,21 @@ trae|$HOME/.trae/skills|per-skill
 trae-cn|$HOME/.trae-cn/skills|per-skill
 nanobot|$HOME/.nanobot/workspace/skills|per-skill
 kiro|$HOME/.kiro/skills|per-skill
-devin|$HOME/.agents/skills|per-skill
 EOF
 }
 
 platform_ids() { platforms_table | cut -d'|' -f1; }
+
+resolve_skills_target() {
+  local id="$1" default_target="$2"
+  if [[ -n "${UA_SKILLS_DIR:-}" ]]; then
+    printf '%s\n' "$UA_SKILLS_DIR"
+  elif [[ "$id" == "kimi" && -n "${KIMI_CODE_HOME:-}" ]]; then
+    printf '%s/skills\n' "${KIMI_CODE_HOME%/}"
+  else
+    printf '%s\n' "$default_target"
+  fi
+}
 
 resolve_platform() {
   local id="$1"
@@ -258,7 +268,7 @@ cmd_install() {
   local id="$1"
   local row target style
   row="$(resolve_platform "$id")"
-  target="$(printf '%s\n' "$row" | cut -d'|' -f2)"
+  target="$(resolve_skills_target "$id" "$(printf '%s\n' "$row" | cut -d'|' -f2)")"
   style="$(printf '%s\n' "$row" | cut -d'|' -f3)"
 
   clone_or_update
@@ -340,7 +350,7 @@ cmd_uninstall() {
   local id="$1"
   local row target style
   row="$(resolve_platform "$id")"
-  target="$(printf '%s\n' "$row" | cut -d'|' -f2)"
+  target="$(resolve_skills_target "$id" "$(printf '%s\n' "$row" | cut -d'|' -f2)")"
   style="$(printf '%s\n' "$row" | cut -d'|' -f3)"
 
   resolve_plugin_root || true
@@ -395,7 +405,9 @@ $(platform_ids | sed 's/^/  - /')
 
 Environment:
   UA_REPO_URL  Override clone URL (default: official repo)
-  UA_DIR       Override clone destination (default: \$HOME/.understand-anything/repo)
+  UA_DIR         Override clone destination (default: \$HOME/.understand-anything/repo)
+  UA_SKILLS_DIR  Override the selected platform skills directory
+  KIMI_CODE_HOME Kimi data root; installer uses its skills/ directory
 USAGE
 }
 

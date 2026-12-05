@@ -14,6 +14,7 @@ const installSh = readRepoText('install.sh');
 const installPs1 = readRepoText('install.ps1');
 const readme = readRepoText('README.md');
 const portablePlugin = JSON.parse(readRepoText('marketplace/plugins/understand-anything/plugin.json'));
+const devinPlugin = JSON.parse(readRepoText('marketplace/plugins/understand-anything/.devin-plugin/plugin.json'));
 const chatgptMarketplace = JSON.parse(readRepoText('.agents/plugins/marketplace.json'));
 const pluginPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/package.json'));
 const sourcePackage = JSON.parse(readRepoText('package.json'));
@@ -193,6 +194,21 @@ describe('installer platform table consistency', () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
+  it('Devin manifest declares the native plugin identity and matches the shared version', () => {
+    expect(devinPlugin.name).toBe('understand-anything');
+    expect(devinPlugin.version).toBe(portablePlugin.version);
+    expect(devinPlugin.description).toBeTruthy();
+    expect(existsSync(resolve(repoRoot, 'marketplace/plugins/understand-anything/.devin-plugin/plugin.json'))).toBe(true);
+  });
+
+  it('Devin uses its native plugin install path rather than a generic global Skills symlink', () => {
+    expect(shRows.some((row) => row.id === 'devin')).toBe(false);
+    expect(ps1Rows.some((row) => row.id === 'devin')).toBe(false);
+    const section = readme.match(/### Devin\n([\s\S]*?)\n### Platform Compatibility/);
+    expect(section?.[1]).toContain('devin plugins install EQ-LABS-TECH/understand-anything#source/marketplace/plugins/understand-anything');
+    expect(section?.[1]).toContain('.agents/skills/<skill-name>/SKILL.md');
+  });
+
   it('portable plugin manifest declares the shared Understand-Anything identity', () => {
     expect(portablePlugin.name).toBe('understand-anything');
     expect(portablePlugin.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
@@ -237,6 +253,10 @@ describe('installer platform table consistency', () => {
     expect(traeCnSh?.target).toBe('$HOME/.trae-cn/skills');
     expect(traeCnPs1?.target).toBe('.trae-cn\\\\skills');
     expect(traeSh?.target).toBe('$HOME/.trae/skills');
+    expect(installSh).toContain('UA_SKILLS_DIR');
+    expect(installPs1).toContain('UA_SKILLS_DIR');
+    expect(installSh).toContain('KIMI_CODE_HOME');
+    expect(installPs1).toContain('KIMI_CODE_HOME');
     expect(traePs1?.target).toBe('.trae\\\\skills');
   });
 

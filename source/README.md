@@ -193,7 +193,7 @@ Understand-Anything works across multiple AI coding platforms.
 ```
 
 
-### One-line install (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro / Devin)
+### One-line install (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro)
 
 
 **macOS / Linux:**
@@ -210,11 +210,13 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 The installer clones the plugin repository to `~/.understand-anything/repo` and creates the right symlinks for the chosen platform. Restart your CLI/IDE afterwards.
 
+For a non-default target, set `UA_SKILLS_DIR` before running the installer; use the same value when uninstalling. Kimi also honors `KIMI_CODE_HOME` automatically and links into `$KIMI_CODE_HOME/skills/` when set. For OpenClaw, point `UA_SKILLS_DIR` at a directory already configured as a skill root (for example `skills.load.extraDirs`). For Nanobot, point it at `<configured-workspace>/skills/` when using a non-default workspace.
+
 **Runtime requirements:** Node.js ≥ 22 (including npm). On the first `/understand` run, the plugin installs the published Core runtime and its production dependencies from npm if they are missing. It does not run pnpm or compile Core during normal use.
 
 > **Note on invoking skills:** the invocation prefix differs per platform. Most platforms use slash commands (`/understand`), but **Codex uses `$` instead** — type `$understand`, not `/understand`. If neither prefix is recognized on your platform, just ask in plain language: *"Use the understand skill to analyze this project."*
 
-- Supported `<platform>` values: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
+- Supported `<platform>` values: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `trae-cn`
 The `openclaw` and `nanobot` installer targets use their default state/workspace directories. If either product is configured with a custom state directory or workspace, install the skill into that configured location instead.
 Trae CN uses the documented `~/.trae-cn/skills/` directory; the existing `trae` target remains for the international edition.
 - Update later:
@@ -306,7 +308,7 @@ Then, in any project:
 /understand-anything:understand
 ```
 
-**Skills only.** This uses the one-line installer above with the `devin` platform. It symlinks the skills into `~/.agents/skills/`, which Devin loads globally, and gives you un-namespaced `/understand`, `/understand-chat`, etc. It does not register the auto-update hooks.
+**Skills in a repository.** Devin discovers Agent Skills from `.agents/skills/<skill-name>/SKILL.md` in each connected repository. For this project, use the native plugin installation above to install the full bundle globally; do not use the generic cross-platform installer as a substitute for Devin plugin registration.
 
 **MCP server (optional).** It serves an existing graph to Devin (status / search / explain / diff / onboard / dashboard). The MCP server is designed for independent npm installation. After its first public release, use `npx --yes @understand-anything/mcp`; see the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md) for client configuration.
 
@@ -371,7 +373,7 @@ Antigravity is grouped under Google/Gemini. It remains a separate installer targ
 | Trae (China edition) | CLI / IDE | ✅ Supported | `install.sh trae-cn` |
 | Nanobot | CLI | ✅ Supported | `install.sh nanobot` |
 | Kiro | CLI / IDE | ✅ Supported | `install.sh kiro` |
-| Devin | Platform | ✅ Supported | `devin plugins install` or `install.sh devin` |
+| Devin | Platform | ✅ Supported | `devin plugins install` (native plugin) |
 
 
 ---
