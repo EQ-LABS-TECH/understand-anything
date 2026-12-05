@@ -207,6 +207,7 @@ El instalador clona el repositorio en `~/.understand-anything/repo` y crea los e
 > **Nota sobre cómo invocar las skills:** el prefijo de invocación varía según la plataforma. La mayoría usa comandos con barra (`/understand`), pero **Codex usa `$`** — escribe `$understand`, no `/understand`. Si ningún prefijo funciona, pídelo en lenguaje natural: *«Usa la skill understand para analizar este proyecto»*.
 
 - Valores soportados de `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
+Los destinos de instalación `openclaw` y `nanobot` utilizan sus directorios predeterminados de estado/workspace. Si alguno está configurado con un directorio de estado o workspace personalizado, instala la Skill en esa ubicación configurada.
 Trae CN utiliza el directorio documentado `~/.trae-cn/skills/`; el destino `trae` se conserva para la edición internacional.
 - Actualizar más adelante: `./source/install.sh --update`
 - Desinstalar: `./source/install.sh --uninstall <platform>`

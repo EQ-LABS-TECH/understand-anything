@@ -213,6 +213,7 @@ The installer clones the repo to `~/.understand-anything/repo` and creates the r
 > **Note on invoking skills:** the invocation prefix differs per platform. Most platforms use slash commands (`/understand`), but **Codex uses `$` instead** — type `$understand`, not `/understand`. If neither prefix is recognized on your platform, just ask in plain language: *"Use the understand skill to analyze this project."*
 
 - Supported `<platform>` values: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
+The `openclaw` and `nanobot` installer targets use their default state/workspace directories. If either product is configured with a custom state directory or workspace, install the skill into that configured location instead.
 Trae CN uses the documented `~/.trae-cn/skills/` directory; the existing `trae` target remains for the international edition.
 - Update later:
   - macOS / Linux: `./source/install.sh --update`

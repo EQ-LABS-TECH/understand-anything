@@ -381,3 +381,16 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 - Se añade `trae-cn` con destino global `~/.trae-cn/skills` para la edición de China, según la documentación oficial de Trae CN.
 - Ambos destinos usan el mismo formato Agent Skills y la misma implementación compartida; el identificador separado evita asumir que ambas distribuciones comparten el directorio global.
 - La documentación internacional consultada describe el formato y el soporte de Skills, pero no publica una ruta global en texto accesible. Por ello, `~/.trae/skills` se mantiene como destino existente de compatibilidad, sin presentarlo como ruta global confirmada por la documentación oficial internacional.
+
+
+### 9.17 Rutas globales y directorios configurables: auditoría
+
+- **Cline:** la ruta global `~/.cline/skills/` está documentada; coincide con los destinos de Bash y PowerShell. La documentación también reconoce `.cline/skills/` como ubicación de proyecto. Referencia: [Cline Skills](https://docs.cline.bot/customization/skills).
+- **Kiro:** `~/.kiro/skills/` está documentada para el alcance global y coincide con ambos instaladores. Referencia: [Kiro Skills](https://kiro.dev/docs/skills/).
+- **OpenClaw:** `~/.openclaw/skills/` es la ubicación compartida global cuando se utiliza el directorio de estado predeterminado. Si se configura otro state directory, debe revisarse la ubicación efectiva; el instalador actual no lee esa configuración. Referencia: [OpenClaw Skills](https://docs.openclaw.ai/tools/skills).
+- **Nanobot:** `~/.nanobot/workspace/skills/` corresponde al workspace predeterminado. Nanobot permite cambiar el workspace mediante configuración y opciones de CLI; en ese caso, el destino fijo del instalador no se ajusta automáticamente. Referencias: [Nanobot Concepts](https://github.com/HKUDS/nanobot/blob/main/docs/concepts.md), [Nanobot CLI](https://github.com/HKUDS/nanobot/blob/main/docs/cli-reference.md).
+- **Kimi Code CLI:** `~/.kimi-code/skills/` es el destino global predeterminado. La variable `KIMI_CODE_HOME` puede cambiarlo; el instalador actual utiliza el destino predeterminado y no resuelve esa variable. Referencia: [Kimi Code Skills](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills).
+- **Codex:** `~/.agents/skills/` está documentada como ubicación de usuario y coincide con el destino del instalador. Referencia: [ChatGPT Skills](https://learn.chatgpt.com/docs/build-skills).
+- **Hermes:** `~/.hermes/skills/` está documentada como ubicación principal global y coincide con el destino del instalador. Referencia: [Hermes Skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills).
+
+**Criterio operativo:** las rutas predeterminadas se mantienen para instalaciones simples y compatibles. Los instaladores no deben afirmar que detectan configuraciones personalizadas si no leen ni validan la configuración efectiva de cada producto.
