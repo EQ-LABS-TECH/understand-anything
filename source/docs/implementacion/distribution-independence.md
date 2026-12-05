@@ -427,12 +427,12 @@ Las siguientes decisiones sustituyen las alternativas abiertas de la sección 8:
 
 Se incorpora `pnpm release:stage` como flujo manual de release. Ejecuta `pnpm release:stage -- --dry-run` para validar builds, pruebas, tarballs y metadatos sin escribir en npm; utiliza `pnpm release:stage -- --confirm-stage` solo cuando se quiera enviar los paquetes a staging. El script:
 
-1. exige Node.js `>=22.14.0`, npm CLI `>=11.15.0`, la versión de pnpm fijada con integrity hash en ambos workspaces y la utilidad `tar`;
+1. exige Node.js `>=22.14.0`, la versión de pnpm fijada con integrity hash en ambos workspaces y la utilidad `tar`; el modo `--confirm-stage` también exige npm CLI `>=11.15.0`;
 2. instala con lockfile congelado y valida el workspace `source/` (lint, tests y build de homepage), luego instala y valida el workspace del plugin con `pnpm run validate`;
 3. empaqueta cada componente en el orden de dependencias;
 4. inspecciona el manifiesto de cada tarball para rechazar dependencias `workspace:` y lifecycle scripts de desarrollo;
 5. verifica README y LICENSE, binarios WASM, `BUILD.md`, `.swift-grammar-pin`, `dist/`, ejecutables y recursos del Viewer;
-6. ejecuta `npm stage publish` para cada tarball, sin ejecutar aprobación ni publicación directa.
+6. en modo `--confirm-stage`, ejecuta `npm stage publish` para cada tarball, sin ejecutar aprobación ni publicación directa; el modo `--dry-run` no escribe en npm.
 
 **Aprobación:** revisar las versiones staged en npmjs.com y aprobar cada una con 2FA. Si el nombre del paquete aún no existe, npm puede crear el placeholder público `0.0.0-stage`; el contenido staged no queda disponible hasta su aprobación. Una falla intermedia puede dejar paquetes anteriores staged, pero ninguno se publica automáticamente.
 
