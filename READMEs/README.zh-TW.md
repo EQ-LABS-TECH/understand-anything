@@ -213,11 +213,11 @@ Trae CN 使用 `~/.trae-cn/skills/`；`trae` 保留給國際版。
 
 ### Cursor
 
-Cursor 會從 `~/.cursor/plugins/local/` 載入本機外掛程式。將此儲存庫中 `repository root` 目錄的內容（包括隱藏目錄 `.cursor-plugin/`）複製到 `~/.cursor/plugins/local/understand-anything/`，然後重新啟動 Cursor 或執行 **Developer: Reload Window**。儲存庫根目錄不是外掛程式根目錄。
+Cursor 會從 `~/.cursor/plugins/local/` 載入本機外掛程式。將此儲存庫中 `儲存庫根目錄` 目錄的內容（包括隱藏目錄 `.cursor-plugin/`）複製到 `~/.cursor/plugins/local/understand-anything/`，然後重新啟動 Cursor 或執行 **Developer: Reload Window**。儲存庫根目錄就是外掛程式根目錄。
 
 ### VS Code + GitHub Copilot
 
-在 VS Code 中執行 **Chat: Install Plugin from Source**，並選取此儲存庫本機的 `repository root` 目錄。VS Code 可辨識位於 `.claude-plugin/plugin.json` 的 Claude 格式資訊清單；請選取 `repository root`，而非儲存庫根目錄。
+在 VS Code 中執行 **Chat: Install Plugin from Source**，並選取此儲存庫本機的 `儲存庫根目錄` 目錄。VS Code 可辨識位於 `.claude-plugin/plugin.json` 的 Claude 格式資訊清單；請選取儲存庫根目錄。
 
 若要在所有專案中使用個人技能，請使用上方的 `install.sh` 並選擇 `vscode` 平台。
 
@@ -272,7 +272,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 
 | 產品 | 環境 | 狀態 | 安裝方式 |
 |---|---|---|---|
-| Copilot | VS Code | 支援 | Install from `repository root` |
+| Copilot | VS Code | 支援 | 從儲存庫根目錄安裝 |
 | Copilot | Copilot CLI | 支援 | Plugin install |
 
 #### 其他支援的平台
