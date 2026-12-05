@@ -33,10 +33,10 @@ jobs:
             pnpm-lock.yaml
             marketplace/plugins/understand-anything/pnpm-lock.yaml
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
       - name: Install plugin workspace dependencies
         working-directory: marketplace/plugins/understand-anything
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
       - name: Build homepage
         run: pnpm --filter homepage build
       - name: Build core
@@ -56,7 +56,9 @@ jobs:
         working-directory: marketplace/plugins/understand-anything/packages/dashboard
         run: pnpm run prepare:demo-data
       - name: Merge demo into homepage output
-        run: cp -r marketplace/plugins/understand-anything/packages/dashboard/dist homepage/dist/demo
+        run: |
+          mkdir -p homepage/dist/demo
+          cp -a marketplace/plugins/understand-anything/packages/dashboard/dist/. homepage/dist/demo/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: homepage/dist
