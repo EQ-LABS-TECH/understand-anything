@@ -188,7 +188,7 @@ Understand-Anything funciona en múltiples plataformas de codificación con IA.
 /plugin install understand-anything
 ```
 
-### Instalación de una línea (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro)
+### Instalación de una línea (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro / Devin)
 
 **macOS / Linux:**
 ```bash
@@ -208,7 +208,7 @@ El instalador clona el repositorio del plugin en `~/.understand-anything/repo` y
 
 > **Nota sobre cómo invocar las skills:** el prefijo de invocación varía según la plataforma. La mayoría usa comandos con barra (`/understand`), pero **Codex usa `$`** — escribe `$understand`, no `/understand`. Si ningún prefijo funciona, pídelo en lenguaje natural: *«Usa la skill understand para analizar este proyecto»*.
 
-- Valores soportados de `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `trae-cn`
+- Valores soportados de `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
 Los destinos de instalación `openclaw` y `nanobot` utilizan sus directorios predeterminados de estado/workspace. Si alguno está configurado con un directorio de estado o workspace personalizado, instala la Skill en esa ubicación configurada.
 Trae CN utiliza el directorio documentado `~/.trae-cn/skills/`; el destino `trae` se conserva para la edición internacional.
 - Actualizar más adelante: `./source/install.sh --update`
@@ -327,7 +327,7 @@ Antigravity se agrupa bajo Google/Gemini. Conserva un identificador de instalaci
 | Trae (edición China) | CLI / IDE | ✅ Soportado | `install.sh trae-cn` |
 | Nanobot | CLI | ✅ Soportado | `install.sh nanobot` |
 | Kiro | CLI / IDE | ✅ Soportado | `install.sh kiro` |
-| Devin | Plataforma | ✅ Soportado | `devin plugins install` (native plugin) |
+| Devin | Plataforma | ✅ Soportado | `devin plugins install` or `install.sh devin` |
 
 ---
 

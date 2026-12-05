@@ -207,7 +207,7 @@ Kurulum betiği depoyu `~/.understand-anything/repo` dizinine klonlar ve seçile
 
 > **Skill çağırma hakkında not:** Çağırma öneki platforma göre değişir. Çoğu platform eğik çizgi komutları (`/understand`) kullanır, ancak **Codex `$` kullanır** — `/understand` değil, `$understand` yaz. İki önek de tanınmıyorsa doğal dille iste: *"understand skill'ini kullanarak bu projeyi analiz et."*
 
-- Desteklenen `<platform>` değerleri: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `trae-cn`
+- Desteklenen `<platform>` değerleri: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
 Trae CN `~/.trae-cn/skills/` dizinini kullanır; `trae` uluslararası sürüm için korunur.
 - Daha sonra güncelle: `./source/install.sh --update`
 - Kaldır: `./source/install.sh --uninstall <platform>`
@@ -292,7 +292,7 @@ Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıda
 | Trae (Çin sürümü) | CLI / IDE | Destekleniyor | `install.sh trae-cn` |
 | Nanobot | CLI | Destekleniyor | `install.sh nanobot` |
 | Kiro | CLI / IDE | Destekleniyor | `install.sh kiro` |
-| Devin | Platform | Destekleniyor | `devin plugins install` (native plugin) |
+| Devin | Platform | Destekleniyor | `devin plugins install` or `install.sh devin` |
 
 Antigravity, Google/Gemini altında sınıflandırılır. Skills keşif yolu Gemini CLI'den farklı olduğu için `antigravity` kurulum kimliği ayrı tutulur.
 

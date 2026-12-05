@@ -206,7 +206,7 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 > **關於技能呼叫方式：** 不同平台的呼叫前綴不同。大多數平台使用斜線指令（`/understand`），但 **Codex 使用 `$`** —— 請輸入 `$understand`，而不是 `/understand`。如果兩種前綴都無法辨識，直接用自然語言請求即可：*「使用 understand 技能分析這個專案」*。
 
-- 支援的 `<platform>` 取值：`gemini`、`grok`、`codex`、`opencode`、`pi`、`openclaw`、`antigravity`、`vibe`、`vscode`、`hermes`、`cline`、`kimi`、`trae`、`nanobot`、`kiro`、`trae-cn`
+- 支援的 `<platform>` 取值：`gemini`、`grok`、`codex`、`opencode`、`pi`、`openclaw`、`antigravity`、`vibe`、`vscode`、`hermes`、`cline`、`kimi`、`trae`、`nanobot`、`kiro`、 `devin`、`trae-cn`
 Trae CN 使用 `~/.trae-cn/skills/`；`trae` 保留給國際版。
 - 後續更新：`./source/install.sh --update`
 - 解除安裝：`./source/install.sh --uninstall <platform>`
@@ -291,7 +291,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | Trae（中國版） | CLI / IDE | 支援 | `install.sh trae-cn` |
 | Nanobot | CLI | 支援 | `install.sh nanobot` |
 | Kiro | CLI / IDE | 支援 | `install.sh kiro` |
-| Devin | Platform | 支援 | `devin plugins install` (native plugin) |
+| Devin | Platform | 支援 | `devin plugins install` or `install.sh devin` |
 
 Antigravity 歸類於 Google/Gemini。由於 Skills 的探索路徑與 Gemini CLI 不同，安裝程式 ID `antigravity` 仍獨立保留。
 

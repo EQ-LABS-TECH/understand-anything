@@ -207,7 +207,7 @@ iwr -useb https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/mai
 
 > **Как вызывать skills:** префикс вызова зависит от платформы. Большинство платформ используют слэш-команды (`/understand`), но **Codex использует `$`** — вводите `$understand`, а не `/understand`. Если ни один префикс не распознаётся, просто попросите обычным языком: *«Используй skill understand, чтобы проанализировать этот проект»*.
 
-- Поддерживаемые значения `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `trae-cn`
+- Поддерживаемые значения `<platform>`: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
 Trae CN использует `~/.trae-cn/skills/`; `trae` сохранён для международной версии.
 - Обновление: `./source/install.sh --update`
 - Удаление: `./source/install.sh --uninstall <platform>`
@@ -292,7 +292,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | Trae (китайская версия) | CLI / IDE | Поддерживается | `install.sh trae-cn` |
 | Nanobot | CLI | Поддерживается | `install.sh nanobot` |
 | Kiro | CLI / IDE | Поддерживается | `install.sh kiro` |
-| Devin | Platform | Поддерживается | `devin plugins install` (native plugin) |
+| Devin | Platform | Поддерживается | `devin plugins install` or `install.sh devin` |
 
 Antigravity относится к Google/Gemini. Идентификатор установщика `antigravity` сохранён отдельно, поскольку путь обнаружения Skills отличается от Gemini CLI.
 

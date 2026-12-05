@@ -206,12 +206,13 @@ describe('installer platform table consistency', () => {
     expect(JSON.stringify(devinHooks)).not.toContain('"hooks":{');
   });
 
-  it('Devin uses its native plugin install path rather than a generic global Skills symlink', () => {
-    expect(shRows.some((row) => row.id === 'devin')).toBe(false);
-    expect(ps1Rows.some((row) => row.id === 'devin')).toBe(false);
+  it('Devin exposes both global Agent Skills and its native plugin distribution', () => {
+    expect(shRows.find((row) => row.id === 'devin')?.target).toBe('$HOME/.agents/skills');
+    expect(ps1Rows.find((row) => row.id === 'devin')?.target).toBe('.agents\\skills');
     const section = readme.match(/### Devin\n([\s\S]*?)\n### Platform Compatibility/);
     expect(section?.[1]).toContain('devin plugins install EQ-LABS-TECH/understand-anything#source/marketplace/plugins/understand-anything');
-    expect(section?.[1]).toContain('.agents/skills/<skill-name>/SKILL.md');
+    expect(section?.[1]).toContain('~/.agents/skills/');
+    expect(section?.[1]).toContain('install.sh devin');
   });
 
   it('portable plugin manifest declares the shared Understand-Anything identity', () => {

@@ -193,7 +193,7 @@ Understand-Anything works across multiple AI coding platforms.
 ```
 
 
-### One-line install (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro)
+### One-line install (Grok Build TUI / Codex / OpenCode / OpenClaw / Antigravity / Gemini CLI / Pi Agent / Vibe CLI / VS Code Copilot / Hermes / Cline / KIMI CLI / Trae / Trae CN / Nanobot / Kiro / Devin)
 
 
 **macOS / Linux:**
@@ -216,7 +216,7 @@ For a non-default target, set `UA_SKILLS_DIR` before running the installer; use 
 
 > **Note on invoking skills:** the invocation prefix differs per platform. Most platforms use slash commands (`/understand`), but **Codex uses `$` instead** — type `$understand`, not `/understand`. If neither prefix is recognized on your platform, just ask in plain language: *"Use the understand skill to analyze this project."*
 
-- Supported `<platform>` values: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `trae-cn`
+- Supported `<platform>` values: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `nanobot`, `kiro`, `devin`, `trae-cn`
 The `openclaw` and `nanobot` installer targets use their default state/workspace directories. If either product is configured with a custom state directory or workspace, install the skill into that configured location instead.
 Trae CN uses the documented `~/.trae-cn/skills/` directory; the existing `trae` target remains for the international edition.
 - Update later:
@@ -308,7 +308,7 @@ Then, in any project:
 /understand-anything:understand
 ```
 
-**Skills in a repository.** Devin discovers Agent Skills from `.agents/skills/<skill-name>/SKILL.md` in each connected repository. For this project, use the native plugin installation above to install the full bundle globally; do not use the generic cross-platform installer as a substitute for Devin plugin registration.
+**Skills only.** Use the one-line installer above with the `devin` platform. It links the skills into `~/.agents/skills/`, which Devin CLI officially scans as a global Agent Skills location. This gives you un-namespaced `/understand`, `/understand-chat`, etc.; it does not install the native plugin hooks or subagents.
 
 **MCP server (optional).** It serves an existing graph to Devin (status / search / explain / diff / onboard / dashboard). The MCP server is designed for independent npm installation. After its first public release, use `npx --yes @understand-anything/mcp`; see the [MCP package README](../marketplace/plugins/understand-anything/packages/mcp/README.md) for client configuration.
 
@@ -373,7 +373,7 @@ Antigravity is grouped under Google/Gemini. It remains a separate installer targ
 | Trae (China edition) | CLI / IDE | ✅ Supported | `install.sh trae-cn` |
 | Nanobot | CLI | ✅ Supported | `install.sh nanobot` |
 | Kiro | CLI / IDE | ✅ Supported | `install.sh kiro` |
-| Devin | Platform | ✅ Supported | `devin plugins install` (native plugin) |
+| Devin | Platform | ✅ Supported | `devin plugins install` (full plugin) or `install.sh devin` (Skills only) |
 
 
 ---

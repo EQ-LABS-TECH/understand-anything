@@ -45,6 +45,7 @@ trae|$HOME/.trae/skills|per-skill
 trae-cn|$HOME/.trae-cn/skills|per-skill
 nanobot|$HOME/.nanobot/workspace/skills|per-skill
 kiro|$HOME/.kiro/skills|per-skill
+devin|$HOME/.agents/skills|per-skill
 EOF
 }
 
