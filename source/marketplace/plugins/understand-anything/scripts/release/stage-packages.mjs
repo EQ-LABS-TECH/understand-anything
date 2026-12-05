@@ -90,9 +90,32 @@ function verifyTarball(tarball, expectedName, expectedVersion) {
   }
 }
 
+const sourceRoot = resolve(workspaceRoot, "../../..");
+const PLUGIN_MANIFESTS = [
+  ".claude-plugin/plugin.json",
+  ".cursor-plugin/plugin.json",
+  ".copilot-plugin/plugin.json",
+  ".github/plugin/plugin.json",
+  "marketplace/plugins/understand-anything/plugin.json",
+];
+
 if (rootManifest.name !== "@understand-anything/skill") {
   throw new Error("Run this release command from the Understand-Anything plugin workspace root.");
 }
+const pluginVersions = PLUGIN_MANIFESTS.map((relativePath) => {
+  const manifestPath = join(sourceRoot, relativePath);
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  if (!manifest.version) throw new Error(`Plugin manifest has no version: ${relativePath}`);
+  return [relativePath, manifest.version];
+});
+const expectedPluginVersion = pluginVersions[0][1];
+for (const [relativePath, version] of pluginVersions) {
+  if (version !== expectedPluginVersion) {
+    throw new Error(`Plugin version mismatch: ${relativePath} has ${version}; expected ${expectedPluginVersion}.`);
+  }
+}
+console.log(`Platform plugin manifests: ${expectedPluginVersion}`);
+
 if (!process.argv.includes("--confirm-stage")) {
   throw new Error(
     "No packages were staged. To run the validated pack-and-stage flow explicitly, use: pnpm release:stage -- --confirm-stage",

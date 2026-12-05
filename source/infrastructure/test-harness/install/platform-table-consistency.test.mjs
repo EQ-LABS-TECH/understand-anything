@@ -20,6 +20,18 @@ const pluginWorkspace = readRepoText('marketplace/plugins/understand-anything/pn
 const understandSkill = readRepoText('marketplace/plugins/understand-anything/skills/understand/SKILL.md');
 const dashboardSkill = readRepoText('marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md');
 const releaseScript = readRepoText('marketplace/plugins/understand-anything/scripts/release/stage-packages.mjs');
+const corePackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/packages/core/package.json'));
+const mcpPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/packages/mcp/package.json'));
+const viewerPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/packages/viewer/package.json'));
+const dartWasmPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json'));
+const swiftWasmPackage = JSON.parse(readRepoText('marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/package.json'));
+const platformPluginVersions = [
+  JSON.parse(readRepoText('.claude-plugin/plugin.json')).version,
+  JSON.parse(readRepoText('.cursor-plugin/plugin.json')).version,
+  JSON.parse(readRepoText('.copilot-plugin/plugin.json')).version,
+  JSON.parse(readRepoText('.github/plugin/plugin.json')).version,
+  portablePlugin.version,
+];
 
 /**
  * Parse the platforms_table() heredoc in install.sh:
@@ -133,6 +145,18 @@ describe('installer platform table consistency', () => {
   it('dashboard skill launches the plugin-pinned npm Viewer without building the workspace', () => {
     expect(dashboardSkill).toContain('npx --yes "understand-anything-viewer@${VIEWER_VERSION}"');
     expect(dashboardSkill).toContain('Development fallback only');
+  });
+
+  it('package dependency graph matches the distribution compatibility contract', () => {
+    expect(corePackage.dependencies[dartWasmPackage.name]).toBe('workspace:*');
+    expect(corePackage.dependencies[swiftWasmPackage.name]).toBe('workspace:*');
+    expect(pluginPackage.dependencies['@understand-anything/core']).toBe('^0.1.0');
+    expect(mcpPackage.dependencies['@understand-anything/core']).toBe('workspace:*');
+    expect(mcpPackage.dependencies['@understand-anything/skill']).toBe('workspace:*');
+    expect(mcpPackage.dependencies[viewerPackage.name]).toBe('workspace:*');
+    expect(viewerPackage.devDependencies['@understand-anything/core']).toBe('workspace:*');
+    expect(viewerPackage.devDependencies['@understand-anything/dashboard']).toBe('workspace:*');
+    expect(new Set(platformPluginVersions).size).toBe(1);
   });
 
   it('release script validates, packs in dependency order, and stages without auto-approval', () => {

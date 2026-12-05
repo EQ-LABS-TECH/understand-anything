@@ -183,12 +183,17 @@ Conclusión: no imponer una única versión a todos los paquetes. Definir compat
 
 Mantener SemVer independiente por paquete, sin forzar que Core, MCP, Viewer y plugin compartan el mismo número.
 
-Mantener una matriz de compatibilidad versionada que relacione:
-- versión del plugin y conjunto de Skills;
-- versión mínima/máxima compatible de Core;
-- versión de MCP y Core;
-- versión del Viewer consumida por MCP;
-- versiones de los paquetes WASM y rango compatible de `web-tree-sitter`.
+La matriz de compatibilidad se deriva de los manifiestos versionados y del lockfile; no se duplican números de versión en un segundo archivo manual:
+
+| Consumidor | Dependencia | Manifiesto fuente | Resultado al empaquetar |
+|---|---|---|---|
+| Core | WASM Dart y Swift | `workspace:*` | Versión publicada exacta |
+| Skill library | Core | `^0.1.0` | Rango npm compatible; enlace local en pnpm |
+| MCP | Core, Skill y Viewer | `workspace:*` | Versiones exactas de los paquetes publicados |
+| Viewer | Core y Dashboard (solo build) | `devDependencies: workspace:*` | Sin dependencias runtime del workspace |
+| Plugin de plataforma | Skills y recursos del plugin | Manifiestos propios | Unidad de instalación por plataforma |
+
+Los manifests del plugin de cada plataforma deben compartir una misma versión de plugin entre sí. Las versiones npm de Skill, Core, WASM, MCP y Viewer son independientes y pueden evolucionar por separado.
 
 Las dependencias runtime del tarball publicado deben contener versiones/rangos explícitos y compatibles. pnpm sustituye `workspace:*`, `workspace:^` y variantes por versiones/rangos al empaquetar o publicar; por tanto, no se deben eliminar esos protocolos de los manifiestos fuente solo por motivos de publicación. Los releases deben probar la combinación exacta publicada. Los lockfiles del monorepo fijan el entorno de desarrollo, pero no sustituyen las dependencias declaradas por cada paquete.
 
@@ -410,7 +415,7 @@ Las siguientes decisiones sustituyen las alternativas abiertas de la sección 8:
 
 1. **MCP–Viewer:** `@understand-anything/mcp` declara `understand-anything-viewer` como dependencia runtime. El Viewer se resuelve desde el paquete instalado; `UNDERSTAND_ANYTHING_VIEWER_DIR` es un override administrativo y el fallback al workspace existe solo para desarrollo. La herramienta de dashboard se inicia bajo demanda.
 2. **Registry:** npmjs (`https://registry.npmjs.org/`) es el registry público de los paquetes reutilizables. Los paquetes con scope `@understand-anything` declaran `publishConfig.access = public`; Viewer conserva el nombre npm no scoped ya definido. GitHub Releases queda como canal alternativo de tarballs.
-3. **Identidad y atribución:** las URLs y campos `repository` apuntan a `EQ-LABS-TECH/understand-anything`. No se inventa autoría legal ni se reemplaza la procedencia upstream. Las licencias y archivos de terceros se preservan y deben pasar revisión antes de publicar.
+3. **Identidad y atribución:** las URLs y campos `repository` apuntan a `EQ-LABS-TECH/understand-anything`. Los campos `author`/`owner` heredados de los manifiestos de plataforma se conservan sin reinterpretarlos como titularidad legal; los manifiestos npm no añaden un autor no confirmado. Las licencias y archivos de terceros se preservan y deben pasar revisión antes de publicar.
 4. **Versionado:** cada paquete conserva SemVer independiente. Los consumidores declaran rangos compatibles en los tarballs publicados; `workspace:*` se conserva en los manifiestos fuente y debe convertirse durante el empaquetado.
 5. **Publicación:** utilizar npm Trusted Publishing con OIDC y staged publishing. El pipeline prepara y envía los tarballs a staging; una persona revisa y aprueba cada paquete con 2FA antes de publicarlo. No se habilita publicación directa desde pushes ni se almacenan tokens npm de larga duración. Referencias: [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) y [npm Staged Publishing](https://docs.npmjs.com/staged-publishing/).
 6. **Dashboard:** permanece privado y se incorpora como artefacto estático en Viewer; no se publica como dependencia runtime independiente.
