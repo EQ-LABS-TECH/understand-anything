@@ -125,6 +125,39 @@ describe('installer platform table consistency', () => {
     expect(chatgptMarketplace.plugins[0].source.path).toBe('../../marketplace/plugins/understand-anything');
   });
 
+  it('provider compatibility matrix keeps environments under their provider', () => {
+    const section = readme.match(
+      /### Platform Compatibility by Provider\\n([\\s\\S]*?)\\n## /,
+    );
+    expect(section, 'provider compatibility section').not.toBeNull();
+    const matrix = section?.[1] ?? '';
+
+    for (const provider of ['OpenAI', 'Google', 'xAI', 'Anthropic', 'Microsoft']) {
+      expect(matrix).toContain(`#### ${provider}`);
+    }
+
+    const google = matrix.match(/#### Google\\n([\\s\\S]*?)(?=\\n#### |$)/)?.[1] ?? '';
+    expect(google).toContain('| Gemini | Gemini CLI |');
+    expect(google).toContain('| Gemini | Antigravity (IDE) |');
+    expect(google).not.toMatch(/^\\| Antigravity \\|/m);
+
+    const xai = matrix.match(/#### xAI\\n([\\s\\S]*?)(?=\\n#### |$)/)?.[1] ?? '';
+    expect(xai).toContain('Build — Agents Window');
+    expect(xai).toContain('Build — Terminal UI');
+  });
+
+  it('Trae China installer target is explicit and separate from international Trae', () => {
+    const traeCnSh = shRows.find((row) => row.id === 'trae-cn');
+    const traeCnPs1 = ps1Rows.find((row) => row.id === 'trae-cn');
+    const traeSh = shRows.find((row) => row.id === 'trae');
+    const traePs1 = ps1Rows.find((row) => row.id === 'trae');
+
+    expect(traeCnSh?.target).toBe('$HOME/.trae-cn/skills');
+    expect(traeCnPs1?.target).toBe('.trae-cn\\\\skills');
+    expect(traeSh?.target).toBe('$HOME/.trae/skills');
+    expect(traePs1?.target).toBe('.trae\\\\skills');
+  });
+
   it('README Platform Compatibility table only references real installer platforms', () => {
     // The table may legitimately document a platform via another install
     // method (e.g. vscode → auto-discovery), so this is a subset check; full
