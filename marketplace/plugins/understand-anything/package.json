@@ -1,0 +1,64 @@
+{
+  "name": "@understand-anything/skill",
+  "version": "2.9.8",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "!dist/__tests__",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "pnpm run build:packages && pnpm exec tsc",
+    "test": "pnpm run test:packages && vitest run",
+    "build:packages": "pnpm -r --if-present run build",
+    "test:packages": "pnpm -r --if-present run test",
+    "validate": "pnpm run build && pnpm run test",
+    "prepack": "pnpm run build",
+    "release:stage": "node scripts/release/stage-packages.mjs"
+  },
+  "dependencies": {
+    "@understand-anything/core": "^0.1.0",
+    "graphology": "~0.26.0",
+    "graphology-communities-louvain": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.1.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@tree-sitter-grammars/tree-sitter-kotlin",
+      "esbuild",
+      "tree-sitter-c",
+      "tree-sitter-c-sharp",
+      "tree-sitter-cpp",
+      "tree-sitter-go",
+      "tree-sitter-java",
+      "tree-sitter-javascript",
+      "tree-sitter-php",
+      "tree-sitter-python",
+      "tree-sitter-ruby",
+      "tree-sitter-rust",
+      "tree-sitter-scala",
+      "tree-sitter-typescript"
+    ]
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EQ-LABS-TECH/understand-anything.git",
+    "directory": "marketplace/plugins/understand-anything"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.6.2+sha512.47870716bea1572b53df34ad8647b42962bc790ce2bf4562ba0f643237d7302a3d6a8ecef9e4bdfc01d23af1969aa90485d4cebb0b9638fa5ef1daef656f6c1b"
+}

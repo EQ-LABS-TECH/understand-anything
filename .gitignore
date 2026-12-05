@@ -1,7 +1,7 @@
-﻿# Backups
+# Backups
 /backups/
 
-# Dependencias y compilados
+# Dependencies and generated output
 **/node_modules/
 **/dist/
 **/coverage/
@@ -9,10 +9,10 @@ benchmark-results/
 *.tsbuildinfo
 *.tgz
 
-# Repositorios Git anidados
+# Nested Git repositories
 **/.git/
 
-# Entornos y datos privados
+# Environments and private data
 **/.venv/
 **/venv/
 **/.private/
@@ -21,7 +21,7 @@ benchmark-results/
 .env
 .env.*
 
-# Cachés y archivos temporales
+# Caches and temporary files
 **/__pycache__/
 **/*.pyc
 **/*.pyo
@@ -29,7 +29,7 @@ benchmark-results/
 **/.DS_Store
 **/Thumbs.db
 
-# Datos y configuración local de herramientas
+# Local tool state and generated demo data
 .understand-anything/
 .claude/
 .worktrees/

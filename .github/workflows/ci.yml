@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            marketplace/plugins/understand-anything/pnpm-lock.yaml
+      - name: Install repository workspace dependencies
+        run: pnpm install
+      - name: Install plugin workspace dependencies
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm install
+      - name: Test demo data preparation
+        working-directory: marketplace/plugins/understand-anything/packages/dashboard
+        run: pnpm run test:demo-data
+      - name: Lint
+        run: pnpm lint
+      - name: Build core
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm --filter @understand-anything/core build
+      - name: Test repository workspace
+        run: pnpm test
+      - name: Build homepage
+        run: pnpm run build
+      - name: Build skill
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm --filter @understand-anything/skill build
+      - name: Build dashboard
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm --filter @understand-anything/dashboard build
+      - name: Build viewer
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm --filter understand-anything-viewer build:with-deps
+      - name: Test core
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm --filter @understand-anything/core test
+      - name: Test skill and package suites
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm test
+      - name: Test Python skill helpers
+        working-directory: marketplace/plugins/understand-anything
+        run: python -m unittest tests.skill.understand.test_merge_batch_graphs tests.skill.understand.test_merge_subdomain_graphs tests.skill.knowledge.test_parse_knowledge_base -v
+      - name: Pack MCP workspace distribution
+        working-directory: marketplace/plugins/understand-anything/packages/mcp
+        run: pnpm pack
+      - name: Pack Viewer release distribution
+        working-directory: marketplace/plugins/understand-anything/packages/viewer
+        run: npm pack --dry-run

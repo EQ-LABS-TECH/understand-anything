@@ -1,0 +1,40 @@
+{
+  "name": "understand-anything-viewer",
+  "version": "2.9.8",
+  "description": "Standalone read-only viewer for Understand-Anything knowledge graphs — no Claude Code or LLM required.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EQ-LABS-TECH/understand-anything.git",
+    "directory": "marketplace/plugins/understand-anything/packages/viewer"
+  },
+  "bin": {
+    "understand-anything-viewer": "bin/viewer.mjs"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "pack:release": "npm pack",
+    "test": "vitest run",
+    "build:with-deps": "pnpm --filter \"...^understand-anything-viewer\" run build && pnpm run build",
+    "prepack": "pnpm run build:with-deps"
+  },
+  "devDependencies": {
+    "@understand-anything/core": "workspace:*",
+    "@understand-anything/dashboard": "workspace:*",
+    "vitest": "^3.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

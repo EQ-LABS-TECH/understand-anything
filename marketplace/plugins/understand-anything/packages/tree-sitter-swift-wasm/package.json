@@ -1,0 +1,24 @@
+{
+  "name": "@understand-anything/tree-sitter-swift-wasm",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Vendored tree-sitter-swift WASM grammar built with the modern dylink.0 ABI for use with web-tree-sitter@^0.26.",
+  "main": "tree-sitter-swift.wasm",
+  "files": [
+    "tree-sitter-swift.wasm",
+    "BUILD.md",
+    ".swift-grammar-pin",
+    "LICENSE",
+    "README.md"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EQ-LABS-TECH/understand-anything.git",
+    "directory": "marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

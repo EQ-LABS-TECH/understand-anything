@@ -1,0 +1,73 @@
+name: Deploy Homepage
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'homepage/**'
+      - 'marketplace/plugins/understand-anything/packages/dashboard/**'
+      - 'marketplace/plugins/understand-anything/packages/core/**'
+      - '.github/workflows/deploy-homepage.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            marketplace/plugins/understand-anything/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install plugin workspace dependencies
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm install --frozen-lockfile
+      - name: Build homepage
+        run: pnpm --filter homepage build
+      - name: Build core
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm --filter @understand-anything/core build
+      - name: Build demo dashboard
+        working-directory: marketplace/plugins/understand-anything
+        run: pnpm --filter @understand-anything/dashboard build:demo
+        env:
+          VITE_GRAPH_URL: ${{ vars.DEMO_GRAPH_URL }}
+          VITE_DOMAIN_GRAPH_URL: ${{ vars.DEMO_DOMAIN_GRAPH_URL }}
+          VITE_META_URL: ${{ vars.DEMO_META_URL }}
+          VITE_DIFF_OVERLAY_URL: ${{ vars.DEMO_DIFF_OVERLAY_URL }}
+          VITE_CONFIG_URL: ${{ vars.DEMO_CONFIG_URL }}
+          VITE_STALENESS_URL: ${{ vars.DEMO_STALENESS_URL }}
+      - name: Prepare optional demo data
+        working-directory: marketplace/plugins/understand-anything/packages/dashboard
+        run: pnpm run prepare:demo-data
+      - name: Merge demo into homepage output
+        run: |
+          mkdir -p homepage/dist/demo
+          cp -a marketplace/plugins/understand-anything/packages/dashboard/dist/. homepage/dist/demo/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: homepage/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
