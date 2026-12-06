@@ -2,9 +2,14 @@ import { useEffect, useState } from "react";
 
 interface GenerationManifest {
   generationId: string;
+  repository: string;
   requestedRef: string;
   commitSha: string;
   completedAt: string;
+  analyzerVersion: string;
+  schemaVersion: string;
+  trigger: string;
+  mode: string;
   nodeCount: number;
   edgeCount: number;
 }
@@ -79,7 +84,15 @@ export default function GenerationHistory({ accessToken }: { accessToken: string
       <div className="space-y-2 text-xs">
         {history.generations.slice(0, 5).map((item) => (
           <div key={item.generationId} className="flex items-center justify-between gap-2">
-            <span className="text-text-secondary truncate">{label(item)}</span>
+            <div className="min-w-0 space-y-0.5">
+              <div className="text-text-primary truncate">{item.repository}@{item.requestedRef}</div>
+              <div className="text-text-secondary truncate">
+                {label(item)} · {item.nodeCount} nodes · {item.edgeCount} edges
+              </div>
+              <div className="text-text-muted truncate">
+                Analyzer {item.analyzerVersion} · schema {item.schemaVersion} · {item.trigger}/{item.mode}
+              </div>
+            </div>
             <span className="text-text-muted font-mono shrink-0">
               {item.generationId === history.latest?.generationId ? "latest" : ""}
             </span>
