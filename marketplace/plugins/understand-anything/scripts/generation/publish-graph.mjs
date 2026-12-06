@@ -18,17 +18,21 @@ function repositoryIdentity(projectRoot) {
   const remote = git(["remote", "get-url", "origin"], projectRoot);
   if (remote) {
     const ssh = remote.match(/^git@([^:]+):(.+)$/);
-    if (ssh) return `${ssh[1]}/${ssh[2].replace(/\.git$/, "")}`;
     try {
-      const url = new URL(remote);
-      return `${url.hostname}${url.pathname.replace(/\.git$/, "")}`;
+      const url = ssh ? null : new URL(remote);
+      const host = (ssh?.[1] ?? url?.hostname ?? "").toLowerCase();
+      const repositoryPath = (ssh?.[2] ?? url?.pathname ?? "")
+        .replace(/^\\/+|\\/+$/g, "")
+        .replace(/\\.git$/, "");
+      if (host && repositoryPath) {
+        return host === "github.com" ? repositoryPath : `${host}/${repositoryPath}`;
+      }
     } catch {
       // A malformed remote is not persisted; use the local repository identity.
     }
   }
   return `local:${basename(projectRoot)}`;
 }
-
 const projectRoot = resolve(process.env.UA_PROJECT_ROOT ?? process.env.GITHUB_WORKSPACE ?? process.cwd());
 const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowledge-graph.json");
 const graph = JSON.parse(await readFile(graphPath, "utf8"));
