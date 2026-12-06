@@ -100,6 +100,7 @@ describe("graph generation pipeline", () => {
         UA_SOURCE_REF: "main",
         UA_SOURCE_SHA: commitSha,
         UA_ANALYSIS_MODE: "incremental",
+        UA_ANALYSIS_STARTED_AT: "2026-12-06T00:00:00.000Z",
       },
     });
     const result = JSON.parse(output);
@@ -117,6 +118,7 @@ describe("graph generation pipeline", () => {
     expect(manifest.commitSha).toBe(commitSha);
     expect(manifest.schemaVersion).toBe(graph.version);
     expect(manifest.mode).toBe("incremental");
+    expect(manifest.startedAt).toBe("2026-12-06T00:00:00.000Z");
     expect(manifest.trigger).toBe("manual");
     expect(manifest.status).toBe("success");
   });
