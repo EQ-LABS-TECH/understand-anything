@@ -101,12 +101,18 @@ describe("fetchLatestPublishedGraph", () => {
   });
 
   it("lists remote generation manifests from the storage branch", async () => {
+    const files = new Map([
+      [`generations/${generationId}/manifest.json`, JSON.stringify(manifest)],
+      [`generations/${generationId}/knowledge-graph.json`, graphText],
+    ]);
     const fetcher = (async (input: string | URL | Request) => {
       const url = String(input);
       if (url.includes("/contents/generations?")) {
         return new Response(JSON.stringify([{ name: generationId, type: "dir" }]), { status: 200 });
       }
-      return new Response(JSON.stringify(manifest), { status: 200 });
+      const filePath = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
+      const body = files.get(filePath);
+      return new Response(body ?? "not found", { status: body ? 200 : 404 });
     }) as typeof fetch;
 
     const result = await listPublishedGenerations("owner/repo", { fetcher });
