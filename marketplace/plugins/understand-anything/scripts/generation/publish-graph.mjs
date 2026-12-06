@@ -1,41 +1,62 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { resolve, basename } from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 import { publishGeneration, pruneGenerations } from "@understand-anything/core";
 
-function required(name) {
-  const value = process.env[name];
-  if (!value?.trim()) throw new Error(`Missing required environment variable: ${name}`);
-  return value.trim();
+function git(args, cwd) {
+  try {
+    return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "";
+  }
+}
+
+function repositoryIdentity(projectRoot) {
+  const configured = process.env.UA_REPOSITORY_ID ?? process.env.GITHUB_REPOSITORY;
+  if (configured) return configured;
+  const remote = git(["remote", "get-url", "origin"], projectRoot);
+  if (remote) {
+    const ssh = remote.match(/^git@([^:]+):(.+)$/);
+    if (ssh) return `${ssh[1]}/${ssh[2].replace(/\.git$/, "")}`;
+    try {
+      const url = new URL(remote);
+      return `${url.hostname}${url.pathname.replace(/\.git$/, "")}`;
+    } catch {
+      // A malformed remote is not persisted; use the local repository identity.
+    }
+  }
+  return `local:${basename(projectRoot)}`;
 }
 
 const projectRoot = resolve(process.env.GITHUB_WORKSPACE ?? process.cwd());
 const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowledge-graph.json");
 const graph = JSON.parse(await readFile(graphPath, "utf8"));
-const startedAt = process.env.UA_ANALYSIS_STARTED_AT ?? new Date().toISOString();
 const completedAt = new Date().toISOString();
 const trigger = process.env.GITHUB_EVENT_NAME ?? "manual";
-
 if (!["push", "workflow_dispatch", "schedule", "manual"].includes(trigger)) {
   throw new Error(`Unsupported generation trigger: ${trigger}`);
 }
 
+const commitSha = process.env.UA_SOURCE_SHA ?? process.env.GITHUB_SHA
+  ?? git(["rev-parse", "HEAD"], projectRoot) ?? graph.project.gitCommitHash;
+const requestedRef = process.env.UA_SOURCE_REF ?? process.env.GITHUB_REF_NAME
+  ?? git(["branch", "--show-current"], projectRoot) ?? "HEAD";
+const packagePath = new URL("../../package.json", import.meta.url);
+const packageJson = JSON.parse(await readFile(packagePath, "utf8"));
 const manifest = publishGeneration(projectRoot, graph, {
-  repository: required("GITHUB_REPOSITORY"),
-  requestedRef: required("UA_SOURCE_REF"),
-  commitSha: required("UA_SOURCE_SHA"),
-  analyzerVersion: required("UA_ANALYZER_VERSION"),
-  schemaVersion: graph.version,
+  repository: repositoryIdentity(projectRoot),
+  requestedRef: requestedRef || "HEAD",
+  commitSha: commitSha || graph.project.gitCommitHash,
+  analyzerVersion: process.env.UA_ANALYZER_VERSION ?? packageJson.version,
+  schemaVersion: process.env.UA_SCHEMA_VERSION ?? graph.version,
   trigger,
   mode: process.env.UA_ANALYSIS_MODE === "incremental" ? "incremental" : "full",
-  startedAt,
+  startedAt: process.env.UA_ANALYSIS_STARTED_AT ?? graph.project.analyzedAt ?? completedAt,
   completedAt,
 });
 
 const retention = Number.parseInt(process.env.UA_GENERATION_RETENTION ?? "50", 10);
 const removed = pruneGenerations(projectRoot, retention);
-
-process.stdout.write(JSON.stringify({
-  manifest,
-  removedGenerations: removed,
-}, null, 2) + "\n");
+process.stdout.write(JSON.stringify({ manifest, removedGenerations: removed }, null, 2) + "\n");
