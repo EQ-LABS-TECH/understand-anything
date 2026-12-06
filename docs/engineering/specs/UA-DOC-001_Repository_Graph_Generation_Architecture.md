@@ -2,10 +2,10 @@
 id: UA-DOC-001
 title: Arquitectura de generación y publicación del grafo de repositorios
 version: 0.1.0
-status: proposed
+status: in-progress
 owner: Understand Anything maintainers
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 review_due: 2027-03-05
 ---
 
@@ -302,18 +302,18 @@ La retención es configurable y no debe eliminar la generación a la que apunta 
 - Las credenciales de repositorios privados nunca se escriben en el resultado del grafo ni en los logs.
 - Las generaciones históricas pueden recuperarse independientemente del puntero `latest` actual.
 
-## 14. Decisiones pendientes antes de la implementación
+## 14. Decisiones de implementación
 
-Estos puntos no impiden documentar la arquitectura, pero deben resolverse antes de implementar la etapa correspondiente:
+Se adoptan las siguientes decisiones para la primera implementación:
 
-1. **Modalidad de integración GitHub:** workflow reutilizable, plantilla de workflow copiable o ambos. La vía inicial recomendada es una plantilla copiable, con un workflow reutilizable cuando el modelo de permisos de GitHub lo permita.
-2. **Almacenamiento remoto del grafo:** confirmar una rama Git dedicada como backend durable inicial, incluidos su nombre, modelo de acceso y política de retención.
-3. **Selección de destino remoto manual:** decidir si la primera interfaz manual de herramientas de IA acepta únicamente un workspace local o también un repositorio/ref GitHub y realiza un checkout autenticado.
-4. **Recuperación desde el dashboard:** decidir cómo obtiene el dashboard un grafo privado (archivo local, acceso autenticado a GitHub u otro mecanismo de entrega autorizado). Los grafos públicos pueden utilizar un endpoint de lectura público.
-5. **Política ante cambios de HEAD:** definir si una ejecución exitosa se rechaza por obsoleta o si el workflow programa automáticamente una nueva ejecución cuando la rama oficial avanza durante el análisis.
-6. **Retención del historial:** definir la retención predeterminada y si el historial se conserva indefinidamente o se depura por cantidad o antigüedad.
+1. **Modalidad de integración GitHub:** plantilla copiable ubicada en `docs/engineering/templates/UA-graph-generation.yml`. El propietario la incorpora como workflow en su repositorio.
+2. **Almacenamiento remoto:** rama Git dedicada `ua-graphs` por defecto, configurable mediante la variable `UA_GRAPH_STORAGE_BRANCH`. No se escriben grafos en la rama fuente.
+3. **Selección manual de destino:** la skill `/understand` analiza el workspace local seleccionado. Para un repositorio remoto, el workflow admite `workflow_dispatch` y un `source_ref` explícito.
+4. **Recuperación remota:** el Core ofrece un resolvedor de solo lectura para repositorios públicos y privados. El token privado se entrega en tiempo de ejecución; el servidor MCP lo obtiene de `UA_GRAPH_READ_TOKEN`. No se guarda en el grafo ni en los metadatos.
+5. **Cambios de HEAD durante la ejecución:** se rechaza la publicación si el HEAD de la rama fuente ya no coincide con el commit analizado. El workflow serializa ejecuciones por repositorio y rama.
+6. **Retención:** se conservan las 50 generaciones exitosas más recientes por defecto, incluida siempre la generación vigente. El límite se configura mediante `UA_GRAPH_GENERATION_RETENTION`.
 
-Estas son decisiones de implementación, no motivos para restringir la funcionalidad a un único repositorio o plataforma de IA.
+La automatización programada queda fuera de la plantilla inicial; puede añadirse mediante un disparador `schedule` cuando el repositorio propietario lo requiera.
 
 ## 15. Compatibilidad con la implementación actual
 
@@ -325,3 +325,31 @@ La arquitectura amplía el flujo de análisis local actual en lugar de reemplaza
 - El paquete MCP actual expone capacidades orientadas al grafo para agentes compatibles con MCP; el punto de entrada de análisis manual y el resolvedor de grafos remotos deben añadirse mediante contratos explícitos, sin duplicar la lógica de análisis.
 
 La implementación debe verificar las API actuales de los paquetes y los contratos de los workflows antes de seleccionar módulos, rutas de archivos o nombres de comandos exactos. Esta especificación define el comportamiento objetivo; no afirma que la publicación remota o el almacenamiento histórico de grafos ya existan.
+
+## 16. Estado de implementación
+
+### Etapa 1 — Generación manual y publicación local segura
+
+- `saveGraph()` valida el grafo y utiliza archivo temporal más renombrado para conservar el grafo anterior ante fallos.
+- La skill `/understand` registra las generaciones completas después de guardar el grafo validado.
+- La publicación de una generación conserva grafo y manifiesto inmutables, verifica checksum y esquema, y solo después actualiza `latest.json`.
+- La ruta heredada `.understand-anything/` se mantiene para el grafo y su historial.
+
+### Etapa 2 — GitHub Actions
+
+- La plantilla copiable ejecuta el analizador estructural de Understand Anything Core sobre el SHA exacto del evento o del ref seleccionado.
+- Publica generaciones en `ua-graphs`, sin escribir en la rama fuente.
+- Usa concurrencia por repositorio/ref, permisos `contents: write` y comprobaciones del HEAD antes de publicar.
+- La plantilla admite `push` y `workflow_dispatch`. No incorpora `schedule` en esta primera versión.
+- El resolvedor remoto verifica manifiesto, checksum, commit y esquema. El MCP expone búsqueda y dashboard de la instantánea publicada.
+
+**Alcance del modo automático:** el generador ejecutado por GitHub Actions produce un grafo estructural determinista mediante Tree-sitter y GraphBuilder de Core. No ejecuta las fases de enriquecimiento semántico basadas en agentes LLM de la skill `/understand`; esas fases continúan disponibles en la generación manual. El contrato de publicación es común a ambos modos.
+
+### Etapa 3 — Historial y comparación
+
+- Las generaciones se conservan con identificadores inmutables y manifiestos de procedencia.
+- Core expone listado, carga, comparación y depuración explícita de historial.
+- MCP expone `understand_history` y `understand_compare_generations`.
+- La comparación identifica nodos y aristas agregados, eliminados y modificados.
+- La retención predeterminada es de 50 generaciones; nunca elimina `latest`.
+
