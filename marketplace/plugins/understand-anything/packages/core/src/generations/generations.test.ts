@@ -180,6 +180,16 @@ describe("graph generations", () => {
     expect(loadLatestGeneration(root)?.manifest.generationId).toBe(saved.generationId);
   });
 
+  it("rejects an invalid latest pointer timestamp", () => {
+    publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    writeFileSync(
+      join(root, ".ua", "latest.json"),
+      JSON.stringify({ generationId: "2026-12-06T00-01-30-000Z-abcdef123456", commitSha: "commit-1", updatedAt: "invalid" }),
+      "utf-8",
+    );
+    expect(() => loadLatestGeneration(root)).toThrow(/pointer is invalid/);
+  });
+
   it("rejects malformed generation identifiers", () => {
     expect(() => loadGeneration(root, "../latest.json")).toThrow(/Invalid generation ID/);
   });
