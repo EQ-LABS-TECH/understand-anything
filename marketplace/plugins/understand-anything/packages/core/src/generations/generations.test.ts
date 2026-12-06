@@ -131,6 +131,7 @@ describe("graph generations", () => {
     mkdirSync(join(root, ".understand-anything"));
     const saved = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
     expect(loadGeneration(root, saved.generationId)).not.toBeNull();
+    expect(loadLatestGeneration(root)?.manifest.generationId).toBe(saved.generationId);
   });
 
   it("rejects malformed generation identifiers", () => {
