@@ -1,5 +1,6 @@
 # Copiar a .github/workflows/ua-graph-generation.yml en el repositorio que se desea analizar.
 # El workflow analiza el commit exacto con el motor estructural de Understand Anything Core.
+# Ajustar on.push.branches a la rama oficial del repositorio de destino.
 # El grafo y su historial se publican en una rama de almacenamiento separada.
 name: Understand Anything Graph
 
