@@ -1,0 +1,124 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const scriptDirectory = dirname(fileURLToPath(import.meta.url));
+const pluginRoot = resolve(scriptDirectory, "../..");
+const generatorPath = join(scriptDirectory, "generate-graph.mjs");
+const publisherPath = join(scriptDirectory, "publish-graph.mjs");
+
+let projectRoot;
+
+function runGit(args) {
+  return execFileSync("git", args, {
+    cwd: projectRoot,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
+}
+
+function createProject() {
+  projectRoot = mkdtempSync(join(tmpdir(), "ua-generation-pipeline-"));
+  mkdirSync(join(projectRoot, "src"), { recursive: true });
+  writeFileSync(
+    join(projectRoot, "src", "index.ts"),
+    'import { greet } from "./greet";\nexport function main(): string { return greet("world"); }\n',
+    "utf8",
+  );
+  writeFileSync(
+    join(projectRoot, "src", "greet.ts"),
+    'export function greet(name: string): string { return `hello ${name}`; }\n',
+    "utf8",
+  );
+
+  runGit(["init", "-q"]);
+  runGit(["config", "user.name", "Understand Anything Tests"]);
+  runGit(["config", "user.email", "ua-tests@example.invalid"]);
+  runGit(["branch", "-M", "main"]);
+  runGit(["add", "src"]);
+  runGit(["commit", "-m", "test fixture"]);
+  runGit(["remote", "add", "origin", "https://github.com/example/project.git"]);
+  return runGit(["rev-parse", "HEAD"]);
+}
+
+function generateGraph(commitSha) {
+  const graphPath = join(projectRoot, ".ua", "knowledge-graph.json");
+  execFileSync(process.execPath, [
+    generatorPath,
+    "--project-root", projectRoot,
+    "--output", graphPath,
+    "--commit", commitSha,
+    "--ref", "main",
+  ], {
+    cwd: pluginRoot,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, GITHUB_REPOSITORY: "" },
+  });
+  return JSON.parse(readFileSync(graphPath, "utf8"));
+}
+
+afterEach(() => {
+  if (projectRoot) rmSync(projectRoot, { recursive: true, force: true });
+  projectRoot = undefined;
+});
+
+describe("graph generation pipeline", () => {
+  it("generates and validates a structural graph for an arbitrary repository checkout", () => {
+    const commitSha = createProject();
+    const graph = generateGraph(commitSha);
+
+    expect(graph.project.gitCommitHash).toBe(commitSha);
+    expect(graph.nodes.some((node) => node.type === "file" && node.filePath === "src/index.ts")).toBe(true);
+    expect(graph.nodes.some((node) => node.type === "function")).toBe(true);
+    expect(graph.layers.length).toBeGreaterThan(0);
+    expect(graph.tour.length).toBeGreaterThan(0);
+  });
+
+  it("publishes with canonical GitHub identity and incremental provenance", () => {
+    const commitSha = createProject();
+    const graph = generateGraph(commitSha);
+    const output = execFileSync(process.execPath, [publisherPath], {
+      cwd: pluginRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      env: {
+        ...process.env,
+        GITHUB_REPOSITORY: "",
+        GITHUB_EVENT_NAME: "manual",
+        UA_REPOSITORY_ID: "",
+        UA_PROJECT_ROOT: projectRoot,
+        UA_GRAPH_PATH: ".ua/knowledge-graph.json",
+        UA_SOURCE_REF: "main",
+        UA_SOURCE_SHA: commitSha,
+        UA_ANALYSIS_MODE: "incremental",
+      },
+    });
+    const result = JSON.parse(output);
+    const manifestPath = join(
+      projectRoot,
+      ".ua",
+      "generations",
+      result.manifest.generationId,
+      "manifest.json",
+    );
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+
+    expect(manifest.repository).toBe("example/project");
+    expect(manifest.requestedRef).toBe("main");
+    expect(manifest.commitSha).toBe(commitSha);
+    expect(manifest.schemaVersion).toBe(graph.version);
+    expect(manifest.mode).toBe("incremental");
+    expect(manifest.trigger).toBe("manual");
+    expect(manifest.status).toBe("success");
+  });
+});
