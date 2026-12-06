@@ -747,10 +747,11 @@ server.registerTool(
           JSON.stringify(remote.graph, null, 2) + "\\n",
           "utf8",
         );
-        const recentGenerations = (await listPublishedGenerations(repository, {
+        const recentGenerations = await listPublishedGenerations(repository, {
           branch,
           token: process.env.UA_GRAPH_READ_TOKEN,
-        })).slice(0, 10);
+          limit: 10,
+        });
         for (const manifest of recentGenerations) {
           const generation = await fetchPublishedGeneration(repository, manifest.generationId, {
             branch,
