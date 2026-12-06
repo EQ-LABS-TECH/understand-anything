@@ -1,6 +1,6 @@
 # Copiar a .github/workflows/ua-graph-generation.yml en el repositorio que se desea analizar.
-# El repositorio de destino debe proporcionar un generador que invoque el pipeline de Understand Anything
-# y escriba .ua/knowledge-graph.json. No se ejecutan scripts del repositorio durante el checkout.
+# El workflow analiza el commit exacto con el motor estructural de Understand Anything Core.
+# El grafo y su historial se publican en una rama de almacenamiento separada.
 name: Understand Anything Graph
 
 on:
@@ -108,8 +108,16 @@ jobs:
           fi
           mkdir -p generations
 
+      - name: Restore previous generations into the source workspace
+        run: |
+          set -euo pipefail
+          mkdir -p source/.ua/generations
+          if [ -d storage/generations ]; then
+            cp -a storage/generations/. source/.ua/generations/
+          fi
+
       - name: Publish immutable generation and update latest
-        working-directory: source/marketplace/plugins/understand-anything
+        working-directory: understand-anything/marketplace/plugins/understand-anything
         env:
           GITHUB_WORKSPACE: ${{ github.workspace }}/source
           GITHUB_REPOSITORY: ${{ github.repository }}
