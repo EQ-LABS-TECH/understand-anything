@@ -25,6 +25,9 @@ import {
   loadConfig,
   resolveUaDir,
   getGraphFreshnessBatch,
+  listGenerations,
+  loadLatestGeneration,
+  compareGenerations,
 } from "@understand-anything/core";
 import {
   buildChatContext,
@@ -492,6 +495,84 @@ server.registerTool(
           "shows an access-token gate. The dashboard stays up for the rest of this session.",
         ].join("\n"),
       );
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_history",
+  {
+    title: "Understand Anything: graph history",
+    description:
+      "List immutable graph generations for a project, including commit provenance, " +
+      "analyzer version, timestamps, and the generation currently referenced by latest.",
+    inputSchema: { projectPath: projectPathParam },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ projectPath }) => {
+    try {
+      const root = resolveProjectRoot(projectPath);
+      const generations = listGenerations(root);
+      const latest = loadLatestGeneration(root)?.manifest.generationId;
+      if (generations.length === 0) return textResult("No graph generations have been recorded for this project.");
+
+      return textResult([
+        "# Understand Anything graph history",
+        "",
+        ...generations.map((item) => [
+          `## ${item.generationId}${item.generationId === latest ? " (latest)" : ""}`,
+          `- Repository: ${item.repository}`,
+          `- Ref: ${item.requestedRef}`,
+          `- Commit: ${item.commitSha}`,
+          `- Completed: ${item.completedAt}`,
+          `- Analyzer: ${item.analyzerVersion}; schema: ${item.schemaVersion}`,
+          `- Graph: ${item.nodeCount} nodes, ${item.edgeCount} edges`,
+        ].join("\n")),
+      ].join("\n\n"));
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_compare_generations",
+  {
+    title: "Understand Anything: compare graph generations",
+    description:
+      "Compare two immutable graph generations and report added, removed, and changed nodes and edges.",
+    inputSchema: {
+      projectPath: projectPathParam,
+      from: z.string().min(1).describe("Older generation ID."),
+      to: z.string().min(1).describe("Newer generation ID."),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ projectPath, from, to }) => {
+    try {
+      const root = resolveProjectRoot(projectPath);
+      const diff = compareGenerations(root, from, to);
+      const section = (label, values) => [
+        `### ${label} (${values.length})`,
+        ...(values.length ? values.map((value) => `- ${value}`) : ["- None"]),
+      ].join("\n");
+      return textResult([
+        `# Graph comparison: ${from} → ${to}`,
+        "",
+        section("Nodes added", diff.nodes.added),
+        "",
+        section("Nodes removed", diff.nodes.removed),
+        "",
+        section("Nodes changed", diff.nodes.changed),
+        "",
+        section("Edges added", diff.edges.added),
+        "",
+        section("Edges removed", diff.edges.removed),
+        "",
+        section("Edges changed", diff.edges.changed),
+      ].join("\n"));
     } catch (err) {
       return errorResult(err.message);
     }
