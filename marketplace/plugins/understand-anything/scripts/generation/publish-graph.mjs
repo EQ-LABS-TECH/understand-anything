@@ -43,7 +43,7 @@ const commitSha = process.env.UA_SOURCE_SHA ?? process.env.GITHUB_SHA
   ?? git(["rev-parse", "HEAD"], projectRoot) ?? graph.project.gitCommitHash;
 const requestedRef = process.env.UA_SOURCE_REF ?? process.env.GITHUB_REF_NAME
   ?? git(["branch", "--show-current"], projectRoot) ?? "HEAD";
-const packagePath = new URL("../../package.json", import.meta.url);
+const packagePath = new URL("../../packages/core/package.json", import.meta.url);
 const packageJson = JSON.parse(await readFile(packagePath, "utf8"));
 const manifest = publishGeneration(projectRoot, graph, {
   repository: repositoryIdentity(projectRoot),
