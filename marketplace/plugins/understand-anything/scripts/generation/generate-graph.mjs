@@ -81,7 +81,7 @@ const candidates = [];
 walk(projectRoot, projectRoot, ignoreFilter, candidates);
 
 const sourceFiles = candidates
-  .filter(file => plugins.getLanguageForFile(file.relativePath) !== null)
+  .filter(file => plugins.getPluginForFile(file.relativePath) !== null)
   .sort((a, b) => a.relativePath.localeCompare(b.relativePath));
 
 const projectName = basename(projectRoot);
