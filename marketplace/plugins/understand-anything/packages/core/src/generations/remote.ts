@@ -79,8 +79,9 @@ async function readGeneration(
     throw new Error("Remote generation manifest is not valid JSON");
   }
   const graphText = await graphResponse.text();
-  if (manifest.generationId !== generationId || manifest.status !== "success") {
-    throw new Error("Remote generation manifest does not match its identifier");
+  if (manifest.generationId !== generationId || manifest.status !== "success"
+    || manifest.repository !== repository) {
+    throw new Error("Remote generation manifest does not match its repository or identifier");
   }
   if (sha256(graphText) !== manifest.graphSha256) {
     throw new Error("Remote graph checksum mismatch");
