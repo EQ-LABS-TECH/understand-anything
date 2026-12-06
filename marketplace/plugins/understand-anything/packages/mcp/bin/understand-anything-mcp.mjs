@@ -36,6 +36,7 @@ import {
   loadLatestGeneration,
   compareGenerations,
   fetchLatestPublishedGraph,
+  fetchPublishedGeneration,
   listPublishedGenerations,
   comparePublishedGenerations,
 } from "@understand-anything/core";
@@ -743,9 +744,34 @@ server.registerTool(
         fs.mkdirSync(dataDir, { recursive: true });
         fs.writeFileSync(
           path.join(dataDir, "knowledge-graph.json"),
-          JSON.stringify(remote.graph, null, 2),
+          JSON.stringify(remote.graph, null, 2) + "\\n",
           "utf8",
         );
+        const recentGenerations = (await listPublishedGenerations(repository, {
+          branch,
+          token: process.env.UA_GRAPH_READ_TOKEN,
+        })).slice(0, 10);
+        for (const manifest of recentGenerations) {
+          const generation = await fetchPublishedGeneration(repository, manifest.generationId, {
+            branch,
+            token: process.env.UA_GRAPH_READ_TOKEN,
+          });
+          const generationDir = path.join(dataDir, "generations", manifest.generationId);
+          fs.mkdirSync(generationDir, { recursive: true });
+          fs.writeFileSync(
+            path.join(generationDir, "knowledge-graph.json"),
+            JSON.stringify(generation.graph, null, 2) + "\\n",
+            "utf8",
+          );
+          fs.writeFileSync(
+            path.join(generationDir, "manifest.json"),
+            JSON.stringify(generation.manifest, null, 2),
+            "utf8",
+          );
+        }
+        if (remote.pointer) {
+          fs.writeFileSync(path.join(dataDir, "latest.json"), JSON.stringify(remote.pointer, null, 2), "utf8");
+        }
         remoteDashboardRoots.set(key, root);
       }
 
