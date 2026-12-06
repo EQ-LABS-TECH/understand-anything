@@ -39,29 +39,48 @@ export async function fetchLatestPublishedGraph(
   }
 
   const fetcher = options.fetcher ?? fetch;
-  const base = `https://raw.githubusercontent.com/${repository}/${encodeURIComponent(branch)}`;
-  const headers: Record<string, string> = {};
+  const apiBase = `https://api.github.com/repos/${repository}/contents`;
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github.raw+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
 
-  const latestResponse = await fetcher(`${base}/latest.json`, { headers });
+  const readFile = (path: string) => fetcher(
+    `${apiBase}/${path.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(branch)}`,
+    { headers },
+  );
+
+  const latestResponse = await readFile("latest.json");
   if (!latestResponse.ok) {
     throw new Error(`Unable to read latest graph pointer (HTTP ${latestResponse.status})`);
   }
-  const pointer = await latestResponse.json() as GenerationPointer;
+  let pointer: GenerationPointer;
+  try {
+    pointer = JSON.parse(await latestResponse.text()) as GenerationPointer;
+  } catch {
+    throw new Error("Remote latest pointer is not valid JSON");
+  }
   if (!pointer || typeof pointer.generationId !== "string"
     || !/^[0-9TZ-]+-[a-f0-9]{12}$/.test(pointer.generationId)) {
     throw new Error("Remote latest pointer is invalid");
   }
 
-  const generationBase = `${base}/generations/${encodeURIComponent(pointer.generationId)}`;
+  const generationPath = `generations/${pointer.generationId}`;
   const [manifestResponse, graphResponse] = await Promise.all([
-    fetcher(`${generationBase}/manifest.json`, { headers }),
-    fetcher(`${generationBase}/knowledge-graph.json`, { headers }),
+    readFile(`${generationPath}/manifest.json`),
+    readFile(`${generationPath}/knowledge-graph.json`),
   ]);
   if (!manifestResponse.ok || !graphResponse.ok) {
     throw new Error("The generation referenced by latest is incomplete or unavailable");
   }
-
+  let manifest: GenerationManifest;
+  try {
+    manifest = JSON.parse(await manifestResponse.text()) as GenerationManifest;
+  } catch {
+    throw new Error("Remote generation manifest is not valid JSON");
+  }
+  const graphText = await graphResponse.text();
   const manifest = await manifestResponse.json() as GenerationManifest;
   const graphText = await graphResponse.text();
   if (manifest.generationId !== pointer.generationId || manifest.status !== "success") {
