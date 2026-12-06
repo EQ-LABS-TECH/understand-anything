@@ -17,6 +17,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import os from "node:os";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -28,6 +29,7 @@ import {
   listGenerations,
   loadLatestGeneration,
   compareGenerations,
+  fetchLatestPublishedGraph,
 } from "@understand-anything/core";
 import {
   buildChatContext,
@@ -143,11 +145,15 @@ async function stalenessWarning(root, graph) {
 const dashboards = new Map();
 /** Every viewer we spawned, including ones still starting up. */
 const viewers = new Set();
+const remoteDashboardRoots = new Map();
 
 // Viewers are tied to this server's lifetime: stop them when the MCP client
 // disconnects (stdin closes) or the server is signalled.
 process.on("exit", () => {
   for (const child of viewers) child.kill();
+  for (const root of remoteDashboardRoots.values()) {
+    try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* best-effort temp cleanup */ }
+  }
 });
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
   process.on(signal, () => process.exit(0));
@@ -572,6 +578,96 @@ server.registerTool(
         section("Edges removed", diff.edges.removed),
         "",
         section("Edges changed", diff.edges.changed),
+      ].join("\n"));
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_remote_search",
+  {
+    title: "Understand Anything: search published graph",
+    description:
+      "Search the latest published graph for a GitHub repository. Public storage branches need no token; " +
+      "private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
+    inputSchema: {
+      repository: z.string().min(3).describe("GitHub repository in owner/name format."),
+      branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
+      query: z.string().min(1).describe("What to search for in the published graph."),
+      limit: z.number().int().min(1).max(50).optional(),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ repository, branch, query, limit }) => {
+    try {
+      const remote = await fetchLatestPublishedGraph(repository, {
+        branch,
+        token: process.env.UA_GRAPH_READ_TOKEN,
+      });
+      const context = buildChatContext(remote.graph, query, limit);
+      return textResult([
+        `> Published graph: ${repository}@${remote.manifest.commitSha} (${remote.manifest.completedAt})`,
+        "",
+        formatContextForPrompt(context),
+      ].join("\n"));
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_remote_dashboard",
+  {
+    title: "Understand Anything: published graph dashboard",
+    description:
+      "Launch a read-only dashboard snapshot of the latest published GitHub graph. " +
+      "Private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
+    inputSchema: {
+      repository: z.string().min(3).describe("GitHub repository in owner/name format."),
+      branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
+      port: z.number().int().min(0).max(65535).optional(),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ repository, branch, port }) => {
+    try {
+      const remote = await fetchLatestPublishedGraph(repository, {
+        branch,
+        token: process.env.UA_GRAPH_READ_TOKEN,
+      });
+      const key = `${repository}::${branch ?? "ua-graphs"}::${remote.manifest.generationId}`;
+      let root = remoteDashboardRoots.get(key);
+      if (!root) {
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "ua-remote-dashboard-"));
+        const dataDir = path.join(root, ".ua");
+        fs.mkdirSync(dataDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(dataDir, "knowledge-graph.json"),
+          JSON.stringify(remote.graph, null, 2),
+          "utf8",
+        );
+        remoteDashboardRoots.set(key, root);
+      }
+
+      const viewer = resolveViewerPaths({
+        configuredDir: process.env.UNDERSTAND_ANYTHING_VIEWER_DIR,
+        fallbackDir: path.resolve(__dirname, "../../viewer"),
+      });
+      const missingArtifacts = getMissingViewerArtifacts(viewer, fs.existsSync);
+      if (missingArtifacts.length > 0) {
+        return errorResult(`Viewer distribution is incomplete: ${missingArtifacts.join(", ")}`);
+      }
+      const url = await startDashboard(root, port, viewer.bin);
+      return textResult([
+        `Published graph dashboard: ${url}`,
+        `- Repository: ${repository}`,
+        `- Ref: ${remote.manifest.requestedRef}`,
+        `- Commit: ${remote.manifest.commitSha}`,
+        `- Generation: ${remote.manifest.generationId}`,
+        "- Snapshot is read-only; refresh the tool to load a newer generation.",
       ].join("\n"));
     } catch (err) {
       return errorResult(err.message);
