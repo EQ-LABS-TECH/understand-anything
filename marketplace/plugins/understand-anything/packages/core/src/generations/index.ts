@@ -90,10 +90,16 @@ export function publishGeneration(
   if (!validation.success) {
     throw new Error(`Cannot publish invalid graph: ${validation.fatal ?? "validation failed"}`);
   }
-  if (!provenance.repository.trim() || !provenance.commitSha.trim()) {
-    throw new Error("Generation provenance requires repository and commitSha");
+  if (!provenance.repository.trim() || !provenance.requestedRef.trim()
+    || !provenance.commitSha.trim() || !provenance.analyzerVersion.trim()
+    || !provenance.schemaVersion.trim()) {
+    throw new Error("Generation provenance is missing required source or version fields");
   }
-  if (graph.project.gitCommitHash && graph.project.gitCommitHash !== provenance.commitSha) {
+  if (!Number.isFinite(Date.parse(provenance.startedAt))
+    || !Number.isFinite(Date.parse(provenance.completedAt))) {
+    throw new Error("Generation provenance timestamps must be valid ISO 8601 values");
+  }
+  if (graph.project.gitCommitHash !== provenance.commitSha) {
     throw new Error("Graph commit SHA does not match generation provenance");
   }
 
