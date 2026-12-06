@@ -108,7 +108,7 @@ El nombre de una rama es mutable. El commit SHA es la identidad autoritativa del
 
 El analizador trabaja sobre una instantánea del sistema de archivos. El adaptador de fuente proporciona esa instantánea:
 
-- **Modo local/manual:** utiliza el repositorio o workspace local seleccionado. Si se solicita otro repositorio de GitHub, obtiene un checkout autenticado mediante credenciales que ya estén disponibles en el entorno del usuario.
+- **Modo local/manual:** utiliza el repositorio o workspace local seleccionado. La revisión analizada es la del checkout actual; para analizar otra rama, etiqueta o commit, el usuario selecciona esa revisión en su entorno antes de invocar la skill. La skill no clona repositorios ni cambia ramas automáticamente. Si el repositorio remoto aún no está disponible localmente, el entorno del usuario obtiene el checkout con sus credenciales existentes.
 - **Modo GitHub Actions:** obtiene el repositorio configurado y la revisión exacta del evento o del despacho antes de invocar el analizador.
 
 El adaptador de fuente no debe entregar credenciales al analizador ni persistirlas en el grafo. Los tokens no deben aparecer en la salida de comandos, logs, metadatos del grafo ni artefactos generados.
@@ -126,9 +126,9 @@ El usuario inicia la generación manual, por ejemplo, mediante una skill, comand
 La solicitud debe permitir identificar:
 
 - Repositorio o workspace local de destino.
-- Rama, etiqueta o commit que se analizará; cuando corresponda, se utilizará por defecto la revisión actualmente seleccionada.
+- Revisión que se analizará. En el modo local corresponde al checkout actualmente seleccionado; para otra revisión, el usuario cambia el checkout antes de iniciar el análisis.
 - Análisis completo o análisis incremental compatible.
-- Destino de salida: datos locales del proyecto o un destino de publicación configurado.
+- Destino de salida: datos locales del proyecto. La publicación remota se solicita mediante el workflow configurado y su entrada `workflow_dispatch`.
 
 La herramienta de IA actúa como interfaz y orquestador. No debe implementar un segundo motor de generación de grafos. El analizador debe informar el progreso, devolver el resultado de la generación y exponer los errores de validación en un formato legible por máquinas cuando sea posible.
 
