@@ -738,6 +738,9 @@ After the applicable Phase 4/5 work is complete, finalize either incremental act
 
 ```bash
 node "<SKILL_DIR>/finalize-incremental.mjs" "$PROJECT_ROOT"
+GITHUB_WORKSPACE="$PROJECT_ROOT" \
+UA_GRAPH_PATH="$UA_DIR/knowledge-graph.json" \
+node "$PLUGIN_ROOT/scripts/generation/publish-graph.mjs"
 ```
 
 This helper validates/deduplicates nodes and edges, reconciles layers/tour, and independently reruns the shared symbol validator on the exact graph to be saved. It then atomically saves the graph, patches only changed fingerprints while preserving all others, removes deleted fingerprints, and only then advances `meta.json`. A cached successful merge report cannot bypass the save check. If symbol loss is first detected here, use the same one-retry procedure above, rerun merge and any required architecture/tour phases, then finalize again; if the retry was already used or remains unresolved, **STOP** with the old graph and baselines intact.
@@ -937,7 +940,7 @@ Report to the user: `[Phase 7/7] Saving knowledge graph...`
 
    If publication fails, stop Phase 7 and report the error. The local graph file may exist, but the previous `latest.json` remains authoritative and `meta.json` must not be advanced.
 
-   2. **Generate structural fingerprints baseline.** This creates the basis for future automatic incremental updates and **must succeed before `meta.json` is written** — otherwise auto-update sees a fresh commit hash with no fingerprints to compare against, classifies every file as STRUCTURAL, and escalates to `FULL_UPDATE` on every subsequent commit (issue #152).
+2. **Generate structural fingerprints baseline.** This creates the basis for future automatic incremental updates and **must succeed before `meta.json` is written** — otherwise auto-update sees a fresh commit hash with no fingerprints to compare against, classifies every file as STRUCTURAL, and escalates to `FULL_UPDATE` on every subsequent commit (issue #152).
 
    Write the input file:
    ```bash
