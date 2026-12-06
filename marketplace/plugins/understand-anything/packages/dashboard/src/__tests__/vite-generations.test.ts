@@ -78,7 +78,7 @@ async function startServer(token: string): Promise<string> {
   return `http://127.0.0.1:${address.port}`;
 }
 
-function getJson(base: string, url: string): Promise<{ status: number; body: any }> {
+function getJson(base: string, url: string): Promise<{ status: number; body: unknown }> {
   return new Promise((resolve, reject) => {
     const req = httpRequest(`${base}${url}`, { agent: false }, (res) => {
       const chunks: Buffer[] = [];
@@ -132,10 +132,13 @@ describe("Dashboard graph generation endpoints", () => {
 
     const response = await getJson(base, "/graph-history.json?token=test-token");
     expect(response.status).toBe(200);
-    expect(response.body.latest.generationId).toBe(secondId);
-    expect(response.body.generations.map((item: { generationId: string }) => item.generationId))
-      .toEqual([secondId, firstId]);
-    expect(response.body.generations[1].graphSha256).toBe(first.graphSha256);
+    const body = response.body as {
+      latest: { generationId: string };
+      generations: Array<{ generationId: string; graphSha256: string }>;
+    };
+    expect(body.latest.generationId).toBe(secondId);
+    expect(body.generations.map((item) => item.generationId)).toEqual([secondId, firstId]);
+    expect(body.generations[1].graphSha256).toBe(first.graphSha256);
   });
 
   it("compares generation nodes and verifies their graph checksums", async () => {
@@ -150,7 +153,8 @@ describe("Dashboard graph generation endpoints", () => {
       `/graph-diff.json?token=test-token&from=${firstId}&to=${secondId}`,
     );
     expect(response.status).toBe(200);
-    expect(response.body.nodes.changed).toContain("file:src/index.ts");
+    const body = response.body as { nodes: { changed: string[] } };
+    expect(body.nodes.changed).toContain("file:src/index.ts");
 
     fs.writeFileSync(
       path.join(graphRoot, ".ua", "generations", secondId, "knowledge-graph.json"),
