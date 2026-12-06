@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { KnowledgeGraph } from "../types.js";
 import type { GenerationManifest, GenerationPointer } from "./index.js";
-import { fetchLatestPublishedGraph } from "./remote.js";
+import { comparePublishedGenerations, fetchLatestPublishedGraph, listPublishedGenerations } from "./remote.js";
 
 const graph: KnowledgeGraph = {
   version: "1.0.0",
@@ -98,6 +98,52 @@ describe("fetchLatestPublishedGraph", () => {
 
     await expect(fetchLatestPublishedGraph("owner/repo", { fetcher }))
       .rejects.toThrow(/checksum mismatch/);
+  });
+
+  it("lists remote generation manifests from the storage branch", async () => {
+    const fetcher = (async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.includes("/contents/generations?")) {
+        return new Response(JSON.stringify([{ name: generationId, type: "dir" }]), { status: 200 });
+      }
+      return new Response(JSON.stringify(manifest), { status: 200 });
+    }) as typeof fetch;
+
+    const result = await listPublishedGenerations("owner/repo", { fetcher });
+    expect(result).toEqual([manifest]);
+  });
+
+  it("compares two remote generations", async () => {
+    const nextGraph: KnowledgeGraph = {
+      ...graph,
+      project: { ...graph.project, gitCommitHash: "def456" },
+      nodes: [{ ...graph.nodes[0], summary: "Changed entry" }],
+    };
+    const nextText = JSON.stringify(nextGraph, null, 2) + "\\n";
+    const nextId = "2026-12-06T00-01-30-000Z-fedcba654321";
+    const nextManifest: GenerationManifest = {
+      ...manifest,
+      generationId: nextId,
+      commitSha: "def456",
+      completedAt: "2026-12-06T00:01:30.000Z",
+      graphSha256: createHash("sha256").update(nextText).digest("hex"),
+    };
+    const files = new Map([
+      [`generations/${generationId}/manifest.json`, JSON.stringify(manifest)],
+      [`generations/${generationId}/knowledge-graph.json`, graphText],
+      [`generations/${nextId}/manifest.json`, JSON.stringify(nextManifest)],
+      [`generations/${nextId}/knowledge-graph.json`, nextText],
+    ]);
+    const fetcher = (async (input: string | URL | Request) => {
+      const url = String(input);
+      const path = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
+      return new Response(files.get(path) ?? "not found", { status: files.has(path) ? 200 : 404 });
+    }) as typeof fetch;
+
+    const diff = await comparePublishedGenerations("owner/repo", generationId, nextId, { fetcher });
+    expect(diff.nodes.changed).toContain("file:src/index.ts");
+    expect(diff.nodes.added).toEqual([]);
+    expect(diff.nodes.removed).toEqual([]);
   });
 
   it("rejects invalid repository and branch identifiers", async () => {
