@@ -139,6 +139,14 @@ describe("Dashboard graph generation endpoints", () => {
     expect(body.latest.generationId).toBe(secondId);
     expect(body.generations.map((item) => item.generationId)).toEqual([secondId, firstId]);
     expect(body.generations[1].graphSha256).toBe(first.graphSha256);
+    expect(body.generations[1]).toMatchObject({
+      repository: "owner/repo",
+      requestedRef: "main",
+      analyzerVersion: "0.1.0",
+      schemaVersion: "1.0.0",
+      trigger: "manual",
+      mode: "full",
+    });
   });
 
   it("compares generation nodes and verifies their graph checksums", async () => {
