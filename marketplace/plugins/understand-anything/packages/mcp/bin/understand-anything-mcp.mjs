@@ -9,7 +9,11 @@
  *   understand_explain    — deep-dive on a file or file:function (markdown)
  *   understand_diff       — impact analysis of current git changes (markdown)
  *   understand_onboard    — full onboarding guide (markdown)
- *   understand_dashboard  — launch the interactive dashboard, return the URL
+ *   understand_dashboard  — launch the local interactive dashboard
+ *   understand_history    — list immutable graph generations
+ *   understand_compare_generations — compare two graph generations
+ *   understand_remote_search — search a published GitHub graph
+ *   understand_remote_dashboard — launch a published graph snapshot
  *
  * stdout is the JSON-RPC channel — diagnostics go to stderr only.
  */
