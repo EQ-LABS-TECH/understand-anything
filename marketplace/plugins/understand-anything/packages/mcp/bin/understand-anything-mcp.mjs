@@ -13,6 +13,8 @@
  *   understand_history    — list immutable graph generations
  *   understand_compare_generations — compare two graph generations
  *   understand_remote_search — search a published GitHub graph
+ *   understand_remote_history — list published graph generations
+ *   understand_remote_compare_generations — compare published graph generations
  *   understand_remote_dashboard — launch a published graph snapshot
  *
  * stdout is the JSON-RPC channel — diagnostics go to stderr only.
@@ -249,7 +251,7 @@ const server = new McpServer(
       "   understand_onboard — pull focused context for the task at hand.",
       "3. understand_dashboard — when the user wants the local graph UI.",
       "4. understand_history / understand_compare_generations — inspect and compare snapshots.",
-      "5. understand_remote_search / understand_remote_dashboard — consume a published GitHub graph.",
+      "5. understand_remote_search / understand_remote_history / understand_remote_compare_generations / understand_remote_dashboard — consume published GitHub graphs.",
       "Private remote graphs require UA_GRAPH_READ_TOKEN in the server environment.",
       "If no local graph exists, tell the user to run Understand Anything's",
       "/understand analysis first.",
