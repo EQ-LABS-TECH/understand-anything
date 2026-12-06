@@ -755,7 +755,7 @@ server.registerTool(
         fs.mkdirSync(dataDir, { recursive: true });
         fs.writeFileSync(
           path.join(dataDir, "knowledge-graph.json"),
-          JSON.stringify(remote.graph, null, 2) + "\\n",
+          JSON.stringify(remote.graph, null, 2) + "\n",
           "utf8",
         );
         for (const generation of loadedGenerations) {
