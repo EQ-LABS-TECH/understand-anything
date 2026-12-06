@@ -88,6 +88,18 @@ describe("fetchLatestPublishedGraph", () => {
     expect(authorization).toBe("Bearer secret");
   });
 
+  it("rejects a remote manifest with a different graph schema version", async () => {
+    const responses = [
+      JSON.stringify(pointer),
+      JSON.stringify({ ...manifest, schemaVersion: "2.0.0" }),
+      graphText,
+    ];
+    const fetcher = (async () => new Response(responses.shift() ?? "", { status: 200 })) as typeof fetch;
+
+    await expect(fetchLatestPublishedGraph("owner/repo", { fetcher }))
+      .rejects.toThrow(/schema version does not match/);
+  });
+
   it("rejects a graph whose checksum does not match the manifest", async () => {
     const responses = [
       JSON.stringify(pointer),
