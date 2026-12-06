@@ -351,5 +351,5 @@ La implementación concreta adoptada se registra en la sección 16. La existenci
 - Core expone listado, carga, comparación y depuración explícita de historial.
 - MCP expone `understand_history`, `understand_compare_generations`, `understand_remote_history` y `understand_remote_compare_generations`.
 - La comparación identifica nodos y aristas agregados, eliminados y modificados. El Dashboard muestra las últimas generaciones y permite comparar dos snapshots.
-- La retención predeterminada es de 50 generaciones; nunca elimina `latest`.
+- La retención predeterminada es de 50 generaciones; nunca elimina `latest`. En el almacenamiento Git remoto, la retención elimina generaciones del árbol vigente, pero los commits históricos de la rama conservan los objetos Git anteriores; no equivale a un borrado físico del historial del repositorio.
 
