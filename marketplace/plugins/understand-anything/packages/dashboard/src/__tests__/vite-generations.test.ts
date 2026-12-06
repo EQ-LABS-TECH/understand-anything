@@ -149,6 +149,20 @@ describe("Dashboard graph generation endpoints", () => {
     });
   });
 
+  it("rejects history when latest pointer provenance does not match", async () => {
+    const id = "2026-12-06T00-02-00-000Z-abcdef123456";
+    const generation = writeGeneration(id, "commit-1", "Entry", "2026-12-06T00:02:00.000Z");
+    fs.writeFileSync(
+      path.join(graphRoot, ".ua", "latest.json"),
+      JSON.stringify({ generationId: id, commitSha: "wrong-commit", updatedAt: generation.completedAt }),
+    );
+    const base = await startServer("test-token");
+
+    const response = await getJson(base, "/graph-history.json?token=test-token");
+    expect(response.status).toBe(500);
+    expect(response.body).toMatchObject({ error: "Failed to read graph generation history" });
+  });
+
   it("compares generation nodes and verifies their graph checksums", async () => {
     const firstId = "2026-12-06T00-00-00-000Z-abcdef123456";
     const secondId = "2026-12-06T00-01-00-000Z-fedcba654321";
