@@ -145,6 +145,10 @@ export {
 
 export {
   fetchLatestPublishedGraph,
+  fetchPublishedGeneration,
+  listPublishedGenerations,
+  comparePublishedGenerations,
   type RemoteGenerationOptions,
   type RemoteGeneration,
+  type RemoteGenerationDiff,
 } from "./generations/remote.js";
