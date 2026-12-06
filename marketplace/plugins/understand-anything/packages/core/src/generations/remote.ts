@@ -98,6 +98,9 @@ async function readGeneration(
   if (!validation.success) {
     throw new Error(`Remote graph failed validation: ${validation.fatal ?? "unknown error"}`);
   }
+  if (manifest.schemaVersion !== graph.version) {
+    throw new Error("Remote graph schema version does not match generation manifest");
+  }
   if (graph.project.gitCommitHash !== manifest.commitSha) {
     throw new Error("Remote graph commit provenance is inconsistent");
   }
