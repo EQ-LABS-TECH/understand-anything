@@ -353,3 +353,5 @@ La implementación concreta adoptada se registra en la sección 16. La existenci
 - La comparación identifica nodos y aristas agregados, eliminados y modificados. El Dashboard muestra las últimas generaciones y permite comparar dos snapshots.
 - La retención predeterminada es de 50 generaciones; nunca elimina `latest`. En el almacenamiento Git remoto, la retención elimina generaciones del árbol vigente, pero los commits históricos de la rama conservan los objetos Git anteriores; no equivale a un borrado físico del historial del repositorio.
 
+**Validación pendiente:** se añadieron pruebas para Core, Dashboard, Viewer y el flujo de generación/publicación. La rama todavía no tiene ejecuciones de CI asociadas; el estado de implementación no debe cambiar a `completed` hasta que la validación local y la matriz CI (Linux y Windows) finalicen correctamente.
+
