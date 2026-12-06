@@ -30,7 +30,7 @@ function repositoryIdentity(projectRoot) {
   return `local:${basename(projectRoot)}`;
 }
 
-const projectRoot = resolve(process.env.GITHUB_WORKSPACE ?? process.cwd());
+const projectRoot = resolve(process.env.UA_PROJECT_ROOT ?? process.env.GITHUB_WORKSPACE ?? process.cwd());
 const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowledge-graph.json");
 const graph = JSON.parse(await readFile(graphPath, "utf8"));
 const completedAt = new Date().toISOString();
