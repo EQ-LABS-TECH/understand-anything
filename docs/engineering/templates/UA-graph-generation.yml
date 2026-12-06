@@ -169,7 +169,7 @@ jobs:
             exit 0
           fi
           git commit -m "chore: publish graph for ${{ steps.source.outputs.sha }}"
-          CURRENT_SHA="$(git -C source ls-remote origin "refs/heads/$SOURCE_REF" | awk '{print $1}')"
+          CURRENT_SHA="$(git -C "$GITHUB_WORKSPACE/source" ls-remote origin "refs/heads/$SOURCE_REF" | awk '{print $1}')"
           if [ "$CURRENT_SHA" != "$SOURCE_SHA" ]; then
             echo "Source advanced before storage push; refusing to publish stale generation." >&2
             exit 1
