@@ -423,7 +423,8 @@ export function createDataEndpointsMiddleware(
       try {
         sendJson(res, 200, compareGenerationGraphs(from, to));
       } catch (err) {
-        sendJson(res, err.statusCode ?? 500, { error: err.message });
+        const error = err instanceof Error ? err as Error & { statusCode?: number } : new Error(String(err));
+        sendJson(res, error.statusCode ?? 500, { error: error.message });
       }
       return;
     }
