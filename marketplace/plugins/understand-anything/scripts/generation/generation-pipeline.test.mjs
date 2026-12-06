@@ -40,10 +40,9 @@ function createProject() {
     "utf8",
   );
 
-  runGit(["init", "-q"]);
+  runGit(["init", "-q", "-b", "main"]);
   runGit(["config", "user.name", "Understand Anything Tests"]);
   runGit(["config", "user.email", "ua-tests@example.invalid"]);
-  runGit(["branch", "-M", "main"]);
   runGit(["add", "src"]);
   runGit(["commit", "-m", "test fixture"]);
   runGit(["remote", "add", "origin", "https://github.com/example/project.git"]);
