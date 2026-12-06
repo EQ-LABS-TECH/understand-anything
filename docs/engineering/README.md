@@ -24,6 +24,36 @@ Los identificadores siguientes clasifican documentos por su propósito. Se utili
 | `STD` | Estándares | Define reglas, convenciones y criterios normativos que deben seguir los documentos, procesos o componentes incluidos en su alcance. |
 | `VAL` | Validación | Registra planes, resultados, informes y evidencias que demuestran la validación de requisitos, cambios o entregables. |
 
+### Aplicabilidad en Understand Anything
+
+Los diez tipos forman parte del catálogo disponible del proyecto. Su uso depende de que exista contenido con el propósito descrito; no implica que deban existir diez documentos iniciales ni diez directorios poblados.
+
+| Tipo | Aplicación en el proyecto |
+| --- | --- |
+| `ARC` | Arquitectura de Core, dashboard, viewer, plugin, MCP, distribución e integración entre componentes. |
+| `CON` | Contratos de APIs, herramientas MCP, esquemas de datos, formatos de grafo, paquetes e interfaces entre componentes. |
+| `ADR` | Decisiones técnicas o arquitectónicas que condicionan la evolución, compatibilidad o distribución del proyecto. |
+| `IMP` | Planificación y seguimiento de cambios, migraciones, refactorizaciones y entregas técnicas. |
+| `PROD` | Operación de las versiones publicadas y de los despliegues mantenidos por el proyecto; no describe el diseño del producto. |
+| `RFC` | Propuestas de funcionalidades, cambios de arquitectura, modificaciones de contratos o evolución de estándares que requieren revisión. |
+| `RUN` | Instrucciones repetibles para publicar versiones, ejecutar tareas de mantenimiento, recuperar servicios o atender incidencias operativas. |
+| `SEC` | Requisitos y controles relativos a permisos, credenciales, datos analizados, cadena de suministro y superficies de integración. |
+| `STD` | Convenciones técnicas, de repositorio, desarrollo, calidad y documentación que deban aplicarse de forma consistente. |
+| `VAL` | Evidencias y resultados de pruebas, verificaciones de compatibilidad, validaciones de distribución y criterios de aceptación. |
+
+### Distinción entre tipos próximos
+
+- **ARC / CON:** ARC explica la organización y las relaciones del sistema; CON fija las obligaciones observables de una interfaz o intercambio.
+- **ADR / RFC:** ADR registra una decisión adoptada; RFC presenta una propuesta que todavía debe evaluarse.
+- **IMP / RUN:** IMP organiza el trabajo necesario para producir un cambio; RUN indica cómo ejecutar una operación conocida.
+- **PROD / RUN:** PROD documenta el estado, configuración y operación del producto desplegado o publicado; RUN contiene los pasos concretos para realizar una tarea.
+- **STD / CON:** STD establece una regla general; CON define un acuerdo específico entre productores y consumidores.
+- **VAL / IMP:** IMP describe lo que se va a implementar; VAL aporta evidencia de que el resultado satisface los criterios aplicables.
+
+### Identificadores anteriores al catálogo
+
+El documento `UA-DOC-001_Repository_Graph_Generation_Architecture.md` ya existe y utiliza el identificador histórico `UA-DOC-001`. Su contenido es de arquitectura y, por tanto, corresponde semánticamente a `ARC`. La incorporación del catálogo no cambia automáticamente su ruta ni su identificador: cualquier reclasificación o renombrado debe tratarse como una migración documental explícita y actualizar sus referencias.
+
 ### Criterios de clasificación
 
 - Se asigna el tipo según el propósito principal del documento, no según el equipo que lo redacta ni la tecnología que describe.
