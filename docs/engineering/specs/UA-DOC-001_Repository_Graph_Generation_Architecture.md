@@ -146,7 +146,7 @@ Disparadores admitidos:
 
 Por defecto, el workflow no debe analizar todas las ramas. La rama oficial configurada representa la versión que el propietario del repositorio desea publicar como grafo vigente.
 
-Para eventos `push`, el workflow analiza el commit SHA exacto del evento. Para el despacho manual, resuelve el ref seleccionado a un SHA y registra ambos valores.
+Para eventos `push`, el workflow analiza el commit SHA exacto del evento. Para el despacho manual, resuelve la rama seleccionada a un SHA y registra ambos valores.
 
 ### 6.3 Comportamiento actual de actualización automática local
 
@@ -308,7 +308,7 @@ Se adoptan las siguientes decisiones para la primera implementación:
 
 1. **Modalidad de integración GitHub:** plantilla copiable ubicada en `docs/engineering/templates/UA-graph-generation.yml`. El propietario la incorpora como workflow en su repositorio.
 2. **Almacenamiento remoto:** rama Git dedicada `ua-graphs` por defecto, configurable mediante la variable `UA_GRAPH_STORAGE_BRANCH`. No se escriben grafos en la rama fuente.
-3. **Selección manual de destino:** la skill `/understand` analiza el workspace local seleccionado. Para un repositorio remoto, el workflow admite `workflow_dispatch` y un `source_ref` explícito.
+3. **Selección manual de destino:** la skill `/understand` analiza el workspace local seleccionado. Para un repositorio remoto, el workflow admite `workflow_dispatch` y una rama `source_ref` explícita.
 4. **Recuperación remota:** el Core ofrece un resolvedor de solo lectura para repositorios públicos y privados. El token privado se entrega en tiempo de ejecución; el servidor MCP lo obtiene de `UA_GRAPH_READ_TOKEN`. No se guarda en el grafo ni en los metadatos.
 5. **Cambios de HEAD y concurrencia:** se rechaza la publicación si el HEAD de la rama fuente ya no coincide con el commit analizado. El workflow serializa por repositorio porque todas las ramas fuente comparten el mismo ref de almacenamiento.
 6. **Retención:** se conservan las 50 generaciones exitosas más recientes por defecto, incluida siempre la generación vigente. El límite se configura mediante `UA_GRAPH_GENERATION_RETENTION`.
