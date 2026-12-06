@@ -100,6 +100,9 @@ async function readGeneration(
   if (graph.project.gitCommitHash !== manifest.commitSha) {
     throw new Error("Remote graph commit provenance is inconsistent");
   }
+  if (graph.nodes.length !== manifest.nodeCount || graph.edges.length !== manifest.edgeCount) {
+    throw new Error("Remote graph counts do not match generation manifest");
+  }
   return { graph, manifest };
 }
 
