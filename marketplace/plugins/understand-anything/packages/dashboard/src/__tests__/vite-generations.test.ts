@@ -134,7 +134,16 @@ describe("Dashboard graph generation endpoints", () => {
     expect(response.status).toBe(200);
     const body = response.body as {
       latest: { generationId: string };
-      generations: Array<{ generationId: string; graphSha256: string }>;
+      generations: Array<{
+        generationId: string;
+        graphSha256: string;
+        repository: string;
+        requestedRef: string;
+        analyzerVersion: string;
+        schemaVersion: string;
+        trigger: string;
+        mode: string;
+      }>;
     };
     expect(body.latest.generationId).toBe(secondId);
     expect(body.generations.map((item) => item.generationId)).toEqual([secondId, firstId]);
