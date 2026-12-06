@@ -7,6 +7,7 @@ export interface RemoteGenerationOptions {
   branch?: string;
   token?: string;
   fetcher?: typeof fetch;
+  limit?: number;
 }
 
 export interface RemoteGeneration {
@@ -170,10 +171,12 @@ export async function listPublishedGenerations(
   const entries = await response.json() as Array<{ name?: string; type?: string }>;
   if (!Array.isArray(entries)) throw new Error("Remote generation listing is invalid");
   const readFile = createReader(repository, branch, options);
-  const manifests = await Promise.all(entries
+  const generationEntries = entries
     .filter((entry) => entry.type === "dir" && typeof entry.name === "string"
       && GENERATION_ID_PATTERN.test(entry.name))
-    .map(async (entry) => {
+    .sort((a, b) => b.name!.localeCompare(a.name!))
+    .slice(0, options.limit ?? 50);
+  const manifests = await Promise.all(generationEntries.map(async (entry) => {
       const response = await readFile(`generations/${entry.name}/manifest.json`);
       if (!response.ok) throw new Error(`Remote generation manifest unavailable: ${entry.name}`);
       let manifest: GenerationManifest;
