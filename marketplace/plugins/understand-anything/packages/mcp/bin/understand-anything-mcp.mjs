@@ -34,6 +34,8 @@ import {
   loadLatestGeneration,
   compareGenerations,
   fetchLatestPublishedGraph,
+  listPublishedGenerations,
+  comparePublishedGenerations,
 } from "@understand-anything/core";
 import {
   buildChatContext,
@@ -618,6 +620,92 @@ server.registerTool(
         `> Published graph: ${repository}@${remote.manifest.commitSha} (${remote.manifest.completedAt})`,
         "",
         formatContextForPrompt(context),
+      ].join("\n"));
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_remote_history",
+  {
+    title: "Understand Anything: published graph history",
+    description:
+      "List immutable generations stored in a GitHub repository's graph storage branch. " +
+      "Private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
+    inputSchema: {
+      repository: z.string().min(3).describe("GitHub repository in owner/name format."),
+      branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ repository, branch }) => {
+    try {
+      const generations = await listPublishedGenerations(repository, {
+        branch,
+        token: process.env.UA_GRAPH_READ_TOKEN,
+      });
+      if (generations.length === 0) return textResult("No published graph generations found.");
+      const latest = generations[0]?.generationId;
+      return textResult([
+        `# Published graph history: ${repository}`,
+        "",
+        ...generations.map((item) => [
+          `## ${item.generationId}${item.generationId === latest ? " (most recent)" : ""}`,
+          `- Ref: ${item.requestedRef}`,
+          `- Commit: ${item.commitSha}`,
+          `- Completed: ${item.completedAt}`,
+          `- Analyzer: ${item.analyzerVersion}; schema: ${item.schemaVersion}`,
+          `- Graph: ${item.nodeCount} nodes, ${item.edgeCount} edges`,
+        ].join("\n")),
+      ].join("\n\n"));
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_remote_compare_generations",
+  {
+    title: "Understand Anything: compare published generations",
+    description:
+      "Compare two immutable graph generations stored on GitHub. " +
+      "Private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
+    inputSchema: {
+      repository: z.string().min(3).describe("GitHub repository in owner/name format."),
+      branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
+      from: z.string().min(1).describe("Older generation ID."),
+      to: z.string().min(1).describe("Newer generation ID."),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ repository, branch, from, to }) => {
+    try {
+      const diff = await comparePublishedGenerations(repository, from, to, {
+        branch,
+        token: process.env.UA_GRAPH_READ_TOKEN,
+      });
+      const section = (label, values) => [
+        `### ${label} (${values.length})`,
+        ...(values.length ? values.map((value) => `- ${value}`) : ["- None"]),
+      ].join("\n");
+      return textResult([
+        `# Published graph comparison: ${from} → ${to}`,
+        `Repository: ${repository}`,
+        "",
+        section("Nodes added", diff.nodes.added),
+        "",
+        section("Nodes removed", diff.nodes.removed),
+        "",
+        section("Nodes changed", diff.nodes.changed),
+        "",
+        section("Edges added", diff.edges.added),
+        "",
+        section("Edges removed", diff.edges.removed),
+        "",
+        section("Edges changed", diff.edges.changed),
       ].join("\n"));
     } catch (err) {
       return errorResult(err.message);
