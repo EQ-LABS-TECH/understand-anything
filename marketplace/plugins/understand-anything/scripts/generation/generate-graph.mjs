@@ -147,6 +147,7 @@ mkdirSync(resolve(outputPath, ".."), { recursive: true });
 writeFileSync(outputPath, JSON.stringify(graph, null, 2) + "\n", "utf8");
 process.stdout.write(JSON.stringify({
   project: projectName,
+  ref: args.ref,
   commit: currentCommit,
   analyzedFiles: analyzed.length,
   nodes: graph.nodes.length,
