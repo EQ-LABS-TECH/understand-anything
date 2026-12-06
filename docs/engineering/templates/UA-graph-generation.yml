@@ -73,6 +73,8 @@ jobs:
           node-version: 22
 
       - uses: pnpm/action-setup@v6
+        with:
+          version: 10.6.2
 
       - name: Install and build Understand Anything Core
         working-directory: understand-anything/marketplace/plugins/understand-anything
