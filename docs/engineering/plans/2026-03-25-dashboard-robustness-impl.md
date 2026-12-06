@@ -1,6 +1,6 @@
 # Dashboard Robustness Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> **For Claude:** REQUIRED SUB-SKILL: Use agentic implementation workflow to implement this plan task-by-task.
 
 **Goal:** Make the dashboard resilient to imperfect LLM-generated knowledge graphs by auto-fixing recoverable issues, dropping broken items, and showing user-friendly amber warnings with copy-paste-friendly error reports.
 
@@ -13,8 +13,8 @@
 ### Task 1: Add GraphIssue type and sanitizeGraph (Tier 1)
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/schema.ts:95-99`
-- Test: `understand-anything-plugin/packages/core/src/__tests__/schema.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/schema.ts:95-99`
+- Test: `{PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts`
 
 **Step 1: Write the failing tests for sanitizeGraph**
 
@@ -189,7 +189,7 @@ Expected: All sanitizeGraph tests PASS. Existing tests still PASS.
 **Step 7: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/schema.ts understand-anything-plugin/packages/core/src/__tests__/schema.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/schema.ts {PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts
 git commit -m "feat(core): add GraphIssue type and sanitizeGraph (Tier 1 silent fixes)"
 ```
 
@@ -198,8 +198,8 @@ git commit -m "feat(core): add GraphIssue type and sanitizeGraph (Tier 1 silent 
 ### Task 2: Add auto-fix maps and autoFixGraph (Tier 2)
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/schema.ts`
-- Test: `understand-anything-plugin/packages/core/src/__tests__/schema.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/schema.ts`
+- Test: `{PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts`
 
 **Step 1: Write the failing tests**
 
@@ -554,7 +554,7 @@ Expected: All new autoFixGraph tests PASS. Existing tests still PASS.
 **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/schema.ts understand-anything-plugin/packages/core/src/__tests__/schema.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/schema.ts {PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts
 git commit -m "feat(core): add autoFixGraph with complexity/direction aliases and default values (Tier 2)"
 ```
 
@@ -563,8 +563,8 @@ git commit -m "feat(core): add autoFixGraph with complexity/direction aliases an
 ### Task 3: Rewrite validateGraph to be permissive (Tier 3 + 4)
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/schema.ts:138-151`
-- Test: `understand-anything-plugin/packages/core/src/__tests__/schema.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/schema.ts:138-151`
+- Test: `{PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts`
 
 **Step 1: Write the failing tests for permissive validation**
 
@@ -865,7 +865,7 @@ Expected: New permissive tests PASS. Some old tests may now fail (expected — h
 **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/schema.ts understand-anything-plugin/packages/core/src/__tests__/schema.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/schema.ts {PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts
 git commit -m "feat(core): rewrite validateGraph for permissive per-item validation (Tier 3+4)"
 ```
 
@@ -874,7 +874,7 @@ git commit -m "feat(core): rewrite validateGraph for permissive per-item validat
 ### Task 4: Update existing tests for new permissive behavior
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/__tests__/schema.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts`
 
 The new permissive validation changes behavior for several existing tests. Here's what changes:
 
@@ -992,7 +992,7 @@ Expected: ALL tests PASS
 **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/__tests__/schema.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts
 git commit -m "test(core): update existing tests for permissive validation behavior"
 ```
 
@@ -1001,7 +1001,7 @@ git commit -m "test(core): update existing tests for permissive validation behav
 ### Task 5: Create WarningBanner dashboard component
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/components/WarningBanner.tsx`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/WarningBanner.tsx`
 
 **Step 1: Build core package for dashboard import**
 
@@ -1010,7 +1010,7 @@ Expected: Build succeeds with new exports
 
 **Step 2: Create WarningBanner component**
 
-Create `understand-anything-plugin/packages/dashboard/src/components/WarningBanner.tsx`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/components/WarningBanner.tsx`:
 
 ```tsx
 import { useState } from "react";
@@ -1163,7 +1163,7 @@ Expected: Build succeeds (component not yet wired, but should compile)
 **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/WarningBanner.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/WarningBanner.tsx
 git commit -m "feat(dashboard): add WarningBanner component for graph validation issues"
 ```
 
@@ -1172,7 +1172,7 @@ git commit -m "feat(dashboard): add WarningBanner component for graph validation
 ### Task 6: Wire WarningBanner into App.tsx
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/App.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`
 
 **Step 1: Update App.tsx**
 
@@ -1246,7 +1246,7 @@ Expected: Both builds succeed
 **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/App.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/App.tsx
 git commit -m "feat(dashboard): wire WarningBanner to display graph validation issues"
 ```
 

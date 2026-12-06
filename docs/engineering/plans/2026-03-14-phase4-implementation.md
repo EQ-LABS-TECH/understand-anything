@@ -1,6 +1,6 @@
 # Understand Anything — Phase 4 (Advanced) Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> **For Claude:** REQUIRED SUB-SKILL: Use agentic implementation workflow to implement this plan task-by-task.
 
 **Goal:** Add the "Advanced" layer — three new skill commands (`/understand-diff`, `/understand-explain`, `/understand-onboard`), a community plugin system, and optional embedding-based semantic search.
 
@@ -377,7 +377,7 @@ Analyze the current code changes against the knowledge graph at `.understand-any
 2. If the file doesn't exist, tell the user to run `/understand` first
 3. Get the current diff:
    - If on a branch with uncommitted changes: `git diff --name-only`
-   - If on a feature branch: `git diff main...HEAD --name-only` (or the base branch)
+   - If on a feature branch: `git diff {BASE_BRANCH}...HEAD --name-only` (or the base branch)
    - If the user specifies a PR number: get the diff from that PR
 4. For each changed file, identify:
    - Which nodes in the knowledge graph correspond to that file

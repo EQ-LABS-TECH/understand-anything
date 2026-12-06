@@ -1,6 +1,6 @@
 # Theme System Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> **For Claude:** REQUIRED SUB-SKILL: Use agentic implementation workflow to implement this plan task-by-task.
 
 **Goal:** Add curated theme presets with accent customization to the dashboard.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** React, TypeScript, TailwindCSS v4, Zustand (untouched), CSS custom properties.
 
-**Design Doc:** `docs/plans/2026-03-26-theme-system-design.md`
+**Design Doc:** `docs/engineering/specs/2026-03-26-theme-system-design.md`
 
 ---
 
@@ -17,17 +17,17 @@
 This is a mechanical find-and-replace with no behavioral change. Must be done first so all subsequent tasks use the new naming.
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/index.css`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/LearnPanel.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/ProjectOverview.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/SearchBar.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/LayerLegend.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/PersonaSelector.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/CodeViewer.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/App.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/index.css`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/CustomNode.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/LearnPanel.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/ProjectOverview.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/SearchBar.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/LayerLegend.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/PersonaSelector.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/CodeViewer.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`
 
 **Step 1: Rename CSS variables in index.css**
 
@@ -79,10 +79,10 @@ git commit -m "refactor(dashboard): rename gold CSS variables to accent"
 Replace scattered hardcoded color values in components with CSS variables so they respond to theme changes.
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/index.css`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/CodeViewer.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/index.css`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/CustomNode.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/CodeViewer.tsx`
 
 **Step 1: Add new CSS variables to index.css @theme block**
 
@@ -226,7 +226,7 @@ git commit -m "refactor(dashboard): consolidate hardcoded colors into CSS variab
 ### Task 3: Create theme type definitions
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/themes/types.ts`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/themes/types.ts`
 
 **Step 1: Write the types file**
 
@@ -278,7 +278,7 @@ git commit -m "feat(dashboard): add theme type definitions"
 ### Task 4: Create theme presets
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/themes/presets.ts`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/themes/presets.ts`
 
 **Step 1: Write the presets file**
 
@@ -442,7 +442,7 @@ git commit -m "feat(dashboard): add theme preset definitions"
 Pure functions with no React dependency. Handles CSS variable injection and accent derivation.
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/themes/theme-engine.ts`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/themes/theme-engine.ts`
 
 **Step 1: Write the theme engine**
 
@@ -519,7 +519,7 @@ git commit -m "feat(dashboard): add theme engine with CSS variable injection"
 React context + provider that manages theme state, persistence, and resolution.
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/themes/ThemeContext.tsx`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/themes/ThemeContext.tsx`
 
 **Step 1: Write the context**
 
@@ -629,7 +629,7 @@ export function useTheme(): ThemeContextValue {
 
 **Step 2: Create barrel export**
 
-Create: `understand-anything-plugin/packages/dashboard/src/themes/index.ts`
+Create: `{PLUGIN_ROOT}/packages/dashboard/src/themes/index.ts`
 
 ```typescript
 export { ThemeProvider, useTheme } from "./ThemeContext.tsx";
@@ -651,7 +651,7 @@ git commit -m "feat(dashboard): add ThemeContext with localStorage persistence"
 ### Task 7: Extend AnalysisMeta with theme field
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/types.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/types.ts`
 
 **Step 1: Add ThemeConfig type and extend AnalysisMeta**
 
@@ -700,7 +700,7 @@ git commit -m "feat(core): add optional theme field to AnalysisMeta"
 The popover UI with preset selection and accent swatch row.
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/components/ThemePicker.tsx`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/ThemePicker.tsx`
 
 **Step 1: Write the component**
 
@@ -864,7 +864,7 @@ git commit -m "feat(dashboard): add ThemePicker popover component"
 Wire everything together in the root component.
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/App.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`
 
 **Step 1: Add imports**
 
@@ -920,7 +920,7 @@ git commit -m "feat(dashboard): integrate ThemeProvider and ThemePicker into App
 Handle edge cases where CSS variables alone aren't sufficient for the light theme.
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/index.css`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/index.css`
 
 **Step 1: Add data-theme selectors for light theme overrides**
 
@@ -990,7 +990,7 @@ git commit -m "feat(dashboard): add light theme CSS overrides"
 Now that the theme engine sets all CSS variables at runtime, the `@theme` block in index.css serves as the initial/fallback values before React mounts. Keep it but update it to use the accent naming.
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/index.css`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/index.css`
 
 **Step 1: Update @theme block**
 

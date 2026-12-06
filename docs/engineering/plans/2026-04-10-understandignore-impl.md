@@ -1,6 +1,6 @@
 # .understandignore Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use agentic implementation workflow (recommended) or agentic implementation workflow to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add user-configurable file exclusion via `.understandignore` files using `.gitignore` syntax, with auto-generated starter files and a pre-analysis review pause.
 
@@ -8,30 +8,30 @@
 
 **Tech Stack:** TypeScript, `ignore` npm package, Vitest
 
-**Spec:** `docs/superpowers/specs/2026-04-10-understandignore-design.md`
+**Spec:** `docs/engineering/specs/2026-04-10-understandignore-design.md`
 
 ---
 
 ## File Structure
 
 ### Core package
-- Create: `understand-anything-plugin/packages/core/src/ignore-filter.ts` — parse .understandignore, merge with defaults, filter paths
-- Create: `understand-anything-plugin/packages/core/src/ignore-generator.ts` — generate starter .understandignore by scanning project
-- Create: `understand-anything-plugin/packages/core/src/__tests__/ignore-filter.test.ts` — filter tests
-- Create: `understand-anything-plugin/packages/core/src/__tests__/ignore-generator.test.ts` — generator tests
-- Modify: `understand-anything-plugin/packages/core/src/index.ts` — export new modules
-- Modify: `understand-anything-plugin/packages/core/package.json` — add `ignore` dependency
+- Create: `{PLUGIN_ROOT}/packages/core/src/ignore-filter.ts` — parse .understandignore, merge with defaults, filter paths
+- Create: `{PLUGIN_ROOT}/packages/core/src/ignore-generator.ts` — generate starter .understandignore by scanning project
+- Create: `{PLUGIN_ROOT}/packages/core/src/__tests__/ignore-filter.test.ts` — filter tests
+- Create: `{PLUGIN_ROOT}/packages/core/src/__tests__/ignore-generator.test.ts` — generator tests
+- Modify: `{PLUGIN_ROOT}/packages/core/src/index.ts` — export new modules
+- Modify: `{PLUGIN_ROOT}/packages/core/package.json` — add `ignore` dependency
 
 ### Agents & skills
-- Modify: `understand-anything-plugin/agents/project-scanner.md` — add Layer 2 filtering step
-- Modify: `understand-anything-plugin/skills/understand/SKILL.md` — add Phase 0.5
+- Modify: `{PLUGIN_ROOT}/agents/project-scanner.md` — add Layer 2 filtering step
+- Modify: `{PLUGIN_ROOT}/skills/understand/SKILL.md` — add Phase 0.5
 
 ---
 
 ## Task 1: Add `ignore` dependency
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/package.json`
+- Modify: `{PLUGIN_ROOT}/packages/core/package.json`
 
 - [ ] **Step 1: Install the `ignore` npm package**
 
@@ -42,13 +42,13 @@ cd understand-anything-plugin && pnpm add --filter @understand-anything/core ign
 
 - [ ] **Step 2: Verify it was added**
 
-Run: `grep ignore understand-anything-plugin/packages/core/package.json`
+Run: `grep ignore {PLUGIN_ROOT}/packages/core/package.json`
 Expected: `"ignore": "^7.x.x"` (or similar) in dependencies
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/package.json understand-anything-plugin/pnpm-lock.yaml
+git add {PLUGIN_ROOT}/packages/core/package.json {PLUGIN_ROOT}/pnpm-lock.yaml
 git commit -m "chore(core): add ignore package for .understandignore support"
 ```
 
@@ -57,12 +57,12 @@ git commit -m "chore(core): add ignore package for .understandignore support"
 ## Task 2: Create IgnoreFilter module with tests (TDD)
 
 **Files:**
-- Create: `understand-anything-plugin/packages/core/src/ignore-filter.ts`
-- Create: `understand-anything-plugin/packages/core/src/__tests__/ignore-filter.test.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/ignore-filter.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/__tests__/ignore-filter.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
-Create `understand-anything-plugin/packages/core/src/__tests__/ignore-filter.test.ts`:
+Create `{PLUGIN_ROOT}/packages/core/src/__tests__/ignore-filter.test.ts`:
 
 ```typescript
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -228,7 +228,7 @@ Expected: FAIL — module not found
 
 - [ ] **Step 3: Implement IgnoreFilter**
 
-Create `understand-anything-plugin/packages/core/src/ignore-filter.ts`:
+Create `{PLUGIN_ROOT}/packages/core/src/ignore-filter.ts`:
 
 ```typescript
 import ignore, { type Ignore } from "ignore";
@@ -358,7 +358,7 @@ Expected: Clean build
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/ignore-filter.ts understand-anything-plugin/packages/core/src/__tests__/ignore-filter.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/ignore-filter.ts {PLUGIN_ROOT}/packages/core/src/__tests__/ignore-filter.test.ts
 git commit -m "feat(core): add IgnoreFilter module with .understandignore parsing and tests"
 ```
 
@@ -367,12 +367,12 @@ git commit -m "feat(core): add IgnoreFilter module with .understandignore parsin
 ## Task 3: Create IgnoreGenerator module with tests (TDD)
 
 **Files:**
-- Create: `understand-anything-plugin/packages/core/src/ignore-generator.ts`
-- Create: `understand-anything-plugin/packages/core/src/__tests__/ignore-generator.test.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/ignore-generator.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/__tests__/ignore-generator.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
-Create `understand-anything-plugin/packages/core/src/__tests__/ignore-generator.test.ts`:
+Create `{PLUGIN_ROOT}/packages/core/src/__tests__/ignore-generator.test.ts`:
 
 ```typescript
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -484,7 +484,7 @@ Expected: FAIL — module not found
 
 - [ ] **Step 3: Implement IgnoreGenerator**
 
-Create `understand-anything-plugin/packages/core/src/ignore-generator.ts`:
+Create `{PLUGIN_ROOT}/packages/core/src/ignore-generator.ts`:
 
 ```typescript
 import { existsSync } from "node:fs";
@@ -571,7 +571,7 @@ Expected: Clean build
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/ignore-generator.ts understand-anything-plugin/packages/core/src/__tests__/ignore-generator.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/ignore-generator.ts {PLUGIN_ROOT}/packages/core/src/__tests__/ignore-generator.test.ts
 git commit -m "feat(core): add IgnoreGenerator for starter .understandignore file creation"
 ```
 
@@ -580,11 +580,11 @@ git commit -m "feat(core): add IgnoreGenerator for starter .understandignore fil
 ## Task 4: Export new modules from core
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/index.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/index.ts`
 
 - [ ] **Step 1: Add exports**
 
-Add to the end of `understand-anything-plugin/packages/core/src/index.ts`:
+Add to the end of `{PLUGIN_ROOT}/packages/core/src/index.ts`:
 
 ```typescript
 export {
@@ -603,7 +603,7 @@ Expected: Clean build, all tests pass
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/index.ts
+git add {PLUGIN_ROOT}/packages/core/src/index.ts
 git commit -m "feat(core): export IgnoreFilter and IgnoreGenerator from core index"
 ```
 
@@ -612,11 +612,11 @@ git commit -m "feat(core): export IgnoreFilter and IgnoreGenerator from core ind
 ## Task 5: Update project-scanner agent
 
 **Files:**
-- Modify: `understand-anything-plugin/agents/project-scanner.md`
+- Modify: `{PLUGIN_ROOT}/agents/project-scanner.md`
 
 - [ ] **Step 1: Read the current project-scanner.md**
 
-Read `understand-anything-plugin/agents/project-scanner.md` to understand the current structure.
+Read `{PLUGIN_ROOT}/agents/project-scanner.md` to understand the current structure.
 
 - [ ] **Step 2: Add bin/ and obj/ to hardcoded exclusions**
 
@@ -672,7 +672,7 @@ Find the output JSON schema section and add `filteredByIgnore` field:
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/agents/project-scanner.md
+git add {PLUGIN_ROOT}/agents/project-scanner.md
 git commit -m "feat(agent): add .understandignore support and bin/obj exclusions to project-scanner"
 ```
 
@@ -681,11 +681,11 @@ git commit -m "feat(agent): add .understandignore support and bin/obj exclusions
 ## Task 6: Update /understand skill with Phase 0.5
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/SKILL.md`
+- Modify: `{PLUGIN_ROOT}/skills/understand/SKILL.md`
 
 - [ ] **Step 1: Read the current SKILL.md Phase 0 section**
 
-Read `understand-anything-plugin/skills/understand/SKILL.md` lines 22-80 to understand Phase 0.
+Read `{PLUGIN_ROOT}/skills/understand/SKILL.md` lines 22-80 to understand Phase 0.
 
 - [ ] **Step 2: Add Phase 0.5 after Phase 0**
 
@@ -725,7 +725,7 @@ After scanning, if the scan result includes `filteredByIgnore > 0`, report:
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/SKILL.md
+git add {PLUGIN_ROOT}/skills/understand/SKILL.md
 git commit -m "feat(skill): add Phase 0.5 for .understandignore setup and review pause"
 ```
 
@@ -755,7 +755,7 @@ Expected: Clean build
 
 Run:
 ```bash
-ls understand-anything-plugin/packages/core/src/ignore-filter.ts understand-anything-plugin/packages/core/src/ignore-generator.ts
+ls {PLUGIN_ROOT}/packages/core/src/ignore-filter.ts {PLUGIN_ROOT}/packages/core/src/ignore-generator.ts
 ```
 Expected: Both files listed
 

@@ -1,6 +1,6 @@
 # Business Domain Knowledge Extraction — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use agentic implementation workflow (recommended) or agentic implementation workflow to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add a `/understand-domain` skill that extracts business domain knowledge from codebases and renders it as an interactive horizontal flow graph in the dashboard.
 
@@ -8,21 +8,21 @@
 
 **Tech Stack:** TypeScript, Zod, React Flow (dagre LR layout), Zustand, Vitest, web-tree-sitter
 
-**Design Spec:** `docs/plans/2026-04-01-business-domain-knowledge-design.md`
+**Design Spec:** `docs/engineering/specs/2026-04-01-business-domain-knowledge-design.md`
 
 ---
 
 ## Task 1: Extend Core Types
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/types.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/types.ts`
 
 - [ ] **Step 1: Write failing test for new node types**
 
 Create test file:
 
 ```typescript
-// understand-anything-plugin/packages/core/src/__tests__/domain-types.test.ts
+// {PLUGIN_ROOT}/packages/core/src/__tests__/domain-types.test.ts
 import { describe, it, expect } from "vitest";
 import { validateGraph } from "../schema.js";
 import type { KnowledgeGraph } from "../types.js";
@@ -175,7 +175,7 @@ Expected: FAIL — "domain" is not a valid NodeType enum value
 
 - [ ] **Step 3: Add domain/flow/step to NodeType union**
 
-In `understand-anything-plugin/packages/core/src/types.ts`, update the `NodeType` union (lines 1-5):
+In `{PLUGIN_ROOT}/packages/core/src/types.ts`, update the `NodeType` union (lines 1-5):
 
 ```typescript
 // Node types (16 total: 5 code + 8 non-code + 3 domain)
@@ -218,7 +218,7 @@ export interface DomainMeta {
 
 - [ ] **Step 4: Update Zod schemas in schema.ts**
 
-In `understand-anything-plugin/packages/core/src/schema.ts`:
+In `{PLUGIN_ROOT}/packages/core/src/schema.ts`:
 
 Update `EdgeTypeSchema` (lines 4-12) to add the 4 new edge types:
 
@@ -296,9 +296,9 @@ Expected: All existing tests PASS
 - [ ] **Step 7: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/types.ts \
-       understand-anything-plugin/packages/core/src/schema.ts \
-       understand-anything-plugin/packages/core/src/__tests__/domain-types.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/types.ts \
+       {PLUGIN_ROOT}/packages/core/src/schema.ts \
+       {PLUGIN_ROOT}/packages/core/src/__tests__/domain-types.test.ts
 git commit -m "feat(core): add domain/flow/step node types and domain edge types for business domain knowledge"
 ```
 
@@ -307,13 +307,13 @@ git commit -m "feat(core): add domain/flow/step node types and domain edge types
 ## Task 2: Add Domain Graph Persistence
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/persistence/index.ts`
-- Modify: `understand-anything-plugin/packages/core/src/index.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/persistence/index.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/index.ts`
 
 - [ ] **Step 1: Write failing test for domain graph persistence**
 
 ```typescript
-// understand-anything-plugin/packages/core/src/__tests__/domain-persistence.test.ts
+// {PLUGIN_ROOT}/packages/core/src/__tests__/domain-persistence.test.ts
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdirSync, rmSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -388,7 +388,7 @@ Expected: FAIL — `saveDomainGraph` is not exported
 
 - [ ] **Step 3: Implement saveDomainGraph and loadDomainGraph**
 
-Add to `understand-anything-plugin/packages/core/src/persistence/index.ts` (after `loadConfig` function, before end of file):
+Add to `{PLUGIN_ROOT}/packages/core/src/persistence/index.ts` (after `loadConfig` function, before end of file):
 
 ```typescript
 const DOMAIN_GRAPH_FILE = "domain-graph.json";
@@ -428,7 +428,7 @@ export function loadDomainGraph(
 
 - [ ] **Step 4: Export from core index**
 
-Add to `understand-anything-plugin/packages/core/src/index.ts` (after the existing persistence re-exports on line 2):
+Add to `{PLUGIN_ROOT}/packages/core/src/index.ts` (after the existing persistence re-exports on line 2):
 
 The existing line 2 is `export * from "./persistence/index.js";` which will auto-export the new functions. No change needed — the wildcard export picks up `saveDomainGraph` and `loadDomainGraph` automatically.
 
@@ -447,8 +447,8 @@ Expected: All tests PASS
 - [ ] **Step 7: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/persistence/index.ts \
-       understand-anything-plugin/packages/core/src/__tests__/domain-persistence.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/persistence/index.ts \
+       {PLUGIN_ROOT}/packages/core/src/__tests__/domain-persistence.test.ts
 git commit -m "feat(core): add saveDomainGraph/loadDomainGraph persistence functions"
 ```
 
@@ -457,12 +457,12 @@ git commit -m "feat(core): add saveDomainGraph/loadDomainGraph persistence funct
 ## Task 3: Update Normalize Graph for Domain ID Prefixes
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/analyzer/normalize-graph.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/analyzer/normalize-graph.ts`
 
 - [ ] **Step 1: Write failing test for domain ID normalization**
 
 ```typescript
-// understand-anything-plugin/packages/core/src/__tests__/domain-normalize.test.ts
+// {PLUGIN_ROOT}/packages/core/src/__tests__/domain-normalize.test.ts
 import { describe, it, expect } from "vitest";
 import { normalizeNodeId } from "../analyzer/normalize-graph.js";
 
@@ -510,7 +510,7 @@ Expected: FAIL — "domain" is not a valid prefix in `VALID_PREFIXES`
 
 - [ ] **Step 3: Add domain prefixes to normalize-graph.ts**
 
-In `understand-anything-plugin/packages/core/src/analyzer/normalize-graph.ts`:
+In `{PLUGIN_ROOT}/packages/core/src/analyzer/normalize-graph.ts`:
 
 Add `"domain"`, `"flow"`, `"step"` to `VALID_PREFIXES` (lines 1-5):
 
@@ -546,8 +546,8 @@ Expected: All tests PASS
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/analyzer/normalize-graph.ts \
-       understand-anything-plugin/packages/core/src/__tests__/domain-normalize.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/analyzer/normalize-graph.ts \
+       {PLUGIN_ROOT}/packages/core/src/__tests__/domain-normalize.test.ts
 git commit -m "feat(core): add domain/flow/step prefixes to node ID normalization"
 ```
 
@@ -579,11 +579,11 @@ Only commit if build required changes. Otherwise skip.
 ## Task 5: Dashboard Store — Add Domain State
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/store.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/store.ts`
 
 - [ ] **Step 1: Add ViewMode type and domain state to store**
 
-In `understand-anything-plugin/packages/dashboard/src/store.ts`:
+In `{PLUGIN_ROOT}/packages/dashboard/src/store.ts`:
 
 Add `ViewMode` type after the existing type definitions (after line 14):
 
@@ -671,7 +671,7 @@ Expected: Build succeeds
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/store.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/store.ts
 git commit -m "feat(dashboard): add domain view state to store (viewMode, domainGraph, activeDomainId)"
 ```
 
@@ -680,11 +680,11 @@ git commit -m "feat(dashboard): add domain view state to store (viewMode, domain
 ## Task 6: Dashboard — View Mode Toggle
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/App.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`
 
 - [ ] **Step 1: Add domain graph loading to Dashboard component**
 
-In `understand-anything-plugin/packages/dashboard/src/App.tsx`, add store selectors (after line 81):
+In `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`, add store selectors (after line 81):
 
 ```typescript
   const viewMode = useDashboardStore((s) => s.viewMode);
@@ -758,7 +758,7 @@ Expected: Build succeeds
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/App.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/App.tsx
 git commit -m "feat(dashboard): add domain graph loading and view mode toggle pill"
 ```
 
@@ -767,12 +767,12 @@ git commit -m "feat(dashboard): add domain graph loading and view mode toggle pi
 ## Task 7: Dashboard — Domain Cluster Node Component
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/components/DomainClusterNode.tsx`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/DomainClusterNode.tsx`
 
 - [ ] **Step 1: Create the DomainClusterNode component**
 
 ```typescript
-// understand-anything-plugin/packages/dashboard/src/components/DomainClusterNode.tsx
+// {PLUGIN_ROOT}/packages/dashboard/src/components/DomainClusterNode.tsx
 import { memo } from "react";
 import { Handle, Position } from "@xyflow/react";
 import type { Node, NodeProps } from "@xyflow/react";
@@ -850,7 +850,7 @@ Expected: Build succeeds
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/DomainClusterNode.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/DomainClusterNode.tsx
 git commit -m "feat(dashboard): add DomainClusterNode component for domain view"
 ```
 
@@ -859,13 +859,13 @@ git commit -m "feat(dashboard): add DomainClusterNode component for domain view"
 ## Task 8: Dashboard — Flow and Step Node Components
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/components/FlowNode.tsx`
-- Create: `understand-anything-plugin/packages/dashboard/src/components/StepNode.tsx`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/FlowNode.tsx`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/StepNode.tsx`
 
 - [ ] **Step 1: Create the FlowNode component**
 
 ```typescript
-// understand-anything-plugin/packages/dashboard/src/components/FlowNode.tsx
+// {PLUGIN_ROOT}/packages/dashboard/src/components/FlowNode.tsx
 import { memo } from "react";
 import { Handle, Position } from "@xyflow/react";
 import type { Node, NodeProps } from "@xyflow/react";
@@ -923,7 +923,7 @@ export default memo(FlowNode);
 - [ ] **Step 2: Create the StepNode component**
 
 ```typescript
-// understand-anything-plugin/packages/dashboard/src/components/StepNode.tsx
+// {PLUGIN_ROOT}/packages/dashboard/src/components/StepNode.tsx
 import { memo } from "react";
 import { Handle, Position } from "@xyflow/react";
 import type { Node, NodeProps } from "@xyflow/react";
@@ -988,8 +988,8 @@ Expected: Build succeeds
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/FlowNode.tsx \
-       understand-anything-plugin/packages/dashboard/src/components/StepNode.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/FlowNode.tsx \
+       {PLUGIN_ROOT}/packages/dashboard/src/components/StepNode.tsx
 git commit -m "feat(dashboard): add FlowNode and StepNode components for domain view"
 ```
 
@@ -998,13 +998,13 @@ git commit -m "feat(dashboard): add FlowNode and StepNode components for domain 
 ## Task 9: Dashboard — Domain Graph View
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/components/DomainGraphView.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/App.tsx`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/DomainGraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`
 
 - [ ] **Step 1: Create the DomainGraphView component**
 
 ```typescript
-// understand-anything-plugin/packages/dashboard/src/components/DomainGraphView.tsx
+// {PLUGIN_ROOT}/packages/dashboard/src/components/DomainGraphView.tsx
 import { useCallback, useMemo } from "react";
 import {
   ReactFlow,
@@ -1253,7 +1253,7 @@ export default function DomainGraphView() {
 
 - [ ] **Step 2: Wire DomainGraphView into App.tsx**
 
-In `understand-anything-plugin/packages/dashboard/src/App.tsx`:
+In `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`:
 
 Add import at top:
 
@@ -1286,8 +1286,8 @@ Expected: Build succeeds
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/DomainGraphView.tsx \
-       understand-anything-plugin/packages/dashboard/src/App.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/DomainGraphView.tsx \
+       {PLUGIN_ROOT}/packages/dashboard/src/App.tsx
 git commit -m "feat(dashboard): add DomainGraphView with domain overview and detail views"
 ```
 
@@ -1296,7 +1296,7 @@ git commit -m "feat(dashboard): add DomainGraphView with domain overview and det
 ## Task 10: Dashboard — Domain-Aware NodeInfo Sidebar
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx`
 
 - [ ] **Step 1: Add domain-aware sections to NodeInfo**
 
@@ -1460,7 +1460,7 @@ Expected: Build succeeds
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx
 git commit -m "feat(dashboard): add domain-aware NodeInfo sidebar for domain/flow/step nodes"
 ```
 
@@ -1469,11 +1469,11 @@ git commit -m "feat(dashboard): add domain-aware NodeInfo sidebar for domain/flo
 ## Task 11: Dashboard — Update GraphView NODE_TYPE_TO_CATEGORY
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
 
 - [ ] **Step 1: Add domain types to NODE_TYPE_TO_CATEGORY**
 
-In `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`, update `NODE_TYPE_TO_CATEGORY` (lines 53-59):
+In `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`, update `NODE_TYPE_TO_CATEGORY` (lines 53-59):
 
 ```typescript
 const NODE_TYPE_TO_CATEGORY: Record<NodeType, NodeCategory> = {
@@ -1496,7 +1496,7 @@ Expected: Build succeeds
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx
 git commit -m "feat(dashboard): add domain node types to NODE_TYPE_TO_CATEGORY mapping"
 ```
 
@@ -1505,7 +1505,7 @@ git commit -m "feat(dashboard): add domain node types to NODE_TYPE_TO_CATEGORY m
 ## Task 12: Create Domain Analyzer Agent
 
 **Files:**
-- Create: `understand-anything-plugin/agents/domain-analyzer.md`
+- Create: `{PLUGIN_ROOT}/agents/domain-analyzer.md`
 
 - [ ] **Step 1: Create the agent definition**
 
@@ -1609,7 +1609,7 @@ Respond ONLY with the JSON object, no additional text or markdown fences.
 - [ ] **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/agents/domain-analyzer.md
+git add {PLUGIN_ROOT}/agents/domain-analyzer.md
 git commit -m "feat(agents): add domain-analyzer agent for business domain extraction"
 ```
 
@@ -1618,12 +1618,12 @@ git commit -m "feat(agents): add domain-analyzer agent for business domain extra
 ## Task 13: Create /understand-domain Skill
 
 **Files:**
-- Create: `understand-anything-plugin/skills/understand-domain/SKILL.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-domain/SKILL.md`
 
 - [ ] **Step 1: Create the skill directory and SKILL.md**
 
 ```bash
-mkdir -p understand-anything-plugin/skills/understand-domain
+mkdir -p {PLUGIN_ROOT}/skills/understand-domain
 ```
 
 ```markdown
@@ -1655,7 +1655,7 @@ Extracts business domain knowledge — domains, business flows, and process step
 
 1. Run the preprocessing script bundled with this skill:
    ```
-   python understand-anything-plugin/skills/understand-domain/extract-domain-context.py <project-root>
+   python {PLUGIN_ROOT}/skills/understand-domain/extract-domain-context.py <project-root>
    ```
    This outputs `.understand-anything/intermediate/domain-context.json` containing:
    - File tree (respecting `.gitignore`)
@@ -1699,7 +1699,7 @@ Extracts business domain knowledge — domains, business flows, and process step
 - [ ] **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand-domain/SKILL.md
+git add {PLUGIN_ROOT}/skills/understand-domain/SKILL.md
 git commit -m "feat(skills): add /understand-domain skill for business domain knowledge extraction"
 ```
 
@@ -1708,11 +1708,11 @@ git commit -m "feat(skills): add /understand-domain skill for business domain kn
 ## Task 14: Dashboard — Serve domain-graph.json
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand-dashboard/SKILL.md`
+- Modify: `{PLUGIN_ROOT}/skills/understand-dashboard/SKILL.md`
 
 - [ ] **Step 1: Read the existing understand-dashboard skill**
 
-Read `understand-anything-plugin/skills/understand-dashboard/SKILL.md` to understand how the dashboard server is configured, then add `domain-graph.json` to the list of served files.
+Read `{PLUGIN_ROOT}/skills/understand-dashboard/SKILL.md` to understand how the dashboard server is configured, then add `domain-graph.json` to the list of served files.
 
 The dashboard server serves files from `.understand-anything/`. The domain graph file (`domain-graph.json`) needs to be served alongside `knowledge-graph.json` and `meta.json`.
 
@@ -1762,23 +1762,23 @@ Fix any lint issues and commit.
 ## Summary of All Files
 
 ### New Files
-- `understand-anything-plugin/packages/core/src/__tests__/domain-types.test.ts`
-- `understand-anything-plugin/packages/core/src/__tests__/domain-persistence.test.ts`
-- `understand-anything-plugin/packages/core/src/__tests__/domain-normalize.test.ts`
-- `understand-anything-plugin/packages/dashboard/src/components/DomainClusterNode.tsx`
-- `understand-anything-plugin/packages/dashboard/src/components/FlowNode.tsx`
-- `understand-anything-plugin/packages/dashboard/src/components/StepNode.tsx`
-- `understand-anything-plugin/packages/dashboard/src/components/DomainGraphView.tsx`
-- `understand-anything-plugin/agents/domain-analyzer.md`
-- `understand-anything-plugin/skills/understand-domain/SKILL.md`
-- `understand-anything-plugin/skills/understand-domain/extract-domain-context.py`
+- `{PLUGIN_ROOT}/packages/core/src/__tests__/domain-types.test.ts`
+- `{PLUGIN_ROOT}/packages/core/src/__tests__/domain-persistence.test.ts`
+- `{PLUGIN_ROOT}/packages/core/src/__tests__/domain-normalize.test.ts`
+- `{PLUGIN_ROOT}/packages/dashboard/src/components/DomainClusterNode.tsx`
+- `{PLUGIN_ROOT}/packages/dashboard/src/components/FlowNode.tsx`
+- `{PLUGIN_ROOT}/packages/dashboard/src/components/StepNode.tsx`
+- `{PLUGIN_ROOT}/packages/dashboard/src/components/DomainGraphView.tsx`
+- `{PLUGIN_ROOT}/agents/domain-analyzer.md`
+- `{PLUGIN_ROOT}/skills/understand-domain/SKILL.md`
+- `{PLUGIN_ROOT}/skills/understand-domain/extract-domain-context.py`
 
 ### Modified Files
-- `understand-anything-plugin/packages/core/src/types.ts` — 3 new node types, 3 new edge types, DomainMeta interface
-- `understand-anything-plugin/packages/core/src/schema.ts` — Zod schemas + aliases for domain types
-- `understand-anything-plugin/packages/core/src/persistence/index.ts` — saveDomainGraph/loadDomainGraph
-- `understand-anything-plugin/packages/core/src/analyzer/normalize-graph.ts` — domain ID prefixes
-- `understand-anything-plugin/packages/dashboard/src/store.ts` — viewMode, domainGraph, activeDomainId
-- `understand-anything-plugin/packages/dashboard/src/App.tsx` — domain graph loading, view toggle, conditional rendering
-- `understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx` — domain-aware sidebar
-- `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx` — NODE_TYPE_TO_CATEGORY update
+- `{PLUGIN_ROOT}/packages/core/src/types.ts` — 3 new node types, 3 new edge types, DomainMeta interface
+- `{PLUGIN_ROOT}/packages/core/src/schema.ts` — Zod schemas + aliases for domain types
+- `{PLUGIN_ROOT}/packages/core/src/persistence/index.ts` — saveDomainGraph/loadDomainGraph
+- `{PLUGIN_ROOT}/packages/core/src/analyzer/normalize-graph.ts` — domain ID prefixes
+- `{PLUGIN_ROOT}/packages/dashboard/src/store.ts` — viewMode, domainGraph, activeDomainId
+- `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx` — domain graph loading, view toggle, conditional rendering
+- `{PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx` — domain-aware sidebar
+- `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx` — NODE_TYPE_TO_CATEGORY update

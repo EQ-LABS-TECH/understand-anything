@@ -1,6 +1,6 @@
 # Business Domain Knowledge Extraction — Design Spec
 
-**Issue:** [#61](https://github.com/Egonex-AI/Understand-Anything/issues/61)
+**Issue:** [#61]({PROJECT_REPOSITORY_URL}/issues/61)
 **Date:** 2026-04-01
 
 ## Problem
@@ -138,7 +138,7 @@ One new agent: **`domain-analyzer`** (opus model). Handles both paths. For large
 
 ## Section 3: Preprocessing Script & Skill Integration
 
-### Script: `understand-anything-plugin/skills/understand-domain/extract-domain-context.py`
+### Script: `{PLUGIN_ROOT}/skills/understand-domain/extract-domain-context.py`
 
 Bundled with the skill (not in `scripts/` which is for development tooling). Runs before the LLM agent. Outputs `.understand-anything/intermediate/domain-context.json`:
 
@@ -176,7 +176,7 @@ Python script (no heavy dependencies — uses `ast` for Python, regex for other 
 
 The `/understand-domain` skill markdown:
 
-1. Runs `understand-anything-plugin/skills/understand-domain/extract-domain-context.py`
+1. Runs `{PLUGIN_ROOT}/skills/understand-domain/extract-domain-context.py`
 2. Checks for existing `knowledge-graph.json`
 3. If exists → passes both `domain-context.json` + graph data to domain-analyzer agent
 4. If not → passes only `domain-context.json`
@@ -283,7 +283,7 @@ When a step has an `implements` edge referencing a structural node ID:
 | `packages/core/src/types.ts` | Add 3 node types, 4 edge types, `domainMeta` optional field |
 | `packages/core/src/schema.ts` | Extend Zod schemas + aliases for new types |
 | `packages/core/src/persistence/` | Add `loadDomainGraph()` / `saveDomainGraph()` |
-| `understand-anything-plugin/skills/understand-domain/extract-domain-context.py` | New preprocessing script (bundled with skill) |
+| `{PLUGIN_ROOT}/skills/understand-domain/extract-domain-context.py` | New preprocessing script (bundled with skill) |
 | `agents/domain-analyzer.md` | New agent definition |
 | `skills/understand-domain.md` | New skill definition |
 | `packages/dashboard/src/store.ts` | Add `domainGraph`, `viewMode` state |

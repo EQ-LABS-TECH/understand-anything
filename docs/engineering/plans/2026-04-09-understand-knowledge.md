@@ -1,6 +1,6 @@
 # /understand-knowledge Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use agentic implementation workflow (recommended) or agentic implementation workflow to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add a `/understand-knowledge` skill that takes any folder of markdown notes (Obsidian, Logseq, Dendron, Foam, Karpathy-style, Zettelkasten, or plain) and produces an interactive knowledge graph with typed nodes, edges, and dashboard visualization.
 
@@ -8,41 +8,41 @@
 
 **Tech Stack:** TypeScript, Zod (schema validation), React + ReactFlow (dashboard), dagre (layout), TailwindCSS v4, Vitest (testing)
 
-**Spec:** `docs/superpowers/specs/2026-04-09-understand-knowledge-design.md`
+**Spec:** `docs/engineering/specs/2026-04-09-understand-knowledge-design.md`
 
 ---
 
 ## File Structure
 
 ### Core package changes
-- Modify: `understand-anything-plugin/packages/core/src/types.ts` — add 5 node types, 6 edge types, `KnowledgeMeta` interface, `kind` field
-- Modify: `understand-anything-plugin/packages/core/src/schema.ts` — add new types to Zod schemas, add aliases
-- Modify: `understand-anything-plugin/packages/core/src/types.test.ts` — add tests for new types
-- Test: `understand-anything-plugin/packages/core/src/__tests__/knowledge-schema.test.ts` — validation tests for knowledge-specific schema
+- Modify: `{PLUGIN_ROOT}/packages/core/src/types.ts` — add 5 node types, 6 edge types, `KnowledgeMeta` interface, `kind` field
+- Modify: `{PLUGIN_ROOT}/packages/core/src/schema.ts` — add new types to Zod schemas, add aliases
+- Modify: `{PLUGIN_ROOT}/packages/core/src/types.test.ts` — add tests for new types
+- Test: `{PLUGIN_ROOT}/packages/core/src/__tests__/knowledge-schema.test.ts` — validation tests for knowledge-specific schema
 
 ### Dashboard changes
-- Modify: `understand-anything-plugin/packages/dashboard/src/store.ts` — add knowledge node types, edge categories, `ViewMode`, node categories
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx` — add colors for 5 new node types
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx` — add badge colors and edge labels for new types, add knowledge sidebar sections
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/ProjectOverview.tsx` — add knowledge-specific stats
-- Modify: `understand-anything-plugin/packages/dashboard/src/index.css` — add CSS variables for 5 new node colors
-- Modify: `understand-anything-plugin/packages/dashboard/src/App.tsx` — detect `kind` field, set view mode
-- Create: `understand-anything-plugin/packages/dashboard/src/components/KnowledgeInfo.tsx` — knowledge-specific sidebar
-- Create: `understand-anything-plugin/packages/dashboard/src/components/ReadingPanel.tsx` — full article reading overlay
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/store.ts` — add knowledge node types, edge categories, `ViewMode`, node categories
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/CustomNode.tsx` — add colors for 5 new node types
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx` — add badge colors and edge labels for new types, add knowledge sidebar sections
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/ProjectOverview.tsx` — add knowledge-specific stats
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/index.css` — add CSS variables for 5 new node colors
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx` — detect `kind` field, set view mode
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/KnowledgeInfo.tsx` — knowledge-specific sidebar
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/ReadingPanel.tsx` — full article reading overlay
 
 ### Skill & agent definitions
-- Create: `understand-anything-plugin/skills/understand-knowledge/SKILL.md` — skill entry point
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/obsidian.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/logseq.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/dendron.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/foam.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/karpathy.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/zettelkasten.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/plain.md`
-- Create: `understand-anything-plugin/agents/knowledge-scanner.md`
-- Create: `understand-anything-plugin/agents/format-detector.md`
-- Create: `understand-anything-plugin/agents/article-analyzer.md`
-- Create: `understand-anything-plugin/agents/relationship-builder.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/SKILL.md` — skill entry point
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/obsidian.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/logseq.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/dendron.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/foam.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/karpathy.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/zettelkasten.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/plain.md`
+- Create: `{PLUGIN_ROOT}/agents/knowledge-scanner.md`
+- Create: `{PLUGIN_ROOT}/agents/format-detector.md`
+- Create: `{PLUGIN_ROOT}/agents/article-analyzer.md`
+- Create: `{PLUGIN_ROOT}/agents/relationship-builder.md`
 
 Existing `graph-reviewer.md` agent is reused for the final validation step.
 
@@ -51,11 +51,11 @@ Existing `graph-reviewer.md` agent is reused for the final validation step.
 ## Task 1: Extend Core Types
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/types.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/types.ts`
 
 - [ ] **Step 1: Add knowledge node types to NodeType union**
 
-In `understand-anything-plugin/packages/core/src/types.ts`, add the 5 knowledge types after the domain types:
+In `{PLUGIN_ROOT}/packages/core/src/types.ts`, add the 5 knowledge types after the domain types:
 
 ```typescript
 // Node types (21 total: 5 code + 8 non-code + 3 domain + 5 knowledge)
@@ -139,7 +139,7 @@ Expected: Clean build, no errors
 - [ ] **Step 7: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/types.ts
+git add {PLUGIN_ROOT}/packages/core/src/types.ts
 git commit -m "feat(core): add knowledge node types, edge types, KnowledgeMeta, and graph kind field"
 ```
 
@@ -148,12 +148,12 @@ git commit -m "feat(core): add knowledge node types, edge types, KnowledgeMeta, 
 ## Task 2: Extend Schema Validation
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/schema.ts`
-- Create: `understand-anything-plugin/packages/core/src/__tests__/knowledge-schema.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/schema.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/__tests__/knowledge-schema.test.ts`
 
 - [ ] **Step 1: Add knowledge edge types to EdgeTypeSchema**
 
-In `understand-anything-plugin/packages/core/src/schema.ts`, update the `EdgeTypeSchema` z.enum to include the 6 new types:
+In `{PLUGIN_ROOT}/packages/core/src/schema.ts`, update the `EdgeTypeSchema` z.enum to include the 6 new types:
 
 ```typescript
 export const EdgeTypeSchema = z.enum([
@@ -220,7 +220,7 @@ Add to `EDGE_TYPE_ALIASES`:
 
 - [ ] **Step 4: Write the failing test for knowledge graph validation**
 
-Create `understand-anything-plugin/packages/core/src/__tests__/knowledge-schema.test.ts`:
+Create `{PLUGIN_ROOT}/packages/core/src/__tests__/knowledge-schema.test.ts`:
 
 ```typescript
 import { describe, it, expect } from "vitest";
@@ -379,7 +379,7 @@ Expected: All existing tests pass, new knowledge tests pass
 - [ ] **Step 7: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/schema.ts understand-anything-plugin/packages/core/src/__tests__/knowledge-schema.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/schema.ts {PLUGIN_ROOT}/packages/core/src/__tests__/knowledge-schema.test.ts
 git commit -m "feat(core): add knowledge types to schema validation with aliases and tests"
 ```
 
@@ -388,11 +388,11 @@ git commit -m "feat(core): add knowledge types to schema validation with aliases
 ## Task 3: Dashboard — CSS Variables & Node Colors
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/index.css`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/index.css`
 
 - [ ] **Step 1: Add CSS variables for 5 knowledge node types**
 
-In `understand-anything-plugin/packages/dashboard/src/index.css`, add after the existing `--color-node-resource` line:
+In `{PLUGIN_ROOT}/packages/dashboard/src/index.css`, add after the existing `--color-node-resource` line:
 
 ```css
   /* Knowledge node colors */
@@ -422,7 +422,7 @@ And corresponding `border-node-*` and `bg-node-*` variants if the pattern requir
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/index.css
+git add {PLUGIN_ROOT}/packages/dashboard/src/index.css
 git commit -m "feat(dashboard): add CSS variables and utility classes for knowledge node types"
 ```
 
@@ -431,7 +431,7 @@ git commit -m "feat(dashboard): add CSS variables and utility classes for knowle
 ## Task 4: Dashboard — Store & Type Maps
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/store.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/store.ts`
 
 - [ ] **Step 1: Add knowledge types to NodeType union**
 
@@ -502,7 +502,7 @@ Expected: Clean build
 - [ ] **Step 7: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/store.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/store.ts
 git commit -m "feat(dashboard): add knowledge types to store, edge categories, and view mode"
 ```
 
@@ -511,8 +511,8 @@ git commit -m "feat(dashboard): add knowledge types to store, edge categories, a
 ## Task 5: Dashboard — CustomNode & NodeInfo Type Maps
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/CustomNode.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx`
 
 - [ ] **Step 1: Add knowledge node colors to CustomNode.tsx**
 
@@ -573,7 +573,7 @@ Expected: Clean build, no type errors
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/CustomNode.tsx {PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx
 git commit -m "feat(dashboard): add knowledge node colors, badge colors, and edge labels"
 ```
 
@@ -582,12 +582,12 @@ git commit -m "feat(dashboard): add knowledge node colors, badge colors, and edg
 ## Task 6: Dashboard — Knowledge Sidebar Component
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/components/KnowledgeInfo.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/App.tsx`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/KnowledgeInfo.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`
 
 - [ ] **Step 1: Create KnowledgeInfo.tsx**
 
-Create `understand-anything-plugin/packages/dashboard/src/components/KnowledgeInfo.tsx`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/components/KnowledgeInfo.tsx`:
 
 ```tsx
 import { useDashboardStore } from "../store";
@@ -729,7 +729,7 @@ export default function KnowledgeInfo() {
 
 - [ ] **Step 2: Integrate KnowledgeInfo into App.tsx sidebar rendering**
 
-In `understand-anything-plugin/packages/dashboard/src/App.tsx`, find where the sidebar renders `NodeInfo` and add a condition: if `graph.kind === "knowledge"` and a node is selected, render `KnowledgeInfo` instead of `NodeInfo`.
+In `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`, find where the sidebar renders `NodeInfo` and add a condition: if `graph.kind === "knowledge"` and a node is selected, render `KnowledgeInfo` instead of `NodeInfo`.
 
 Import at top:
 ```typescript
@@ -749,7 +749,7 @@ Expected: Clean build
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/KnowledgeInfo.tsx understand-anything-plugin/packages/dashboard/src/App.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/KnowledgeInfo.tsx {PLUGIN_ROOT}/packages/dashboard/src/App.tsx
 git commit -m "feat(dashboard): add KnowledgeInfo sidebar component for knowledge graphs"
 ```
 
@@ -758,12 +758,12 @@ git commit -m "feat(dashboard): add KnowledgeInfo sidebar component for knowledg
 ## Task 7: Dashboard — Reading Panel
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/components/ReadingPanel.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/App.tsx`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/ReadingPanel.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`
 
 - [ ] **Step 1: Create ReadingPanel.tsx**
 
-Create `understand-anything-plugin/packages/dashboard/src/components/ReadingPanel.tsx`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/components/ReadingPanel.tsx`:
 
 ```tsx
 import { useState } from "react";
@@ -898,7 +898,7 @@ Expected: Clean build
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/ReadingPanel.tsx understand-anything-plugin/packages/dashboard/src/App.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/ReadingPanel.tsx {PLUGIN_ROOT}/packages/dashboard/src/App.tsx
 git commit -m "feat(dashboard): add ReadingPanel for article reading mode in knowledge graphs"
 ```
 
@@ -907,8 +907,8 @@ git commit -m "feat(dashboard): add ReadingPanel for article reading mode in kno
 ## Task 8: Dashboard — Vertical Layout for Knowledge Graphs
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/utils/layout.ts` (if direction isn't already configurable)
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/utils/layout.ts` (if direction isn't already configurable)
 
 - [ ] **Step 1: Check how layout direction is passed to dagre**
 
@@ -937,7 +937,7 @@ Expected: Clean build
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx
 git commit -m "feat(dashboard): use vertical top-down layout for knowledge graphs"
 ```
 
@@ -946,7 +946,7 @@ git commit -m "feat(dashboard): use vertical top-down layout for knowledge graph
 ## Task 9: Dashboard — Knowledge Edge Styling
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
 
 - [ ] **Step 1: Add knowledge edge style map**
 
@@ -981,7 +981,7 @@ Expected: Clean build
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx
 git commit -m "feat(dashboard): add distinct edge styles for knowledge relationship types"
 ```
 
@@ -990,7 +990,7 @@ git commit -m "feat(dashboard): add distinct edge styles for knowledge relations
 ## Task 10: Dashboard — Knowledge-Aware ProjectOverview
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/ProjectOverview.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/ProjectOverview.tsx`
 
 - [ ] **Step 1: Add knowledge-specific stats**
 
@@ -1039,7 +1039,7 @@ Expected: Clean build
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/ProjectOverview.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/ProjectOverview.tsx
 git commit -m "feat(dashboard): add knowledge-specific stats to ProjectOverview"
 ```
 
@@ -1048,14 +1048,14 @@ git commit -m "feat(dashboard): add knowledge-specific stats to ProjectOverview"
 ## Task 11: Create Agent Definitions
 
 **Files:**
-- Create: `understand-anything-plugin/agents/knowledge-scanner.md`
-- Create: `understand-anything-plugin/agents/format-detector.md`
-- Create: `understand-anything-plugin/agents/article-analyzer.md`
-- Create: `understand-anything-plugin/agents/relationship-builder.md`
+- Create: `{PLUGIN_ROOT}/agents/knowledge-scanner.md`
+- Create: `{PLUGIN_ROOT}/agents/format-detector.md`
+- Create: `{PLUGIN_ROOT}/agents/article-analyzer.md`
+- Create: `{PLUGIN_ROOT}/agents/relationship-builder.md`
 
 - [ ] **Step 1: Create knowledge-scanner agent**
 
-Create `understand-anything-plugin/agents/knowledge-scanner.md`:
+Create `{PLUGIN_ROOT}/agents/knowledge-scanner.md`:
 
 ```markdown
 ---
@@ -1125,7 +1125,7 @@ You receive a JSON block with:
 
 - [ ] **Step 2: Create format-detector agent**
 
-Create `understand-anything-plugin/agents/format-detector.md`:
+Create `{PLUGIN_ROOT}/agents/format-detector.md`:
 
 ```markdown
 ---
@@ -1183,7 +1183,7 @@ Write to `.understand-anything/intermediate/format-detection.json`:
 
 - [ ] **Step 3: Create article-analyzer agent**
 
-Create `understand-anything-plugin/agents/article-analyzer.md`:
+Create `{PLUGIN_ROOT}/agents/article-analyzer.md`:
 
 ```markdown
 ---
@@ -1303,7 +1303,7 @@ Write per-batch results to `.understand-anything/intermediate/article-batch-<N>.
 
 - [ ] **Step 4: Create relationship-builder agent**
 
-Create `understand-anything-plugin/agents/relationship-builder.md`:
+Create `{PLUGIN_ROOT}/agents/relationship-builder.md`:
 
 ```markdown
 ---
@@ -1389,7 +1389,7 @@ Write to `.understand-anything/intermediate/relationships.json`:
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/agents/knowledge-scanner.md understand-anything-plugin/agents/format-detector.md understand-anything-plugin/agents/article-analyzer.md understand-anything-plugin/agents/relationship-builder.md
+git add {PLUGIN_ROOT}/agents/knowledge-scanner.md {PLUGIN_ROOT}/agents/format-detector.md {PLUGIN_ROOT}/agents/article-analyzer.md {PLUGIN_ROOT}/agents/relationship-builder.md
 git commit -m "feat(agents): add knowledge-scanner, format-detector, article-analyzer, and relationship-builder agents"
 ```
 
@@ -1398,13 +1398,13 @@ git commit -m "feat(agents): add knowledge-scanner, format-detector, article-ana
 ## Task 12: Create Format Guides
 
 **Files:**
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/obsidian.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/logseq.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/dendron.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/foam.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/karpathy.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/zettelkasten.md`
-- Create: `understand-anything-plugin/skills/understand-knowledge/formats/plain.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/obsidian.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/logseq.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/dendron.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/foam.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/karpathy.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/zettelkasten.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/formats/plain.md`
 
 **IMPORTANT**: Each format guide must be **research-backed**. The implementing agent MUST:
 1. Use WebSearch and WebFetch to read the **official documentation** for each format
@@ -1413,7 +1413,7 @@ git commit -m "feat(agents): add knowledge-scanner, format-detector, article-ana
 
 - [ ] **Step 1: Create obsidian.md format guide**
 
-Research Obsidian's official docs (https://help.obsidian.md/) and create `understand-anything-plugin/skills/understand-knowledge/formats/obsidian.md`:
+Research Obsidian's official docs (https://help.obsidian.md/) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/obsidian.md`:
 
 The guide must cover:
 - Detection: `.obsidian/` directory exists
@@ -1428,7 +1428,7 @@ The guide must cover:
 
 - [ ] **Step 2: Create logseq.md format guide**
 
-Research Logseq docs (https://docs.logseq.com/) and create `understand-anything-plugin/skills/understand-knowledge/formats/logseq.md`:
+Research Logseq docs (https://docs.logseq.com/) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/logseq.md`:
 
 Cover:
 - Detection: `logseq/` + `pages/` directories
@@ -1441,7 +1441,7 @@ Cover:
 
 - [ ] **Step 3: Create dendron.md format guide**
 
-Research Dendron wiki (https://wiki.dendron.so/) and create `understand-anything-plugin/skills/understand-knowledge/formats/dendron.md`:
+Research Dendron wiki (https://wiki.dendron.so/) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/dendron.md`:
 
 Cover:
 - Detection: `.dendron.yml` or `*.schema.yml` files
@@ -1453,7 +1453,7 @@ Cover:
 
 - [ ] **Step 4: Create foam.md format guide**
 
-Research Foam docs (https://foambubble.github.io/foam/) and create `understand-anything-plugin/skills/understand-knowledge/formats/foam.md`:
+Research Foam docs (https://foambubble.github.io/foam/) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/foam.md`:
 
 Cover:
 - Detection: `.foam/` directory or `.vscode/foam.json`
@@ -1464,7 +1464,7 @@ Cover:
 
 - [ ] **Step 5: Create karpathy.md format guide**
 
-Research Karpathy's gist (https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) and create `understand-anything-plugin/skills/understand-knowledge/formats/karpathy.md`:
+Research Karpathy's gist (https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/karpathy.md`:
 
 Cover:
 - Detection: `raw/` + `wiki/` directories + `index.md`
@@ -1476,7 +1476,7 @@ Cover:
 
 - [ ] **Step 6: Create zettelkasten.md format guide**
 
-Research zettelkasten.de and create `understand-anything-plugin/skills/understand-knowledge/formats/zettelkasten.md`:
+Research zettelkasten.de and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/zettelkasten.md`:
 
 Cover:
 - Detection: `[[wikilinks]]` + unique ID prefixes in filenames (timestamps like `202604091234`)
@@ -1488,7 +1488,7 @@ Cover:
 
 - [ ] **Step 7: Create plain.md format guide**
 
-Create `understand-anything-plugin/skills/understand-knowledge/formats/plain.md`:
+Create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/plain.md`:
 
 Cover:
 - Detection: fallback when no other format detected
@@ -1501,7 +1501,7 @@ Cover:
 - [ ] **Step 8: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand-knowledge/formats/
+git add {PLUGIN_ROOT}/skills/understand-knowledge/formats/
 git commit -m "feat(skill): add 7 research-backed format guides for knowledge base parsing"
 ```
 
@@ -1510,11 +1510,11 @@ git commit -m "feat(skill): add 7 research-backed format guides for knowledge ba
 ## Task 13: Create SKILL.md
 
 **Files:**
-- Create: `understand-anything-plugin/skills/understand-knowledge/SKILL.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-knowledge/SKILL.md`
 
 - [ ] **Step 1: Create the skill definition**
 
-Create `understand-anything-plugin/skills/understand-knowledge/SKILL.md`:
+Create `{PLUGIN_ROOT}/skills/understand-knowledge/SKILL.md`:
 
 ```markdown
 ---
@@ -1684,7 +1684,7 @@ When `--ingest <path>` is specified:
 - [ ] **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand-knowledge/SKILL.md
+git add {PLUGIN_ROOT}/skills/understand-knowledge/SKILL.md
 git commit -m "feat(skill): add /understand-knowledge skill definition with 8-phase pipeline"
 ```
 
@@ -1719,17 +1719,17 @@ Expected: No lint errors
 
 Check that the skill file exists and has valid frontmatter:
 
-Run: `head -5 understand-anything-plugin/skills/understand-knowledge/SKILL.md`
+Run: `head -5 {PLUGIN_ROOT}/skills/understand-knowledge/SKILL.md`
 Expected: Valid `---` delimited YAML with name, description, argument-hint
 
 - [ ] **Step 6: Verify all agents are present**
 
-Run: `ls understand-anything-plugin/agents/ | grep knowledge\|format\|article\|relationship`
+Run: `ls {PLUGIN_ROOT}/agents/ | grep knowledge\|format\|article\|relationship`
 Expected: `knowledge-scanner.md`, `format-detector.md`, `article-analyzer.md`, `relationship-builder.md`
 
 - [ ] **Step 7: Verify all format guides are present**
 
-Run: `ls understand-anything-plugin/skills/understand-knowledge/formats/`
+Run: `ls {PLUGIN_ROOT}/skills/understand-knowledge/formats/`
 Expected: `obsidian.md`, `logseq.md`, `dendron.md`, `foam.md`, `karpathy.md`, `zettelkasten.md`, `plain.md`
 
 - [ ] **Step 8: Final commit**

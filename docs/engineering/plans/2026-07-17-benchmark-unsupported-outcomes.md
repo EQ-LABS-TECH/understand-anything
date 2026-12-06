@@ -1,6 +1,6 @@
 # Benchmark Unsupported Outcomes Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use agentic implementation workflow (recommended) or agentic implementation workflow to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make the large-repository benchmark distinguish unsupported or unavailable analysis capabilities from real execution failures.
 
@@ -23,8 +23,8 @@
 
 **Files:**
 - Modify: `tests/skill/understand/test_extract_structure_outcomes.test.mjs`
-- Modify: `understand-anything-plugin/skills/understand/extract-structure-result.mjs`
-- Modify: `understand-anything-plugin/skills/understand/extract-structure.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/extract-structure-result.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/extract-structure.mjs`
 - Modify: `docs/benchmarks/large-monorepo.md`
 
 **Interfaces:**

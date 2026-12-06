@@ -1,6 +1,6 @@
 # /understand-figma Foundation — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use agentic implementation workflow (recommended) or agentic implementation workflow to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add a `/understand-figma` skill that ingests a Figma file via the REST API and produces a `kind:"design"` knowledge graph (pages, screens, components, component sets, instances, design tokens) rendered in the existing dashboard.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript (ESM, strict), Zod (schema), Vitest (tests), Node ≥22 `fetch` (Figma REST API), React + React Flow (dashboard), pnpm workspaces.
 
-**Spec:** `docs/superpowers/specs/2026-06-24-understand-figma-foundation-design.md`
+**Spec:** `docs/engineering/specs/2026-06-24-understand-figma-foundation-design.md`
 
 ---
 
@@ -35,8 +35,8 @@ This plan covers a single sub-project (the Figma **foundation**: ingestion + str
 - `packages/core/src/__tests__/schema.test.ts` — add cases for the new types + `instance_of` promotion.
 
 **Skill + agent — new:**
-- `understand-anything-plugin/skills/understand-figma/SKILL.md` — orchestration (Phases 1–4).
-- `understand-anything-plugin/agents/design-analyzer.md` — LLM enrichment agent.
+- `{PLUGIN_ROOT}/skills/understand-figma/SKILL.md` — orchestration (Phases 1–4).
+- `{PLUGIN_ROOT}/agents/design-analyzer.md` — LLM enrichment agent.
 
 **Dashboard — modify:**
 - `packages/dashboard/src/App.tsx` — add `kind === "design"` branch.
@@ -51,7 +51,7 @@ Each task below is self-contained and ends in a commit.
 ### Task 1: Add design types to the shared type definitions
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/types.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/types.ts`
 
 - [ ] **Step 1: Extend `NodeType` (add 6 design types)**
 
@@ -118,7 +118,7 @@ Expected: PASS (tsc emits with no errors).
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/types.ts
+git add {PLUGIN_ROOT}/packages/core/src/types.ts
 git commit -m "feat(core): add design NodeType/EdgeType/FigmaMeta + design kind"
 ```
 
@@ -127,8 +127,8 @@ git commit -m "feat(core): add design NodeType/EdgeType/FigmaMeta + design kind"
 ### Task 2: Extend the Zod schema (accept design types, normalize aliases, promote instance_of)
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/schema.ts`
-- Test: `understand-anything-plugin/packages/core/src/__tests__/schema.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/schema.ts`
+- Test: `{PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -266,7 +266,7 @@ Expected: PASS (all three new tests green; existing schema tests still green).
 - [ ] **Step 8: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/schema.ts understand-anything-plugin/packages/core/src/__tests__/schema.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/schema.ts {PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts
 git commit -m "feat(core): validate design node/edge types, figmaMeta, promote instance_of"
 ```
 
@@ -275,9 +275,9 @@ git commit -m "feat(core): validate design node/edge types, figmaMeta, promote i
 ### Task 3: Figma source adapter (`FigmaSource` interface + `FigmaApiSource`)
 
 **Files:**
-- Create: `understand-anything-plugin/packages/core/src/figma/source/types.ts`
-- Create: `understand-anything-plugin/packages/core/src/figma/source/api-source.ts`
-- Test: `understand-anything-plugin/packages/core/src/figma/__tests__/api-source.test.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/figma/source/types.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/figma/source/api-source.ts`
+- Test: `{PLUGIN_ROOT}/packages/core/src/figma/__tests__/api-source.test.ts`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -435,7 +435,7 @@ Expected: PASS (all 7 cases).
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/figma/source/ understand-anything-plugin/packages/core/src/figma/__tests__/api-source.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/figma/source/ {PLUGIN_ROOT}/packages/core/src/figma/__tests__/api-source.test.ts
 git commit -m "feat(core): FigmaSource adapter + FigmaApiSource (token via env, no leak)"
 ```
 
@@ -444,8 +444,8 @@ git commit -m "feat(core): FigmaSource adapter + FigmaApiSource (token via env, 
 ### Task 4: Deterministic document parser (`parseDocument`)
 
 **Files:**
-- Create: `understand-anything-plugin/packages/core/src/figma/parse/parse-document.ts`
-- Test: `understand-anything-plugin/packages/core/src/figma/__tests__/parse-document.test.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/figma/parse/parse-document.ts`
+- Test: `{PLUGIN_ROOT}/packages/core/src/figma/__tests__/parse-document.test.ts`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -621,7 +621,7 @@ Expected: PASS (all 4 cases).
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/figma/parse/parse-document.ts understand-anything-plugin/packages/core/src/figma/__tests__/parse-document.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/figma/parse/parse-document.ts {PLUGIN_ROOT}/packages/core/src/figma/__tests__/parse-document.test.ts
 git commit -m "feat(core): deterministic Figma document parser (pages/screens/components/instances)"
 ```
 
@@ -630,8 +630,8 @@ git commit -m "feat(core): deterministic Figma document parser (pages/screens/co
 ### Task 5: Token extraction (`extractTokens`)
 
 **Files:**
-- Create: `understand-anything-plugin/packages/core/src/figma/parse/tokens.ts`
-- Test: `understand-anything-plugin/packages/core/src/figma/__tests__/tokens.test.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/figma/parse/tokens.ts`
+- Test: `{PLUGIN_ROOT}/packages/core/src/figma/__tests__/tokens.test.ts`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -756,7 +756,7 @@ Expected: PASS (both cases).
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/figma/parse/tokens.ts understand-anything-plugin/packages/core/src/figma/__tests__/tokens.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/figma/parse/tokens.ts {PLUGIN_ROOT}/packages/core/src/figma/__tests__/tokens.test.ts
 git commit -m "feat(core): extract design tokens from published styles + uses_token edges"
 ```
 
@@ -765,8 +765,8 @@ git commit -m "feat(core): extract design tokens from published styles + uses_to
 ### Task 6: Merge manifest + analysis into a `kind:"design"` graph (`mergeDesignGraph`)
 
 **Files:**
-- Create: `understand-anything-plugin/packages/core/src/figma/merge.ts`
-- Test: `understand-anything-plugin/packages/core/src/figma/__tests__/merge.test.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/figma/merge.ts`
+- Test: `{PLUGIN_ROOT}/packages/core/src/figma/__tests__/merge.test.ts`
 
 > **Note:** the existing `validateGraph` re-assembles its return object and **does not copy `kind`** through. `mergeDesignGraph` therefore re-attaches `kind:"design"` to the validated result. (A future cleanup could make `validateGraph` preserve `kind`; out of scope here.)
 
@@ -923,7 +923,7 @@ Expected: PASS (all 4 cases).
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/figma/merge.ts understand-anything-plugin/packages/core/src/figma/__tests__/merge.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/figma/merge.ts {PLUGIN_ROOT}/packages/core/src/figma/__tests__/merge.test.ts
 git commit -m "feat(core): merge Figma manifest + analysis into kind:design graph with layers/tour"
 ```
 
@@ -932,7 +932,7 @@ git commit -m "feat(core): merge Figma manifest + analysis into kind:design grap
 ### Task 7: Core barrel export for the Figma module
 
 **Files:**
-- Create: `understand-anything-plugin/packages/core/src/figma/index.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/figma/index.ts`
 
 - [ ] **Step 1: Create the Node-only barrel**
 
@@ -954,7 +954,7 @@ Expected: PASS (build clean; api-source, parse-document, tokens, merge suites gr
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/figma/index.ts
+git add {PLUGIN_ROOT}/packages/core/src/figma/index.ts
 git commit -m "feat(core): barrel export for the figma module"
 ```
 
@@ -963,7 +963,7 @@ git commit -m "feat(core): barrel export for the figma module"
 ### Task 8: `design-analyzer` agent definition
 
 **Files:**
-- Create: `understand-anything-plugin/agents/design-analyzer.md`
+- Create: `{PLUGIN_ROOT}/agents/design-analyzer.md`
 
 - [ ] **Step 1: Create the agent file**
 
@@ -1025,13 +1025,13 @@ Output ONLY enrichment objects (`id` + `summary`/`tags`) and optional `related` 
 
 - [ ] **Step 2: Verify the file is valid markdown with frontmatter**
 
-Run: `head -5 understand-anything-plugin/agents/design-analyzer.md`
+Run: `head -5 {PLUGIN_ROOT}/agents/design-analyzer.md`
 Expected: shows the `---` frontmatter block with `name: design-analyzer`.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/agents/design-analyzer.md
+git add {PLUGIN_ROOT}/agents/design-analyzer.md
 git commit -m "feat(agents): add design-analyzer (semantic enrichment for Figma graphs)"
 ```
 
@@ -1040,9 +1040,9 @@ git commit -m "feat(agents): add design-analyzer (semantic enrichment for Figma 
 ### Task 9: Skill wrapper scripts + core `./figma` subpath export
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/package.json`
-- Create: `understand-anything-plugin/skills/understand-figma/figma-scan.mjs`
-- Create: `understand-anything-plugin/skills/understand-figma/figma-merge.mjs`
+- Modify: `{PLUGIN_ROOT}/packages/core/package.json`
+- Create: `{PLUGIN_ROOT}/skills/understand-figma/figma-scan.mjs`
+- Create: `{PLUGIN_ROOT}/skills/understand-figma/figma-merge.mjs`
 
 - [ ] **Step 1: Add the `./figma` subpath export to core**
 
@@ -1157,13 +1157,13 @@ for (const issue of result.issues) {
 Run: `pnpm --filter @understand-anything/core build`
 Expected: PASS — `dist/figma/index.js` exists, so `@understand-anything/core/figma` resolves.
 
-Run: `node understand-anything-plugin/skills/understand-figma/figma-scan.mjs /tmp/nope ABC123`
+Run: `node {PLUGIN_ROOT}/skills/understand-figma/figma-scan.mjs /tmp/nope ABC123`
 Expected: if `FIGMA_TOKEN` is unset, it exits with the friendly "FIGMA_TOKEN is not set…" error (this confirms wiring without making a real API call).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/package.json understand-anything-plugin/skills/understand-figma/figma-scan.mjs understand-anything-plugin/skills/understand-figma/figma-merge.mjs
+git add {PLUGIN_ROOT}/packages/core/package.json {PLUGIN_ROOT}/skills/understand-figma/figma-scan.mjs {PLUGIN_ROOT}/skills/understand-figma/figma-merge.mjs
 git commit -m "feat(figma): core ./figma export + scan/merge wrapper scripts"
 ```
 
@@ -1172,7 +1172,7 @@ git commit -m "feat(figma): core ./figma export + scan/merge wrapper scripts"
 ### Task 10: `/understand-figma` skill orchestration (`SKILL.md`)
 
 **Files:**
-- Create: `understand-anything-plugin/skills/understand-figma/SKILL.md`
+- Create: `{PLUGIN_ROOT}/skills/understand-figma/SKILL.md`
 
 - [ ] **Step 1: Create the skill file**
 
@@ -1250,13 +1250,13 @@ It combines `scan-manifest.json` + `analysis-batch-*.json`, runs `mergeDesignGra
 
 - [ ] **Step 2: Verify frontmatter**
 
-Run: `head -5 understand-anything-plugin/skills/understand-figma/SKILL.md`
+Run: `head -5 {PLUGIN_ROOT}/skills/understand-figma/SKILL.md`
 Expected: shows the `---` frontmatter with `name: understand-figma`.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand-figma/SKILL.md
+git add {PLUGIN_ROOT}/skills/understand-figma/SKILL.md
 git commit -m "feat(skill): /understand-figma orchestration (fetch/parse, analyze, merge, launch)"
 ```
 
@@ -1267,7 +1267,7 @@ git commit -m "feat(skill): /understand-figma orchestration (fetch/parse, analyz
 Figma's `/v1/images` returns pre-signed image URLs (no auth needed to load them in a browser), so v1 stores a screen's thumbnail URL on its node and the dashboard renders a plain `<img>`. (A dev-server proxy endpoint is a robust follow-up — see Open Questions.)
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand-figma/figma-scan.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand-figma/figma-scan.mjs`
 
 - [ ] **Step 1: Add thumbnail pre-fetch after parsing**
 
@@ -1290,13 +1290,13 @@ try {
 
 - [ ] **Step 2: Smoke-test (offline) still fails only on the token**
 
-Run: `node understand-anything-plugin/skills/understand-figma/figma-scan.mjs /tmp/nope ABC123`
+Run: `node {PLUGIN_ROOT}/skills/understand-figma/figma-scan.mjs /tmp/nope ABC123`
 Expected: still exits with the friendly `FIGMA_TOKEN is not set…` error (no syntax errors introduced).
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand-figma/figma-scan.mjs
+git add {PLUGIN_ROOT}/skills/understand-figma/figma-scan.mjs
 git commit -m "feat(figma): pre-fetch screen thumbnails into figmaMeta.thumbnailUrl"
 ```
 
@@ -1307,7 +1307,7 @@ git commit -m "feat(figma): pre-fetch screen thumbnails into figmaMeta.thumbnail
 `typeColors` and `typeTextColors` in `CustomNode.tsx` are `Record<NodeType, ...>`; after Task 1 widened `NodeType`, the dashboard build FAILS until all 6 design keys are added. Reuse existing theme vars/classes (no new theme tokens in v1).
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/CustomNode.tsx`
 
 - [ ] **Step 1: Add the 6 design keys to `typeColors`**
 
@@ -1343,7 +1343,7 @@ Expected: PASS — no "Property 'page' is missing in type Record<NodeType,...>" 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/CustomNode.tsx
 git commit -m "feat(dashboard): node colors for design node types"
 ```
 
@@ -1354,7 +1354,7 @@ git commit -m "feat(dashboard): node colors for design node types"
 `typeBadgeColors` is also `Record<NodeType, ...>`, so it needs the 6 keys. Then add a small thumbnail block shown whenever the selected node has `figmaMeta.thumbnailUrl`.
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx`
 
 - [ ] **Step 1: Add the 6 design keys to `typeBadgeColors`**
 
@@ -1403,7 +1403,7 @@ Expected: PASS (all `Record<NodeType>` maps complete; `FigmaThumbnail` compiles)
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx
 git commit -m "feat(dashboard): design badges + sidebar Figma thumbnail"
 ```
 
@@ -1430,8 +1430,8 @@ Expected: PASS — including the new `schema`, `api-source`, `parse-document`, `
 Run:
 ```bash
 export FIGMA_TOKEN=<your token>
-node understand-anything-plugin/skills/understand-figma/figma-scan.mjs "$(pwd)" "<your-figma-file-url>"
-node understand-anything-plugin/skills/understand-figma/figma-merge.mjs "$(pwd)"
+node {PLUGIN_ROOT}/skills/understand-figma/figma-scan.mjs "$(pwd)" "<your-figma-file-url>"
+node {PLUGIN_ROOT}/skills/understand-figma/figma-merge.mjs "$(pwd)"
 ```
 Expected: `.understand-anything/knowledge-graph.json` is written with `"kind": "design"` and non-empty `nodes`/`layers`/`tour`. Open `/understand-dashboard` and confirm screens/components/tokens render and selecting a screen shows its thumbnail.
 
@@ -1453,10 +1453,10 @@ git add -A && git commit -m "test(figma): full build + suite green for design fo
 The Figma file response includes a `version` string. v1 incremental = if the stored version matches the current one, skip re-analysis (full re-analyze otherwise). This is the Figma analog of `/understand`'s commit-hash check.
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/figma/source/types.ts`
-- Modify: `understand-anything-plugin/skills/understand-figma/figma-scan.mjs`
-- Modify: `understand-anything-plugin/skills/understand-figma/figma-merge.mjs`
-- Modify: `understand-anything-plugin/skills/understand-figma/SKILL.md`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/figma/source/types.ts`
+- Modify: `{PLUGIN_ROOT}/skills/understand-figma/figma-scan.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand-figma/figma-merge.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand-figma/SKILL.md`
 
 - [ ] **Step 1: Add `version` to the `FigmaDocument` type**
 
@@ -1508,13 +1508,13 @@ In `SKILL.md` Phase 1, add after running `figma-scan.mjs`:
 
 - [ ] **Step 5: Verify build + offline smoke**
 
-Run: `pnpm --filter @understand-anything/core build && node understand-anything-plugin/skills/understand-figma/figma-scan.mjs /tmp/nope ABC123`
+Run: `pnpm --filter @understand-anything/core build && node {PLUGIN_ROOT}/skills/understand-figma/figma-scan.mjs /tmp/nope ABC123`
 Expected: build PASS; scan still exits on the `FIGMA_TOKEN` error (token check precedes the version check).
 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/figma/source/types.ts understand-anything-plugin/skills/understand-figma/figma-scan.mjs understand-anything-plugin/skills/understand-figma/figma-merge.mjs understand-anything-plugin/skills/understand-figma/SKILL.md
+git add {PLUGIN_ROOT}/packages/core/src/figma/source/types.ts {PLUGIN_ROOT}/skills/understand-figma/figma-scan.mjs {PLUGIN_ROOT}/skills/understand-figma/figma-merge.mjs {PLUGIN_ROOT}/skills/understand-figma/SKILL.md
 git commit -m "feat(figma): incremental skip when file version is unchanged"
 ```
 
@@ -1536,7 +1536,7 @@ git commit -m "feat(figma): incremental skip when file version is unchanged"
 
 ## Execution Handoff
 
-Plan complete and saved to `docs/superpowers/plans/2026-06-24-understand-figma-foundation.md`. Two execution options:
+Plan complete and saved to `docs/engineering/plans/2026-06-24-understand-figma-foundation.md`. Two execution options:
 
 1. **Subagent-Driven (recommended)** — a fresh subagent per task with two-stage review between tasks (REQUIRED SUB-SKILL: subagent-driven-development).
 2. **Inline Execution** — execute tasks in this session with checkpoints (REQUIRED SUB-SKILL: executing-plans).

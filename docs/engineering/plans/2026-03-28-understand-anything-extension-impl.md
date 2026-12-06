@@ -1,6 +1,6 @@
 # Universal File Type Support — Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> **For Claude:** REQUIRED SUB-SKILL: Use agentic implementation workflow to implement this plan task-by-task.
 
 **Goal:** Extend Understand Anything to analyze 26+ non-code file types (Markdown, Dockerfile, YAML, SQL, Terraform, etc.) with new graph node/edge types, custom parsers, updated agent prompts, and dashboard visualization.
 
@@ -8,15 +8,15 @@
 
 **Tech Stack:** TypeScript, Zod, Vitest, React, React Flow, Zustand, TailwindCSS v4, `yaml` npm package, `@iarna/toml`, `jsonc-parser`
 
-**Design doc:** `docs/plans/2026-03-28-understand-anything-extension-design.md`
+**Design doc:** `docs/engineering/specs/2026-03-28-understand-anything-extension-design.md`
 
 ---
 
 ## Task 1: Extend Core Types — Node & Edge Types
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/types.ts:1-116`
-- Test: `understand-anything-plugin/packages/core/src/types.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/types.ts:1-116`
+- Test: `{PLUGIN_ROOT}/packages/core/src/types.test.ts`
 
 **Step 1: Write the failing test**
 
@@ -179,7 +179,7 @@ Expected: PASS
 **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/types.ts understand-anything-plugin/packages/core/src/types.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/types.ts {PLUGIN_ROOT}/packages/core/src/types.test.ts
 git commit -m "feat(core): extend GraphNode/EdgeType/StructuralAnalysis for non-code file types"
 ```
 
@@ -188,8 +188,8 @@ git commit -m "feat(core): extend GraphNode/EdgeType/StructuralAnalysis for non-
 ## Task 2: Extend Schema Validation — Zod Schemas & Aliases
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/schema.ts:1-554`
-- Test: `understand-anything-plugin/packages/core/src/__tests__/schema.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/schema.ts:1-554`
+- Test: `{PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts`
 
 **Step 1: Write the failing tests**
 
@@ -326,7 +326,7 @@ Expected: PASS
 **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/schema.ts understand-anything-plugin/packages/core/src/__tests__/schema.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/schema.ts {PLUGIN_ROOT}/packages/core/src/__tests__/schema.test.ts
 git commit -m "feat(core): extend Zod schemas and aliases for 8 new node/edge types"
 ```
 
@@ -335,8 +335,8 @@ git commit -m "feat(core): extend Zod schemas and aliases for 8 new node/edge ty
 ## Task 3: Update PluginRegistry — Optional resolveImports
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/plugins/registry.ts:1-76`
-- Test: `understand-anything-plugin/packages/core/src/__tests__/plugin-registry.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/plugins/registry.ts:1-76`
+- Test: `{PLUGIN_ROOT}/packages/core/src/__tests__/plugin-registry.test.ts`
 
 **Step 1: Write the failing test**
 
@@ -381,7 +381,7 @@ Expected: PASS
 **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/plugins/registry.ts understand-anything-plugin/packages/core/src/__tests__/plugin-registry.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/plugins/registry.ts {PLUGIN_ROOT}/packages/core/src/__tests__/plugin-registry.test.ts
 git commit -m "feat(core): make resolveImports optional on AnalyzerPlugin"
 ```
 
@@ -390,34 +390,34 @@ git commit -m "feat(core): make resolveImports optional on AnalyzerPlugin"
 ## Task 4: Add Non-Code Language Configs (26 configs)
 
 **Files:**
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/markdown.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/yaml.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/json-config.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/toml.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/env.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/xml.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/dockerfile.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/sql.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/graphql.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/protobuf.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/terraform.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/github-actions.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/makefile.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/shell.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/html.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/css.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/openapi.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/kubernetes.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/docker-compose.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/json-schema.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/csv.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/restructuredtext.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/powershell.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/batch.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/jenkinsfile.ts`
-- Create: `understand-anything-plugin/packages/core/src/languages/configs/plaintext.ts`
-- Modify: `understand-anything-plugin/packages/core/src/languages/configs/index.ts`
-- Test: `understand-anything-plugin/packages/core/src/__tests__/language-registry.test.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/markdown.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/yaml.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/json-config.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/toml.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/env.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/xml.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/dockerfile.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/sql.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/graphql.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/protobuf.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/terraform.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/github-actions.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/makefile.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/shell.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/html.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/css.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/openapi.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/kubernetes.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/docker-compose.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/json-schema.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/csv.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/restructuredtext.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/powershell.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/batch.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/jenkinsfile.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/languages/configs/plaintext.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/languages/configs/index.ts`
+- Test: `{PLUGIN_ROOT}/packages/core/src/__tests__/language-registry.test.ts`
 
 **Step 1: Write the failing test**
 
@@ -516,7 +516,7 @@ Expected: PASS
 **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/languages/
+git add {PLUGIN_ROOT}/packages/core/src/languages/
 git commit -m "feat(core): add 26 non-code language configs with filename-based detection"
 ```
 
@@ -525,20 +525,20 @@ git commit -m "feat(core): add 26 non-code language configs with filename-based 
 ## Task 5: Build Custom Parsers (12 parsers)
 
 **Files:**
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/markdown-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/yaml-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/json-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/toml-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/env-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/dockerfile-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/sql-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/graphql-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/protobuf-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/terraform-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/makefile-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/shell-parser.ts`
-- Create: `understand-anything-plugin/packages/core/src/plugins/parsers/index.ts`
-- Test: `understand-anything-plugin/packages/core/src/__tests__/parsers.test.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/markdown-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/yaml-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/json-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/toml-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/env-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/dockerfile-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/sql-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/graphql-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/protobuf-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/terraform-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/makefile-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/shell-parser.ts`
+- Create: `{PLUGIN_ROOT}/packages/core/src/plugins/parsers/index.ts`
+- Test: `{PLUGIN_ROOT}/packages/core/src/__tests__/parsers.test.ts`
 
 Each parser implements `AnalyzerPlugin`. Build them TDD-style, one at a time.
 
@@ -662,7 +662,7 @@ Create `parsers/index.ts` that exports all parsers and a `registerAllParsers(reg
 
 **Install new dependencies:**
 ```bash
-cd understand-anything-plugin/packages/core
+cd {PLUGIN_ROOT}/packages/core
 pnpm add yaml @iarna/toml jsonc-parser
 ```
 
@@ -674,7 +674,7 @@ Expected: PASS
 **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/plugins/parsers/ understand-anything-plugin/packages/core/src/__tests__/parsers.test.ts understand-anything-plugin/packages/core/package.json understand-anything-plugin/packages/core/pnpm-lock.yaml
+git add {PLUGIN_ROOT}/packages/core/src/plugins/parsers/ {PLUGIN_ROOT}/packages/core/src/__tests__/parsers.test.ts {PLUGIN_ROOT}/packages/core/package.json {PLUGIN_ROOT}/packages/core/pnpm-lock.yaml
 git commit -m "feat(core): add 12 custom parsers for non-code file types"
 ```
 
@@ -683,8 +683,8 @@ git commit -m "feat(core): add 12 custom parsers for non-code file types"
 ## Task 6: Update GraphBuilder — Support New Node Types
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/analyzer/graph-builder.ts:1-207`
-- Test: `understand-anything-plugin/packages/core/src/analyzer/graph-builder.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/analyzer/graph-builder.ts:1-207`
+- Test: `{PLUGIN_ROOT}/packages/core/src/analyzer/graph-builder.test.ts`
 
 **Step 1: Write the failing test**
 
@@ -826,7 +826,7 @@ Expected: PASS
 **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/analyzer/graph-builder.ts understand-anything-plugin/packages/core/src/analyzer/graph-builder.test.ts
+git add {PLUGIN_ROOT}/packages/core/src/analyzer/graph-builder.ts {PLUGIN_ROOT}/packages/core/src/analyzer/graph-builder.test.ts
 git commit -m "feat(core): add non-code file support to GraphBuilder"
 ```
 
@@ -835,7 +835,7 @@ git commit -m "feat(core): add non-code file support to GraphBuilder"
 ## Task 7: Update Core Exports
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/core/src/index.ts`
+- Modify: `{PLUGIN_ROOT}/packages/core/src/index.ts`
 
 **Step 1: Update exports to include new types and parsers**
 
@@ -879,7 +879,7 @@ Expected: Success, no errors
 **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/core/src/index.ts
+git add {PLUGIN_ROOT}/packages/core/src/index.ts
 git commit -m "feat(core): export new types and parsers from core"
 ```
 
@@ -888,7 +888,7 @@ git commit -m "feat(core): export new types and parsers from core"
 ## Task 8: Update Agent Prompts — Project Scanner
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/project-scanner-prompt.md`
+- Modify: `{PLUGIN_ROOT}/skills/understand/project-scanner-prompt.md`
 
 **Step 1: Update the scanner to discover ALL file types**
 
@@ -909,7 +909,7 @@ Key changes to the prompt:
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/project-scanner-prompt.md
+git add {PLUGIN_ROOT}/skills/understand/project-scanner-prompt.md
 git commit -m "feat(agents): update project-scanner to discover all file types"
 ```
 
@@ -918,7 +918,7 @@ git commit -m "feat(agents): update project-scanner to discover all file types"
 ## Task 9: Update Agent Prompts — File Analyzer
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/file-analyzer-prompt.md`
+- Modify: `{PLUGIN_ROOT}/skills/understand/file-analyzer-prompt.md`
 
 **Step 1: Add type-aware analysis prompts**
 
@@ -954,7 +954,7 @@ Key changes:
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/file-analyzer-prompt.md
+git add {PLUGIN_ROOT}/skills/understand/file-analyzer-prompt.md
 git commit -m "feat(agents): add type-aware analysis prompts for non-code files"
 ```
 
@@ -963,7 +963,7 @@ git commit -m "feat(agents): add type-aware analysis prompts for non-code files"
 ## Task 10: Update Agent Prompts — Architecture Analyzer
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/architecture-analyzer-prompt.md`
+- Modify: `{PLUGIN_ROOT}/skills/understand/architecture-analyzer-prompt.md`
 
 **Step 1: Add non-code pattern detection**
 
@@ -983,7 +983,7 @@ Key changes:
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/architecture-analyzer-prompt.md
+git add {PLUGIN_ROOT}/skills/understand/architecture-analyzer-prompt.md
 git commit -m "feat(agents): add non-code pattern detection to architecture analyzer"
 ```
 
@@ -992,7 +992,7 @@ git commit -m "feat(agents): add non-code pattern detection to architecture anal
 ## Task 11: Update Agent Prompts — Tour Builder
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/tour-builder-prompt.md`
+- Modify: `{PLUGIN_ROOT}/skills/understand/tour-builder-prompt.md`
 
 **Step 1: Add non-code tour stops**
 
@@ -1011,7 +1011,7 @@ Key changes:
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/tour-builder-prompt.md
+git add {PLUGIN_ROOT}/skills/understand/tour-builder-prompt.md
 git commit -m "feat(agents): extend tour builder for non-code file stops"
 ```
 
@@ -1020,7 +1020,7 @@ git commit -m "feat(agents): extend tour builder for non-code file stops"
 ## Task 12: Update Agent Prompts — Graph Reviewer
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/graph-reviewer-prompt.md`
+- Modify: `{PLUGIN_ROOT}/skills/understand/graph-reviewer-prompt.md`
 
 **Step 1: Update validation for new node/edge types**
 
@@ -1036,7 +1036,7 @@ Key changes:
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/graph-reviewer-prompt.md
+git add {PLUGIN_ROOT}/skills/understand/graph-reviewer-prompt.md
 git commit -m "feat(agents): update graph reviewer for new node/edge types"
 ```
 
@@ -1045,17 +1045,17 @@ git commit -m "feat(agents): update graph reviewer for new node/edge types"
 ## Task 13: Add Language Context Snippets
 
 **Files:**
-- Create: `understand-anything-plugin/skills/understand/languages/markdown.md`
-- Create: `understand-anything-plugin/skills/understand/languages/yaml.md`
-- Create: `understand-anything-plugin/skills/understand/languages/json.md`
-- Create: `understand-anything-plugin/skills/understand/languages/sql.md`
-- Create: `understand-anything-plugin/skills/understand/languages/dockerfile.md`
-- Create: `understand-anything-plugin/skills/understand/languages/terraform.md`
-- Create: `understand-anything-plugin/skills/understand/languages/graphql.md`
-- Create: `understand-anything-plugin/skills/understand/languages/protobuf.md`
-- Create: `understand-anything-plugin/skills/understand/languages/shell.md`
-- Create: `understand-anything-plugin/skills/understand/languages/html.md`
-- Create: `understand-anything-plugin/skills/understand/languages/css.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/markdown.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/yaml.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/json.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/sql.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/dockerfile.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/terraform.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/graphql.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/protobuf.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/shell.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/html.md`
+- Create: `{PLUGIN_ROOT}/skills/understand/languages/css.md`
 
 Each snippet follows the pattern of existing `typescript.md` / `python.md`:
 
@@ -1089,7 +1089,7 @@ Each snippet follows the pattern of existing `typescript.md` / `python.md`:
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/languages/
+git add {PLUGIN_ROOT}/skills/understand/languages/
 git commit -m "feat(agents): add language context snippets for 11 non-code file types"
 ```
 
@@ -1098,7 +1098,7 @@ git commit -m "feat(agents): add language context snippets for 11 non-code file 
 ## Task 14: Update SKILL.md — Main Pipeline
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/SKILL.md`
+- Modify: `{PLUGIN_ROOT}/skills/understand/SKILL.md`
 
 **Step 1: Update the pipeline to handle non-code files**
 
@@ -1113,7 +1113,7 @@ Key changes:
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/SKILL.md
+git add {PLUGIN_ROOT}/skills/understand/SKILL.md
 git commit -m "feat(pipeline): update main skill pipeline for non-code file analysis"
 ```
 
@@ -1122,7 +1122,7 @@ git commit -m "feat(pipeline): update main skill pipeline for non-code file anal
 ## Task 15: Dashboard — Add Node Type Colors to Theme Presets
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/themes/presets.ts:1-143`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/themes/presets.ts:1-143`
 
 **Step 1: Add 8 new node type colors to all 5 presets**
 
@@ -1155,7 +1155,7 @@ For light preset, use slightly darker versions:
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/themes/presets.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/themes/presets.ts
 git commit -m "feat(dashboard): add 8 new node type colors to all theme presets"
 ```
 
@@ -1164,7 +1164,7 @@ git commit -m "feat(dashboard): add 8 new node type colors to all theme presets"
 ## Task 16: Dashboard — Update CustomNode Component
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx:1-137`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/CustomNode.tsx:1-137`
 
 **Step 1: Add new entries to typeColors and typeTextColors maps**
 
@@ -1205,7 +1205,7 @@ const typeTextColors: Record<string, string> = {
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/CustomNode.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/CustomNode.tsx
 git commit -m "feat(dashboard): add new node type colors to CustomNode"
 ```
 
@@ -1214,7 +1214,7 @@ git commit -m "feat(dashboard): add new node type colors to CustomNode"
 ## Task 17: Dashboard — Update NodeInfo Sidebar
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx:1-312`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx:1-312`
 
 **Step 1: Add badge colors for new node types**
 
@@ -1255,7 +1255,7 @@ case "triggers":
 **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/NodeInfo.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/NodeInfo.tsx
 git commit -m "feat(dashboard): add new node/edge type support to NodeInfo sidebar"
 ```
 
@@ -1264,7 +1264,7 @@ git commit -m "feat(dashboard): add new node/edge type support to NodeInfo sideb
 ## Task 18: Dashboard — Update ProjectOverview with File Type Breakdown
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/ProjectOverview.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/ProjectOverview.tsx`
 
 **Step 1: Add file type distribution**
 
@@ -1280,7 +1280,7 @@ Use colored dots matching the node type colors.
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/ProjectOverview.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/ProjectOverview.tsx
 git commit -m "feat(dashboard): add file type breakdown to ProjectOverview"
 ```
 
@@ -1289,9 +1289,9 @@ git commit -m "feat(dashboard): add file type breakdown to ProjectOverview"
 ## Task 19: Dashboard — Add Filter Controls
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/store.ts`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/App.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/store.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/App.tsx`
 
 **Step 1: Add filter state to store**
 
@@ -1314,7 +1314,7 @@ Add small checkbox toggles next to the layer legend for each category.
 **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/store.ts understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx understand-anything-plugin/packages/dashboard/src/App.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/store.ts {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx {PLUGIN_ROOT}/packages/dashboard/src/App.tsx
 git commit -m "feat(dashboard): add node type category filter controls"
 ```
 
@@ -1377,7 +1377,7 @@ git commit -m "feat(scripts): include non-code node types in test graph generato
 ## Task 22: Version Bump & Final Commit
 
 **Files:**
-- Modify: `understand-anything-plugin/package.json` → bump version
+- Modify: `{PLUGIN_ROOT}/package.json` → bump version
 - Modify: `.claude-plugin/marketplace.json` → bump version
 - Modify: `.claude-plugin/plugin.json` → bump version
 - Modify: `.cursor-plugin/plugin.json` → bump version
@@ -1387,7 +1387,7 @@ git commit -m "feat(scripts): include non-code node types in test graph generato
 **Step 2: Final commit**
 
 ```bash
-git add understand-anything-plugin/package.json .claude-plugin/marketplace.json .claude-plugin/plugin.json .cursor-plugin/plugin.json
+git add {PLUGIN_ROOT}/package.json .claude-plugin/marketplace.json .claude-plugin/plugin.json .cursor-plugin/plugin.json
 git commit -m "chore: bump version to 1.4.0 for universal file type support"
 ```
 

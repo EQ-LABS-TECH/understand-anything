@@ -1,6 +1,6 @@
 # Conversation-Language Auto-Detection Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use agentic implementation workflow (recommended) or agentic implementation workflow to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** On the first `/understand` run in a project, detect the user's conversation language and confirm it before generating — without changing anything for English users.
 
@@ -14,7 +14,7 @@
 
 | File | Responsibility | Change |
 |---|---|---|
-| `understand-anything-plugin/skills/understand/SKILL.md` | The `/understand` skill prompt; step 3.6 resolves `$OUTPUT_LANGUAGE`. | Rewrite the `If --language is NOT specified` sub-block (currently lines 142–144). |
+| `{PLUGIN_ROOT}/skills/understand/SKILL.md` | The `/understand` skill prompt; step 3.6 resolves `$OUTPUT_LANGUAGE`. | Rewrite the `If --language is NOT specified` sub-block (currently lines 142–144). |
 | `README.md` | User-facing docs; *Localized output* section (~line 121). | Add one paragraph describing first-run auto-detection. |
 
 No other files. The `outputLanguage` field already exists in `packages/core/src/types.ts:119`; the `locales/<lang>.md` injection at `SKILL.md` step 4 (line ~424) and the `$LANGUAGE_DIRECTIVE` template (lines ~148–151) are unchanged and require no edits.
@@ -24,11 +24,11 @@ No other files. The `outputLanguage` field already exists in `packages/core/src/
 ## Task 1: Expand the language-resolution branch in SKILL.md
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/SKILL.md` (step 3.6, the `If --language is NOT specified` sub-block)
+- Modify: `{PLUGIN_ROOT}/skills/understand/SKILL.md` (step 3.6, the `If --language is NOT specified` sub-block)
 
 - [ ] **Step 1: Confirm the current text is unchanged**
 
-Run: `sed -n '142,144p' understand-anything-plugin/skills/understand/SKILL.md`
+Run: `sed -n '142,144p' {PLUGIN_ROOT}/skills/understand/SKILL.md`
 
 Expected output (exactly these three lines):
 ```
@@ -41,7 +41,7 @@ If the text differs, STOP and re-read step 3.6 to find the equivalent block befo
 
 - [ ] **Step 2: Replace the block**
 
-Use the Edit tool on `understand-anything-plugin/skills/understand/SKILL.md`.
+Use the Edit tool on `{PLUGIN_ROOT}/skills/understand/SKILL.md`.
 
 `old_string` (match exactly, including leading spaces):
 ```
@@ -62,17 +62,17 @@ hard-coding a literal prompt box — the skill is a prompt the model interprets)
 
 - [ ] **Step 3: Verify the edit landed and is well-formed**
 
-Run: `sed -n '142,170p' understand-anything-plugin/skills/understand/SKILL.md`
+Run: `sed -n '142,170p' {PLUGIN_ROOT}/skills/understand/SKILL.md`
 
 Expected: the new multi-level block is present; the very next content after it is the unchanged `- If `--language` IS specified:` line. Confirm no duplicate `default to en` line remains.
 
-Run: `grep -c 'default to \`en\`' understand-anything-plugin/skills/understand/SKILL.md`
+Run: `grep -c 'default to \`en\`' {PLUGIN_ROOT}/skills/understand/SKILL.md`
 Expected: `0` (the old standalone default line is gone; the new wording says "set `$OUTPUT_LANGUAGE` to `en`").
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/SKILL.md
+git add {PLUGIN_ROOT}/skills/understand/SKILL.md
 git commit -m "feat(understand): detect conversation language on first run
 
 Expand SKILL.md step 3.6 with conversation-language detection as a
@@ -179,11 +179,11 @@ The confirmation gate fires **only** when the detected language is non-English a
 
 ## Scope
 
-- Only `understand-anything-plugin/skills/understand/SKILL.md` step 3.6 + a README sentence.
+- Only `{PLUGIN_ROOT}/skills/understand/SKILL.md` step 3.6 + a README sentence.
 - No code/schema changes. Other skills and the auto-update hook are unchanged (separate known gaps).
 - Non-interactive invocations fall back to the detected language with a notice instead of blocking.
 
-Design + plan: `docs/superpowers/specs/2026-06-03-language-auto-detection-design.md`, `docs/superpowers/plans/2026-06-03-language-auto-detection.md`.
+Design + plan: `docs/engineering/specs/2026-06-03-language-auto-detection-design.md`, `docs/engineering/plans/2026-06-03-language-auto-detection.md`.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 EOF

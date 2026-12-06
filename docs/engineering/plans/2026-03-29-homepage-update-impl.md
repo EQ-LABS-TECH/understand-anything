@@ -1,6 +1,6 @@
 # Homepage Feature Update Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> **For Claude:** REQUIRED SUB-SKILL: Use agentic implementation workflow to implement this plan task-by-task.
 
 **Goal:** Update the Astro homepage to reflect features from v1.2.0–v2.0.0 releases.
 

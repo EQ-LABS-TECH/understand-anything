@@ -2,7 +2,7 @@
 
 **Date:** 2026-06-03
 **Status:** Approved — ready for implementation plan
-**Scope:** `understand-anything-plugin/skills/understand/SKILL.md` (primary), `README.md` (docs)
+**Scope:** `{PLUGIN_ROOT}/skills/understand/SKILL.md` (primary), `README.md` (docs)
 
 ## Problem
 
@@ -115,7 +115,7 @@ English); only the *generated content* becomes the target language.
 
 ## Files Touched
 
-- `understand-anything-plugin/skills/understand/SKILL.md` — rewrite the step 3.6
+- `{PLUGIN_ROOT}/skills/understand/SKILL.md` — rewrite the step 3.6
   `if --language NOT specified` branch into the 4-step resolution chain above.
   **Primary change.**
 - `README.md` — add a sentence under the *Localized output* section (~line 121)

@@ -1,6 +1,6 @@
 # Semantic Batching and Output Chunking Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. **All dispatched subagents must use `model="opus"`** (project convention).
+> **For agentic workers:** REQUIRED SUB-SKILL: Use agentic implementation workflow (recommended) or agentic implementation workflow to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. **All dispatched subagents must use `model="opus"`** (project convention).
 
 **Goal:** Replace count-based file-analyzer batching with Louvain semantic batching (Phase 1.5), and add defensive output chunking in file-analyzer (60 nodes / 120 edges per part), so `/understand` stops hitting Bedrock OPUS output caps and produces better cross-batch semantic edge coverage. One PR.
 
@@ -8,9 +8,9 @@
 
 **Tech Stack:** Node.js ≥22 + pnpm ≥10, `graphology` + `graphology-communities-louvain` (new deps), `@understand-anything/core` TreeSitterPlugin (existing), Vitest for `.mjs` tests, Python `unittest` for `merge-batch-graphs.py` tests.
 
-**Source spec:** [`docs/superpowers/specs/2026-05-24-semantic-batching-and-output-chunking-design.md`](../specs/2026-05-24-semantic-batching-and-output-chunking-design.md)
+**Source spec:** [`docs/engineering/specs/2026-05-24-semantic-batching-and-output-chunking-design.md`](../specs/2026-05-24-semantic-batching-and-output-chunking-design.md)
 
-**Branch:** `feat/semantic-batching-and-output-chunking` (already created).
+**Historical implementation branch:** recorded for provenance; not required in destination repositories. (already created).
 
 ---
 
@@ -18,31 +18,31 @@
 
 **Create:**
 
-- `understand-anything-plugin/skills/understand/compute-batches.mjs` — Phase 1.5 script
-- `understand-anything-plugin/skills/understand/test_compute_batches.test.mjs` — Vitest unit tests
-- `understand-anything-plugin/skills/understand/test/fixtures/scan-result-3-cliques.json` — synthetic test fixture (3 disjoint import cliques)
-- `understand-anything-plugin/skills/understand/test/fixtures/scan-result-large-community.json` — synthetic test fixture (50-node complete graph)
-- `understand-anything-plugin/skills/understand/test/fixtures/scan-result-non-code.json` — synthetic test fixture (Dockerfile/CI/SQL groups)
+- `{PLUGIN_ROOT}/skills/understand/compute-batches.mjs` — Phase 1.5 script
+- `{PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs` — Vitest unit tests
+- `{PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-3-cliques.json` — synthetic test fixture (3 disjoint import cliques)
+- `{PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-large-community.json` — synthetic test fixture (50-node complete graph)
+- `{PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-non-code.json` — synthetic test fixture (Dockerfile/CI/SQL groups)
 
 **Modify:**
 
-- `understand-anything-plugin/package.json` — add `graphology` + `graphology-communities-louvain` to `dependencies`
-- `understand-anything-plugin/skills/understand/SKILL.md` — insert Phase 1.5; replace Phase 2 ANALYZE batching prose; replace Incremental update path
-- `understand-anything-plugin/agents/file-analyzer.md` — add Cross-batch context (neighborMap) section; replace Writing Results with multi-part protocol
-- `understand-anything-plugin/skills/understand/merge-batch-graphs.py` — multi-part stderr summary + missing-part warning
-- `understand-anything-plugin/skills/understand/test_merge_batch_graphs.py` — new `TestMultiPart` class
-- `understand-anything-plugin/package.json`, `understand-anything-plugin/.claude-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.copilot-plugin/plugin.json` — version bump (Task 16)
+- `{PLUGIN_ROOT}/package.json` — add `graphology` + `graphology-communities-louvain` to `dependencies`
+- `{PLUGIN_ROOT}/skills/understand/SKILL.md` — insert Phase 1.5; replace Phase 2 ANALYZE batching prose; replace Incremental update path
+- `{PLUGIN_ROOT}/agents/file-analyzer.md` — add Cross-batch context (neighborMap) section; replace Writing Results with multi-part protocol
+- `{PLUGIN_ROOT}/skills/understand/merge-batch-graphs.py` — multi-part stderr summary + missing-part warning
+- `{PLUGIN_ROOT}/skills/understand/test_merge_batch_graphs.py` — new `TestMultiPart` class
+- `{PLUGIN_ROOT}/package.json`, `{PLUGIN_ROOT}/.claude-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.copilot-plugin/plugin.json` — version bump (Task 16)
 
 ---
 
 ## Task 1: Add graphology dependencies
 
 **Files:**
-- Modify: `understand-anything-plugin/package.json`
+- Modify: `{PLUGIN_ROOT}/package.json`
 
 - [ ] **Step 1: Add deps to package.json**
 
-Edit `understand-anything-plugin/package.json` `dependencies` block:
+Edit `{PLUGIN_ROOT}/package.json` `dependencies` block:
 
 ```json
 {
@@ -78,7 +78,7 @@ Expected: lockfile updates with graphology + graphology-communities-louvain; no 
 
 - [ ] **Step 3: Smoke test the imports work**
 
-Run from `understand-anything-plugin/`:
+Run from `{PLUGIN_ROOT}/`:
 ```bash
 node -e "import('graphology').then(m => { const G = m.default; const g = new G({type:'undirected'}); g.addNode('a'); g.addNode('b'); g.addEdge('a','b'); console.log('graphology ok, edges:', g.size); })"
 node -e "Promise.all([import('graphology'), import('graphology-communities-louvain')]).then(([G,L]) => { const g = new G.default({type:'undirected'}); ['a','b','c'].forEach(n => g.addNode(n)); g.addEdge('a','b'); g.addEdge('b','c'); console.log('louvain ok:', JSON.stringify(L.default(g))); })"
@@ -88,7 +88,7 @@ Expected: prints `graphology ok, edges: 1` and `louvain ok: {...}` with communit
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/package.json pnpm-lock.yaml
+git add {PLUGIN_ROOT}/package.json pnpm-lock.yaml
 git commit -m "deps: add graphology + graphology-communities-louvain"
 ```
 
@@ -99,12 +99,12 @@ git commit -m "deps: add graphology + graphology-communities-louvain"
 This is the **feasibility prototype** — the spec gates the size-enforcement design on what real community sizes look like. Build the skeleton, then run it against a synthetic fixture (and optionally a real `scan-result.json` from this repo if one exists) before adding more code.
 
 **Files:**
-- Create: `understand-anything-plugin/skills/understand/compute-batches.mjs`
-- Create: `understand-anything-plugin/skills/understand/test/fixtures/scan-result-3-cliques.json`
+- Create: `{PLUGIN_ROOT}/skills/understand/compute-batches.mjs`
+- Create: `{PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-3-cliques.json`
 
 - [ ] **Step 1: Create test fixture (3 disjoint import cliques)**
 
-Create `understand-anything-plugin/skills/understand/test/fixtures/scan-result-3-cliques.json`:
+Create `{PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-3-cliques.json`:
 
 ```json
 {
@@ -142,7 +142,7 @@ Create `understand-anything-plugin/skills/understand/test/fixtures/scan-result-3
 
 - [ ] **Step 2: Write skeleton compute-batches.mjs (Louvain only, no neighborMap, no exports, no fallback)**
 
-Create `understand-anything-plugin/skills/understand/compute-batches.mjs`:
+Create `{PLUGIN_ROOT}/skills/understand/compute-batches.mjs`:
 
 ```javascript
 #!/usr/bin/env node
@@ -242,9 +242,9 @@ Create a temporary scratch directory with the fixture in the expected layout:
 
 ```bash
 mkdir -p /tmp/ua-prototype/.understand-anything/intermediate
-cp understand-anything-plugin/skills/understand/test/fixtures/scan-result-3-cliques.json \
+cp {PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-3-cliques.json \
    /tmp/ua-prototype/.understand-anything/intermediate/scan-result.json
-node understand-anything-plugin/skills/understand/compute-batches.mjs /tmp/ua-prototype
+node {PLUGIN_ROOT}/skills/understand/compute-batches.mjs /tmp/ua-prototype
 ```
 
 Expected stderr:
@@ -260,7 +260,7 @@ Max community size: 3, min: 3, >35: 0, <5: 3
 
 ```bash
 if [ -f .understand-anything/intermediate/scan-result.json ]; then
-  node understand-anything-plugin/skills/understand/compute-batches.mjs "$(pwd)"
+  node {PLUGIN_ROOT}/skills/understand/compute-batches.mjs "$(pwd)"
 else
   echo "No real scan-result.json — skipping (fixture run is sufficient for prototype)."
 fi
@@ -271,8 +271,8 @@ Record the output: if the real-repo run shows any community size > 35, implement
 - [ ] **Step 5: Commit skeleton**
 
 ```bash
-git add understand-anything-plugin/skills/understand/compute-batches.mjs \
-        understand-anything-plugin/skills/understand/test/fixtures/scan-result-3-cliques.json
+git add {PLUGIN_ROOT}/skills/understand/compute-batches.mjs \
+        {PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-3-cliques.json
 git commit -m "feat(compute-batches): skeleton — Louvain on import graph (prototype)"
 ```
 
@@ -281,11 +281,11 @@ git commit -m "feat(compute-batches): skeleton — Louvain on import graph (prot
 ## Task 3: Write Vitest harness + first Louvain unit test
 
 **Files:**
-- Create: `understand-anything-plugin/skills/understand/test_compute_batches.test.mjs`
+- Create: `{PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs`
 
 - [ ] **Step 1: Write failing test (Louvain produces 3 batches for 3 cliques)**
 
-Create `understand-anything-plugin/skills/understand/test_compute_batches.test.mjs`:
+Create `{PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs`:
 
 ```javascript
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -408,8 +408,8 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/compute-batches.mjs \
-        understand-anything-plugin/skills/understand/test_compute_batches.test.mjs
+git add {PLUGIN_ROOT}/skills/understand/compute-batches.mjs \
+        {PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs
 git commit -m "feat(compute-batches): emit batches.json with code communities"
 ```
 
@@ -420,13 +420,13 @@ git commit -m "feat(compute-batches): emit batches.json with code communities"
 If the Task 2 prototype run showed any community > 35 files, implement edge-betweenness split. Otherwise, implement a minimal weakly-connected-component (WCC) split as a defensive guard.
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/compute-batches.mjs`
-- Modify: `understand-anything-plugin/skills/understand/test_compute_batches.test.mjs`
-- Create: `understand-anything-plugin/skills/understand/test/fixtures/scan-result-large-community.json`
+- Modify: `{PLUGIN_ROOT}/skills/understand/compute-batches.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs`
+- Create: `{PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-large-community.json`
 
 - [ ] **Step 1: Create large-community fixture (40-node complete graph in one community)**
 
-Create `understand-anything-plugin/skills/understand/test/fixtures/scan-result-large-community.json`. Build programmatically once and commit the JSON:
+Create `{PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-large-community.json`. Build programmatically once and commit the JSON:
 
 ```bash
 node -e "
@@ -451,7 +451,7 @@ const out = {
   importMap,
 };
 console.log(JSON.stringify(out, null, 2));
-" > understand-anything-plugin/skills/understand/test/fixtures/scan-result-large-community.json
+" > {PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-large-community.json
 ```
 
 - [ ] **Step 2: Write failing test (large community splits to ≤ 35)**
@@ -552,9 +552,9 @@ Expected: all tests PASS.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/compute-batches.mjs \
-        understand-anything-plugin/skills/understand/test_compute_batches.test.mjs \
-        understand-anything-plugin/skills/understand/test/fixtures/scan-result-large-community.json
+git add {PLUGIN_ROOT}/skills/understand/compute-batches.mjs \
+        {PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs \
+        {PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-large-community.json
 git commit -m "feat(compute-batches): split communities > 35 with visible warning"
 ```
 
@@ -563,8 +563,8 @@ git commit -m "feat(compute-batches): split communities > 35 with visible warnin
 ## Task 5: Exports extraction via TreeSitterPlugin
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/compute-batches.mjs`
-- Modify: `understand-anything-plugin/skills/understand/test_compute_batches.test.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/compute-batches.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs`
 
 - [ ] **Step 1: Write failing test (exports populated on real TS files)**
 
@@ -733,8 +733,8 @@ Expected: all PASS.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/compute-batches.mjs \
-        understand-anything-plugin/skills/understand/test_compute_batches.test.mjs
+git add {PLUGIN_ROOT}/skills/understand/compute-batches.mjs \
+        {PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs
 git commit -m "feat(compute-batches): extract top-level exports via TreeSitter, warn on failure"
 ```
 
@@ -743,13 +743,13 @@ git commit -m "feat(compute-batches): extract top-level exports via TreeSitter, 
 ## Task 6: Non-code batching (Groups A-E)
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/compute-batches.mjs`
-- Modify: `understand-anything-plugin/skills/understand/test_compute_batches.test.mjs`
-- Create: `understand-anything-plugin/skills/understand/test/fixtures/scan-result-non-code.json`
+- Modify: `{PLUGIN_ROOT}/skills/understand/compute-batches.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs`
+- Create: `{PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-non-code.json`
 
 - [ ] **Step 1: Create non-code fixture**
 
-Create `understand-anything-plugin/skills/understand/test/fixtures/scan-result-non-code.json`:
+Create `{PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-non-code.json`:
 
 ```json
 {
@@ -996,9 +996,9 @@ Expected: all PASS.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/compute-batches.mjs \
-        understand-anything-plugin/skills/understand/test_compute_batches.test.mjs \
-        understand-anything-plugin/skills/understand/test/fixtures/scan-result-non-code.json
+git add {PLUGIN_ROOT}/skills/understand/compute-batches.mjs \
+        {PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs \
+        {PLUGIN_ROOT}/skills/understand/test/fixtures/scan-result-non-code.json
 git commit -m "feat(compute-batches): non-code grouping Groups A-E"
 ```
 
@@ -1007,8 +1007,8 @@ git commit -m "feat(compute-batches): non-code grouping Groups A-E"
 ## Task 7: batchImportData + neighborMap
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/compute-batches.mjs`
-- Modify: `understand-anything-plugin/skills/understand/test_compute_batches.test.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/compute-batches.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs`
 
 - [ ] **Step 1: Write failing tests (batchImportData populated, neighborMap correct, excludes same-batch)**
 
@@ -1254,8 +1254,8 @@ Expected: all PASS.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/compute-batches.mjs \
-        understand-anything-plugin/skills/understand/test_compute_batches.test.mjs
+git add {PLUGIN_ROOT}/skills/understand/compute-batches.mjs \
+        {PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs
 git commit -m "feat(compute-batches): batchImportData + neighborMap with truncation warning"
 ```
 
@@ -1264,8 +1264,8 @@ git commit -m "feat(compute-batches): batchImportData + neighborMap with truncat
 ## Task 8: Fallback path + Louvain warning
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/compute-batches.mjs`
-- Modify: `understand-anything-plugin/skills/understand/test_compute_batches.test.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/compute-batches.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs`
 
 - [ ] **Step 1: Write failing test (Louvain crash → fallback, warning emitted, batches still valid)**
 
@@ -1427,8 +1427,8 @@ Expected: all PASS including new fallback test.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/compute-batches.mjs \
-        understand-anything-plugin/skills/understand/test_compute_batches.test.mjs
+git add {PLUGIN_ROOT}/skills/understand/compute-batches.mjs \
+        {PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs
 git commit -m "feat(compute-batches): count-based fallback with visible warning"
 ```
 
@@ -1437,8 +1437,8 @@ git commit -m "feat(compute-batches): count-based fallback with visible warning"
 ## Task 9: --changed-files mode
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/compute-batches.mjs`
-- Modify: `understand-anything-plugin/skills/understand/test_compute_batches.test.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/compute-batches.mjs`
+- Modify: `{PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs`
 
 - [ ] **Step 1: Write failing test**
 
@@ -1533,8 +1533,8 @@ Expected: all PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/compute-batches.mjs \
-        understand-anything-plugin/skills/understand/test_compute_batches.test.mjs
+git add {PLUGIN_ROOT}/skills/understand/compute-batches.mjs \
+        {PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs
 git commit -m "feat(compute-batches): --changed-files mode for incremental updates"
 ```
 
@@ -1543,11 +1543,11 @@ git commit -m "feat(compute-batches): --changed-files mode for incremental updat
 ## Task 10: file-analyzer.md — add Cross-batch context (neighborMap) section
 
 **Files:**
-- Modify: `understand-anything-plugin/agents/file-analyzer.md`
+- Modify: `{PLUGIN_ROOT}/agents/file-analyzer.md`
 
 - [ ] **Step 1: Insert the new section**
 
-In `understand-anything-plugin/agents/file-analyzer.md`, find the existing line:
+In `{PLUGIN_ROOT}/agents/file-analyzer.md`, find the existing line:
 ```
 ### Step 1 — Prepare the input JSON
 ```
@@ -1587,9 +1587,9 @@ The merge script's dangling-edge dropper is the safety net for genuinely unresol
 - [ ] **Step 2: Verify the section was inserted correctly**
 
 ```bash
-grep -n "Cross-batch context (neighborMap)" understand-anything-plugin/agents/file-analyzer.md
-grep -n "Step 1 — Prepare the input JSON" understand-anything-plugin/agents/file-analyzer.md
-grep -n "Step 2 — Execute the bundled extraction script" understand-anything-plugin/agents/file-analyzer.md
+grep -n "Cross-batch context (neighborMap)" {PLUGIN_ROOT}/agents/file-analyzer.md
+grep -n "Step 1 — Prepare the input JSON" {PLUGIN_ROOT}/agents/file-analyzer.md
+grep -n "Step 2 — Execute the bundled extraction script" {PLUGIN_ROOT}/agents/file-analyzer.md
 ```
 
 Expected: all three lines exist, and the Cross-batch context line number is between Step 1's and Step 2's line numbers.
@@ -1597,7 +1597,7 @@ Expected: all three lines exist, and the Cross-batch context line number is betw
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/agents/file-analyzer.md
+git add {PLUGIN_ROOT}/agents/file-analyzer.md
 git commit -m "docs(file-analyzer): add Cross-batch context (neighborMap) section"
 ```
 
@@ -1606,11 +1606,11 @@ git commit -m "docs(file-analyzer): add Cross-batch context (neighborMap) sectio
 ## Task 11: file-analyzer.md — replace Writing Results with multi-part protocol
 
 **Files:**
-- Modify: `understand-anything-plugin/agents/file-analyzer.md`
+- Modify: `{PLUGIN_ROOT}/agents/file-analyzer.md`
 
 - [ ] **Step 1: Replace the Writing Results section**
 
-In `understand-anything-plugin/agents/file-analyzer.md`, find the existing block (at approximately lines 467-475):
+In `{PLUGIN_ROOT}/agents/file-analyzer.md`, find the existing block (at approximately lines 467-475):
 
 Old text:
 ```
@@ -1662,11 +1662,11 @@ Respond with ONLY a brief text summary: parts written (1 or more), total nodes/e
 - [ ] **Step 2: Verify**
 
 ```bash
-grep -n "Writing Results — single or multi-part" understand-anything-plugin/agents/file-analyzer.md
-grep -n "Step A — Compute totals" understand-anything-plugin/agents/file-analyzer.md
-grep -n "Step F — Respond" understand-anything-plugin/agents/file-analyzer.md
+grep -n "Writing Results — single or multi-part" {PLUGIN_ROOT}/agents/file-analyzer.md
+grep -n "Step A — Compute totals" {PLUGIN_ROOT}/agents/file-analyzer.md
+grep -n "Step F — Respond" {PLUGIN_ROOT}/agents/file-analyzer.md
 # Confirm old prose is gone:
-! grep -n "After producing the JSON:" understand-anything-plugin/agents/file-analyzer.md
+! grep -n "After producing the JSON:" {PLUGIN_ROOT}/agents/file-analyzer.md
 ```
 
 Expected: first three exist, last `grep` returns non-zero (i.e. no match).
@@ -1674,7 +1674,7 @@ Expected: first three exist, last `grep` returns non-zero (i.e. no match).
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/agents/file-analyzer.md
+git add {PLUGIN_ROOT}/agents/file-analyzer.md
 git commit -m "docs(file-analyzer): replace Writing Results with multi-part output protocol"
 ```
 
@@ -1683,11 +1683,11 @@ git commit -m "docs(file-analyzer): replace Writing Results with multi-part outp
 ## Task 12: SKILL.md — Phase 1.5 + Phase 2 rewrite + Incremental path rewrite
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/SKILL.md`
+- Modify: `{PLUGIN_ROOT}/skills/understand/SKILL.md`
 
 - [ ] **Step 1: Insert Phase 1.5 after Phase 1**
 
-In `understand-anything-plugin/skills/understand/SKILL.md`, find the line:
+In `{PLUGIN_ROOT}/skills/understand/SKILL.md`, find the line:
 ```
 ## Phase 2 — ANALYZE
 ```
@@ -1925,12 +1925,12 @@ After batches complete:
 - [ ] **Step 4: Verify**
 
 ```bash
-grep -n "Phase 1.5 — BATCH" understand-anything-plugin/skills/understand/SKILL.md
-grep -n "Load \`.understand-anything/intermediate/batches.json\`" understand-anything-plugin/skills/understand/SKILL.md
-grep -n "compute-batches.mjs" understand-anything-plugin/skills/understand/SKILL.md
+grep -n "Phase 1.5 — BATCH" {PLUGIN_ROOT}/skills/understand/SKILL.md
+grep -n "Load \`.understand-anything/intermediate/batches.json\`" {PLUGIN_ROOT}/skills/understand/SKILL.md
+grep -n "compute-batches.mjs" {PLUGIN_ROOT}/skills/understand/SKILL.md
 # Confirm old prose is gone (each command should print "OK: ... absent"):
-if grep -q "groups of \*\*20-30 files each\*\*" understand-anything-plugin/skills/understand/SKILL.md; then echo "FAIL: old batching prose still present"; else echo "OK: old batching prose absent"; fi
-if grep -qF "Dockerfile + docker-compose.yml + .dockerignore → same batch" understand-anything-plugin/skills/understand/SKILL.md; then echo "FAIL: old non-code prose still present"; else echo "OK: old non-code prose absent"; fi
+if grep -q "groups of \*\*20-30 files each\*\*" {PLUGIN_ROOT}/skills/understand/SKILL.md; then echo "FAIL: old batching prose still present"; else echo "OK: old batching prose absent"; fi
+if grep -qF "Dockerfile + docker-compose.yml + .dockerignore → same batch" {PLUGIN_ROOT}/skills/understand/SKILL.md; then echo "FAIL: old non-code prose still present"; else echo "OK: old non-code prose absent"; fi
 ```
 
 Expected: first three exist (compute-batches.mjs should appear at least 3 times — Phase 1.5 + Incremental); both check commands print "OK: ... absent".
@@ -1938,7 +1938,7 @@ Expected: first three exist (compute-batches.mjs should appear at least 3 times 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/SKILL.md
+git add {PLUGIN_ROOT}/skills/understand/SKILL.md
 git commit -m "feat(understand): introduce Phase 1.5 (compute-batches) and rewrite Phase 2 prose"
 ```
 
@@ -1947,7 +1947,7 @@ git commit -m "feat(understand): introduce Phase 1.5 (compute-batches) and rewri
 ## Task 13: merge-batch-graphs.py — multi-part stderr report + missing-part warning
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/merge-batch-graphs.py`
+- Modify: `{PLUGIN_ROOT}/skills/understand/merge-batch-graphs.py`
 
 - [ ] **Step 1: Replace the "Found N batch files:" report**
 
@@ -1999,7 +1999,7 @@ New text:
 - [ ] **Step 2: Verify the file still parses**
 
 ```bash
-python3 -c "import ast; ast.parse(open('understand-anything-plugin/skills/understand/merge-batch-graphs.py').read())" && echo "OK"
+python3 -c "import ast; ast.parse(open('{PLUGIN_ROOT}/skills/understand/merge-batch-graphs.py').read())" && echo "OK"
 ```
 
 Expected: prints `OK`.
@@ -2007,7 +2007,7 @@ Expected: prints `OK`.
 - [ ] **Step 3: Smoke-test the existing test suite still passes**
 
 ```bash
-cd understand-anything-plugin/skills/understand && python3 -m unittest test_merge_batch_graphs.py -v 2>&1 | tail -20
+cd {PLUGIN_ROOT}/skills/understand && python3 -m unittest test_merge_batch_graphs.py -v 2>&1 | tail -20
 ```
 
 Expected: all existing tests pass (we haven't broken anything).
@@ -2015,7 +2015,7 @@ Expected: all existing tests pass (we haven't broken anything).
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/merge-batch-graphs.py
+git add {PLUGIN_ROOT}/skills/understand/merge-batch-graphs.py
 git commit -m "feat(merge-batch-graphs): multi-part aware stderr report + missing-part warning"
 ```
 
@@ -2024,11 +2024,11 @@ git commit -m "feat(merge-batch-graphs): multi-part aware stderr report + missin
 ## Task 14: merge-batch-graphs.py — multi-part unit tests
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/test_merge_batch_graphs.py`
+- Modify: `{PLUGIN_ROOT}/skills/understand/test_merge_batch_graphs.py`
 
 - [ ] **Step 1: Append TestMultiPart class**
 
-Append to `understand-anything-plugin/skills/understand/test_merge_batch_graphs.py`:
+Append to `{PLUGIN_ROOT}/skills/understand/test_merge_batch_graphs.py`:
 
 ```python
 
@@ -2154,7 +2154,7 @@ class TestMultiPart(unittest.TestCase):
 - [ ] **Step 2: Run tests, expect PASS**
 
 ```bash
-cd understand-anything-plugin/skills/understand && python3 -m unittest test_merge_batch_graphs.TestMultiPart -v
+cd {PLUGIN_ROOT}/skills/understand && python3 -m unittest test_merge_batch_graphs.TestMultiPart -v
 ```
 
 Expected: all 6 tests PASS.
@@ -2162,7 +2162,7 @@ Expected: all 6 tests PASS.
 - [ ] **Step 3: Run full test suite**
 
 ```bash
-cd understand-anything-plugin/skills/understand && python3 -m unittest test_merge_batch_graphs -v 2>&1 | tail -5
+cd {PLUGIN_ROOT}/skills/understand && python3 -m unittest test_merge_batch_graphs -v 2>&1 | tail -5
 ```
 
 Expected: all tests PASS (pre-existing + new).
@@ -2170,7 +2170,7 @@ Expected: all tests PASS (pre-existing + new).
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/test_merge_batch_graphs.py
+git add {PLUGIN_ROOT}/skills/understand/test_merge_batch_graphs.py
 git commit -m "test(merge-batch-graphs): TestMultiPart for batch-i-part-k handling"
 ```
 
@@ -2262,22 +2262,22 @@ This task does not commit anything — it's a verification gate. If Step 3 revea
 Per project CLAUDE.md: when pushing to remote, bump version in **all five** files listed.
 
 **Files:**
-- Modify: `understand-anything-plugin/package.json`
-- Modify: `understand-anything-plugin/.claude-plugin/plugin.json`
+- Modify: `{PLUGIN_ROOT}/package.json`
+- Modify: `{PLUGIN_ROOT}/.claude-plugin/plugin.json`
 - Modify: `.claude-plugin/plugin.json`
 - Modify: `.cursor-plugin/plugin.json`
 - Modify: `.copilot-plugin/plugin.json`
 
 - [ ] **Step 1: Determine new version**
 
-Current version is `2.7.4` (per `understand-anything-plugin/package.json` line 3). This PR adds a substantial feature (Phase 1.5 + multi-part output) — bump **minor**: `2.8.0`.
+Current version is `2.7.4` (per `{PLUGIN_ROOT}/package.json` line 3). This PR adds a substantial feature (Phase 1.5 + multi-part output) — bump **minor**: `2.8.0`.
 
 - [ ] **Step 2: Confirm all five files have the same current version**
 
 ```bash
 grep -H '"version"' \
-  understand-anything-plugin/package.json \
-  understand-anything-plugin/.claude-plugin/plugin.json \
+  {PLUGIN_ROOT}/package.json \
+  {PLUGIN_ROOT}/.claude-plugin/plugin.json \
   .claude-plugin/plugin.json \
   .cursor-plugin/plugin.json \
   .copilot-plugin/plugin.json
@@ -2293,8 +2293,8 @@ Use the Edit tool on each of the five files. For each, replace `"version": "2.7.
 
 ```bash
 grep -H '"version"' \
-  understand-anything-plugin/package.json \
-  understand-anything-plugin/.claude-plugin/plugin.json \
+  {PLUGIN_ROOT}/package.json \
+  {PLUGIN_ROOT}/.claude-plugin/plugin.json \
   .claude-plugin/plugin.json \
   .cursor-plugin/plugin.json \
   .copilot-plugin/plugin.json
@@ -2305,8 +2305,8 @@ Expected: all five print `"version": "2.8.0"`.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/package.json \
-        understand-anything-plugin/.claude-plugin/plugin.json \
+git add {PLUGIN_ROOT}/package.json \
+        {PLUGIN_ROOT}/.claude-plugin/plugin.json \
         .claude-plugin/plugin.json \
         .cursor-plugin/plugin.json \
         .copilot-plugin/plugin.json
@@ -2327,14 +2327,14 @@ gh pr create --title "feat(understand): semantic batching (Phase 1.5) + output c
 
 Fixes #159.
 
-Design: `docs/superpowers/specs/2026-05-24-semantic-batching-and-output-chunking-design.md`
-Plan: `docs/superpowers/plans/2026-05-24-semantic-batching-and-output-chunking-impl.md`
+Design: `docs/engineering/specs/2026-05-24-semantic-batching-and-output-chunking-design.md`
+Plan: `docs/engineering/plans/2026-05-24-semantic-batching-and-output-chunking-impl.md`
 
 ## Test plan
 - [x] `pnpm install` (graphology + graphology-communities-louvain install cleanly)
 - [x] `pnpm --filter @understand-anything/core build`
 - [x] `pnpm --filter @understand-anything/skill exec vitest run skills/understand/test_compute_batches.test.mjs` — all green
-- [x] `cd understand-anything-plugin/skills/understand && python3 -m unittest test_merge_batch_graphs -v` — all green
+- [x] `cd {PLUGIN_ROOT}/skills/understand && python3 -m unittest test_merge_batch_graphs -v` — all green
 - [x] Run `/understand --full` on this repo — `batches.json` generated; multi-part triggered on at least one batch; assembled-graph node/edge counts within expected range vs current main; dashboard renders normally; Phase 7 warnings section includes any compute-batches warnings.
 - [ ] (Deferred / external) Run on a ~100-file repo on Bedrock OPUS — confirm no "output limit" errors. Document any deferred verification in PR comments.
 EOF
@@ -2348,6 +2348,6 @@ Expected: PR URL returned.
 ## Implementation done. Final check before merge:
 
 - [ ] All 16 tasks above complete with checkboxes ticked.
-- [ ] Branch builds + tests green: `pnpm install && pnpm --filter @understand-anything/core build && pnpm --filter @understand-anything/skill exec vitest run skills/understand/ && cd understand-anything-plugin/skills/understand && python3 -m unittest test_merge_batch_graphs test_compute_batches 2>&1 | tail -10` (note: `test_compute_batches` is the Vitest tree, this just sanity-checks Python; the Vitest run is separate)
+- [ ] Branch builds + tests green: `pnpm install && pnpm --filter @understand-anything/core build && pnpm --filter @understand-anything/skill exec vitest run skills/understand/ && cd {PLUGIN_ROOT}/skills/understand && python3 -m unittest test_merge_batch_graphs test_compute_batches 2>&1 | tail -10` (note: `test_compute_batches` is the Vitest tree, this just sanity-checks Python; the Vitest run is separate)
 - [ ] No `try { ... } catch { /* silent */ }` or `except: pass` patterns added (grep your diff).
 - [ ] Spec ↔ plan ↔ code alignment spot-checked: every Failure-mode warning string in the spec is asserted by at least one unit test.

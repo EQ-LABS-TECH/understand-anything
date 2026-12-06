@@ -252,7 +252,7 @@ API 클라이언트와 모든 `fetch` 사용은 `core`의 Node 전용 영역에 
 ### 파일 구조
 
 ```
-understand-anything-plugin/
+{PLUGIN_ROOT}/
   skills/understand-figma/
     SKILL.md                  — 얇은 오케스트레이션
   agents/

@@ -250,7 +250,7 @@ Legend and filter gain the new node-type entries. Layout, search, filter, theme,
 ### File Structure
 
 ```
-understand-anything-plugin/
+{PLUGIN_ROOT}/
   skills/understand-figma/
     SKILL.md                  — thin orchestration
   agents/

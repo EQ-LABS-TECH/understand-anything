@@ -214,7 +214,7 @@ Two-layer filtering:
 
 ## Project Scanner Agent Update
 
-Changes to `understand-anything-plugin/agents/project-scanner.md`:
+Changes to `{PLUGIN_ROOT}/agents/project-scanner.md`:
 
 - After the file list is built and Layer 1 filtering is applied, the agent runs a Node.js script that imports `createIgnoreFilter` from `@understand-anything/core` and filters the remaining paths
 - The scan result JSON includes a new `filteredByIgnore: number` field

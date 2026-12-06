@@ -2,8 +2,8 @@
 
 **Date:** 2026-05-24
 **Status:** Draft
-**Branch:** `feat/semantic-batching-and-output-chunking`
-**Issue:** [#159](https://github.com/Egonex-AI/Understand-Anything/issues/159) — Frequently seeing output limit exceeded
+**Historical implementation branch:** recorded for provenance; not required in destination repositories.
+**Issue:** [#159]({PROJECT_REPOSITORY_URL}/issues/159) — Frequently seeing output limit exceeded
 
 ---
 
@@ -65,7 +65,7 @@ Phase 2末 merge-batch-graphs.py    → assembled-graph.json (verified, no code 
 
 ## Component 1 — `compute-batches.mjs`
 
-**Location:** `understand-anything-plugin/skills/understand/compute-batches.mjs`
+**Location:** `{PLUGIN_ROOT}/skills/understand/compute-batches.mjs`
 
 **Invocation:** `node <SKILL_DIR>/compute-batches.mjs $PROJECT_ROOT [--changed-files=<path>]`
 
@@ -75,7 +75,7 @@ Phase 2末 merge-batch-graphs.py    → assembled-graph.json (verified, no code 
 
 ### Dependencies
 
-Added to `understand-anything-plugin/package.json`:
+Added to `{PLUGIN_ROOT}/package.json`:
 
 - `graphology` (~10KB)
 - `graphology-communities-louvain` (~30KB)
@@ -493,7 +493,7 @@ Every fallback / degrade / drop MUST:
 
 ### Unit tests — `compute-batches.mjs`
 
-New file: `understand-anything-plugin/skills/understand/test_compute_batches.test.mjs` (Vitest).
+New file: `{PLUGIN_ROOT}/skills/understand/test_compute_batches.test.mjs` (Vitest).
 
 Required cases:
 
@@ -582,6 +582,6 @@ Multi-language repos (TS + Python) tend to naturally split via Louvain (no cross
 8. Modify `skills/understand/SKILL.md` — add Phase 1.5, replace Phase 2 ANALYZE batching prose, replace incremental path.
 9. Add multi-part stderr report + missing-part warning to `merge-batch-graphs.py`.
 10. Write unit tests for `merge-batch-graphs.py` multi-part handling.
-11. Add `graphology` + `graphology-communities-louvain` to `understand-anything-plugin/package.json`.
+11. Add `graphology` + `graphology-communities-louvain` to `{PLUGIN_ROOT}/package.json`.
 12. Run integration acceptance gate.
 13. Bump version in all five `package.json` / `plugin.json` files per the project's CLAUDE.md versioning rule.

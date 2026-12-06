@@ -1,14 +1,14 @@
 # Homepage Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> **For Claude:** REQUIRED SUB-SKILL: Use agentic implementation workflow to implement this plan task-by-task.
 
-**Goal:** Build a cinematic, scroll-driven project homepage for Understand Anything using Astro, deployed to GitHub Pages via `gh-pages` branch.
+**Goal:** Build a cinematic, scroll-driven project homepage for Understand Anything using Astro, deployed to GitHub Pages via `{DEPLOY_BRANCH}` branch.
 
-**Architecture:** Astro SSG project in `homepage/` on main. Self-hosted fonts (DM Serif Display, Inter, JetBrains Mono) with robust fallbacks. Pure CSS animations triggered by `IntersectionObserver`. GitHub Actions workflow builds and deploys to `gh-pages` on push.
+**Architecture:** Astro SSG project in `homepage/` on {DEFAULT_BRANCH}. Self-hosted fonts (DM Serif Display, Inter, JetBrains Mono) with robust fallbacks. Pure CSS animations triggered by `IntersectionObserver`. GitHub Actions workflow builds and deploys to `{DEPLOY_BRANCH}` on push.
 
 **Tech Stack:** Astro 5, CSS custom properties, vanilla JS, GitHub Actions
 
-**Design doc:** `docs/plans/2026-03-15-homepage-design.md`
+**Design doc:** `docs/engineering/specs/2026-03-15-homepage-design.md`
 
 ---
 
@@ -25,7 +25,7 @@
 **Step 1: Initialize Astro project**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything
+cd {PROJECT_ROOT}
 mkdir -p homepage
 cd homepage
 pnpm create astro@latest . -- --template minimal --no-install --no-git --typescript strict
@@ -42,14 +42,14 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://lum1104.github.io',
-  base: '/Understand-Anything',
+  base: '{PUBLIC_BASE_PATH}',
 });
 ```
 
 **Step 3: Verify the project builds**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm install
 pnpm build
 ```
@@ -102,7 +102,7 @@ Create `homepage/src/styles/global.css`:
 /* Font declarations — self-hosted, no external CDN dependency */
 @font-face {
   font-family: 'DM Serif Display';
-  src: url('/Understand-Anything/fonts/DMSerifDisplay-Regular.woff2') format('woff2');
+  src: url('{PUBLIC_BASE_PATH}/fonts/DMSerifDisplay-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -110,7 +110,7 @@ Create `homepage/src/styles/global.css`:
 
 @font-face {
   font-family: 'Inter';
-  src: url('/Understand-Anything/fonts/Inter-Regular.woff2') format('woff2');
+  src: url('{PUBLIC_BASE_PATH}/fonts/Inter-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -118,7 +118,7 @@ Create `homepage/src/styles/global.css`:
 
 @font-face {
   font-family: 'Inter';
-  src: url('/Understand-Anything/fonts/Inter-SemiBold.woff2') format('woff2');
+  src: url('{PUBLIC_BASE_PATH}/fonts/Inter-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -126,7 +126,7 @@ Create `homepage/src/styles/global.css`:
 
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('/Understand-Anything/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  src: url('{PUBLIC_BASE_PATH}/fonts/JetBrainsMono-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -232,7 +232,7 @@ const { title } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Turn any codebase into an interactive knowledge graph you can explore, search, and learn from." />
-    <link rel="icon" type="image/svg+xml" href="/Understand-Anything/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="{PUBLIC_BASE_PATH}/favicon.svg" />
     <title>{title}</title>
   </head>
   <body>
@@ -248,7 +248,7 @@ const { title } = Astro.props;
 **Step 4: Build and verify fonts load**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm build
 ```
 
@@ -274,12 +274,12 @@ Create `homepage/src/components/Nav.astro`:
 
 ```astro
 ---
-const githubUrl = 'https://github.com/Egonex-AI/Understand-Anything';
+const githubUrl = '{PROJECT_REPOSITORY_URL}';
 ---
 
 <nav class="nav" id="nav">
   <div class="nav-inner">
-    <a href="/Understand-Anything/" class="nav-logo">Understand Anything</a>
+    <a href="{PUBLIC_BASE_PATH}/" class="nav-logo">Understand Anything</a>
     <div class="nav-links">
       <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="nav-github">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
@@ -403,7 +403,7 @@ import Nav from '../components/Nav.astro';
 **Step 3: Build and verify**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm build
 ```
 
@@ -427,8 +427,8 @@ git commit -m "feat(homepage): add floating nav bar with scroll effect"
 **Step 1: Copy hero image**
 
 ```bash
-mkdir -p /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage/public/images
-cp /Users/yuxianglin/Desktop/opensource/Understand-Anything/assets/hero.jpg /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage/public/images/hero.jpg
+mkdir -p {PROJECT_ROOT}/homepage/public/images
+cp {PROJECT_ROOT}/assets/hero.jpg {PROJECT_ROOT}/homepage/public/images/hero.jpg
 ```
 
 **Step 2: Create Hero component**
@@ -437,12 +437,12 @@ Create `homepage/src/components/Hero.astro`:
 
 ```astro
 ---
-const githubUrl = 'https://github.com/Egonex-AI/Understand-Anything';
+const githubUrl = '{PROJECT_REPOSITORY_URL}';
 ---
 
 <section class="hero">
   <div class="hero-bg">
-    <img src="/Understand-Anything/images/hero.jpg" alt="" class="hero-bg-img" loading="eager" />
+    <img src="{PUBLIC_BASE_PATH}/images/hero.jpg" alt="" class="hero-bg-img" loading="eager" />
     <div class="hero-overlay"></div>
   </div>
   <div class="hero-content">
@@ -566,7 +566,7 @@ const githubUrl = 'https://github.com/Egonex-AI/Understand-Anything';
 **Step 3: Build and verify**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm build
 ```
 
@@ -588,7 +588,7 @@ git commit -m "feat(homepage): add full-viewport hero section with gradient over
 **Step 1: Copy dashboard screenshot**
 
 ```bash
-cp /Users/yuxianglin/Desktop/opensource/Understand-Anything/assets/overview.png /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage/public/images/overview.png
+cp {PROJECT_ROOT}/assets/overview.png {PROJECT_ROOT}/homepage/public/images/overview.png
 ```
 
 **Step 2: Create Showcase component**
@@ -605,7 +605,7 @@ Create `homepage/src/components/Showcase.astro`:
       <span class="dot green"></span>
     </div>
     <img
-      src="/Understand-Anything/images/overview.png"
+      src="{PUBLIC_BASE_PATH}/images/overview.png"
       alt="Understand Anything dashboard showing an interactive knowledge graph of a codebase"
       class="showcase-img"
       loading="lazy"
@@ -672,7 +672,7 @@ Create `homepage/src/components/Showcase.astro`:
 **Step 3: Build and verify**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm build
 ```
 
@@ -786,7 +786,7 @@ const features = [
 **Step 2: Build and verify**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm build
 ```
 
@@ -817,7 +817,7 @@ Create `homepage/src/components/Install.astro`:
         <span class="install-code-dot"></span>
         <span class="install-code-label">Claude Code</span>
       </div>
-      <pre><code><span class="cmd">/plugin marketplace add</span> Egonex-AI/Understand-Anything
+      <pre><code><span class="cmd">/plugin marketplace add</span> {PROJECT_REPOSITORY_SLUG}
 <span class="cmd">/plugin install</span> understand-anything
 <span class="cmd">/understand</span></code></pre>
     </div>
@@ -904,7 +904,7 @@ Create `homepage/src/components/Install.astro`:
 **Step 2: Build and verify**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm build
 ```
 
@@ -928,7 +928,7 @@ Create `homepage/src/components/Footer.astro`:
 
 ```astro
 ---
-const githubUrl = 'https://github.com/Egonex-AI/Understand-Anything';
+const githubUrl = '{PROJECT_REPOSITORY_URL}';
 ---
 
 <footer class="footer">
@@ -993,7 +993,7 @@ const githubUrl = 'https://github.com/Egonex-AI/Understand-Anything';
 **Step 2: Build and verify**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm build
 ```
 
@@ -1055,7 +1055,7 @@ import Footer from '../components/Footer.astro';
 **Step 2: Build and verify the full page**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm build
 ```
 
@@ -1064,7 +1064,7 @@ Expected: Build succeeds. `dist/index.html` contains all sections.
 **Step 3: Preview locally**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm preview
 ```
 
@@ -1087,7 +1087,7 @@ git commit -m "feat(homepage): assemble full page with scroll-reveal observer"
 **Step 1: Create the workflow file**
 
 ```bash
-mkdir -p /Users/yuxianglin/Desktop/opensource/Understand-Anything/.github/workflows
+mkdir -p {PROJECT_ROOT}/.github/workflows
 ```
 
 Create `.github/workflows/deploy-homepage.yml`:
@@ -1192,7 +1192,7 @@ git commit -m "feat(homepage): add favicon"
 **Step 1: Full clean build**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 rm -rf dist node_modules
 pnpm install && pnpm build
 ```
@@ -1202,7 +1202,7 @@ Expected: Build succeeds with no warnings.
 **Step 2: Local preview and manual check**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything/homepage
+cd {PROJECT_ROOT}/homepage
 pnpm preview
 ```
 
@@ -1223,7 +1223,7 @@ Verify in browser:
 Add a "Homepage" link near the top of the README, after the badges section. Add a single line:
 
 ```markdown
-**[Homepage](https://understand-anything.com)** | **[GitHub](https://github.com/Egonex-AI/Understand-Anything)**
+**[Homepage](https://understand-anything.com)** | **[GitHub]({PROJECT_REPOSITORY_URL})**
 ```
 
 **Step 4: Final commit**

@@ -1,6 +1,6 @@
 # Graph Layout Scaling Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use agentic implementation workflow (recommended) or agentic implementation workflow to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace dagre with ELK across structural-style dashboard views, add folder/community-based containers in the layer-detail view, and compute layout in two lazy stages so layers with many nodes are readable and large graphs stay performant.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript, React 19, Vite, React Flow (`@xyflow/react`), Zustand, Vitest, ELK.js (`elkjs`), `graphology` + `graphology-communities-louvain`.
 
-**Spec:** `docs/superpowers/specs/2026-05-03-graph-layout-scaling-design.md`
+**Spec:** `docs/engineering/specs/2026-05-03-graph-layout-scaling-design.md`
 
 ---
 
@@ -43,13 +43,13 @@ packages/dashboard/
 ## Task 1: Dependencies + Vitest setup
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/package.json`
-- Create: `understand-anything-plugin/packages/dashboard/src/utils/__tests__/smoke.test.ts`
-- Modify: `understand-anything-plugin/packages/dashboard/vite.config.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/package.json`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/smoke.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/vite.config.ts`
 
 - [ ] **Step 1: Add deps and devDeps to package.json**
 
-Edit `understand-anything-plugin/packages/dashboard/package.json`. Add to `dependencies`:
+Edit `{PLUGIN_ROOT}/packages/dashboard/package.json`. Add to `dependencies`:
 
 ```json
     "elkjs": "^0.9.3",
@@ -73,7 +73,7 @@ Add to `scripts`:
 
 - [ ] **Step 2: Update vite.config.ts to register vitest**
 
-In `understand-anything-plugin/packages/dashboard/vite.config.ts` add a triple-slash reference at the top and a `test` block. Open the file, then at the very top add:
+In `{PLUGIN_ROOT}/packages/dashboard/vite.config.ts` add a triple-slash reference at the top and a `test` block. Open the file, then at the very top add:
 
 ```ts
 /// <reference types="vitest" />
@@ -100,7 +100,7 @@ Expected: pnpm resolves and installs without errors.
 
 - [ ] **Step 4: Write smoke test**
 
-Create `understand-anything-plugin/packages/dashboard/src/utils/__tests__/smoke.test.ts`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/smoke.test.ts`:
 
 ```ts
 import { describe, it, expect } from "vitest";
@@ -136,9 +136,9 @@ Expected: 3 tests pass.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/package.json \
-        understand-anything-plugin/packages/dashboard/vite.config.ts \
-        understand-anything-plugin/packages/dashboard/src/utils/__tests__/smoke.test.ts \
+git add {PLUGIN_ROOT}/packages/dashboard/package.json \
+        {PLUGIN_ROOT}/packages/dashboard/vite.config.ts \
+        {PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/smoke.test.ts \
         pnpm-lock.yaml
 git commit -m "chore(dashboard): add elkjs, graphology, vitest"
 ```
@@ -148,12 +148,12 @@ git commit -m "chore(dashboard): add elkjs, graphology, vitest"
 ## Task 2: deriveContainers — folder strategy + edge cases
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/utils/containers.ts`
-- Create: `understand-anything-plugin/packages/dashboard/src/utils/__tests__/containers.test.ts`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/utils/containers.ts`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/containers.test.ts`
 
 - [ ] **Step 1: Write failing tests**
 
-Create `understand-anything-plugin/packages/dashboard/src/utils/__tests__/containers.test.ts`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/containers.test.ts`:
 
 ```ts
 import { describe, it, expect } from "vitest";
@@ -257,7 +257,7 @@ Expected: import error — `Cannot find module '../containers'`.
 
 - [ ] **Step 3: Implement `containers.ts`**
 
-Create `understand-anything-plugin/packages/dashboard/src/utils/containers.ts`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/utils/containers.ts`:
 
 ```ts
 import type {
@@ -401,7 +401,7 @@ export function deriveContainers(
 
 - [ ] **Step 4: Stub `louvain.ts` (real impl in Task 3)**
 
-Create `understand-anything-plugin/packages/dashboard/src/utils/louvain.ts`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/utils/louvain.ts`:
 
 ```ts
 import type { GraphEdge } from "@understand-anything/core/types";
@@ -429,9 +429,9 @@ Expected: 6 tests pass.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/utils/containers.ts \
-        understand-anything-plugin/packages/dashboard/src/utils/louvain.ts \
-        understand-anything-plugin/packages/dashboard/src/utils/__tests__/containers.test.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/utils/containers.ts \
+        {PLUGIN_ROOT}/packages/dashboard/src/utils/louvain.ts \
+        {PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/containers.test.ts
 git commit -m "feat(dashboard): deriveContainers folder strategy"
 ```
 
@@ -440,8 +440,8 @@ git commit -m "feat(dashboard): deriveContainers folder strategy"
 ## Task 3: deriveContainers — community fallback (Louvain)
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/utils/louvain.ts`
-- Modify: `understand-anything-plugin/packages/dashboard/src/utils/__tests__/containers.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/utils/louvain.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/containers.test.ts`
 
 - [ ] **Step 1: Add failing test for community fallback**
 
@@ -495,7 +495,7 @@ Expected: the new tests fail because the louvain stub puts every node in communi
 
 - [ ] **Step 3: Replace louvain stub with real implementation**
 
-Overwrite `understand-anything-plugin/packages/dashboard/src/utils/louvain.ts`:
+Overwrite `{PLUGIN_ROOT}/packages/dashboard/src/utils/louvain.ts`:
 
 ```ts
 import Graph from "graphology";
@@ -550,8 +550,8 @@ Expected: all 8 tests pass.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/utils/louvain.ts \
-        understand-anything-plugin/packages/dashboard/src/utils/__tests__/containers.test.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/utils/louvain.ts \
+        {PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/containers.test.ts
 git commit -m "feat(dashboard): deriveContainers community fallback via Louvain"
 ```
 
@@ -560,12 +560,12 @@ git commit -m "feat(dashboard): deriveContainers community fallback via Louvain"
 ## Task 4: aggregateContainerEdges
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/utils/edgeAggregation.ts`
-- Create: `understand-anything-plugin/packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/utils/edgeAggregation.ts`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts`
 
 - [ ] **Step 1: Write failing tests**
 
-Create `understand-anything-plugin/packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts`:
 
 ```ts
 import { describe, it, expect } from "vitest";
@@ -641,7 +641,7 @@ Expected: import error — `aggregateContainerEdges` not exported.
 
 - [ ] **Step 3: Implement**
 
-Append to `understand-anything-plugin/packages/dashboard/src/utils/edgeAggregation.ts`:
+Append to `{PLUGIN_ROOT}/packages/dashboard/src/utils/edgeAggregation.ts`:
 
 ```ts
 import type { GraphEdge } from "@understand-anything/core/types";
@@ -728,8 +728,8 @@ Expected: 5 tests pass.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/utils/edgeAggregation.ts \
-        understand-anything-plugin/packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/utils/edgeAggregation.ts \
+        {PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts
 git commit -m "feat(dashboard): aggregateContainerEdges (directional, types-set)"
 ```
 
@@ -738,12 +738,12 @@ git commit -m "feat(dashboard): aggregateContainerEdges (directional, types-set)
 ## Task 5: ELK input repair
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/utils/elk-layout.ts`
-- Create: `understand-anything-plugin/packages/dashboard/src/utils/__tests__/elk-layout.test.ts`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/utils/elk-layout.ts`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/elk-layout.test.ts`
 
 - [ ] **Step 1: Write failing tests for repair functions**
 
-Create `understand-anything-plugin/packages/dashboard/src/utils/__tests__/elk-layout.test.ts`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/elk-layout.test.ts`:
 
 ```ts
 import { describe, it, expect } from "vitest";
@@ -830,7 +830,7 @@ Expected: import error — `../elk-layout` not found.
 
 - [ ] **Step 3: Implement repairElkInput**
 
-Create `understand-anything-plugin/packages/dashboard/src/utils/elk-layout.ts`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/utils/elk-layout.ts`:
 
 ```ts
 import ELK from "elkjs/lib/elk.bundled.js";
@@ -1076,8 +1076,8 @@ Expected: 5 tests pass.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/utils/elk-layout.ts \
-        understand-anything-plugin/packages/dashboard/src/utils/__tests__/elk-layout.test.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/utils/elk-layout.ts \
+        {PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/elk-layout.test.ts
 git commit -m "feat(dashboard): elk-layout repair pipeline + applyElkLayout"
 ```
 
@@ -1086,7 +1086,7 @@ git commit -m "feat(dashboard): elk-layout repair pipeline + applyElkLayout"
 ## Task 6: applyElkLayout integration test
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/utils/__tests__/elk-layout.test.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/elk-layout.test.ts`
 
 - [ ] **Step 1: Add integration test**
 
@@ -1141,7 +1141,7 @@ Expected: 7 tests pass.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/utils/__tests__/elk-layout.test.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/utils/__tests__/elk-layout.test.ts
 git commit -m "test(dashboard): applyElkLayout integration cases"
 ```
 
@@ -1150,11 +1150,11 @@ git commit -m "test(dashboard): applyElkLayout integration cases"
 ## Task 7: Store extensions
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/store.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/store.ts`
 
 - [ ] **Step 1: Read current store**
 
-Open `understand-anything-plugin/packages/dashboard/src/store.ts` and locate the `DashboardStore` interface (around line 62) and the `create<DashboardStore>` initializer.
+Open `{PLUGIN_ROOT}/packages/dashboard/src/store.ts` and locate the `DashboardStore` interface (around line 62) and the `create<DashboardStore>` initializer.
 
 - [ ] **Step 2: Add fields to interface**
 
@@ -1244,7 +1244,7 @@ Expected: build succeeds.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/store.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/store.ts
 git commit -m "feat(dashboard): store fields for expanded containers + layout cache"
 ```
 
@@ -1253,11 +1253,11 @@ git commit -m "feat(dashboard): store fields for expanded containers + layout ca
 ## Task 8: ContainerNode component
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/src/components/ContainerNode.tsx`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/src/components/ContainerNode.tsx`
 
 - [ ] **Step 1: Create the component**
 
-Create `understand-anything-plugin/packages/dashboard/src/components/ContainerNode.tsx`:
+Create `{PLUGIN_ROOT}/packages/dashboard/src/components/ContainerNode.tsx`:
 
 ```tsx
 import { memo } from "react";
@@ -1358,7 +1358,7 @@ Expected: build succeeds.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/ContainerNode.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/ContainerNode.tsx
 git commit -m "feat(dashboard): ContainerNode component (visual + click toggle)"
 ```
 
@@ -1367,7 +1367,7 @@ git commit -m "feat(dashboard): ContainerNode component (visual + click toggle)"
 ## Task 9: Switch overview-level layout to ELK
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
 
 - [ ] **Step 1: Read current useOverviewGraph**
 
@@ -1480,8 +1480,8 @@ In the browser, open the project overview view (the layer-cluster level). Expect
 - [ ] **Step 5: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx \
-        understand-anything-plugin/packages/dashboard/src/utils/layout.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx \
+        {PLUGIN_ROOT}/packages/dashboard/src/utils/layout.ts
 git commit -m "feat(dashboard): overview view uses ELK"
 ```
 
@@ -1490,7 +1490,7 @@ git commit -m "feat(dashboard): overview view uses ELK"
 ## Task 10: Switch DomainGraphView to ELK
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/DomainGraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/DomainGraphView.tsx`
 
 - [ ] **Step 1: Read current DomainGraphView**
 
@@ -1535,7 +1535,7 @@ Open a graph with domain data and switch to the Domain view. Expected: nodes ren
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/DomainGraphView.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/DomainGraphView.tsx
 git commit -m "feat(dashboard): DomainGraphView uses ELK"
 ```
 
@@ -1544,7 +1544,7 @@ git commit -m "feat(dashboard): DomainGraphView uses ELK"
 ## Task 11: Layer-detail Stage 1
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
 
 This task replaces dagre with ELK in `useLayerDetailTopology` AND introduces `deriveContainers` + edge aggregation, but renders containers as opaque nodes only (no children visible). Stage 2 expansion is wired in Task 12.
 
@@ -1731,7 +1731,7 @@ Drill into a layer in microservices-demo (or any sample). Expected: containers v
 - [ ] **Step 6: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx
 git commit -m "feat(dashboard): layer-detail Stage 1 — containers + ELK"
 ```
 
@@ -1740,7 +1740,7 @@ git commit -m "feat(dashboard): layer-detail Stage 1 — containers + ELK"
 ## Task 12: Layer-detail Stage 2 + edge expansion
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
 
 - [ ] **Step 1: Add Stage 2 effect**
 
@@ -1874,7 +1874,7 @@ Drill into a layer. Click a container. Expected: container shows children laid o
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx
 git commit -m "feat(dashboard): layer-detail Stage 2 — lazy children layout + edge expansion"
 ```
 
@@ -1883,7 +1883,7 @@ git commit -m "feat(dashboard): layer-detail Stage 2 — lazy children layout + 
 ## Task 13: Auto-expand triggers (zoom + search/focus/tour)
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
 
 - [ ] **Step 1: Zoom-driven auto-expand inside the ReactFlow component**
 
@@ -1972,7 +1972,7 @@ pnpm dev:dashboard
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx
 git commit -m "feat(dashboard): auto-expand on zoom, focus, and tour"
 ```
 
@@ -1981,7 +1981,7 @@ git commit -m "feat(dashboard): auto-expand on zoom, focus, and tour"
 ## Task 14: Container visual overlays — search hit, diff, focused-via-child
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
 
 - [ ] **Step 1: Compute container overlay data in `useLayerDetailGraph`**
 
@@ -2035,7 +2035,7 @@ pnpm dev:dashboard
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx
 git commit -m "feat(dashboard): container overlays — search/diff/focus"
 ```
 
@@ -2044,7 +2044,7 @@ git commit -m "feat(dashboard): container overlays — search/diff/focus"
 ## Task 15: Stage 2 size-deviation re-layout
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
 
 - [ ] **Step 1: Detect deviation after Stage 2**
 
@@ -2090,8 +2090,8 @@ Drill into a layer with a folder that has many files. Click to expand. The conta
 - [ ] **Step 3: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx \
-        understand-anything-plugin/packages/dashboard/src/store.ts
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx \
+        {PLUGIN_ROOT}/packages/dashboard/src/store.ts
 git commit -m "feat(dashboard): Stage 2 size-deviation triggers Stage 1 re-layout"
 ```
 
@@ -2100,9 +2100,9 @@ git commit -m "feat(dashboard): Stage 2 size-deviation triggers Stage 1 re-layou
 ## Task 16: WarningBanner copy for layout issues + Computing layout overlay
 
 **Files:**
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/WarningBanner.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx`
-- Modify: `understand-anything-plugin/packages/dashboard/src/store.ts`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/WarningBanner.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx`
+- Modify: `{PLUGIN_ROOT}/packages/dashboard/src/store.ts`
 
 - [ ] **Step 1: Add layout-issue funnel to store**
 
@@ -2192,11 +2192,11 @@ pnpm dev:dashboard
 - [ ] **Step 7: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/src/components/WarningBanner.tsx \
-        understand-anything-plugin/packages/dashboard/src/components/GraphView.tsx \
-        understand-anything-plugin/packages/dashboard/src/components/DomainGraphView.tsx \
-        understand-anything-plugin/packages/dashboard/src/store.ts \
-        understand-anything-plugin/packages/dashboard/src/App.tsx
+git add {PLUGIN_ROOT}/packages/dashboard/src/components/WarningBanner.tsx \
+        {PLUGIN_ROOT}/packages/dashboard/src/components/GraphView.tsx \
+        {PLUGIN_ROOT}/packages/dashboard/src/components/DomainGraphView.tsx \
+        {PLUGIN_ROOT}/packages/dashboard/src/store.ts \
+        {PLUGIN_ROOT}/packages/dashboard/src/App.tsx
 git commit -m "feat(dashboard): layout-issue banner + Computing layout overlay"
 ```
 
@@ -2205,11 +2205,11 @@ git commit -m "feat(dashboard): layout-issue banner + Computing layout overlay"
 ## Task 17: Performance benchmark
 
 **Files:**
-- Create: `understand-anything-plugin/packages/dashboard/scripts/benchmark-layout.mjs`
+- Create: `{PLUGIN_ROOT}/packages/dashboard/scripts/benchmark-layout.mjs`
 
 - [ ] **Step 1: Write benchmark**
 
-Create `understand-anything-plugin/packages/dashboard/scripts/benchmark-layout.mjs`:
+Create `{PLUGIN_ROOT}/packages/dashboard/scripts/benchmark-layout.mjs`:
 
 ```js
 import { performance } from "node:perf_hooks";
@@ -2254,7 +2254,7 @@ pnpm --filter @understand-anything/dashboard build
 - [ ] **Step 3: Run benchmark**
 
 ```bash
-node understand-anything-plugin/packages/dashboard/scripts/benchmark-layout.mjs
+node {PLUGIN_ROOT}/packages/dashboard/scripts/benchmark-layout.mjs
 ```
 
 Expected: prints three lines. Verify Stage 1 < 200ms at 500 nodes, < 500ms at 3000 nodes per spec §8.3.
@@ -2264,7 +2264,7 @@ If a budget is missed, **investigate** — don't lower the budget. Likely culpri
 - [ ] **Step 4: Commit**
 
 ```bash
-git add understand-anything-plugin/packages/dashboard/scripts/benchmark-layout.mjs
+git add {PLUGIN_ROOT}/packages/dashboard/scripts/benchmark-layout.mjs
 git commit -m "test(dashboard): layout perf benchmark script"
 ```
 
@@ -2272,7 +2272,7 @@ git commit -m "test(dashboard): layout perf benchmark script"
 
 ## Self-Review
 
-**Spec coverage check** (compared against `docs/superpowers/specs/2026-05-03-graph-layout-scaling-design.md`):
+**Spec coverage check** (compared against `docs/engineering/specs/2026-05-03-graph-layout-scaling-design.md`):
 
 - §1 Architecture — Tasks 9 (overview), 10 (domain), 11 (Stage 1 layer-detail), 12 (Stage 2)
 - §2 Container derivation — Tasks 2 (folder + edge cases) + 3 (community fallback)
@@ -2296,7 +2296,7 @@ git commit -m "test(dashboard): layout perf benchmark script"
 
 ## Execution Handoff
 
-Plan complete and saved to `docs/superpowers/plans/2026-05-03-graph-layout-scaling.md`. Two execution options:
+Plan complete and saved to `docs/engineering/plans/2026-05-03-graph-layout-scaling.md`. Two execution options:
 
 1. **Subagent-Driven (recommended)** — Dispatch a fresh subagent per task, review between tasks, fast iteration.
 2. **Inline Execution** — Execute tasks in this session using executing-plans, batch execution with checkpoints.

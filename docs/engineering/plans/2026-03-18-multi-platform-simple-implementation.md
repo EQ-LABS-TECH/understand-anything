@@ -1,6 +1,6 @@
 # Multi-Platform Simple Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> **For Claude:** REQUIRED SUB-SKILL: Use agentic implementation workflow to implement this plan task-by-task.
 
 **Goal:** Make Understand-Anything skills work across Codex, OpenClaw, OpenCode, and Cursor — same files everywhere, no build step.
 
@@ -8,18 +8,18 @@
 
 **Tech Stack:** Markdown (SKILL.md, INSTALL.md), YAML frontmatter, JSON (plugin descriptors), Bash (symlink/clone commands in install docs).
 
-**Design Doc:** `docs/plans/2026-03-18-multi-platform-simple-design.md`
+**Design Doc:** `docs/engineering/specs/2026-03-18-multi-platform-simple-design.md`
 
 ---
 
 ### Task 1: Move pipeline agents into skills/understand/ as prompt templates
 
 **Files:**
-- Move: `understand-anything-plugin/agents/project-scanner.md` → `understand-anything-plugin/skills/understand/project-scanner-prompt.md`
-- Move: `understand-anything-plugin/agents/file-analyzer.md` → `understand-anything-plugin/skills/understand/file-analyzer-prompt.md`
-- Move: `understand-anything-plugin/agents/architecture-analyzer.md` → `understand-anything-plugin/skills/understand/architecture-analyzer-prompt.md`
-- Move: `understand-anything-plugin/agents/tour-builder.md` → `understand-anything-plugin/skills/understand/tour-builder-prompt.md`
-- Move: `understand-anything-plugin/agents/graph-reviewer.md` → `understand-anything-plugin/skills/understand/graph-reviewer-prompt.md`
+- Move: `{PLUGIN_ROOT}/agents/project-scanner.md` → `{PLUGIN_ROOT}/skills/understand/project-scanner-prompt.md`
+- Move: `{PLUGIN_ROOT}/agents/file-analyzer.md` → `{PLUGIN_ROOT}/skills/understand/file-analyzer-prompt.md`
+- Move: `{PLUGIN_ROOT}/agents/architecture-analyzer.md` → `{PLUGIN_ROOT}/skills/understand/architecture-analyzer-prompt.md`
+- Move: `{PLUGIN_ROOT}/agents/tour-builder.md` → `{PLUGIN_ROOT}/skills/understand/tour-builder-prompt.md`
+- Move: `{PLUGIN_ROOT}/agents/graph-reviewer.md` → `{PLUGIN_ROOT}/skills/understand/graph-reviewer-prompt.md`
 
 **Step 1: Copy each agent file to the new location**
 
@@ -71,7 +71,7 @@ rm agents/project-scanner.md agents/file-analyzer.md agents/architecture-analyze
 **Step 4: Verify the files exist in the new location**
 
 ```bash
-ls understand-anything-plugin/skills/understand/
+ls {PLUGIN_ROOT}/skills/understand/
 ```
 
 Expected: `SKILL.md`, plus the 5 `*-prompt.md` files.
@@ -79,7 +79,7 @@ Expected: `SKILL.md`, plus the 5 `*-prompt.md` files.
 **Step 5: Commit**
 
 ```bash
-git add -A understand-anything-plugin/agents/ understand-anything-plugin/skills/understand/
+git add -A {PLUGIN_ROOT}/agents/ {PLUGIN_ROOT}/skills/understand/
 git commit -m "refactor: move pipeline agents into skills/understand/ as prompt templates"
 ```
 
@@ -88,11 +88,11 @@ git commit -m "refactor: move pipeline agents into skills/understand/ as prompt 
 ### Task 2: Update SKILL.md dispatch references with context injection
 
 **Files:**
-- Modify: `understand-anything-plugin/skills/understand/SKILL.md`
+- Modify: `{PLUGIN_ROOT}/skills/understand/SKILL.md`
 
 **Step 1: Read the current SKILL.md**
 
-Read `understand-anything-plugin/skills/understand/SKILL.md` in full.
+Read `{PLUGIN_ROOT}/skills/understand/SKILL.md` in full.
 
 **Step 2: Update Phase 0 — add context collection**
 
@@ -280,7 +280,7 @@ Search for "Dispatch the **" in the file — should find 0 results.
 **Step 10: Commit**
 
 ```bash
-git add understand-anything-plugin/skills/understand/SKILL.md
+git add {PLUGIN_ROOT}/skills/understand/SKILL.md
 git commit -m "refactor: update SKILL.md to dispatch subagents with context injection"
 ```
 
@@ -289,11 +289,11 @@ git commit -m "refactor: update SKILL.md to dispatch subagents with context inje
 ### Task 3: Create knowledge-graph-guide agent
 
 **Files:**
-- Create: `understand-anything-plugin/agents/knowledge-graph-guide.md`
+- Create: `{PLUGIN_ROOT}/agents/knowledge-graph-guide.md`
 
 **Step 1: Write the agent definition**
 
-Create `understand-anything-plugin/agents/knowledge-graph-guide.md`:
+Create `{PLUGIN_ROOT}/agents/knowledge-graph-guide.md`:
 
 ```markdown
 ---
@@ -370,7 +370,7 @@ Tours are guided walkthroughs with sequential steps. Each step has a `title`, `d
 **Step 2: Commit**
 
 ```bash
-git add understand-anything-plugin/agents/knowledge-graph-guide.md
+git add {PLUGIN_ROOT}/agents/knowledge-graph-guide.md
 git commit -m "feat: add knowledge-graph-guide agent for graph navigation and querying"
 ```
 
@@ -379,29 +379,29 @@ git commit -m "feat: add knowledge-graph-guide agent for graph navigation and qu
 ### Task 4: Move platform INSTALL.md files to repo root
 
 **Files:**
-- Move: `understand-anything-plugin/.codex/INSTALL.md` → `.codex/INSTALL.md`
-- Move: `understand-anything-plugin/.opencode/INSTALL.md` → `.opencode/INSTALL.md`
-- Move: `understand-anything-plugin/.openclaw/INSTALL.md` → `.openclaw/INSTALL.md`
-- Delete: `understand-anything-plugin/.cursor/INSTALL.md` (replaced by `.cursor-plugin/plugin.json`)
+- Move: `{PLUGIN_ROOT}/.codex/INSTALL.md` → `.codex/INSTALL.md`
+- Move: `{PLUGIN_ROOT}/.opencode/INSTALL.md` → `.opencode/INSTALL.md`
+- Move: `{PLUGIN_ROOT}/.openclaw/INSTALL.md` → `.openclaw/INSTALL.md`
+- Delete: `{PLUGIN_ROOT}/.cursor/INSTALL.md` (replaced by `.cursor-plugin/plugin.json`)
 
 **Step 1: Move the three platform directories to root**
 
 ```bash
-cd /Users/yuxianglin/Desktop/opensource/Understand-Anything
-git mv understand-anything-plugin/.codex ./.codex
-git mv understand-anything-plugin/.opencode ./.opencode
-git mv understand-anything-plugin/.openclaw ./.openclaw
+cd {PROJECT_ROOT}
+git mv {PLUGIN_ROOT}/.codex ./.codex
+git mv {PLUGIN_ROOT}/.opencode ./.opencode
+git mv {PLUGIN_ROOT}/.openclaw ./.openclaw
 ```
 
 **Step 2: Delete .cursor/ (replaced by .cursor-plugin/ in Task 5)**
 
 ```bash
-git rm -r understand-anything-plugin/.cursor/
+git rm -r {PLUGIN_ROOT}/.cursor/
 ```
 
 **Step 3: Verify symlink paths are correct**
 
-Read each INSTALL.md. The symlink paths should reference `understand-anything-plugin/skills` — this is still correct since the skills directory remains inside the plugin wrapper.
+Read each INSTALL.md. The symlink paths should reference `{PLUGIN_ROOT}/skills` — this is still correct since the skills directory remains inside the plugin wrapper.
 
 **Step 4: Commit**
 
@@ -427,16 +427,16 @@ git commit -m "refactor: move platform config directories to repo root for disco
   "description": "AI-powered codebase understanding — analyze, visualize, and explain any project",
   "version": "1.0.5",
   "author": { "name": "Egonex" },
-  "homepage": "https://github.com/Egonex-AI/Understand-Anything",
-  "repository": "https://github.com/Egonex-AI/Understand-Anything",
+  "homepage": "{PROJECT_REPOSITORY_URL}",
+  "repository": "{PROJECT_REPOSITORY_URL}",
   "license": "MIT",
   "keywords": ["codebase-analysis", "knowledge-graph", "architecture", "onboarding", "dashboard"],
-  "skills": "./understand-anything-plugin/skills/",
-  "agents": "./understand-anything-plugin/agents/"
+  "skills": "./{PLUGIN_ROOT}/skills/",
+  "agents": "./{PLUGIN_ROOT}/agents/"
 }
 ```
 
-Note: paths point into `understand-anything-plugin/` since the source stays nested.
+Note: paths point into `{PLUGIN_ROOT}/` since the source stays nested.
 
 **Step 2: Create `.claude-plugin/plugin.json`**
 
@@ -446,8 +446,8 @@ Note: paths point into `understand-anything-plugin/` since the source stays nest
   "description": "AI-powered codebase understanding — analyze, visualize, and explain any project",
   "version": "1.0.5",
   "author": { "name": "Egonex" },
-  "homepage": "https://github.com/Egonex-AI/Understand-Anything",
-  "repository": "https://github.com/Egonex-AI/Understand-Anything",
+  "homepage": "{PROJECT_REPOSITORY_URL}",
+  "repository": "{PROJECT_REPOSITORY_URL}",
   "license": "MIT",
   "keywords": ["codebase-analysis", "knowledge-graph", "architecture", "onboarding", "dashboard"]
 }
@@ -473,16 +473,16 @@ Read `README.md` in full.
 
 **Step 2: Update raw GitHub URLs for INSTALL.md files**
 
-The INSTALL.md files moved from `understand-anything-plugin/.codex/INSTALL.md` to `.codex/INSTALL.md`. Update all raw GitHub URLs:
+The INSTALL.md files moved from `{PLUGIN_ROOT}/.codex/INSTALL.md` to `.codex/INSTALL.md`. Update all raw GitHub URLs:
 
 ```
-OLD: .../refs/heads/main/understand-anything-plugin/.codex/INSTALL.md
+OLD: .../refs/heads/main/{PLUGIN_ROOT}/.codex/INSTALL.md
 NEW: .../refs/heads/main/.codex/INSTALL.md
 
-OLD: .../refs/heads/main/understand-anything-plugin/.openclaw/INSTALL.md
+OLD: .../refs/heads/main/{PLUGIN_ROOT}/.openclaw/INSTALL.md
 NEW: .../refs/heads/main/.openclaw/INSTALL.md
 
-OLD: .../refs/heads/main/understand-anything-plugin/.opencode/INSTALL.md
+OLD: .../refs/heads/main/{PLUGIN_ROOT}/.opencode/INSTALL.md
 NEW: .../refs/heads/main/.opencode/INSTALL.md
 ```
 
@@ -519,9 +519,9 @@ All should exist.
 **Step 2: Verify plugin source is intact**
 
 ```bash
-ls understand-anything-plugin/skills/understand/
-ls understand-anything-plugin/agents/
-ls understand-anything-plugin/packages/
+ls {PLUGIN_ROOT}/skills/understand/
+ls {PLUGIN_ROOT}/agents/
+ls {PLUGIN_ROOT}/packages/
 ```
 
 Skills, agents, and packages should all still exist inside the wrapper.
@@ -529,10 +529,10 @@ Skills, agents, and packages should all still exist inside the wrapper.
 **Step 3: Verify no platform configs remain inside the wrapper**
 
 ```bash
-ls understand-anything-plugin/.codex/ 2>/dev/null    # should fail
-ls understand-anything-plugin/.cursor/ 2>/dev/null   # should fail
-ls understand-anything-plugin/.opencode/ 2>/dev/null # should fail
-ls understand-anything-plugin/.openclaw/ 2>/dev/null # should fail
+ls {PLUGIN_ROOT}/.codex/ 2>/dev/null    # should fail
+ls {PLUGIN_ROOT}/.cursor/ 2>/dev/null   # should fail
+ls {PLUGIN_ROOT}/.opencode/ 2>/dev/null # should fail
+ls {PLUGIN_ROOT}/.openclaw/ 2>/dev/null # should fail
 ```
 
 **Step 4: Run tests**
@@ -554,7 +554,7 @@ Expected: `"source": "./understand-anything-plugin"` — unchanged, still correc
 **Step 6: Verify no stale raw GitHub URLs**
 
 ```bash
-grep -r "understand-anything-plugin/\." README.md
+grep -r "{PLUGIN_ROOT}/\." README.md
 ```
 
 Expected: 0 results (no URLs pointing to old nested platform config locations).
