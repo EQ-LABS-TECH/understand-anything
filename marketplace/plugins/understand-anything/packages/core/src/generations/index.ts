@@ -158,9 +158,15 @@ export function loadLatestGeneration(projectRoot: string): {
   const pointerPath = join(resolveUaDir(projectRoot), LATEST_FILE);
   if (!existsSync(pointerPath)) return null;
   const pointer = JSON.parse(readFileSync(pointerPath, "utf-8")) as GenerationPointer;
+  if (!pointer || typeof pointer.generationId !== "string"
+    || typeof pointer.commitSha !== "string" || !pointer.commitSha.trim()
+    || !Number.isFinite(Date.parse(pointer.updatedAt))) {
+    throw new Error("Latest generation pointer is invalid");
+  }
   const generation = loadGeneration(projectRoot, pointer.generationId);
-  if (generation && generation.manifest.commitSha !== pointer.commitSha) {
-    throw new Error("Latest generation pointer commit does not match its manifest");
+  if (generation && (generation.manifest.commitSha !== pointer.commitSha
+    || generation.manifest.completedAt !== pointer.updatedAt)) {
+    throw new Error("Latest generation pointer provenance does not match its manifest");
   }
   return generation;
 }
