@@ -154,7 +154,11 @@ export function loadLatestGeneration(projectRoot: string): {
   const pointerPath = join(resolveUaDir(projectRoot), LATEST_FILE);
   if (!existsSync(pointerPath)) return null;
   const pointer = JSON.parse(readFileSync(pointerPath, "utf-8")) as GenerationPointer;
-  return loadGeneration(projectRoot, pointer.generationId);
+  const generation = loadGeneration(projectRoot, pointer.generationId);
+  if (generation && generation.manifest.commitSha !== pointer.commitSha) {
+    throw new Error("Latest generation pointer commit does not match its manifest");
+  }
+  return generation;
 }
 
 export function loadGeneration(
@@ -171,12 +175,20 @@ export function loadGeneration(
 
   const graphText = readFileSync(graphPath, "utf-8");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf-8")) as GenerationManifest;
+  if (manifest.generationId !== generationId || manifest.status !== "success") {
+    throw new Error(`Generation manifest mismatch: ${generationId}`);
+  }
   if (digest(graphText) !== manifest.graphSha256) {
     throw new Error(`Generation checksum mismatch: ${generationId}`);
   }
   const graph = JSON.parse(graphText) as KnowledgeGraph;
   const validation = validateGraph(graph);
   if (!validation.success) throw new Error(`Invalid stored generation: ${validation.fatal ?? "unknown error"}`);
+  if (graph.project.gitCommitHash !== manifest.commitSha
+    || graph.nodes.length !== manifest.nodeCount
+    || graph.edges.length !== manifest.edgeCount) {
+    throw new Error(`Generation provenance or counts mismatch: ${generationId}`);
+  }
   return { graph, manifest };
 }
 
