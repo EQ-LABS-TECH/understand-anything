@@ -91,7 +91,7 @@ const analyzed = [];
 
 for (const file of sourceFiles) {
   const content = readFileSync(file.absolute, "utf8");
-  const analysis = plugins.analyzeFile(file.relativePath, content);
+  const analysis = plugins.analyzeFile(file.absolute, content);
   if (!analysis) continue;
   const language = plugins.getLanguageForFile(file.relativePath) ?? "unknown";
   const lines = content.split(/\r?\n/).length;
@@ -108,8 +108,8 @@ for (const file of sourceFiles) {
   });
   analyzed.push({ ...file, content });
 
-  for (const imported of plugins.resolveImports(file.relativePath, content) ?? []) {
-    const resolved = relative(projectRoot, resolve(file.absolute, imported.resolvedPath))
+  for (const imported of plugins.resolveImports(file.absolute, content) ?? []) {
+    const resolved = relative(projectRoot, imported.resolvedPath)
       .split(sep).join("/");
     if (fileSet.has(resolved)) builder.addImportEdge(file.relativePath, resolved);
   }
