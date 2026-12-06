@@ -88,6 +88,18 @@ describe("fetchLatestPublishedGraph", () => {
     expect(authorization).toBe("Bearer secret");
   });
 
+  it("rejects a latest pointer with a timestamp that differs from its manifest", async () => {
+    const responses = [
+      JSON.stringify({ ...pointer, updatedAt: "2026-12-06T00:00:31.000Z" }),
+      JSON.stringify(manifest),
+      graphText,
+    ];
+    const fetcher = (async () => new Response(responses.shift() ?? "", { status: 200 })) as typeof fetch;
+
+    await expect(fetchLatestPublishedGraph("owner/repo", { fetcher }))
+      .rejects.toThrow(/pointer provenance does not match/);
+  });
+
   it("rejects a remote manifest with a different graph schema version", async () => {
     const responses = [
       JSON.stringify(pointer),
