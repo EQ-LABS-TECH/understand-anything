@@ -3,7 +3,7 @@
 This directory contains the engineering plans and technical specifications maintained for Understand Anything.
 
 - `plans/`: implementation plans and execution plans.
-- `specs/`: technical and product specifications that define intended behavior and design.
+- `specs/`: technical and product specifications that define intended behavior and design. Documentos identificados siguen la nomenclatura `UA-TIPO-NNN_Titulo_En_Title_Case.md`.
 
 These documents provide engineering history and design context. They do not replace the current implementation, package contracts, or normative operational documentation under the other `docs/` sections.
 
@@ -32,3 +32,7 @@ Plans record the implementation context at the time they were written. Their fil
 ## Repository-specific operational records
 
 Migration manifests, branch checklists, and closure records that identify a particular source repository or integration destination are operational records, not portable engineering specifications. Keep them outside this directory and do not use them as prerequisites when integrating the project into another repository.
+
+## Documentos identificados
+
+- [UA-DOC-001 — Arquitectura de generación y publicación del grafo de repositorios](specs/UA-DOC-001_Repository_Graph_Generation_Architecture.md)
