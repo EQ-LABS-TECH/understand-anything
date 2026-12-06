@@ -142,3 +142,9 @@ export {
   type GenerationPointer,
   type GenerationDiff,
 } from "./generations/index.js";
+
+export {
+  fetchLatestPublishedGraph,
+  type RemoteGenerationOptions,
+  type RemoteGeneration,
+} from "./generations/remote.js";
