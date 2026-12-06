@@ -401,7 +401,7 @@ const server = createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://127.0.0.1");
   const pathname = url.pathname;
 
-  if (pathname === "/staleness.json") {
+  if (["/staleness.json", "/graph-history.json", "/graph-diff.json"].includes(pathname)) {
     res.setHeader("Cache-Control", "no-store");
   }
 
