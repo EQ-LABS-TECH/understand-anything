@@ -211,7 +211,7 @@ La publicación sigue un proceso de dos fases:
 
 La actualización del puntero debe condicionarse al valor anterior esperado o protegerse mediante un mecanismo equivalente de concurrencia. Si falla el análisis, la validación o la carga de la generación, el puntero permanece sin cambios y el grafo válido anterior continúa disponible.
 
-Las ejecuciones concurrentes para el mismo repositorio y rama oficial deben serializarse o utilizar semántica compare-and-swap. Una ejecución más lenta correspondiente a un commit antiguo no debe reemplazar una generación exitosa más reciente. Antes de actualizar `latest`, se compara el commit candidato con el HEAD de la rama configurada y se aplica una política documentada para ejecuciones obsoletas.
+Las ejecuciones que publican en el mismo ref de almacenamiento deben serializarse por repositorio o utilizar semántica compare-and-swap. Si varias ramas fuente comparten el mismo historial, la serialización debe cubrir todas esas ramas. Una ejecución más lenta correspondiente a un commit antiguo no debe reemplazar una generación exitosa más reciente. Antes de actualizar `latest`, se compara el commit candidato con el HEAD de la rama configurada y se aplica una política documentada para ejecuciones obsoletas.
 
 ## 9. Consumidores del dashboard y de agentes
 
@@ -233,8 +233,8 @@ Si no puede recuperarse la última generación, los consumidores deben informar 
 ## 10. Modelo de seguridad
 
 - El propietario del repositorio concede el acceso mediante la autenticación GitHub existente del usuario o los permisos del workflow.
-- GitHub Actions utiliza los permisos mínimos necesarios. El checkout de la fuente generalmente requiere acceso de lectura; publicar en un ref de almacenamiento de grafos requiere acceso de escritura a contenidos, limitado a ese destino.
-- No se debe solicitar acceso de escritura a la rama fuente cuando se publica en un ref de almacenamiento separado.
+- GitHub Actions utiliza únicamente el permiso `contents: write` necesario para publicar el historial. GitHub concede este permiso del `GITHUB_TOKEN` a nivel de repositorio; no permite limitarlo a una rama mediante `permissions`.
+- El workflow solo debe escribir en el ref de almacenamiento configurado. El propietario debe proteger las ramas fuente mediante reglas de protección o rulesets y no permitir que el actor del workflow omita esas reglas. La separación del destino de escritura en el script no reduce por sí sola el alcance del token.
 - No se deben guardar personal access tokens, claves privadas de GitHub Apps ni otras credenciales en archivos del grafo, artefactos, logs o configuración versionada.
 - El contenido y los grafos de repositorios privados heredan las restricciones de acceso definidas por el propietario. Por defecto, no se debe publicar el grafo de un repositorio privado en un destino público.
 - El contenido del repositorio y los textos del grafo generado deben tratarse como entradas no confiables al mostrarse en dashboards o enviarse a herramientas de IA.
@@ -310,7 +310,7 @@ Se adoptan las siguientes decisiones para la primera implementación:
 2. **Almacenamiento remoto:** rama Git dedicada `ua-graphs` por defecto, configurable mediante la variable `UA_GRAPH_STORAGE_BRANCH`. No se escriben grafos en la rama fuente.
 3. **Selección manual de destino:** la skill `/understand` analiza el workspace local seleccionado. Para un repositorio remoto, el workflow admite `workflow_dispatch` y un `source_ref` explícito.
 4. **Recuperación remota:** el Core ofrece un resolvedor de solo lectura para repositorios públicos y privados. El token privado se entrega en tiempo de ejecución; el servidor MCP lo obtiene de `UA_GRAPH_READ_TOKEN`. No se guarda en el grafo ni en los metadatos.
-5. **Cambios de HEAD durante la ejecución:** se rechaza la publicación si el HEAD de la rama fuente ya no coincide con el commit analizado. El workflow serializa ejecuciones por repositorio y rama.
+5. **Cambios de HEAD y concurrencia:** se rechaza la publicación si el HEAD de la rama fuente ya no coincide con el commit analizado. El workflow serializa por repositorio porque todas las ramas fuente comparten el mismo ref de almacenamiento.
 6. **Retención:** se conservan las 50 generaciones exitosas más recientes por defecto, incluida siempre la generación vigente. El límite se configura mediante `UA_GRAPH_GENERATION_RETENTION`.
 
 La automatización programada queda fuera de la plantilla inicial; puede añadirse mediante un disparador `schedule` cuando el repositorio propietario lo requiera.
@@ -339,7 +339,7 @@ La implementación debe verificar las API actuales de los paquetes y los contrat
 
 - El workflow activo y la plantilla copiable ejecutan el analizador estructural de Understand Anything Core sobre el SHA exacto del evento o del ref seleccionado.
 - Publica generaciones en `ua-graphs`, sin escribir en la rama fuente.
-- Usa concurrencia por repositorio/ref, permisos `contents: write` y comprobaciones del HEAD antes de publicar.
+- Usa concurrencia por repositorio, permiso `contents: write` y comprobaciones del HEAD antes de publicar. El propietario debe proteger las ramas fuente porque el permiso del `GITHUB_TOKEN` es de alcance de repositorio.
 - La plantilla admite `push` y `workflow_dispatch`. No incorpora `schedule` en esta primera versión. `UA_ANALYZER_REF` permite fijar una rama, etiqueta o commit del analizador; por defecto usa `main`.
 - El resolvedor remoto verifica manifiesto, checksum, commit y esquema. El MCP expone búsqueda, historial, comparación y dashboard de la instantánea publicada; el Viewer entrega el historial y las comparaciones al panel del Dashboard.
 
