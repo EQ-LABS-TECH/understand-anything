@@ -119,7 +119,7 @@ describe("fetchLatestPublishedGraph", () => {
       project: { ...graph.project, gitCommitHash: "def456" },
       nodes: [{ ...graph.nodes[0], summary: "Changed entry" }],
     };
-    const nextText = JSON.stringify(nextGraph, null, 2) + "\\n";
+    const nextText = JSON.stringify(nextGraph, null, 2) + "\n";
     const nextId = "2026-12-06T00-01-30-000Z-fedcba654321";
     const nextManifest: GenerationManifest = {
       ...manifest,
