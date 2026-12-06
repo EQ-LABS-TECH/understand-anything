@@ -224,6 +224,8 @@ Any client accepting standard `mcpServers` JSON:
 All tools return markdown (or JSON-ish text) in a single `text` content item.
 `projectPath` es opcional para las herramientas de grafos locales (véase el orden de resolución en §2). Las herramientas remotas reciben el repositorio GitHub como `owner/name`.
 
+**Acceso a grafos remotos:** los repositorios públicos no requieren token. Para repositorios privados, configura `UA_GRAPH_READ_TOKEN` en el entorno del proceso MCP con permiso de lectura de contenidos del repositorio. El token no se acepta como argumento de las herramientas ni se guarda en los grafos o manifiestos.
+
 | Tool | Parameters | Returns |
 |---|---|---|
 | `understand_status` | `projectPath?` | Graph presence, project metadata, node/edge counts, **freshness** vs git, config |
