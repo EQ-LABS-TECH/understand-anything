@@ -36,7 +36,7 @@ function validateRemoteLocation(repository: string, branch: string): void {
   const branchSegments = branch.split("/");
   if (!/^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/.test(branch)
     || branchSegments.some((segment) => segment.startsWith(".")
-      || segment.endsWith(".") || segment.endsWith(".lock") || segment === "..")) {
+      || segment.endsWith(".") || segment.endsWith(".lock") || segment.includes(".."))) {
     throw new Error("storage branch must be a valid branch name");
   }
 }
