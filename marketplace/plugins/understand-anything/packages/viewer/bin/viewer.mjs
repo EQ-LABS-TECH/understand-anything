@@ -336,6 +336,7 @@ function readGenerationHistory() {
       || latestGeneration.completedAt !== latest.updatedAt) {
       throw new Error("Latest generation pointer provenance does not match its manifest");
     }
+    readGeneration(latest.generationId);
   }
   return { latest, generations };
 }
