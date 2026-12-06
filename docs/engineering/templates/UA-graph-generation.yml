@@ -91,12 +91,13 @@ jobs:
       - name: Restore durable generation history
         env:
           STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p storage
           cd storage
           git init
-          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git ls-remote --exit-code origin "refs/heads/$STORAGE_BRANCH" >/dev/null 2>&1; then
             git fetch --depth=1 origin "$STORAGE_BRANCH"
             git checkout -B "$STORAGE_BRANCH" FETCH_HEAD
