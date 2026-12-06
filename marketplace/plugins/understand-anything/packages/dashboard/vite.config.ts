@@ -304,6 +304,17 @@ function readGenerationHistory() {
     })
     .filter(Boolean)
     .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  if (latest) {
+    if (typeof latest.generationId !== "string" || !GENERATION_ID_PATTERN.test(latest.generationId)
+      || typeof latest.commitSha !== "string" || !Number.isFinite(Date.parse(latest.updatedAt))) {
+      throw new Error("Latest generation pointer is invalid");
+    }
+    const latestGeneration = generations.find((item) => item.generationId === latest.generationId);
+    if (!latestGeneration || latestGeneration.commitSha !== latest.commitSha
+      || latestGeneration.completedAt !== latest.updatedAt) {
+      throw new Error("Latest generation pointer provenance does not match its manifest");
+    }
+  }
   return { latest, generations };
 }
 
