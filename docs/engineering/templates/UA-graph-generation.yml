@@ -131,7 +131,6 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           UA_SOURCE_REF: ${{ steps.source.outputs.ref }}
           UA_SOURCE_SHA: ${{ steps.source.outputs.sha }}
-          UA_ANALYZER_VERSION: 2.9.8
           UA_GENERATION_RETENTION: ${{ vars.UA_GRAPH_GENERATION_RETENTION || '50' }}
           UA_GRAPH_PATH: ${{ steps.source.outputs.ua_dir }}/knowledge-graph.json
         run: node scripts/generation/publish-graph.mjs
@@ -153,6 +152,8 @@ jobs:
         env:
           STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}
           GH_TOKEN: ${{ github.token }}
+          SOURCE_REF: ${{ steps.source.outputs.ref }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
         run: |
           set -euo pipefail
           rm -rf storage/generations
@@ -168,4 +169,9 @@ jobs:
             exit 0
           fi
           git commit -m "chore: publish graph for ${{ steps.source.outputs.sha }}"
+          CURRENT_SHA="$(git -C source ls-remote origin "refs/heads/$SOURCE_REF" | awk '{print $1}')"
+          if [ "$CURRENT_SHA" != "$SOURCE_SHA" ]; then
+            echo "Source advanced before storage push; refusing to publish stale generation." >&2
+            exit 1
+          fi
           git push origin "HEAD:refs/heads/$STORAGE_BRANCH"
