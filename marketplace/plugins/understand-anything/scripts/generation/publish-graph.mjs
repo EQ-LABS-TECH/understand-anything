@@ -14,7 +14,7 @@ const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowled
 const graph = JSON.parse(await readFile(graphPath, "utf8"));
 const startedAt = process.env.UA_ANALYSIS_STARTED_AT ?? new Date().toISOString();
 const completedAt = new Date().toISOString();
-const trigger = process.env.GITHUB_EVENT_NAME;
+const trigger = process.env.GITHUB_EVENT_NAME ?? "manual";
 
 if (!["push", "workflow_dispatch", "schedule", "manual"].includes(trigger)) {
   throw new Error(`Unsupported generation trigger: ${trigger}`);
