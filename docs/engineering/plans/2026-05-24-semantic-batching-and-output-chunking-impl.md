@@ -2197,10 +2197,10 @@ Expected: all succeed.
 Per project's CLAUDE.md "Testing Local Plugin Changes" section. From repo root:
 
 ```bash
-INSTALLED_VERSION=$(ls ~/.claude/plugins/cache/understand-anything/understand-anything/ | head -1)
+INSTALLED_VERSION=$(ls {AGENT_PLUGIN_CACHE_ROOT}/ | head -1)
 echo "Installed version: $INSTALLED_VERSION"
-rm -rf ~/.claude/plugins/cache/understand-anything/understand-anything/$INSTALLED_VERSION
-cp -R ./understand-anything-plugin ~/.claude/plugins/cache/understand-anything/understand-anything/$INSTALLED_VERSION
+rm -rf {AGENT_PLUGIN_CACHE_ROOT}/$INSTALLED_VERSION
+cp -R ./{PLUGIN_ROOT} {AGENT_PLUGIN_CACHE_ROOT}/$INSTALLED_VERSION
 ```
 
 - [ ] **Step 3: Start a fresh Claude Code session and run /understand --full on this repo**
@@ -2316,7 +2316,7 @@ git commit -m "chore: bump version to 2.8.0"
 - [ ] **Step 6: Push branch and open PR**
 
 ```bash
-git push -u origin feat/semantic-batching-and-output-chunking
+git push -u origin {WORKING_BRANCH}
 gh pr create --title "feat(understand): semantic batching (Phase 1.5) + output chunking — fixes #159" --body "$(cat <<'EOF'
 ## Summary
 - Replace count-based file-analyzer batching with Louvain community detection on the import graph (new Phase 1.5, deterministic `compute-batches.mjs` script).

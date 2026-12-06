@@ -64,7 +64,7 @@ Keep the rest of the file content (the body instructions) exactly as-is.
 **Step 3: Delete the original agent files**
 
 ```bash
-cd understand-anything-plugin
+cd {PLUGIN_ROOT}
 rm agents/project-scanner.md agents/file-analyzer.md agents/architecture-analyzer.md agents/tour-builder.md agents/graph-reviewer.md
 ```
 
@@ -549,7 +549,7 @@ All tests should pass — only config files moved, not source code.
 cat .claude-plugin/marketplace.json | grep source
 ```
 
-Expected: `"source": "./understand-anything-plugin"` — unchanged, still correct.
+Expected: `"source": "./{PLUGIN_ROOT}"` — unchanged, still correct.
 
 **Step 6: Verify no stale raw GitHub URLs**
 

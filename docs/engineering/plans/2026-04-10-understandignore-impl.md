@@ -37,7 +37,7 @@
 
 Run:
 ```bash
-cd understand-anything-plugin && pnpm add --filter @understand-anything/core ignore
+cd {PLUGIN_ROOT} && pnpm add --filter @understand-anything/core ignore
 ```
 
 - [ ] **Step 2: Verify it was added**

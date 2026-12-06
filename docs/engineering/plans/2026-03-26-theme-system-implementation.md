@@ -57,12 +57,12 @@ Also replace any `var(--color-gold` with `var(--color-accent` in inline styles.
 
 **Step 3: Verify the build compiles**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 Expected: Build succeeds with no errors.
 
 **Step 4: Visually verify (optional)**
 
-Run: `cd understand-anything-plugin && pnpm dev:dashboard`
+Run: `cd {PLUGIN_ROOT} && pnpm dev:dashboard`
 Expected: Dashboard looks identical — same gold accent, no visual changes.
 
 **Step 5: Commit**
@@ -211,7 +211,7 @@ Replace `shadow-[0_2px_8px_rgba(0,0,0,0.3)]` — this black shadow is fine for d
 
 **Step 9: Verify build**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 Expected: Build succeeds.
 
 **Step 10: Commit**
@@ -678,12 +678,12 @@ export interface AnalysisMeta {
 
 **Step 2: Verify core builds**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core build`
 Expected: Build succeeds.
 
 **Step 3: Verify core tests pass**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test`
 Expected: All tests pass.
 
 **Step 4: Commit**
@@ -903,7 +903,7 @@ In the header bar (the `<header>` or top flex row), add `<ThemePicker />` after 
 
 **Step 5: Verify build**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 Expected: Build succeeds.
 
 **Step 6: Commit**
@@ -973,7 +973,7 @@ Note: Only add this if the WarningBanner looks broken on the light theme during 
 
 **Step 4: Verify build**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 Expected: Build succeeds.
 
 **Step 5: Commit**
@@ -1072,7 +1072,7 @@ This ensures:
 
 **Step 2: Verify build**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 Expected: Build succeeds.
 
 **Step 3: Commit**
@@ -1090,27 +1090,27 @@ git commit -m "refactor(dashboard): align @theme defaults with theme engine vari
 
 **Step 1: Build core**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core build`
 Expected: Build succeeds.
 
 **Step 2: Build dashboard**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 Expected: Build succeeds.
 
 **Step 3: Run core tests**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test`
 Expected: All tests pass.
 
 **Step 4: Run lint**
 
-Run: `cd understand-anything-plugin && pnpm lint`
+Run: `cd {PLUGIN_ROOT} && pnpm lint`
 Expected: No lint errors.
 
 **Step 5: Start dev server and visually verify**
 
-Run: `cd understand-anything-plugin && pnpm dev:dashboard`
+Run: `cd {PLUGIN_ROOT} && pnpm dev:dashboard`
 
 Verify:
 1. Dashboard loads with Dark Gold theme (default) — looks identical to current

@@ -10,12 +10,12 @@
 - **Self-hosted fonts** (no Google Fonts CDN dependency — works in China)
 - **CSS** with variables matching dashboard theme
 - **Vanilla JS** for `IntersectionObserver` scroll animations
-- **GitHub Actions** for CI/CD to `gh-pages` branch
+- **GitHub Actions** for CI/CD to `{DEPLOY_BRANCH}` branch
 
 ## Source & Deployment
 
 - Source: `homepage/` directory on `main` branch
-- Build output: deployed to `gh-pages` branch via GitHub Actions
+- Build output: deployed to `{DEPLOY_BRANCH}` branch via GitHub Actions
 - URL: `understand-anything.com`
 
 ## Page Structure (scroll order)
@@ -45,7 +45,7 @@ Staggered fade-in animation:
 - Headline: "Get started in 30 seconds"
 - Code block:
   ```
-  /plugin marketplace add Egonex-AI/Understand-Anything
+  /plugin marketplace add {PROJECT_REPOSITORY_SLUG}
   /plugin install understand-anything
   /understand
   ```

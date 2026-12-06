@@ -169,7 +169,7 @@ describe("domain graph types", () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-types.test.ts`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-types.test.ts`
 
 Expected: FAIL — "domain" is not a valid NodeType enum value
 
@@ -283,13 +283,13 @@ The `.passthrough()` allows `domainMeta` and other extra fields to survive valid
 
 - [ ] **Step 5: Run tests to verify they pass**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-types.test.ts`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-types.test.ts`
 
 Expected: All 7 tests PASS
 
 - [ ] **Step 6: Run existing tests to verify no regressions**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run`
 
 Expected: All existing tests PASS
 
@@ -382,7 +382,7 @@ describe("domain graph persistence", () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-persistence.test.ts`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-persistence.test.ts`
 
 Expected: FAIL — `saveDomainGraph` is not exported
 
@@ -434,13 +434,13 @@ The existing line 2 is `export * from "./persistence/index.js";` which will auto
 
 - [ ] **Step 5: Run tests to verify they pass**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-persistence.test.ts`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-persistence.test.ts`
 
 Expected: All 3 tests PASS
 
 - [ ] **Step 6: Run all core tests for regressions**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run`
 
 Expected: All tests PASS
 
@@ -504,7 +504,7 @@ describe("domain node ID normalization", () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-normalize.test.ts`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-normalize.test.ts`
 
 Expected: FAIL — "domain" is not a valid prefix in `VALID_PREFIXES`
 
@@ -533,13 +533,13 @@ Add to `TYPE_TO_PREFIX` map (lines 7-21):
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-normalize.test.ts`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run src/__tests__/domain-normalize.test.ts`
 
 Expected: All 4 tests PASS
 
 - [ ] **Step 5: Run all core tests**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run`
 
 Expected: All tests PASS
 
@@ -560,13 +560,13 @@ git commit -m "feat(core): add domain/flow/step prefixes to node ID normalizatio
 
 - [ ] **Step 1: Build core package**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core build`
 
 Expected: Build succeeds with no errors
 
 - [ ] **Step 2: Run full test suite**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run`
 
 Expected: All tests PASS
 
@@ -664,7 +664,7 @@ In the `create<DashboardStore>()` call (after line 183):
 
 - [ ] **Step 3: Verify dashboard builds**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 
 Expected: Build succeeds
 
@@ -751,7 +751,7 @@ In the header left section (after PersonaSelector, around line 290), add the tog
 
 - [ ] **Step 3: Verify dashboard builds**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 
 Expected: Build succeeds
 
@@ -843,7 +843,7 @@ export default memo(DomainClusterNode);
 
 - [ ] **Step 2: Verify dashboard builds**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 
 Expected: Build succeeds
 
@@ -981,7 +981,7 @@ export default memo(StepNode);
 
 - [ ] **Step 3: Verify dashboard builds**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 
 Expected: Build succeeds
 
@@ -1279,7 +1279,7 @@ Replace the graph area section (around lines 394-400) to conditionally render:
 
 - [ ] **Step 3: Verify dashboard builds**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 
 Expected: Build succeeds
 
@@ -1453,7 +1453,7 @@ And after the summary section, add:
 
 - [ ] **Step 2: Verify dashboard builds**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 
 Expected: Build succeeds
 
@@ -1489,7 +1489,7 @@ const NODE_TYPE_TO_CATEGORY: Record<NodeType, NodeCategory> = {
 
 - [ ] **Step 2: Verify dashboard builds**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 
 Expected: Build succeeds
 
@@ -1731,25 +1731,25 @@ Only commit if the skill needed updating.
 
 - [ ] **Step 1: Build core package**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core build`
 
 Expected: Build succeeds
 
 - [ ] **Step 2: Run all core tests**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/core test -- --run`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/core test -- --run`
 
 Expected: All tests PASS
 
 - [ ] **Step 3: Build dashboard**
 
-Run: `cd understand-anything-plugin && pnpm --filter @understand-anything/dashboard build`
+Run: `cd {PLUGIN_ROOT} && pnpm --filter @understand-anything/dashboard build`
 
 Expected: Build succeeds
 
 - [ ] **Step 4: Run linter**
 
-Run: `cd understand-anything-plugin && pnpm lint`
+Run: `cd {PLUGIN_ROOT} && pnpm lint`
 
 Expected: No errors (warnings acceptable)
 

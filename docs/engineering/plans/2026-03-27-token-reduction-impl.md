@@ -901,15 +901,15 @@ Expected: both build without errors.
 ### Step 2: Find installed plugin version and copy to cache
 
 ```bash
-ls ~/.claude/plugins/cache/understand-anything/understand-anything/
+ls {AGENT_PLUGIN_CACHE_ROOT}/
 ```
 
 Note the version (e.g., `1.0.1`). Copy local build into the cache:
 
 ```bash
 VERSION=$(node -e "const p = require('./{PLUGIN_ROOT}/package.json'); console.log(p.version)")
-rm -rf ~/.claude/plugins/cache/understand-anything/understand-anything/$VERSION
-cp -R ./understand-anything-plugin ~/.claude/plugins/cache/understand-anything/understand-anything/$VERSION
+rm -rf {AGENT_PLUGIN_CACHE_ROOT}/$VERSION
+cp -R ./{PLUGIN_ROOT} {AGENT_PLUGIN_CACHE_ROOT}/$VERSION
 ```
 
 ### Step 3: Smoke test on a small project (~20 files)

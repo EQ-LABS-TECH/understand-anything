@@ -18,7 +18,8 @@ This documentation belongs to the Understand Anything project, not to the reposi
 - `{PROJECT_REPOSITORY_SLUG}` is an optional configured owner/repository identifier used by hosting-specific commands; never hard-code the original owner or repository.
 - `{PUBLIC_BASE_PATH}` is the configured public URL base path for a website deployment, including any leading slash required by the framework.
 - `{DEFAULT_BRANCH}` is the configured default branch name; `{BASE_BRANCH}` is the comparison base for a feature branch; `{DEPLOY_BRANCH}` is an optional deployment output branch.
-- `{PUBLIC_BASE_PATH}` is the configured public URL base path for a website deployment. Do not assume a repository-name-derived GitHub Pages path.
+- `{WORKING_BRANCH}` is the branch selected for the current implementation task.
+- `{AGENT_PLUGIN_CACHE_ROOT}` is an optional cache directory supplied by the coding agent or plugin host; omit cache operations when the host does not expose one.
 - Paths without an explicit placeholder are relative to the root identified by the surrounding task or section. A plan must state a different working directory when required.
 - Package names, package-manager commands, and tool invocations describe the project's implementation contract. They are not repository-host or destination-repository requirements.
 - Branch names, local machine paths, repository-host URLs, and issue references retained for traceability are historical context. They must not be prerequisites for applying the design in a destination repository. Where an operation needs a branch or repository identifier, use the corresponding placeholder above.
