@@ -81,8 +81,6 @@ export async function fetchLatestPublishedGraph(
     throw new Error("Remote generation manifest is not valid JSON");
   }
   const graphText = await graphResponse.text();
-  const manifest = await manifestResponse.json() as GenerationManifest;
-  const graphText = await graphResponse.text();
   if (manifest.generationId !== pointer.generationId || manifest.status !== "success") {
     throw new Error("Remote generation manifest does not match latest pointer");
   }
