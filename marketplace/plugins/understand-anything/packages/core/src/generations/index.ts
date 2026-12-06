@@ -243,7 +243,7 @@ export function compareGenerations(
     ),
     edges: compareItems(
       keyed(from.graph.edges, (edge) => `${edge.source}|${edge.type}|${edge.target}`),
-      keyed(to.graph.edges, (edge) => `${edge.source}| ${edge.type}| ${edge.target}`),
+      keyed(to.graph.edges, (edge) => `${edge.source}|${edge.type}|${edge.target}`),
     ),
   };
 }
