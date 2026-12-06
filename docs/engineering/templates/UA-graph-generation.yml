@@ -88,13 +88,14 @@ jobs:
           UA_SOURCE_SHA: ${{ steps.source.outputs.sha }}
         run: |
           set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/.ua"
+          UA_DIR_NAME="${{ steps.source.outputs.ua_dir }}"
+          mkdir -p "$GITHUB_WORKSPACE/$UA_DIR_NAME"
           node scripts/generation/generate-graph.mjs \
             --project-root "$GITHUB_WORKSPACE" \
-            --output "$GITHUB_WORKSPACE/.ua/knowledge-graph.json" \
+            --output "$GITHUB_WORKSPACE/$UA_DIR_NAME/knowledge-graph.json" \
             --commit "$UA_SOURCE_SHA" \
             --ref "$UA_SOURCE_REF"
-          test -s "$GITHUB_WORKSPACE/.ua/knowledge-graph.json"
+          test -s "$GITHUB_WORKSPACE/$UA_DIR_NAME/knowledge-graph.json"
 
       - name: Restore durable generation history
         env:
