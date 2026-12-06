@@ -927,7 +927,17 @@ Report to the user: `[Phase 7/7] Saving knowledge graph...`
 
    Then publish lessons under the same rules as **Lesson publication** in the incremental save gate — only when this run executed the Code Lessons step: if this run staged `$UA_DIR/intermediate/code-lessons.normalized.json`, atomically move it over `$UA_DIR/code-lessons.json`; if lessons were attempted but skipped or failed, delete a served `$UA_DIR/code-lessons.json` instead so no stale sidecar survives beside the new graph and tour. On runs that skipped Phase 5 (e.g. `--review` reruns on the same commit), leave `$UA_DIR/code-lessons.json` untouched — an abandoned staged document from an earlier interrupted run must not be published. **Exception — incremental `--review` runs:** when the incremental save gate already published this run's lessons (the staged document was moved at the gate), this step is a no-op: do not move anything, and do not treat the now-missing staged document as a failed attempt and delete the freshly published `$UA_DIR/code-lessons.json`.
 
-2. **Generate structural fingerprints baseline.** This creates the basis for future automatic incremental updates and **must succeed before `meta.json` is written** — otherwise auto-update sees a fresh commit hash with no fingerprints to compare against, classifies every file as STRUCTURAL, and escalates to `FULL_UPDATE` on every subsequent commit (issue #152).
+   **Publish immutable generation history.** After the graph is saved and validated, register this successful generation before writing `meta.json`. The publisher records the repository identity, selected ref, exact commit SHA, analyzer/schema versions, trigger, timestamps and graph checksum. It writes the immutable generation first and moves `latest.json` only after read-back and validation succeed.
+
+   ```bash
+   GITHUB_WORKSPACE="$PROJECT_ROOT" \
+   UA_GRAPH_PATH="$UA_DIR/knowledge-graph.json" \
+   node "$PLUGIN_ROOT/scripts/generation/publish-graph.mjs"
+   ```
+
+   If publication fails, stop Phase 7 and report the error. The local graph file may exist, but the previous `latest.json` remains authoritative and `meta.json` must not be advanced.
+
+   2. **Generate structural fingerprints baseline.** This creates the basis for future automatic incremental updates and **must succeed before `meta.json` is written** — otherwise auto-update sees a fresh commit hash with no fingerprints to compare against, classifies every file as STRUCTURAL, and escalates to `FULL_UPDATE` on every subsequent commit (issue #152).
 
    Write the input file:
    ```bash
