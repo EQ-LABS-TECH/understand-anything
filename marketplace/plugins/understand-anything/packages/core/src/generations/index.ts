@@ -145,7 +145,7 @@ export function loadLatestGeneration(projectRoot: string): {
   graph: KnowledgeGraph;
   manifest: GenerationManifest;
 } | null {
-  const pointerPath = join(projectRoot, ".ua", LATEST_FILE);
+  const pointerPath = join(resolveUaDir(projectRoot), LATEST_FILE);
   if (!existsSync(pointerPath)) return null;
   const pointer = JSON.parse(readFileSync(pointerPath, "utf-8")) as GenerationPointer;
   return loadGeneration(projectRoot, pointer.generationId);
@@ -224,7 +224,7 @@ export function compareGenerations(
       keyed(to.graph.nodes, (node) => node.id),
     ),
     edges: compareItems(
-      keyed(from.graph.edges, (edge) => `${edge.source}| ${edge.type}| ${edge.target}`),
+      keyed(from.graph.edges, (edge) => `${edge.source}|${edge.type}|${edge.target}`),
       keyed(to.graph.edges, (edge) => `${edge.source}| ${edge.type}| ${edge.target}`),
     ),
   };
