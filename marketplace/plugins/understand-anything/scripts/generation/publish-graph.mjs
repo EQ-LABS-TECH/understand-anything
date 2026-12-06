@@ -22,16 +22,16 @@ function repositoryIdentity(projectRoot) {
       const url = ssh ? null : new URL(remote);
       const host = (ssh?.[1] ?? url?.hostname ?? "").toLowerCase();
       const repositoryPath = (ssh?.[2] ?? url?.pathname ?? "")
-        .replace(/^\\/+|\\/+$/g, "")
-        .replace(/\\.git$/, "");
+        .replace(/^\/+|\/+$/g, "")
+        .replace(/\.git$/, "");
       if (host && repositoryPath) {
-        return host === "github.com" ? repositoryPath : `${host}/${repositoryPath}`;
+        return host === "github.com" ? repositoryPath : host + "/" + repositoryPath;
       }
     } catch {
       // A malformed remote is not persisted; use the local repository identity.
     }
   }
-  return `local:${basename(projectRoot)}`;
+  return "local:" + basename(projectRoot);
 }
 const projectRoot = resolve(process.env.UA_PROJECT_ROOT ?? process.env.GITHUB_WORKSPACE ?? process.cwd());
 const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowledge-graph.json");
