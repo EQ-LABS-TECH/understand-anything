@@ -14,11 +14,6 @@ on:
         required: true
         default: main
         type: string
-      generator_script:
-        description: Ruta del generador versionado en el repositorio
-        required: true
-        default: .github/scripts/generate-ua-graph.mjs
-        type: string
 
 permissions:
   contents: write
@@ -58,6 +53,14 @@ jobs:
           echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
           echo "ref=$REQUESTED_REF" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout Understand Anything analyzer
+        uses: actions/checkout@v7
+        with:
+          repository: EQ-LABS-TECH/understand-anything
+          ref: ${{ vars.UA_ANALYZER_REF || 'main' }}
+          path: understand-anything
+          persist-credentials: false
+
       - name: Setup Node and pnpm
         uses: actions/setup-node@v6
         with:
@@ -65,28 +68,27 @@ jobs:
 
       - uses: pnpm/action-setup@v6
 
-      - name: Install Understand Anything runtime
-        working-directory: source/marketplace/plugins/understand-anything
+      - name: Install and build Understand Anything Core
+        working-directory: understand-anything/marketplace/plugins/understand-anything
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter @understand-anything/core build
 
-      - name: Generate graph with the configured Understand Anything adapter
-        working-directory: source
+      - name: Generate graph with Understand Anything Core
+        working-directory: understand-anything/marketplace/plugins/understand-anything
         env:
-          UA_GRAPH_GENERATOR: ${{ github.event_name == 'workflow_dispatch' && inputs.generator_script || vars.UA_GRAPH_GENERATOR || '.github/scripts/generate-ua-graph.mjs' }}
+          GITHUB_WORKSPACE: ${{ github.workspace }}/source
           UA_SOURCE_REF: ${{ steps.source.outputs.ref }}
           UA_SOURCE_SHA: ${{ steps.source.outputs.sha }}
         run: |
           set -euo pipefail
-          if [ ! -f "$UA_GRAPH_GENERATOR" ]; then
-            echo "Graph generator not found: $UA_GRAPH_GENERATOR" >&2
-            echo "Configure vars.UA_GRAPH_GENERATOR or add the default script." >&2
-            exit 1
-          fi
-          mkdir -p .ua
-          node "$UA_GRAPH_GENERATOR" --output .ua/knowledge-graph.json --commit "$UA_SOURCE_SHA" --ref "$UA_SOURCE_REF"
-          test -s .ua/knowledge-graph.json
+          mkdir -p "$GITHUB_WORKSPACE/.ua"
+          node scripts/generation/generate-graph.mjs \
+            --project-root "$GITHUB_WORKSPACE" \
+            --output "$GITHUB_WORKSPACE/.ua/knowledge-graph.json" \
+            --commit "$UA_SOURCE_SHA" \
+            --ref "$UA_SOURCE_REF"
+          test -s "$GITHUB_WORKSPACE/.ua/knowledge-graph.json"
 
       - name: Restore durable generation history
         env:
@@ -114,7 +116,7 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           UA_SOURCE_REF: ${{ steps.source.outputs.ref }}
           UA_SOURCE_SHA: ${{ steps.source.outputs.sha }}
-          UA_ANALYZER_VERSION: 0.1.0
+          UA_ANALYZER_VERSION: 2.9.8
           UA_GENERATION_RETENTION: ${{ vars.UA_GRAPH_GENERATION_RETENTION || '50' }}
           UA_GRAPH_PATH: .ua/knowledge-graph.json
         run: node scripts/generation/publish-graph.mjs
