@@ -337,7 +337,7 @@ La implementación debe verificar las API actuales de los paquetes y los contrat
 
 ### Etapa 2 — GitHub Actions
 
-- La plantilla copiable ejecuta el analizador estructural de Understand Anything Core sobre el SHA exacto del evento o del ref seleccionado.
+- El workflow activo y la plantilla copiable ejecutan el analizador estructural de Understand Anything Core sobre el SHA exacto del evento o del ref seleccionado.
 - Publica generaciones en `ua-graphs`, sin escribir en la rama fuente.
 - Usa concurrencia por repositorio/ref, permisos `contents: write` y comprobaciones del HEAD antes de publicar.
 - La plantilla admite `push` y `workflow_dispatch`. No incorpora `schedule` en esta primera versión. `UA_ANALYZER_REF` permite fijar una rama, etiqueta o commit del analizador; por defecto usa `main`.
