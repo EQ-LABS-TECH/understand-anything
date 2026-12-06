@@ -340,7 +340,7 @@ La implementación debe verificar las API actuales de los paquetes y los contrat
 - La plantilla copiable ejecuta el analizador estructural de Understand Anything Core sobre el SHA exacto del evento o del ref seleccionado.
 - Publica generaciones en `ua-graphs`, sin escribir en la rama fuente.
 - Usa concurrencia por repositorio/ref, permisos `contents: write` y comprobaciones del HEAD antes de publicar.
-- La plantilla admite `push` y `workflow_dispatch`. No incorpora `schedule` en esta primera versión.
+- La plantilla admite `push` y `workflow_dispatch`. No incorpora `schedule` en esta primera versión. `UA_ANALYZER_REF` permite fijar una rama, etiqueta o commit del analizador; por defecto usa `main`.
 - El resolvedor remoto verifica manifiesto, checksum, commit y esquema. El MCP expone búsqueda, historial, comparación y dashboard de la instantánea publicada; el Viewer entrega el historial y las comparaciones al panel del Dashboard.
 
 **Alcance del modo automático:** el generador ejecutado por GitHub Actions produce un grafo estructural determinista mediante Tree-sitter y GraphBuilder de Core. No ejecuta las fases de enriquecimiento semántico basadas en agentes LLM de la skill `/understand`; esas fases continúan disponibles en la generación manual. El contrato de publicación es común a ambos modos.
