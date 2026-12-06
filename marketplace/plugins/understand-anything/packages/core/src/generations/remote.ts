@@ -134,13 +134,16 @@ export async function fetchLatestPublishedGraph(
     throw new Error("Remote latest pointer is not valid JSON");
   }
   if (!pointer || typeof pointer.generationId !== "string"
-    || !GENERATION_ID_PATTERN.test(pointer.generationId)) {
+    || !GENERATION_ID_PATTERN.test(pointer.generationId)
+    || typeof pointer.commitSha !== "string" || !pointer.commitSha.trim()
+    || !Number.isFinite(Date.parse(pointer.updatedAt))) {
     throw new Error("Remote latest pointer is invalid");
   }
 
   const generation = await readGeneration(repository, pointer.generationId, options);
-  if (pointer.commitSha !== generation.manifest.commitSha) {
-    throw new Error("Remote latest pointer commit does not match its generation");
+  if (pointer.commitSha !== generation.manifest.commitSha
+    || pointer.updatedAt !== generation.manifest.completedAt) {
+    throw new Error("Remote latest pointer provenance does not match its generation");
   }
   return { ...generation, pointer };
 }
