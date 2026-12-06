@@ -72,6 +72,23 @@ describe("graph generations", () => {
     expect(listGenerations(root)).toHaveLength(2);
   });
 
+  it("rejects a graph whose schema version does not match provenance", () => {
+    expect(() => publishGeneration(root, graph("commit-1"), {
+      ...provenance("commit-1"),
+      schemaVersion: "2.0.0",
+    })).toThrow(/schema version does not match/);
+    expect(loadLatestGeneration(root)).toBeNull();
+  });
+
+  it("rejects generation timestamps in reverse order", () => {
+    const source = provenance("commit-1");
+    expect(() => publishGeneration(root, graph("commit-1"), {
+      ...source,
+      startedAt: "2026-12-06T00:02:00.000Z",
+      completedAt: "2026-12-06T00:01:00.000Z",
+    })).toThrow(/timestamps must be valid and ordered/);
+  });
+
   it("rejects a graph whose commit does not match provenance", () => {
     expect(() => publishGeneration(root, graph("old"), provenance("new")))
       .toThrow(/does not match/);
