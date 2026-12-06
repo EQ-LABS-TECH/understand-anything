@@ -95,9 +95,13 @@ export function publishGeneration(
     || !provenance.schemaVersion.trim()) {
     throw new Error("Generation provenance is missing required source or version fields");
   }
-  if (!Number.isFinite(Date.parse(provenance.startedAt))
-    || !Number.isFinite(Date.parse(provenance.completedAt))) {
-    throw new Error("Generation provenance timestamps must be valid ISO 8601 values");
+  const startedAt = Date.parse(provenance.startedAt);
+  const completedAt = Date.parse(provenance.completedAt);
+  if (!Number.isFinite(startedAt) || !Number.isFinite(completedAt) || completedAt < startedAt) {
+    throw new Error("Generation provenance timestamps must be valid and ordered ISO 8601 values");
+  }
+  if (provenance.schemaVersion !== graph.version) {
+    throw new Error("Graph schema version does not match generation provenance");
   }
   if (graph.project.gitCommitHash !== provenance.commitSha) {
     throw new Error("Graph commit SHA does not match generation provenance");
@@ -184,7 +188,8 @@ export function loadGeneration(
   const graph = JSON.parse(graphText) as KnowledgeGraph;
   const validation = validateGraph(graph);
   if (!validation.success) throw new Error(`Invalid stored generation: ${validation.fatal ?? "unknown error"}`);
-  if (graph.project.gitCommitHash !== manifest.commitSha
+  if (manifest.schemaVersion !== graph.version
+    || graph.project.gitCommitHash !== manifest.commitSha
     || graph.nodes.length !== manifest.nodeCount
     || graph.edges.length !== manifest.edgeCount) {
     throw new Error(`Generation provenance or counts mismatch: ${generationId}`);
