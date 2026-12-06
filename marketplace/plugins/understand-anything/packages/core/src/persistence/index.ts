@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, unlinkSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { join, isAbsolute, relative, basename } from "node:path";
 import type { KnowledgeGraph, AnalysisMeta, ProjectConfig } from "../types.js";
 import type { FingerprintStore } from "../fingerprint.js";
@@ -64,37 +65,47 @@ function sanitiseFilePaths(
     const fp = node.filePath;
 
     if (!isAbsolute(fp)) {
-      // Already relative — nothing to do.
       return node;
     }
 
     if (fp.startsWith(normalRoot) || fp.startsWith(projectRoot)) {
-      // Inside the project root — make it relative.
       return { ...node, filePath: relative(projectRoot, fp) };
     }
 
-    // Absolute but outside the project root — use only the filename
-    // so we leak as little as possible.
     return { ...node, filePath: basename(fp) };
   });
 
   return { ...graph, nodes: sanitisedNodes };
 }
 
+/**
+ * Persist a validated graph using a same-directory temporary file and rename.
+ * A failed validation or write leaves the previously published graph intact.
+ */
 export function saveGraph(projectRoot: string, graph: KnowledgeGraph): void {
-  const dir = ensureDir(projectRoot);
-
-  // FIX — sanitise absolute file paths before persisting.
-  // Without this, absolute paths like /Users/alice/company/src/auth.ts
-  // are written verbatim into knowledge-graph.json and later served
-  // by the dashboard server, leaking the developer's directory layout.
   const sanitised = sanitiseFilePaths(graph, projectRoot);
+  const validation = validateGraph(sanitised);
+  if (!validation.success) {
+    throw new Error(
+      `Cannot save invalid knowledge graph: ${validation.fatal ?? "unknown validation error"}`,
+    );
+  }
 
-  writeFileSync(
-    join(dir, GRAPH_FILE),
-    JSON.stringify(sanitised, null, 2),
-    "utf-8",
-  );
+  const dir = ensureDir(projectRoot);
+  const targetPath = join(dir, GRAPH_FILE);
+  const temporaryPath = join(dir, `.${GRAPH_FILE}.${process.pid}.${randomUUID()}.tmp`);
+
+  try {
+    writeFileSync(temporaryPath, JSON.stringify(sanitised, null, 2), "utf-8");
+    renameSync(temporaryPath, targetPath);
+  } catch (error) {
+    try {
+      if (existsSync(temporaryPath)) unlinkSync(temporaryPath);
+    } catch {
+      // Preserve the original write/rename error.
+    }
+    throw error;
+  }
 }
 
 export function loadGraph(
