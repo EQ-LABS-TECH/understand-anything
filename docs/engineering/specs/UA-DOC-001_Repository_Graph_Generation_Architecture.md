@@ -341,7 +341,7 @@ La implementación debe verificar las API actuales de los paquetes y los contrat
 - Publica generaciones en `ua-graphs`, sin escribir en la rama fuente.
 - Usa concurrencia por repositorio/ref, permisos `contents: write` y comprobaciones del HEAD antes de publicar.
 - La plantilla admite `push` y `workflow_dispatch`. No incorpora `schedule` en esta primera versión.
-- El resolvedor remoto verifica manifiesto, checksum, commit y esquema. El MCP expone búsqueda, historial, comparación y dashboard de la instantánea publicada.
+- El resolvedor remoto verifica manifiesto, checksum, commit y esquema. El MCP expone búsqueda, historial, comparación y dashboard de la instantánea publicada; el Viewer entrega el historial y las comparaciones al panel del Dashboard.
 
 **Alcance del modo automático:** el generador ejecutado por GitHub Actions produce un grafo estructural determinista mediante Tree-sitter y GraphBuilder de Core. No ejecuta las fases de enriquecimiento semántico basadas en agentes LLM de la skill `/understand`; esas fases continúan disponibles en la generación manual. El contrato de publicación es común a ambos modos.
 
@@ -350,6 +350,6 @@ La implementación debe verificar las API actuales de los paquetes y los contrat
 - Las generaciones se conservan con identificadores inmutables y manifiestos de procedencia.
 - Core expone listado, carga, comparación y depuración explícita de historial.
 - MCP expone `understand_history`, `understand_compare_generations`, `understand_remote_history` y `understand_remote_compare_generations`.
-- La comparación identifica nodos y aristas agregados, eliminados y modificados.
+- La comparación identifica nodos y aristas agregados, eliminados y modificados. El Dashboard muestra las últimas generaciones y permite comparar dos snapshots.
 - La retención predeterminada es de 50 generaciones; nunca elimina `latest`.
 
