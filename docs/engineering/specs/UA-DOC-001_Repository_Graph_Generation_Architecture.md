@@ -306,7 +306,7 @@ La retención es configurable y no debe eliminar la generación a la que apunta 
 
 Se adoptan las siguientes decisiones para la primera implementación:
 
-1. **Modalidad de integración GitHub:** plantilla copiable ubicada en `docs/engineering/templates/UA-graph-generation.yml`. El propietario la incorpora como workflow en su repositorio.
+1. **Modalidad de integración GitHub:** plantilla copiable ubicada en `docs/engineering/templates/UA-graph-generation.yml`. El propietario la incorpora como workflow en su repositorio y ajusta `on.push.branches` a su rama oficial; la plantilla utiliza `main` como valor inicial.
 2. **Almacenamiento remoto:** rama Git dedicada `ua-graphs` por defecto, configurable mediante la variable `UA_GRAPH_STORAGE_BRANCH`. No se escriben grafos en la rama fuente.
 3. **Selección manual de destino:** la skill `/understand` analiza el workspace local seleccionado. Para un repositorio remoto, el workflow admite `workflow_dispatch` y una rama `source_ref` explícita.
 4. **Recuperación remota:** el Core ofrece un resolvedor de solo lectura para repositorios públicos y privados. El token privado se entrega en tiempo de ejecución; el servidor MCP lo obtiene de `UA_GRAPH_READ_TOKEN`. No se guarda en el grafo ni en los metadatos.
