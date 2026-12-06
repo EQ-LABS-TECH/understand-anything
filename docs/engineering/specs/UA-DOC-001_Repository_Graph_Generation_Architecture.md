@@ -343,7 +343,7 @@ La implementación concreta adoptada se registra en la sección 16. La existenci
 - La plantilla admite `push` y `workflow_dispatch`. No incorpora `schedule` en esta primera versión. `UA_ANALYZER_REF` permite fijar una rama, etiqueta o commit del analizador; por defecto usa `main`.
 - El resolvedor remoto verifica manifiesto, checksum, commit y esquema. El MCP expone búsqueda, historial, comparación y dashboard de la instantánea publicada; el Viewer entrega el historial y las comparaciones al panel del Dashboard.
 
-**Alcance del modo automático:** el generador ejecutado por GitHub Actions produce un grafo estructural determinista mediante Tree-sitter y GraphBuilder de Core. No ejecuta las fases de enriquecimiento semántico basadas en agentes LLM de la skill `/understand`; esas fases continúan disponibles en la generación manual. El contrato de publicación es común a ambos modos.
+**Alcance del modo automático:** el generador ejecutado por GitHub Actions produce un grafo estructural determinista con Tree-sitter y GraphBuilder de Core. Procesa los archivos de código reconocidos por las configuraciones Tree-sitter; no incorpora en esta versión los parsers Core para documentos y otros formatos no-code, ni ejecuta las fases de enriquecimiento semántico basadas en agentes LLM de la skill `/understand`. Esas capacidades continúan disponibles en la generación manual. El contrato de publicación y el esquema del grafo son comunes a ambos modos.
 
 ### Etapa 3 — Historial y comparación
 
