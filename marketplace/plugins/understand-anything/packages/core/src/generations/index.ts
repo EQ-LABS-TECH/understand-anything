@@ -164,8 +164,11 @@ export function loadLatestGeneration(projectRoot: string): {
     throw new Error("Latest generation pointer is invalid");
   }
   const generation = loadGeneration(projectRoot, pointer.generationId);
-  if (generation && (generation.manifest.commitSha !== pointer.commitSha
-    || generation.manifest.completedAt !== pointer.updatedAt)) {
+  if (!generation) {
+    throw new Error("Latest generation pointer references a missing generation");
+  }
+  if (generation.manifest.commitSha !== pointer.commitSha
+    || generation.manifest.completedAt !== pointer.updatedAt) {
     throw new Error("Latest generation pointer provenance does not match its manifest");
   }
   return generation;
