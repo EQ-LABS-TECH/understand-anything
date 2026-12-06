@@ -255,7 +255,7 @@ export function compareGenerations(
 
 /**
  * Explicit retention operation. Keeps the latest generation and the newest
- * `keep` successful generations; never runs implicitly during publication.
+ * `keep` successful generations. Publication callers decide when to invoke it.
  */
 export function pruneGenerations(projectRoot: string, keep = DEFAULT_RETENTION): string[] {
   if (!Number.isInteger(keep) || keep < 1) throw new Error("keep must be a positive integer");
