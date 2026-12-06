@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ua-graph-${{ github.repository }}-${{ github.event_name == 'push' && github.ref_name || inputs.source_ref }}
+  group: ua-graph-storage-${{ github.repository }}
   cancel-in-progress: false
 
 jobs:
@@ -85,19 +85,19 @@ jobs:
       - name: Generate graph with Understand Anything Core
         working-directory: understand-anything/marketplace/plugins/understand-anything
         env:
-          GITHUB_WORKSPACE: ${{ github.workspace }}/source
+          UA_PROJECT_ROOT: ${{ github.workspace }}/source
           UA_SOURCE_REF: ${{ steps.source.outputs.ref }}
           UA_SOURCE_SHA: ${{ steps.source.outputs.sha }}
         run: |
           set -euo pipefail
           UA_DIR_NAME="${{ steps.source.outputs.ua_dir }}"
-          mkdir -p "$GITHUB_WORKSPACE/$UA_DIR_NAME"
+          mkdir -p "$UA_PROJECT_ROOT/$UA_DIR_NAME"
           node scripts/generation/generate-graph.mjs \
-            --project-root "$GITHUB_WORKSPACE" \
-            --output "$GITHUB_WORKSPACE/$UA_DIR_NAME/knowledge-graph.json" \
+            --project-root "$UA_PROJECT_ROOT" \
+            --output "$UA_PROJECT_ROOT/$UA_DIR_NAME/knowledge-graph.json" \
             --commit "$UA_SOURCE_SHA" \
             --ref "$UA_SOURCE_REF"
-          test -s "$GITHUB_WORKSPACE/$UA_DIR_NAME/knowledge-graph.json"
+          test -s "$UA_PROJECT_ROOT/$UA_DIR_NAME/knowledge-graph.json"
 
       - name: Restore durable generation history
         env:
@@ -128,7 +128,7 @@ jobs:
       - name: Publish immutable generation and update latest
         working-directory: understand-anything/marketplace/plugins/understand-anything
         env:
-          GITHUB_WORKSPACE: ${{ github.workspace }}/source
+          UA_PROJECT_ROOT: ${{ github.workspace }}/source
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           UA_SOURCE_REF: ${{ steps.source.outputs.ref }}
