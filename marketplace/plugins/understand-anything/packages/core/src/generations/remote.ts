@@ -166,12 +166,24 @@ export async function listPublishedGenerations(
 
   const entries = await response.json() as Array<{ name?: string; type?: string }>;
   if (!Array.isArray(entries)) throw new Error("Remote generation listing is invalid");
+  const readFile = createReader(repository, branch, options);
   const manifests = await Promise.all(entries
     .filter((entry) => entry.type === "dir" && typeof entry.name === "string"
       && GENERATION_ID_PATTERN.test(entry.name))
     .map(async (entry) => {
-      const generation = await readGeneration(repository, entry.name!, options);
-      return generation.manifest;
+      const response = await readFile(`generations/${entry.name}/manifest.json`);
+      if (!response.ok) throw new Error(`Remote generation manifest unavailable: ${entry.name}`);
+      let manifest: GenerationManifest;
+      try {
+        manifest = JSON.parse(await response.text()) as GenerationManifest;
+      } catch {
+        throw new Error(`Remote generation manifest is invalid: ${entry.name}`);
+      }
+      if (manifest.generationId !== entry.name || manifest.repository !== repository
+        || manifest.status !== "success") {
+        throw new Error(`Remote generation provenance mismatch: ${entry.name}`);
+      }
+      return manifest;
     }));
   return manifests.sort((a, b) => b.completedAt.localeCompare(a.completedAt));
 }
