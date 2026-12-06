@@ -31,6 +31,7 @@ benchmark-results/
 
 # Local tool state and generated demo data
 .understand-anything/
+.ua/
 .claude/
 .worktrees/
 homepage/public/demo/
