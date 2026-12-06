@@ -248,7 +248,7 @@ Determine whether to run a full analysis or incremental update.
 
    | Prepared action | Next step |
    |---|---|
-   | `SKIP` | Run `node "<SKILL_DIR>/finalize-incremental.mjs" "$PROJECT_ROOT"`. It reports `graphUpdated=true` when it wrote a new graph (cosmetic/irrelevant changes) and `graphUpdated=false` for generated-artifact-only commits. Publish generation history with `GITHUB_WORKSPACE="$PROJECT_ROOT" UA_GRAPH_PATH="$UA_DIR/knowledge-graph.json" node "$PLUGIN_ROOT/scripts/generation/publish-graph.mjs"` only when `graphUpdated=true`. Without `--review`, report zero LLM tokens spent and **STOP**. With explicit `--review`, copy `$UA_DIR/knowledge-graph.json` to `$UA_DIR/intermediate/assembled-graph.json` and jump to the `--review` graph-reviewer path in Phase 6 instead of stopping. |
+   | `SKIP` | Run `node "<SKILL_DIR>/finalize-incremental.mjs" "$PROJECT_ROOT"`. It reports `graphUpdated=true` when it wrote a new graph (cosmetic/irrelevant changes) and `graphUpdated=false` for generated-artifact-only commits. Publish generation history with `UA_PROJECT_ROOT="$PROJECT_ROOT" UA_ANALYSIS_MODE=incremental UA_GRAPH_PATH="$UA_DIR/knowledge-graph.json" node "$PLUGIN_ROOT/scripts/generation/publish-graph.mjs"` only when `graphUpdated=true`. Without `--review`, report zero LLM tokens spent and **STOP**. With explicit `--review`, copy `$UA_DIR/knowledge-graph.json` to `$UA_DIR/intermediate/assembled-graph.json` and jump to the `--review` graph-reviewer path in Phase 6 instead of stopping. |
    | `PARTIAL_UPDATE` | Skip Phase 0.5 and Phase 1; continue with the incremental Phase 1.5/2 path. |
    | `ARCHITECTURE_UPDATE` | Skip Phase 0.5 and Phase 1; continue with incremental analysis, then rerun Phase 4 and Phase 5. |
    | `FULL_UPDATE` | Switch to the existing full pipeline beginning at Phase 0.5. Do not patch fingerprints or metadata from the incremental helper. |
@@ -738,7 +738,8 @@ After the applicable Phase 4/5 work is complete, finalize either incremental act
 
 ```bash
 node "<SKILL_DIR>/finalize-incremental.mjs" "$PROJECT_ROOT"
-GITHUB_WORKSPACE="$PROJECT_ROOT" \
+UA_PROJECT_ROOT="$PROJECT_ROOT" \
+UA_ANALYSIS_MODE=incremental \
 UA_GRAPH_PATH="$UA_DIR/knowledge-graph.json" \
 node "$PLUGIN_ROOT/scripts/generation/publish-graph.mjs"
 ```
@@ -960,7 +961,8 @@ Report to the user: `[Phase 7/7] Saving knowledge graph...`
 **Publish immutable generation history.** After the graph is saved and validated, register this successful generation before writing `meta.json`. The publisher records the repository identity, selected ref, exact commit SHA, analyzer/schema versions, trigger, timestamps and graph checksum. It writes the immutable generation first and moves `latest.json` only after read-back and validation succeed.
 
 ```bash
-GITHUB_WORKSPACE="$PROJECT_ROOT" \
+UA_PROJECT_ROOT="$PROJECT_ROOT" \
+UA_ANALYSIS_MODE=full \
 UA_GRAPH_PATH="$UA_DIR/knowledge-graph.json" \
 node "$PLUGIN_ROOT/scripts/generation/publish-graph.mjs"
 ```
