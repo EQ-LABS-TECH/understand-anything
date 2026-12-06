@@ -739,6 +739,17 @@ server.registerTool(
       const key = `${repository}::${branch ?? "ua-graphs"}::${remote.manifest.generationId}`;
       let root = remoteDashboardRoots.get(key);
       if (!root) {
+        const recentGenerations = await listPublishedGenerations(repository, {
+          branch,
+          token: process.env.UA_GRAPH_READ_TOKEN,
+          limit: 10,
+        });
+        const loadedGenerations = await Promise.all(recentGenerations.map((manifest) =>
+          fetchPublishedGeneration(repository, manifest.generationId, {
+            branch,
+            token: process.env.UA_GRAPH_READ_TOKEN,
+          }),
+        ));
         root = fs.mkdtempSync(path.join(os.tmpdir(), "ua-remote-dashboard-"));
         const dataDir = path.join(root, ".ua");
         fs.mkdirSync(dataDir, { recursive: true });
@@ -747,17 +758,8 @@ server.registerTool(
           JSON.stringify(remote.graph, null, 2) + "\\n",
           "utf8",
         );
-        const recentGenerations = await listPublishedGenerations(repository, {
-          branch,
-          token: process.env.UA_GRAPH_READ_TOKEN,
-          limit: 10,
-        });
-        for (const manifest of recentGenerations) {
-          const generation = await fetchPublishedGeneration(repository, manifest.generationId, {
-            branch,
-            token: process.env.UA_GRAPH_READ_TOKEN,
-          });
-          const generationDir = path.join(dataDir, "generations", manifest.generationId);
+        for (const generation of loadedGenerations) {
+          const generationDir = path.join(dataDir, "generations", generation.manifest.generationId);
           fs.mkdirSync(generationDir, { recursive: true });
           fs.writeFileSync(
             path.join(generationDir, "knowledge-graph.json"),
