@@ -33,8 +33,11 @@ function validateRemoteLocation(repository: string, branch: string): void {
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
     throw new Error("repository must use owner/name format");
   }
-  if (!/^[A-Za-z0-9._-]+$/.test(branch)) {
-    throw new Error("storage branch must be a simple branch name");
+  const branchSegments = branch.split("/");
+  if (!/^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/.test(branch)
+    || branchSegments.some((segment) => segment.startsWith(".")
+      || segment.endsWith(".") || segment.endsWith(".lock") || segment === "..")) {
+    throw new Error("storage branch must be a valid branch name");
   }
 }
 
