@@ -180,6 +180,12 @@ describe("graph generations", () => {
     expect(loadLatestGeneration(root)?.manifest.generationId).toBe(saved.generationId);
   });
 
+  it("rejects a latest pointer to a missing generation", () => {
+    const saved = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    rmSync(join(root, ".ua", "generations", saved.generationId), { recursive: true });
+    expect(() => loadLatestGeneration(root)).toThrow(/references a missing generation/);
+  });
+
   it("rejects an invalid latest pointer timestamp", () => {
     publishGeneration(root, graph("commit-1"), provenance("commit-1"));
     writeFileSync(
