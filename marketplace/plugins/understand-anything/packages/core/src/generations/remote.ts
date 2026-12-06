@@ -156,6 +156,10 @@ export async function listPublishedGenerations(
 ): Promise<GenerationManifest[]> {
   const branch = options.branch ?? "ua-graphs";
   validateRemoteLocation(repository, branch);
+  const limit = options.limit ?? 50;
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    throw new Error("remote history limit must be an integer between 1 and 100");
+  }
   const fetcher = options.fetcher ?? fetch;
   const apiBase = `https://api.github.com/repos/${repository}/contents/generations?ref=${encodeURIComponent(branch)}`;
   const headers: Record<string, string> = {
@@ -175,7 +179,7 @@ export async function listPublishedGenerations(
     .filter((entry) => entry.type === "dir" && typeof entry.name === "string"
       && GENERATION_ID_PATTERN.test(entry.name))
     .sort((a, b) => b.name!.localeCompare(a.name!))
-    .slice(0, options.limit ?? 50);
+    .slice(0, limit);
   const manifests = await Promise.all(generationEntries.map(async (entry) => {
       const response = await readFile(`generations/${entry.name}/manifest.json`);
       if (!response.ok) throw new Error(`Remote generation manifest unavailable: ${entry.name}`);
