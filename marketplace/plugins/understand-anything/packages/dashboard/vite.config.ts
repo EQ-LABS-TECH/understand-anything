@@ -381,6 +381,9 @@ export function createDataEndpointsMiddleware(
   return (req, res, next) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1:5173");
     const pathname = url.pathname;
+    if (pathname === "/graph-history.json" || pathname === "/graph-diff.json") {
+      res.setHeader("Cache-Control", "no-store");
+    }
     const isProtectedEndpoint =
       pathname === "/knowledge-graph.json" ||
       pathname === "/domain-graph.json" ||
