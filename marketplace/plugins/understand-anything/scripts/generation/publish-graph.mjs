@@ -58,5 +58,12 @@ const manifest = publishGeneration(projectRoot, graph, {
 });
 
 const retention = Number.parseInt(process.env.UA_GENERATION_RETENTION ?? "50", 10);
-const removed = pruneGenerations(projectRoot, retention);
-process.stdout.write(JSON.stringify({ manifest, removedGenerations: removed }, null, 2) + "\n");
+const warnings = [];
+let removed = [];
+try {
+  removed = pruneGenerations(projectRoot, retention);
+} catch (error) {
+  warnings.push(`Generation published, but retention cleanup failed: ${error.message}`);
+  process.stderr.write(`Warning: ${warnings[warnings.length - 1]}\n`);
+}
+process.stdout.write(JSON.stringify({ manifest, removedGenerations: removed, warnings }, null, 2) + "\n");
