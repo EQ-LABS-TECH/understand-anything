@@ -176,9 +176,23 @@ describe("fetchLatestPublishedGraph", () => {
     expect(diff.nodes.removed).toEqual([]);
   });
 
+  it("accepts namespaced storage branches", async () => {
+    let requestedUrl = "";
+    const fetcher = (async (input: string | URL | Request) => {
+      requestedUrl = String(input);
+      return new Response("not found", { status: 404 });
+    }) as typeof fetch;
+
+    await expect(fetchLatestPublishedGraph("owner/repo", {
+      branch: "artifacts/graphs",
+      fetcher,
+    })).rejects.toThrow(/Unable to read latest graph pointer/);
+    expect(requestedUrl).toContain("ref=artifacts%2Fgraphs");
+  });
+
   it("rejects invalid repository and branch identifiers", async () => {
     await expect(fetchLatestPublishedGraph("../repo")).rejects.toThrow(/owner\/name/);
-    await expect(fetchLatestPublishedGraph("owner/repo", { branch: "refs/heads/main" }))
-      .rejects.toThrow(/simple branch name/);
+    await expect(fetchLatestPublishedGraph("owner/repo", { branch: "../main" }))
+      .rejects.toThrow(/valid branch name/);
   });
 });
