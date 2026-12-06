@@ -3,7 +3,7 @@ id: UA-DOC-001
 title: Arquitectura de generación y publicación del grafo de repositorios
 version: 0.1.0
 status: in-progress
-owner: Understand Anything maintainers
+owner: Mantenedores de Understand Anything
 created: 2026-12-05
 updated: 2026-12-06
 review_due: 2027-03-05
@@ -324,7 +324,7 @@ La arquitectura amplía el flujo de análisis local actual en lugar de reemplaza
 - El dashboard actual consume los datos del grafo generado y permanece separado del análisis del repositorio.
 - El paquete MCP actual expone capacidades orientadas al grafo para agentes compatibles con MCP; el punto de entrada de análisis manual y el resolvedor de grafos remotos deben añadirse mediante contratos explícitos, sin duplicar la lógica de análisis.
 
-La implementación debe verificar las API actuales de los paquetes y los contratos de los workflows antes de seleccionar módulos, rutas de archivos o nombres de comandos exactos. Esta especificación define el comportamiento objetivo; no afirma que la publicación remota o el almacenamiento histórico de grafos ya existan.
+La implementación concreta adoptada se registra en la sección 16. La existencia del código y la validación satisfactoria son estados distintos: las etapas solo deben declararse completadas cuando sus pruebas y verificaciones correspondientes hayan aportado evidencia.
 
 ## 16. Estado de implementación
 
