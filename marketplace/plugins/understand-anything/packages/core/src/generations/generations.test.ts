@@ -105,6 +105,35 @@ describe("graph generations", () => {
     expect(diff.nodes.removed).toEqual([]);
   });
 
+  it("does not report unchanged edges as modified", () => {
+    const firstGraph = graph("commit-1");
+    firstGraph.nodes.push({
+      id: "function:src/index.ts:run",
+      type: "function",
+      name: "run",
+      filePath: "src/index.ts",
+      summary: "Run",
+      tags: [],
+      complexity: "simple",
+    });
+    firstGraph.edges.push({
+      source: "file:src/index.ts",
+      target: "function:src/index.ts:run",
+      type: "contains",
+      direction: "forward",
+      weight: 1,
+    });
+    const first = publishGeneration(root, firstGraph, provenance("commit-1"));
+
+    const secondGraph = graph("commit-2");
+    secondGraph.nodes.push(...firstGraph.nodes.slice(1));
+    secondGraph.edges.push(...firstGraph.edges);
+    const second = publishGeneration(root, secondGraph, provenance("commit-2"));
+    const diff = compareGenerations(root, first.generationId, second.generationId);
+
+    expect(diff.edges).toEqual({ added: [], removed: [], changed: [] });
+  });
+
   it("detects checksum tampering", () => {
     const saved = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
     writeFileSync(
