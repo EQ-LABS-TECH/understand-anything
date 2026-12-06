@@ -13,7 +13,7 @@ This documentation is part of the distributable plugin. It must remain usable wh
 ## Portability rules
 
 - Treat the directory containing this file as `{PLUGIN_ROOT}`.
-- Resolve all paths in this documentation relative to `{PLUGIN_ROOT}), unless a command explicitly changes directory.
+- Resolve all paths in this documentation relative to `{PLUGIN_ROOT}`, unless a command explicitly changes directory.
 - Do not assume the plugin is located under a particular marketplace, monorepo, organization, or repository.
 - Do not use files outside `{PLUGIN_ROOT}` as prerequisites for installing, configuring, using, or developing the plugin.
 - Keep repository-wide policies, release governance, deployment infrastructure, benchmarks, and project history in the containing project's documentation.
