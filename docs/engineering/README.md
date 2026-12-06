@@ -7,6 +7,33 @@ Este directorio contiene los planes de ingeniería y las especificaciones técni
 
 Estos documentos conservan el historial de ingeniería y el contexto de diseño. No sustituyen la implementación vigente, los contratos de los paquetes ni la documentación operativa normativa de las demás secciones de `docs/`.
 
+## Tipos documentales
+
+Los identificadores siguientes clasifican documentos por su propósito. Se utilizan en el segmento `TIPO` de la nomenclatura `UA-TIPO-NNN_Titulo_En_Title_Case.md`.
+
+| Identificador | Tipo | Uso |
+| --- | --- | --- |
+| `ARC` | Arquitectura | Describe la estructura del sistema, sus componentes, responsabilidades, límites, interacciones y principios arquitectónicos. |
+| `CON` | Contratos | Define interfaces, formatos, esquemas, protocolos y acuerdos de compatibilidad entre componentes o integraciones. |
+| `ADR` | Registro de decisiones de arquitectura | Registra una decisión arquitectónica, su contexto, las alternativas consideradas y sus consecuencias. |
+| `IMP` | Implementación | Describe planes, tareas, secuencias y seguimiento necesarios para implementar cambios técnicos. |
+| `PROD` | Producción | Documenta la operación del producto en entornos de producción: despliegues, configuración operativa, disponibilidad, observabilidad, recuperación y gestión de versiones en producción. |
+| `RFC` | Solicitud de comentarios | Propone cambios o iniciativas para revisión y discusión antes de tomar una decisión o iniciar su implementación. |
+| `RUN` | Procedimientos operativos | Define procedimientos paso a paso para ejecutar tareas operativas recurrentes o responder a situaciones conocidas. |
+| `SEC` | Seguridad | Establece requisitos, controles, análisis y prácticas de seguridad del proyecto y sus componentes. |
+| `STD` | Estándares | Define reglas, convenciones y criterios normativos que deben seguir los documentos, procesos o componentes incluidos en su alcance. |
+| `VAL` | Validación | Registra planes, resultados, informes y evidencias que demuestran la validación de requisitos, cambios o entregables. |
+
+### Criterios de clasificación
+
+- Se asigna el tipo según el propósito principal del documento, no según el equipo que lo redacta ni la tecnología que describe.
+- `ADR` registra decisiones; `RFC` presenta propuestas todavía sujetas a revisión.
+- `IMP` guía la ejecución de cambios; `VAL` conserva la evidencia de que esos cambios cumplen los criterios establecidos.
+- `PROD` cubre el comportamiento y la gestión del producto en producción; `RUN` contiene instrucciones operativas ejecutables. Un procedimiento puede estar relacionado con producción sin convertirse por ello en un documento `PROD`.
+- `CON` especifica contratos verificables entre componentes; `ARC` explica la arquitectura y sus relaciones.
+- Los tipos se aplican cuando existe contenido que justifica su uso. No es obligatorio crear documentos de todos los tipos ni mantener directorios vacíos.
+- Si un documento aborda varios temas, se utiliza el tipo que representa su objetivo principal y se enlazan los documentos complementarios cuando corresponda.
+
 ## Convenciones de portabilidad
 
 Esta documentación pertenece al proyecto Understand Anything, no al repositorio que eventualmente lo contenga. Debe seguir siendo útil cuando el proyecto se traslade, se integre o se incorpore a otro repositorio.
