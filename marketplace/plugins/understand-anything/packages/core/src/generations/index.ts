@@ -14,6 +14,7 @@ import {
 import { join } from "node:path";
 import type { KnowledgeGraph } from "../types.js";
 import { validateGraph } from "../schema.js";
+import { resolveUaDir } from "../persistence/index.js";
 
 const GENERATIONS_DIR = "generations";
 const LATEST_FILE = "latest.json";
@@ -77,7 +78,7 @@ function atomicJson(path: string, value: unknown): void {
 }
 
 function generationsPath(projectRoot: string): string {
-  return join(projectRoot, ".ua", GENERATIONS_DIR);
+  return join(resolveUaDir(projectRoot), GENERATIONS_DIR);
 }
 
 export function publishGeneration(
@@ -131,7 +132,7 @@ export function publishGeneration(
       commitSha: provenance.commitSha,
       updatedAt: provenance.completedAt,
     };
-    atomicJson(join(projectRoot, ".ua", LATEST_FILE), pointer);
+    atomicJson(join(resolveUaDir(projectRoot), LATEST_FILE), pointer);
     return manifest;
   } catch (error) {
     // An incomplete generation is not addressable through latest.
