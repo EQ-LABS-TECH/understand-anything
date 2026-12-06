@@ -50,8 +50,14 @@ jobs:
             echo "Rejected stale graph run: analyzed=$SOURCE_SHA current=$REMOTE_SHA" >&2
             exit 1
           fi
+          if [ -d .understand-anything ]; then
+            UA_DIR_NAME=.understand-anything
+          else
+            UA_DIR_NAME=.ua
+          fi
           echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
           echo "ref=$REQUESTED_REF" >> "$GITHUB_OUTPUT"
+          echo "ua_dir=$UA_DIR_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Checkout Understand Anything analyzer
         uses: actions/checkout@v7
@@ -111,9 +117,9 @@ jobs:
       - name: Restore previous generations into the source workspace
         run: |
           set -euo pipefail
-          mkdir -p source/.ua/generations
+          mkdir -p "source/${{ steps.source.outputs.ua_dir }}/generations"
           if [ -d storage/generations ]; then
-            cp -a storage/generations/. source/.ua/generations/
+            cp -a storage/generations/. "source/${{ steps.source.outputs.ua_dir }}/generations/"
           fi
 
       - name: Publish immutable generation and update latest
@@ -126,7 +132,7 @@ jobs:
           UA_SOURCE_SHA: ${{ steps.source.outputs.sha }}
           UA_ANALYZER_VERSION: 2.9.8
           UA_GENERATION_RETENTION: ${{ vars.UA_GRAPH_GENERATION_RETENTION || '50' }}
-          UA_GRAPH_PATH: .ua/knowledge-graph.json
+          UA_GRAPH_PATH: ${{ steps.source.outputs.ua_dir }}/knowledge-graph.json
         run: node scripts/generation/publish-graph.mjs
 
       - name: Recheck source HEAD before publishing pointer
@@ -150,8 +156,8 @@ jobs:
           set -euo pipefail
           rm -rf storage/generations
           mkdir -p storage/generations
-          cp -a source/.ua/generations/. storage/generations/
-          cp source/.ua/latest.json storage/latest.json
+          cp -a "source/${{ steps.source.outputs.ua_dir }}/generations/." storage/generations/
+          cp "source/${{ steps.source.outputs.ua_dir }}/latest.json" storage/latest.json
           cd storage
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
