@@ -84,7 +84,7 @@ const sourceFiles = candidates
   .filter(file => plugins.getPluginForFile(file.relativePath) !== null)
   .sort((a, b) => a.relativePath.localeCompare(b.relativePath));
 
-const projectName = basename(projectRoot);
+const projectName = process.env.GITHUB_REPOSITORY?.split("/").pop() || basename(projectRoot);
 const builder = new GraphBuilder(projectName, currentCommit, languageRegistry);
 const fileSet = new Set(sourceFiles.map(file => file.relativePath));
 const analyzed = [];
