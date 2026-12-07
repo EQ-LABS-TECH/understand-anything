@@ -1,0 +1,56 @@
+import { describe, expect, it, vi } from "vitest";
+import { runCommand } from "./run-command.mjs";
+
+describe("runCommand", () => {
+  it.each(["pnpm", "npm"])("uses the Windows command processor for %s shims", (command) => {
+    const spawn = vi.fn(() => ({ status: 0, stdout: "10.6.2\n", stderr: "" }));
+
+    const output = runCommand(command, ["--version"], {
+      capture: true,
+      platform: "win32",
+      spawn,
+    });
+
+    expect(spawn).toHaveBeenCalledWith(
+      command,
+      ["--version"],
+      expect.objectContaining({
+        shell: true,
+        stdio: ["ignore", "pipe", "pipe"],
+      }),
+    );
+    expect(output).toBe("10.6.2");
+  });
+
+  it("does not use a shell for direct executables on Windows", () => {
+    const spawn = vi.fn(() => ({ status: 0, stdout: "tar version\n", stderr: "" }));
+
+    runCommand("tar", ["--version"], {
+      capture: true,
+      platform: "win32",
+      spawn,
+    });
+
+    expect(spawn).toHaveBeenCalledWith(
+      "tar",
+      ["--version"],
+      expect.objectContaining({ shell: false }),
+    );
+  });
+
+  it("does not use a shell for pnpm on non-Windows platforms", () => {
+    const spawn = vi.fn(() => ({ status: 0, stdout: "10.6.2\n", stderr: "" }));
+
+    runCommand("pnpm", ["--version"], {
+      capture: true,
+      platform: "linux",
+      spawn,
+    });
+
+    expect(spawn).toHaveBeenCalledWith(
+      "pnpm",
+      ["--version"],
+      expect.objectContaining({ shell: false }),
+    );
+  });
+});
