@@ -22,6 +22,24 @@ describe("runCommand", () => {
     expect(output).toBe("10.6.2");
   });
 
+  it("returns captured output without throwing when allowFailure is enabled", () => {
+    const spawn = vi.fn(() => ({ status: 1, stdout: "", stderr: "not found" }));
+
+    const output = runCommand("npm", ["view", "missing-package@1.0.0", "version"], {
+      capture: true,
+      allowFailure: true,
+      platform: "win32",
+      spawn,
+    });
+
+    expect(output).toBe("");
+    expect(spawn).toHaveBeenCalledWith(
+      "npm",
+      ["view", "missing-package@1.0.0", "version"],
+      expect.objectContaining({ shell: true }),
+    );
+  });
+
   it("does not use a shell for direct executables on Windows", () => {
     const spawn = vi.fn(() => ({ status: 0, stdout: "tar version\n", stderr: "" }));
 
