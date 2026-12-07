@@ -100,6 +100,11 @@ const shRows = parseShPlatforms(installSh);
 const ps1Rows = parsePs1Platforms(installPs1);
 
 describe('installer platform table consistency', () => {
+  it('keeps the shared uninstall override in the help comments, not as a shell command', () => {
+    expect(installSh).toMatch(/^#\s+UA_FORCE_UNINSTALL_SHARED=1\s+Also remove shared Agent Skills and plugin-root links$/m);
+    expect(installSh).not.toMatch(/^\s+UA_FORCE_UNINSTALL_SHARED=1\s+Also remove shared Agent Skills and plugin-root links$/m);
+  });
+
   // Guard against the parsers silently matching nothing (e.g. after a
   // formatting change in either script): a regex mismatch must fail loudly
   // here, not let the comparison tests pass vacuously on two empty lists.
