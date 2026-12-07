@@ -438,8 +438,13 @@ export function createDataEndpointsMiddleware(
       try {
         sendJson(res, 200, compareGenerationGraphs(from, to));
       } catch (err) {
-        const error = err instanceof Error ? err as Error & { statusCode?: number } : new Error(String(err));
-        sendJson(res, error.statusCode ?? 500, { error: error.message });
+        const message = err instanceof Error ? err.message : String(err);
+        const statusCode =
+          typeof err === "object" && err !== null
+          && "statusCode" in err && typeof err.statusCode === "number"
+            ? err.statusCode
+            : 500;
+        sendJson(res, statusCode, { error: message });
       }
       return;
     }
