@@ -1,12 +1,14 @@
 # Diagnóstico y contrato de distribución independiente
 
-- Fecha: 2026-12-04
+- Fecha de creación: 2026-12-04
+- Última actualización: 2026-12-07
 - Repositorio: `EQ-LABS-TECH/understand-anything`
-- Rama de trabajo: `feat/distribution-independence`
-- Base: `ba57e115331cd33290602c7e3ba2a3a9cc66369f`
+- Rama de referencia original: `feat/distribution-independence`
+- Rama de trabajo actual de la corrección: `fix/mcp-remote-dashboard-history-newline`
+- Commit de inicio de esta revisión: `bdbd635a64bd815cfa74488a6e825553e2c01fa3`
 - Alcance: auditoría de empaquetado, instalación y desacoplamiento del monorepo.
 
-## Estado actual tras la migración a la raíz (2026-12-05)
+## Estructura del repositorio tras la migración a la raíz (2026-12-05)
 
 La rama `feat/distribution-independence` deja el contenido versionado directamente en la raíz Git; no existe una carpeta `source/` anidada.
 
@@ -235,7 +237,7 @@ Las dependencias runtime del tarball publicado deben contener versiones/rangos e
 
 ## 8. Límites y bloqueos operativos pendientes
 
-Este diagnóstico es estático y se basa en manifiestos, código e instrucciones versionados. No se ejecutaron instalaciones, builds, tests, empaquetados ni publicaciones.
+El diagnóstico inicial fue estático. Las validaciones ejecutadas posteriormente y los bloqueos aún abiertos se registran en la sección 9.21; los resultados locales del plugin no sustituyen las pruebas de empaquetado ni las instalaciones externas.
 
 Las decisiones de arquitectura están cerradas y registradas en la sección 9.18. No quedan alternativas técnicas abiertas. Permanecen bloqueos operativos para completar el release:
 
@@ -255,7 +257,7 @@ Estos puntos son configuración, publicación y validación; no requieren reabri
 - Se añadió el lifecycle `prepack` al manifiesto de `@understand-anything/core`.
 - El comando ejecutado por ese lifecycle es `pnpm run build`, que genera `dist/` antes de crear el tarball o publicar el paquete.
 - Esto reduce el riesgo de generar un paquete vacío o incompleto cuando el empaquetado se ejecuta sin un build previo explícito.
-- La modificación está versionada en la rama `feat/distribution-independence`.
+- La modificación pertenece a la implementación histórica de distribución registrada en la rama `feat/distribution-independence`.
 - **Pendiente de validación:** ejecutar `pnpm pack` y comprobar el contenido del tarball en un entorno con dependencias instaladas. No se afirma que el empaquetado haya sido probado.
 
 ### 9.2 Documentación del Viewer
@@ -338,11 +340,11 @@ Estos puntos son configuración, publicación y validación; no requieren reabri
 
 - El README de MCP documenta el flujo npm independiente y separa el desarrollo desde el workspace. El contrato MCP–Viewer está implementado en manifiestos y resolución runtime; falta publicar los paquetes y validar la instalación externa.
 - Los ejemplos de configuración MCP y sus enlaces de documentación se actualizaron a las rutas actuales del repositorio.
-- Copilot CLI instala `source/` como raíz del plugin porque allí se encuentra `source/.github/plugin/plugin.json`; las rutas `skills` y `agents` del manifiesto resuelven los recursos compartidos bajo `source/marketplace/plugins/understand-anything/`.
-- VS Code instala la carpeta local `source/` mediante `Chat: Install Plugin from Source`; su descubrimiento documentado reconoce el manifiesto Claude `source/.claude-plugin/plugin.json`, no `.copilot-plugin/plugin.json`.
-- Cursor requiere copiar el contenido de `source/` a `~/.cursor/plugins/local/understand-anything/`, porque `.cursor-plugin/plugin.json` está dentro de `source/` y no en la raíz del repositorio.
-- Se actualizaron en los nueve README las instrucciones de instalación de Cursor y VS Code para usar el plugin root real `source/`, además del comando de instalación de Copilot CLI.
-- El README raíz identifica `source/.github/` como ubicación actual de los workflows y plantillas, sin presentarla como configuración activa en la raíz del repositorio.
+- Copilot CLI instala la raíz del repositorio porque allí se encuentra `.github/plugin/plugin.json`; las rutas `skills` y `agents` del manifiesto resuelven los recursos compartidos bajo `marketplace/plugins/understand-anything/`.
+- VS Code instala la carpeta raíz local mediante `Chat: Install Plugin from Source`; su descubrimiento documentado reconoce el manifiesto Claude `.claude-plugin/plugin.json`, no `.copilot-plugin/plugin.json`.
+- Cursor requiere copiar el contenido de la raíz del repositorio a `~/.cursor/plugins/local/understand-anything/`, donde queda disponible `.cursor-plugin/plugin.json`.
+- Se actualizaron en los nueve README las instrucciones de instalación de Cursor y VS Code para usar la raíz real del repositorio, además del comando de instalación de Copilot CLI.
+- El README raíz identifica `.github/` como ubicación activa de los workflows y plantillas.
 - El bootstrap comprueba `node_modules/@understand-anything/core/dist/index.js` y el árbol de dependencias de producción; si falta, instala Core desde npm con `npm install --omit=dev --no-package-lock --no-audit --no-fund`. No ejecuta pnpm ni compila Core durante el uso normal. En un workspace de desarrollo, la ausencia de `dist/` produce una instrucción explícita para compilar Core localmente. El paquete Core debe publicarse antes de que el bootstrap funcione fuera del workspace.
 - El workspace habilita el enlace local por rango de versión para mantener el desarrollo con pnpm mientras el plugin usa el paquete publicado. Ambos workspaces fijan la misma versión de pnpm con integrity hash.
 - La Skill de Dashboard obtiene la versión del Viewer desde `packages/viewer/package.json`, no desde la versión del plugin, respetando el versionado independiente de los paquetes.
@@ -382,10 +384,10 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 
 ### 9.14 ChatGPT y Grok Build como plataformas objetivo
 
-- Se incorpora un manifiesto portátil Agent Plugins en `source/marketplace/plugins/understand-anything/plugin.json`, junto a la implementación compartida. El formato estándar descubre las Skills del directorio `skills/` sin duplicarlas.
-- Se incorpora el marketplace local del repositorio en `source/.agents/plugins/marketplace.json`; la ruta del plugin es relativa a la raíz seleccionada del marketplace (`source/`). En clientes de escritorio, el marketplace local se configura en `~/.codex/config.toml` con `source_type = "local"` y una ruta absoluta a `source/`. Para importación administrada desde GitHub, el administrador selecciona el repositorio y establece Path = `source`.
+- Se incorpora un manifiesto portátil Agent Plugins en `marketplace/plugins/understand-anything/plugin.json`, junto a la implementación compartida. El formato estándar descubre las Skills del directorio `skills/` sin duplicarlas.
+- Se incorpora el marketplace local del repositorio en `.agents/plugins/marketplace.json`; la ruta del plugin es relativa a la raíz seleccionada del marketplace (`.`). En clientes de escritorio, el marketplace local se configura en `~/.codex/config.toml` con `source_type = "local"` y una ruta absoluta a la raíz del repositorio. Para importación administrada desde GitHub, el administrador selecciona el repositorio y establece Path = `.`.
 - El alcance de ChatGPT es el paquete portátil de Skills. Hooks y subagentes específicos no forman parte de ese formato. MCP se distribuye por separado como paquete npm y no forma parte del plugin portátil de ChatGPT.
-- Grok Build Agents Window admite el formato `.cursor-plugin/plugin.json`; se documenta la misma instalación local por copia de `source/` que Cursor, en `~/.cursor/plugins/local/understand-anything/`.
+- Grok Build Agents Window admite el formato `.cursor-plugin/plugin.json`; se documenta la misma instalación local por copia de la raíz del repositorio que Cursor, en `~/.cursor/plugins/local/understand-anything/`.
 - Grok Build Terminal UI reconoce Skills globales en `~/.agents/skills/`; se incorpora el identificador `grok` a ambos instaladores para instalar las Skills sin afirmar que esa vía instala el plugin completo.
 - Grok Build Terminal UI también documenta compatibilidad con plugins Claude Code, pero no se cambia el instalador para registrar marketplaces o instalar plugins completos sin un flujo explícito y validado.
 - **Pendiente de validación:** instalar el marketplace en ChatGPT Desktop, comprobar el descubrimiento de Skills y validar el plugin local en Grok Build Agents Window y Terminal UI. No se ejecutaron pruebas ni instalaciones en esta etapa.
@@ -446,7 +448,7 @@ Las siguientes decisiones sustituyen las alternativas abiertas de la sección 8:
 Se incorpora `pnpm release:stage` como flujo manual de release. Ejecuta `pnpm release:stage -- --dry-run` para validar builds, pruebas, tarballs y metadatos sin escribir en npm; utiliza `pnpm release:stage -- --confirm-stage` solo cuando se quiera enviar los paquetes a staging. El script:
 
 1. exige Node.js `>=22.14.0`, la versión de pnpm fijada con integrity hash en ambos workspaces y la utilidad `tar`; el modo `--confirm-stage` también exige npm CLI `>=11.15.0`;
-2. instala con lockfile congelado y valida el workspace `source/` (lint, tests y build de homepage), luego instala y valida el workspace del plugin con `pnpm run validate`;
+2. instala con lockfile congelado y valida el workspace raíz del repositorio (lint, tests y build de homepage), luego instala y valida el workspace del plugin con `pnpm run validate`;
 3. empaqueta cada componente en el orden de dependencias;
 4. inspecciona el manifiesto de cada tarball para rechazar dependencias `workspace:` y scripts de ciclo de vida que puedan ejecutarse durante la instalación del consumidor (`preinstall`, `install`, `postinstall`, `prepare`, `prepublish`, `predependencies`, `dependencies`, `postdependencies`); conserva `prepack`, que es necesario para generar los artefactos antes de empaquetar;
 5. verifica README y LICENSE, binarios WASM, `BUILD.md`, `.swift-grammar-pin`, `dist/`, ejecutables y recursos del Viewer; También confirma que todos los entry points declarados en `main`, `types`, `bin` y `exports` existan dentro del tarball; `prepack` se conserva para el ciclo de empaquetado y no se ejecuta al instalar el tarball publicado desde npm;
@@ -459,10 +461,39 @@ Se incorpora `pnpm release:stage` como flujo manual de release. Ejecuta `pnpm re
 
 ### 9.20 Cierre de Devin, Trae y rutas configurables
 
-- Devin tiene manifiesto nativo en `marketplace/plugins/understand-anything/.devin-plugin/plugin.json`, con nombre y versión alineados al plugin compartido. El plugin registra hooks de ciclo de vida en `hooks.json` en la raíz (formato Devin, sin wrapper `hooks`) y conserva los agentes en `agents/`; los scripts referencian el directorio del plugin mediante `CLAUDE_PLUGIN_ROOT`. La instalación global documentada es `devin plugins install EQ-LABS-TECH/understand-anything#source/marketplace/plugins/understand-anything`; el instalador genérico conserva `devin` como modalidad de Skills globales en `~/.agents/skills`; el plugin nativo es la modalidad completa.
+- Devin tiene manifiesto nativo en `marketplace/plugins/understand-anything/.devin-plugin/plugin.json`, con nombre y versión alineados al plugin compartido. El plugin registra hooks de ciclo de vida en `hooks.json` en la raíz (formato Devin, sin wrapper `hooks`) y conserva los agentes en `agents/`; los scripts referencian el directorio del plugin mediante `CLAUDE_PLUGIN_ROOT`. La instalación global documentada es `devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything`; el instalador genérico conserva `devin` como modalidad de Skills globales en `~/.agents/skills`; el plugin nativo es la modalidad completa.
 - Devin descubre Skills de proyecto en `.agents/skills/<skill-name>/SKILL.md`; la distribución global mediante plugin añade namespace y permite distribuir hooks/agentes del bundle.
 - Trae CN usa `~/.trae-cn/skills/` para Skills globales y `.trae/skills/` para Skills de proyecto, según [documentación oficial de Trae CN](https://docs.trae.cn/ide_skills). Trae internacional usa `~/.trae/skills/` global y `.trae/skills/` de proyecto; se conserva el ID `trae` separado de `trae-cn`, conforme a la [comunidad oficial de Trae](https://forum.trae.cn/t/topic/2395).
 - Ambos instaladores admiten `UA_SKILLS_DIR` para dirigir la instalación/desinstalación de la plataforma seleccionada a una raíz explícita. El usuario debe mantener el mismo valor en ambos comandos.
 - Kimi respeta `KIMI_CODE_HOME` y usa su subdirectorio `skills/`; sin variable, conserva `~/.kimi-code/skills/`.
 - OpenClaw y Nanobot mantienen sus destinos predeterminados. Para OpenClaw, un override debe estar ya declarado como raíz de Skills cargada por el producto; para Nanobot, debe ser el subdirectorio `skills/` del workspace efectivo. El instalador no modifica configuración ajena ni intenta inferir un workspace ambiguo.
 - La prueba de consistencia de los instaladores cubre los IDs, rutas predeterminadas, override explícito, variable de Kimi y manifiesto Devin. No se ejecutó la suite: las verificaciones siguen pendientes hasta la fase autorizada de validación.
+
+
+### 9.21 Registro de validación y pendientes (2026-12-07)
+
+Esta sección prevalece sobre las notas de validación pendientes de las subsecciones anteriores cuando exista evidencia posterior. Las descripciones históricas se conservan para trazabilidad.
+
+**Validación local ejecutada en `fix/mcp-remote-dashboard-history-newline`:**
+
+- `pnpm --filter @understand-anything/mcp test`: 3 archivos y 18 pruebas aprobadas.
+- `pnpm validate`: builds de Core, Dashboard, Viewer y TypeScript correctos; Core 49 archivos / 1082 pruebas aprobadas / 1 omitida; Dashboard 20 archivos / 135 pruebas aprobadas; Viewer 1 archivo / 12 pruebas aprobadas; MCP 3 archivos / 18 pruebas aprobadas; suite del plugin 23 archivos / 616 pruebas aprobadas / 11 omitidas.
+- La corrección de snapshots históricos MCP conserva el salto de línea final, coincide con el SHA-256 del manifiesto y produce JSON legible; la prueba específica está incluida en las 18 pruebas MCP.
+- Se corrigió una línea de ayuda sin comentar en `install.sh`, que intentaba ejecutar el texto descriptivo como comando; se añadió una prueba de regresión al harness raíz. Esa prueba todavía no se ha ejecutado.
+
+**Pendientes que siguen abiertos y evidencia requerida:**
+
+| Área | Estado | Evidencia necesaria para cerrar |
+| --- | --- | --- |
+| Workspace raíz | Pendiente | Ejecutar `pnpm lint`, `pnpm test` y `pnpm build` en esta rama. |
+| CI multiplataforma | Pendiente | Checks de GitHub Actions en Linux y Windows asociados al PR. No existen ejecuciones para esta rama mientras no se abra PR. |
+| Empaquetado npm | Pendiente | Ejecutar `pnpm release:stage -- --dry-run`; inspeccionar los seis tarballs y sus manifiestos, entry points, binarios y licencias. |
+| Instalación externa | Pendiente | Instalar Core, Skill, MCP y Viewer desde paquetes publicados o staged aprobados en proyectos limpios; verificar el bootstrap y el arranque MCP–Viewer. |
+| Instaladores | Pendiente | Ejecutar instalación, actualización y desinstalación en macOS/Linux y Windows; correr el harness raíz tras la corrección. |
+| Plataformas | Pendiente | Validar manifiestos e instalación limpia en cada plataforma declarada; no inferir compatibilidad por la consistencia estática de los manifiestos. |
+| npm y Trusted Publishing | Bloqueado por acceso externo | Confirmar propiedad y permisos del scope `@understand-anything`, disponibilidad del nombre `understand-anything-viewer`, configurar OIDC y comprobar permisos del workflow. No se dispone de evidencia de acceso a esas cuentas desde esta revisión. |
+| Staging y aprobación npm | Bloqueado por autorización y credenciales | Ejecutar `--confirm-stage` con sesión npm autorizada; revisar cada paquete staged y aprobarlo manualmente con 2FA. No se ha publicado ni staged ningún paquete. |
+| Licencias y procedencia WASM | Bloqueado por revisión legal | Resolver la discrepancia entre metadatos upstream ISC y el texto MIT del LICENSE de Dart; documentar y aprobar la procedencia del binario Swift antes de distribuirlo. |
+| Matriz de compatibilidad | Pendiente | Registrar resultados funcionales por lenguaje, sistema operativo, plataforma e integración, incluidas limitaciones explícitas. |
+
+**Límite de alcance:** no se debe marcar como completada la independencia de distribución, ni aprobar los criterios AC-01 a AC-10, a partir de `pnpm validate`. La validación local demuestra el build y las suites del plugin; no demuestra empaquetado, instalación externa, publicación, licencias ni compatibilidad integral.
