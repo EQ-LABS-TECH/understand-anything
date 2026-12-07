@@ -1,28 +1,37 @@
-## Summary
+## Resumen
 
-<!-- One or two sentences on what this PR changes and why. -->
+<!-- Describe en una o dos frases qué cambia este PR y por qué. -->
 
-## Linked issue(s)
+## Incidencias relacionadas
 
-<!-- e.g. Closes #123, Refs #456. Leave empty if there's no tracking issue. -->
+<!-- Ejemplo: Closes #123 o Refs #456. Dejar vacío si no hay incidencia. -->
 
-## How I tested this
+## Cambios incluidos
 
-<!-- Concrete steps. "Ran the test suite" is fine; "Ran /understand on a 3k-file
-Swift repo and verified the dashboard shows non-empty edges" is better. -->
+<!-- Enumera los cambios funcionales, técnicos y documentales relevantes. -->
 
-- [ ] `pnpm --dir source lint`
-- [ ] `pnpm --dir source test`
-- [ ] `pnpm --dir source/marketplace/plugins/understand-anything build`
-- [ ] `pnpm --dir source/marketplace/plugins/understand-anything test`
-- [ ] MCP and Viewer package archives created and inspected
-- [ ] Manual smoke test (describe above)
+## Validación ejecutada
 
-## Versioning
+Marca únicamente las comprobaciones que realmente se ejecutaron:
 
-<!-- If this PR ships a user-visible behavior change, bump the version in ALL
-five manifests per CLAUDE.md. If it's docs/tests/internal-only, leave them
-alone and the maintainer will bump on merge. -->
+- [ ] `pnpm install --frozen-lockfile` en la raíz del repositorio.
+- [ ] `pnpm lint`.
+- [ ] `pnpm test`.
+- [ ] `pnpm build`.
+- [ ] `pnpm --dir marketplace/plugins/understand-anything install --frozen-lockfile`.
+- [ ] `pnpm --dir marketplace/plugins/understand-anything validate`.
+- [ ] Pruebas específicas de los paquetes afectados (indicar el comando y resultado).
+- [ ] `pnpm --dir marketplace/plugins/understand-anything release:stage -- --dry-run` (cuando el cambio afecte a distribución o empaquetado).
+- [ ] Prueba manual de los flujos afectados (describir entorno y resultado).
+- [ ] GitHub Actions CI en Linux y Windows aprobadas.
 
-- [ ] Version bumped in all five manifests, OR
-- [ ] N/A — internal/docs-only change
+## Versionado y distribución
+
+- [ ] No requiere cambio de versión (documentación, pruebas o cambio interno sin release).
+- [ ] Versiones actualizadas según la política SemVer independiente de los paquetes afectados.
+- [ ] Versiones de los manifiestos de plataforma alineadas cuando cambie la versión del plugin.
+- [ ] No se ejecutó publicación npm ni aprobación de paquetes staged como parte de este PR.
+
+## Riesgos y limitaciones
+
+<!-- Indica incompatibilidades, validaciones pendientes, bloqueos externos o riesgos conocidos. -->
