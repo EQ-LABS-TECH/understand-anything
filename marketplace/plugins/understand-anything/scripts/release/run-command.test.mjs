@@ -2,18 +2,18 @@ import { describe, expect, it, vi } from "vitest";
 import { runCommand } from "./run-command.mjs";
 
 describe("runCommand", () => {
-  it.each(["pnpm", "npm"])("uses the Windows command processor for %s shims", (command) => {
+  it.each(["pnpm", "npm"])("uses a quoted Windows shell command for %s shims", (command) => {
     const spawn = vi.fn(() => ({ status: 0, stdout: "10.6.2\n", stderr: "" }));
 
-    const output = runCommand(command, ["--version"], {
+    const output = runCommand(command, ["--version", "path with spaces"], {
       capture: true,
       platform: "win32",
       spawn,
     });
 
     expect(spawn).toHaveBeenCalledWith(
-      command,
-      ["--version"],
+      `${command} "--version" "path with spaces"`,
+      [],
       expect.objectContaining({
         shell: true,
         stdio: ["ignore", "pipe", "pipe"],
@@ -34,8 +34,8 @@ describe("runCommand", () => {
 
     expect(output).toBe("");
     expect(spawn).toHaveBeenCalledWith(
-      "npm",
-      ["view", "missing-package@1.0.0", "version"],
+      'npm "view" "missing-package@1.0.0" "version"',
+      [],
       expect.objectContaining({ shell: true }),
     );
   });

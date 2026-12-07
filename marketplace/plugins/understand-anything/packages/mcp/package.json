@@ -29,7 +29,7 @@
     "understand-anything-viewer": "workspace:*"
   },
   "scripts": {
-    "prepack": "pnpm --filter @understand-anything/core run build && pnpm --filter @understand-anything/skill exec tsc && pnpm --filter understand-anything-viewer run build:with-deps",
+    "prepack": "pnpm --filter @understand-anything/core run build && pnpm --dir ../.. exec tsc && pnpm --filter understand-anything-viewer run build:with-deps",
     "test": "vitest run"
   },
   "devDependencies": {

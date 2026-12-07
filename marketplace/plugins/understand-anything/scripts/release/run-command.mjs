@@ -6,7 +6,11 @@ export function runCommand(
   { cwd, capture = false, allowFailure = false, spawn = spawnSync, platform = process.platform } = {},
 ) {
   const useWindowsShell = platform === "win32" && ["pnpm", "npm"].includes(command);
-  const result = spawn(command, args, {
+  const commandLine = useWindowsShell
+    ? [command, ...args.map((arg) => `"${String(arg).replace(/"/g, '\\"')}"`)].join(" ")
+    : command;
+  const spawnArgs = useWindowsShell ? [] : args;
+  const result = spawn(commandLine, spawnArgs, {
     cwd,
     encoding: "utf8",
     stdio: capture ? ["ignore", "pipe", "pipe"] : "inherit",
