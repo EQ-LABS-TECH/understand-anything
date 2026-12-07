@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { runCommand } from "./run-command.mjs";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -16,18 +16,8 @@ const PACKAGES = [
   ["packages/mcp", "@understand-anything/mcp"],
 ];
 
-function run(command, args, { cwd = workspaceRoot, capture = false } = {}) {
-  const result = spawnSync(command, args, {
-    cwd,
-    encoding: "utf8",
-    stdio: capture ? ["ignore", "pipe", "pipe"] : "inherit",
-  });
-  if (result.error) throw result.error;
-  if (result.status !== 0) {
-    const detail = capture ? `\n${result.stderr || result.stdout}` : "";
-    throw new Error(`${command} ${args.join(" ")} failed with exit code ${result.status}.${detail}`);
-  }
-  return capture ? result.stdout.trim() : "";
+function run(command, args, options = {}) {
+  return runCommand(command, args, { cwd: workspaceRoot, ...options });
 }
 
 function parseVersion(value) {
