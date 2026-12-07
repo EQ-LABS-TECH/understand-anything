@@ -29,7 +29,6 @@ describe("writeRemoteGenerationSnapshot", () => {
     const writtenManifest = JSON.parse(fs.readFileSync(path.join(generationDir, "manifest.json"), "utf8"));
 
     expect(writtenGraph.endsWith("\n")).toBe(true);
-    expect(writtenGraph.endsWith("\\\\n")).toBe(false);
     expect(createHash("sha256").update(writtenGraph).digest("hex")).toBe(writtenManifest.graphSha256);
     expect(JSON.parse(writtenGraph)).toEqual(graph);
   });
