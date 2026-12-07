@@ -298,7 +298,7 @@ Estos puntos son configuración, publicación y validación; no requieren reabri
 - La instalación y desinstalación solo reemplazan o eliminan enlaces que apuntan al árbol del plugin dentro del checkout configurado (UA_DIR o su valor predeterminado). Una carpeta externa que simplemente tenga el mismo nombre no se considera propiedad del instalador; los enlaces relativos que no puedan verificarse se conservan.
 - Los instaladores Bash y PowerShell detectan enlaces simbólicos/junctions rotos sin depender exclusivamente de una comprobación de existencia que siga el destino; los enlaces ajenos se conservan también durante reinstalación y desinstalación.
 - La configuración Kiro y su marcador SHA-256 no se sobrescriben si son enlaces simbólicos/junctions, archivos ajenos o marcadores huérfanos. La desinstalación solo elimina archivos regulares generados por el instalador cuyo hash siga coincidiendo con el registrado.
-- Se alinearon las URLs del repositorio y las rutas de descarga de los instaladores con `EQ-LABS-TECH/understand-anything` y su ubicación versionada bajo `source/`.
+- Se alinearon las URLs del repositorio y las rutas de descarga de los instaladores con `EQ-LABS-TECH/understand-anything` y la ubicación actual del plugin en `marketplace/plugins/understand-anything/`; se conserva la detección del layout heredado bajo `source/`.
 - Se actualizaron los enlaces de instalación de Devin para señalar el directorio real del plugin.
 - **Pendiente de validación:** ejecutar ambos instaladores en sus sistemas operativos soportados y comprobar instalación, actualización y desinstalación.
 
