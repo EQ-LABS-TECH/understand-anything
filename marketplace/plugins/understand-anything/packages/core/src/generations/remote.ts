@@ -30,7 +30,10 @@ function sha256(value: string): string {
 }
 
 function validateRemoteLocation(repository: string, branch: string): void {
-  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
+  const repositoryParts = repository.split("/");
+  if (repositoryParts.length !== 2
+    || repositoryParts.some((part) => !/^[A-Za-z0-9_.-]+$/.test(part)
+      || part === "." || part === "..")) {
     throw new Error("repository must use owner/name format");
   }
   const branchSegments = branch.split("/");
