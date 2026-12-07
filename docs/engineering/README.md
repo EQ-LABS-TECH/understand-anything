@@ -51,9 +51,9 @@ Los diez tipos forman parte del catálogo disponible del proyecto. Su uso depend
 - **STD / CON:** STD establece una regla general; CON define un acuerdo específico entre productores y consumidores.
 - **VAL / IMP:** IMP describe lo que se va a implementar; VAL aporta evidencia de que el resultado satisface los criterios aplicables.
 
-### Identificadores anteriores al catálogo
+### Migración de identificadores anteriores al catálogo
 
-El documento `UA-DOC-001_Repository_Graph_Generation_Architecture.md` ya existe y utiliza el identificador histórico `UA-DOC-001`. Su contenido es de arquitectura y, por tanto, corresponde semánticamente a `ARC`. La incorporación del catálogo no cambia automáticamente su ruta ni su identificador: cualquier reclasificación o renombrado debe tratarse como una migración documental explícita y actualizar sus referencias.
+La especificación de generación y publicación del grafo se reclasificó de `UA-DOC-001` a `UA-ARC-001`, porque su propósito principal es describir la arquitectura del sistema. La migración actualiza el identificador, la ruta y el índice documental; el identificador anterior queda retirado y no debe reutilizarse.
 
 ### Criterios de clasificación
 
@@ -93,4 +93,4 @@ Los manifiestos de migración, listas de verificación de ramas y registros de c
 
 ## Documentos identificados
 
-- [UA-DOC-001 — Arquitectura de generación y publicación del grafo de repositorios](specs/UA-DOC-001_Repository_Graph_Generation_Architecture.md)
+- [UA-ARC-001 — Arquitectura de generación y publicación del grafo de repositorios](specs/UA-ARC-001_Repository_Graph_Generation_Architecture.md)
