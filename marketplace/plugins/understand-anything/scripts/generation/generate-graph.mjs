@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const scriptDir = fileURLToPath(new URL(".", import.meta.url));
 const pluginRoot = resolve(scriptDir, "../..");
@@ -17,7 +17,7 @@ const {
   builtinLanguageConfigs,
   createIgnoreFilter,
   validateGraph,
-} = await import(corePath);
+} = await import(pathToFileURL(corePath).href);
 
 function parseArgs(args) {
   const result = {};
