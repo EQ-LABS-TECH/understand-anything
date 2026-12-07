@@ -76,7 +76,7 @@ export default function MobileLayout({
           <LearnPanel />
         </Suspense>
       )}
-      {!selectedNodeId && !isLearnMode && <ProjectOverview />}
+      {!selectedNodeId && !isLearnMode && <ProjectOverview accessToken={accessToken} />}
     </>
   );
 

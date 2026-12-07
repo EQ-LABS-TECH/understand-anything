@@ -1,0 +1,202 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import type { KnowledgeGraph } from "../types.js";
+import {
+  compareGenerations,
+  listGenerations,
+  loadGeneration,
+  loadLatestGeneration,
+  pruneGenerations,
+  publishGeneration,
+} from "./index.js";
+
+describe("graph generations", () => {
+  let root: string;
+  let counter: number;
+
+  const graph = (commitSha: string, summary = "Entry point"): KnowledgeGraph => ({
+    version: "1.0.0",
+    project: {
+      name: "test-project",
+      languages: ["typescript"],
+      frameworks: [],
+      description: "Test graph",
+      analyzedAt: "2026-12-06T00:00:00.000Z",
+      gitCommitHash: commitSha,
+    },
+    nodes: [{
+      id: "file:src/index.ts",
+      type: "file",
+      name: "index.ts",
+      filePath: "src/index.ts",
+      summary,
+      tags: ["entry"],
+      complexity: "simple",
+    }],
+    edges: [],
+    layers: [{ id: "layer:core", name: "Core", description: "Core", nodeIds: ["file:src/index.ts"] }],
+    tour: [],
+  });
+
+  const provenance = (commitSha: string) => {
+    counter += 1;
+    return {
+      repository: "EQ-LABS-TECH/example",
+      requestedRef: "refs/heads/main",
+      commitSha,
+      analyzerVersion: "0.1.0",
+      schemaVersion: "1.0.0",
+      trigger: "manual" as const,
+      mode: "full" as const,
+      startedAt: `2026-12-06T00:0${counter}:00.000Z`,
+      completedAt: `2026-12-06T00:0${counter}:30.000Z`,
+    };
+  };
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "ua-generations-"));
+    counter = 0;
+  });
+
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  it("publishes immutable generations and advances latest only after verification", () => {
+    const first = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    const second = publishGeneration(root, graph("commit-2"), provenance("commit-2"));
+
+    expect(first.generationId).not.toBe(second.generationId);
+    expect(loadLatestGeneration(root)?.manifest.generationId).toBe(second.generationId);
+    expect(loadGeneration(root, first.generationId)?.graph.project.gitCommitHash).toBe("commit-1");
+    expect(listGenerations(root)).toHaveLength(2);
+  });
+
+  it("rejects a graph whose schema version does not match provenance", () => {
+    expect(() => publishGeneration(root, graph("commit-1"), {
+      ...provenance("commit-1"),
+      schemaVersion: "2.0.0",
+    })).toThrow(/schema version does not match/);
+    expect(loadLatestGeneration(root)).toBeNull();
+  });
+
+  it("rejects generation timestamps in reverse order", () => {
+    const source = provenance("commit-1");
+    expect(() => publishGeneration(root, graph("commit-1"), {
+      ...source,
+      startedAt: "2026-12-06T00:02:00.000Z",
+      completedAt: "2026-12-06T00:01:00.000Z",
+    })).toThrow(/timestamps must be valid and ordered/);
+  });
+
+  it("rejects a graph whose commit does not match provenance", () => {
+    expect(() => publishGeneration(root, graph("old"), provenance("new")))
+      .toThrow(/does not match/);
+    expect(loadLatestGeneration(root)).toBeNull();
+  });
+
+  it("rejects an invalid graph without moving latest", () => {
+    const first = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    const invalid = { ...graph("commit-2"), project: null } as unknown as KnowledgeGraph;
+    expect(() => publishGeneration(root, invalid, provenance("commit-2"))).toThrow();
+    expect(loadLatestGeneration(root)?.manifest.generationId).toBe(first.generationId);
+  });
+
+  it("detects added, removed and changed nodes between generations", () => {
+    const first = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    const next = graph("commit-2", "Updated entry point");
+    next.nodes.push({
+      id: "function:src/index.ts:run",
+      type: "function",
+      name: "run",
+      filePath: "src/index.ts",
+      summary: "Run",
+      tags: [],
+      complexity: "simple",
+    });
+    const second = publishGeneration(root, next, provenance("commit-2"));
+    const diff = compareGenerations(root, first.generationId, second.generationId);
+
+    expect(diff.nodes.changed).toContain("file:src/index.ts");
+    expect(diff.nodes.added).toContain("function:src/index.ts:run");
+    expect(diff.nodes.removed).toEqual([]);
+  });
+
+  it("does not report unchanged edges as modified", () => {
+    const firstGraph = graph("commit-1");
+    firstGraph.nodes.push({
+      id: "function:src/index.ts:run",
+      type: "function",
+      name: "run",
+      filePath: "src/index.ts",
+      summary: "Run",
+      tags: [],
+      complexity: "simple",
+    });
+    firstGraph.edges.push({
+      source: "file:src/index.ts",
+      target: "function:src/index.ts:run",
+      type: "contains",
+      direction: "forward",
+      weight: 1,
+    });
+    const first = publishGeneration(root, firstGraph, provenance("commit-1"));
+
+    const secondGraph = graph("commit-2");
+    secondGraph.nodes.push(...firstGraph.nodes.slice(1));
+    secondGraph.edges.push(...firstGraph.edges);
+    const second = publishGeneration(root, secondGraph, provenance("commit-2"));
+    const diff = compareGenerations(root, first.generationId, second.generationId);
+
+    expect(diff.edges).toEqual({ added: [], removed: [], changed: [] });
+  });
+
+  it("detects checksum tampering", () => {
+    const saved = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    writeFileSync(
+      join(root, ".ua", "generations", saved.generationId, "knowledge-graph.json"),
+      "{}",
+      "utf-8",
+    );
+    expect(() => loadGeneration(root, saved.generationId)).toThrow(/checksum mismatch/);
+  });
+
+  it("prunes old generations but always retains latest", () => {
+    const first = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    const second = publishGeneration(root, graph("commit-2"), provenance("commit-2"));
+    const third = publishGeneration(root, graph("commit-3"), provenance("commit-3"));
+
+    const removed = pruneGenerations(root, 1);
+    expect(removed).toContain(first.generationId);
+    expect(removed).toContain(second.generationId);
+    expect(loadGeneration(root, third.generationId)).not.toBeNull();
+    expect(loadLatestGeneration(root)?.manifest.generationId).toBe(third.generationId);
+  });
+
+  it("uses the existing legacy data directory", () => {
+    mkdirSync(join(root, ".understand-anything"));
+    const saved = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    expect(loadGeneration(root, saved.generationId)).not.toBeNull();
+    expect(loadLatestGeneration(root)?.manifest.generationId).toBe(saved.generationId);
+  });
+
+  it("rejects a latest pointer to a missing generation", () => {
+    const saved = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    rmSync(join(root, ".ua", "generations", saved.generationId), { recursive: true });
+    expect(() => loadLatestGeneration(root)).toThrow(/references a missing generation/);
+  });
+
+  it("rejects an invalid latest pointer timestamp", () => {
+    publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    writeFileSync(
+      join(root, ".ua", "latest.json"),
+      JSON.stringify({ generationId: "2026-12-06T00-01-30-000Z-abcdef123456", commitSha: "commit-1", updatedAt: "invalid" }),
+      "utf-8",
+    );
+    expect(() => loadLatestGeneration(root)).toThrow(/pointer is invalid/);
+  });
+
+  it("rejects malformed generation identifiers", () => {
+    expect(() => loadGeneration(root, "../latest.json")).toThrow(/Invalid generation ID/);
+  });
+});

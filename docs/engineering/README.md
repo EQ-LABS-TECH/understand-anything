@@ -1,0 +1,96 @@
+# Documentación de ingeniería
+
+Este directorio contiene los planes de ingeniería y las especificaciones técnicas mantenidas para Understand Anything.
+
+- `plans/`: planes de implementación y ejecución.
+- `specs/`: especificaciones técnicas y de producto que definen el comportamiento y el diseño previstos. Los documentos identificados siguen la nomenclatura `UA-TIPO-NNN_Titulo_En_Title_Case.md`.
+- `templates/`: plantillas reutilizables para configurar automatizaciones e integrar el proyecto en otros repositorios.
+
+Estos documentos conservan el historial de ingeniería y el contexto de diseño. No sustituyen la implementación vigente, los contratos de los paquetes ni la documentación operativa normativa de las demás secciones de `docs/`.
+
+## Tipos documentales
+
+Los identificadores siguientes clasifican documentos por su propósito. Se utilizan en el segmento `TIPO` de la nomenclatura `UA-TIPO-NNN_Titulo_En_Title_Case.md`.
+
+| Identificador | Tipo | Uso |
+| --- | --- | --- |
+| `ARC` | Arquitectura | Describe la estructura del sistema, sus componentes, responsabilidades, límites, interacciones y principios arquitectónicos. |
+| `CON` | Contratos | Define interfaces, formatos, esquemas, protocolos y acuerdos de compatibilidad entre componentes o integraciones. |
+| `ADR` | Registro de decisiones de arquitectura | Registra una decisión arquitectónica, su contexto, las alternativas consideradas y sus consecuencias. |
+| `IMP` | Implementación | Describe planes, tareas, secuencias y seguimiento necesarios para implementar cambios técnicos. |
+| `PROD` | Producción | Documenta la operación del producto en entornos de producción: despliegues, configuración operativa, disponibilidad, observabilidad, recuperación y gestión de versiones en producción. |
+| `RFC` | Solicitud de comentarios | Propone cambios o iniciativas para revisión y discusión antes de tomar una decisión o iniciar su implementación. |
+| `RUN` | Procedimientos operativos | Define procedimientos paso a paso para ejecutar tareas operativas recurrentes o responder a situaciones conocidas. |
+| `SEC` | Seguridad | Establece requisitos, controles, análisis y prácticas de seguridad del proyecto y sus componentes. |
+| `STD` | Estándares | Define reglas, convenciones y criterios normativos que deben seguir los documentos, procesos o componentes incluidos en su alcance. |
+| `VAL` | Validación | Registra planes, resultados, informes y evidencias que demuestran la validación de requisitos, cambios o entregables. |
+
+### Aplicabilidad en Understand Anything
+
+Los diez tipos forman parte del catálogo disponible del proyecto. Su uso depende de que exista contenido con el propósito descrito; no implica que deban existir diez documentos iniciales ni diez directorios poblados.
+
+| Tipo | Aplicación en el proyecto |
+| --- | --- |
+| `ARC` | Arquitectura de Core, dashboard, viewer, plugin, MCP, distribución e integración entre componentes. |
+| `CON` | Contratos de APIs, herramientas MCP, esquemas de datos, formatos de grafo, paquetes e interfaces entre componentes. |
+| `ADR` | Decisiones técnicas o arquitectónicas que condicionan la evolución, compatibilidad o distribución del proyecto. |
+| `IMP` | Planificación y seguimiento de cambios, migraciones, refactorizaciones y entregas técnicas. |
+| `PROD` | Operación de las versiones publicadas y de los despliegues mantenidos por el proyecto; no describe el diseño del producto. |
+| `RFC` | Propuestas de funcionalidades, cambios de arquitectura, modificaciones de contratos o evolución de estándares que requieren revisión. |
+| `RUN` | Instrucciones repetibles para publicar versiones, ejecutar tareas de mantenimiento, recuperar servicios o atender incidencias operativas. |
+| `SEC` | Requisitos y controles relativos a permisos, credenciales, datos analizados, cadena de suministro y superficies de integración. |
+| `STD` | Convenciones técnicas, de repositorio, desarrollo, calidad y documentación que deban aplicarse de forma consistente. |
+| `VAL` | Evidencias y resultados de pruebas, verificaciones de compatibilidad, validaciones de distribución y criterios de aceptación. |
+
+### Distinción entre tipos próximos
+
+- **ARC / CON:** ARC explica la organización y las relaciones del sistema; CON fija las obligaciones observables de una interfaz o intercambio.
+- **ADR / RFC:** ADR registra una decisión adoptada; RFC presenta una propuesta que todavía debe evaluarse.
+- **IMP / RUN:** IMP organiza el trabajo necesario para producir un cambio; RUN indica cómo ejecutar una operación conocida.
+- **PROD / RUN:** PROD documenta el estado, configuración y operación del producto desplegado o publicado; RUN contiene los pasos concretos para realizar una tarea.
+- **STD / CON:** STD establece una regla general; CON define un acuerdo específico entre productores y consumidores.
+- **VAL / IMP:** IMP describe lo que se va a implementar; VAL aporta evidencia de que el resultado satisface los criterios aplicables.
+
+### Identificadores anteriores al catálogo
+
+El documento `UA-DOC-001_Repository_Graph_Generation_Architecture.md` ya existe y utiliza el identificador histórico `UA-DOC-001`. Su contenido es de arquitectura y, por tanto, corresponde semánticamente a `ARC`. La incorporación del catálogo no cambia automáticamente su ruta ni su identificador: cualquier reclasificación o renombrado debe tratarse como una migración documental explícita y actualizar sus referencias.
+
+### Criterios de clasificación
+
+- Se asigna el tipo según el propósito principal del documento, no según el equipo que lo redacta ni la tecnología que describe.
+- `ADR` registra decisiones; `RFC` presenta propuestas todavía sujetas a revisión.
+- `IMP` guía la ejecución de cambios; `VAL` conserva la evidencia de que esos cambios cumplen los criterios establecidos.
+- `PROD` cubre el comportamiento y la gestión del producto en producción; `RUN` contiene instrucciones operativas ejecutables. Un procedimiento puede estar relacionado con producción sin convertirse por ello en un documento `PROD`.
+- `CON` especifica contratos verificables entre componentes; `ARC` explica la arquitectura y sus relaciones.
+- Los tipos se aplican cuando existe contenido que justifica su uso. No es obligatorio crear documentos de todos los tipos ni mantener directorios vacíos.
+- Si un documento aborda varios temas, se utiliza el tipo que representa su objetivo principal y se enlazan los documentos complementarios cuando corresponda.
+
+## Convenciones de portabilidad
+
+Esta documentación pertenece al proyecto Understand Anything, no al repositorio que eventualmente lo contenga. Debe seguir siendo útil cuando el proyecto se traslade, se integre o se incorpore a otro repositorio.
+
+- `{PROJECT_ROOT}` representa la raíz del código fuente del proyecto descargado.
+- `{PLUGIN_ROOT}` representa la raíz del código fuente del plugin distribuible. Debe resolverse a partir de la estructura de destino; no se debe asumir una ruta fija de directorio padre ni una ruta fija de marketplace.
+- `{PROJECT_REPOSITORY_URL}` es una URL opcional configurada para el repositorio fuente canónico del proyecto. No se debe codificar una organización, propietario, nombre de repositorio ni proveedor de alojamiento.
+- `{PROJECT_RAW_CONTENT_BASE_URL}` es una base URL opcional para contenido raw. Solo debe utilizarse cuando un workflow necesite realmente descargar archivos del proyecto desde un origen remoto.
+- `{PROJECT_REPOSITORY_SLUG}` es un identificador opcional owner/repositorio utilizado por comandos específicos del proveedor de alojamiento; nunca se debe codificar el propietario o repositorio original.
+- `{PUBLIC_BASE_PATH}` es la ruta base pública configurada para el despliegue de un sitio web, incluida cualquier barra inicial que requiera el framework.
+- `{DEFAULT_BRANCH}` es el nombre de la rama predeterminada configurada; `{BASE_BRANCH}` es la rama base de comparación para una rama de funcionalidad; `{DEPLOY_BRANCH}` es una rama opcional de salida para despliegues.
+- `{WORKING_BRANCH}` es la rama seleccionada para la tarea de implementación actual.
+- `{AGENT_PLUGIN_CACHE_ROOT}` es un directorio de caché opcional proporcionado por el agente de programación o el host del plugin; se deben omitir las operaciones de caché cuando el host no lo exponga.
+- Las rutas sin un placeholder explícito son relativas a la raíz identificada por la tarea o sección correspondiente. Un plan debe indicar otro directorio de trabajo cuando sea necesario.
+- Los nombres de paquetes, comandos del gestor de paquetes e invocaciones de herramientas describen el contrato de implementación del proyecto. No son requisitos del proveedor de repositorios ni del repositorio de destino.
+- Los nombres de ramas, rutas locales de equipos, URL del proveedor de repositorios y referencias a incidencias conservadas para trazabilidad son contexto histórico. No deben ser requisitos para aplicar el diseño en un repositorio de destino. Cuando una operación necesite una rama o identificador de repositorio, debe utilizar el placeholder correspondiente.
+- Las referencias a workflows de agentes y herramientas son orientativas. Los requisitos técnicos siguen siendo válidos independientemente de un agente de programación, plugin o extensión de workflow específicos.
+
+## Documentos de implementación históricos
+
+Los planes registran el contexto de implementación existente en el momento de su creación. Sus rutas y comandos pueden describir una estructura anterior del proyecto. Antes de ejecutar un plan histórico sobre un checkout posterior, se deben adaptar sus rutas a la estructura actual de paquetes y verificar los scripts y dependencias pertinentes. Una ruta histórica no debe tratarse como una estructura obligatoria del repositorio de destino.
+
+## Registros operativos específicos de repositorio
+
+Los manifiestos de migración, listas de verificación de ramas y registros de cierre que identifican un repositorio fuente o un destino de integración específico son registros operativos, no especificaciones de ingeniería portables. Deben mantenerse fuera de este directorio y no deben utilizarse como requisitos previos al integrar el proyecto en otro repositorio.
+
+## Documentos identificados
+
+- [UA-DOC-001 — Arquitectura de generación y publicación del grafo de repositorios](specs/UA-DOC-001_Repository_Graph_Generation_Architecture.md)

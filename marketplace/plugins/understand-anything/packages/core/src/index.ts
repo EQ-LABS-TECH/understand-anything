@@ -129,3 +129,26 @@ export {
   type IgnoreFilter,
 } from "./ignore-filter.js";
 export { generateStarterIgnoreFile } from "./ignore-generator.js";
+
+export {
+  publishGeneration,
+  loadLatestGeneration,
+  loadGeneration,
+  listGenerations,
+  compareGenerations,
+  pruneGenerations,
+  type GenerationProvenance,
+  type GenerationManifest,
+  type GenerationPointer,
+  type GenerationDiff,
+} from "./generations/index.js";
+
+export {
+  fetchLatestPublishedGraph,
+  fetchPublishedGeneration,
+  listPublishedGenerations,
+  comparePublishedGenerations,
+  type RemoteGenerationOptions,
+  type RemoteGeneration,
+  type RemoteGenerationDiff,
+} from "./generations/remote.js";

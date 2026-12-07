@@ -1,7 +1,8 @@
 import { useDashboardStore } from "../store";
+import GenerationHistory from "./GenerationHistory";
 import { useI18n } from "../contexts/I18nContext";
 
-export default function ProjectOverview() {
+export default function ProjectOverview({ accessToken }: { accessToken: string }) {
   const graph = useDashboardStore((s) => s.graph);
   const startTour = useDashboardStore((s) => s.startTour);
   const { t } = useI18n();
@@ -202,6 +203,8 @@ export default function ProjectOverview() {
           <span className="text-lg font-mono font-medium text-accent">{avgConnections}</span>
         </div>
       </div>
+
+      <GenerationHistory accessToken={accessToken} />
 
       {/* Analyzed at */}
       <div className="text-[11px] text-text-muted mb-6">

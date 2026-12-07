@@ -222,7 +222,9 @@ Any client accepting standard `mcpServers` JSON:
 ## 6. Tool reference
 
 All tools return markdown (or JSON-ish text) in a single `text` content item.
-`projectPath` is always optional (see resolution order in §2).
+`projectPath` es opcional para las herramientas de grafos locales (véase el orden de resolución en §2). Las herramientas remotas reciben el repositorio GitHub como `owner/name`.
+
+**Acceso a grafos remotos:** los repositorios públicos no requieren token. Para repositorios privados, configura `UA_GRAPH_READ_TOKEN` en el entorno del proceso MCP con permiso de lectura de contenidos del repositorio. El token no se acepta como argumento de las herramientas ni se guarda en los grafos o manifiestos.
 
 | Tool | Parameters | Returns |
 |---|---|---|
@@ -231,16 +233,25 @@ All tools return markdown (or JSON-ish text) in a single `text` content item.
 | `understand_explain` | `projectPath?`, **`path`** (required, `src/auth.ts` or `src/auth.ts:login`) | Deep-dive: summary, complexity, layer, children, connections, relationships |
 | `understand_diff` | `projectPath?`, `staged?`, `base?` (git ref) | Impact analysis of changes: changed components, downstream blast radius, affected layers, risk assessment. Default scope = working tree + staged + untracked |
 | `understand_onboard` | `projectPath?` | Standalone onboarding guide (overview, layers, concepts, tour, file map, hotspots) |
-| `understand_dashboard` | `projectPath?`, `port?` (default: OS-assigned) | Starts the graph dashboard in the background and returns its **token-gated URL**; reused for the rest of the session |
+| `understand_dashboard` | `projectPath?`, `port?` (default: OS-assigned) | Inicia el dashboard local y devuelve su URL protegida por token |
+| `understand_history` | `projectPath?` | Lista las generaciones inmutables del proyecto local y sus metadatos de procedencia |
+| `understand_compare_generations` | `projectPath?`, `from`, `to` | Compara dos generaciones locales e informa nodos y aristas agregados, eliminados y modificados |
+| `understand_remote_search` | `repository`, `branch?`, `query`, `limit?` | Busca contexto en el último grafo publicado en una rama GitHub |
+| `understand_remote_history` | `repository`, `branch?` | Lista las generaciones inmutables publicadas en GitHub |
+| `understand_remote_compare_generations` | `repository`, `branch?`, `from`, `to` | Compara dos generaciones publicadas en GitHub |
+| `understand_remote_dashboard` | `repository`, `branch?`, `port?` | Descarga una instantánea publicada y abre un dashboard local de solo lectura |
 
 Recommended agent flow (encoded in the server's `instructions`):
 
 1. `understand_status` — confirm a graph exists and is fresh.
 2. `understand_search` / `understand_explain` / `understand_diff` /
    `understand_onboard` — pull focused context.
-3. `understand_dashboard` — when the user wants the visual UI. Always share
-   the full URL including `?token=` — without it the dashboard shows an
-   access-token gate.
+3. `understand_dashboard` — cuando el usuario solicita la interfaz del grafo local.
+4. `understand_history` / `understand_compare_generations` — para revisar snapshots locales.
+5. `understand_remote_search` / `understand_remote_history` /
+   `understand_remote_compare_generations` — para consultar generaciones publicadas.
+6. `understand_remote_dashboard` — para abrir una instantánea remota en un dashboard local.
+   Los repositorios privados requieren `UA_GRAPH_READ_TOKEN` en el entorno del servidor MCP.
 
 ---
 
@@ -290,7 +301,7 @@ Requests are newline-delimited JSON-RPC 2.0 on the server's stdin:
 
 → {"jsonrpc":"2.0","method":"notifications/initialized"}
 → {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
-← {… six tools: understand_status, understand_search, understand_explain, understand_diff, understand_onboard, understand_dashboard …}
+← {… twelve tools: local status/search/explain/diff/onboard/dashboard/history/compare and remote search/history/compare/dashboard …}
 
 → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"understand_search","arguments":{"projectPath":"/home/alice/my-app","query":"payment flow","limit":10}}}
 ← {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"# Project: my-app\n…## Code Components\n### chargeCard (function)…"}]}}

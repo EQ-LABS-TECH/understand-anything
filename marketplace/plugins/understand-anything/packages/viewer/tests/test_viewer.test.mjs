@@ -3,6 +3,7 @@
 // gate, graph sanitisation, file-content allowlist, and .ua/legacy resolution.
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { execFileSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -37,6 +38,32 @@ function fixtureGraph(gitCommitHash) {
     layers: [],
     tour: [],
   };
+}
+
+function writeGeneration(root, generationId, graph, completedAt) {
+  const dataDir = join(root, ".ua");
+  const generationDir = join(dataDir, "generations", generationId);
+  mkdirSync(generationDir, { recursive: true });
+  const graphText = JSON.stringify(graph, null, 2) + "\n";
+  const manifest = {
+    generationId,
+    repository: "owner/repo",
+    requestedRef: "main",
+    commitSha: graph.project.gitCommitHash,
+    analyzerVersion: "0.1.0",
+    schemaVersion: graph.version,
+    trigger: "manual",
+    mode: "full",
+    startedAt: completedAt,
+    completedAt,
+    status: "success",
+    graphSha256: createHash("sha256").update(graphText).digest("hex"),
+    nodeCount: graph.nodes.length,
+    edgeCount: graph.edges.length,
+  };
+  writeFileSync(join(generationDir, "knowledge-graph.json"), graphText);
+  writeFileSync(join(generationDir, "manifest.json"), JSON.stringify(manifest));
+  return manifest;
 }
 
 function git(projectRoot, ...args) {
@@ -150,6 +177,51 @@ describe.skipIf(!existsSync(VIEWER_DIST))("understand-anything-viewer", () => {
         },
       },
     });
+  });
+
+  it("serves protected generation history and latest pointer", async () => {
+    const id = "2026-07-17T00-00-00-000Z-abcdef123456";
+    const graph = fixtureGraph(git(root, "rev-parse", "HEAD"));
+    const manifest = writeGeneration(root, id, graph, "2026-07-17T00:00:00.000Z");
+    writeFileSync(
+      join(root, ".ua", "latest.json"),
+      JSON.stringify({ generationId: id, commitSha: graph.project.gitCommitHash, updatedAt: manifest.completedAt }),
+    );
+
+    expect((await fetch(`${base()}/graph-history.json`)).status).toBe(403);
+    const res = await fetch(`${base()}/graph-history.json?token=${viewer.token}`);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      latest: { generationId: id },
+      generations: [{ generationId: id, graphSha256: manifest.graphSha256 }],
+    });
+  });
+
+  it("serves a protected node and edge comparison between generations", async () => {
+    const firstId = "2026-07-17T00-00-00-000Z-abcdef123456";
+    const secondId = "2026-07-17T00-01-00-000Z-fedcba654321";
+    const commit = git(root, "rev-parse", "HEAD");
+    const first = fixtureGraph(commit);
+    const second = {
+      ...first,
+      nodes: [{ ...first.nodes[0], summary: "Updated summary" }],
+    };
+    writeGeneration(root, firstId, first, "2026-07-17T00:00:00.000Z");
+    writeGeneration(root, secondId, second, "2026-07-17T00:01:00.000Z");
+
+    const denied = await fetch(
+      `${base()}/graph-diff.json?from=${firstId}&to=${secondId}`,
+    );
+    expect(denied.status).toBe(403);
+
+    const res = await fetch(
+      `${base()}/graph-diff.json?token=${viewer.token}&from=${firstId}&to=${secondId}`,
+    );
+    expect(res.status).toBe(200);
+    const diff = await res.json();
+    expect(diff.nodes.changed).toContain("file:src/a.ts");
+    expect(diff.nodes.added).toEqual([]);
+    expect(diff.nodes.removed).toEqual([]);
   });
 
   it("serves file content only for files listed in the graph", async () => {

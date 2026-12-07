@@ -9,7 +9,13 @@
  *   understand_explain    — deep-dive on a file or file:function (markdown)
  *   understand_diff       — impact analysis of current git changes (markdown)
  *   understand_onboard    — full onboarding guide (markdown)
- *   understand_dashboard  — launch the interactive dashboard, return the URL
+ *   understand_dashboard  — launch the local interactive dashboard
+ *   understand_history    — list immutable graph generations
+ *   understand_compare_generations — compare two graph generations
+ *   understand_remote_search — search a published GitHub graph
+ *   understand_remote_history — list published graph generations
+ *   understand_remote_compare_generations — compare published graph generations
+ *   understand_remote_dashboard — launch a published graph snapshot
  *
  * stdout is the JSON-RPC channel — diagnostics go to stderr only.
  */
@@ -17,6 +23,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import os from "node:os";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -25,6 +32,13 @@ import {
   loadConfig,
   resolveUaDir,
   getGraphFreshnessBatch,
+  listGenerations,
+  loadLatestGeneration,
+  compareGenerations,
+  fetchLatestPublishedGraph,
+  fetchPublishedGeneration,
+  listPublishedGenerations,
+  comparePublishedGenerations,
 } from "@understand-anything/core";
 import {
   buildChatContext,
@@ -140,11 +154,15 @@ async function stalenessWarning(root, graph) {
 const dashboards = new Map();
 /** Every viewer we spawned, including ones still starting up. */
 const viewers = new Set();
+const remoteDashboardRoots = new Map();
 
 // Viewers are tied to this server's lifetime: stop them when the MCP client
 // disconnects (stdin closes) or the server is signalled.
 process.on("exit", () => {
   for (const child of viewers) child.kill();
+  for (const root of remoteDashboardRoots.values()) {
+    try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* best-effort temp cleanup */ }
+  }
 });
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
   process.on(signal, () => process.exit(0));
@@ -232,8 +250,11 @@ const server = new McpServer(
       "1. understand_status — check a graph exists and whether it is fresh.",
       "2. understand_search / understand_explain / understand_diff /",
       "   understand_onboard — pull focused context for the task at hand.",
-      "3. understand_dashboard — when the user wants the visual graph UI.",
-      "If no graph exists, tell the user to run Understand Anything's",
+      "3. understand_dashboard — when the user wants the local graph UI.",
+      "4. understand_history / understand_compare_generations — inspect and compare snapshots.",
+      "5. understand_remote_search / understand_remote_history / understand_remote_compare_generations / understand_remote_dashboard — consume published GitHub graphs.",
+      "Private remote graphs require UA_GRAPH_READ_TOKEN in the server environment.",
+      "If no local graph exists, tell the user to run Understand Anything's",
       "/understand analysis first.",
     ].join(" "),
   },
@@ -492,6 +513,288 @@ server.registerTool(
           "shows an access-token gate. The dashboard stays up for the rest of this session.",
         ].join("\n"),
       );
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_history",
+  {
+    title: "Understand Anything: graph history",
+    description:
+      "List immutable graph generations for a project, including commit provenance, " +
+      "analyzer version, timestamps, and the generation currently referenced by latest.",
+    inputSchema: { projectPath: projectPathParam },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ projectPath }) => {
+    try {
+      const root = resolveProjectRoot(projectPath);
+      const generations = listGenerations(root);
+      const latest = loadLatestGeneration(root)?.manifest.generationId;
+      if (generations.length === 0) return textResult("No graph generations have been recorded for this project.");
+
+      return textResult([
+        "# Understand Anything graph history",
+        "",
+        ...generations.map((item) => [
+          `## ${item.generationId}${item.generationId === latest ? " (latest)" : ""}`,
+          `- Repository: ${item.repository}`,
+          `- Ref: ${item.requestedRef}`,
+          `- Commit: ${item.commitSha}`,
+          `- Completed: ${item.completedAt}`,
+          `- Analyzer: ${item.analyzerVersion}; schema: ${item.schemaVersion}`,
+          `- Graph: ${item.nodeCount} nodes, ${item.edgeCount} edges`,
+        ].join("\n")),
+      ].join("\n\n"));
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_compare_generations",
+  {
+    title: "Understand Anything: compare graph generations",
+    description:
+      "Compare two immutable graph generations and report added, removed, and changed nodes and edges.",
+    inputSchema: {
+      projectPath: projectPathParam,
+      from: z.string().min(1).describe("Older generation ID."),
+      to: z.string().min(1).describe("Newer generation ID."),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ projectPath, from, to }) => {
+    try {
+      const root = resolveProjectRoot(projectPath);
+      const diff = compareGenerations(root, from, to);
+      const section = (label, values) => [
+        `### ${label} (${values.length})`,
+        ...(values.length ? values.map((value) => `- ${value}`) : ["- None"]),
+      ].join("\n");
+      return textResult([
+        `# Graph comparison: ${from} → ${to}`,
+        "",
+        section("Nodes added", diff.nodes.added),
+        "",
+        section("Nodes removed", diff.nodes.removed),
+        "",
+        section("Nodes changed", diff.nodes.changed),
+        "",
+        section("Edges added", diff.edges.added),
+        "",
+        section("Edges removed", diff.edges.removed),
+        "",
+        section("Edges changed", diff.edges.changed),
+      ].join("\n"));
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_remote_search",
+  {
+    title: "Understand Anything: search published graph",
+    description:
+      "Search the latest published graph for a GitHub repository. Public storage branches need no token; " +
+      "private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
+    inputSchema: {
+      repository: z.string().min(3).describe("GitHub repository in owner/name format."),
+      branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
+      query: z.string().min(1).describe("What to search for in the published graph."),
+      limit: z.number().int().min(1).max(50).optional(),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ repository, branch, query, limit }) => {
+    try {
+      const remote = await fetchLatestPublishedGraph(repository, {
+        branch,
+        token: process.env.UA_GRAPH_READ_TOKEN,
+      });
+      const context = buildChatContext(remote.graph, query, limit);
+      return textResult([
+        `> Published graph: ${repository}@${remote.manifest.commitSha} (${remote.manifest.completedAt})`,
+        "",
+        formatContextForPrompt(context),
+      ].join("\n"));
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_remote_history",
+  {
+    title: "Understand Anything: published graph history",
+    description:
+      "List immutable generations stored in a GitHub repository's graph storage branch. " +
+      "Private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
+    inputSchema: {
+      repository: z.string().min(3).describe("GitHub repository in owner/name format."),
+      branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ repository, branch }) => {
+    try {
+      const generations = await listPublishedGenerations(repository, {
+        branch,
+        token: process.env.UA_GRAPH_READ_TOKEN,
+      });
+      if (generations.length === 0) return textResult("No published graph generations found.");
+      const latest = generations[0]?.generationId;
+      return textResult([
+        `# Published graph history: ${repository}`,
+        "",
+        ...generations.map((item) => [
+          `## ${item.generationId}${item.generationId === latest ? " (most recent)" : ""}`,
+          `- Ref: ${item.requestedRef}`,
+          `- Commit: ${item.commitSha}`,
+          `- Completed: ${item.completedAt}`,
+          `- Analyzer: ${item.analyzerVersion}; schema: ${item.schemaVersion}`,
+          `- Graph: ${item.nodeCount} nodes, ${item.edgeCount} edges`,
+        ].join("\n")),
+      ].join("\n\n"));
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_remote_compare_generations",
+  {
+    title: "Understand Anything: compare published generations",
+    description:
+      "Compare two immutable graph generations stored on GitHub. " +
+      "Private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
+    inputSchema: {
+      repository: z.string().min(3).describe("GitHub repository in owner/name format."),
+      branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
+      from: z.string().min(1).describe("Older generation ID."),
+      to: z.string().min(1).describe("Newer generation ID."),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ repository, branch, from, to }) => {
+    try {
+      const diff = await comparePublishedGenerations(repository, from, to, {
+        branch,
+        token: process.env.UA_GRAPH_READ_TOKEN,
+      });
+      const section = (label, values) => [
+        `### ${label} (${values.length})`,
+        ...(values.length ? values.map((value) => `- ${value}`) : ["- None"]),
+      ].join("\n");
+      return textResult([
+        `# Published graph comparison: ${from} → ${to}`,
+        `Repository: ${repository}`,
+        "",
+        section("Nodes added", diff.nodes.added),
+        "",
+        section("Nodes removed", diff.nodes.removed),
+        "",
+        section("Nodes changed", diff.nodes.changed),
+        "",
+        section("Edges added", diff.edges.added),
+        "",
+        section("Edges removed", diff.edges.removed),
+        "",
+        section("Edges changed", diff.edges.changed),
+      ].join("\n"));
+    } catch (err) {
+      return errorResult(err.message);
+    }
+  },
+);
+
+server.registerTool(
+  "understand_remote_dashboard",
+  {
+    title: "Understand Anything: published graph dashboard",
+    description:
+      "Launch a read-only dashboard snapshot of the latest published GitHub graph. " +
+      "Private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
+    inputSchema: {
+      repository: z.string().min(3).describe("GitHub repository in owner/name format."),
+      branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
+      port: z.number().int().min(0).max(65535).optional(),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ repository, branch, port }) => {
+    try {
+      const remote = await fetchLatestPublishedGraph(repository, {
+        branch,
+        token: process.env.UA_GRAPH_READ_TOKEN,
+      });
+      const key = `${repository}::${branch ?? "ua-graphs"}::${remote.manifest.generationId}`;
+      let root = remoteDashboardRoots.get(key);
+      if (!root) {
+        const recentGenerations = await listPublishedGenerations(repository, {
+          branch,
+          token: process.env.UA_GRAPH_READ_TOKEN,
+          limit: 10,
+        });
+        const loadedGenerations = await Promise.all(recentGenerations.map((manifest) =>
+          fetchPublishedGeneration(repository, manifest.generationId, {
+            branch,
+            token: process.env.UA_GRAPH_READ_TOKEN,
+          }),
+        ));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "ua-remote-dashboard-"));
+        const dataDir = path.join(root, ".ua");
+        fs.mkdirSync(dataDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(dataDir, "knowledge-graph.json"),
+          JSON.stringify(remote.graph, null, 2) + "\n",
+          "utf8",
+        );
+        for (const generation of loadedGenerations) {
+          const generationDir = path.join(dataDir, "generations", generation.manifest.generationId);
+          fs.mkdirSync(generationDir, { recursive: true });
+          fs.writeFileSync(
+            path.join(generationDir, "knowledge-graph.json"),
+            JSON.stringify(generation.graph, null, 2) + "\\n",
+            "utf8",
+          );
+          fs.writeFileSync(
+            path.join(generationDir, "manifest.json"),
+            JSON.stringify(generation.manifest, null, 2),
+            "utf8",
+          );
+        }
+        if (remote.pointer) {
+          fs.writeFileSync(path.join(dataDir, "latest.json"), JSON.stringify(remote.pointer, null, 2), "utf8");
+        }
+        remoteDashboardRoots.set(key, root);
+      }
+
+      const viewer = resolveViewerPaths({
+        configuredDir: process.env.UNDERSTAND_ANYTHING_VIEWER_DIR,
+        fallbackDir: path.resolve(__dirname, "../../viewer"),
+      });
+      const missingArtifacts = getMissingViewerArtifacts(viewer, fs.existsSync);
+      if (missingArtifacts.length > 0) {
+        return errorResult(`Viewer distribution is incomplete: ${missingArtifacts.join(", ")}`);
+      }
+      const url = await startDashboard(root, port, viewer.bin);
+      return textResult([
+        `Published graph dashboard: ${url}`,
+        `- Repository: ${repository}`,
+        `- Ref: ${remote.manifest.requestedRef}`,
+        `- Commit: ${remote.manifest.commitSha}`,
+        `- Generation: ${remote.manifest.generationId}`,
+        "- Snapshot is read-only; refresh the tool to load a newer generation.",
+      ].join("\n"));
     } catch (err) {
       return errorResult(err.message);
     }

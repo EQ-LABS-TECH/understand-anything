@@ -1,0 +1,283 @@
+import {
+  createHash,
+  randomUUID,
+} from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import type { KnowledgeGraph } from "../types.js";
+import { validateGraph } from "../schema.js";
+import { resolveUaDir } from "../persistence/index.js";
+
+const GENERATIONS_DIR = "generations";
+const LATEST_FILE = "latest.json";
+const DEFAULT_RETENTION = 50;
+
+export interface GenerationProvenance {
+  repository: string;
+  requestedRef: string;
+  commitSha: string;
+  analyzerVersion: string;
+  schemaVersion: string;
+  trigger: "manual" | "push" | "workflow_dispatch" | "schedule";
+  mode: "full" | "incremental";
+  startedAt: string;
+  completedAt: string;
+}
+
+export interface GenerationManifest extends GenerationProvenance {
+  generationId: string;
+  status: "success";
+  graphSha256: string;
+  nodeCount: number;
+  edgeCount: number;
+}
+
+export interface GenerationPointer {
+  generationId: string;
+  commitSha: string;
+  updatedAt: string;
+}
+
+export interface GenerationDiff {
+  from: string;
+  to: string;
+  nodes: { added: string[]; removed: string[]; changed: string[] };
+  edges: { added: string[]; removed: string[]; changed: string[] };
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    const object = value as Record<string, unknown>;
+    return `{${Object.keys(object).sort().map((key) => `${JSON.stringify(key)}:${stableJson(object[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
+function digest(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function atomicJson(path: string, value: unknown): void {
+  const temporary = `${path}.${process.pid}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(temporary, JSON.stringify(value, null, 2) + "\n", "utf-8");
+    renameSync(temporary, path);
+  } catch (error) {
+    rmSync(temporary, { force: true });
+    throw error;
+  }
+}
+
+function generationsPath(projectRoot: string): string {
+  return join(resolveUaDir(projectRoot), GENERATIONS_DIR);
+}
+
+export function publishGeneration(
+  projectRoot: string,
+  graph: KnowledgeGraph,
+  provenance: GenerationProvenance,
+): GenerationManifest {
+  const validation = validateGraph(graph);
+  if (!validation.success) {
+    throw new Error(`Cannot publish invalid graph: ${validation.fatal ?? "validation failed"}`);
+  }
+  if (!provenance.repository.trim() || !provenance.requestedRef.trim()
+    || !provenance.commitSha.trim() || !provenance.analyzerVersion.trim()
+    || !provenance.schemaVersion.trim()) {
+    throw new Error("Generation provenance is missing required source or version fields");
+  }
+  const startedAt = Date.parse(provenance.startedAt);
+  const completedAt = Date.parse(provenance.completedAt);
+  if (!Number.isFinite(startedAt) || !Number.isFinite(completedAt) || completedAt < startedAt) {
+    throw new Error("Generation provenance timestamps must be valid and ordered ISO 8601 values");
+  }
+  if (provenance.schemaVersion !== graph.version) {
+    throw new Error("Graph schema version does not match generation provenance");
+  }
+  if (graph.project.gitCommitHash !== provenance.commitSha) {
+    throw new Error("Graph commit SHA does not match generation provenance");
+  }
+
+  const serializedGraph = JSON.stringify(graph, null, 2) + "\n";
+  const graphSha256 = digest(serializedGraph);
+  const generationId = `${provenance.completedAt.replace(/[^0-9TZ]/g, "-")}-${graphSha256.slice(0, 12)}`;
+  const root = generationsPath(projectRoot);
+  const destination = join(root, generationId);
+  if (existsSync(destination)) throw new Error(`Generation already exists: ${generationId}`);
+
+  mkdirSync(root, { recursive: true });
+  mkdirSync(destination, { recursive: false });
+
+  const manifest: GenerationManifest = {
+    ...provenance,
+    generationId,
+    status: "success",
+    graphSha256,
+    nodeCount: graph.nodes.length,
+    edgeCount: graph.edges.length,
+  };
+
+  try {
+    writeFileSync(join(destination, "knowledge-graph.json"), serializedGraph, "utf-8");
+    atomicJson(join(destination, "manifest.json"), manifest);
+
+    // Read-after-write verification must pass before latest can move.
+    const stored = readFileSync(join(destination, "knowledge-graph.json"), "utf-8");
+    if (digest(stored) !== graphSha256) throw new Error("Stored graph checksum mismatch");
+    const storedGraph = JSON.parse(stored) as KnowledgeGraph;
+    const storedValidation = validateGraph(storedGraph);
+    if (!storedValidation.success) throw new Error("Stored graph failed validation");
+
+    const pointer: GenerationPointer = {
+      generationId,
+      commitSha: provenance.commitSha,
+      updatedAt: provenance.completedAt,
+    };
+    atomicJson(join(resolveUaDir(projectRoot), LATEST_FILE), pointer);
+    return manifest;
+  } catch (error) {
+    // An incomplete generation is not addressable through latest.
+    rmSync(destination, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+export function loadLatestGeneration(projectRoot: string): {
+  graph: KnowledgeGraph;
+  manifest: GenerationManifest;
+} | null {
+  const pointerPath = join(resolveUaDir(projectRoot), LATEST_FILE);
+  if (!existsSync(pointerPath)) return null;
+  const pointer = JSON.parse(readFileSync(pointerPath, "utf-8")) as GenerationPointer;
+  if (!pointer || typeof pointer.generationId !== "string"
+    || typeof pointer.commitSha !== "string" || !pointer.commitSha.trim()
+    || !Number.isFinite(Date.parse(pointer.updatedAt))) {
+    throw new Error("Latest generation pointer is invalid");
+  }
+  const generation = loadGeneration(projectRoot, pointer.generationId);
+  if (!generation) {
+    throw new Error("Latest generation pointer references a missing generation");
+  }
+  if (generation.manifest.commitSha !== pointer.commitSha
+    || generation.manifest.completedAt !== pointer.updatedAt) {
+    throw new Error("Latest generation pointer provenance does not match its manifest");
+  }
+  return generation;
+}
+
+export function loadGeneration(
+  projectRoot: string,
+  generationId: string,
+): { graph: KnowledgeGraph; manifest: GenerationManifest } | null {
+  if (!/^[0-9TZ-]+-[a-f0-9]{12}$/.test(generationId)) {
+    throw new Error("Invalid generation ID");
+  }
+  const dir = join(generationsPath(projectRoot), generationId);
+  const graphPath = join(dir, "knowledge-graph.json");
+  const manifestPath = join(dir, "manifest.json");
+  if (!existsSync(graphPath) || !existsSync(manifestPath)) return null;
+
+  const graphText = readFileSync(graphPath, "utf-8");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf-8")) as GenerationManifest;
+  if (manifest.generationId !== generationId || manifest.status !== "success") {
+    throw new Error(`Generation manifest mismatch: ${generationId}`);
+  }
+  if (digest(graphText) !== manifest.graphSha256) {
+    throw new Error(`Generation checksum mismatch: ${generationId}`);
+  }
+  const graph = JSON.parse(graphText) as KnowledgeGraph;
+  const validation = validateGraph(graph);
+  if (!validation.success) throw new Error(`Invalid stored generation: ${validation.fatal ?? "unknown error"}`);
+  if (manifest.schemaVersion !== graph.version
+    || graph.project.gitCommitHash !== manifest.commitSha
+    || graph.nodes.length !== manifest.nodeCount
+    || graph.edges.length !== manifest.edgeCount) {
+    throw new Error(`Generation provenance or counts mismatch: ${generationId}`);
+  }
+  return { graph, manifest };
+}
+
+export function listGenerations(projectRoot: string): GenerationManifest[] {
+  const root = generationsPath(projectRoot);
+  if (!existsSync(root)) return [];
+  return readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => loadGeneration(projectRoot, entry.name)?.manifest)
+    .filter((manifest): manifest is GenerationManifest => manifest !== undefined)
+    .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+}
+
+function keyed<T>(items: T[], key: (item: T) => string): Map<string, string> {
+  return new Map(items.map((item) => [key(item), stableJson(item)]));
+}
+
+function compareItems(
+  before: Map<string, string>,
+  after: Map<string, string>,
+): { added: string[]; removed: string[]; changed: string[] } {
+  const added: string[] = [];
+  const removed: string[] = [];
+  const changed: string[] = [];
+  for (const [id, value] of after) {
+    if (!before.has(id)) added.push(id);
+    else if (before.get(id) !== value) changed.push(id);
+  }
+  for (const id of before.keys()) if (!after.has(id)) removed.push(id);
+  return {
+    added: added.sort(),
+    removed: removed.sort(),
+    changed: changed.sort(),
+  };
+}
+
+export function compareGenerations(
+  projectRoot: string,
+  fromId: string,
+  toId: string,
+): GenerationDiff {
+  const from = loadGeneration(projectRoot, fromId);
+  const to = loadGeneration(projectRoot, toId);
+  if (!from || !to) throw new Error("Both generations must exist to compare them");
+
+  return {
+    from: fromId,
+    to: toId,
+    nodes: compareItems(
+      keyed(from.graph.nodes, (node) => node.id),
+      keyed(to.graph.nodes, (node) => node.id),
+    ),
+    edges: compareItems(
+      keyed(from.graph.edges, (edge) => `${edge.source}|${edge.type}|${edge.target}`),
+      keyed(to.graph.edges, (edge) => `${edge.source}|${edge.type}|${edge.target}`),
+    ),
+  };
+}
+
+/**
+ * Explicit retention operation. Keeps the latest generation and the newest
+ * `keep` successful generations. Publication callers decide when to invoke it.
+ */
+export function pruneGenerations(projectRoot: string, keep = DEFAULT_RETENTION): string[] {
+  if (!Number.isInteger(keep) || keep < 1) throw new Error("keep must be a positive integer");
+  const latest = loadLatestGeneration(projectRoot)?.manifest.generationId;
+  const generations = listGenerations(projectRoot);
+  const retained = new Set(generations.slice(0, keep).map((item) => item.generationId));
+  if (latest) retained.add(latest);
+
+  const removed: string[] = [];
+  for (const item of generations) {
+    if (retained.has(item.generationId)) continue;
+    rmSync(join(generationsPath(projectRoot), item.generationId), { recursive: true, force: true });
+    removed.push(item.generationId);
+  }
+  return removed;
+}

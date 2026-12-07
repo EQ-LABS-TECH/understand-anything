@@ -534,7 +534,7 @@ async function main() {
     throw error;
   }
   process.stdout.write(
-    `Incremental update finalized: ${plan.action}; analyzedFiles=${scan.totalFiles}\n`,
+    `Incremental update finalized: ${plan.action}; analyzedFiles=${scan.totalFiles}; graphUpdated=${graphWritten}\n`,
   );
 }
 

@@ -1,10 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { writeFileSync } from "node:fs";
 import { saveGraph, loadGraph, saveMeta, loadMeta, saveFingerprints, loadFingerprints, saveConfig, loadConfig, resolveUaDirName } from "./index.js";
-import { mkdirSync } from "node:fs";
 import type { KnowledgeGraph, AnalysisMeta } from "../types.js";
 import type { FingerprintStore } from "../fingerprint.js";
 
@@ -76,38 +74,49 @@ describe("persistence", () => {
   };
 
   describe("saveGraph / loadGraph", () => {
-    it("should write knowledge-graph.json to .ua/", () => {
+    it("writes knowledge-graph.json to .ua/", () => {
       saveGraph(tempDir, sampleGraph);
-
-      const filePath = join(tempDir, ".ua", "knowledge-graph.json");
-      expect(existsSync(filePath)).toBe(true);
+      expect(existsSync(join(tempDir, ".ua", "knowledge-graph.json"))).toBe(true);
     });
 
-    it("should read back the saved graph correctly", () => {
+    it("reads back the saved graph correctly", () => {
       saveGraph(tempDir, sampleGraph);
-      const loaded = loadGraph(tempDir);
-
-      expect(loaded).not.toBeNull();
-      expect(loaded).toEqual(sampleGraph);
+      expect(loadGraph(tempDir)).toEqual(sampleGraph);
     });
 
-    it("should return null when no graph exists", () => {
-      const loaded = loadGraph(tempDir);
-      expect(loaded).toBeNull();
+    it("returns null when no graph exists", () => {
+      expect(loadGraph(tempDir)).toBeNull();
     });
 
-    it("should throw error when loading a fatally invalid graph", () => {
+    it("rejects an invalid candidate without replacing the last valid graph", () => {
+      saveGraph(tempDir, sampleGraph);
       const invalidGraph = { ...sampleGraph, project: null };
-      saveGraph(tempDir, invalidGraph as unknown as KnowledgeGraph);
 
-      expect(() => {
-        loadGraph(tempDir);
-      }).toThrow(/Invalid knowledge graph/);
+      expect(() => saveGraph(tempDir, invalidGraph as unknown as KnowledgeGraph))
+        .toThrow(/Cannot save invalid knowledge graph/);
+      expect(loadGraph(tempDir)).toEqual(sampleGraph);
     });
 
-    it("should skip validation when validate option is false", () => {
-      const invalidGraph = { ...sampleGraph, version: 123 };
-      saveGraph(tempDir, invalidGraph as unknown as KnowledgeGraph);
+    it("throws when the persisted graph is fatally invalid", () => {
+      const dir = join(tempDir, ".ua");
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, "knowledge-graph.json"),
+        JSON.stringify({ ...sampleGraph, project: null }),
+        "utf-8",
+      );
+
+      expect(() => loadGraph(tempDir)).toThrow(/Invalid knowledge graph/);
+    });
+
+    it("skips validation when validate option is false", () => {
+      const dir = join(tempDir, ".ua");
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, "knowledge-graph.json"),
+        JSON.stringify({ ...sampleGraph, version: 123 }),
+        "utf-8",
+      );
 
       const loaded = loadGraph(tempDir, { validate: false });
       expect(loaded).not.toBeNull();
@@ -116,24 +125,18 @@ describe("persistence", () => {
   });
 
   describe("saveMeta / loadMeta", () => {
-    it("should write meta.json to .ua/", () => {
+    it("writes meta.json to .ua/", () => {
       saveMeta(tempDir, sampleMeta);
-
-      const filePath = join(tempDir, ".ua", "meta.json");
-      expect(existsSync(filePath)).toBe(true);
+      expect(existsSync(join(tempDir, ".ua", "meta.json"))).toBe(true);
     });
 
-    it("should read back the saved meta correctly", () => {
+    it("reads back the saved meta correctly", () => {
       saveMeta(tempDir, sampleMeta);
-      const loaded = loadMeta(tempDir);
-
-      expect(loaded).not.toBeNull();
-      expect(loaded).toEqual(sampleMeta);
+      expect(loadMeta(tempDir)).toEqual(sampleMeta);
     });
 
-    it("should return null when no meta exists", () => {
-      const loaded = loadMeta(tempDir);
-      expect(loaded).toBeNull();
+    it("returns null when no meta exists", () => {
+      expect(loadMeta(tempDir)).toBeNull();
     });
   });
 
@@ -156,50 +159,36 @@ describe("persistence", () => {
       },
     };
 
-    it("should round-trip fingerprints correctly", () => {
+    it("round-trips fingerprints correctly", () => {
       saveFingerprints(tempDir, sampleFingerprints);
-      const loaded = loadFingerprints(tempDir);
-
-      expect(loaded).toEqual(sampleFingerprints);
+      expect(loadFingerprints(tempDir)).toEqual(sampleFingerprints);
     });
 
-    it("should return null when no fingerprints file exists", () => {
-      const loaded = loadFingerprints(tempDir);
-      expect(loaded).toBeNull();
+    it("returns null when no fingerprints file exists", () => {
+      expect(loadFingerprints(tempDir)).toBeNull();
     });
 
-    it("should return null when fingerprints.json is corrupted", () => {
-      const dir = join(tempDir, ".ua");
-      // Ensure the directory exists by saving first, then overwrite with garbage
+    it("returns null when fingerprints.json is corrupted", () => {
       saveFingerprints(tempDir, sampleFingerprints);
-      writeFileSync(join(dir, "fingerprints.json"), "{{not valid json!!", "utf-8");
-
-      const loaded = loadFingerprints(tempDir);
-      expect(loaded).toBeNull();
+      writeFileSync(join(tempDir, ".ua", "fingerprints.json"), "{{not valid json!!", "utf-8");
+      expect(loadFingerprints(tempDir)).toBeNull();
     });
   });
 
   describe("saveConfig / loadConfig", () => {
-    it("should round-trip config correctly", () => {
+    it("round-trips config correctly", () => {
       saveConfig(tempDir, { autoUpdate: true });
-      const loaded = loadConfig(tempDir);
-
-      expect(loaded).toEqual({ autoUpdate: true });
+      expect(loadConfig(tempDir)).toEqual({ autoUpdate: true });
     });
 
-    it("should return default config when no file exists", () => {
-      const loaded = loadConfig(tempDir);
-
-      expect(loaded).toEqual({ autoUpdate: false, outputLanguage: "en" });
+    it("returns default config when no file exists", () => {
+      expect(loadConfig(tempDir)).toEqual({ autoUpdate: false, outputLanguage: "en" });
     });
 
-    it("should return default config when config.json is corrupted", () => {
+    it("returns default config when config.json is corrupted", () => {
       saveConfig(tempDir, { autoUpdate: true });
-      const dir = join(tempDir, ".ua");
-      writeFileSync(join(dir, "config.json"), "not json!!", "utf-8");
-
-      const loaded = loadConfig(tempDir);
-      expect(loaded).toEqual({ autoUpdate: false, outputLanguage: "en" });
+      writeFileSync(join(tempDir, ".ua", "config.json"), "not json!!", "utf-8");
+      expect(loadConfig(tempDir)).toEqual({ autoUpdate: false, outputLanguage: "en" });
     });
   });
 });

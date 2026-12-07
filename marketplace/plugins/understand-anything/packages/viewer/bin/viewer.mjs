@@ -280,6 +280,96 @@ async function readGraphFreshness() {
   };
 }
 
+const GENERATION_ID_PATTERN = /^[0-9TZ-]+-[a-f0-9]{12}$/;
+
+function stableJson(value) {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableJson(value[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
+function readGeneration(generationId) {
+  if (!GENERATION_ID_PATTERN.test(generationId)) {
+    throw Object.assign(new Error("Invalid generation ID"), { statusCode: 400 });
+  }
+  const generationDir = path.join(graphDir, "generations", generationId);
+  const graphPath = path.join(generationDir, "knowledge-graph.json");
+  const manifestPath = path.join(generationDir, "manifest.json");
+  if (!fs.existsSync(graphPath) || !fs.existsSync(manifestPath)) {
+    throw Object.assign(new Error("Generation not found"), { statusCode: 404 });
+  }
+  const graphText = fs.readFileSync(graphPath, "utf8");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const checksum = crypto.createHash("sha256").update(graphText).digest("hex");
+  if (manifest.generationId !== generationId || manifest.graphSha256 !== checksum) {
+    throw Object.assign(new Error("Generation checksum or manifest mismatch"), { statusCode: 409 });
+  }
+  return { graph: JSON.parse(graphText), manifest };
+}
+
+function readGenerationHistory() {
+  const historyDir = path.join(graphDir, "generations");
+  if (!fs.existsSync(historyDir)) return { latest: null, generations: [] };
+  const latestPath = path.join(graphDir, "latest.json");
+  const latest = fs.existsSync(latestPath)
+    ? JSON.parse(fs.readFileSync(latestPath, "utf8"))
+    : null;
+  const generations = fs.readdirSync(historyDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && GENERATION_ID_PATTERN.test(entry.name))
+    .map((entry) => {
+      const manifestPath = path.join(historyDir, entry.name, "manifest.json");
+      if (!fs.existsSync(manifestPath)) return null;
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+      return manifest.generationId === entry.name && manifest.status === "success" ? manifest : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  if (latest) {
+    if (typeof latest.generationId !== "string" || !GENERATION_ID_PATTERN.test(latest.generationId)
+      || typeof latest.commitSha !== "string" || !Number.isFinite(Date.parse(latest.updatedAt))) {
+      throw new Error("Latest generation pointer is invalid");
+    }
+    const latestGeneration = generations.find((item) => item.generationId === latest.generationId);
+    if (!latestGeneration || latestGeneration.commitSha !== latest.commitSha
+      || latestGeneration.completedAt !== latest.updatedAt) {
+      throw new Error("Latest generation pointer provenance does not match its manifest");
+    }
+    readGeneration(latest.generationId);
+  }
+  return { latest, generations };
+}
+
+function compareGenerationGraphs(fromId, toId) {
+  const from = readGeneration(fromId).graph;
+  const to = readGeneration(toId).graph;
+  const keyed = (items, key) => new Map(items.map((item) => [key(item), stableJson(item)]));
+  const compare = (before, after) => {
+    const added = [];
+    const removed = [];
+    const changed = [];
+    for (const [id, value] of after) {
+      if (!before.has(id)) added.push(id);
+      else if (before.get(id) !== value) changed.push(id);
+    }
+    for (const id of before.keys()) if (!after.has(id)) removed.push(id);
+    return { added: added.sort(), removed: removed.sort(), changed: changed.sort() };
+  };
+  return {
+    from: fromId,
+    to: toId,
+    nodes: compare(
+      keyed(from.nodes ?? [], (node) => node.id),
+      keyed(to.nodes ?? [], (node) => node.id),
+    ),
+    edges: compare(
+      keyed(from.edges ?? [], (edge) => `${edge.source}|${edge.type}|${edge.target}`),
+      keyed(to.edges ?? [], (edge) => `${edge.source}|${edge.type}|${edge.target}`),
+    ),
+  };
+}
+
 const CONTENT_TYPES = {
   ".css": "text/css", ".html": "text/html", ".ico": "image/x-icon",
   ".js": "text/javascript", ".json": "application/json", ".map": "application/json",
@@ -315,13 +405,15 @@ const PROTECTED = new Set([
   "/code-lessons.json",
   "/file-content.json",
   "/staleness.json",
+  "/graph-history.json",
+  "/graph-diff.json",
 ]);
 
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://127.0.0.1");
   const pathname = url.pathname;
 
-  if (pathname === "/staleness.json") {
+  if (["/staleness.json", "/graph-history.json", "/graph-diff.json"].includes(pathname)) {
     res.setHeader("Cache-Control", "no-store");
   }
 
@@ -338,6 +430,30 @@ const server = createServer((req, res) => {
   if (pathname === "/file-content.json") {
     const result = readSourceFile(url);
     sendJson(res, result.statusCode, result.payload);
+    return;
+  }
+
+  if (pathname === "/graph-history.json") {
+    try {
+      sendJson(res, 200, readGenerationHistory());
+    } catch {
+      sendJson(res, 500, { error: "Failed to read graph generation history" });
+    }
+    return;
+  }
+
+  if (pathname === "/graph-diff.json") {
+    const from = url.searchParams.get("from") ?? "";
+    const to = url.searchParams.get("to") ?? "";
+    if (!from || !to) {
+      sendJson(res, 400, { error: "Both from and to generation IDs are required" });
+      return;
+    }
+    try {
+      sendJson(res, 200, compareGenerationGraphs(from, to));
+    } catch (err) {
+      sendJson(res, err.statusCode ?? 500, { error: err.message });
+    }
     return;
   }
 
