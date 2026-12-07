@@ -158,12 +158,11 @@ try {
 
     const version = manifest.version;
     if (confirmStage) {
-      const existing = spawnSync("npm", ["view", `${manifest.name}@${version}`, "version"], {
-        cwd: workspaceRoot,
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "pipe"],
+      const existing = run("npm", ["view", `${manifest.name}@${version}`, "version"], {
+        capture: true,
+        allowFailure: true,
       });
-      if (existing.status === 0) {
+      if (existing) {
         throw new Error(`${manifest.name}@${version} already exists on npm. Bump its version before staging.`);
       }
     }
