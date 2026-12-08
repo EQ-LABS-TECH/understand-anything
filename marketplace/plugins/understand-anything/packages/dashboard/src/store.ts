@@ -168,8 +168,8 @@ interface DashboardStore {
   nodeTypeFilters: Record<NodeCategory, boolean>;
   toggleNodeTypeFilter: (category: NodeCategory) => void;
 
-  // Detail level: "file" shows file nodes (architecture view); "class" shows classes,
-  // with optional function expansion. File nodes provide hierarchy context but are hidden.
+  // Detail level: "file" shows files; "class" shows files + classes,
+  // with optional functions and their real containment/call relationships.
   detailLevel: DetailLevel;
   setDetailLevel: (level: DetailLevel) => void;
   showFunctionsInClassView: boolean;
