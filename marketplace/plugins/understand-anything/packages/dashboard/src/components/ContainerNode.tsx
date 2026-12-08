@@ -42,7 +42,7 @@ function ContainerNodeComponent({ data, width, height }: NodeProps<ContainerFlow
       tabIndex={0}
       aria-expanded={data.isExpanded}
       aria-label={`${labelText} container, ${data.childCount} item${data.childCount !== 1 ? "s" : ""}, ${data.isExpanded ? "expanded" : "collapsed"}`}
-      className="rounded-xl cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-[rgba(212,165,116,0.6)]"
+      className="rounded-xl cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
       style={{
         width,
         height,
