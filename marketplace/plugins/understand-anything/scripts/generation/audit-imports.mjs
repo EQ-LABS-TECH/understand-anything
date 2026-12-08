@@ -52,7 +52,7 @@ function walk(directory, root, ignoreFilter, files) {
       || relativePath === ".understand-anything" || relativePath.startsWith(".understand-anything/")) continue;
     if (ignoreFilter.isIgnored(relativePath)) continue;
     if (entry.isDirectory()) walk(absolute, root, ignoreFilter, files);
-    else if (entry.isFile() && SOURCE_EXTENSIONS.has(extname(entry.name))) files.push({ absolute, relativePath });
+    else if (entry.isFile()) files.push({ absolute, relativePath });
   }
 }
 
@@ -283,7 +283,7 @@ function main() {
       projectRoot,
       ref: args.ref,
       commit,
-      inventory: { sourceFiles: sourceFiles.length, workspacePackages: [...workspacePackages.keys()].sort() },
+      inventory: { sourceFiles: sourceFiles.length, filesWithImportExtraction: records.length > 0 ? [...new Set(records.map(record => record.file))].length : 0, workspacePackages: [...workspacePackages.keys()].sort() },
       counts,
       unresolvedCauses: Object.fromEntries([...new Set(records.filter(x => x.cause).map(x => x.cause))].sort()
         .map(cause => [cause, records.filter(x => x.cause === cause).length])),
