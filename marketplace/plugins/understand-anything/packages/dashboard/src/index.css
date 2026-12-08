@@ -45,6 +45,11 @@
   --color-node-claim: #6fb07a;
   --color-node-source: #8a8a8a;
 
+  /* Semantic status colors */
+  --color-status-success: #6fbf8a;
+  --color-status-warning: #e0b35b;
+  --color-status-danger: #ef8585;
+
   /* Diff */
   --color-diff-changed: #e05252;
   --color-diff-affected: #d4a030;
@@ -236,14 +241,50 @@ body {
   background: var(--scrollbar-thumb-hover);
 }
 
-/* Override React Flow dark theme */
+/* React Flow controls and canvas chrome follow the active theme. */
 .react-flow__background {
   background-color: var(--color-root) !important;
+}
+
+.react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--color-border-medium) !important;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18) !important;
+}
+
+.react-flow__controls-button {
+  background: var(--color-elevated) !important;
+  border-bottom: 1px solid var(--color-border-subtle) !important;
+  fill: var(--color-text-secondary) !important;
+  color: var(--color-text-secondary) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--color-panel) !important;
+  fill: var(--color-text-primary) !important;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: 0 !important;
+}
+
+.react-flow__minimap {
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.react-flow__minimap-mask {
+  fill: var(--glass-bg) !important;
+  stroke: var(--color-border-medium) !important;
 }
 
 /* Light theme overrides */
 [data-theme="light"] {
   color-scheme: light;
+  --color-status-success: #287a48;
+  --color-status-warning: #94620a;
+  --color-status-danger: #b42318;
 }
 
 [data-theme="light"] .diff-faded {
