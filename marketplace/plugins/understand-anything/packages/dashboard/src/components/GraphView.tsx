@@ -1389,7 +1389,6 @@ function GraphViewInner() {
   const detailLevel = useDashboardStore((s) => s.detailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const selectNode = useDashboardStore((s) => s.selectNode);
-  const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
   const setFocusNode = useDashboardStore((s) => s.setFocusNode);
@@ -1452,9 +1451,9 @@ function GraphViewInner() {
   useEffect(() => {
     if (!pendingFitRef.current) return;
 
-    // Targeted navigation owns the viewport when a search result or tour
-    // highlight is active. Do not race it with a whole-graph fit.
-    if (selectedNodeId || tourHighlightedNodeIds.length > 0) {
+    // TourFitView owns the viewport while a tour highlight is active.
+    // Do not race its targeted fit with a whole-graph fit.
+    if (tourHighlightedNodeIds.length > 0) {
       pendingFitRef.current = false;
       return;
     }
@@ -1490,7 +1489,6 @@ function GraphViewInner() {
     stage2Pending,
     detailLevel,
     showFunctionsInClassView,
-    selectedNodeId,
     tourHighlightedNodeIds,
     fitView,
   ]);
