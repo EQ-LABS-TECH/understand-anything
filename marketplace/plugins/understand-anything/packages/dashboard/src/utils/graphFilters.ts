@@ -13,8 +13,9 @@ export function matchesNodeFilters(
 ): boolean {
   const type = node.type as NodeType;
   const category = NODE_TYPE_CATEGORY_MAP[type];
+  const hasSelectedCategory = Object.values(categoryFilters).some(Boolean);
   return filters.nodeTypes.has(type)
-    && (!category || categoryFilters[category] !== false)
+    && (!hasSelectedCategory || !category || categoryFilters[category])
     && filters.complexities.has(node.complexity);
 }
 
@@ -55,4 +56,34 @@ export function filterKnowledgeGraph(
     .filter((layer) => !applyLayerFilter || selectedLayers.has(layer.id))
     .map((layer) => ({ ...layer, nodeIds: layer.nodeIds.filter((id) => visibleIds.has(id)) }));
   return { ...graph, nodes: visibleNodes, edges: visibleEdges, layers };
+}
+
+/**
+ * Class detail is a focused code-structure view: files are layout context,
+ * not visible nodes. Functions are included only when explicitly enabled.
+ */
+export function filterClassDetailNodes(
+  nodes: GraphNode[],
+  showFunctions: boolean,
+): GraphNode[] {
+  return nodes.filter((node) =>
+    node.type === "class" || (showFunctions && node.type === "function"),
+  );
+}
+
+/**
+ * Build the graph used for cross-layer portal aggregation.
+ * Node categories/types/complexity and edge categories are applied to both
+ * endpoints before any cross-layer connection is counted.
+ */
+export function filterLayerConnectionsGraph(
+  graph: KnowledgeGraph,
+  filters: FilterState,
+  categoryFilters: Record<NodeCategory, boolean>,
+): KnowledgeGraph {
+  const filtered = filterKnowledgeGraph(graph, filters, categoryFilters, false);
+  return {
+    ...filtered,
+    layers: filtered.layers.filter((layer) => filters.layerIds.has(layer.id)),
+  };
 }

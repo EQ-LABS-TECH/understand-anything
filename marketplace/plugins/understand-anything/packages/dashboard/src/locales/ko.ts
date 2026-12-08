@@ -132,6 +132,8 @@ export const ko = {
     hideOverlay: "차분 오버레이 숨기기",
     showOverlay: "차분 오버레이 표시",
     noData: "차분 데이터가 로드되지 않음",
+    hidden: "숨김",
+    visible: "표시 중",
     changed: "변경됨",
     affected: "영향받음",
   },

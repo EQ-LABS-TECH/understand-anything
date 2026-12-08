@@ -29,7 +29,6 @@ import type {
   GraphEdge,
   GraphNode,
   KnowledgeGraph,
-  NodeType,
 } from "@understand-anything/core/types";
 import { useTheme } from "../themes/index.ts";
 import {
@@ -54,7 +53,8 @@ import {
 import { deriveContainers } from "../utils/containers";
 import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
-import { filterKnowledgeGraph, matchesEdgeFilters, matchesNodeFilters } from "../utils/graphFilters";
+import { filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters, matchesNodeFilters } from "../utils/graphFilters";
+import { hasPendingStage2Layouts } from "../utils/stage2-layout";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -62,25 +62,6 @@ const nodeTypes = {
   portal: PortalNode,
   container: ContainerNode,
 };
-
-import type { NodeCategory } from "../store";
-
-/**
- * Maps each NodeType to a filter category. Must be kept in sync with core NodeType.
- * Unknown types default to "code" with a development warning.
- */
-const NODE_TYPE_TO_CATEGORY: Record<NodeType, NodeCategory> = {
-  file: "code", function: "code", class: "code", module: "code", concept: "code",
-  config: "config",
-  document: "docs",
-  service: "infra", resource: "infra", pipeline: "infra",
-  table: "data", endpoint: "data", schema: "data",
-  domain: "domain", flow: "domain", step: "domain",
-  article: "knowledge", entity: "knowledge", topic: "knowledge", claim: "knowledge", source: "knowledge",
-  // Design node types (Figma graphs). No dedicated filter category in v1, so they
-  // group under "code" — matching the runtime fallback below — to stay visible by default.
-  page: "code", screen: "code", component: "code", componentSet: "code", instance: "code", token: "code",
-} as const;
 
 /**
  * Node types rendered in the structural drill-in (layer-detail) canvas.
@@ -449,7 +430,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // Expand layer membership to include sub-file nodes (function/class)
     // whose parent file is in this layer. Joined via "contains" edges.
     // File view: file nodes only (architecture-level dependencies).
-    // Class view: file nodes + class nodes, functions only when toggle is on.
+    // Class view: classes only, with functions when enabled; files remain layout context.
     const expandedLayerNodeIds = new Set(layerNodeIds);
     if (detailLevel !== "file") {
       for (const edge of graph.edges) {
@@ -476,16 +457,6 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       return true;
     });
 
-    filteredGraphNodes = filteredGraphNodes.filter((n) => {
-      const category = NODE_TYPE_TO_CATEGORY[n.type as NodeType];
-      if (!category) {
-        if (import.meta.env.DEV) {
-          console.warn(`[GraphView] Unknown node type "${n.type}" — defaulting to "code" category`);
-        }
-      }
-      const effectiveCategory = category ?? "code";
-      return nodeTypeFilters[effectiveCategory] !== false;
-    });
 
     let filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
 
@@ -511,8 +482,18 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       );
     }
 
-    // Derive containers + bucket edges
+    // Keep file nodes as a layout basis, but do not render them in class view.
+    // Classes/functions are projected onto the same file/folder containers by filePath.
     const basisNodes = filteredGraphNodes.filter((n) => n.type === "file");
+    if (detailLevel === "class") {
+      filteredGraphNodes = filterClassDetailNodes(filteredGraphNodes, showFunctionsInClassView);
+      filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
+      filteredGraphEdges = filteredGraphEdges.filter(
+        (edge) => filteredNodeIds.has(edge.source) && filteredNodeIds.has(edge.target),
+      );
+    }
+
+    // Derive containers + bucket edges
     const basisIds = new Set(basisNodes.map((n) => n.id));
     const basisEdges = graph.edges.filter(
       (e) => basisIds.has(e.source) && basisIds.has(e.target),
@@ -533,6 +514,22 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // aggregation treats inter-(container,ungrouped) edges as cross-atom.
     for (const id of ungroupedSet) {
       nodeToContainer.set(id, id);
+    }
+    // Preserve cross-layer portal routing from file-level dependencies even
+    // though file nodes are hidden in class view.
+    if (detailLevel === "class") {
+      const containerByFilePath = new Map<string, string>();
+      for (const node of filteredGraphNodes) {
+        if (node.type !== "class" && node.type !== "function") continue;
+        if (!node.filePath) continue;
+        const containerId = nodeToContainer.get(node.id);
+        if (containerId) containerByFilePath.set(node.filePath, containerId);
+      }
+      for (const fileNode of basisNodes) {
+        if (!fileNode.filePath) continue;
+        const containerId = containerByFilePath.get(fileNode.filePath);
+        if (containerId) nodeToContainer.set(fileNode.id, containerId);
+      }
     }
     const { intraContainer, interContainerAggregated } = aggregateContainerEdges(
       filteredGraphEdges,
@@ -631,12 +628,12 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     });
 
     // Portal nodes for connected external layers (unchanged)
-    const filteredLayerGraph = {
-      ...graph,
-      layers: graph.layers.filter((layer) => filters.layerIds.has(layer.id)),
-      edges: graph.edges.filter((edge) => matchesEdgeFilters(edge, filters)),
-    };
-    const portals = computePortals(filteredLayerGraph, activeLayerId);
+    // Portal aggregation uses the same visible node/edge set as category filters.
+    // A hidden remote endpoint must not leave a stale portal connection.
+    const filteredLayerGraph = filterLayerConnectionsGraph(graph, filters, nodeTypeFilters);
+    const portals = detailLevel === "class" && filteredGraphNodes.length === 0
+      ? []
+      : computePortals(filteredLayerGraph, activeLayerId);
     const layerIndexMap = new Map(graph.layers.map((l, i) => [l.id, i]));
 
     const portalNodes: PortalFlowNode[] = portals.map((portal) => ({
@@ -661,7 +658,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       // the actual file ids when the source container expands.
       const seenAtoms = new Set<string>();
       for (const fileId of crossFiles) {
-        if (!filteredNodeIds.has(fileId)) continue;
+        if (!filteredNodeIds.has(fileId) && !(detailLevel === "class" && basisIds.has(fileId))) continue;
         const atomId = nodeToContainer.get(fileId) ?? fileId;
         if (seenAtoms.has(atomId)) continue;
         seenAtoms.add(atomId);
@@ -1336,6 +1333,10 @@ function useLayerDetailGraph() {
     () => topo.containers.map((c) => c.id),
     [topo.containers],
   );
+  const stage2Pending = useMemo(
+    () => hasPendingStage2Layouts(containerIds, expandedContainers, containerLayoutCache),
+    [containerIds, expandedContainers, containerLayoutCache],
+  );
 
   return {
     nodes,
@@ -1343,6 +1344,7 @@ function useLayerDetailGraph() {
     nodeToContainer: topo.nodeToContainer,
     containerIds,
     layoutStatus: topo.layoutStatus,
+    stage2Pending,
   };
 }
 
@@ -1352,6 +1354,8 @@ function GraphViewInner() {
   const graph = useDashboardStore((s) => s.graph);
   const navigationLevel = useDashboardStore((s) => s.navigationLevel);
   const activeLayerId = useDashboardStore((s) => s.activeLayerId);
+  const detailLevel = useDashboardStore((s) => s.detailLevel);
+  const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const selectNode = useDashboardStore((s) => s.selectNode);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
@@ -1374,8 +1378,9 @@ function GraphViewInner() {
     nodeToContainer,
     containerIds,
     layoutStatus,
+    stage2Pending,
   } = navigationLevel === "overview"
-    ? { ...overviewGraph, nodeToContainer: undefined, containerIds: undefined }
+    ? { ...overviewGraph, nodeToContainer: undefined, containerIds: undefined, stage2Pending: false }
     : detailGraph;
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -1409,10 +1414,16 @@ function GraphViewInner() {
   const pendingFitRef = useRef(false);
   useEffect(() => {
     pendingFitRef.current = true;
-  }, [navigationLevel, activeLayerId]);
+  }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView]);
 
   useEffect(() => {
-    if (!pendingFitRef.current || nodes.length === 0 || !nodesInitialized || layoutStatus !== "ready") return;
+    if (
+      !pendingFitRef.current ||
+      nodes.length === 0 ||
+      !nodesInitialized ||
+      layoutStatus !== "ready" ||
+      stage2Pending
+    ) return;
 
     // Ignore the previous layer's nodes while the new layout is being
     // committed through useNodesState.
@@ -1430,7 +1441,16 @@ function GraphViewInner() {
       pendingFitRef.current = false;
     });
     return () => cancelAnimationFrame(raf);
-  }, [nodes, initialNodes, nodesInitialized, layoutStatus, fitView]);
+  }, [
+    nodes,
+    initialNodes,
+    nodesInitialized,
+    layoutStatus,
+    stage2Pending,
+    detailLevel,
+    showFunctionsInClassView,
+    fitView,
+  ]);
 
   // Lock viewport onto a container the user just manually expanded so it
   // appears to expand in place rather than getting yanked off-screen by

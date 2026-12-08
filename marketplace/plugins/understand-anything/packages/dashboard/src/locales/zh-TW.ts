@@ -132,6 +132,8 @@ export const zhTW = {
     hideOverlay: "隱藏差異覆蓋",
     showOverlay: "顯示差異覆蓋",
     noData: "未載入差異資料",
+    hidden: "已隱藏",
+    visible: "已顯示",
     changed: "已修改",
     affected: "受影響",
   },

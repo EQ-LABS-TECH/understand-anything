@@ -132,6 +132,8 @@ export const zh = {
     hideOverlay: "隐藏差异覆盖",
     showOverlay: "显示差异覆盖",
     noData: "未加载差异数据",
+    hidden: "已隐藏",
+    visible: "已显示",
     changed: "已修改",
     affected: "受影响",
   },

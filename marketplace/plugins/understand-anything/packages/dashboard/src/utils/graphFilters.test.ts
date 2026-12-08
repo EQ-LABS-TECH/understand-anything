@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
-import { filterKnowledgeGraph, matchesEdgeFilters } from "./graphFilters";
+import { filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters } from "./graphFilters";
+import { computePortals } from "./edgeAggregation";
 import type { FilterState, NodeCategory } from "../store";
 
 const categories: Record<NodeCategory, boolean> = {
@@ -27,7 +28,64 @@ const graph = {
   ],
 } as unknown as KnowledgeGraph;
 
+describe("class detail node selection", () => {
+  const detailNodes = [
+    node("file-a", "file"),
+    node("class-a", "class"),
+    node("function-a", "function"),
+    node("service-a", "service"),
+  ];
+
+  it("shows only classes when function expansion is disabled", () => {
+    expect(filterClassDetailNodes(detailNodes, false).map((item) => item.id))
+      .toEqual(["class-a"]);
+  });
+
+  it("includes functions only when function expansion is enabled", () => {
+    expect(filterClassDetailNodes(detailNodes, true).map((item) => item.id))
+      .toEqual(["class-a", "function-a"]);
+  });
+});
+
 describe("graph filtering", () => {
+  it("shows the full graph when no category is selected", () => {
+    const noCategoriesSelected = {
+      code: false, config: false, docs: false, infra: false,
+      data: false, domain: false, knowledge: false,
+    };
+    const result = filterKnowledgeGraph(
+      graph,
+      { ...filters, layerIds: new Set(["layer-a", "layer-b"]) },
+      noCategoriesSelected,
+    );
+    expect(result.nodes.map((item) => item.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("shows only selected categories when one or more are active", () => {
+    const dataAndCodeSelected = {
+      ...categories,
+      code: true,
+      data: true,
+      config: false,
+      docs: false,
+      infra: false,
+      domain: false,
+      knowledge: false,
+    };
+    const categoryGraph = {
+      nodes: [node("code-file", "file"), node("data-table", "table"), node("docs", "document")],
+      edges: [],
+      layers: [{ id: "layer-a", name: "A", nodeIds: ["code-file", "data-table", "docs"] }],
+    } as unknown as KnowledgeGraph;
+    const result = filterKnowledgeGraph(
+      categoryGraph,
+      { ...filters, nodeTypes: new Set(["file", "table"]), layerIds: new Set(["layer-a"]) },
+      dataAndCodeSelected,
+    );
+    expect(result.nodes.map((item) => item.id)).toEqual(["code-file", "data-table"]);
+  });
+
+
   it("filters the overview graph by selected layers and node categories", () => {
     const result = filterKnowledgeGraph(graph, filters, { ...categories, docs: false });
     expect(result.nodes.map((item) => item.id)).toEqual(["a"]);
@@ -54,6 +112,66 @@ describe("graph filtering", () => {
       complexities: new Set(["complex"]),
     }, categories);
     expect(result.nodes).toEqual([]);
+  });
+
+  it("does not create a portal from a node hidden by its category filter", () => {
+    const portalGraph = filterLayerConnectionsGraph(
+      graph,
+      { ...filters, layerIds: new Set(["layer-a", "layer-b"]) },
+      { ...categories, config: false },
+    );
+
+    expect(portalGraph.nodes.map((item) => item.id)).toEqual(["a", "b"]);
+    expect(portalGraph.edges.map((edge) => edge.type)).toEqual(["imports"]);
+    expect(computePortals(portalGraph, "layer-a")).toEqual([]);
+  });
+
+  it("keeps only category-visible endpoints when aggregating cross-layer connections", () => {
+    const portalGraph = filterLayerConnectionsGraph(
+      graph,
+      { ...filters, layerIds: new Set(["layer-a", "layer-b"]) },
+      { ...categories, docs: false },
+    );
+
+    expect(portalGraph.nodes.map((item) => item.id)).toEqual(["a", "c"]);
+    expect(portalGraph.edges.map((edge) => edge.target)).toEqual(["c"]);
+    expect(computePortals(portalGraph, "layer-a").map((portal) => portal.layerId))
+      .toEqual(["layer-b"]);
+  });
+
+  it("applies each of the seven category toggles to portal endpoints", () => {
+    const categoryCases: Array<[NodeCategory, string]> = [
+      ["code", "file"],
+      ["config", "config"],
+      ["docs", "document"],
+      ["infra", "service"],
+      ["data", "table"],
+      ["domain", "domain"],
+      ["knowledge", "article"],
+    ];
+    const categoryGraph = {
+      nodes: categoryCases.map(([category, type]) => node(category, type)),
+      edges: categoryCases.slice(1).map(([category]) => ({
+        source: "code", target: category, type: "imports",
+      })),
+      layers: categoryCases.map(([category]) => ({
+        id: `layer-${category}`, name: category, nodeIds: [category],
+      })),
+    } as unknown as KnowledgeGraph;
+    const allLayerFilters = {
+      ...filters,
+      layerIds: new Set(categoryCases.map(([category]) => `layer-${category}`)),
+    };
+
+    for (const [category, type] of categoryCases) {
+      const visibleCategories = { ...categories, [category]: false };
+      const result = filterLayerConnectionsGraph(categoryGraph, allLayerFilters, visibleCategories);
+      expect(result.nodes.some((item) => item.type === type)).toBe(false);
+      expect(result.edges.every((edge) =>
+        result.nodes.some((item) => item.id === edge.source)
+        && result.nodes.some((item) => item.id === edge.target),
+      )).toBe(true);
+    }
   });
 
   it("does not apply structural layer selection to the domain view", () => {
