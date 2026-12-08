@@ -702,7 +702,6 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   }),
 
   resetFilters: () => {
-    const graph = get().graph;
     set({
       filters: {
         nodeTypes: new Set<NodeType>(),
