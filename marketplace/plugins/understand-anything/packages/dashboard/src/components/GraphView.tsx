@@ -516,7 +516,9 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // Classes/functions are projected onto the same file/folder containers by filePath.
     const basisNodes = filteredGraphNodes.filter((n) => n.type === "file");
     if (detailLevel === "class") {
-      filteredGraphNodes = filteredGraphNodes.filter((n) => n.type !== "file");
+      filteredGraphNodes = filteredGraphNodes.filter(
+        (n) => n.type === "class" || (n.type === "function" && showFunctionsInClassView),
+      );
       filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
       filteredGraphEdges = filteredGraphEdges.filter(
         (edge) => filteredNodeIds.has(edge.source) && filteredNodeIds.has(edge.target),
@@ -663,7 +665,9 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       layers: graph.layers.filter((layer) => filters.layerIds.has(layer.id)),
       edges: graph.edges.filter((edge) => matchesEdgeFilters(edge, filters)),
     };
-    const portals = computePortals(filteredLayerGraph, activeLayerId);
+    const portals = detailLevel === "class" && filteredGraphNodes.length === 0
+      ? []
+      : computePortals(filteredLayerGraph, activeLayerId);
     const layerIndexMap = new Map(graph.layers.map((l, i) => [l.id, i]));
 
     const portalNodes: PortalFlowNode[] = portals.map((portal) => ({
@@ -688,7 +692,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       // the actual file ids when the source container expands.
       const seenAtoms = new Set<string>();
       for (const fileId of crossFiles) {
-        if (!filteredNodeIds.has(fileId)) continue;
+        if (!filteredNodeIds.has(fileId) && !(detailLevel === "class" && basisIds.has(fileId))) continue;
         const atomId = nodeToContainer.get(fileId) ?? fileId;
         if (seenAtoms.has(atomId)) continue;
         seenAtoms.add(atomId);
