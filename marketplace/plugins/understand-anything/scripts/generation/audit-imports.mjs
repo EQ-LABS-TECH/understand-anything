@@ -57,6 +57,8 @@ function collectWorkspacePackages(root) {
   const packages = new Map();
   const workspaceRoot = join(root, "marketplace", "plugins", "understand-anything");
   const packageDirs = [root, workspaceRoot];
+  const workspaceManifest = readJson(join(workspaceRoot, "package.json"));
+  if (workspaceManifest?.name) packages.set(workspaceManifest.name, { root: workspaceRoot, manifest: workspaceManifest });
   for (const parentDir of packageDirs) {
     const workspaceFile = join(parentDir, "pnpm-workspace.yaml");
     if (!existsSync(workspaceFile)) continue;
@@ -147,6 +149,8 @@ function main() {
       internalResolved: records.filter(x => x.classification === "internalResolved").length,
       external: records.filter(x => x.classification === "external").length,
       internalUnresolved: records.filter(x => x.classification === "internalUnresolved").length,
+      nonCodeResources: records.filter(x => x.classification === "nonCodeResource").length,
+      generatedArtifacts: records.filter(x => x.classification === "generatedArtifact").length,
     };
     const report = {
       schemaVersion: 1,
