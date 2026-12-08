@@ -35,40 +35,10 @@ const typeColors: Record<NodeType, string> = {
   token: "var(--color-node-config)",
 };
 
-const typeTextColors: Record<NodeType, string> = {
-  file: "text-node-file",
-  function: "text-node-function",
-  class: "text-node-class",
-  module: "text-node-module",
-  concept: "text-node-concept",
-  config: "text-node-config",
-  document: "text-node-document",
-  service: "text-node-service",
-  table: "text-node-table",
-  endpoint: "text-node-endpoint",
-  pipeline: "text-node-pipeline",
-  schema: "text-node-schema",
-  resource: "text-node-resource",
-  domain: "text-node-concept",
-  flow: "text-node-pipeline",
-  step: "text-node-function",
-  article: "text-node-article",
-  entity: "text-node-entity",
-  topic: "text-node-topic",
-  claim: "text-node-claim",
-  source: "text-node-source",
-  page: "text-node-concept",
-  screen: "text-node-service",
-  component: "text-node-class",
-  componentSet: "text-node-module",
-  instance: "text-node-function",
-  token: "text-node-config",
-};
-
 const complexityColors: Record<string, string> = {
-  simple: "text-node-function",
-  moderate: "text-accent-dim",
-  complex: "text-[#c97070]",
+  simple: "text-[var(--color-status-success)]",
+  moderate: "text-[var(--color-status-warning)]",
+  complex: "text-[var(--color-status-danger)]",
 };
 
 export interface CustomNodeData extends Record<string, unknown> {
@@ -99,7 +69,6 @@ function CustomNodeComponent({
 }: NodeProps<CustomFlowNode>) {
   const knownType = data.nodeType as NodeType;
   const barColor = typeColors[knownType] ?? typeColors.file;
-  const textColor = typeTextColors[knownType] ?? typeTextColors.file;
   const complexityColor = complexityColors[data.complexity] ?? complexityColors.simple;
   const { t } = useI18n();
 
@@ -145,7 +114,8 @@ function CustomNodeComponent({
 
   return (
     <div
-      className={`relative rounded-lg bg-[#EFF6FF] border border-[#93C5FD] ${extraClass} min-w-[180px] max-w-[220px] overflow-hidden transition-[box-shadow,outline,opacity,filter] duration-200 cursor-pointer shadow-[0_2px_8px_rgba(0,0,0,0.3)]`}
+      className={`relative rounded-lg border ${extraClass} min-w-[180px] max-w-[220px] overflow-hidden transition-[box-shadow,outline,opacity,filter,background-color,border-color] duration-200 cursor-pointer shadow-lg`}
+      style={{ backgroundColor: "var(--color-elevated)", borderColor: "var(--color-border-medium)" }}
       onClick={() => data.onNodeClick?.(id)}
     >
       {/* Left color bar */}
@@ -157,12 +127,13 @@ function CustomNodeComponent({
       <Handle
         type="target"
         position={Position.Top}
-        className="!bg-[#64748B] !w-2 !h-2"
+        className="!bg-text-muted !w-2 !h-2"
       />
 
       <div className="pl-4 pr-3 py-2">
         <div className="flex items-center justify-between mb-1">
-          <span className={`text-[10px] font-semibold uppercase tracking-wider ${textColor}`}>
+          <span className="text-[10px] font-semibold uppercase tracking-wider"
+            style={{ color: barColor }}>
             {data.nodeType}
           </span>
           <div className="flex items-center gap-1.5">
@@ -171,7 +142,7 @@ function CustomNodeComponent({
             </span>
             {data.tags?.includes("tested") && (
               <span
-                className="inline-block w-1.5 h-1.5 rounded-full bg-node-function shadow-[0_0_4px_rgba(90,158,111,0.6)]"
+                className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--color-status-success)]"
                 role="img"
                 aria-label={t.customNode.tested}
                 title={t.customNode.hasTests}
@@ -180,11 +151,11 @@ function CustomNodeComponent({
           </div>
         </div>
 
-        <div className="text-sm font-heading text-[#172554] truncate" title={data.label}>
+        <div className="text-sm font-heading text-text-primary truncate" title={data.label}>
           {truncatedName}
         </div>
 
-        <div className="text-[11px] text-[#334155] mt-1 line-clamp-2 leading-tight">
+        <div className="text-[11px] text-text-secondary mt-1 line-clamp-2 leading-tight">
           {data.summary}
         </div>
       </div>
