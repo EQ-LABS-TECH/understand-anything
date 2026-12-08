@@ -61,7 +61,7 @@ function LayerClusterNode({
           </span>
           <div className="flex items-center gap-2">
             {data.searchMatchCount != null && data.searchMatchCount > 0 && (
-              <span className="text-[10px] font-mono bg-gold/20 text-gold px-1.5 py-0.5 rounded">
+              <span className="text-[10px] font-mono bg-accent/20 text-accent px-1.5 py-0.5 rounded">
                 {data.searchMatchCount} match{data.searchMatchCount !== 1 ? "es" : ""}
               </span>
             )}
