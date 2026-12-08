@@ -192,8 +192,8 @@ function collectTsImports(sourceText, filePath) {
 function resolvePythonImport(record, importer, projectRoot, fileSet) {
   const source = record.source;
   const importerDir = dirname(importer);
-  const relativeLevel = (source.match(/^\\.+/)?.[0].length ?? 0);
-  let moduleName = source.replace(/^\\.+/, "");
+  const relativeLevel = (source.match(/^\.+/)?.[0].length ?? 0);
+  let moduleName = source.replace(/^\.+/, "");
   let base;
   if (relativeLevel > 0) {
     base = importerDir;
@@ -290,8 +290,8 @@ function main() {
       imports: records,
     };
     mkdirSync(dirname(outputPath), { recursive: true });
-    writeFileSync(outputPath, JSON.stringify(report, null, 2) + "\\n", "utf8");
-    process.stdout.write(JSON.stringify({ output: outputPath, commit, ...counts }, null, 2) + "\\n");
+    writeFileSync(outputPath, JSON.stringify(report, null, 2) + "\n", "utf8");
+    process.stdout.write(JSON.stringify({ output: outputPath, commit, ...counts }, null, 2) + "\n");
   });
 }
 

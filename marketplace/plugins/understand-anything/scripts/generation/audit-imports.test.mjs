@@ -8,7 +8,7 @@ describe("import audit helpers", () => {
       'export { item } from "./barrel";',
       'const lazy = import("./lazy");',
       'const legacy = require("./legacy");',
-    ].join("\\n");
+    ].join("\n");
     const imports = collectTsImports(source, "fixture.ts");
     expect(imports.map(item => item.importKind)).toEqual([
       "staticImport", "reExport", "dynamicImport", "commonJsRequire",
