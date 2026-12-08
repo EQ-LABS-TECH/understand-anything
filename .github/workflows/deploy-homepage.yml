@@ -42,56 +42,57 @@ jobs:
       - name: Build core
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/core build
+      - name: Checkout graph storage
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}
+          path: graph-storage
+          persist-credentials: false
       - name: Resolve graph generation for this commit
         env:
-          STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}
           SOURCE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -euo pipefail
-          STORAGE_BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${STORAGE_BRANCH}"
-          LATEST_URL="${STORAGE_BASE}/latest.json"
+          LATEST_FILE="graph-storage/latest.json"
           MATCHED=false
 
-          for attempt in $(seq 1 12); do
-            if curl --fail --silent --show-error "${LATEST_URL}" -o /tmp/ua-latest.json; then
-              GENERATION_ID="$(jq -r '.generationId // empty' /tmp/ua-latest.json)"
-              LATEST_SHA="$(jq -r '.commitSha // empty' /tmp/ua-latest.json)"
-              if [ -n "${GENERATION_ID}" ] && [ "${LATEST_SHA}" = "${SOURCE_SHA}" ]; then
-                MANIFEST_URL="${STORAGE_BASE}/generations/${GENERATION_ID}/manifest.json"
-                GRAPH_URL="${STORAGE_BASE}/generations/${GENERATION_ID}/knowledge-graph.json"
-                curl --fail --silent --show-error "${MANIFEST_URL}" -o /tmp/ua-manifest.json
-                curl --fail --silent --show-error "${GRAPH_URL}" -o /tmp/ua-knowledge-graph.json
-
-                jq -e --arg repo "${GITHUB_REPOSITORY}" --arg sha "${SOURCE_SHA}" --arg id "${GENERATION_ID}" \
-                  '.repository == $repo and .commitSha == $sha and .generationId == $id and .status == "success"' \
-                  /tmp/ua-manifest.json >/dev/null
-
-                jq -e --arg sha "${SOURCE_SHA}" '.project.gitCommitHash == $sha' \
-                  /tmp/ua-knowledge-graph.json >/dev/null
-
-                EXPECTED_SHA="$(jq -r '.graphSha256 // empty' /tmp/ua-manifest.json)"
-                ACTUAL_SHA="$(sha256sum /tmp/ua-knowledge-graph.json | cut -d' ' -f1)"
-                if [ -z "${EXPECTED_SHA}" ] || [ "${ACTUAL_SHA}" != "${EXPECTED_SHA}" ]; then
-                  echo "Graph checksum mismatch for generation ${GENERATION_ID}." >&2
-                  exit 1
-                fi
-
-                echo "VITE_GRAPH_URL=${GRAPH_URL}" >> "${GITHUB_ENV}"
-                echo "VITE_SOURCE_REPOSITORY=https://github.com/${GITHUB_REPOSITORY}" >> "${GITHUB_ENV}"
-                echo "VITE_SOURCE_COMMIT=${SOURCE_SHA}" >> "${GITHUB_ENV}"
-                echo "Resolved graph generation ${GENERATION_ID} for ${SOURCE_SHA}."
-                MATCHED=true
-                break
-              fi
-            fi
-            echo "Waiting for graph generation matching ${SOURCE_SHA} (attempt ${attempt}/12)..."
-            sleep 5
-          done
-
-          if [ "${MATCHED}" != true ]; then
-            echo "No successful graph generation found for commit ${SOURCE_SHA}." >&2
+          if [ ! -s "${LATEST_FILE}" ]; then
+            echo "Graph storage branch has no latest.json." >&2
             exit 1
           fi
+
+          GENERATION_ID="$(jq -r '.generationId // empty' "${LATEST_FILE}")"
+          LATEST_SHA="$(jq -r '.commitSha // empty' "${LATEST_FILE}")"
+          if [ -z "${GENERATION_ID}" ] || [ "${LATEST_SHA}" != "${SOURCE_SHA}" ]; then
+            echo "Latest graph generation does not match source commit ${SOURCE_SHA}." >&2
+            exit 1
+          fi
+          if ! [[ "${GENERATION_ID}" =~ ^[0-9TZ-]+-[a-f0-9]{12}$ ]]; then
+            echo "Invalid graph generation ID." >&2
+            exit 1
+          fi
+
+          GENERATION_DIR="graph-storage/generations/${GENERATION_ID}"
+          MANIFEST_FILE="${GENERATION_DIR}/manifest.json"
+          GRAPH_FILE="${GENERATION_DIR}/knowledge-graph.json"
+          test -s "${MANIFEST_FILE}"
+          test -s "${GRAPH_FILE}"
+
+          jq -e --arg repo "${GITHUB_REPOSITORY}" --arg sha "${SOURCE_SHA}" --arg id "${GENERATION_ID}"             '.repository == $repo and .commitSha == $sha and .generationId == $id and .status == "success"'             "${MANIFEST_FILE}" >/dev/null
+
+          jq -e --arg sha "${SOURCE_SHA}" '.project.gitCommitHash == $sha'             "${GRAPH_FILE}" >/dev/null
+
+          EXPECTED_SHA="$(jq -r '.graphSha256 // empty' "${MANIFEST_FILE}")"
+          ACTUAL_SHA="$(sha256sum "${GRAPH_FILE}" | cut -d' ' -f1)"
+          if [ -z "${EXPECTED_SHA}" ] || [ "${ACTUAL_SHA}" != "${EXPECTED_SHA}" ]; then
+            echo "Graph checksum mismatch for generation ${GENERATION_ID}." >&2
+            exit 1
+          fi
+
+          cp "${GRAPH_FILE}" marketplace/plugins/understand-anything/packages/dashboard/public/knowledge-graph.json
+          echo "VITE_SOURCE_REPOSITORY=https://github.com/${GITHUB_REPOSITORY}" >> "${GITHUB_ENV}"
+          echo "VITE_SOURCE_COMMIT=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "Resolved and staged graph generation ${GENERATION_ID} for ${SOURCE_SHA}."
       - name: Build demo dashboard
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/dashboard build:demo
