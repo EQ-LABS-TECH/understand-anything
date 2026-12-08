@@ -101,6 +101,41 @@ describe("graph filtering", () => {
       .toEqual(["layer-b"]);
   });
 
+  it("applies each of the seven category toggles to portal endpoints", () => {
+    const categoryCases: Array<[NodeCategory, string]> = [
+      ["code", "file"],
+      ["config", "config"],
+      ["docs", "document"],
+      ["infra", "service"],
+      ["data", "table"],
+      ["domain", "domain"],
+      ["knowledge", "article"],
+    ];
+    const categoryGraph = {
+      nodes: categoryCases.map(([category, type]) => node(category, type)),
+      edges: categoryCases.slice(1).map(([category]) => ({
+        source: "code", target: category, type: "imports",
+      })),
+      layers: categoryCases.map(([category]) => ({
+        id: `layer-${category}`, name: category, nodeIds: [category],
+      })),
+    } as unknown as KnowledgeGraph;
+    const allLayerFilters = {
+      ...filters,
+      layerIds: new Set(categoryCases.map(([category]) => `layer-${category}`)),
+    };
+
+    for (const [category, type] of categoryCases) {
+      const visibleCategories = { ...categories, [category]: false };
+      const result = filterLayerConnectionsGraph(categoryGraph, allLayerFilters, visibleCategories);
+      expect(result.nodes.some((item) => item.type === type)).toBe(false);
+      expect(result.edges.every((edge) =>
+        result.nodes.some((item) => item.id === edge.source)
+        && result.nodes.some((item) => item.id === edge.target),
+      )).toBe(true);
+    }
+  });
+
   it("does not apply structural layer selection to the domain view", () => {
     const result = filterKnowledgeGraph(graph, {
       ...filters,
