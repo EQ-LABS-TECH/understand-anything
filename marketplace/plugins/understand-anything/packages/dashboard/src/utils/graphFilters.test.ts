@@ -84,7 +84,7 @@ describe("graph filtering", () => {
     );
 
     expect(portalGraph.nodes.map((item) => item.id)).toEqual(["a", "b"]);
-    expect(portalGraph.edges).toEqual([]);
+    expect(portalGraph.edges.map((edge) => edge.type)).toEqual(["imports"]);
     expect(computePortals(portalGraph, "layer-a")).toEqual([]);
   });
 
