@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectTsImports, fileCandidates, resolvePythonImport, resolveWorkspaceExport, resolveGeneratedWorkspaceTarget } from "./import-audit-utils.mjs";
+import { collectTsImports, fileCandidates, isAuditableSourceFile, resolvePythonImport, resolveTypeScriptImport, resolveWorkspaceExport, resolveGeneratedWorkspaceTarget } from "./import-audit-utils.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, "fixtures", "import-audit");
+const require = createRequire(join(here, "../../package.json"));
+const ts = require("typescript");
 
 describe("import audit fixtures", () => {
   it("detects static imports, re-exports, dynamic imports and CommonJS requires", () => {
@@ -38,6 +41,30 @@ describe("import audit fixtures", () => {
     const basePath = join("/repo", "src", "module");
     expect(fileCandidates(basePath)).toContain(basePath + ".ts");
     expect(fileCandidates(basePath)).toContain(join(basePath, "index.ts"));
+  });
+
+  it("includes CommonJS source files in the audit inventory", () => {
+    const legacyFile = join(fixtures, "typescript", "legacy.cjs");
+    expect(isAuditableSourceFile(legacyFile, false)).toBe(true);
+  });
+
+  it("classifies existing CSS imports as non-code resources", () => {
+    const pluginRoot = resolve(here, "../..");
+    const projectRoot = resolve(pluginRoot, "../../..");
+    const importer = join(pluginRoot, "packages", "dashboard", "src", "main.tsx");
+    const result = resolveTypeScriptImport(
+      "./index.css",
+      importer,
+      projectRoot,
+      { moduleResolution: ts.ModuleResolutionKind.Bundler },
+      new Set(),
+      new Map(),
+    );
+    expect(result).toEqual({
+      classification: "nonCodeResource",
+      resolvedPath: "marketplace/plugins/understand-anything/packages/dashboard/src/index.css",
+      cause: "non_code_resource",
+    });
   });
 
   it("maps workspace package exports from dist declarations to tracked source files", () => {
