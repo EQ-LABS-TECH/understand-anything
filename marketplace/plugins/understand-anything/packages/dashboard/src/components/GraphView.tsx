@@ -1402,7 +1402,7 @@ function GraphViewInner() {
   }, [navigationLevel, activeLayerId]);
 
   useEffect(() => {
-    if (!pendingFitRef.current || nodes.length === 0 || !nodesInitialized) return;
+    if (!pendingFitRef.current || nodes.length === 0 || !nodesInitialized || layoutStatus !== "ready") return;
 
     // Ignore the previous layer's nodes while the new layout is being
     // committed through useNodesState.
@@ -1420,7 +1420,7 @@ function GraphViewInner() {
       pendingFitRef.current = false;
     });
     return () => cancelAnimationFrame(raf);
-  }, [nodes, initialNodes, nodesInitialized, fitView]);
+  }, [nodes, initialNodes, nodesInitialized, layoutStatus, fitView]);
 
   // Lock viewport onto a container the user just manually expanded so it
   // appears to expand in place rather than getting yanked off-screen by
