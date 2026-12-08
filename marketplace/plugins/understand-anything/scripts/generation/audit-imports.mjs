@@ -6,7 +6,7 @@ import {
 } from "node:fs";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { TS_EXTENSIONS, collectTsImports, resolvePythonImport, resolveTypeScriptImport } from "./import-audit-utils.mjs";
+import { TS_EXTENSIONS, collectTsImports, fileCandidates, resolvePythonImport, resolveTypeScriptImport } from "./import-audit-utils.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const pluginRoot = resolve(scriptDir, "../..");
