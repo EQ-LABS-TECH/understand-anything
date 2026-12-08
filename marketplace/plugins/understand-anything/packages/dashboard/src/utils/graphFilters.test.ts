@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
-import { filterKnowledgeGraph, matchesEdgeFilters } from "./graphFilters";
+import { filterClassDetailNodes, filterKnowledgeGraph, matchesEdgeFilters } from "./graphFilters";
 import type { FilterState, NodeCategory } from "../store";
 
 const categories: Record<NodeCategory, boolean> = {
@@ -26,6 +26,25 @@ const graph = {
     { id: "layer-b", name: "B", nodeIds: ["c"] },
   ],
 } as unknown as KnowledgeGraph;
+
+describe("class detail node selection", () => {
+  const detailNodes = [
+    node("file-a", "file"),
+    node("class-a", "class"),
+    node("function-a", "function"),
+    node("service-a", "service"),
+  ];
+
+  it("shows only classes when function expansion is disabled", () => {
+    expect(filterClassDetailNodes(detailNodes, false).map((item) => item.id))
+      .toEqual(["class-a"]);
+  });
+
+  it("includes functions only when function expansion is enabled", () => {
+    expect(filterClassDetailNodes(detailNodes, true).map((item) => item.id))
+      .toEqual(["class-a", "function-a"]);
+  });
+});
 
 describe("graph filtering", () => {
   it("filters the overview graph by selected layers and node categories", () => {
