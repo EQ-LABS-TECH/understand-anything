@@ -73,7 +73,7 @@ function sourceRepositoryUrl(filePath: string): string | null {
     .map(encodeURIComponent)
     .join("/");
   if (!normalizedPath) return null;
-  return `${repository.replace(/\\/$/, "")}/blob/${encodeURIComponent(commit)}/${normalizedPath}`;
+  return `${repository.replace(/\/$/, "")}/blob/${encodeURIComponent(commit)}/${normalizedPath}`;
 }
 
 function fallbackLanguage(filePath: string | undefined): string {
