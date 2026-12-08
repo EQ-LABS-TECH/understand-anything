@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectTsImports, fileCandidates, resolvePythonImport, resolveWorkspaceExport } from "./import-audit-utils.mjs";
+import { collectTsImports, fileCandidates, resolvePythonImport, resolveWorkspaceExport, resolveGeneratedWorkspaceTarget } from "./import-audit-utils.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, "fixtures", "import-audit");
@@ -58,6 +58,22 @@ describe("import audit fixtures", () => {
     const packages = new Map([["@understand-anything/skill", { root: pluginRoot, manifest }]]);
     const sourcePath = relative(projectRoot, join(pluginRoot, "src", "index.ts")).replaceAll("\\", "/");
     const result = resolveWorkspaceExport("@understand-anything/skill", projectRoot, packages, new Set([sourcePath]));
+    expect(result).toEqual({ classification: "internalResolved", resolvedPath: sourcePath, cause: null });
+  });
+
+  it("maps explicit workspace dist imports to source files when a source counterpart exists", () => {
+    const pluginRoot = resolve(here, "../..");
+    const projectRoot = resolve(pluginRoot, "../../..");
+    const coreRoot = join(pluginRoot, "packages", "core");
+    const manifest = JSON.parse(readFileSync(join(coreRoot, "package.json"), "utf8"));
+    const packages = new Map([["@understand-anything/core", { root: coreRoot, manifest }]]);
+    const sourcePath = "marketplace/plugins/understand-anything/packages/core/src/index.ts";
+    const result = resolveGeneratedWorkspaceTarget(
+      join(coreRoot, "dist", "index.js"),
+      projectRoot,
+      packages,
+      new Set([sourcePath]),
+    );
     expect(result).toEqual({ classification: "internalResolved", resolvedPath: sourcePath, cause: null });
   });
 });
