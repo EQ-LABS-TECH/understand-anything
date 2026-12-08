@@ -295,7 +295,7 @@ export default function CodeViewer({
             language: fallbackLanguage(node.filePath),
             content,
             sizeBytes,
-            lineCount: content.length === 0 ? 0 : content.split("\\n").length,
+            lineCount: content.length === 0 ? 0 : content.split("\n").length,
           },
           error: null,
         });
