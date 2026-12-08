@@ -168,6 +168,16 @@ function resolveTypeScriptImport(source, importer, projectRoot, options, fileSet
         cause: "non_code_resource",
       };
     }
+    const localCandidate = fileCandidates(base).find(candidate =>
+      existsSync(candidate) && pathInside(projectRoot, candidate)
+        && fileSet.has(normalizedRelative(projectRoot, candidate)));
+    if (localCandidate) {
+      return {
+        classification: "internalResolved",
+        resolvedPath: normalizedRelative(projectRoot, localCandidate),
+        cause: null,
+      };
+    }
     const directoryIndex = !extname(base) && RESOLUTION_EXTENSIONS.some(extension => existsSync(join(base, "index" + extension)));
     const missingExtension = !extname(base) && RESOLUTION_EXTENSIONS.some(extension => existsSync(base + extension));
     return {
