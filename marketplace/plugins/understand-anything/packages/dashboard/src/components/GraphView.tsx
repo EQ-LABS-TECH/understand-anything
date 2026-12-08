@@ -441,7 +441,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     if (!graph || !activeLayerId) return null;
 
     const activeLayer = graph.layers.find((l) => l.id === activeLayerId);
-    if (!activeLayer) return null;
+    if (!activeLayer || !filters.layerIds.has(activeLayerId)) return null;
 
     const layerNodeIds = new Set(activeLayer.nodeIds);
 
@@ -1600,6 +1600,13 @@ function GraphViewInner() {
         <TourFitView />
         <SelectedNodeFitView />
       </ReactFlow>
+      {layoutStatus === "ready" && nodes.length === 0 && !tourFitPending && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <p className="rounded-lg border border-border-subtle bg-surface/90 px-4 py-2 text-sm text-text-muted">
+            No nodes match the active filters.
+          </p>
+        </div>
+      )}
       {(layoutStatus === "computing" || tourFitPending) && (
         <div
           style={{

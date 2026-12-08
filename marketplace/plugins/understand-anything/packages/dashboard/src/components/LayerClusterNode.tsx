@@ -84,7 +84,7 @@ function LayerClusterNode({
         {/* Footer */}
         <div className="flex items-center justify-between">
           <span className="text-[11px] text-text-muted">
-            {data.fileCount} file{data.fileCount !== 1 ? "s" : ""}
+            {data.fileCount} node{data.fileCount !== 1 ? "s" : ""}
           </span>
           <span className="text-[10px] text-text-muted opacity-0 group-hover:opacity-100 transition-opacity">
             Click to explore →
