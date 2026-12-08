@@ -48,6 +48,26 @@ describe("import audit fixtures", () => {
     expect(isAuditableSourceFile(legacyFile, false)).toBe(true);
   });
 
+  it("resolves extensionless CommonJS requires to tracked .cjs files", () => {
+    const importer = join(fixtures, "typescript", "main.ts");
+    const projectRoot = resolve(here, "../../../../..");
+    const legacyFile = join(fixtures, "typescript", "legacy.cjs");
+    const legacyPath = relative(projectRoot, legacyFile).replaceAll("\\\\", "/");
+    const result = resolveTypeScriptImport(
+      "./legacy",
+      importer,
+      projectRoot,
+      { moduleResolution: ts.ModuleResolutionKind.Bundler, allowJs: true },
+      new Set([legacyPath]),
+      new Map(),
+    );
+    expect(result).toEqual({
+      classification: "internalResolved",
+      resolvedPath: legacyPath,
+      cause: null,
+    });
+  });
+
   it("classifies existing CSS imports as non-code resources", () => {
     const pluginRoot = resolve(here, "../..");
     const projectRoot = resolve(pluginRoot, "../../..");
