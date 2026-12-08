@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
-import { filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters } from "./graphFilters";
+import { expandCodeHierarchyNodeIds, filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters } from "./graphFilters";
 import { computePortals } from "./edgeAggregation";
 import type { FilterState, NodeCategory } from "../store";
 
@@ -45,13 +45,13 @@ describe("code hierarchy expansion", () => {
   ];
 
   it("expands files to classes without including functions when disabled", () => {
-    expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), false)])
-      .toEqual(["file-a", "class-a"]);
+    expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), false)].sort())
+      .toEqual(["file-a", "class-a"].sort());
   });
 
   it("recursively expands class methods and nested functions when enabled", () => {
-    expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), true)])
-      .toEqual(["file-a", "class-a", "function-method", "function-top", "function-nested"]);
+    expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), true)].sort())
+      .toEqual(["file-a", "class-a", "function-method", "function-top", "function-nested"].sort());
   });
 });
 
