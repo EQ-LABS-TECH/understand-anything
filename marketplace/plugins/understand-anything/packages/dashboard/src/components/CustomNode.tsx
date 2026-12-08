@@ -105,7 +105,7 @@ function CustomNodeComponent({
   if (data.isSelectionFaded) {
     extraClass += " opacity-20 pointer-events-auto";
   } else if (data.isNeighbor) {
-    extraClass += " ring-1 ring-gold-dim/50";
+    extraClass += " ring-1 ring-accent-dim/50";
   }
 
   const name = data.label ?? "unnamed";
