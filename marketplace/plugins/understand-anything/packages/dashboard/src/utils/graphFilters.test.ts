@@ -36,14 +36,14 @@ describe("class detail node selection", () => {
     node("service-a", "service"),
   ];
 
-  it("shows only classes when function expansion is disabled", () => {
+  it("shows files and classes when function expansion is disabled", () => {
     expect(filterClassDetailNodes(detailNodes, false).map((item) => item.id))
-      .toEqual(["class-a"]);
+      .toEqual(["file-a", "class-a"]);
   });
 
-  it("includes functions only when function expansion is enabled", () => {
+  it("shows files, classes, and functions when function expansion is enabled", () => {
     expect(filterClassDetailNodes(detailNodes, true).map((item) => item.id))
-      .toEqual(["class-a", "function-a"]);
+      .toEqual(["file-a", "class-a", "function-a"]);
   });
 });
 
