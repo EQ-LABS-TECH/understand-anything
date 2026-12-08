@@ -38,10 +38,10 @@ function edge(source: string, target: string, type = "imports"): GraphEdge {
 
 function defaultFilters(overrides: Partial<FilterState> = {}): FilterState {
   return {
-    nodeTypes: new Set<NodeType>(ALL_NODE_TYPES),
-    complexities: new Set<Complexity>(ALL_COMPLEXITIES),
+    nodeTypes: new Set<NodeType>(),
+    complexities: new Set<Complexity>(),
     layerIds: new Set<string>(),
-    edgeCategories: new Set<EdgeCategory>(ALL_EDGE_CATEGORIES),
+    edgeCategories: new Set<EdgeCategory>(),
     ...overrides,
   };
 }
@@ -68,11 +68,23 @@ describe("filterNodes", () => {
     expect(out).toHaveLength(3);
   });
 
+  it("treats an empty node-type selection as Any", () => {
+    const nodes = [node("a", "file"), node("b", "function"), node("c", "class")];
+    const out = filterNodes(nodes, new Map(), defaultFilters({ nodeTypes: new Set() }));
+    expect(out).toHaveLength(3);
+  });
+
   it("filters by node type", () => {
     const nodes = [node("a", "file"), node("b", "function"), node("c", "class")];
     const filters = defaultFilters({ nodeTypes: new Set(["file"]) });
     const out = filterNodes(nodes, new Map(), filters);
     expect(out.map((n) => n.id)).toEqual(["a"]);
+  });
+
+  it("treats an empty complexity selection as Any", () => {
+    const nodes = [node("a", "file", "simple"), node("b", "file", "complex")];
+    const out = filterNodes(nodes, new Map(), defaultFilters({ complexities: new Set() }));
+    expect(out).toHaveLength(2);
   });
 
   it("filters by complexity", () => {
@@ -170,6 +182,13 @@ describe("filterEdges", () => {
     expect(out).toEqual([edge("a", "b")]);
   });
 
+  it("treats an empty edge-category selection as Any", () => {
+    const edges = [edge("a", "b", "imports"), edge("a", "b", "calls")];
+    const visible = new Set(["a", "b"]);
+    const out = filterEdges(edges, visible, defaultFilters({ edgeCategories: new Set() }));
+    expect(out).toHaveLength(2);
+  });
+
   it("filters by edge category", () => {
     const edges = [
       edge("a", "b", "imports"),    // structural
@@ -184,13 +203,15 @@ describe("filterEdges", () => {
     expect(out.map((e) => e.type)).toEqual(["imports"]);
   });
 
-  it("passes through edges with unknown types (no category match)", () => {
+  it("excludes unknown edge types when a category filter is active", () => {
     // getEdgeCategory returns null for unknown types, which short-circuits
     // the category filter — pinning current behavior so a future refactor
     // doesn't accidentally start dropping unknown edges.
     const edges = [edge("a", "b", "future-edge-type")];
     const visible = new Set(["a", "b"]);
-    const out = filterEdges(edges, visible, defaultFilters());
-    expect(out).toHaveLength(1);
+    const out = filterEdges(edges, visible, defaultFilters({
+      edgeCategories: new Set<EdgeCategory>(["structural"]),
+    }));
+    expect(out).toHaveLength(0);
   });
 });
