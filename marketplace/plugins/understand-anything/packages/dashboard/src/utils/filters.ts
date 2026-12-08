@@ -1,6 +1,7 @@
 import type { GraphNode, GraphEdge } from "@understand-anything/core/types";
 import type { FilterState, NodeType, Complexity, EdgeCategory } from "../store";
 import { EDGE_CATEGORY_MAP } from "../store";
+import { isAnySelection, matchesOptionalSelection, matchesSelection } from "./filter-contract";
 
 /**
  * Filter nodes based on active filters.
@@ -21,17 +22,16 @@ export function filterNodes(
   nodeIdToLayerIds: Map<string, Set<string>>,
   filters: FilterState,
 ): GraphNode[] {
-  const hasLayerFilter = filters.layerIds.size > 0;
+  const hasLayerFilter = !isAnySelection(filters.layerIds);
   return nodes.filter((node) => {
     // Filter by node type
-    if (filters.nodeTypes.size > 0 && !filters.nodeTypes.has(node.type as NodeType)) {
+    if (!matchesSelection(node.type as NodeType, filters.nodeTypes)) {
       return false;
     }
 
     // Filter by complexity
     if (
-      filters.complexities.size > 0
-      && (!node.complexity || !filters.complexities.has(node.complexity as Complexity))
+      !matchesOptionalSelection(node.complexity as Complexity | undefined, filters.complexities)
     ) {
       return false;
     }
@@ -70,10 +70,7 @@ export function filterEdges(
 
     // Filter by edge category
     const edgeCategory = getEdgeCategory(edge.type);
-    if (
-      filters.edgeCategories.size > 0
-      && (!edgeCategory || !filters.edgeCategories.has(edgeCategory))
-    ) {
+    if (!matchesOptionalSelection(edgeCategory, filters.edgeCategories)) {
       return false;
     }
 
