@@ -54,7 +54,7 @@ import {
 import { deriveContainers } from "../utils/containers";
 import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
-import { filterKnowledgeGraph, matchesEdgeFilters, matchesNodeFilters } from "../utils/graphFilters";
+import { filterClassDetailNodes, filterKnowledgeGraph, matchesEdgeFilters, matchesNodeFilters } from "../utils/graphFilters";
 import { hasPendingStage2Layouts } from "../utils/stage2-layout";
 
 const nodeTypes = {
@@ -516,9 +516,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // Classes/functions are projected onto the same file/folder containers by filePath.
     const basisNodes = filteredGraphNodes.filter((n) => n.type === "file");
     if (detailLevel === "class") {
-      filteredGraphNodes = filteredGraphNodes.filter(
-        (n) => n.type === "class" || (n.type === "function" && showFunctionsInClassView),
-      );
+      filteredGraphNodes = filterClassDetailNodes(filteredGraphNodes, showFunctionsInClassView);
       filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
       filteredGraphEdges = filteredGraphEdges.filter(
         (edge) => filteredNodeIds.has(edge.source) && filteredNodeIds.has(edge.target),
