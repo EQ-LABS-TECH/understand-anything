@@ -57,9 +57,10 @@ function sourceCandidatesForTarget(packageRoot, target) {
   if (parts[0] === "dist") {
     const sourceRelative = join("src", ...parts.slice(1));
     const sourceBase = resolve(packageRoot, sourceRelative);
-    const extension = extname(sourceBase);
-    const stem = extension === ".d.ts" ? sourceBase.slice(0, -5) : sourceBase.slice(0, -extension.length);
-    const sourceExtensions = extension === ".d.ts" || extension === ".js" || extension === ".mjs"
+    const declarationFile = sourceBase.endsWith(".d.ts");
+    const extension = declarationFile ? ".d.ts" : extname(sourceBase);
+    const stem = declarationFile ? sourceBase.slice(0, -5) : sourceBase.slice(0, -extension.length);
+    const sourceExtensions = declarationFile || extension === ".js" || extension === ".mjs"
       ? [".ts", ".tsx", ".mts", ".js", ".jsx", ".mjs"]
       : [extension];
     for (const sourceExtension of sourceExtensions) candidates.push(stem + sourceExtension);
