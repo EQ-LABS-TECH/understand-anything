@@ -333,6 +333,14 @@ export default function CodeViewer({
     : t.codeViewer.fullFile;
   const isModal = presentation === "modal";
   const handleClose = onClose ?? closeCodeViewer;
+  const sourceUrl =
+    accessToken === "__demo__" && node.filePath
+      ? sourceRepositoryUrl(
+          import.meta.env.VITE_SOURCE_REPOSITORY,
+          import.meta.env.VITE_SOURCE_COMMIT,
+          node.filePath,
+        )
+      : null;
 
   const toggleSection = (section: CodeLessonSection) => {
     const [start, end] = section.lineRange;
@@ -430,17 +438,9 @@ export default function CodeViewer({
               <div className="rounded-lg border border-border-subtle bg-elevated p-4">
                 <div className="text-sm font-medium text-text-primary mb-2">{t.codeViewer.sourceUnavailable}</div>
                 <p className="text-sm text-text-secondary leading-relaxed">{state.error}</p>
-                {accessToken === "__demo__" && node.filePath && sourceRepositoryUrl(
-                  import.meta.env.VITE_SOURCE_REPOSITORY,
-                  import.meta.env.VITE_SOURCE_COMMIT,
-                  node.filePath,
-                ) && (
+                {sourceUrl && (
                   <a
-                    href={sourceRepositoryUrl(
-                  import.meta.env.VITE_SOURCE_REPOSITORY,
-                  import.meta.env.VITE_SOURCE_COMMIT,
-                  node.filePath,
-                )!}
+                    href={sourceUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex mt-3 text-sm text-accent hover:underline"
