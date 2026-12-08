@@ -3,6 +3,7 @@ import {
   ReactFlow,
   ReactFlowProvider,
   useNodes,
+  useNodesInitialized,
   useNodesState,
   useEdgesState,
   useReactFlow,
@@ -1380,6 +1381,7 @@ function GraphViewInner() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
+  const nodesInitialized = useNodesInitialized();
   const { fitView, getViewport, setCenter } = useReactFlow();
 
   useEffect(() => {
@@ -1390,25 +1392,35 @@ function GraphViewInner() {
     setEdges(initialEdges);
   }, [initialEdges, setEdges]);
 
-  // Fit view on level/layer transitions. Layout is async (~125ms+ for
-  // medium layers), so a fixed-delay timer can fire before positions
-  // arrive and leave the viewport on the previous layer. Instead, mark
-  // a pending fit on navigation and run it when nodes actually populate.
+  // Fit only after the current layout has been committed to React Flow and
+  // every node has measured dimensions. A single animation frame is not
+  // sufficient: on slower devices the first fit can run before measurement,
+  // leaving the graph blank or off-screen until the user changes the zoom.
   const pendingFitRef = useRef(false);
   useEffect(() => {
     pendingFitRef.current = true;
   }, [navigationLevel, activeLayerId]);
 
   useEffect(() => {
-    if (!pendingFitRef.current) return;
-    if (nodes.length === 0) return;
-    pendingFitRef.current = false;
-    // One frame so React Flow has positioned the nodes before fit.
+    if (!pendingFitRef.current || nodes.length === 0 || !nodesInitialized) return;
+
+    // Ignore the previous layer's nodes while the new layout is being
+    // committed through useNodesState.
+    const layoutCommitted =
+      nodes.length === initialNodes.length &&
+      nodes.every((node, index) =>
+        node.id === initialNodes[index]?.id &&
+        node.position.x === initialNodes[index]?.position.x &&
+        node.position.y === initialNodes[index]?.position.y
+      );
+    if (!layoutCommitted) return;
+
     const raf = requestAnimationFrame(() => {
       fitView({ duration: 400, padding: 0.2 });
+      pendingFitRef.current = false;
     });
     return () => cancelAnimationFrame(raf);
-  }, [nodes, fitView]);
+  }, [nodes, initialNodes, nodesInitialized, fitView]);
 
   // Lock viewport onto a container the user just manually expanded so it
   // appears to expand in place rather than getting yanked off-screen by
@@ -1585,8 +1597,6 @@ function GraphViewInner() {
         edgesFocusable={false}
         edgesReconnectable={false}
         elementsSelectable={false}
-        fitView
-        fitViewOptions={{ minZoom: 0.01, padding: 0.1 }}
         minZoom={0.01}
         maxZoom={2}
         colorMode={preset.isDark ? "dark" : "light"}
