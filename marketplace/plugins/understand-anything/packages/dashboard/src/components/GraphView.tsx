@@ -450,7 +450,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // Expand layer membership to include sub-file nodes (function/class)
     // whose parent file is in this layer. Joined via "contains" edges.
     // File view: file nodes only (architecture-level dependencies).
-    // Class view: file nodes + class nodes, functions only when toggle is on.
+    // Class view: classes only, with functions when enabled; files remain layout context.
     const expandedLayerNodeIds = new Set(layerNodeIds);
     if (detailLevel !== "file") {
       for (const edge of graph.edges) {
