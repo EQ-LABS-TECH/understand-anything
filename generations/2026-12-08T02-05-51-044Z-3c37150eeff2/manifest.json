@@ -1,0 +1,16 @@
+{
+  "repository": "EQ-LABS-TECH/understand-anything",
+  "requestedRef": "fix/mcp-remote-dashboard-history-newline",
+  "commitSha": "7e32bfce0f93d5591d41e006ae2dd495e781c775",
+  "analyzerVersion": "0.1.0",
+  "schemaVersion": "1.0.0",
+  "trigger": "workflow_dispatch",
+  "mode": "full",
+  "startedAt": "2026-12-08T02:05:48.823Z",
+  "completedAt": "2026-12-08T02:05:51.044Z",
+  "generationId": "2026-12-08T02-05-51-044Z-3c37150eeff2",
+  "status": "success",
+  "graphSha256": "3c37150eeff27f8f31a6777d97f029d81a75563057361e38db8dcbfbd70b3f24",
+  "nodeCount": 1473,
+  "edgeCount": 1159
+}
