@@ -2,8 +2,9 @@
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
-import { basename, join, relative, resolve, sep } from "node:path";
+import { basename, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { collectWorkspacePackages, loadTsConfig, TS_EXTENSIONS, collectTsImports, resolvePythonImport, resolveTypeScriptImport } from "./import-audit-utils.mjs";
 
 const scriptDir = fileURLToPath(new URL(".", import.meta.url));
 const pluginRoot = resolve(scriptDir, "../..");
@@ -89,6 +90,52 @@ const projectName = process.env.GITHUB_REPOSITORY?.split("/").pop() || basename(
 const builder = new GraphBuilder(projectName, currentCommit, languageRegistry);
 const fileSet = new Set(sourceFiles.map(file => file.relativePath));
 const analyzed = [];
+const workspacePackages = collectWorkspacePackages(projectRoot);
+const configCache = new Map();
+const importEdgeKeys = new Set();
+const importMetrics = {
+  staticImports: 0,
+  dynamicImports: 0,
+  commonJsRequires: 0,
+  reExports: 0,
+  pythonImports: 0,
+  internalResolved: 0,
+  external: 0,
+  internalUnresolved: 0,
+  nonCodeResources: 0,
+  generatedArtifacts: 0,
+  importsEdges: 0,
+};
+
+function addResolvedImport(importerPath, imported, resolution) {
+  const kindMetrics = {
+    staticImport: "staticImports",
+    dynamicImport: "dynamicImports",
+    commonJsRequire: "commonJsRequires",
+    reExport: "reExports",
+    pythonImport: "pythonImports",
+  };
+  const classificationMetrics = {
+    internalResolved: "internalResolved",
+    external: "external",
+    internalUnresolved: "internalUnresolved",
+    nonCodeResource: "nonCodeResources",
+    generatedArtifact: "generatedArtifacts",
+  };
+  const kindMetric = kindMetrics[imported.importKind ?? imported.kind];
+  if (kindMetric) importMetrics[kindMetric] += 1;
+  const classificationMetric = classificationMetrics[resolution.classification];
+  if (classificationMetric) importMetrics[classificationMetric] += 1;
+
+  if (resolution.classification !== "internalResolved" || !resolution.resolvedPath) return;
+  const targetPath = resolution.resolvedPath.split(sep).join("/");
+  if (!fileSet.has(targetPath)) return;
+  const edgeKey = `${importerPath}\0${targetPath}`;
+  if (importEdgeKeys.has(edgeKey)) return;
+  importEdgeKeys.add(edgeKey);
+  builder.addImportEdge(importerPath, targetPath);
+  importMetrics.importsEdges += 1;
+}
 
 for (const file of sourceFiles) {
   const content = readFileSync(file.absolute, "utf8");
@@ -109,10 +156,28 @@ for (const file of sourceFiles) {
   });
   analyzed.push({ ...file, content });
 
-  for (const imported of plugins.resolveImports(file.absolute, content) ?? []) {
-    const resolved = relative(projectRoot, imported.resolvedPath)
-      .split(sep).join("/");
-    if (fileSet.has(resolved)) builder.addImportEdge(file.relativePath, resolved);
+  if (TS_EXTENSIONS.has(extname(file.absolute))) {
+    let config = configCache.get(file.absolute);
+    if (!config) {
+      config = loadTsConfig(file.absolute, projectRoot);
+      configCache.set(file.absolute, config);
+    }
+    for (const imported of collectTsImports(content, file.absolute)) {
+      const resolution = resolveTypeScriptImport(
+        imported.source,
+        file.absolute,
+        projectRoot,
+        config.options,
+        fileSet,
+        workspacePackages,
+      );
+      addResolvedImport(file.relativePath, imported, resolution);
+    }
+  } else if (extname(file.absolute) === ".py") {
+    for (const imported of analysis.imports ?? []) {
+      const resolution = resolvePythonImport(imported, file.absolute, projectRoot, fileSet);
+      addResolvedImport(file.relativePath, { ...imported, importKind: "pythonImport" }, resolution);
+    }
   }
 }
 
@@ -155,5 +220,6 @@ process.stdout.write(JSON.stringify({
   edges: graph.edges.length,
   layers: graph.layers.length,
   tourSteps: graph.tour.length,
+  imports: importMetrics,
   output: outputPath,
 }, null, 2) + "\n");

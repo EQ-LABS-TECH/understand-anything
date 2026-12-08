@@ -2,16 +2,15 @@
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import {
-  existsSync, readFileSync, readdirSync, mkdirSync, writeFileSync,
+  readFileSync, readdirSync, mkdirSync, writeFileSync,
 } from "node:fs";
-import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { TS_EXTENSIONS, collectTsImports, fileCandidates, isAuditableSourceFile, resolvePythonImport, resolveTypeScriptImport } from "./import-audit-utils.mjs";
+import { collectWorkspacePackages, loadTsConfig, TS_EXTENSIONS, collectTsImports, fileCandidates, isAuditableSourceFile, resolvePythonImport, resolveTypeScriptImport } from "./import-audit-utils.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const pluginRoot = resolve(scriptDir, "../..");
 const require = createRequire(join(pluginRoot, "package.json"));
-const ts = require("typescript");
 const corePath = require.resolve("@understand-anything/core");
 const { LanguageRegistry, PluginRegistry, TreeSitterPlugin, builtinLanguageConfigs, createIgnoreFilter } =
   await import(pathToFileURL(corePath).href);
@@ -48,50 +47,6 @@ function walk(directory, root, ignoreFilter, files) {
     else if (entry.isFile()) files.push({ absolute, relativePath });
   }
 }
-
-function readJson(path) {
-  try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; }
-}
-
-function collectWorkspacePackages(root) {
-  const packages = new Map();
-  const workspaceRoot = join(root, "marketplace", "plugins", "understand-anything");
-  const packageDirs = [root, workspaceRoot];
-  const workspaceManifest = readJson(join(workspaceRoot, "package.json"));
-  if (workspaceManifest?.name) packages.set(workspaceManifest.name, { root: workspaceRoot, manifest: workspaceManifest });
-  for (const parentDir of packageDirs) {
-    const workspaceFile = join(parentDir, "pnpm-workspace.yaml");
-    if (!existsSync(workspaceFile)) continue;
-    const packagesDir = join(parentDir, "packages");
-    if (!existsSync(packagesDir)) continue;
-    for (const entry of readdirSync(packagesDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (!entry.isDirectory()) continue;
-      const manifestPath = join(packagesDir, entry.name, "package.json");
-      const manifest = readJson(manifestPath);
-      if (manifest?.name) packages.set(manifest.name, { root: dirname(manifestPath), manifest });
-    }
-  }
-  return packages;
-}
-
-function loadTsConfig(filePath, projectRoot) {
-  let current = dirname(filePath);
-  while (current.startsWith(projectRoot)) {
-    const configPath = join(current, "tsconfig.json");
-    if (existsSync(configPath)) {
-      const config = ts.readConfigFile(configPath, ts.sys.readFile);
-      if (!config.error) {
-        const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, dirname(configPath), undefined, configPath);
-        return { options: parsed.options, configPath };
-      }
-    }
-    const parent = dirname(current);
-    if (parent === current) break;
-    current = parent;
-  }
-  return { options: { moduleResolution: ts.ModuleResolutionKind.Bundler, allowJs: true }, configPath: null };
-}
-
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
