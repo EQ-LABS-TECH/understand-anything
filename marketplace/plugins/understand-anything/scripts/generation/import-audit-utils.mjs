@@ -16,6 +16,10 @@ function pathInside(root, path) {
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
+function normalizedRelative(root, path) {
+  return relative(root, path).split(sep).join("/");
+}
+
 function fileCandidates(basePath) {
   const candidates = [];
   if (extname(basePath)) candidates.push(basePath);
@@ -26,42 +30,105 @@ function fileCandidates(basePath) {
   return candidates;
 }
 
+function packageNameForSource(source) {
+  if (source.startsWith(".") || source.startsWith("/") || source.startsWith("node:")) return null;
+  const parts = source.split("/");
+  return source.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+}
+
+function selectExportTarget(value) {
+  if (typeof value === "string") return value;
+  if (!value || typeof value !== "object") return null;
+  for (const condition of ["types", "import", "node", "default", "require"]) {
+    const target = selectExportTarget(value[condition]);
+    if (target) return target;
+  }
+  return null;
+}
+
+function sourceCandidatesForTarget(packageRoot, target) {
+  const absolute = resolve(packageRoot, target);
+  const candidates = [...fileCandidates(absolute)];
+
+  // Workspace package exports usually point to generated dist files. Map only
+  // conventional dist -> src layouts, and only accept a source file that exists.
+  const packageRelative = relative(packageRoot, absolute);
+  const parts = packageRelative.split(sep);
+  if (parts[0] === "dist") {
+    const sourceRelative = join("src", ...parts.slice(1));
+    const sourceBase = resolve(packageRoot, sourceRelative);
+    const extension = extname(sourceBase);
+    const stem = extension === ".d.ts" ? sourceBase.slice(0, -5) : sourceBase.slice(0, -extension.length);
+    const sourceExtensions = extension === ".d.ts" || extension === ".js" || extension === ".mjs"
+      ? [".ts", ".tsx", ".mts", ".js", ".jsx", ".mjs"]
+      : [extension];
+    for (const sourceExtension of sourceExtensions) candidates.push(stem + sourceExtension);
+    if (!extension || extension === ".js" || extension === ".mjs") {
+      candidates.push(join(sourceBase.replace(/\.(?:js|mjs)$/, ""), "index.ts"));
+    }
+  }
+  return [...new Set(candidates)];
+}
+
+function resolveWorkspaceExport(source, projectRoot, workspacePackages, fileSet) {
+  const packageName = packageNameForSource(source);
+  const pkg = packageName ? workspacePackages.get(packageName) : null;
+  if (!pkg) return null;
+
+  const subpath = source.slice(packageName.length);
+  const exportKey = subpath ? `.${subpath}` : ".";
+  const exports = pkg.manifest.exports;
+  let target = exports && Object.hasOwn(exports, exportKey)
+    ? selectExportTarget(exports[exportKey])
+    : null;
+
+  if (!target && !subpath) {
+    target = selectExportTarget(pkg.manifest.types)
+      ?? selectExportTarget(pkg.manifest.typings)
+      ?? selectExportTarget(pkg.manifest.module)
+      ?? selectExportTarget(pkg.manifest.main);
+  }
+  if (!target || !target.startsWith("./")) {
+    return { classification: "internalUnresolved", resolvedPath: null, cause: "workspace_package_unresolved" };
+  }
+
+  const found = sourceCandidatesForTarget(pkg.root, target)
+    .find(candidate => existsSync(candidate) && pathInside(projectRoot, candidate)
+      && fileSet.has(normalizedRelative(projectRoot, candidate)));
+  if (found) {
+    return { classification: "internalResolved", resolvedPath: normalizedRelative(projectRoot, found), cause: null };
+  }
+  return { classification: "internalUnresolved", resolvedPath: null, cause: "workspace_package_unresolved" };
+}
+
 function resolveTypeScriptImport(source, importer, projectRoot, options, fileSet, workspacePackages) {
   const result = ts.resolveModuleName(source, importer, options, ts.sys).resolvedModule;
   let resolvedPath = result?.resolvedFileName ? resolve(result.resolvedFileName) : null;
 
-  if (!resolvedPath && (source.startsWith(".") || source.startsWith("/"))) {
-    const base = source.startsWith("/") ? resolve(projectRoot, "." + source) : resolve(dirname(importer), source);
-    resolvedPath = fileCandidates(base).find(candidate => existsSync(candidate)) ?? null;
+  // TypeScript can resolve package declarations through pnpm's node_modules
+  // symlinks. These are dependencies, not files belonging to the source graph.
+  if (resolvedPath && /(^|[\\/])node_modules([\\/]|$)/i.test(resolvedPath)) {
+    return { classification: "external", resolvedPath: null, cause: "external_package" };
   }
 
   if (resolvedPath && pathInside(projectRoot, resolvedPath)) {
-    const relativePath = relative(projectRoot, resolvedPath).split(sep).join("/");
+    const relativePath = normalizedRelative(projectRoot, resolvedPath);
     if (fileSet.has(relativePath)) return { classification: "internalResolved", resolvedPath: relativePath, cause: null };
+
+    const workspaceResolution = resolveWorkspaceExport(source, projectRoot, workspacePackages, fileSet);
+    if (workspaceResolution) return workspaceResolution;
+
+    if (/\.(?:css|scss|sass|less|svg|png|jpe?g|gif|webp)$/i.test(resolvedPath)) {
+      return { classification: "nonCodeResource", resolvedPath: relativePath, cause: "non_code_resource" };
+    }
+    if (/(^|[\\/])dist([\\/]|$)/i.test(resolvedPath)) {
+      return { classification: "generatedArtifact", resolvedPath: relativePath, cause: "generated_artifact_excluded" };
+    }
     return { classification: "internalUnresolved", resolvedPath: relativePath, cause: "resolved_target_not_in_inventory" };
   }
 
-  const workspaceName = source.startsWith("@")
-    ? source.split("/").slice(0, 2).join("/")
-    : source.split("/")[0];
-  if (workspacePackages.has(workspaceName)) {
-    const pkg = workspacePackages.get(workspaceName);
-    const packageTarget = pkg.manifest.exports?.["."]?.import
-      ?? pkg.manifest.exports?.["."]?.default
-      ?? pkg.manifest.exports?.["."]
-      ?? pkg.manifest.module
-      ?? pkg.manifest.main
-      ?? pkg.manifest.types;
-    if (typeof packageTarget === "string") {
-      const candidate = resolve(pkg.root, packageTarget);
-      const found = fileCandidates(candidate).find(path => existsSync(path));
-      if (found && pathInside(projectRoot, found)) {
-        const relativePath = relative(projectRoot, found).split(sep).join("/");
-        if (fileSet.has(relativePath)) return { classification: "internalResolved", resolvedPath: relativePath, cause: null };
-      }
-    }
-    return { classification: "internalUnresolved", resolvedPath: null, cause: "workspace_package_unresolved" };
-  }
+  const workspaceResolution = resolveWorkspaceExport(source, projectRoot, workspacePackages, fileSet);
+  if (workspaceResolution) return workspaceResolution;
 
   if (source.startsWith(".") || source.startsWith("/")) {
     const base = source.startsWith("/") ? resolve(projectRoot, "." + source) : resolve(dirname(importer), source);
@@ -126,7 +193,7 @@ function resolvePythonImport(record, importer, projectRoot, fileSet) {
     found = [submoduleBase + ".py", join(submoduleBase, "__init__.py")].find(candidate => existsSync(candidate));
   }
   if (found && pathInside(projectRoot, found)) {
-    const relativePath = relative(projectRoot, found).split(sep).join("/");
+    const relativePath = normalizedRelative(projectRoot, found);
     if (fileSet.has(relativePath)) return { classification: "internalResolved", resolvedPath: relativePath, cause: null };
     return { classification: "internalUnresolved", resolvedPath: relativePath, cause: "resolved_target_not_in_inventory" };
   }
@@ -137,4 +204,7 @@ function resolvePythonImport(record, importer, projectRoot, fileSet) {
   return { classification: "external", resolvedPath: null, cause: "external_package" };
 }
 
-export { TS_EXTENSIONS, pathInside, fileCandidates, resolveTypeScriptImport, collectTsImports, resolvePythonImport };
+export {
+  TS_EXTENSIONS, pathInside, fileCandidates, resolveTypeScriptImport,
+  collectTsImports, resolvePythonImport, resolveWorkspaceExport,
+};
