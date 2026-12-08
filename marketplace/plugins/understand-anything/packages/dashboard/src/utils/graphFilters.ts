@@ -13,8 +13,9 @@ export function matchesNodeFilters(
 ): boolean {
   const type = node.type as NodeType;
   const category = NODE_TYPE_CATEGORY_MAP[type];
+  const hasSelectedCategory = Object.values(categoryFilters).some(Boolean);
   return filters.nodeTypes.has(type)
-    && (!category || categoryFilters[category] !== false)
+    && (!hasSelectedCategory || !category || categoryFilters[category])
     && filters.complexities.has(node.complexity);
 }
 
