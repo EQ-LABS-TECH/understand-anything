@@ -93,7 +93,6 @@ jobs:
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/dashboard build:demo
         env:
-          VITE_GRAPH_URL: ${{ vars.DEMO_GRAPH_URL }}
           VITE_DOMAIN_GRAPH_URL: ${{ vars.DEMO_DOMAIN_GRAPH_URL }}
           VITE_META_URL: ${{ vars.DEMO_META_URL }}
           VITE_DIFF_OVERLAY_URL: ${{ vars.DEMO_DIFF_OVERLAY_URL }}
