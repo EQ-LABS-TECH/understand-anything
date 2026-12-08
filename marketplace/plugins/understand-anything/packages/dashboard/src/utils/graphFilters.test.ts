@@ -28,6 +28,33 @@ const graph = {
   ],
 } as unknown as KnowledgeGraph;
 
+describe("code hierarchy expansion", () => {
+  const file = node("file-a", "file");
+  const cls = node("class-a", "class");
+  const method = node("function-method", "function");
+  const nested = node("function-nested", "function");
+  const topLevel = node("function-top", "function");
+  const nodes = [file, cls, method, nested, topLevel];
+  const byId = new Map(nodes.map((item) => [item.id, item]));
+  const edges = [
+    { source: file.id, target: cls.id, type: "contains" },
+    { source: cls.id, target: method.id, type: "contains" },
+    { source: method.id, target: nested.id, type: "contains" },
+    { source: file.id, target: topLevel.id, type: "contains" },
+    { source: method.id, target: topLevel.id, type: "calls" },
+  ];
+
+  it("expands files to classes without including functions when disabled", () => {
+    expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), false)])
+      .toEqual(["file-a", "class-a"]);
+  });
+
+  it("recursively expands class methods and nested functions when enabled", () => {
+    expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), true)])
+      .toEqual(["file-a", "class-a", "function-method", "function-top", "function-nested"]);
+  });
+});
+
 describe("class detail node selection", () => {
   const detailNodes = [
     node("file-a", "file"),
