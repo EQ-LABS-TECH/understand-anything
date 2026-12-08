@@ -1,13 +1,10 @@
 name: Deploy Homepage
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Understand Anything Graph"]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'homepage/**'
-      - 'marketplace/plugins/understand-anything/packages/dashboard/**'
-      - 'marketplace/plugins/understand-anything/packages/core/**'
-      - '.github/workflows/deploy-homepage.yml'
   workflow_dispatch:
 
 permissions:
@@ -21,9 +18,12 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
@@ -45,7 +45,7 @@ jobs:
       - name: Resolve graph generation for this commit
         env:
           STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}
-          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -euo pipefail
           STORAGE_BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${STORAGE_BRANCH}"
