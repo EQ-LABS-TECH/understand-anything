@@ -26,13 +26,13 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
     if (!["--project-root", "--output", "--commit", "--ref"].includes(key)) {
-      throw new Error(\`Unknown argument: \${key}\`);
+      throw new Error(`Unknown argument: ${key}`);
     }
-    if (!argv[i + 1] || argv[i + 1].startsWith("--")) throw new Error(\`Missing value for \${key}\`);
+    if (!argv[i + 1] || argv[i + 1].startsWith("--")) throw new Error(`Missing value for ${key}`);
     args[key.slice(2)] = argv[++i];
   }
   for (const key of ["project-root", "output", "commit", "ref"]) {
-    if (!args[key]) throw new Error(\`Missing required argument: --\${key}\`);
+    if (!args[key]) throw new Error(`Missing required argument: --${key}`);
   }
   return args;
 }
@@ -225,7 +225,7 @@ function main() {
   const projectRoot = resolve(args["project-root"]);
   const outputPath = resolve(args.output);
   const commit = git(["rev-parse", "HEAD"], projectRoot);
-  if (commit !== args.commit) throw new Error(\`Requested commit \${args.commit} does not match checked-out commit \${commit}\`);
+  if (commit !== args.commit) throw new Error(`Requested commit ${args.commit} does not match checked-out commit ${commit}`);
 
   const registry = LanguageRegistry.createDefault();
   const treeSitter = new TreeSitterPlugin(builtinLanguageConfigs);
