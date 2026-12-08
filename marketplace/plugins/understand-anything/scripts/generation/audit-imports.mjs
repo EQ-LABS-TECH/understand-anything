@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import {
   readFileSync, readdirSync, mkdirSync, writeFileSync,
 } from "node:fs";
-import { dirname, extname, relative, resolve, sep } from "node:path";
+import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { collectWorkspacePackages, loadTsConfig, TS_EXTENSIONS, collectTsImports, fileCandidates, isAuditableSourceFile, resolvePythonImport, resolveTypeScriptImport } from "./import-audit-utils.mjs";
 
