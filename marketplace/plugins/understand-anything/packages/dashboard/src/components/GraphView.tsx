@@ -904,10 +904,6 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           const { positioned, issues } = await applyElkLayout(stage2Input, {
             strict: import.meta.env.DEV,
           });
-          if (issues.length > 0) {
-            // Funnel into store so WarningBanner surfaces them.
-            useDashboardStore.getState().appendLayoutIssues(issues);
-          }
           const childPositions = new Map<string, { x: number; y: number }>();
           let maxX = 0;
           let maxY = 0;
@@ -942,10 +938,9 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           const dw = Math.abs(actualSize.width - stage1Width) / stage1Width;
           const dh = Math.abs(actualSize.height - stage1Height) / stage1Height;
           const deviated = dw > 0.2 || dh > 0.2;
-          return { containerId, childPositions, actualSize, deviated };
+          return { containerId, childPositions, actualSize, deviated, issues };
         } catch (err) {
-          console.error(`[Stage 2 ${containerId}] layout failed:`, err);
-          return null;
+          return { containerId, error: err };
         }
       }),
     ).then((results) => {
@@ -953,6 +948,14 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       let anyDeviated = false;
       for (const r of results) {
         if (!r) continue;
+        if ("error" in r) {
+          console.error(`[Stage 2 ${r.containerId}] layout failed:`, r.error);
+          continue;
+        }
+        if (r.issues.length > 0) {
+          // Publish diagnostics only after confirming this run is still current.
+          useDashboardStore.getState().appendLayoutIssues(r.issues);
+        }
         setContainerLayout(r.containerId, r.childPositions, r.actualSize);
         if (r.deviated) anyDeviated = true;
       }
