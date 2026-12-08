@@ -42,11 +42,12 @@ export const EDGE_CATEGORY_MAP: Record<EdgeCategory, string[]> = {
 
 export const DOMAIN_EDGE_TYPES = EDGE_CATEGORY_MAP.domain;
 
+// Empty selections represent the neutral "Any" state for each dimension.
 const DEFAULT_FILTERS: FilterState = {
-  nodeTypes: new Set<NodeType>(ALL_NODE_TYPES),
-  complexities: new Set<Complexity>(ALL_COMPLEXITIES),
+  nodeTypes: new Set<NodeType>(),
+  complexities: new Set<Complexity>(),
   layerIds: new Set<string>(),
-  edgeCategories: new Set<EdgeCategory>(ALL_EDGE_CATEGORIES),
+  edgeCategories: new Set<EdgeCategory>(),
 };
 
 /** Categories used for node type filter toggles. Single source of truth for NodeCategory. */
@@ -379,9 +380,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       const selectedCategories = (Object.keys(nodeTypeFilters) as NodeCategory[])
         .filter((item) => nodeTypeFilters[item]);
       // No category selected means no category restriction: show the full graph.
-      const nodeTypes = selectedCategories.length === 0
-        ? new Set<NodeType>(ALL_NODE_TYPES)
-        : new Set<NodeType>(selectedCategories.flatMap((item) => NODE_TYPES_BY_CATEGORY[item]));
+      const nodeTypes = new Set<NodeType>(
+        selectedCategories.flatMap((item) => NODE_TYPES_BY_CATEGORY[item]),
+      );
 
       return {
         nodeTypeFilters,
@@ -434,7 +435,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       nodeIdToLayerIds,
       searchEngine,
       searchResults,
-      filters: { ...get().filters, layerIds: new Set(graph.layers.map((layer) => layer.id)) },
+      filters: { ...get().filters, layerIds: new Set() },
       navigationLevel: "overview",
       activeLayerId: null,
       selectedNodeId: null,
@@ -704,12 +705,12 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     const graph = get().graph;
     set({
       filters: {
-        nodeTypes: new Set<NodeType>(ALL_NODE_TYPES),
-        complexities: new Set<Complexity>(ALL_COMPLEXITIES),
-        layerIds: new Set(graph?.layers.map((layer) => layer.id) ?? []),
-        edgeCategories: new Set<EdgeCategory>(ALL_EDGE_CATEGORIES),
+        nodeTypes: new Set<NodeType>(),
+        complexities: new Set<Complexity>(),
+        layerIds: new Set<string>(),
+        edgeCategories: new Set<EdgeCategory>(),
       },
-      nodeTypeFilters: { code: true, config: true, docs: true, infra: true, data: true, domain: true, knowledge: true },
+      nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false },
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
@@ -718,11 +719,11 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   hasActiveFilters: () => {
-    const { filters, graph } = get();
-    return filters.nodeTypes.size !== ALL_NODE_TYPES.length
-      || filters.complexities.size !== ALL_COMPLEXITIES.length
-      || filters.layerIds.size !== (graph?.layers.length ?? 0)
-      || filters.edgeCategories.size !== ALL_EDGE_CATEGORIES.length;
+    const { filters } = get();
+    return filters.nodeTypes.size > 0
+      || filters.complexities.size > 0
+      || filters.layerIds.size > 0
+      || filters.edgeCategories.size > 0;
   },
 
   startTour: () => {
