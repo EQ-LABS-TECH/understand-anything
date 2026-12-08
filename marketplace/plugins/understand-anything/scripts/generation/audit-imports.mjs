@@ -6,7 +6,7 @@ import {
 } from "node:fs";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { TS_EXTENSIONS, collectTsImports, fileCandidates, resolvePythonImport, resolveTypeScriptImport } from "./import-audit-utils.mjs";
+import { TS_EXTENSIONS, collectTsImports, fileCandidates, isAuditableSourceFile, resolvePythonImport, resolveTypeScriptImport } from "./import-audit-utils.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const pluginRoot = resolve(scriptDir, "../..");
@@ -108,7 +108,8 @@ function main() {
     const ignoreFilter = createIgnoreFilter(projectRoot);
     const candidates = [];
     walk(projectRoot, projectRoot, ignoreFilter, candidates);
-    const sourceFiles = candidates.filter(file => plugins.getPluginForFile(file.relativePath) !== null)
+    const sourceFiles = candidates.filter(file =>
+      isAuditableSourceFile(file.absolute, plugins.getPluginForFile(file.relativePath) !== null))
       .sort((a, b) => a.relativePath.localeCompare(b.relativePath));
     const fileSet = new Set(sourceFiles.map(file => file.relativePath));
     const workspacePackages = collectWorkspacePackages(projectRoot);
