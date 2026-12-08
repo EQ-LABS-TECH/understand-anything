@@ -24,12 +24,15 @@ export function filterNodes(
   const hasLayerFilter = filters.layerIds.size > 0;
   return nodes.filter((node) => {
     // Filter by node type
-    if (!filters.nodeTypes.has(node.type as NodeType)) {
+    if (filters.nodeTypes.size > 0 && !filters.nodeTypes.has(node.type as NodeType)) {
       return false;
     }
 
     // Filter by complexity
-    if (node.complexity && !filters.complexities.has(node.complexity as Complexity)) {
+    if (
+      filters.complexities.size > 0
+      && (!node.complexity || !filters.complexities.has(node.complexity as Complexity))
+    ) {
       return false;
     }
 
@@ -67,7 +70,10 @@ export function filterEdges(
 
     // Filter by edge category
     const edgeCategory = getEdgeCategory(edge.type);
-    if (edgeCategory && !filters.edgeCategories.has(edgeCategory)) {
+    if (
+      filters.edgeCategories.size > 0
+      && (!edgeCategory || !filters.edgeCategories.has(edgeCategory))
+    ) {
       return false;
     }
 
