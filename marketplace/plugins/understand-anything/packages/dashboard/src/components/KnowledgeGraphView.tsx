@@ -2,6 +2,8 @@ import { useMemo, useCallback, useEffect, useRef, useState } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
+  useNodesInitialized,
+  useReactFlow,
   Background,
   BackgroundVariant,
   Controls,
@@ -331,6 +333,24 @@ function KnowledgeGraphViewInner() {
     return { nodes: rfNodes, edges: rfEdges };
   }, [filteredGraph, layoutIsReady, selectedNodeId, focusNodeId, searchResults, tourSet, onNodeClick, positionMap, edgeCounts]);
 
+  // The force-layout worker may finish before React Flow has measured the
+  // rendered nodes. Defer the initial viewport fit until all dimensions are
+  // available, instead of relying on ReactFlow's one-shot fitView prop.
+  const nodesInitialized = useNodesInitialized();
+  const { fitView } = useReactFlow();
+  const fittedGraphRef = useRef<KnowledgeGraph | null>(null);
+
+  useEffect(() => {
+    if (!layoutIsReady || nodes.length === 0 || !nodesInitialized) return;
+    if (fittedGraphRef.current === filteredGraph) return;
+
+    const raf = requestAnimationFrame(() => {
+      fitView({ duration: 400, padding: 0.15 });
+      fittedGraphRef.current = filteredGraph;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [layoutIsReady, nodes.length, nodesInitialized, filteredGraph, fitView]);
+
   if (!graph) {
     return (
       <div className="h-full flex items-center justify-center text-text-muted text-sm">
@@ -365,8 +385,6 @@ function KnowledgeGraphViewInner() {
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
-        fitView
-        fitViewOptions={{ padding: 0.15 }}
         minZoom={0.05}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}
