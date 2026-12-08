@@ -50,3 +50,20 @@ describe("sourceRepositoryUrl", () => {
     expect(sourceRepositoryUrl(repository, "main", "src/index.ts")).toBeNull();
   });
 });
+
+
+describe("sourceRepositoryRawUrl", () => {
+  it("builds a raw-content URL for the same immutable source revision", async () => {
+    const { sourceRepositoryRawUrl } = await import("./sourceRepositoryUrl");
+    expect(sourceRepositoryRawUrl(repository, commit, "src/index.ts")).toBe(
+      `https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/${commit}/src/index.ts`,
+    );
+  });
+
+  it("rejects invalid repository, commit, and file paths", async () => {
+    const { sourceRepositoryRawUrl } = await import("./sourceRepositoryUrl");
+    expect(sourceRepositoryRawUrl(undefined, commit, "src/index.ts")).toBeNull();
+    expect(sourceRepositoryRawUrl(repository, "main", "src/index.ts")).toBeNull();
+    expect(sourceRepositoryRawUrl(repository, commit, "../secret.ts")).toBeNull();
+  });
+});
