@@ -192,14 +192,28 @@ function TourFitView() {
 /** Centers the graph on the selected node (e.g. from search). */
 function SelectedNodeFitView() {
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
-  const { fitView } = useReactFlow();
-  const prevRef = useRef<string | null>(null);
+  const { fitView, getInternalNode } = useReactFlow();
+  const nodes = useNodes();
+  const fittedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (selectedNodeId && selectedNodeId !== prevRef.current) {
-      // Delay slightly so this runs after any layer-level fitView triggered
-      // by navigateToNodeInLayer (which also changes activeLayerId).
-      const timer = setTimeout(() => {
+    if (!selectedNodeId) {
+      fittedRef.current = null;
+      return;
+    }
+    if (selectedNodeId === fittedRef.current) return;
+
+    // Search navigation can select a child before Stage 2 has materialized
+    // it inside its expanded container. Wait for React Flow to measure it.
+    const MAX_FRAMES = 240;
+    let frame = 0;
+    let cancelled = false;
+    let rafId = 0;
+
+    const tick = () => {
+      if (cancelled) return;
+      const internal = getInternalNode(selectedNodeId);
+      if (internal?.measured?.width && internal.measured.height) {
         fitView({
           nodes: [{ id: selectedNodeId }],
           duration: 500,
@@ -207,12 +221,20 @@ function SelectedNodeFitView() {
           maxZoom: 1.2,
           minZoom: 0.01,
         });
-      }, 100);
-      prevRef.current = selectedNodeId;
-      return () => clearTimeout(timer);
-    }
-    prevRef.current = selectedNodeId;
-  }, [selectedNodeId, fitView]);
+        fittedRef.current = selectedNodeId;
+        return;
+      }
+      if (++frame < MAX_FRAMES) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [selectedNodeId, nodes, fitView, getInternalNode]);
 
   return null;
 }
@@ -379,9 +401,9 @@ const EMPTY_TOPOLOGY: LayerDetailTopology = {
  * Topology hook: derives containers, aggregates inter-container edges, then
  * runs Stage 1 ELK on container atoms (no children rendered yet — Task 12
  * lazy-expands them). Only recomputes when the graph structure, active
- * layer, persona, diff state, focus, or filters change. Does NOT depend on
- * selectedNodeId, searchResults, tourHighlightedNodeIds, or
- * expandedContainers (Stage 2 concern).
+ * layer, persona, selection, diff state, focus, or filters change. Does NOT
+ * depend on searchResults, tourHighlightedNodeIds, or expandedContainers
+ * (Stage 2 concern).
  */
 function useLayerDetailTopology(): LayerDetailTopology & {
   layoutStatus: "computing" | "ready";
@@ -389,6 +411,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
   const graph = useDashboardStore((s) => s.graph);
   const nodesById = useDashboardStore((s) => s.nodesById);
   const activeLayerId = useDashboardStore((s) => s.activeLayerId);
+  const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const selectNode = useDashboardStore((s) => s.selectNode);
   const persona = useDashboardStore((s) => s.persona);
   const diffMode = useDashboardStore((s) => s.diffMode);
@@ -446,8 +469,11 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     let filteredGraphNodes = graph.nodes.filter((n) => {
       if (!expandedLayerNodeIds.has(n.id)) return false;
       if (!allVisibleTypes.has(n.type)) return false;
-      if (persona === "non-technical" && subFileTypes.has(n.type)) return false;
-      if (!matchesNodeFilters(n, filters, nodeTypeFilters)) return false;
+      const isSelectedNode = n.id === selectedNodeId;
+      if (persona === "non-technical" && subFileTypes.has(n.type) && !isSelectedNode) return false;
+      // An explicit search selection takes precedence over visibility filters
+      // so the target can be located without resetting the user's filters.
+      if (!isSelectedNode && !matchesNodeFilters(n, filters, nodeTypeFilters)) return false;
       return true;
     });
 
@@ -683,6 +709,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     graph,
     nodesById,
     activeLayerId,
+    selectedNodeId,
     persona,
     diffMode,
     changedNodeIds,
