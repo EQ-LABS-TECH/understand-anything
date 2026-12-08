@@ -4,9 +4,9 @@ import type { NodeProps, Node } from "@xyflow/react";
 import { getLayerColor } from "./LayerLegend";
 
 const complexityColors: Record<string, string> = {
-  simple: "text-node-function",
-  moderate: "text-gold-dim",
-  complex: "text-[#c97070]",
+  simple: "text-[var(--color-status-success)]",
+  moderate: "text-[var(--color-status-warning)]",
+  complex: "text-[var(--color-status-danger)]",
 };
 
 export interface LayerClusterData extends Record<string, unknown> {
@@ -31,7 +31,7 @@ function LayerClusterNode({
 
   return (
     <div
-      className="relative rounded-xl bg-elevated border border-border-subtle overflow-hidden cursor-pointer transition-all duration-200 hover:border-gold/40 hover:shadow-lg group"
+      className="relative rounded-xl bg-elevated border border-border-subtle overflow-hidden cursor-pointer transition-all duration-200 hover:border-accent/40 hover:shadow-lg group"
       style={{
         width: 300,
         boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
