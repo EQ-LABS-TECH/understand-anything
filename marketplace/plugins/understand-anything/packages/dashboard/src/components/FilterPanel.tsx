@@ -5,6 +5,7 @@ import { useI18n } from "../contexts/I18nContext";
 
 export default function FilterPanel() {
   const graph = useDashboardStore((s) => s.graph);
+  const viewMode = useDashboardStore((s) => s.viewMode);
   const filters = useDashboardStore((s) => s.filters);
   const setFilters = useDashboardStore((s) => s.setFilters);
   const resetFilters = useDashboardStore((s) => s.resetFilters);
@@ -55,11 +56,8 @@ export default function FilterPanel() {
 
   const toggleLayer = (layerId: string) => {
     const newLayers = new Set(filters.layerIds);
-    if (newLayers.has(layerId)) {
-      newLayers.delete(layerId);
-    } else {
-      newLayers.add(layerId);
-    }
+    if (newLayers.has(layerId)) newLayers.delete(layerId);
+    else newLayers.add(layerId);
     setFilters({ layerIds: newLayers });
   };
 
@@ -152,7 +150,7 @@ export default function FilterPanel() {
             </div>
 
             {/* Layers */}
-            {layers.length > 0 && (
+            {layers.length > 0 && viewMode !== "domain" && (
               <div>
                 <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-2">
                   {t.filterPanel.layers}

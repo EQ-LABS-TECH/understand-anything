@@ -6,7 +6,7 @@ import type { CodeLessonSection, CodeLessons } from "@understand-anything/core/t
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 import { normalizeCodeLessons } from "../utils/codeLessons";
-import { sourceRepositoryUrl } from "../utils/sourceRepositoryUrl";
+import { sourceRepositoryRawUrl, sourceRepositoryUrl } from "../utils/sourceRepositoryUrl";
 
 interface CodeViewerProps {
   accessToken: string;
@@ -253,26 +253,52 @@ export default function CodeViewer({
       return;
     }
 
-    if (accessToken === "__demo__") {
-      setState({
-        status: "error",
-        source: null,
-        error: "Source preview is available only when the local dashboard server is running.",
-      });
-      return;
-    }
-
     const controller = new AbortController();
     setState({ status: "loading", source: null, error: null });
     setLessonHighlight(null);
 
-    fetch(fileContentUrl(node.filePath, accessToken), { signal: controller.signal })
+    const request =
+      accessToken === "__demo__"
+        ? sourceRepositoryRawUrl(
+            import.meta.env.VITE_SOURCE_REPOSITORY,
+            import.meta.env.VITE_SOURCE_COMMIT,
+            node.filePath,
+          )
+        : fileContentUrl(node.filePath, accessToken);
+
+    if (!request) {
+      setState({
+        status: "error",
+        source: null,
+        error: "Source repository or commit metadata is invalid.",
+      });
+      return () => controller.abort();
+    }
+
+    fetch(request, { signal: controller.signal })
       .then(async (res) => {
-        const data = (await res.json()) as SourceFile | { error?: string };
-        if (!res.ok) {
-          throw new Error("error" in data && data.error ? data.error : "Source unavailable");
+        if (!res.ok) throw new Error(`Source unavailable (HTTP ${res.status})`);
+
+        if (accessToken !== "__demo__") {
+          const data = (await res.json()) as SourceFile | { error?: string };
+          if ("error" in data && data.error) throw new Error(data.error);
+          setState({ status: "loaded", source: data as SourceFile, error: null });
+          return;
         }
-        setState({ status: "loaded", source: data as SourceFile, error: null });
+
+        const content = await res.text();
+        const sizeBytes = new TextEncoder().encode(content).byteLength;
+        setState({
+          status: "loaded",
+          source: {
+            path: node.filePath!,
+            language: fallbackLanguage(node.filePath),
+            content,
+            sizeBytes,
+            lineCount: content.length === 0 ? 0 : content.split("\n").length,
+          },
+          error: null,
+        });
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;

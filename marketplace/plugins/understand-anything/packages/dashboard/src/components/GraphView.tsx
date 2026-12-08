@@ -3,6 +3,7 @@ import {
   ReactFlow,
   ReactFlowProvider,
   useNodes,
+  useNodesInitialized,
   useNodesState,
   useEdgesState,
   useReactFlow,
@@ -53,6 +54,7 @@ import {
 import { deriveContainers } from "../utils/containers";
 import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
+import { filterKnowledgeGraph, matchesEdgeFilters, matchesNodeFilters } from "../utils/graphFilters";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -238,19 +240,28 @@ function SelectedNodeFitView() {
 
 function useOverviewGraph() {
   const graph = useDashboardStore((s) => s.graph);
-  const nodesById = useDashboardStore((s) => s.nodesById);
+  const filters = useDashboardStore((s) => s.filters);
+  const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const nodeIdToLayerId = useDashboardStore((s) => s.nodeIdToLayerId);
   const searchResults = useDashboardStore((s) => s.searchResults);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
+  const filteredGraph = useMemo(
+    () => graph ? filterKnowledgeGraph(graph, filters, nodeTypeFilters) : null,
+    [graph, filters, nodeTypeFilters],
+  );
+  const filteredNodesById = useMemo(
+    () => new Map((filteredGraph?.nodes ?? []).map((node) => [node.id, node])),
+    [filteredGraph],
+  );
 
   // Build cluster nodes / flow edges / dims synchronously; only the layout
   // call itself is async, so we memo the structural pieces and run ELK in an
   // effect.
   const built = useMemo(() => {
-    if (!graph) {
+    if (!filteredGraph) {
       return null;
     }
-    const layers = graph.layers ?? [];
+    const layers = filteredGraph.layers ?? [];
     if (layers.length === 0) {
       return null;
     }
@@ -261,6 +272,7 @@ function useOverviewGraph() {
     const searchMatchByLayer = new Map<string, number>();
     if (searchResults.length > 0) {
       for (const result of searchResults) {
+        if (!filteredNodesById.has(result.nodeId)) continue;
         const lid = nodeIdToLayerId.get(result.nodeId);
         if (lid) {
           searchMatchByLayer.set(lid, (searchMatchByLayer.get(lid) ?? 0) + 1);
@@ -273,7 +285,7 @@ function useOverviewGraph() {
     // `nodesById` index — O(K) per layer instead of the previous
     // O(N) Array.filter that ran `layer.nodeIds.includes(n.id)` (#102).
     const clusterNodes: LayerClusterFlowNode[] = layers.map((layer, i) => {
-      const { aggregateComplexity } = computeLayerStats(layer, nodesById);
+      const { aggregateComplexity } = computeLayerStats(layer, filteredNodesById);
 
       return {
         id: layer.id,
@@ -293,17 +305,17 @@ function useOverviewGraph() {
     });
 
     // Aggregate edges between layers
-    const aggregated = aggregateLayerEdges(graph);
+    const aggregated = aggregateLayerEdges(filteredGraph);
     const flowEdges: Edge[] = aggregated.map((agg, i) => ({
       id: `le-${i}`,
       source: agg.sourceLayerId,
       target: agg.targetLayerId,
       label: `${agg.count}`,
       style: {
-        stroke: "rgba(212,165,116,0.4)",
+        stroke: "var(--color-edge)",
         strokeWidth: Math.min(1 + Math.log2(agg.count + 1), 5),
       },
-      labelStyle: { fill: "#a39787", fontSize: 11, fontWeight: 600 },
+      labelStyle: { fill: "var(--color-text-secondary)", fontSize: 11, fontWeight: 600 },
     }));
 
     const dims = new Map<string, { width: number; height: number }>();
@@ -312,7 +324,7 @@ function useOverviewGraph() {
     }
 
     return { clusterNodes, flowEdges, dims };
-  }, [graph, nodesById, nodeIdToLayerId, searchResults, drillIntoLayer]);
+  }, [filteredGraph, filteredNodesById, nodeIdToLayerId, searchResults, drillIntoLayer]);
 
   const [overview, setOverview] = useState<{ nodes: Node[]; edges: Edge[] }>({
     nodes: [],
@@ -403,6 +415,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
   const affectedNodeIds = useDashboardStore((s) => s.affectedNodeIds);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
   const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
+  const filters = useDashboardStore((s) => s.filters);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const detailLevel = useDashboardStore((s) => s.detailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
@@ -429,7 +442,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     if (!graph || !activeLayerId) return null;
 
     const activeLayer = graph.layers.find((l) => l.id === activeLayerId);
-    if (!activeLayer) return null;
+    if (!activeLayer || !filters.layerIds.has(activeLayerId)) return null;
 
     const layerNodeIds = new Set(activeLayer.nodeIds);
 
@@ -459,6 +472,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       if (!expandedLayerNodeIds.has(n.id)) return false;
       if (!allVisibleTypes.has(n.type)) return false;
       if (persona === "non-technical" && subFileTypes.has(n.type)) return false;
+      if (!matchesNodeFilters(n, filters, nodeTypeFilters)) return false;
       return true;
     });
 
@@ -476,7 +490,9 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     let filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
 
     let filteredGraphEdges = graph.edges.filter(
-      (e) => filteredNodeIds.has(e.source) && filteredNodeIds.has(e.target),
+      (e) => filteredNodeIds.has(e.source)
+        && filteredNodeIds.has(e.target)
+        && matchesEdgeFilters(e, filters),
     );
 
     // Focus mode: 1-hop neighborhood within the layer
@@ -496,12 +512,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     }
 
     // Derive containers + bucket edges
-    const basisNodes = graph.nodes.filter(
-      (n) =>
-        layerNodeIds.has(n.id) &&
-        n.type === "file" &&
-        allVisibleTypes.has(n.type),
-    );
+    const basisNodes = filteredGraphNodes.filter((n) => n.type === "file");
     const basisIds = new Set(basisNodes.map((n) => n.id));
     const basisEdges = graph.edges.filter(
       (e) => basisIds.has(e.source) && basisIds.has(e.target),
@@ -601,9 +612,9 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // container, so just fade everything in diff mode at this stage).
     const aggEdges: Edge[] = interContainerAggregated.map((agg, i) => {
       const baseStyle = diffMode
-        ? { stroke: "rgba(212,165,116,0.08)", strokeWidth: 1 }
+        ? { stroke: "var(--color-edge-dim)", strokeWidth: 1 }
         : {
-            stroke: "rgba(212,165,116,0.4)",
+            stroke: "var(--color-edge)",
             strokeWidth: Math.min(1 + Math.log2(agg.count + 1), 5),
           };
       return {
@@ -613,14 +624,19 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         label: String(agg.count),
         style: baseStyle,
         labelStyle: {
-          fill: diffMode ? "rgba(163,151,135,0.3)" : "#a39787",
+          fill: diffMode ? "var(--color-text-muted)" : "var(--color-text-secondary)",
           fontSize: 11,
         },
       };
     });
 
     // Portal nodes for connected external layers (unchanged)
-    const portals = computePortals(graph, activeLayerId);
+    const filteredLayerGraph = {
+      ...graph,
+      layers: graph.layers.filter((layer) => filters.layerIds.has(layer.id)),
+      edges: graph.edges.filter((edge) => matchesEdgeFilters(edge, filters)),
+    };
+    const portals = computePortals(filteredLayerGraph, activeLayerId);
     const layerIndexMap = new Map(graph.layers.map((l, i) => [l.id, i]));
 
     const portalNodes: PortalFlowNode[] = portals.map((portal) => ({
@@ -639,7 +655,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     const portalEdges: Edge[] = [];
     let portalEdgeIdx = aggEdges.length;
     for (const portal of portals) {
-      const crossFiles = findCrossLayerFileNodes(graph, activeLayerId, portal.layerId);
+      const crossFiles = findCrossLayerFileNodes(filteredLayerGraph, activeLayerId, portal.layerId);
       // Dedupe by atom — multiple files in the same container hitting the
       // same portal collapse to one Stage 1 edge. Task 12 will re-route to
       // the actual file ids when the source container expands.
@@ -653,7 +669,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           id: `e-${portalEdgeIdx++}`,
           source: atomId,
           target: `portal:${portal.layerId}`,
-          style: { stroke: "rgba(212,165,116,0.2)", strokeWidth: 1, strokeDasharray: "4 4" },
+          style: { stroke: "var(--color-edge-dim)", strokeWidth: 1, strokeDasharray: "4 4" },
           animated: false,
         });
       }
@@ -682,6 +698,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     affectedNodeIds,
     focusNodeId,
     nodeTypeFilters,
+    filters,
     drillIntoLayer,
     detailLevel,
     showFunctionsInClassView,
@@ -1262,8 +1279,8 @@ function useLayerDetailGraph() {
           source: realSrc,
           target: realTgt,
           label: m.type,
-          style: { stroke: "rgba(212,165,116,0.5)", strokeWidth: 1.5 },
-          labelStyle: { fill: "#a39787", fontSize: 10 },
+          style: { stroke: "var(--color-edge)", strokeWidth: 1.5 },
+          labelStyle: { fill: "var(--color-text-secondary)", fontSize: 10 },
         });
       }
     }
@@ -1280,8 +1297,8 @@ function useLayerDetailGraph() {
         source: e.source,
         target: e.target,
         label: e.type,
-        style: { stroke: "rgba(212,165,116,0.5)", strokeWidth: 1.5 },
-        labelStyle: { fill: "#a39787", fontSize: 10 },
+        style: { stroke: "var(--color-edge)", strokeWidth: 1.5 },
+        labelStyle: { fill: "var(--color-text-secondary)", fontSize: 10 },
       });
     }
     return out;
@@ -1306,10 +1323,10 @@ function useLayerDetailGraph() {
       if ((edge.style as Record<string, unknown>)?.strokeDasharray) return edge;
 
       if (isSelectedEdge) {
-        return { ...edge, animated: true, style: { stroke: "rgba(212,165,116,0.8)", strokeWidth: 2.5 }, labelStyle: { fill: "#d4a574", fontSize: 11, fontWeight: 600 } };
+        return { ...edge, animated: true, style: { stroke: "var(--color-accent)", strokeWidth: 2.5 }, labelStyle: { fill: "var(--color-accent)", fontSize: 11, fontWeight: 600 } };
       }
       // Fade unrelated edges
-      return { ...edge, animated: false, style: { stroke: "rgba(212,165,116,0.08)", strokeWidth: 1 }, labelStyle: { fill: "rgba(163,151,135,0.2)", fontSize: 10 } };
+      return { ...edge, animated: false, style: { stroke: "var(--color-edge-dim)", strokeWidth: 1 }, labelStyle: { fill: "var(--color-text-muted)", fontSize: 10 } };
     });
   }, [expandedEdges, topo.portalEdges, selectedNodeId]);
 
@@ -1364,6 +1381,7 @@ function GraphViewInner() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
+  const nodesInitialized = useNodesInitialized();
   const { fitView, getViewport, setCenter } = useReactFlow();
 
   useEffect(() => {
@@ -1374,25 +1392,35 @@ function GraphViewInner() {
     setEdges(initialEdges);
   }, [initialEdges, setEdges]);
 
-  // Fit view on level/layer transitions. Layout is async (~125ms+ for
-  // medium layers), so a fixed-delay timer can fire before positions
-  // arrive and leave the viewport on the previous layer. Instead, mark
-  // a pending fit on navigation and run it when nodes actually populate.
+  // Fit only after the current layout has been committed to React Flow and
+  // every node has measured dimensions. A single animation frame is not
+  // sufficient: on slower devices the first fit can run before measurement,
+  // leaving the graph blank or off-screen until the user changes the zoom.
   const pendingFitRef = useRef(false);
   useEffect(() => {
     pendingFitRef.current = true;
   }, [navigationLevel, activeLayerId]);
 
   useEffect(() => {
-    if (!pendingFitRef.current) return;
-    if (nodes.length === 0) return;
-    pendingFitRef.current = false;
-    // One frame so React Flow has positioned the nodes before fit.
+    if (!pendingFitRef.current || nodes.length === 0 || !nodesInitialized || layoutStatus !== "ready") return;
+
+    // Ignore the previous layer's nodes while the new layout is being
+    // committed through useNodesState.
+    const layoutCommitted =
+      nodes.length === initialNodes.length &&
+      nodes.every((node, index) =>
+        node.id === initialNodes[index]?.id &&
+        node.position.x === initialNodes[index]?.position.x &&
+        node.position.y === initialNodes[index]?.position.y
+      );
+    if (!layoutCommitted) return;
+
     const raf = requestAnimationFrame(() => {
       fitView({ duration: 400, padding: 0.2 });
+      pendingFitRef.current = false;
     });
     return () => cancelAnimationFrame(raf);
-  }, [nodes, fitView]);
+  }, [nodes, initialNodes, nodesInitialized, layoutStatus, fitView]);
 
   // Lock viewport onto a container the user just manually expanded so it
   // appears to expand in place rather than getting yanked off-screen by
@@ -1569,8 +1597,6 @@ function GraphViewInner() {
         edgesFocusable={false}
         edgesReconnectable={false}
         elementsSelectable={false}
-        fitView
-        fitViewOptions={{ minZoom: 0.01, padding: 0.1 }}
         minZoom={0.01}
         maxZoom={2}
         colorMode={preset.isDark ? "dark" : "light"}
@@ -1585,6 +1611,13 @@ function GraphViewInner() {
         <TourFitView />
         <SelectedNodeFitView />
       </ReactFlow>
+      {layoutStatus === "ready" && nodes.length === 0 && !tourFitPending && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <p className="rounded-lg border border-border-subtle bg-surface/90 px-4 py-2 text-sm text-text-muted">
+            No nodes match the active filters.
+          </p>
+        </div>
+      )}
       {(layoutStatus === "computing" || tourFitPending) && (
         <div
           style={{
@@ -1593,12 +1626,12 @@ function GraphViewInner() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "rgba(10,10,10,0.5)",
+            background: "var(--glass-bg-heavy)",
             pointerEvents: "none",
             zIndex: 10,
           }}
         >
-          <span style={{ color: "#d4a574", fontSize: 14 }}>
+          <span style={{ color: "var(--color-accent)", fontSize: 14 }}>
             {tourFitPending ? "Locating tour highlight…" : "Computing layout…"}
           </span>
         </div>

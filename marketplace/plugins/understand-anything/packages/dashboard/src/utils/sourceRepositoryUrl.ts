@@ -47,3 +47,17 @@ export function sourceRepositoryUrl(
   const [owner, name] = repositoryParts;
   return `https://github.com/${owner}/${name}/blob/${commit}/${normalizedPath}`;
 }
+
+
+/** Build a CORS-accessible raw-content URL for the same immutable source revision. */
+export function sourceRepositoryRawUrl(
+  repository: string | undefined,
+  commit: string | undefined,
+  filePath: string,
+): string | null {
+  const permalink = sourceRepositoryUrl(repository, commit, filePath);
+  if (!permalink) return null;
+  return permalink
+    .replace("https://github.com/", "https://raw.githubusercontent.com/")
+    .replace("/blob/", "/");
+}

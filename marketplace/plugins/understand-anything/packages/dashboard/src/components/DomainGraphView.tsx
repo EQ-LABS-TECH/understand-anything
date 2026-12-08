@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
+  useNodesInitialized,
+  useReactFlow,
   Background,
   BackgroundVariant,
   Controls,
@@ -21,6 +23,8 @@ import { useI18n } from "../contexts/I18nContext";
 import { mergeElkPositions, nodesToElkInput } from "../utils/layout";
 import { applyElkLayout } from "../utils/elk-layout";
 import type { KnowledgeGraph, GraphNode } from "@understand-anything/core/types";
+import { filterKnowledgeGraph } from "../utils/graphFilters";
+import { isDomainGraphViewportReady } from "../utils/domainGraphViewport";
 
 const nodeTypes = {
   "domain-cluster": DomainClusterNode,
@@ -166,27 +170,38 @@ function buildDomainDetail(
 
 function DomainGraphViewInner() {
   const domainGraph = useDashboardStore((s) => s.domainGraph);
+  const filters = useDashboardStore((s) => s.filters);
+  const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
+  const filteredDomainGraph = useMemo(
+    () => domainGraph ? filterKnowledgeGraph(domainGraph, filters, nodeTypeFilters, false) : null,
+    [domainGraph, filters, nodeTypeFilters],
+  );
   const activeDomainId = useDashboardStore((s) => s.activeDomainId);
   const clearActiveDomain = useDashboardStore((s) => s.clearActiveDomain);
   const { t } = useI18n();
+  const { fitView } = useReactFlow();
+  const nodesInitialized = useNodesInitialized();
+  const fittedGraphRef = useRef<BuiltGraph | null>(null);
 
   // Build structural nodes/edges/dims synchronously; only the layout call
   // itself is async, so we memo the structural pieces and run ELK in an
   // effect.
   const built = useMemo<BuiltGraph | null>(() => {
-    if (!domainGraph) return null;
+    if (!filteredDomainGraph) return null;
     if (activeDomainId) {
-      return buildDomainDetail(domainGraph, activeDomainId);
+      return buildDomainDetail(filteredDomainGraph, activeDomainId);
     }
-    return buildDomainOverview(domainGraph);
-  }, [domainGraph, activeDomainId]);
+    return buildDomainOverview(filteredDomainGraph);
+  }, [filteredDomainGraph, activeDomainId]);
 
   const [layout, setLayout] = useState<{ nodes: Node[]; edges: Edge[] }>({
     nodes: [],
     edges: [],
   });
+  const [layoutFor, setLayoutFor] = useState<BuiltGraph | null>(null);
 
   useEffect(() => {
+    setLayoutFor(null);
     if (!built) {
       setLayout({ nodes: [], edges: [] });
       return;
@@ -208,6 +223,7 @@ function DomainGraphViewInner() {
           nodes: mergeElkPositions(nodesArray, positioned),
           edges: edgesArray,
         });
+        setLayoutFor(built);
       })
       .catch((err) => {
         if (cancelled) return;
@@ -218,11 +234,27 @@ function DomainGraphViewInner() {
     };
   }, [built]);
 
-  const { nodes, edges } = layout;
+  const layoutReady = built !== null && layoutFor === built;
+  const nodes = layoutReady ? layout.nodes : [];
+  const edges = layoutReady ? layout.edges : [];
+
+  // Wait for ELK and React Flow's node measurements before fitting. This
+  // prevents the initial viewport from being calculated against zero-sized
+  // nodes or a previous domain/filter result.
+  useEffect(() => {
+    if (!isDomainGraphViewportReady(layoutReady, nodes.length, nodesInitialized)) return;
+    if (fittedGraphRef.current === built) return;
+
+    const raf = requestAnimationFrame(() => {
+      fitView({ duration: 400, padding: 0.2 });
+      fittedGraphRef.current = built;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [layoutReady, nodes.length, nodesInitialized, built, fitView]);
 
   // Double-click is handled by individual node components (e.g. DomainClusterNode)
 
-  if (!domainGraph) {
+  if (!filteredDomainGraph) {
     return (
       <div className="h-full flex items-center justify-center text-text-muted text-sm">
         No domain graph available. Run /understand-domain to generate one.
@@ -247,8 +279,6 @@ function DomainGraphViewInner() {
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
-        fitView
-        fitViewOptions={{ padding: 0.2 }}
         minZoom={0.1}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}

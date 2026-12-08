@@ -2,6 +2,8 @@ import { useMemo, useCallback, useEffect, useRef, useState } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
+  useNodesInitialized,
+  useReactFlow,
   Background,
   BackgroundVariant,
   Controls,
@@ -26,6 +28,7 @@ import type {
 } from "../utils/force-layout";
 import { useI18n } from "../contexts/I18nContext";
 import type { KnowledgeGraph } from "@understand-anything/core/types";
+import { filterKnowledgeGraph } from "../utils/graphFilters";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -123,9 +126,8 @@ function KnowledgeGraphViewInner() {
   const selectNode = useDashboardStore((s) => s.selectNode);
   const searchResultsRaw = useDashboardStore((s) => s.searchResults);
   const tourHighlightedNodeIds = useDashboardStore((s) => s.tourHighlightedNodeIds);
-  const knowledgeNodesVisible = useDashboardStore(
-    (s) => s.nodeTypeFilters.knowledge !== false,
-  );
+  const filters = useDashboardStore((s) => s.filters);
+  const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const { t } = useI18n();
   const nextLayoutRequestId = useRef(0);
   const [layoutState, setLayoutState] = useState<LayoutState>({
@@ -154,20 +156,8 @@ function KnowledgeGraphViewInner() {
   const filteredGraph = useMemo((): KnowledgeGraph | null => {
     if (!graph) return null;
 
-    const filteredNodes = graph.nodes.filter((n) => {
-      if (["article", "entity", "topic", "claim", "source"].includes(n.type)) {
-        return knowledgeNodesVisible;
-      }
-      return true;
-    });
-
-    const filteredNodeIds = new Set(filteredNodes.map((n) => n.id));
-    const filteredEdges = graph.edges.filter(
-      (e) => filteredNodeIds.has(e.source) && filteredNodeIds.has(e.target),
-    );
-
-    return { ...graph, nodes: filteredNodes, edges: filteredEdges };
-  }, [graph, knowledgeNodesVisible]);
+    return filterKnowledgeGraph(graph, filters, nodeTypeFilters);
+  }, [graph, filters, nodeTypeFilters]);
 
   const preparedLayout = useMemo(() => {
     if (!filteredGraph) return null;
@@ -343,6 +333,24 @@ function KnowledgeGraphViewInner() {
     return { nodes: rfNodes, edges: rfEdges };
   }, [filteredGraph, layoutIsReady, selectedNodeId, focusNodeId, searchResults, tourSet, onNodeClick, positionMap, edgeCounts]);
 
+  // The force-layout worker may finish before React Flow has measured the
+  // rendered nodes. Defer the initial viewport fit until all dimensions are
+  // available, instead of relying on ReactFlow's one-shot fitView prop.
+  const nodesInitialized = useNodesInitialized();
+  const { fitView } = useReactFlow();
+  const fittedGraphRef = useRef<KnowledgeGraph | null>(null);
+
+  useEffect(() => {
+    if (!layoutIsReady || nodes.length === 0 || !nodesInitialized) return;
+    if (fittedGraphRef.current === filteredGraph) return;
+
+    const raf = requestAnimationFrame(() => {
+      fitView({ duration: 400, padding: 0.15 });
+      fittedGraphRef.current = filteredGraph;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [layoutIsReady, nodes.length, nodesInitialized, filteredGraph, fitView]);
+
   if (!graph) {
     return (
       <div className="h-full flex items-center justify-center text-text-muted text-sm">
@@ -377,8 +385,6 @@ function KnowledgeGraphViewInner() {
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
-        fitView
-        fitViewOptions={{ padding: 0.15 }}
         minZoom={0.05}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}

@@ -1,0 +1,58 @@
+import type { GraphEdge, GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
+import {
+  ALL_EDGE_CATEGORIES,
+  EDGE_CATEGORY_MAP,
+  NODE_TYPE_CATEGORY_MAP,
+} from "../store";
+import type { FilterState, NodeCategory, NodeType } from "../store";
+
+export function matchesNodeFilters(
+  node: GraphNode,
+  filters: FilterState,
+  categoryFilters: Record<NodeCategory, boolean>,
+): boolean {
+  const type = node.type as NodeType;
+  const category = NODE_TYPE_CATEGORY_MAP[type];
+  return filters.nodeTypes.has(type)
+    && (!category || categoryFilters[category] !== false)
+    && filters.complexities.has(node.complexity);
+}
+
+export function matchesEdgeFilters(edge: GraphEdge, filters: FilterState): boolean {
+  if (filters.edgeCategories.size === ALL_EDGE_CATEGORIES.length) return true;
+  return [...filters.edgeCategories].some((category) =>
+    EDGE_CATEGORY_MAP[category].includes(edge.type),
+  );
+}
+
+export function filterKnowledgeGraph(
+  graph: KnowledgeGraph,
+  filters: FilterState,
+  categoryFilters: Record<NodeCategory, boolean>,
+  applyLayerFilter = true,
+): KnowledgeGraph {
+  const selectedLayers = applyLayerFilter ? filters.layerIds : new Set(graph.layers.map((layer) => layer.id));
+  const layerMembership = new Map<string, Set<string>>();
+  for (const layer of graph.layers) {
+    if (!selectedLayers.has(layer.id)) continue;
+    for (const id of layer.nodeIds) {
+      const memberships = layerMembership.get(id) ?? new Set<string>();
+      memberships.add(layer.id);
+      layerMembership.set(id, memberships);
+    }
+  }
+  const visibleNodes = graph.nodes.filter((node) => {
+    if (!matchesNodeFilters(node, filters, categoryFilters)) return false;
+    if (!applyLayerFilter) return true;
+    if (selectedLayers.size === graph.layers.length) return true;
+    return (layerMembership.get(node.id)?.size ?? 0) > 0;
+  });
+  const visibleIds = new Set(visibleNodes.map((node) => node.id));
+  const visibleEdges = graph.edges.filter((edge) =>
+    visibleIds.has(edge.source) && visibleIds.has(edge.target) && matchesEdgeFilters(edge, filters),
+  );
+  const layers = graph.layers
+    .filter((layer) => !applyLayerFilter || selectedLayers.has(layer.id))
+    .map((layer) => ({ ...layer, nodeIds: layer.nodeIds.filter((id) => visibleIds.has(id)) }));
+  return { ...graph, nodes: visibleNodes, edges: visibleEdges, layers };
+}

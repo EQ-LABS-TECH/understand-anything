@@ -52,6 +52,26 @@ const DEFAULT_FILTERS: FilterState = {
 /** Categories used for node type filter toggles. Single source of truth for NodeCategory. */
 export type NodeCategory = "code" | "config" | "docs" | "infra" | "data" | "domain" | "knowledge";
 
+export const NODE_TYPE_CATEGORY_MAP: Record<NodeType, NodeCategory> = {
+  file: "code", function: "code", class: "code", module: "code", concept: "code",
+  config: "config", document: "docs",
+  service: "infra", resource: "infra", pipeline: "infra",
+  table: "data", endpoint: "data", schema: "data",
+  domain: "domain", flow: "domain", step: "domain",
+  article: "knowledge", entity: "knowledge", topic: "knowledge", claim: "knowledge", source: "knowledge",
+  page: "code", screen: "code", component: "code", componentSet: "code", instance: "code", token: "code",
+};
+
+const NODE_TYPES_BY_CATEGORY = Object.fromEntries(
+  (Object.keys(NODE_TYPE_CATEGORY_MAP) as NodeType[]).reduce((entries, type) => {
+    const category = NODE_TYPE_CATEGORY_MAP[type];
+    const entry = entries.find(([key]) => key === category);
+    if (entry) entry[1].push(type);
+    else entries.push([category, [type]]);
+    return entries;
+  }, [] as [NodeCategory, NodeType[]][]),
+) as Record<NodeCategory, NodeType[]>;
+
 /**
  * Build the (id → node) and (id → layerId) lookup maps that the rest of
  * the dashboard reads via store selectors. Centralised so `setGraph` and
@@ -331,6 +351,18 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         ...state.nodeTypeFilters,
         [category]: !state.nodeTypeFilters[category],
       },
+      filters: {
+        ...state.filters,
+        nodeTypes: (() => {
+          const next = new Set(state.filters.nodeTypes);
+          const enable = !state.nodeTypeFilters[category];
+          for (const type of NODE_TYPES_BY_CATEGORY[category]) {
+            if (enable) next.add(type);
+            else next.delete(type);
+          }
+          return next;
+        })(),
+      },
       // Filter changes shift container.nodeIds; cached child positions
       // may reference filtered-out children. Drop the cache so Stage 2
       // recomputes against the current set.
@@ -378,6 +410,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       nodeIdToLayerIds,
       searchEngine,
       searchResults,
+      filters: { ...get().filters, layerIds: new Set(graph.layers.map((layer) => layer.id)) },
       navigationLevel: "overview",
       activeLayerId: null,
       selectedNodeId: null,
@@ -593,24 +626,49 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   setReactFlowInstance: (instance) => set({ reactFlowInstance: instance }),
 
-  setFilters: (newFilters) => set((state) => ({
-    filters: { ...state.filters, ...newFilters },
-  })),
-
-  resetFilters: () => set({
-    filters: {
-      nodeTypes: new Set<NodeType>(ALL_NODE_TYPES),
-      complexities: new Set<Complexity>(ALL_COMPLEXITIES),
-      layerIds: new Set<string>(),
-      edgeCategories: new Set<EdgeCategory>(ALL_EDGE_CATEGORIES),
-    },
+  setFilters: (newFilters) => set((state) => {
+    const filters = { ...state.filters, ...newFilters };
+    let nodeTypeFilters = state.nodeTypeFilters;
+    if (newFilters.nodeTypes) {
+      nodeTypeFilters = Object.fromEntries(
+        (Object.keys(NODE_TYPES_BY_CATEGORY) as NodeCategory[]).map((category) => [
+          category,
+          NODE_TYPES_BY_CATEGORY[category].some((type) => filters.nodeTypes.has(type)),
+        ]),
+      ) as Record<NodeCategory, boolean>;
+    }
+    return {
+      filters,
+      nodeTypeFilters,
+      containerLayoutCache: new Map(),
+      containerSizeMemory: new Map(),
+      expandedContainers: new Set(),
+      pendingFocusContainer: null,
+    };
   }),
 
+  resetFilters: () => {
+    const graph = get().graph;
+    set({
+      filters: {
+        nodeTypes: new Set<NodeType>(ALL_NODE_TYPES),
+        complexities: new Set<Complexity>(ALL_COMPLEXITIES),
+        layerIds: new Set(graph?.layers.map((layer) => layer.id) ?? []),
+        edgeCategories: new Set<EdgeCategory>(ALL_EDGE_CATEGORIES),
+      },
+      nodeTypeFilters: { code: true, config: true, docs: true, infra: true, data: true, domain: true, knowledge: true },
+      containerLayoutCache: new Map(),
+      containerSizeMemory: new Map(),
+      expandedContainers: new Set(),
+      pendingFocusContainer: null,
+    });
+  },
+
   hasActiveFilters: () => {
-    const { filters } = get();
+    const { filters, graph } = get();
     return filters.nodeTypes.size !== ALL_NODE_TYPES.length
       || filters.complexities.size !== ALL_COMPLEXITIES.length
-      || filters.layerIds.size > 0
+      || filters.layerIds.size !== (graph?.layers.length ?? 0)
       || filters.edgeCategories.size !== ALL_EDGE_CATEGORIES.length;
   },
 
