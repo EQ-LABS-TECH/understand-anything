@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
-import { expandCodeHierarchyNodeIds, filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters } from "./graphFilters";
+import { expandCodeHierarchyNodeIds, filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters, matchesLayerFilter } from "./graphFilters";
 import { computePortals } from "./edgeAggregation";
 import type { FilterState, NodeCategory } from "../store";
 
@@ -75,6 +75,12 @@ describe("class detail node selection", () => {
 });
 
 describe("graph filtering", () => {
+  it("treats an empty layer selection as Any", () => {
+    expect(matchesLayerFilter("layer-a", new Set())).toBe(true);
+    expect(matchesLayerFilter("layer-a", new Set(["layer-a"]))).toBe(true);
+    expect(matchesLayerFilter("layer-a", new Set(["layer-b"]))).toBe(false);
+  });
+
   it("treats empty filter dimensions as Any across the complete graph pipeline", () => {
     const noCategoriesSelected = {
       code: false, config: false, docs: false, infra: false,
