@@ -13,9 +13,9 @@ homepage/
 └── package.json
 ```
 
-The homepage is published as a static Astro site. Public messaging should use
-the Egonex organization identity and link company/product traffic to
-`https://egonex.ai` where relevant.
+The homepage is published as a static Astro site for the
+`EQ-LABS-TECH/understand-anything` project. Keep its navigation, repository
+links, and installation instructions aligned with this repository.
 
 ## Commands
 
