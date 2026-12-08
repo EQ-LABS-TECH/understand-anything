@@ -63,6 +63,19 @@ function fileContentUrl(filePath: string, token: string): string {
   return `/file-content.json?${params.toString()}`;
 }
 
+function sourceRepositoryUrl(filePath: string): string | null {
+  const repository = import.meta.env.VITE_SOURCE_REPOSITORY;
+  const commit = import.meta.env.VITE_SOURCE_COMMIT;
+  if (!repository || !commit) return null;
+  const normalizedPath = filePath
+    .split("/")
+    .filter((segment) => segment && segment !== "." && segment !== "..")
+    .map(encodeURIComponent)
+    .join("/");
+  if (!normalizedPath) return null;
+  return `${repository.replace(/\\/$/, "")}/blob/${encodeURIComponent(commit)}/${normalizedPath}`;
+}
+
 function fallbackLanguage(filePath: string | undefined): string {
   const ext = filePath?.split(".").pop()?.toLowerCase();
   const byExt: Record<string, string> = {
@@ -428,6 +441,16 @@ export default function CodeViewer({
               <div className="rounded-lg border border-border-subtle bg-elevated p-4">
                 <div className="text-sm font-medium text-text-primary mb-2">{t.codeViewer.sourceUnavailable}</div>
                 <p className="text-sm text-text-secondary leading-relaxed">{state.error}</p>
+                {accessToken === "__demo__" && node.filePath && sourceRepositoryUrl(node.filePath) && (
+                  <a
+                    href={sourceRepositoryUrl(node.filePath)!}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex mt-3 text-sm text-accent hover:underline"
+                  >
+                    View source on GitHub
+                  </a>
+                )}
               </div>
             </div>
           )}
