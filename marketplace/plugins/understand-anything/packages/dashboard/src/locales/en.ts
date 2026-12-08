@@ -132,6 +132,8 @@ export const en = {
     hideOverlay: "Hide diff overlay",
     showOverlay: "Show diff overlay",
     noData: "No diff data loaded",
+    hidden: "Hidden",
+    visible: "Visible",
     changed: "Changed",
     affected: "Affected",
   },
