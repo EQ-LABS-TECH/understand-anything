@@ -78,9 +78,9 @@ and skip counts, but discards raw per-worker stdout and stderr after those
 summaries are formed. Structural coverage is the number of successful structure
 analyses divided by the complete scanned-file inventory; unsupported and
 unreadable files therefore reduce coverage. The structure warning includes the
-total skipped and unreadable counts plus up to 25 deterministic path samples,
-with the reason (no registered parser or read error) and the read error code
-when available. Files without a registered structural parser are accounted in
+total skipped and unreadable counts plus up to 25 deterministic path samples
+within a 4 KiB diagnostic bound, with the reason (no registered parser or read
+error) and the read error code when available. Files without a registered structural parser are accounted in
 `filesSkipped` and produce a degraded report. Missing optional call-graph
 capability is also skipped. After a parser advertises a capability, an
 exception or invalid result remains an integrity failure instead of being
