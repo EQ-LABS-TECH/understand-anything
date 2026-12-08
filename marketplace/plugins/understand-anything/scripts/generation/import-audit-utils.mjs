@@ -16,6 +16,10 @@ function pathInside(root, path) {
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
+function isAuditableSourceFile(filePath, hasLanguagePlugin) {
+  return TS_EXTENSIONS.has(extname(filePath)) || hasLanguagePlugin;
+}
+
 function normalizedRelative(root, path) {
   return relative(root, path).split(sep).join("/");
 }
@@ -156,6 +160,14 @@ function resolveTypeScriptImport(source, importer, projectRoot, options, fileSet
 
   if (source.startsWith(".") || source.startsWith("/")) {
     const base = source.startsWith("/") ? resolve(projectRoot, "." + source) : resolve(dirname(importer), source);
+    if (pathInside(projectRoot, base) && existsSync(base)
+      && /\\.(?:css|scss|sass|less|svg|png|jpe?g|gif|webp)$/i.test(base)) {
+      return {
+        classification: "nonCodeResource",
+        resolvedPath: normalizedRelative(projectRoot, base),
+        cause: "non_code_resource",
+      };
+    }
     const directoryIndex = !extname(base) && RESOLUTION_EXTENSIONS.some(extension => existsSync(join(base, "index" + extension)));
     const missingExtension = !extname(base) && RESOLUTION_EXTENSIONS.some(extension => existsSync(base + extension));
     return {
@@ -229,6 +241,6 @@ function resolvePythonImport(record, importer, projectRoot, fileSet) {
 }
 
 export {
-  TS_EXTENSIONS, pathInside, fileCandidates, resolveTypeScriptImport,
+  TS_EXTENSIONS, pathInside, isAuditableSourceFile, fileCandidates, resolveTypeScriptImport,
   collectTsImports, resolvePythonImport, resolveWorkspaceExport, resolveGeneratedWorkspaceTarget,
 };
