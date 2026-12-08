@@ -67,9 +67,10 @@ function sourceRepositoryUrl(filePath: string): string | null {
   const repository = import.meta.env.VITE_SOURCE_REPOSITORY;
   const commit = import.meta.env.VITE_SOURCE_COMMIT;
   if (!repository || !commit) return null;
-  const normalizedPath = filePath
-    .split("/")
-    .filter((segment) => segment && segment !== "." && segment !== "..")
+  const segments = filePath.split("/");
+  if (segments.some((segment) => segment === "..")) return null;
+  const normalizedPath = segments
+    .filter((segment) => segment && segment !== ".")
     .map(encodeURIComponent)
     .join("/");
   if (!normalizedPath) return null;
