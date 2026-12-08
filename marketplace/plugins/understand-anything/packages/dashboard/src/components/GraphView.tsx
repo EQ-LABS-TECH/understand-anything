@@ -63,6 +63,7 @@ import {
   matchesNodeFilters,
 } from "../utils/graphFilters";
 import { hasPendingStage2Layouts } from "../utils/stage2-layout";
+import { createLayoutRunGuard } from "../utils/layout-run";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -149,7 +150,7 @@ function TourFitView() {
     if (fallbackKeyRef.current !== targetKey) setTourFitPending(true);
 
     const tick = () => {
-      if (cancelled) return;
+      if (!run.isCurrent()) return;
       let ready = true;
       for (const id of tourHighlightedNodeIds) {
         const internal = getInternalNode(id);
@@ -349,14 +350,14 @@ function useOverviewGraph() {
       setLayoutStatus("ready");
       return;
     }
-    let cancelled = false;
+    const run = createLayoutRunGuard();
     const { clusterNodes, flowEdges, dims } = built;
     const baseNodes = clusterNodes as unknown as Node[];
     const elkInput = nodesToElkInput(baseNodes, flowEdges, dims);
     setLayoutStatus("computing");
     applyElkLayout(elkInput, { strict: import.meta.env.DEV })
       .then(({ positioned, issues }) => {
-        if (cancelled) return;
+        if (!run.isCurrent()) return;
         if (issues.length > 0) {
           // Funnel into store so WarningBanner surfaces them. getState()
           // avoids re-creating the closure on every layoutIssues change.
@@ -367,13 +368,11 @@ function useOverviewGraph() {
         setLayoutStatus("ready");
       })
       .catch((err) => {
-        if (cancelled) return;
+        if (!run.isCurrent()) return;
         console.error("[overview ELK] layout failed:", err);
         setLayoutStatus("ready");
       });
-    return () => {
-      cancelled = true;
-    };
+    return () => run.cancel();
   }, [built]);
 
   return { ...overview, layoutStatus };
@@ -747,7 +746,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       setLayoutStatus("ready");
       return;
     }
-    let cancelled = false;
+    const run = createLayoutRunGuard();
     const {
       containers,
       nodeToContainer,
@@ -815,7 +814,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     setLayoutStatus("computing");
     applyElkLayout(elkInput, { strict: import.meta.env.DEV })
       .then(({ positioned, issues }) => {
-        if (cancelled) return;
+        if (!run.isCurrent()) return;
         if (issues.length > 0) {
           // Funnel into store so WarningBanner surfaces them.
           useDashboardStore.getState().appendLayoutIssues(issues);
@@ -840,14 +839,12 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         setLayoutStatus("ready");
       })
       .catch((err) => {
-        if (cancelled) return;
+        if (!run.isCurrent()) return;
         console.error("[layer-detail Stage 1 ELK] layout failed:", err);
         setLayoutStatus("ready");
       });
 
-    return () => {
-      cancelled = true;
-    };
+    return () => run.cancel();
   }, [built, stage1Tick]);
 
   // ── Stage 2: lazy per-container layout on expand ───────────────────────
@@ -870,7 +867,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     );
     if (toCompute.length === 0) return;
 
-    let cancelled = false;
+    const run = createLayoutRunGuard();
     // Capture sizeMemory BEFORE any setContainerLayout writes so the
     // deviation check below compares against the size Stage 1 actually
     // used. (setContainerLayout overwrites containerSizeMemory with the
@@ -967,9 +964,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       if (anyDeviated) bumpStage1Tick();
     });
 
-    return () => {
-      cancelled = true;
-    };
+    return () => run.cancel();
   }, [
     expandedContainers,
     stage2Containers,
