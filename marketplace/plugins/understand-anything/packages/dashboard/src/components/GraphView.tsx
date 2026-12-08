@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -1330,8 +1330,8 @@ function useLayerDetailGraph() {
     });
   }, [expandedEdges, topo.portalEdges, selectedNodeId]);
 
-  // Expose container topology so the parent component can wire auto-expand
-  // triggers (focus, tour, zoom) without having to re-derive containers.
+  // Expose container topology so the parent component can initialize and
+  // preserve the expansion state without re-deriving containers.
   const containerIds = useMemo(
     () => topo.containers.map((c) => c.id),
     [topo.containers],
@@ -1392,6 +1392,16 @@ function GraphViewInner() {
     setEdges(initialEdges);
   }, [initialEdges, setEdges]);
 
+  // Expand every container when a layer-detail topology is first available.
+  // useLayoutEffect applies the state before paint, avoiding an initial frame
+  // in which the user would see empty, collapsed containers. The dependency on
+  // containerIds means manual collapses remain untouched until the topology
+  // itself changes (for example, when entering another layer or filtering).
+  useLayoutEffect(() => {
+    if (navigationLevel !== "layer-detail" || !containerIds?.length) return;
+    for (const containerId of containerIds) expandContainer(containerId);
+  }, [navigationLevel, containerIds, expandContainer]);
+
   // Fit only after the current layout has been committed to React Flow and
   // every node has measured dimensions. A single animation frame is not
   // sufficient: on slower devices the first fit can run before measurement,
@@ -1449,9 +1459,8 @@ function GraphViewInner() {
     return () => window.clearTimeout(t);
   }, [pendingFocusContainer, setPendingFocusContainer]);
 
-  // ── Auto-expand triggers (Task 13) ─────────────────────────────────────
-  // Only meaningful in layer-detail; in overview mode there are no
-  // containers so all three effects no-op.
+  // ── Contextual expansion triggers ──────────────────────────────────────
+  // Focus and tour may reveal a container that contains a requested node.
 
   // Focus: when focusNodeId resolves to a node inside a container, expand it.
   // Reading expandContainer is stable (Zustand setter); intentionally omitting
@@ -1497,50 +1506,6 @@ function GraphViewInner() {
 
     tourBorrowedContainersRef.current = stillBorrowed;
   }, [tourHighlightedNodeIds, nodeToContainer, expandContainer, collapseContainer]);
-
-  // Zoom: debounced auto-expand when the user has zoomed in past 1.0.
-  // Hysteresis: zoom < 0.6 = no auto-expand AND no auto-collapse (v1, the
-  // user collapses manually). The handler reads expandedContainers via
-  // getState() inside the timeout to avoid re-creating on every expand.
-  const zoomTimeoutRef = useRef<number | null>(null);
-  // Only auto-expand on user-driven zoom-INs. Skip programmatic moves
-  // (e.g. fitView at layer entry, which would otherwise cascade-expand
-  // every container the moment the layer paints) and skip pans/zoom-outs
-  // (so a user who manually collapses a container at zoom > 1 can pan
-  // around without seeing it pop back open).
-  const prevZoomRef = useRef<number | null>(null);
-  const onMove = useCallback(
-    (event: MouseEvent | TouchEvent | null) => {
-      if (event === null) return; // programmatic — skip
-      if (!containerIds || containerIds.length === 0) return;
-      if (zoomTimeoutRef.current !== null) {
-        window.clearTimeout(zoomTimeoutRef.current);
-      }
-      zoomTimeoutRef.current = window.setTimeout(() => {
-        const vp = getViewport();
-        const prev = prevZoomRef.current;
-        prevZoomRef.current = vp.zoom;
-        if (vp.zoom <= 1.0) return;
-        // Only fire when zoom actually increased — pan and zoom-out are no-ops.
-        if (prev !== null && vp.zoom <= prev) return;
-        const expanded = useDashboardStore.getState().expandedContainers;
-        for (const cid of containerIds) {
-          if (!expanded.has(cid)) expandContainer(cid);
-        }
-      }, 200);
-    },
-    [containerIds, getViewport, expandContainer],
-  );
-
-  // Clear any pending zoom timer on unmount or when handler identity changes.
-  useEffect(() => {
-    return () => {
-      if (zoomTimeoutRef.current !== null) {
-        window.clearTimeout(zoomTimeoutRef.current);
-        zoomTimeoutRef.current = null;
-      }
-    };
-  }, [onMove]);
 
   const onNodeClick = useCallback(
     (_: React.MouseEvent, node: { id: string }) => {
@@ -1589,7 +1554,6 @@ function GraphViewInner() {
         onEdgesChange={onEdgesChange}
         onNodeClick={onNodeClick}
         onPaneClick={onPaneClick}
-        onMove={navigationLevel === "layer-detail" ? onMove : undefined}
         onInit={setReactFlowInstance}
         nodeTypes={nodeTypes}
         nodesDraggable={false}
