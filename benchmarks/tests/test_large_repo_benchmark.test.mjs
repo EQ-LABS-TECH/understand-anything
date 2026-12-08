@@ -2123,6 +2123,18 @@ describe('large repository benchmark CLI', () => {
     expect(result.report.stages.structure.warningMessages[0]).toContain(
       'src/math.ts (unreadable: ENOENT)',
     );
+    expect(result.report.warnings).toContainEqual(
+      expect.objectContaining({
+        stage: 'structure',
+        count: 1,
+        messages: [
+          expect.stringContaining('src/math.ts (unreadable: ENOENT)'),
+        ],
+      }),
+    );
+    expect(readFileSync(join(root, 'reports', 'degraded.md'), 'utf-8')).toContain(
+      'src/math.ts (unreadable: ENOENT)',
+    );
   }, 70_000);
 
   it('changes the input digest when source bytes change but scan counts do not', () => {
