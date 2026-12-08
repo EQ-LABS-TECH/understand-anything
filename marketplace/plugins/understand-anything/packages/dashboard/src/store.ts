@@ -112,6 +112,32 @@ function buildGraphIndexes(graph: KnowledgeGraph): {
       set.add(layer.id);
     }
   }
+
+  // Searchable code symbols are descendants of layer file roots, not
+  // necessarily direct layer members. Inherit their navigation layer through
+  // real containment edges without changing direct layer-membership indexes.
+  const childrenByParent = new Map<string, string[]>();
+  for (const edge of graph.edges) {
+    if (edge.type !== "contains") continue;
+    const children = childrenByParent.get(edge.source) ?? [];
+    children.push(edge.target);
+    childrenByParent.set(edge.source, children);
+  }
+  for (const layer of graph.layers) {
+    const queue = [...layer.nodeIds];
+    const visited = new Set(queue);
+    for (let index = 0; index < queue.length; index++) {
+      const parentId = queue[index];
+      for (const childId of childrenByParent.get(parentId) ?? []) {
+        const existingLayerId = nodeIdToLayerId.get(childId);
+        if (!existingLayerId) nodeIdToLayerId.set(childId, layer.id);
+        if ((existingLayerId ?? layer.id) !== layer.id || visited.has(childId)) continue;
+        visited.add(childId);
+        queue.push(childId);
+      }
+    }
+  }
+
   return { nodesById, nodeIdToLayerId, nodeIdToLayerIds };
 }
 
@@ -443,9 +469,28 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   navigateToNodeInLayer: (nodeId) => {
-    const { graph, selectedNodeId, nodeHistory, nodeIdToLayerId, activeLayerId } = get();
+    const {
+      graph,
+      nodesById,
+      selectedNodeId,
+      nodeHistory,
+      nodeIdToLayerId,
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      filters,
+    } = get();
     if (!graph) return;
     const layerId = nodeIdToLayerId.get(nodeId) ?? null;
+    const targetNode = nodesById.get(nodeId);
+    const needsClassDetail = targetNode?.type === "class" || targetNode?.type === "function";
+    const nextDetailLevel = needsClassDetail ? "class" : detailLevel;
+    const nextShowFunctions = targetNode?.type === "function" || showFunctionsInClassView;
+    const detailChanged =
+      nextDetailLevel !== detailLevel || nextShowFunctions !== showFunctionsInClassView;
+    const nextFilters = layerId && !filters.layerIds.has(layerId)
+      ? { ...filters, layerIds: new Set([...filters.layerIds, layerId]) }
+      : filters;
     const newHistory =
       selectedNodeId && nodeId !== selectedNodeId
         ? [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY)
@@ -459,11 +504,22 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         ...layerNav,
         selectedNodeId: nodeId,
         focusNodeId: null,
+        detailLevel: nextDetailLevel,
+        showFunctionsInClassView: nextShowFunctions,
+        filters: nextFilters,
         codeViewerOpen: false,
         codeViewerNodeId: null,
         codeViewerExpanded: false,
         nodeHistory: newHistory,
         ...layerResetIfChanged(layerNav, activeLayerId),
+        ...(detailChanged && layerId === activeLayerId
+          ? {
+              containerLayoutCache: new Map(),
+              containerSizeMemory: new Map(),
+              expandedContainers: new Set(),
+              pendingFocusContainer: null,
+            }
+          : {}),
       });
     } else {
       set({
