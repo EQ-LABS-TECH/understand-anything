@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectTsImports, fileCandidates, resolvePythonImport } from "./audit-imports.mjs";
+import { collectTsImports, fileCandidates, resolvePythonImport } from "./import-audit-utils.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, "fixtures", "import-audit");
