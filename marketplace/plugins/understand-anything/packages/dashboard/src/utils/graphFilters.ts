@@ -71,12 +71,21 @@ export function expandCodeHierarchyNodeIds(
 ): Set<string> {
   const expanded = new Set(rootNodeIds);
   const queue = [...rootNodeIds];
+  const childrenByParent = new Map<string, string[]>();
+
+  // Index containment once so traversal is O(V + E), rather than scanning
+  // every edge again for each visited node.
+  for (const edge of edges) {
+    if (edge.type !== "contains") continue;
+    const children = childrenByParent.get(edge.source) ?? [];
+    children.push(edge.target);
+    childrenByParent.set(edge.source, children);
+  }
 
   for (let index = 0; index < queue.length; index++) {
     const parentId = queue[index];
-    for (const edge of edges) {
-      if (edge.type !== "contains" || edge.source !== parentId) continue;
-      const child = nodesById.get(edge.target);
+    for (const childId of childrenByParent.get(parentId) ?? []) {
+      const child = nodesById.get(childId);
       if (!child) continue;
       if (child.type !== "class" && !(showFunctions && child.type === "function")) continue;
       if (expanded.has(child.id)) continue;
