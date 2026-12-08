@@ -633,7 +633,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       nodeTypeFilters = Object.fromEntries(
         (Object.keys(NODE_TYPES_BY_CATEGORY) as NodeCategory[]).map((category) => [
           category,
-          NODE_TYPES_BY_CATEGORY[category].every((type) => filters.nodeTypes.has(type)),
+          NODE_TYPES_BY_CATEGORY[category].some((type) => filters.nodeTypes.has(type)),
         ]),
       ) as Record<NodeCategory, boolean>;
     }
