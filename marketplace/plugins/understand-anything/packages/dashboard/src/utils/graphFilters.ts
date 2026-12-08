@@ -56,3 +56,16 @@ export function filterKnowledgeGraph(
     .map((layer) => ({ ...layer, nodeIds: layer.nodeIds.filter((id) => visibleIds.has(id)) }));
   return { ...graph, nodes: visibleNodes, edges: visibleEdges, layers };
 }
+
+/**
+ * Class detail is a focused code-structure view: files are layout context,
+ * not visible nodes. Functions are included only when explicitly enabled.
+ */
+export function filterClassDetailNodes(
+  nodes: GraphNode[],
+  showFunctions: boolean,
+): GraphNode[] {
+  return nodes.filter((node) =>
+    node.type === "class" || (showFunctions && node.type === "function"),
+  );
+}
