@@ -89,11 +89,18 @@ function resolveWorkspaceExport(source, projectRoot, workspacePackages, fileSet)
       ?? selectExportTarget(pkg.manifest.module)
       ?? selectExportTarget(pkg.manifest.main);
   }
-  if (!target || !target.startsWith("./")) {
+  if (!target || isAbsolute(target)) {
     return { classification: "internalUnresolved", resolvedPath: null, cause: "workspace_package_unresolved" };
   }
 
-  const found = sourceCandidatesForTarget(pkg.root, target)
+  // Package manifests commonly use "dist/index.d.ts" rather than "./dist/index.d.ts".
+  // Normalize the target and reject paths that escape the workspace package root.
+  const absoluteTarget = resolve(pkg.root, target);
+  if (!pathInside(pkg.root, absoluteTarget)) {
+    return { classification: "internalUnresolved", resolvedPath: null, cause: "workspace_package_unresolved" };
+  }
+  const normalizedTarget = `./${relative(pkg.root, absoluteTarget).split(sep).join("/")}`;
+  const found = sourceCandidatesForTarget(pkg.root, normalizedTarget)
     .find(candidate => existsSync(candidate) && pathInside(projectRoot, candidate)
       && fileSet.has(normalizedRelative(projectRoot, candidate)));
   if (found) {
