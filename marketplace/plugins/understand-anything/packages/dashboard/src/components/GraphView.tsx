@@ -213,7 +213,7 @@ function SelectedNodeFitView() {
     const tick = () => {
       if (cancelled) return;
       const internal = getInternalNode(selectedNodeId);
-      if (internal?.measured?.width && internal.measured.height) {
+      if (internal?.measured?.width && internal?.measured?.height) {
         fitView({
           nodes: [{ id: selectedNodeId }],
           duration: 500,
