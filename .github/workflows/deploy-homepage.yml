@@ -52,7 +52,7 @@ jobs:
           LATEST_URL="${STORAGE_BASE}/latest.json"
           MATCHED=false
 
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 12); do
             if curl --fail --silent --show-error "${LATEST_URL}" -o /tmp/ua-latest.json; then
               GENERATION_ID="$(jq -r '.generationId // empty' /tmp/ua-latest.json)"
               LATEST_SHA="$(jq -r '.commitSha // empty' /tmp/ua-latest.json)"
@@ -81,8 +81,8 @@ jobs:
                 break
               fi
             fi
-            echo "Waiting for graph generation matching ${SOURCE_SHA} (attempt ${attempt}/60)..."
-            sleep 10
+            echo "Waiting for graph generation matching ${SOURCE_SHA} (attempt ${attempt}/12)..."
+            sleep 5
           done
 
           if [ "${MATCHED}" != true ]; then
