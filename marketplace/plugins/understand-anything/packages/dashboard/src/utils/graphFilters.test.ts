@@ -75,6 +75,44 @@ describe("class detail node selection", () => {
 });
 
 describe("graph filtering", () => {
+  it("treats empty filter dimensions as Any across the complete graph pipeline", () => {
+    const noCategoriesSelected = {
+      code: false, config: false, docs: false, infra: false,
+      data: false, domain: false, knowledge: false,
+    };
+    const neutralFilters: FilterState = {
+      nodeTypes: new Set(),
+      complexities: new Set(),
+      layerIds: new Set(),
+      edgeCategories: new Set(),
+    };
+
+    const result = filterKnowledgeGraph(graph, neutralFilters, noCategoriesSelected);
+
+    expect(result.nodes.map((item) => item.id)).toEqual(["a", "b", "c"]);
+    expect(result.edges).toHaveLength(2);
+    expect(result.layers.map((layer) => layer.id)).toEqual(["layer-a", "layer-b"]);
+  });
+
+  it("treats an empty layer selection as Any when building portal connections", () => {
+    const noCategoriesSelected = {
+      code: false, config: false, docs: false, infra: false,
+      data: false, domain: false, knowledge: false,
+    };
+    const neutralFilters: FilterState = {
+      nodeTypes: new Set(),
+      complexities: new Set(),
+      layerIds: new Set(),
+      edgeCategories: new Set(),
+    };
+
+    const result = filterLayerConnectionsGraph(graph, neutralFilters, noCategoriesSelected);
+
+    expect(result.nodes.map((item) => item.id)).toEqual(["a", "b", "c"]);
+    expect(result.edges).toHaveLength(2);
+    expect(result.layers.map((layer) => layer.id)).toEqual(["layer-a", "layer-b"]);
+  });
+
   it("shows the full graph when no category is selected", () => {
     const noCategoriesSelected = {
       code: false, config: false, docs: false, infra: false,
