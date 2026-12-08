@@ -35,7 +35,8 @@ describe("import audit fixtures", () => {
   });
 
   it("checks explicit extensions and directory index candidates", () => {
-    expect(fileCandidates("/repo/src/module")).toContain("/repo/src/module.ts");
-    expect(fileCandidates("/repo/src/module")).toContain("/repo/src/module/index.ts");
+    const basePath = join("/repo", "src", "module");
+    expect(fileCandidates(basePath)).toContain(basePath + ".ts");
+    expect(fileCandidates(basePath)).toContain(join(basePath, "index.ts"));
   });
 });
