@@ -74,7 +74,7 @@
   "allOf": [
     {
       "if": {
-        "properties": { "status": { "enum": ["ok", "degraded"] } },
+        "properties": { "status": { "const": "ok" } },
         "required": ["status"]
       },
       "then": {
@@ -119,7 +119,10 @@
           "warnings": { "type": "array", "maxItems": 0 },
           "integrity": {
             "type": "object",
-            "properties": { "filesSkipped": { "const": 0 } }
+            "properties": {
+              "filesSkipped": { "const": 0 },
+                    "structureCoverage": { "const": 1 }
+            }
           },
           "stages": {
             "type": "object",
@@ -600,7 +603,6 @@
         "duplicateBatchFiles": { "const": 0 },
         "unexpectedBatchFiles": { "const": 0 },
         "missingImportTargets": { "const": 0 },
-        "structureCoverage": { "const": 1 },
         "structureFailures": { "const": 0 },
         "callGraphFailures": { "const": 0 },
         "filesUnreadable": { "const": 0 },
