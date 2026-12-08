@@ -121,7 +121,8 @@
             "type": "object",
             "properties": {
               "filesSkipped": { "const": 0 },
-                    "structureCoverage": { "const": 1 }
+              "filesUnreadable": { "const": 0 },
+              "structureCoverage": { "const": 1 }
             }
           },
           "stages": {
