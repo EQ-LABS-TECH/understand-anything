@@ -59,15 +59,17 @@ export function filterKnowledgeGraph(
 }
 
 /**
- * Class detail is a focused code-structure view: files are layout context,
- * not visible nodes. Functions are included only when explicitly enabled.
+ * Class detail preserves the file hierarchy and adds class nodes.
+ * Function nodes are added only when explicitly enabled.
  */
 export function filterClassDetailNodes(
   nodes: GraphNode[],
   showFunctions: boolean,
 ): GraphNode[] {
   return nodes.filter((node) =>
-    node.type === "class" || (showFunctions && node.type === "function"),
+    node.type === "file"
+    || node.type === "class"
+    || (showFunctions && node.type === "function"),
   );
 }
 
