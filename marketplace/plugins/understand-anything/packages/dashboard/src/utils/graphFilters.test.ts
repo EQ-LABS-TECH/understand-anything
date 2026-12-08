@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
+import type { GraphEdge, GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
 import {
   expandCodeHierarchyNodeIds,
@@ -10,6 +10,7 @@ import {
   matchesLayerFilter,
 } from "./graphFilters";
 import { computePortals } from "./edgeAggregation";
+import { filterEdges } from "./filters";
 import type { FilterState, NodeCategory } from "../store";
 
 const categories: Record<NodeCategory, boolean> = {
@@ -169,6 +170,17 @@ describe("graph filtering", () => {
     expect(result.nodes.map((item) => item.id)).toEqual(["a"]);
     expect(result.layers.map((layer) => layer.id)).toEqual(["layer-a"]);
     expect(result.layers[0].nodeIds).toEqual(["a"]);
+  });
+
+  it("excludes unknown edge types even when every known category is selected", () => {
+    const unknownEdge = { source: "a", target: "b", type: "unclassified_relation" } as GraphEdge;
+    const allCategoriesSelected = {
+      ...filters,
+      edgeCategories: new Set(ALL_EDGE_CATEGORIES),
+    };
+
+    expect(matchesEdgeFilters(unknownEdge, allCategoriesSelected)).toBe(false);
+    expect(filterEdges([unknownEdge], new Set(["a", "b"]), allCategoriesSelected)).toEqual([]);
   });
 
   it("filters edges by the selected edge categories", () => {
