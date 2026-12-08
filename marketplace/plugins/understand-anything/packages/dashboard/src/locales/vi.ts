@@ -132,6 +132,8 @@ export const vi = {
     hideOverlay: "Ẩn lớp phủ diff",
     showOverlay: "Hiện lớp phủ diff",
     noData: "Chưa có dữ liệu diff",
+    hidden: "Đã ẩn",
+    visible: "Đang hiển thị",
     changed: "Đã thay đổi",
     affected: "Bị ảnh hưởng",
   },
