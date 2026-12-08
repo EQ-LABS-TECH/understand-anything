@@ -161,7 +161,7 @@ function resolveTypeScriptImport(source, importer, projectRoot, options, fileSet
   if (source.startsWith(".") || source.startsWith("/")) {
     const base = source.startsWith("/") ? resolve(projectRoot, "." + source) : resolve(dirname(importer), source);
     if (pathInside(projectRoot, base) && existsSync(base)
-      && /\\.(?:css|scss|sass|less|svg|png|jpe?g|gif|webp)$/i.test(base)) {
+      && /\.(?:css|scss|sass|less|svg|png|jpe?g|gif|webp)$/i.test(base)) {
       return {
         classification: "nonCodeResource",
         resolvedPath: normalizedRelative(projectRoot, base),
