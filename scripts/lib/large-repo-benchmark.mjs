@@ -1537,9 +1537,9 @@ export function buildBenchmarkIntegrity(
     unexpectedBatchFiles: unexpectedBatchFiles.length,
     missingImportTargets,
     structureCoverage:
-      scannedPaths.size === 0
+      scan.files.length === 0
         ? 1
-        : Math.round((structureSucceeded / scannedPaths.size) * 10000) / 10000,
+        : Math.round((structureSucceeded / scan.files.length) * 10000) / 10000,
     structureFailures,
     callGraphFailures,
     filesSkipped,
@@ -1973,7 +1973,7 @@ export async function runBenchmark(options, hooks = {}) {
     const structureDurationMs =
       Math.round((performance.now() - structureStart) * 100) / 100;
     const structureDiagnosticsSummary = structureDiagnostics.summary();
-    const skippedFileDiagnostic = structureAggregate.filesSkipped > 0
+    const skippedFileDiagnosticResult = structureAggregate.filesSkipped > 0
       ? boundUtf8(
           [
             `Skipped ${structureAggregate.filesSkipped}/${scan.files.length} scanned files; unreadable: ${structureAggregate.filesUnreadable}; no registered parser: ${structureAggregate.filesSkipped - structureAggregate.filesUnreadable}.`,
@@ -1987,8 +1987,9 @@ export async function runBenchmark(options, hooks = {}) {
               : '',
           ].filter(Boolean).join(' '),
           STRUCTURE_DIAGNOSTIC_SAMPLE_MAX_BYTES,
-        ).text
+        )
       : null;
+    const skippedFileDiagnostic = skippedFileDiagnosticResult?.text ?? null;
     const structureWarningMessages = skippedFileDiagnostic
       ? [
           skippedFileDiagnostic,
@@ -2002,6 +2003,7 @@ export async function runBenchmark(options, hooks = {}) {
       warningMessages: structureWarningMessages,
       warningMessagesTruncated:
         structureDiagnosticsSummary.warningMessagesTruncated ||
+        skippedFileDiagnosticResult?.truncated === true ||
         structureWarningMessages.length <
           structureDiagnosticsSummary.warningMessages.length +
             (skippedFileDiagnostic ? 1 : 0),
