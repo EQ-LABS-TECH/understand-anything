@@ -5,6 +5,7 @@ import {
   NODE_TYPE_CATEGORY_MAP,
 } from "../store";
 import type { Complexity, FilterState, NodeCategory, NodeType } from "../store";
+import { matchesOptionalSelection, matchesSelection } from "./filter-contract";
 
 export function matchesNodeFilters(
   node: GraphNode,
@@ -14,9 +15,11 @@ export function matchesNodeFilters(
   const type = node.type as NodeType;
   const category = NODE_TYPE_CATEGORY_MAP[type];
   const hasSelectedCategory = Object.values(categoryFilters).some(Boolean);
-  const matchesNodeType = filters.nodeTypes.size === 0 || filters.nodeTypes.has(type);
-  const matchesComplexity = filters.complexities.size === 0
-    || filters.complexities.has(node.complexity as Complexity);
+  const matchesNodeType = matchesSelection(type, filters.nodeTypes);
+  const matchesComplexity = matchesOptionalSelection(
+    node.complexity as Complexity | undefined,
+    filters.complexities,
+  );
   return matchesNodeType
     && (!hasSelectedCategory || !category || categoryFilters[category])
     && matchesComplexity;
@@ -27,16 +30,14 @@ export function matchesLayerFilter(
   layerId: string,
   selectedLayerIds: ReadonlySet<string>,
 ): boolean {
-  return selectedLayerIds.size === 0 || selectedLayerIds.has(layerId);
+  return matchesSelection(layerId, selectedLayerIds);
 }
 
 export function matchesEdgeFilters(edge: GraphEdge, filters: FilterState): boolean {
-  if (filters.edgeCategories.size === 0 || filters.edgeCategories.size === ALL_EDGE_CATEGORIES.length) {
-    return true;
-  }
-  return [...filters.edgeCategories].some((category) =>
-    EDGE_CATEGORY_MAP[category].includes(edge.type),
+  const category = ALL_EDGE_CATEGORIES.find((candidate) =>
+    EDGE_CATEGORY_MAP[candidate].includes(edge.type),
   );
+  return matchesOptionalSelection(category, filters.edgeCategories);
 }
 
 export function filterKnowledgeGraph(
