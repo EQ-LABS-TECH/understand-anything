@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
-import { filterClassDetailNodes, filterKnowledgeGraph, matchesEdgeFilters } from "./graphFilters";
+import { filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters } from "./graphFilters";
+import { computePortals } from "./edgeAggregation";
 import type { FilterState, NodeCategory } from "../store";
 
 const categories: Record<NodeCategory, boolean> = {
@@ -73,6 +74,31 @@ describe("graph filtering", () => {
       complexities: new Set(["complex"]),
     }, categories);
     expect(result.nodes).toEqual([]);
+  });
+
+  it("does not create a portal from a node hidden by its category filter", () => {
+    const portalGraph = filterLayerConnectionsGraph(
+      graph,
+      { ...filters, layerIds: new Set(["layer-a", "layer-b"]) },
+      { ...categories, config: false },
+    );
+
+    expect(portalGraph.nodes.map((item) => item.id)).toEqual(["a", "b"]);
+    expect(portalGraph.edges).toEqual([]);
+    expect(computePortals(portalGraph, "layer-a")).toEqual([]);
+  });
+
+  it("keeps only category-visible endpoints when aggregating cross-layer connections", () => {
+    const portalGraph = filterLayerConnectionsGraph(
+      graph,
+      { ...filters, layerIds: new Set(["layer-a", "layer-b"]) },
+      { ...categories, docs: false },
+    );
+
+    expect(portalGraph.nodes.map((item) => item.id)).toEqual(["a", "c"]);
+    expect(portalGraph.edges.map((edge) => edge.target)).toEqual(["c"]);
+    expect(computePortals(portalGraph, "layer-a").map((portal) => portal.layerId))
+      .toEqual(["layer-b"]);
   });
 
   it("does not apply structural layer selection to the domain view", () => {
