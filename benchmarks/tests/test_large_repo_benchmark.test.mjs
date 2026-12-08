@@ -32,7 +32,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = resolve(__dirname, '../../scripts/benchmark-large-repo.mjs');
 const REPORT_SCHEMA = resolve(
   __dirname,
-  '../../docs/benchmarks/large-repo-report-1.0.0.schema.json',
+  '../../docs/benchmarks/large-repo-report-1.1.0.schema.json',
 );
 const reportSchema = JSON.parse(readFileSync(REPORT_SCHEMA, 'utf-8'));
 const validateReport = new Ajv2020({
@@ -502,6 +502,15 @@ describe('structure output summaries', () => {
       accountedExpectedPaths: 3,
       filesAnalyzed: 2,
       filesSkipped: 1,
+      filesUnreadable: 0,
+      skippedFileSamples: [
+        {
+          path: 'src/b.ts',
+          reason: 'no-registered-parser',
+          code: null,
+        },
+      ],
+      skippedFileSamplesTruncated: false,
       structureSucceeded: 2,
       structureFailed: 0,
       callGraphSucceeded: 0,
@@ -609,6 +618,13 @@ describe('structure output summaries', () => {
     expect(benchmark.aggregateStructureSummaries([first, second])).toEqual({
       filesAnalyzed: 3,
       filesSkipped: 1,
+      filesUnreadable: 0,
+      skippedFileSamples: [{
+        path: 'src/b.ts',
+        reason: 'no-registered-parser',
+        code: null,
+      }],
+      skippedFileSamplesTruncated: false,
       structureSucceeded: 3,
       structureFailed: 0,
       callGraphSucceeded: 0,
@@ -742,14 +758,42 @@ describe('benchmark integrity aggregation', () => {
     );
 
     expect(integrity).toMatchObject({
-      structureCoverage: 1,
+      structureCoverage: 0.6667,
       filesSkipped: 1,
       missingStructurePaths: 0,
       duplicateStructurePaths: 0,
       unexpectedStructurePaths: 0,
       malformedStructureBatches: 0,
     });
+    expect(summary).toMatchObject({
+      filesUnreadable: 0,
+      skippedFileSamples: [{
+        path: 'src/b.ts',
+        reason: 'no-registered-parser',
+        code: null,
+      }],
+    });
     expect(benchmark.hasFailedIntegrity(integrity)).toBe(false);
+  });
+
+  it('retains unreadable skipped-file paths and error codes', () => {
+    const summary = benchmark.summarizeStructureOutput(batch, {
+      scriptCompleted: true,
+      filesAnalyzed: 2,
+      filesSkipped: ['src/b.ts'],
+      filesUnreadable: [{ path: 'src/b.ts', code: 'EACCES' }],
+      results: [{ path: 'src/a.ts' }, { path: 'src/c.ts' }],
+    });
+
+    expect(summary).toMatchObject({
+      filesUnreadable: 1,
+      skippedFileSamples: [{
+        path: 'src/b.ts',
+        reason: 'unreadable',
+        code: 'EACCES',
+      }],
+      skippedFileSamplesTruncated: false,
+    });
   });
 
   it('fails incomplete and conflicting structure path accounting', () => {
@@ -835,7 +879,8 @@ describe('benchmark integrity aggregation', () => {
   });
 
   it.each([
-    ['missing paths', { structureCoverage: 0.5, missingStructurePaths: 1 }],
+    ['structure extraction failures', { structureFailures: 1 }],
+    ['missing paths', { missingStructurePaths: 1 }],
     ['duplicate paths', { duplicateStructurePaths: 1 }],
     ['unexpected paths', { unexpectedStructurePaths: 1 }],
     ['malformed output', { malformedStructureBatches: 1 }],
@@ -1931,7 +1976,7 @@ describe('large repository benchmark CLI', () => {
     const markdown = readFileSync(markdownPath, 'utf-8');
     expectValidReport(report);
     expect(report.schemaUrl).toBe(schema.$id);
-    expect(report.schemaVersion).toBe('1.0.0');
+    expect(report.schemaVersion).toBe('1.1.0');
     expect(report.pairId).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );
@@ -2072,7 +2117,7 @@ describe('large repository benchmark CLI', () => {
     expect(result.report.status).toBe('degraded');
     expectValidReport(result.report);
     expect(result.report.integrity).toMatchObject({
-      structureCoverage: 1,
+      structureCoverage: 0.6667,
       filesSkipped: 1,
       failedBatches: 0,
       missingStructurePaths: 0,
@@ -2081,6 +2126,33 @@ describe('large repository benchmark CLI', () => {
       malformedStructureBatches: 0,
     });
     expect(result.report.determinism.inputDigest).toBe(scan.contentDigest);
+    expect(result.report.integrity.filesUnreadable).toBe(1);
+    expect(result.report.stages.structure.filesUnreadable).toBe(1);
+    expect(result.report.stages.structure.skippedFileSamples).toEqual([
+      {
+        path: 'src/math.ts',
+        reason: 'unreadable',
+        code: 'ENOENT',
+      },
+    ]);
+    expect(result.report.stages.structure.warningMessages[0]).toContain(
+      'Skipped 1/3 scanned files; unreadable: 1; no registered parser: 0.',
+    );
+    expect(result.report.stages.structure.warningMessages[0]).toContain(
+      'src/math.ts (unreadable: ENOENT)',
+    );
+    expect(result.report.warnings).toContainEqual(
+      expect.objectContaining({
+        stage: 'structure',
+        count: 1,
+        messages: [
+          expect.stringContaining('src/math.ts (unreadable: ENOENT)'),
+        ],
+      }),
+    );
+    expect(readFileSync(join(root, 'reports', 'degraded.md'), 'utf-8')).toContain(
+      'src/math.ts (unreadable: ENOENT)',
+    );
   }, 70_000);
 
   it('changes the input digest when source bytes change but scan counts do not', () => {

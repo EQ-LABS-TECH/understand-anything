@@ -15,7 +15,7 @@
 # Environment:
 #   UA_REPO_URL  Override clone URL (default: official GitHub repo)
 #   UA_DIR       Override clone destination (default: $HOME/.understand-anything/repo)
-  UA_FORCE_UNINSTALL_SHARED=1  Also remove shared Agent Skills and plugin-root links
+#   UA_FORCE_UNINSTALL_SHARED=1  Also remove shared Agent Skills and plugin-root links
 
 set -euo pipefail
 

@@ -1,5 +1,6 @@
 ---
 const repositoryUrl = 'https://github.com/Egonex-AI/Understand-Anything';
+const publicBase = import.meta.env.BASE_URL;
 const githubUrl = 'https://github.com/Egonex-AI';
 const xUrl = 'https://x.com/EgonexAI';
 const egonexProductUrl = 'https://www.egonex.ai/';
@@ -19,7 +20,7 @@ const currentYear = new Date().getFullYear();
     <div class="brand-footer-row">
       <a class="brand-footer-logo" href={motherHomeUrl} data-mother-site-link aria-label="EgonexAI home">
         <img
-          src="/assets/egonexai/egonex-logo.png"
+          src={`${publicBase}assets/egonexai/egonex-logo.png`}
           width="28"
           height="28"
           alt=""
@@ -33,7 +34,7 @@ const currentYear = new Date().getFullYear();
       <div class="brand-footer-links">
         <nav class="brand-footer-link-group" aria-label="EgonexAI products">
           <a href={egonexProductUrl}>Egonex</a>
-          <a href="/" aria-current="page">Understand Anything</a>
+          <a href={publicBase} aria-current="page">Understand Anything</a>
         </nav>
 
         <nav class="brand-footer-link-group" aria-label="Legal and project links">

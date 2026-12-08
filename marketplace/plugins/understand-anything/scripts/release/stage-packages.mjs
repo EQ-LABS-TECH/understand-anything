@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { runCommand } from "./run-command.mjs";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -16,18 +16,8 @@ const PACKAGES = [
   ["packages/mcp", "@understand-anything/mcp"],
 ];
 
-function run(command, args, { cwd = workspaceRoot, capture = false } = {}) {
-  const result = spawnSync(command, args, {
-    cwd,
-    encoding: "utf8",
-    stdio: capture ? ["ignore", "pipe", "pipe"] : "inherit",
-  });
-  if (result.error) throw result.error;
-  if (result.status !== 0) {
-    const detail = capture ? `\n${result.stderr || result.stdout}` : "";
-    throw new Error(`${command} ${args.join(" ")} failed with exit code ${result.status}.${detail}`);
-  }
-  return capture ? result.stdout.trim() : "";
+function run(command, args, options = {}) {
+  return runCommand(command, args, { cwd: workspaceRoot, ...options });
 }
 
 function parseVersion(value) {
@@ -168,12 +158,11 @@ try {
 
     const version = manifest.version;
     if (confirmStage) {
-      const existing = spawnSync("npm", ["view", `${manifest.name}@${version}`, "version"], {
-        cwd: workspaceRoot,
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "pipe"],
+      const existing = run("npm", ["view", `${manifest.name}@${version}`, "version"], {
+        capture: true,
+        allowFailure: true,
       });
-      if (existing.status === 0) {
+      if (existing) {
         throw new Error(`${manifest.name}@${version} already exists on npm. Bump its version before staging.`);
       }
     }

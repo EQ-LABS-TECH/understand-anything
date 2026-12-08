@@ -1,17 +1,17 @@
 ---
-id: UA-DOC-001
+id: UA-ARC-001
 title: Arquitectura de generación y publicación del grafo de repositorios
 version: 0.1.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-07
 review_due: 2027-03-05
 ---
 
 # Arquitectura de generación y publicación del grafo de repositorios
 
-**Estado:** Propuesta de arquitectura  
+**Estado:** Arquitectura implementada; validación final de integración pendiente  
 **Alcance:** Análisis portable de repositorios, generación del grafo y publicación  
 **Decisión confirmada:** Cualquier usuario debe poder analizar su propio repositorio. La funcionalidad no debe limitarse al repositorio fuente de Understand Anything.
 
@@ -353,5 +353,11 @@ La implementación concreta adoptada se registra en la sección 16. La existenci
 - La comparación identifica nodos y aristas agregados, eliminados y modificados. El Dashboard muestra las últimas generaciones y permite comparar dos snapshots.
 - La retención predeterminada es de 50 generaciones; nunca elimina `latest`. En el almacenamiento Git remoto, la retención elimina generaciones del árbol vigente, pero los commits históricos de la rama conservan los objetos Git anteriores; no equivale a un borrado físico del historial del repositorio.
 
-**Validación pendiente:** se añadieron pruebas para Core, Dashboard, Viewer y el flujo de generación/publicación. La rama todavía no tiene ejecuciones de CI asociadas; el estado de implementación no debe cambiar a `completed` hasta que la validación local y la matriz CI (Linux y Windows) finalicen correctamente.
+**Validación y estado (2026-12-07):**
+
+- **Validación local:** `pnpm validate` finalizó correctamente en la rama `fix/mcp-remote-dashboard-history-newline`. Core: 49 archivos y 1082 pruebas aprobadas (1 omitida); Dashboard: 20 archivos y 135 pruebas aprobadas; Viewer: 12 pruebas aprobadas; MCP: 3 archivos y 18 pruebas aprobadas; suite del plugin: 23 archivos y 616 pruebas aprobadas (11 omitidas). Los builds de Core, Dashboard, Viewer y TypeScript también finalizaron correctamente.
+- **Corrección de historial MCP:** se corrigió la serialización de snapshots históricos para conservar el salto de línea esperado y el checksum publicado. La prueba dedicada comprueba el salto de línea, el SHA-256 del manifiesto y la lectura JSON.
+- **Pendiente de integración:** no hay ejecuciones CI asociadas a esta rama porque todavía no existe PR. La matriz CI Linux/Windows y las validaciones del workspace raíz siguen pendientes.
+
+El estado permanece `in-progress`; no se declara completada la validación de integración hasta disponer de esos resultados.
 

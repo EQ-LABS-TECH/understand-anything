@@ -316,7 +316,7 @@ El proyecto no puede declararse completamente cerrado antes de cumplir el tercer
 
 Esta sección registra únicamente hechos conocidos al momento de crear el documento. No sustituye la auditoría de la Fase 0.
 
-- Rama de trabajo: `feat/distribution-independence`.
+- Rama de trabajo al emitir el manifiesto: `feat/distribution-independence`.
 - Commit remoto observado: `8136b4cd358fc2e75212327e61960f037e767fbe`.
 - La prueba específica de consistencia de plataformas fue reportada con 21/21 pruebas aprobadas.
 - La suite raíz fue reportada con 118 pruebas aprobadas, 1 omitida y 0 fallidas.
@@ -324,7 +324,22 @@ Esta sección registra únicamente hechos conocidos al momento de crear el docum
 - La comparación remota previamente consultada indicó que la rama estaba por delante de `main`; el alcance completo del diff debe volver a verificarse en la Fase 0.
 - No se considera demostrado todavía el empaquetado e inspección de todos los tarballs, la instalación externa limpia, el análisis de un repositorio externo, la paridad completa del grafo y la navegación ni la compatibilidad de todas las plataformas declaradas.
 
-**Estado inicial de ejecución:** Fase 0 pendiente de auditoría integral. Los resultados de pruebas mencionados son antecedentes reportados, no sustituyen la evidencia y el inventario exigidos por este manifiesto.
+**Estado inicial al emitir el manifiesto:** Fase 0 pendiente de auditoría integral. Los resultados de pruebas mencionados son antecedentes reportados, no sustituyen la evidencia y el inventario exigidos por este manifiesto.
+
+### 8.1 Registro de ejecución actualizado (2026-12-07)
+
+- **Rama actual:** `fix/mcp-remote-dashboard-history-newline`.
+- **Commit de referencia al iniciar esta revisión:** `bdbd635a64bd815cfa74488a6e825553e2c01fa3` (la rama parte de `main` en `bdb1b350452ab791e72a7983fe8a4f11f90d1c64`).
+- **Comparación con `main` al iniciar:** 4 commits por delante, 0 por detrás; el diff de código contenía la corrección MCP y su prueba. Los cambios documentales y el ajuste del instalador se incorporan después en esta misma rama.
+- **Fase 0 — EN_CURSO:** se verificaron la rama, su base, el diff remoto y la documentación de distribución y arquitectura. Falta completar el inventario integral exigido por la fase.
+- **Fases 1 a 5 — PENDIENTE:** este registro no aporta evidencia nueva suficiente para declarar cerradas la paridad, limpieza, arquitectura/contratos, grafo/paridad ni independencia del consumidor.
+- **Fase 6 — EN_CURSO:** `pnpm validate` del workspace del plugin pasó; MCP pasó 18 pruebas. Faltan el dry-run de release, inspección de los seis tarballs e instalaciones externas.
+- **Fase 7 — EN_CURSO:** las suites del plugin pasaron localmente en Windows. Faltan CI Linux/Windows, pruebas de instaladores y evidencia por plataforma e integración.
+- **Fase 8 — EN_CURSO:** se revisaron y actualizaron el índice documental, la especificación de arquitectura, el diagnóstico de distribución, este manifiesto y la plantilla de PR. La revisión legal y la matriz de compatibilidad siguen pendientes.
+- **Fase 9 — PENDIENTE:** no se creó PR. La creación requiere autorización explícita independiente.
+- **Fase 10 — PENDIENTE:** fuera del alcance actual; solo comienza tras cerrar la Fase 9 y auditar TP-MONOREPO.
+
+**Criterios AC-01 a AC-10:** ninguno se declara aprobado en este registro. La validación del plugin no demuestra por sí sola empaquetado, instalación externa, análisis externo, paridad completa ni compatibilidad integral.
 
 ## 9. Control de cambios del manifiesto
 

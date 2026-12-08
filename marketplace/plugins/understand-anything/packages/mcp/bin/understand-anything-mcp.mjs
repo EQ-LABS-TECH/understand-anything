@@ -51,6 +51,7 @@ import {
 } from "@understand-anything/skill";
 import { changedFiles } from "../lib/changed-files.mjs";
 import { resolveViewerPaths, getMissingViewerArtifacts } from "../lib/viewer-runtime.mjs";
+import { writeRemoteGenerationSnapshot } from "../lib/remote-dashboard-snapshot.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DASHBOARD_TIMEOUT_MS = 15_000;
@@ -759,18 +760,7 @@ server.registerTool(
           "utf8",
         );
         for (const generation of loadedGenerations) {
-          const generationDir = path.join(dataDir, "generations", generation.manifest.generationId);
-          fs.mkdirSync(generationDir, { recursive: true });
-          fs.writeFileSync(
-            path.join(generationDir, "knowledge-graph.json"),
-            JSON.stringify(generation.graph, null, 2) + "\\n",
-            "utf8",
-          );
-          fs.writeFileSync(
-            path.join(generationDir, "manifest.json"),
-            JSON.stringify(generation.manifest, null, 2),
-            "utf8",
-          );
+          writeRemoteGenerationSnapshot(dataDir, generation);
         }
         if (remote.pointer) {
           fs.writeFileSync(path.join(dataDir, "latest.json"), JSON.stringify(remote.pointer, null, 2), "utf8");

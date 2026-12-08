@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { collectWorkspacePackages, loadTsConfig, collectTsImports, fileCandidates, isAuditableSourceFile, resolvePythonImport, resolveTypeScriptImport, resolveWorkspaceExport, resolveGeneratedWorkspaceTarget } from "./import-audit-utils.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const fixtures = join(here, "fixtures", "import-audit");
+const require = createRequire(join(here, "../../package.json"));
+const ts = require("typescript");
+
+describe("shared project import resolution context", () => {
+  it("discovers workspace packages for both repository and plugin workspaces", () => {
+    const projectRoot = resolve(here, "../../../../..");
+    const packages = collectWorkspacePackages(projectRoot);
+    expect(packages.has("@understand-anything/core")).toBe(true);
+    expect(packages.has("@understand-anything/skill")).toBe(true);
+  });
+
+  it("loads the nearest TypeScript configuration for a source file", () => {
+    const pluginRoot = resolve(here, "../..");
+    const projectRoot = resolve(pluginRoot, "../../..");
+    const sourceFile = join(pluginRoot, "packages", "core", "src", "index.ts");
+    const config = loadTsConfig(sourceFile, projectRoot);
+    expect(config.configPath).toContain("tsconfig.json");
+    expect(config.options).toBeDefined();
+  });
+});
+
+describe("import audit fixtures", () => {
+  it("detects static imports, re-exports, dynamic imports and CommonJS requires", () => {
+    const file = join(fixtures, "typescript", "main.ts");
+    const source = readFileSync(file, "utf8");
+    const imports = collectTsImports(source, file);
+    expect(imports.map(item => item.importKind)).toEqual([
+      "staticImport", "reExport", "dynamicImport", "commonJsRequire",
+    ]);
+    expect(imports.map(item => item.line)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("resolves Python relative imports against the package directory", () => {
+    const root = join(fixtures, "python");
+    const importer = join(root, "app", "main.py");
+    const result = resolvePythonImport(
+      { source: ".helpers", specifiers: ["thing"] },
+      importer,
+      root,
+      new Set(["app/__init__.py", "app/main.py", "app/helpers.py"]),
+    );
+    expect(result).toEqual({
+      classification: "internalResolved",
+      resolvedPath: "app/helpers.py",
+      cause: null,
+    });
+  });
+
+  it("checks explicit extensions and directory index candidates", () => {
+    const basePath = join("/repo", "src", "module");
+    expect(fileCandidates(basePath)).toContain(basePath + ".ts");
+    expect(fileCandidates(basePath)).toContain(join(basePath, "index.ts"));
+  });
+
+  it("includes CommonJS source files in the audit inventory", () => {
+    const legacyFile = join(fixtures, "typescript", "legacy.cjs");
+    expect(isAuditableSourceFile(legacyFile, false)).toBe(true);
+  });
+
+  it("resolves extensionless CommonJS requires to tracked .cjs files", () => {
+    const importer = join(fixtures, "typescript", "main.ts");
+    const projectRoot = resolve(here, "../../../../..");
+    const legacyFile = join(fixtures, "typescript", "legacy.cjs");
+    const legacyPath = relative(projectRoot, legacyFile).replaceAll("\\", "/");
+    const result = resolveTypeScriptImport(
+      "./legacy",
+      importer,
+      projectRoot,
+      { moduleResolution: ts.ModuleResolutionKind.Bundler, allowJs: true },
+      new Set([legacyPath]),
+      new Map(),
+    );
+    expect(result).toEqual({
+      classification: "internalResolved",
+      resolvedPath: legacyPath,
+      cause: null,
+    });
+  });
+
+  it("classifies existing CSS imports as non-code resources", () => {
+    const pluginRoot = resolve(here, "../..");
+    const projectRoot = resolve(pluginRoot, "../../..");
+    const importer = join(pluginRoot, "packages", "dashboard", "src", "main.tsx");
+    const result = resolveTypeScriptImport(
+      "./index.css",
+      importer,
+      projectRoot,
+      { moduleResolution: ts.ModuleResolutionKind.Bundler },
+      new Set(),
+      new Map(),
+    );
+    expect(result).toEqual({
+      classification: "nonCodeResource",
+      resolvedPath: "marketplace/plugins/understand-anything/packages/dashboard/src/index.css",
+      cause: "non_code_resource",
+    });
+  });
+
+  it("maps workspace package exports from dist declarations to tracked source files", () => {
+    const pluginRoot = resolve(here, "../..");
+    const projectRoot = resolve(pluginRoot, "../../..");
+    const coreRoot = join(pluginRoot, "packages", "core");
+    const manifest = JSON.parse(readFileSync(join(coreRoot, "package.json"), "utf8"));
+    const packages = new Map([["@understand-anything/core", { root: coreRoot, manifest }]]);
+    const sourcePath = "marketplace/plugins/understand-anything/packages/core/src/types.ts";
+    const result = resolveWorkspaceExport("@understand-anything/core/types", projectRoot, packages, new Set([sourcePath]));
+    expect(result).toEqual({ classification: "internalResolved", resolvedPath: sourcePath, cause: null });
+  });
+
+  it("resolves the plugin root package types entry to its source file", () => {
+    const pluginRoot = resolve(here, "../..");
+    const projectRoot = resolve(pluginRoot, "../../..");
+    const manifest = JSON.parse(readFileSync(join(pluginRoot, "package.json"), "utf8"));
+    const packages = new Map([["@understand-anything/skill", { root: pluginRoot, manifest }]]);
+    const sourcePath = relative(projectRoot, join(pluginRoot, "src", "index.ts")).replaceAll("\\", "/");
+    const result = resolveWorkspaceExport("@understand-anything/skill", projectRoot, packages, new Set([sourcePath]));
+    expect(result).toEqual({ classification: "internalResolved", resolvedPath: sourcePath, cause: null });
+  });
+
+  it("maps explicit workspace dist imports to source files when a source counterpart exists", () => {
+    const pluginRoot = resolve(here, "../..");
+    const projectRoot = resolve(pluginRoot, "../../..");
+    const coreRoot = join(pluginRoot, "packages", "core");
+    const manifest = JSON.parse(readFileSync(join(coreRoot, "package.json"), "utf8"));
+    const packages = new Map([["@understand-anything/core", { root: coreRoot, manifest }]]);
+    const sourcePath = "marketplace/plugins/understand-anything/packages/core/src/index.ts";
+    const result = resolveGeneratedWorkspaceTarget(
+      join(coreRoot, "dist", "index.js"),
+      projectRoot,
+      packages,
+      new Set([sourcePath]),
+    );
+    expect(result).toEqual({ classification: "internalResolved", resolvedPath: sourcePath, cause: null });
+  });
+});
