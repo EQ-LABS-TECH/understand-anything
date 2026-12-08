@@ -11,11 +11,6 @@ import type {
   Complexity,
   EdgeCategory,
 } from "../../store";
-import {
-  ALL_NODE_TYPES,
-  ALL_COMPLEXITIES,
-  ALL_EDGE_CATEGORIES,
-} from "../../store";
 
 function node(
   id: string,
