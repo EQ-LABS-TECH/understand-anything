@@ -66,6 +66,7 @@ export const GIT_METADATA_MAX_BUFFER = 64 * 1024;
 export const STAGE_OUTPUT_MAX_BYTES = 128 * 1024;
 export const WARNING_SAMPLE_LIMIT = 5;
 export const STRUCTURE_DIAGNOSTIC_SAMPLE_MAX_BYTES = 4 * 1024;
+export const SKIPPED_FILE_SAMPLE_LIMIT = 25;
 const ENTITY_FIELDS = [
   'functions',
   'classes',
@@ -1110,6 +1111,9 @@ export function renderMarkdownReport(report) {
     lines.push('', '## Warnings', '');
     for (const warning of report.warnings) {
       lines.push(`- ${markdownValue(warning.stage)}: ${warning.count}`);
+      for (const message of warning.messages ?? []) {
+        lines.push(`  - ${markdownValue(message)}`);
+      }
     }
   }
   if ((report.secondaryErrors?.length ?? 0) > 0) {
@@ -1232,6 +1236,9 @@ export function aggregateStructureSummaries(structureSummaries) {
   const aggregate = {
     filesAnalyzed: 0,
     filesSkipped: 0,
+    filesUnreadable: 0,
+    skippedFileSamples: [],
+    skippedFileSamplesTruncated: false,
     structureSucceeded: 0,
     structureFailed: 0,
     callGraphSucceeded: 0,
@@ -1242,6 +1249,16 @@ export function aggregateStructureSummaries(structureSummaries) {
   for (const summary of structureSummaries) {
     aggregate.filesAnalyzed += summary.filesAnalyzed;
     aggregate.filesSkipped += summary.filesSkipped;
+    aggregate.filesUnreadable += summary.filesUnreadable;
+    for (const sample of summary.skippedFileSamples) {
+      if (aggregate.skippedFileSamples.length < SKIPPED_FILE_SAMPLE_LIMIT) {
+        aggregate.skippedFileSamples.push(sample);
+      } else {
+        aggregate.skippedFileSamplesTruncated = true;
+      }
+    }
+    aggregate.skippedFileSamplesTruncated ||=
+      summary.skippedFileSamplesTruncated;
     aggregate.structureSucceeded += summary.structureSucceeded;
     aggregate.structureFailed += summary.structureFailed;
     aggregate.callGraphSucceeded += summary.callGraphSucceeded;
@@ -1259,6 +1276,9 @@ export function summarizeStructureOutput(batch, output) {
   const results = Array.isArray(output?.results) ? output.results : [];
   const skippedPaths = Array.isArray(output?.filesSkipped)
     ? output.filesSkipped
+    : [];
+  const unreadableEntries = Array.isArray(output?.filesUnreadable)
+    ? output.filesUnreadable
     : [];
   const outcomeCounts = output?.analysisOutcomes;
   const hasOutcomeCounts = outcomeCounts !== undefined;
@@ -1285,6 +1305,8 @@ export function summarizeStructureOutput(batch, output) {
     output.scriptCompleted !== true ||
     !Array.isArray(output.results) ||
     !Array.isArray(output.filesSkipped) ||
+    (output.filesUnreadable !== undefined &&
+      !Array.isArray(output.filesUnreadable)) ||
     !Number.isInteger(output.filesAnalyzed) ||
     output.filesAnalyzed !== results.length ||
     !isCount(structureSucceeded) ||
@@ -1319,6 +1341,33 @@ export function summarizeStructureOutput(batch, output) {
     pathCounts.set(path, (pathCounts.get(path) ?? 0) + 1);
   }
 
+  const unreadableByPath = new Map();
+  for (const entry of unreadableEntries) {
+    if (
+      !entry ||
+      typeof entry !== 'object' ||
+      Array.isArray(entry) ||
+      typeof entry.path !== 'string' ||
+      entry.path.length === 0 ||
+      (entry.code !== null && typeof entry.code !== 'string') ||
+      !skippedPaths.includes(entry.path) ||
+      unreadableByPath.has(entry.path)
+    ) {
+      malformed = true;
+      continue;
+    }
+    unreadableByPath.set(entry.path, entry.code);
+  }
+
+  const skippedFileSamples = skippedPaths
+    .filter((path) => typeof path === 'string' && path.length > 0)
+    .slice(0, SKIPPED_FILE_SAMPLE_LIMIT)
+    .map((path) => ({
+      path,
+      reason: unreadableByPath.has(path) ? 'unreadable' : 'no-registered-parser',
+      code: unreadableByPath.get(path) ?? null,
+    }));
+
   const accountedExpectedPaths = [...expectedPaths].filter((path) =>
     pathCounts.has(path),
   ).length;
@@ -1345,6 +1394,9 @@ export function summarizeStructureOutput(batch, output) {
     accountedExpectedPaths,
     filesAnalyzed: results.length,
     filesSkipped: skippedPaths.length,
+    filesUnreadable: unreadableByPath.size,
+    skippedFileSamples,
+    skippedFileSamplesTruncated: skippedPaths.length > skippedFileSamples.length,
     structureSucceeded: isCount(structureSucceeded) ? structureSucceeded : 0,
     structureFailed: isCount(structureFailed) ? structureFailed : 0,
     callGraphSucceeded: isCount(callGraphSucceeded) ? callGraphSucceeded : 0,
@@ -1485,12 +1537,9 @@ export function buildBenchmarkIntegrity(
     unexpectedBatchFiles: unexpectedBatchFiles.length,
     missingImportTargets,
     structureCoverage:
-      structureSucceeded + structureFailures === 0
+      scannedPaths.size === 0
         ? 1
-        : Math.round(
-            (structureSucceeded / (structureSucceeded + structureFailures)) *
-              10000,
-          ) / 10000,
+        : Math.round((structureSucceeded / scannedPaths.size) * 10000) / 10000,
     structureFailures,
     callGraphFailures,
     filesSkipped,
@@ -1506,7 +1555,6 @@ export function hasFailedIntegrity(integrity) {
   return (
     !integrity.allScannedFilesBatched ||
     integrity.missingImportTargets > 0 ||
-    integrity.structureCoverage !== 1 ||
     integrity.structureFailures > 0 ||
     integrity.callGraphFailures > 0 ||
     integrity.failedBatches > 0 ||
@@ -1925,11 +1973,38 @@ export async function runBenchmark(options, hooks = {}) {
     const structureDurationMs =
       Math.round((performance.now() - structureStart) * 100) / 100;
     const structureDiagnosticsSummary = structureDiagnostics.summary();
+    const skippedFileDiagnostic = structureAggregate.filesSkipped > 0
+      ? boundUtf8(
+          [
+            `Skipped ${structureAggregate.filesSkipped}/${scan.files.length} scanned files; unreadable: ${structureAggregate.filesUnreadable}; no registered parser: ${structureAggregate.filesSkipped - structureAggregate.filesUnreadable}.`,
+            `Samples: ${structureAggregate.skippedFileSamples.map((sample) =>
+              sample.reason === 'unreadable'
+                ? `${sample.path} (unreadable: ${sample.code ?? 'unknown error'})`
+                : `${sample.path} (no registered parser)`,
+            ).join('; ')}`,
+            structureAggregate.skippedFileSamplesTruncated
+              ? 'Additional skipped paths omitted from this report.'
+              : '',
+          ].filter(Boolean).join(' '),
+          STRUCTURE_DIAGNOSTIC_SAMPLE_MAX_BYTES,
+        ).text
+      : null;
+    const structureWarningMessages = skippedFileDiagnostic
+      ? [
+          skippedFileDiagnostic,
+          ...structureDiagnosticsSummary.warningMessages,
+        ].slice(0, WARNING_SAMPLE_LIMIT)
+      : structureDiagnosticsSummary.warningMessages;
     const structureWarnings = {
-      warningCount: structureDiagnosticsSummary.warningCount,
-      warningMessages: structureDiagnosticsSummary.warningMessages,
+      warningCount:
+        structureDiagnosticsSummary.warningCount +
+        (skippedFileDiagnostic ? 1 : 0),
+      warningMessages: structureWarningMessages,
       warningMessagesTruncated:
-        structureDiagnosticsSummary.warningMessagesTruncated,
+        structureDiagnosticsSummary.warningMessagesTruncated ||
+        structureWarningMessages.length <
+          structureDiagnosticsSummary.warningMessages.length +
+            (skippedFileDiagnostic ? 1 : 0),
     };
     const structureResources = aggregateStructureResources(
       structureRuns.map((run) => run.stage),
