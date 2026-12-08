@@ -132,6 +132,8 @@ export const ja = {
     hideOverlay: "差分オーバーレイを非表示",
     showOverlay: "差分オーバーレイを表示",
     noData: "差分データが読み込まれていません",
+    hidden: "非表示",
+    visible: "表示中",
     changed: "変更済み",
     affected: "影響あり",
   },
