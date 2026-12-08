@@ -609,6 +609,13 @@ describe('structure output summaries', () => {
     expect(benchmark.aggregateStructureSummaries([first, second])).toEqual({
       filesAnalyzed: 3,
       filesSkipped: 1,
+      filesUnreadable: 0,
+      skippedFileSamples: [{
+        path: 'src/b.ts',
+        reason: 'no-registered-parser',
+        code: null,
+      }],
+      skippedFileSamplesTruncated: false,
       structureSucceeded: 3,
       structureFailed: 0,
       callGraphSucceeded: 0,
