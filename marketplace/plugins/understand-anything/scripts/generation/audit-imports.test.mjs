@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectTsImports, fileCandidates, resolvePythonImport } from "./import-audit-utils.mjs";
+import { collectTsImports, fileCandidates, resolvePythonImport, resolveWorkspaceExport } from "./import-audit-utils.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, "fixtures", "import-audit");
@@ -38,5 +38,26 @@ describe("import audit fixtures", () => {
     const basePath = join("/repo", "src", "module");
     expect(fileCandidates(basePath)).toContain(basePath + ".ts");
     expect(fileCandidates(basePath)).toContain(join(basePath, "index.ts"));
+  });
+
+  it("maps workspace package exports from dist declarations to tracked source files", () => {
+    const pluginRoot = resolve(here, "../..");
+    const projectRoot = resolve(pluginRoot, "../../..");
+    const coreRoot = join(pluginRoot, "packages", "core");
+    const manifest = JSON.parse(readFileSync(join(coreRoot, "package.json"), "utf8"));
+    const packages = new Map([["@understand-anything/core", { root: coreRoot, manifest }]]);
+    const sourcePath = "marketplace/plugins/understand-anything/packages/core/src/types.ts";
+    const result = resolveWorkspaceExport("@understand-anything/core/types", projectRoot, packages, new Set([sourcePath]));
+    expect(result).toEqual({ classification: "internalResolved", resolvedPath: sourcePath, cause: null });
+  });
+
+  it("resolves the plugin root package types entry to its source file", () => {
+    const pluginRoot = resolve(here, "../..");
+    const projectRoot = resolve(pluginRoot, "../../..");
+    const manifest = JSON.parse(readFileSync(join(pluginRoot, "package.json"), "utf8"));
+    const packages = new Map([["@understand-anything/skill", { root: pluginRoot, manifest }]]);
+    const sourcePath = relative(projectRoot, join(pluginRoot, "src", "index.ts")).replaceAll("\\", "/");
+    const result = resolveWorkspaceExport("@understand-anything/skill", projectRoot, packages, new Set([sourcePath]));
+    expect(result).toEqual({ classification: "internalResolved", resolvedPath: sourcePath, cause: null });
   });
 });
