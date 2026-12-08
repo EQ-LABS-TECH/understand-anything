@@ -53,6 +53,7 @@ import {
 import { deriveContainers } from "../utils/containers";
 import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
+import { filterKnowledgeGraph, matchesEdgeFilters, matchesNodeFilters } from "../utils/graphFilters";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -238,19 +239,28 @@ function SelectedNodeFitView() {
 
 function useOverviewGraph() {
   const graph = useDashboardStore((s) => s.graph);
-  const nodesById = useDashboardStore((s) => s.nodesById);
+  const filters = useDashboardStore((s) => s.filters);
+  const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const nodeIdToLayerId = useDashboardStore((s) => s.nodeIdToLayerId);
   const searchResults = useDashboardStore((s) => s.searchResults);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
+  const filteredGraph = useMemo(
+    () => graph ? filterKnowledgeGraph(graph, filters, nodeTypeFilters) : null,
+    [graph, filters, nodeTypeFilters],
+  );
+  const filteredNodesById = useMemo(
+    () => new Map((filteredGraph?.nodes ?? []).map((node) => [node.id, node])),
+    [filteredGraph],
+  );
 
   // Build cluster nodes / flow edges / dims synchronously; only the layout
   // call itself is async, so we memo the structural pieces and run ELK in an
   // effect.
   const built = useMemo(() => {
-    if (!graph) {
+    if (!filteredGraph) {
       return null;
     }
-    const layers = graph.layers ?? [];
+    const layers = filteredGraph.layers ?? [];
     if (layers.length === 0) {
       return null;
     }
@@ -261,6 +271,7 @@ function useOverviewGraph() {
     const searchMatchByLayer = new Map<string, number>();
     if (searchResults.length > 0) {
       for (const result of searchResults) {
+        if (!filteredNodesById.has(result.nodeId)) continue;
         const lid = nodeIdToLayerId.get(result.nodeId);
         if (lid) {
           searchMatchByLayer.set(lid, (searchMatchByLayer.get(lid) ?? 0) + 1);
@@ -273,7 +284,7 @@ function useOverviewGraph() {
     // `nodesById` index — O(K) per layer instead of the previous
     // O(N) Array.filter that ran `layer.nodeIds.includes(n.id)` (#102).
     const clusterNodes: LayerClusterFlowNode[] = layers.map((layer, i) => {
-      const { aggregateComplexity } = computeLayerStats(layer, nodesById);
+      const { aggregateComplexity } = computeLayerStats(layer, filteredNodesById);
 
       return {
         id: layer.id,
@@ -293,7 +304,7 @@ function useOverviewGraph() {
     });
 
     // Aggregate edges between layers
-    const aggregated = aggregateLayerEdges(graph);
+    const aggregated = aggregateLayerEdges(filteredGraph);
     const flowEdges: Edge[] = aggregated.map((agg, i) => ({
       id: `le-${i}`,
       source: agg.sourceLayerId,
@@ -312,7 +323,7 @@ function useOverviewGraph() {
     }
 
     return { clusterNodes, flowEdges, dims };
-  }, [graph, nodesById, nodeIdToLayerId, searchResults, drillIntoLayer]);
+  }, [filteredGraph, filteredNodesById, nodeIdToLayerId, searchResults, drillIntoLayer]);
 
   const [overview, setOverview] = useState<{ nodes: Node[]; edges: Edge[] }>({
     nodes: [],
@@ -403,6 +414,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
   const affectedNodeIds = useDashboardStore((s) => s.affectedNodeIds);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
   const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
+  const filters = useDashboardStore((s) => s.filters);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const detailLevel = useDashboardStore((s) => s.detailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
@@ -459,6 +471,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       if (!expandedLayerNodeIds.has(n.id)) return false;
       if (!allVisibleTypes.has(n.type)) return false;
       if (persona === "non-technical" && subFileTypes.has(n.type)) return false;
+      if (!matchesNodeFilters(n, filters, nodeTypeFilters)) return false;
       return true;
     });
 
@@ -476,7 +489,9 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     let filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
 
     let filteredGraphEdges = graph.edges.filter(
-      (e) => filteredNodeIds.has(e.source) && filteredNodeIds.has(e.target),
+      (e) => filteredNodeIds.has(e.source)
+        && filteredNodeIds.has(e.target)
+        && matchesEdgeFilters(e, filters),
     );
 
     // Focus mode: 1-hop neighborhood within the layer
@@ -496,12 +511,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     }
 
     // Derive containers + bucket edges
-    const basisNodes = graph.nodes.filter(
-      (n) =>
-        layerNodeIds.has(n.id) &&
-        n.type === "file" &&
-        allVisibleTypes.has(n.type),
-    );
+    const basisNodes = filteredGraphNodes.filter((n) => n.type === "file");
     const basisIds = new Set(basisNodes.map((n) => n.id));
     const basisEdges = graph.edges.filter(
       (e) => basisIds.has(e.source) && basisIds.has(e.target),
@@ -620,7 +630,11 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     });
 
     // Portal nodes for connected external layers (unchanged)
-    const portals = computePortals(graph, activeLayerId);
+    const filteredLayerGraph = {
+      ...graph,
+      edges: graph.edges.filter((edge) => matchesEdgeFilters(edge, filters)),
+    };
+    const portals = computePortals(filteredLayerGraph, activeLayerId);
     const layerIndexMap = new Map(graph.layers.map((l, i) => [l.id, i]));
 
     const portalNodes: PortalFlowNode[] = portals.map((portal) => ({
@@ -639,7 +653,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     const portalEdges: Edge[] = [];
     let portalEdgeIdx = aggEdges.length;
     for (const portal of portals) {
-      const crossFiles = findCrossLayerFileNodes(graph, activeLayerId, portal.layerId);
+      const crossFiles = findCrossLayerFileNodes(filteredLayerGraph, activeLayerId, portal.layerId);
       // Dedupe by atom — multiple files in the same container hitting the
       // same portal collapse to one Stage 1 edge. Task 12 will re-route to
       // the actual file ids when the source container expands.
@@ -682,6 +696,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     affectedNodeIds,
     focusNodeId,
     nodeTypeFilters,
+    filters,
     drillIntoLayer,
     detailLevel,
     showFunctionsInClassView,

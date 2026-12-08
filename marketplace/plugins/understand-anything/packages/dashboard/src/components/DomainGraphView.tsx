@@ -21,6 +21,7 @@ import { useI18n } from "../contexts/I18nContext";
 import { mergeElkPositions, nodesToElkInput } from "../utils/layout";
 import { applyElkLayout } from "../utils/elk-layout";
 import type { KnowledgeGraph, GraphNode } from "@understand-anything/core/types";
+import { filterKnowledgeGraph } from "../utils/graphFilters";
 
 const nodeTypes = {
   "domain-cluster": DomainClusterNode,
@@ -166,6 +167,12 @@ function buildDomainDetail(
 
 function DomainGraphViewInner() {
   const domainGraph = useDashboardStore((s) => s.domainGraph);
+  const filters = useDashboardStore((s) => s.filters);
+  const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
+  const filteredDomainGraph = useMemo(
+    () => domainGraph ? filterKnowledgeGraph(domainGraph, filters, nodeTypeFilters, false) : null,
+    [domainGraph, filters, nodeTypeFilters],
+  );
   const activeDomainId = useDashboardStore((s) => s.activeDomainId);
   const clearActiveDomain = useDashboardStore((s) => s.clearActiveDomain);
   const { t } = useI18n();
@@ -174,12 +181,12 @@ function DomainGraphViewInner() {
   // itself is async, so we memo the structural pieces and run ELK in an
   // effect.
   const built = useMemo<BuiltGraph | null>(() => {
-    if (!domainGraph) return null;
+    if (!filteredDomainGraph) return null;
     if (activeDomainId) {
-      return buildDomainDetail(domainGraph, activeDomainId);
+      return buildDomainDetail(filteredDomainGraph, activeDomainId);
     }
-    return buildDomainOverview(domainGraph);
-  }, [domainGraph, activeDomainId]);
+    return buildDomainOverview(filteredDomainGraph);
+  }, [filteredDomainGraph, activeDomainId]);
 
   const [layout, setLayout] = useState<{ nodes: Node[]; edges: Edge[] }>({
     nodes: [],
@@ -222,7 +229,7 @@ function DomainGraphViewInner() {
 
   // Double-click is handled by individual node components (e.g. DomainClusterNode)
 
-  if (!domainGraph) {
+  if (!filteredDomainGraph) {
     return (
       <div className="h-full flex items-center justify-center text-text-muted text-sm">
         No domain graph available. Run /understand-domain to generate one.

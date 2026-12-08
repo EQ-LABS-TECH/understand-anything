@@ -26,6 +26,7 @@ import type {
 } from "../utils/force-layout";
 import { useI18n } from "../contexts/I18nContext";
 import type { KnowledgeGraph } from "@understand-anything/core/types";
+import { filterKnowledgeGraph } from "../utils/graphFilters";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -123,9 +124,8 @@ function KnowledgeGraphViewInner() {
   const selectNode = useDashboardStore((s) => s.selectNode);
   const searchResultsRaw = useDashboardStore((s) => s.searchResults);
   const tourHighlightedNodeIds = useDashboardStore((s) => s.tourHighlightedNodeIds);
-  const knowledgeNodesVisible = useDashboardStore(
-    (s) => s.nodeTypeFilters.knowledge !== false,
-  );
+  const filters = useDashboardStore((s) => s.filters);
+  const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const { t } = useI18n();
   const nextLayoutRequestId = useRef(0);
   const [layoutState, setLayoutState] = useState<LayoutState>({
@@ -154,20 +154,8 @@ function KnowledgeGraphViewInner() {
   const filteredGraph = useMemo((): KnowledgeGraph | null => {
     if (!graph) return null;
 
-    const filteredNodes = graph.nodes.filter((n) => {
-      if (["article", "entity", "topic", "claim", "source"].includes(n.type)) {
-        return knowledgeNodesVisible;
-      }
-      return true;
-    });
-
-    const filteredNodeIds = new Set(filteredNodes.map((n) => n.id));
-    const filteredEdges = graph.edges.filter(
-      (e) => filteredNodeIds.has(e.source) && filteredNodeIds.has(e.target),
-    );
-
-    return { ...graph, nodes: filteredNodes, edges: filteredEdges };
-  }, [graph, knowledgeNodesVisible]);
+    return filterKnowledgeGraph(graph, filters, nodeTypeFilters);
+  }, [graph, filters, nodeTypeFilters]);
 
   const preparedLayout = useMemo(() => {
     if (!filteredGraph) return null;

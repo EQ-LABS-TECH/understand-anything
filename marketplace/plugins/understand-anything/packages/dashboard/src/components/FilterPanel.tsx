@@ -55,11 +55,8 @@ export default function FilterPanel() {
 
   const toggleLayer = (layerId: string) => {
     const newLayers = new Set(filters.layerIds);
-    if (newLayers.has(layerId)) {
-      newLayers.delete(layerId);
-    } else {
-      newLayers.add(layerId);
-    }
+    if (newLayers.has(layerId)) newLayers.delete(layerId);
+    else newLayers.add(layerId);
     setFilters({ layerIds: newLayers });
   };
 
