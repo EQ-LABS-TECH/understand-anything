@@ -247,7 +247,6 @@ interface DashboardStore {
     actualSize: { width: number; height: number },
   ) => void;
   clearContainerLayouts: () => void;
-
   containerSizeMemory: Map<string, { width: number; height: number }>;
 
   stage1Tick: number;
@@ -343,34 +342,33 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   pathFinderOpen: false,
   reactFlowInstance: null,
 
-  nodeTypeFilters: { code: true, config: true, docs: true, infra: true, data: true, domain: true, knowledge: true },
+  nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false },
 
   toggleNodeTypeFilter: (category) =>
-    set((state) => ({
-      nodeTypeFilters: {
+    set((state) => {
+      const nodeTypeFilters = {
         ...state.nodeTypeFilters,
         [category]: !state.nodeTypeFilters[category],
-      },
-      filters: {
-        ...state.filters,
-        nodeTypes: (() => {
-          const next = new Set(state.filters.nodeTypes);
-          const enable = !state.nodeTypeFilters[category];
-          for (const type of NODE_TYPES_BY_CATEGORY[category]) {
-            if (enable) next.add(type);
-            else next.delete(type);
-          }
-          return next;
-        })(),
-      },
-      // Filter changes shift container.nodeIds; cached child positions
-      // may reference filtered-out children. Drop the cache so Stage 2
-      // recomputes against the current set.
-      containerLayoutCache: new Map(),
-      containerSizeMemory: new Map(),
-      expandedContainers: new Set(),
-      pendingFocusContainer: null,
-    })),
+      };
+      const selectedCategories = (Object.keys(nodeTypeFilters) as NodeCategory[])
+        .filter((item) => nodeTypeFilters[item]);
+      // No category selected means no category restriction: show the full graph.
+      const nodeTypes = selectedCategories.length === 0
+        ? new Set<NodeType>(ALL_NODE_TYPES)
+        : new Set<NodeType>(selectedCategories.flatMap((item) => NODE_TYPES_BY_CATEGORY[item]));
+
+      return {
+        nodeTypeFilters,
+        filters: { ...state.filters, nodeTypes },
+        // Filter changes shift container.nodeIds; cached child positions
+        // may reference filtered-out children. Drop the cache so Stage 2
+        // recomputes against the current set.
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
+    }),
 
   detailLevel: "file",
   setDetailLevel: (level) =>
@@ -497,8 +495,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     if (nodeHistory.length === 0 || !graph) return;
     const prevNodeId = nodeHistory[nodeHistory.length - 1];
     const newHistory = nodeHistory.slice(0, -1);
-    const layerId = nodeIdToLayerId.get(prevNodeId) ?? null;
-    if (layerId) {
+    const layerId = nodeIdToLayerId.get(prevNodeId) ?? null;    if (layerId) {
       const layerNav = {
         navigationLevel: "layer-detail" as const,
         activeLayerId: layerId,
@@ -748,7 +745,6 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   setDomainGraph: (graph) => {
     set({ domainGraph: graph });
   },
-
   setIsKnowledgeGraph: (value) => {
     set({ isKnowledgeGraph: value });
   },
@@ -852,4 +848,3 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     }),
   clearLayoutIssues: () => set({ layoutIssues: [] }),
 }));
-
