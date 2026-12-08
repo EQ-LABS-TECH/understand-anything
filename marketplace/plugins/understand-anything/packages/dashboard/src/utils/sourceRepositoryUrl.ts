@@ -34,7 +34,7 @@ export function sourceRepositoryUrl(
   if (
     !filePath ||
     filePath.startsWith("/") ||
-    pathParts.some((part) => part === ".." || part.includes("\\\\"))
+    pathParts.some((part) => part === ".." || part.includes("\\"))
   ) {
     return null;
   }
