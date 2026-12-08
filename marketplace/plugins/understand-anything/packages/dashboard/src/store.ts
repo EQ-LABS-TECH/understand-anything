@@ -11,9 +11,27 @@ import type { ReactFlowInstance } from "@xyflow/react";
 
 export type Persona = "non-technical" | "junior" | "experienced";
 export type NavigationLevel = "overview" | "layer-detail";
-export type NodeType = "file" | "function" | "class" | "module" | "concept" | "config" | "document" | "service" | "table" | "endpoint" | "pipeline" | "schema" | "resource" | "domain" | "flow" | "step" | "article" | "entity" | "topic" | "claim" | "source" | "page" | "screen" | "component" | "componentSet" | "instance" | "token";
-export type Complexity = "simple" | "moderate" | "complex";
-export type EdgeCategory = "structural" | "behavioral" | "data-flow" | "dependencies" | "semantic" | "infrastructure" | "domain" | "knowledge" | "design";
+
+const NODE_TYPE_VALUES = [
+  "file", "function", "class", "module", "concept", "config", "document",
+  "service", "table", "endpoint", "pipeline", "schema", "resource", "domain",
+  "flow", "step", "article", "entity", "topic", "claim", "source", "page",
+  "screen", "component", "componentSet", "instance", "token",
+] as const;
+export type NodeType = (typeof NODE_TYPE_VALUES)[number];
+export const ALL_NODE_TYPES: NodeType[] = [...NODE_TYPE_VALUES];
+
+const COMPLEXITY_VALUES = ["simple", "moderate", "complex"] as const;
+export type Complexity = (typeof COMPLEXITY_VALUES)[number];
+export const ALL_COMPLEXITIES: Complexity[] = [...COMPLEXITY_VALUES];
+
+const EDGE_CATEGORY_VALUES = [
+  "structural", "behavioral", "data-flow", "dependencies", "semantic",
+  "infrastructure", "domain", "knowledge", "design",
+] as const;
+export type EdgeCategory = (typeof EDGE_CATEGORY_VALUES)[number];
+export const ALL_EDGE_CATEGORIES: EdgeCategory[] = [...EDGE_CATEGORY_VALUES];
+
 export type ViewMode = "structural" | "domain" | "knowledge";
 export type DetailLevel = "file" | "class";
 
@@ -23,10 +41,6 @@ export interface FilterState {
   layerIds: Set<string>;
   edgeCategories: Set<EdgeCategory>;
 }
-
-export const ALL_NODE_TYPES: NodeType[] = ["file", "function", "class", "module", "concept", "config", "document", "service", "table", "endpoint", "pipeline", "schema", "resource", "domain", "flow", "step", "article", "entity", "topic", "claim", "source", "page", "screen", "component", "componentSet", "instance", "token"];
-export const ALL_COMPLEXITIES: Complexity[] = ["simple", "moderate", "complex"];
-export const ALL_EDGE_CATEGORIES: EdgeCategory[] = ["structural", "behavioral", "data-flow", "dependencies", "semantic", "infrastructure", "domain", "knowledge", "design"];
 
 export const EDGE_CATEGORY_MAP: Record<EdgeCategory, string[]> = {
   structural: ["imports", "exports", "contains", "inherits", "implements"],
