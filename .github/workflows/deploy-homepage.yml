@@ -54,8 +54,6 @@ jobs:
         run: |
           set -euo pipefail
           LATEST_FILE="graph-storage/latest.json"
-          MATCHED=false
-
           if [ ! -s "${LATEST_FILE}" ]; then
             echo "Graph storage branch has no latest.json." >&2
             exit 1
@@ -63,7 +61,8 @@ jobs:
 
           GENERATION_ID="$(jq -r '.generationId // empty' "${LATEST_FILE}")"
           LATEST_SHA="$(jq -r '.commitSha // empty' "${LATEST_FILE}")"
-          if [ -z "${GENERATION_ID}" ] || [ "${LATEST_SHA}" != "${SOURCE_SHA}" ]; then
+          LATEST_UPDATED_AT="$(jq -r '.updatedAt // empty' "${LATEST_FILE}")"
+          if [ -z "${GENERATION_ID}" ] || [ "${LATEST_SHA}" != "${SOURCE_SHA}" ] || [ -z "${LATEST_UPDATED_AT}" ]; then
             echo "Latest graph generation does not match source commit ${SOURCE_SHA}." >&2
             exit 1
           fi
@@ -78,9 +77,12 @@ jobs:
           test -s "${MANIFEST_FILE}"
           test -s "${GRAPH_FILE}"
 
-          jq -e --arg repo "${GITHUB_REPOSITORY}" --arg sha "${SOURCE_SHA}" --arg id "${GENERATION_ID}"             '.repository == $repo and .commitSha == $sha and .generationId == $id and .status == "success"'             "${MANIFEST_FILE}" >/dev/null
+          jq -e --arg repo "${GITHUB_REPOSITORY}" --arg sha "${SOURCE_SHA}" --arg id "${GENERATION_ID}" --arg completed "${LATEST_UPDATED_AT}" \
+            '.repository == $repo and .commitSha == $sha and .generationId == $id and .status == "success" and .completedAt == $completed' \
+            "${MANIFEST_FILE}" >/dev/null
 
-          jq -e --arg sha "${SOURCE_SHA}" '.project.gitCommitHash == $sha'             "${GRAPH_FILE}" >/dev/null
+          jq -e --arg sha "${SOURCE_SHA}" '.project.gitCommitHash == $sha' \
+            "${GRAPH_FILE}" >/dev/null
 
           EXPECTED_SHA="$(jq -r '.graphSha256 // empty' "${MANIFEST_FILE}")"
           ACTUAL_SHA="$(sha256sum "${GRAPH_FILE}" | cut -d' ' -f1)"
