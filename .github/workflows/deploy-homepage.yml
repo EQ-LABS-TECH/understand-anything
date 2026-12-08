@@ -42,6 +42,51 @@ jobs:
       - name: Build core
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/core build
+      - name: Resolve graph generation for this commit
+        env:
+          STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          STORAGE_BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${STORAGE_BRANCH}"
+          LATEST_URL="${STORAGE_BASE}/latest.json"
+          MATCHED=false
+
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --show-error "${LATEST_URL}" -o /tmp/ua-latest.json; then
+              GENERATION_ID="$(jq -r '.generationId // empty' /tmp/ua-latest.json)"
+              LATEST_SHA="$(jq -r '.commitSha // empty' /tmp/ua-latest.json)"
+              if [ -n "${GENERATION_ID}" ] && [ "${LATEST_SHA}" = "${SOURCE_SHA}" ]; then
+                MANIFEST_URL="${STORAGE_BASE}/generations/${GENERATION_ID}/manifest.json"
+                GRAPH_URL="${STORAGE_BASE}/generations/${GENERATION_ID}/knowledge-graph.json"
+                curl --fail --silent --show-error "${MANIFEST_URL}" -o /tmp/ua-manifest.json
+                curl --fail --silent --show-error "${GRAPH_URL}" -o /tmp/ua-knowledge-graph.json
+
+                jq -e --arg repo "${GITHUB_REPOSITORY}" --arg sha "${SOURCE_SHA}" --arg id "${GENERATION_ID}" \
+                  '.repository == $repo and .commitSha == $sha and .generationId == $id and .status == "success"' \
+                  /tmp/ua-manifest.json >/dev/null
+
+                EXPECTED_SHA="$(jq -r '.graphSha256 // empty' /tmp/ua-manifest.json)"
+                ACTUAL_SHA="$(sha256sum /tmp/ua-knowledge-graph.json | cut -d' ' -f1)"
+                if [ -z "${EXPECTED_SHA}" ] || [ "${ACTUAL_SHA}" != "${EXPECTED_SHA}" ]; then
+                  echo "Graph checksum mismatch for generation ${GENERATION_ID}." >&2
+                  exit 1
+                fi
+
+                echo "VITE_GRAPH_URL=${GRAPH_URL}" >> "${GITHUB_ENV}"
+                echo "Resolved graph generation ${GENERATION_ID} for ${SOURCE_SHA}."
+                MATCHED=true
+                break
+              fi
+            fi
+            echo "Waiting for graph generation matching ${SOURCE_SHA} (attempt ${attempt}/60)..."
+            sleep 10
+          done
+
+          if [ "${MATCHED}" != true ]; then
+            echo "No successful graph generation found for commit ${SOURCE_SHA}." >&2
+            exit 1
+          fi
       - name: Build demo dashboard
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/dashboard build:demo
