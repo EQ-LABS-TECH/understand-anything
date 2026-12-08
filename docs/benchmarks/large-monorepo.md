@@ -41,7 +41,7 @@ corepack pnpm benchmark:large-repo /absolute/path/to/repository --label public-r
 The command writes two files:
 
 - `public-repository-name.json`, which conforms to the versioned
-  [report schema](large-repo-report-1.0.0.schema.json); and
+  [report schema](large-repo-report-1.1.0.schema.json); and
 - `public-repository-name.md`, a human-readable summary beside the JSON file.
 
 The benchmark tests compile that schema and validate normal, empty, degraded,
@@ -78,9 +78,10 @@ and skip counts, but discards raw per-worker stdout and stderr after those
 summaries are formed. Structural coverage is the number of successful structure
 analyses divided by the complete scanned-file inventory; unsupported and
 unreadable files therefore reduce coverage. The structure warning includes the
-total skipped and unreadable counts plus up to 25 deterministic path samples
-within a 4 KiB diagnostic bound, with the reason (no registered parser or read
-error) and the read error code when available. Files without a registered structural parser are accounted in
+total skipped and unreadable counts, plus up to 25 deterministic path samples in the
+structured report field `stages.structure.skippedFileSamples`. Each sample
+records the relative path, reason (no registered parser or read error), and
+read error code when available. The human-readable warning is bounded to 4 KiB. Files without a registered structural parser are accounted in
 `filesSkipped` and produce a degraded report. Missing optional call-graph
 capability is also skipped. After a parser advertises a capability, an
 exception or invalid result remains an integrity failure instead of being
