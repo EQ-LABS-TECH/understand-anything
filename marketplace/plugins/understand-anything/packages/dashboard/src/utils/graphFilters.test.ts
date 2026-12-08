@@ -48,6 +48,44 @@ describe("class detail node selection", () => {
 });
 
 describe("graph filtering", () => {
+  it("shows the full graph when no category is selected", () => {
+    const noCategoriesSelected = {
+      code: false, config: false, docs: false, infra: false,
+      data: false, domain: false, knowledge: false,
+    };
+    const result = filterKnowledgeGraph(
+      graph,
+      { ...filters, layerIds: new Set(["layer-a", "layer-b"]) },
+      noCategoriesSelected,
+    );
+    expect(result.nodes.map((item) => item.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("shows only selected categories when one or more are active", () => {
+    const dataAndCodeSelected = {
+      ...categories,
+      code: true,
+      data: true,
+      config: false,
+      docs: false,
+      infra: false,
+      domain: false,
+      knowledge: false,
+    };
+    const categoryGraph = {
+      nodes: [node("code-file", "file"), node("data-table", "table"), node("docs", "document")],
+      edges: [],
+      layers: [{ id: "layer-a", name: "A", nodeIds: ["code-file", "data-table", "docs"] }],
+    } as unknown as KnowledgeGraph;
+    const result = filterKnowledgeGraph(
+      categoryGraph,
+      { ...filters, nodeTypes: new Set(["file", "table"]), layerIds: new Set(["layer-a"]) },
+      dataAndCodeSelected,
+    );
+    expect(result.nodes.map((item) => item.id)).toEqual(["code-file", "data-table"]);
+  });
+
+
   it("filters the overview graph by selected layers and node categories", () => {
     const result = filterKnowledgeGraph(graph, filters, { ...categories, docs: false });
     expect(result.nodes.map((item) => item.id)).toEqual(["a"]);
