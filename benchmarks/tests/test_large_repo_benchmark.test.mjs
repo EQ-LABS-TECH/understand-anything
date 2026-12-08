@@ -502,6 +502,15 @@ describe('structure output summaries', () => {
       accountedExpectedPaths: 3,
       filesAnalyzed: 2,
       filesSkipped: 1,
+      filesUnreadable: 0,
+      skippedFileSamples: [
+        {
+          path: 'src/b.ts',
+          reason: 'no-registered-parser',
+          code: null,
+        },
+      ],
+      skippedFileSamplesTruncated: false,
       structureSucceeded: 2,
       structureFailed: 0,
       callGraphSucceeded: 0,
