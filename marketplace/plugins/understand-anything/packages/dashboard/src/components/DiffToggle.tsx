@@ -30,7 +30,7 @@ export default function DiffToggle() {
             : t.diffToggle.noData
         }
       >
-        Diff {diffMode && hasDiff ? "ON" : "OFF"}
+        Diff · {hasDiff ? (diffMode ? t.diffToggle.visible : t.diffToggle.hidden) : t.diffToggle.noData}
       </button>
 
       {diffMode && hasDiff && (
