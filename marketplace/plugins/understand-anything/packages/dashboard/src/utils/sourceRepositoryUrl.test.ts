@@ -31,6 +31,10 @@ describe("sourceRepositoryUrl", () => {
     expect(sourceRepositoryUrl(repository, commit, "/src/index.ts")).toBeNull();
   });
 
+  it("rejects Windows-style path separators", () => {
+    expect(sourceRepositoryUrl(repository, commit, "src\\\\..\\\\secret.ts")).toBeNull();
+  });
+
   it("rejects missing repository or commit", () => {
     expect(sourceRepositoryUrl(undefined, commit, "src/index.ts")).toBeNull();
     expect(sourceRepositoryUrl(repository, undefined, "src/index.ts")).toBeNull();
