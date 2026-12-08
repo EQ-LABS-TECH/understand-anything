@@ -430,7 +430,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // Expand layer membership to include sub-file nodes (function/class)
     // whose parent file is in this layer. Joined via "contains" edges.
     // File view: file nodes only (architecture-level dependencies).
-    // Class view: classes only, with functions when enabled; files remain layout context.
+    // Class detail: preserve files, add classes, and add functions when enabled.
     const expandedLayerNodeIds = new Set(layerNodeIds);
     if (detailLevel !== "file") {
       for (const edge of graph.edges) {
@@ -482,8 +482,8 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       );
     }
 
-    // Keep file nodes as a layout basis, but do not render them in class view.
-    // Classes/functions are projected onto the same file/folder containers by filePath.
+    // Keep file nodes visible in every detail level. Classes/functions are
+    // projected onto the same file/folder containers by filePath.
     const basisNodes = filteredGraphNodes.filter((n) => n.type === "file");
     if (detailLevel === "class") {
       filteredGraphNodes = filterClassDetailNodes(filteredGraphNodes, showFunctionsInClassView);
