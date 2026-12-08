@@ -6,6 +6,7 @@ import type { CodeLessonSection, CodeLessons } from "@understand-anything/core/t
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 import { normalizeCodeLessons } from "../utils/codeLessons";
+import { sourceRepositoryUrl } from "../utils/sourceRepositoryUrl";
 
 interface CodeViewerProps {
   accessToken: string;
@@ -63,19 +64,6 @@ function fileContentUrl(filePath: string, token: string): string {
   return `/file-content.json?${params.toString()}`;
 }
 
-function sourceRepositoryUrl(filePath: string): string | null {
-  const repository = import.meta.env.VITE_SOURCE_REPOSITORY;
-  const commit = import.meta.env.VITE_SOURCE_COMMIT;
-  if (!repository || !commit) return null;
-  const segments = filePath.split("/");
-  if (segments.some((segment) => segment === "..")) return null;
-  const normalizedPath = segments
-    .filter((segment) => segment && segment !== ".")
-    .map(encodeURIComponent)
-    .join("/");
-  if (!normalizedPath) return null;
-  return `${repository.replace(/\/$/, "")}/blob/${encodeURIComponent(commit)}/${normalizedPath}`;
-}
 
 function fallbackLanguage(filePath: string | undefined): string {
   const ext = filePath?.split(".").pop()?.toLowerCase();
@@ -442,9 +430,17 @@ export default function CodeViewer({
               <div className="rounded-lg border border-border-subtle bg-elevated p-4">
                 <div className="text-sm font-medium text-text-primary mb-2">{t.codeViewer.sourceUnavailable}</div>
                 <p className="text-sm text-text-secondary leading-relaxed">{state.error}</p>
-                {accessToken === "__demo__" && node.filePath && sourceRepositoryUrl(node.filePath) && (
+                {accessToken === "__demo__" && node.filePath && sourceRepositoryUrl(
+                  import.meta.env.VITE_SOURCE_REPOSITORY,
+                  import.meta.env.VITE_SOURCE_COMMIT,
+                  node.filePath,
+                ) && (
                   <a
-                    href={sourceRepositoryUrl(node.filePath)!}
+                    href={sourceRepositoryUrl(
+                  import.meta.env.VITE_SOURCE_REPOSITORY,
+                  import.meta.env.VITE_SOURCE_COMMIT,
+                  node.filePath,
+                )!}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex mt-3 text-sm text-accent hover:underline"
