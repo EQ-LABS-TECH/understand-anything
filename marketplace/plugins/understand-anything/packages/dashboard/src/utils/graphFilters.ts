@@ -14,13 +14,18 @@ export function matchesNodeFilters(
   const type = node.type as NodeType;
   const category = NODE_TYPE_CATEGORY_MAP[type];
   const hasSelectedCategory = Object.values(categoryFilters).some(Boolean);
-  return filters.nodeTypes.has(type)
+  const matchesNodeType = filters.nodeTypes.size === 0 || filters.nodeTypes.has(type);
+  const matchesComplexity = filters.complexities.size === 0
+    || filters.complexities.has(node.complexity as FilterState["complexities"] extends Set<infer T> ? T : never);
+  return matchesNodeType
     && (!hasSelectedCategory || !category || categoryFilters[category])
-    && filters.complexities.has(node.complexity);
+    && matchesComplexity;
 }
 
 export function matchesEdgeFilters(edge: GraphEdge, filters: FilterState): boolean {
-  if (filters.edgeCategories.size === ALL_EDGE_CATEGORIES.length) return true;
+  if (filters.edgeCategories.size === 0 || filters.edgeCategories.size === ALL_EDGE_CATEGORIES.length) {
+    return true;
+  }
   return [...filters.edgeCategories].some((category) =>
     EDGE_CATEGORY_MAP[category].includes(edge.type),
   );
@@ -32,7 +37,10 @@ export function filterKnowledgeGraph(
   categoryFilters: Record<NodeCategory, boolean>,
   applyLayerFilter = true,
 ): KnowledgeGraph {
-  const selectedLayers = applyLayerFilter ? filters.layerIds : new Set(graph.layers.map((layer) => layer.id));
+  // An empty layer selection is the neutral "Any" state, just like the other filter dimensions.
+  const selectedLayers = applyLayerFilter && filters.layerIds.size > 0
+    ? filters.layerIds
+    : new Set(graph.layers.map((layer) => layer.id));
   const layerMembership = new Map<string, Set<string>>();
   for (const layer of graph.layers) {
     if (!selectedLayers.has(layer.id)) continue;
@@ -124,6 +132,8 @@ export function filterLayerConnectionsGraph(
   const filtered = filterKnowledgeGraph(graph, filters, categoryFilters, false);
   return {
     ...filtered,
-    layers: filtered.layers.filter((layer) => filters.layerIds.has(layer.id)),
+    layers: filtered.layers.filter((layer) =>
+      filters.layerIds.size === 0 || filters.layerIds.has(layer.id),
+    ),
   };
 }
