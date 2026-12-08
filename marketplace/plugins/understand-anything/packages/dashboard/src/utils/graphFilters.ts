@@ -22,6 +22,14 @@ export function matchesNodeFilters(
     && matchesComplexity;
 }
 
+/** Empty layer selection is the neutral "Any" state. */
+export function matchesLayerFilter(
+  layerId: string,
+  selectedLayerIds: ReadonlySet<string>,
+): boolean {
+  return selectedLayerIds.size === 0 || selectedLayerIds.has(layerId);
+}
+
 export function matchesEdgeFilters(edge: GraphEdge, filters: FilterState): boolean {
   if (filters.edgeCategories.size === 0 || filters.edgeCategories.size === ALL_EDGE_CATEGORIES.length) {
     return true;
@@ -37,10 +45,11 @@ export function filterKnowledgeGraph(
   categoryFilters: Record<NodeCategory, boolean>,
   applyLayerFilter = true,
 ): KnowledgeGraph {
-  // An empty layer selection is the neutral "Any" state, just like the other filter dimensions.
-  const selectedLayers = applyLayerFilter && filters.layerIds.size > 0
-    ? filters.layerIds
-    : new Set(graph.layers.map((layer) => layer.id));
+  const selectedLayers = new Set(
+    graph.layers
+      .filter((layer) => !applyLayerFilter || matchesLayerFilter(layer.id, filters.layerIds))
+      .map((layer) => layer.id),
+  );
   const layerMembership = new Map<string, Set<string>>();
   for (const layer of graph.layers) {
     if (!selectedLayers.has(layer.id)) continue;
@@ -133,7 +142,7 @@ export function filterLayerConnectionsGraph(
   return {
     ...filtered,
     layers: filtered.layers.filter((layer) =>
-      filters.layerIds.size === 0 || filters.layerIds.has(layer.id),
+      matchesLayerFilter(layer.id, filters.layerIds),
     ),
   };
 }
