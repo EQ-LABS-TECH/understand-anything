@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
-import { expandCodeHierarchyNodeIds, filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters, matchesLayerFilter } from "./graphFilters";
+import {
+  expandCodeHierarchyNodeIds,
+  filterClassDetailNodes,
+  filterKnowledgeGraph,
+  filterLayerConnectionsGraph,
+  matchesEdgeFilters,
+  matchesLayerFilter,
+} from "./graphFilters";
 import { computePortals } from "./edgeAggregation";
 import type { FilterState, NodeCategory } from "../store";
 
