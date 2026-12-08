@@ -55,6 +55,7 @@ import { deriveContainers } from "../utils/containers";
 import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
 import { filterKnowledgeGraph, matchesEdgeFilters, matchesNodeFilters } from "../utils/graphFilters";
+import { hasPendingStage2Layouts } from "../utils/stage2-layout";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -1336,6 +1337,10 @@ function useLayerDetailGraph() {
     () => topo.containers.map((c) => c.id),
     [topo.containers],
   );
+  const stage2Pending = useMemo(
+    () => hasPendingStage2Layouts(containerIds, expandedContainers, containerLayoutCache),
+    [containerIds, expandedContainers, containerLayoutCache],
+  );
 
   return {
     nodes,
@@ -1343,6 +1348,7 @@ function useLayerDetailGraph() {
     nodeToContainer: topo.nodeToContainer,
     containerIds,
     layoutStatus: topo.layoutStatus,
+    stage2Pending,
   };
 }
 
@@ -1352,6 +1358,8 @@ function GraphViewInner() {
   const graph = useDashboardStore((s) => s.graph);
   const navigationLevel = useDashboardStore((s) => s.navigationLevel);
   const activeLayerId = useDashboardStore((s) => s.activeLayerId);
+  const detailLevel = useDashboardStore((s) => s.detailLevel);
+  const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const selectNode = useDashboardStore((s) => s.selectNode);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
@@ -1374,8 +1382,9 @@ function GraphViewInner() {
     nodeToContainer,
     containerIds,
     layoutStatus,
+    stage2Pending,
   } = navigationLevel === "overview"
-    ? { ...overviewGraph, nodeToContainer: undefined, containerIds: undefined }
+    ? { ...overviewGraph, nodeToContainer: undefined, containerIds: undefined, stage2Pending: false }
     : detailGraph;
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -1409,10 +1418,16 @@ function GraphViewInner() {
   const pendingFitRef = useRef(false);
   useEffect(() => {
     pendingFitRef.current = true;
-  }, [navigationLevel, activeLayerId]);
+  }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView]);
 
   useEffect(() => {
-    if (!pendingFitRef.current || nodes.length === 0 || !nodesInitialized || layoutStatus !== "ready") return;
+    if (
+      !pendingFitRef.current ||
+      nodes.length === 0 ||
+      !nodesInitialized ||
+      layoutStatus !== "ready" ||
+      stage2Pending
+    ) return;
 
     // Ignore the previous layer's nodes while the new layout is being
     // committed through useNodesState.
@@ -1430,7 +1445,16 @@ function GraphViewInner() {
       pendingFitRef.current = false;
     });
     return () => cancelAnimationFrame(raf);
-  }, [nodes, initialNodes, nodesInitialized, layoutStatus, fitView]);
+  }, [
+    nodes,
+    initialNodes,
+    nodesInitialized,
+    layoutStatus,
+    stage2Pending,
+    detailLevel,
+    showFunctionsInClassView,
+    fitView,
+  ]);
 
   // Lock viewport onto a container the user just manually expanded so it
   // appears to expand in place rather than getting yanked off-screen by
