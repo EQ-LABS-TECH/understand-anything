@@ -69,3 +69,20 @@ export function filterClassDetailNodes(
     node.type === "class" || (showFunctions && node.type === "function"),
   );
 }
+
+/**
+ * Build the graph used for cross-layer portal aggregation.
+ * Node categories/types/complexity and edge categories are applied to both
+ * endpoints before any cross-layer connection is counted.
+ */
+export function filterLayerConnectionsGraph(
+  graph: KnowledgeGraph,
+  filters: FilterState,
+  categoryFilters: Record<NodeCategory, boolean>,
+): KnowledgeGraph {
+  const filtered = filterKnowledgeGraph(graph, filters, categoryFilters, false);
+  return {
+    ...filtered,
+    layers: filtered.layers.filter((layer) => filters.layerIds.has(layer.id)),
+  };
+}
