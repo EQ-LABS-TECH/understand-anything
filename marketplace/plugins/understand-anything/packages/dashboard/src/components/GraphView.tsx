@@ -29,7 +29,6 @@ import type {
   GraphEdge,
   GraphNode,
   KnowledgeGraph,
-  NodeType,
 } from "@understand-anything/core/types";
 import { useTheme } from "../themes/index.ts";
 import {
@@ -54,7 +53,7 @@ import {
 import { deriveContainers } from "../utils/containers";
 import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
-import { filterClassDetailNodes, filterKnowledgeGraph, matchesEdgeFilters, matchesNodeFilters } from "../utils/graphFilters";
+import { filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters, matchesNodeFilters } from "../utils/graphFilters";
 import { hasPendingStage2Layouts } from "../utils/stage2-layout";
 
 const nodeTypes = {
@@ -63,25 +62,6 @@ const nodeTypes = {
   portal: PortalNode,
   container: ContainerNode,
 };
-
-import type { NodeCategory } from "../store";
-
-/**
- * Maps each NodeType to a filter category. Must be kept in sync with core NodeType.
- * Unknown types default to "code" with a development warning.
- */
-const NODE_TYPE_TO_CATEGORY: Record<NodeType, NodeCategory> = {
-  file: "code", function: "code", class: "code", module: "code", concept: "code",
-  config: "config",
-  document: "docs",
-  service: "infra", resource: "infra", pipeline: "infra",
-  table: "data", endpoint: "data", schema: "data",
-  domain: "domain", flow: "domain", step: "domain",
-  article: "knowledge", entity: "knowledge", topic: "knowledge", claim: "knowledge", source: "knowledge",
-  // Design node types (Figma graphs). No dedicated filter category in v1, so they
-  // group under "code" — matching the runtime fallback below — to stay visible by default.
-  page: "code", screen: "code", component: "code", componentSet: "code", instance: "code", token: "code",
-} as const;
 
 /**
  * Node types rendered in the structural drill-in (layer-detail) canvas.
@@ -477,16 +457,6 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       return true;
     });
 
-    filteredGraphNodes = filteredGraphNodes.filter((n) => {
-      const category = NODE_TYPE_TO_CATEGORY[n.type as NodeType];
-      if (!category) {
-        if (import.meta.env.DEV) {
-          console.warn(`[GraphView] Unknown node type "${n.type}" — defaulting to "code" category`);
-        }
-      }
-      const effectiveCategory = category ?? "code";
-      return nodeTypeFilters[effectiveCategory] !== false;
-    });
 
     let filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
 
@@ -658,11 +628,9 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     });
 
     // Portal nodes for connected external layers (unchanged)
-    const filteredLayerGraph = {
-      ...graph,
-      layers: graph.layers.filter((layer) => filters.layerIds.has(layer.id)),
-      edges: graph.edges.filter((edge) => matchesEdgeFilters(edge, filters)),
-    };
+    // Portal aggregation uses the same visible node/edge set as category filters.
+    // A hidden remote endpoint must not leave a stale portal connection.
+    const filteredLayerGraph = filterLayerConnectionsGraph(graph, filters, nodeTypeFilters);
     const portals = detailLevel === "class" && filteredGraphNodes.length === 0
       ? []
       : computePortals(filteredLayerGraph, activeLayerId);
