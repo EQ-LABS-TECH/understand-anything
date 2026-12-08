@@ -53,7 +53,15 @@ import {
 import { deriveContainers } from "../utils/containers";
 import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
-import { expandCodeHierarchyNodeIds, filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters, matchesLayerFilter, matchesNodeFilters } from "../utils/graphFilters";
+import {
+  expandCodeHierarchyNodeIds,
+  filterClassDetailNodes,
+  filterKnowledgeGraph,
+  filterLayerConnectionsGraph,
+  matchesEdgeFilters,
+  matchesLayerFilter,
+  matchesNodeFilters,
+} from "../utils/graphFilters";
 import { hasPendingStage2Layouts } from "../utils/stage2-layout";
 
 const nodeTypes = {
