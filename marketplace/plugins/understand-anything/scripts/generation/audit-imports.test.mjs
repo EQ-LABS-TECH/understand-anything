@@ -52,7 +52,7 @@ describe("import audit fixtures", () => {
     const importer = join(fixtures, "typescript", "main.ts");
     const projectRoot = resolve(here, "../../../../..");
     const legacyFile = join(fixtures, "typescript", "legacy.cjs");
-    const legacyPath = relative(projectRoot, legacyFile).replaceAll("\\\\", "/");
+    const legacyPath = relative(projectRoot, legacyFile).replaceAll("\\", "/");
     const result = resolveTypeScriptImport(
       "./legacy",
       importer,
