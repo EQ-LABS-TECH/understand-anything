@@ -4,7 +4,7 @@ import {
   EDGE_CATEGORY_MAP,
   NODE_TYPE_CATEGORY_MAP,
 } from "../store";
-import type { EdgeCategory, FilterState, NodeCategory, NodeType } from "../store";
+import type { FilterState, NodeCategory, NodeType } from "../store";
 
 export function matchesNodeFilters(
   node: GraphNode,

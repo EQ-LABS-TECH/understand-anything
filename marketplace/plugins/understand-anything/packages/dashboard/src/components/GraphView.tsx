@@ -632,6 +632,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // Portal nodes for connected external layers (unchanged)
     const filteredLayerGraph = {
       ...graph,
+      layers: graph.layers.filter((layer) => filters.layerIds.has(layer.id)),
       edges: graph.edges.filter((edge) => matchesEdgeFilters(edge, filters)),
     };
     const portals = computePortals(filteredLayerGraph, activeLayerId);

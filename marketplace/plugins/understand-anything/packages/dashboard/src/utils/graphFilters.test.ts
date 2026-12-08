@@ -36,15 +36,15 @@ describe("graph filtering", () => {
   });
 
   it("filters edges by the selected edge categories", () => {
-    const result = filterKnowledgeGraph(graph, {
+    const dependencyFilters = {
       ...filters,
-      edgeCategories: new Set(["dependencies"]),
-    }, categories);
-    expect(result.edges.map((edge) => edge.type)).toEqual([]);
-    expect(matchesEdgeFilters(graph.edges[1] as never, {
-      ...filters,
-      edgeCategories: new Set(["dependencies"]),
-    })).toBe(true);
+      layerIds: new Set(["layer-a", "layer-b"]),
+      edgeCategories: new Set(["dependencies"] as const),
+    };
+    const result = filterKnowledgeGraph(graph, dependencyFilters, categories);
+    expect(result.edges.map((edge) => edge.type)).toEqual(["depends_on"]);
+    expect(matchesEdgeFilters(graph.edges[1] as never, dependencyFilters)).toBe(true);
+    expect(matchesEdgeFilters(graph.edges[0] as never, dependencyFilters)).toBe(false);
   });
 
   it("filters nodes by complexity and type", () => {
