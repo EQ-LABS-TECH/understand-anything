@@ -102,6 +102,20 @@ function resolveWorkspaceExport(source, projectRoot, workspacePackages, fileSet)
   return { classification: "internalUnresolved", resolvedPath: null, cause: "workspace_package_unresolved" };
 }
 
+function resolveGeneratedWorkspaceTarget(resolvedPath, projectRoot, workspacePackages, fileSet) {
+  for (const pkg of workspacePackages.values()) {
+    if (!pathInside(pkg.root, resolvedPath)) continue;
+    const packageRelative = relative(pkg.root, resolvedPath).split(sep).join("/");
+    const found = sourceCandidatesForTarget(pkg.root, `./${packageRelative}`)
+      .find(candidate => existsSync(candidate) && pathInside(projectRoot, candidate)
+        && fileSet.has(normalizedRelative(projectRoot, candidate)));
+    if (found) {
+      return { classification: "internalResolved", resolvedPath: normalizedRelative(projectRoot, found), cause: null };
+    }
+  }
+  return null;
+}
+
 function resolveTypeScriptImport(source, importer, projectRoot, options, fileSet, workspacePackages) {
   const result = ts.resolveModuleName(source, importer, options, ts.sys).resolvedModule;
   let resolvedPath = result?.resolvedFileName ? resolve(result.resolvedFileName) : null;
@@ -118,6 +132,8 @@ function resolveTypeScriptImport(source, importer, projectRoot, options, fileSet
 
     const workspaceResolution = resolveWorkspaceExport(source, projectRoot, workspacePackages, fileSet);
     if (workspaceResolution) return workspaceResolution;
+    const generatedSource = resolveGeneratedWorkspaceTarget(resolvedPath, projectRoot, workspacePackages, fileSet);
+    if (generatedSource) return generatedSource;
 
     if (/\.(?:css|scss|sass|less|svg|png|jpe?g|gif|webp)$/i.test(resolvedPath)) {
       return { classification: "nonCodeResource", resolvedPath: relativePath, cause: "non_code_resource" };
@@ -207,5 +223,5 @@ function resolvePythonImport(record, importer, projectRoot, fileSet) {
 
 export {
   TS_EXTENSIONS, pathInside, fileCandidates, resolveTypeScriptImport,
-  collectTsImports, resolvePythonImport, resolveWorkspaceExport,
+  collectTsImports, resolvePythonImport, resolveWorkspaceExport, resolveGeneratedWorkspaceTarget,
 };
