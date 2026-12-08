@@ -32,7 +32,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = resolve(__dirname, '../../scripts/benchmark-large-repo.mjs');
 const REPORT_SCHEMA = resolve(
   __dirname,
-  '../../docs/benchmarks/large-repo-report-1.0.0.schema.json',
+  '../../docs/benchmarks/large-repo-report-1.1.0.schema.json',
 );
 const reportSchema = JSON.parse(readFileSync(REPORT_SCHEMA, 'utf-8'));
 const validateReport = new Ajv2020({
@@ -1967,7 +1967,7 @@ describe('large repository benchmark CLI', () => {
     const markdown = readFileSync(markdownPath, 'utf-8');
     expectValidReport(report);
     expect(report.schemaUrl).toBe(schema.$id);
-    expect(report.schemaVersion).toBe('1.0.0');
+    expect(report.schemaVersion).toBe('1.1.0');
     expect(report.pairId).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );
@@ -2117,6 +2117,15 @@ describe('large repository benchmark CLI', () => {
       malformedStructureBatches: 0,
     });
     expect(result.report.determinism.inputDigest).toBe(scan.contentDigest);
+    expect(result.report.integrity.filesUnreadable).toBe(1);
+    expect(result.report.stages.structure.filesUnreadable).toBe(1);
+    expect(result.report.stages.structure.skippedFileSamples).toEqual([
+      {
+        path: 'src/math.ts',
+        reason: 'unreadable',
+        code: 'ENOENT',
+      },
+    ]);
     expect(result.report.stages.structure.warningMessages[0]).toContain(
       'Skipped 1/3 scanned files; unreadable: 1; no registered parser: 0.',
     );
