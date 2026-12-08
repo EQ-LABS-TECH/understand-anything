@@ -66,6 +66,9 @@ jobs:
                   '.repository == $repo and .commitSha == $sha and .generationId == $id and .status == "success"' \
                   /tmp/ua-manifest.json >/dev/null
 
+                jq -e --arg sha "${SOURCE_SHA}" '.project.gitCommitHash == $sha' \
+                  /tmp/ua-knowledge-graph.json >/dev/null
+
                 EXPECTED_SHA="$(jq -r '.graphSha256 // empty' /tmp/ua-manifest.json)"
                 ACTUAL_SHA="$(sha256sum /tmp/ua-knowledge-graph.json | cut -d' ' -f1)"
                 if [ -z "${EXPECTED_SHA}" ] || [ "${ACTUAL_SHA}" != "${EXPECTED_SHA}" ]; then
