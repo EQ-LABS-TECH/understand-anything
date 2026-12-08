@@ -6,6 +6,7 @@ import type { CodeLessonSection, CodeLessons } from "@understand-anything/core/t
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 import { normalizeCodeLessons } from "../utils/codeLessons";
+import { sourceRepositoryUrl } from "../utils/sourceRepositoryUrl";
 
 interface CodeViewerProps {
   accessToken: string;
@@ -62,6 +63,7 @@ function fileContentUrl(filePath: string, token: string): string {
   const params = new URLSearchParams({ token, path: filePath });
   return `/file-content.json?${params.toString()}`;
 }
+
 
 function fallbackLanguage(filePath: string | undefined): string {
   const ext = filePath?.split(".").pop()?.toLowerCase();
@@ -331,6 +333,14 @@ export default function CodeViewer({
     : t.codeViewer.fullFile;
   const isModal = presentation === "modal";
   const handleClose = onClose ?? closeCodeViewer;
+  const sourceUrl =
+    accessToken === "__demo__" && node.filePath
+      ? sourceRepositoryUrl(
+          import.meta.env.VITE_SOURCE_REPOSITORY,
+          import.meta.env.VITE_SOURCE_COMMIT,
+          node.filePath,
+        )
+      : null;
 
   const toggleSection = (section: CodeLessonSection) => {
     const [start, end] = section.lineRange;
@@ -428,6 +438,16 @@ export default function CodeViewer({
               <div className="rounded-lg border border-border-subtle bg-elevated p-4">
                 <div className="text-sm font-medium text-text-primary mb-2">{t.codeViewer.sourceUnavailable}</div>
                 <p className="text-sm text-text-secondary leading-relaxed">{state.error}</p>
+                {sourceUrl && (
+                  <a
+                    href={sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex mt-3 text-sm text-accent hover:underline"
+                  >
+                    View source on GitHub
+                  </a>
+                )}
               </div>
             </div>
           )}

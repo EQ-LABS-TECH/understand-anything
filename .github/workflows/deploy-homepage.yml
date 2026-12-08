@@ -1,13 +1,10 @@
 name: Deploy Homepage
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Understand Anything Graph"]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'homepage/**'
-      - 'marketplace/plugins/understand-anything/packages/dashboard/**'
-      - 'marketplace/plugins/understand-anything/packages/core/**'
-      - '.github/workflows/deploy-homepage.yml'
   workflow_dispatch:
 
 permissions:
@@ -21,9 +18,17 @@ concurrency:
 
 jobs:
   build:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
@@ -42,11 +47,63 @@ jobs:
       - name: Build core
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/core build
+      - name: Checkout graph storage
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}
+          path: graph-storage
+          persist-credentials: false
+      - name: Resolve graph generation for this commit
+        env:
+          SOURCE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          LATEST_FILE="graph-storage/latest.json"
+          if [ ! -s "${LATEST_FILE}" ]; then
+            echo "Graph storage branch has no latest.json." >&2
+            exit 1
+          fi
+
+          GENERATION_ID="$(jq -r '.generationId // empty' "${LATEST_FILE}")"
+          LATEST_SHA="$(jq -r '.commitSha // empty' "${LATEST_FILE}")"
+          LATEST_UPDATED_AT="$(jq -r '.updatedAt // empty' "${LATEST_FILE}")"
+          if [ -z "${GENERATION_ID}" ] || [ "${LATEST_SHA}" != "${SOURCE_SHA}" ] || [ -z "${LATEST_UPDATED_AT}" ]; then
+            echo "Latest graph generation does not match source commit ${SOURCE_SHA}." >&2
+            exit 1
+          fi
+          if ! [[ "${GENERATION_ID}" =~ ^[0-9TZ-]+-[a-f0-9]{12}$ ]]; then
+            echo "Invalid graph generation ID." >&2
+            exit 1
+          fi
+
+          GENERATION_DIR="graph-storage/generations/${GENERATION_ID}"
+          MANIFEST_FILE="${GENERATION_DIR}/manifest.json"
+          GRAPH_FILE="${GENERATION_DIR}/knowledge-graph.json"
+          test -s "${MANIFEST_FILE}"
+          test -s "${GRAPH_FILE}"
+
+          jq -e --arg repo "${GITHUB_REPOSITORY}" --arg sha "${SOURCE_SHA}" --arg id "${GENERATION_ID}" --arg completed "${LATEST_UPDATED_AT}" \
+            '.repository == $repo and .commitSha == $sha and .generationId == $id and .status == "success" and .completedAt == $completed' \
+            "${MANIFEST_FILE}" >/dev/null
+
+          jq -e --arg sha "${SOURCE_SHA}" '.project.gitCommitHash == $sha' \
+            "${GRAPH_FILE}" >/dev/null
+
+          EXPECTED_SHA="$(jq -r '.graphSha256 // empty' "${MANIFEST_FILE}")"
+          ACTUAL_SHA="$(sha256sum "${GRAPH_FILE}" | cut -d' ' -f1)"
+          if [ -z "${EXPECTED_SHA}" ] || [ "${ACTUAL_SHA}" != "${EXPECTED_SHA}" ]; then
+            echo "Graph checksum mismatch for generation ${GENERATION_ID}." >&2
+            exit 1
+          fi
+
+          cp "${GRAPH_FILE}" marketplace/plugins/understand-anything/packages/dashboard/public/knowledge-graph.json
+          echo "VITE_SOURCE_REPOSITORY=https://github.com/${GITHUB_REPOSITORY}" >> "${GITHUB_ENV}"
+          echo "VITE_SOURCE_COMMIT=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "Resolved and staged graph generation ${GENERATION_ID} for ${SOURCE_SHA}."
       - name: Build demo dashboard
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/dashboard build:demo
         env:
-          VITE_GRAPH_URL: ${{ vars.DEMO_GRAPH_URL }}
           VITE_DOMAIN_GRAPH_URL: ${{ vars.DEMO_DOMAIN_GRAPH_URL }}
           VITE_META_URL: ${{ vars.DEMO_META_URL }}
           VITE_DIFF_OVERLAY_URL: ${{ vars.DEMO_DIFF_OVERLAY_URL }}

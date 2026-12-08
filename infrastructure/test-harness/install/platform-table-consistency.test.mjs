@@ -144,14 +144,23 @@ describe('installer platform table consistency', () => {
     expect([...readmeIds].sort()).toEqual(shRows.map((r) => r.id).sort());
   });
 
-  it('GitHub Actions workflows use repository-root paths after the layout migration', () => {
+  it('CI workflow uses repository-root paths after the layout migration', () => {
     expect(ciWorkflow).not.toContain('working-directory: source');
     expect(ciWorkflow).toContain('pnpm-lock.yaml');
     expect(ciWorkflow).toContain('run: pnpm run build');
     expect(ciWorkflow).toContain('marketplace/plugins/understand-anything/pnpm-lock.yaml');
     expect(ciWorkflow).toContain('working-directory: marketplace/plugins/understand-anything');
-    expect(deployWorkflow).toContain("'homepage/**'");
-    expect(deployWorkflow).toContain("'marketplace/plugins/understand-anything/packages/dashboard/**'");
+  });
+
+  it('Pages deployment follows successful graph generations from main', () => {
+    expect(deployWorkflow).toContain('workflow_run:');
+    expect(deployWorkflow).toContain('workflows: ["Understand Anything Graph"]');
+    expect(deployWorkflow).toContain('types: [completed]');
+    expect(deployWorkflow).toContain('branches: [main]');
+    expect(deployWorkflow).toContain('workflow_dispatch:');
+    expect(deployWorkflow).toContain("github.event.workflow_run.conclusion == 'success'");
+    expect(deployWorkflow).toContain("github.event.workflow_run.event == 'push'");
+    expect(deployWorkflow).toContain("github.event.workflow_run.head_branch == 'main'");
     expect(deployWorkflow).toContain('path: homepage/dist');
     expect(deployWorkflow).not.toContain('source/');
   });
