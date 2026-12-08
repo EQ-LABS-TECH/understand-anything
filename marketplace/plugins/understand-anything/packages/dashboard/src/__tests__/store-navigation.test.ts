@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
 import { useDashboardStore } from "../store";
 
-function node(id: string): GraphNode {
+function node(id: string, type: GraphNode["type"] = "file"): GraphNode {
   return {
     id,
-    type: "file",
+    type,
     name: id,
     summary: "",
     tags: [],
@@ -57,6 +57,45 @@ beforeEach(() => {
 });
 
 describe("store layer navigation container cache resets", () => {
+  it("resolves nested function search results to their containing layer and reveals function detail", () => {
+    const fileNode = node("file:settings", "file");
+    const classNode = node("class:Settings", "class");
+    const functionNode = node("function:autoUpdateEnabled", "function");
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, classNode, functionNode],
+      edges: [
+        { source: fileNode.id, target: classNode.id, type: "contains", direction: "forward", weight: 1 },
+        { source: classNode.id, target: functionNode.id, type: "contains", direction: "forward", weight: 1 },
+      ],
+      layers: [
+        { id: "layer:a", name: "A", description: "", nodeIds: [fileNode.id] },
+      ],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().navigateToNodeInLayer(functionNode.id);
+
+    const state = useDashboardStore.getState();
+    expect(state.nodeIdToLayerId.get(functionNode.id)).toBe("layer:a");
+    expect(state.activeLayerId).toBe("layer:a");
+    expect(state.selectedNodeId).toBe(functionNode.id);
+    expect(state.detailLevel).toBe("class");
+    expect(state.showFunctionsInClassView).toBe(true);
+  });
+
+  it("includes the target layer when search navigation selects a filtered-out layer", () => {
+    const fixture = graph();
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().setFilters({ layerIds: new Set(["layer:b"]) });
+
+    useDashboardStore.getState().navigateToNodeInLayer("a1");
+
+    const state = useDashboardStore.getState();
+    expect(state.activeLayerId).toBe("layer:a");
+    expect(state.filters.layerIds.has("layer:a")).toBe(true);
+  });
+
   it("clears container state when navigateToNodeInLayer crosses layers", () => {
     useDashboardStore.getState().setGraph(graph());
     useDashboardStore.getState().navigateToNodeInLayer("a1");
