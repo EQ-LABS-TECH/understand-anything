@@ -150,7 +150,7 @@ function TourFitView() {
     if (fallbackKeyRef.current !== targetKey) setTourFitPending(true);
 
     const tick = () => {
-      if (!run.isCurrent()) return;
+      if (cancelled) return;
       let ready = true;
       for (const id of tourHighlightedNodeIds) {
         const internal = getInternalNode(id);
@@ -941,7 +941,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         }
       }),
     ).then((results) => {
-      if (cancelled) return;
+      if (!run.isCurrent()) return;
       let anyDeviated = false;
       for (const r of results) {
         if (!r) continue;
