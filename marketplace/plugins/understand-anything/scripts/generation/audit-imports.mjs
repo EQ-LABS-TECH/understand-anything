@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import {
   existsSync, readFileSync, readdirSync, mkdirSync, writeFileSync,
 } from "node:fs";
-import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -15,9 +15,6 @@ const corePath = require.resolve("@understand-anything/core");
 const { LanguageRegistry, PluginRegistry, TreeSitterPlugin, builtinLanguageConfigs, createIgnoreFilter } =
   await import(pathToFileURL(corePath).href);
 
-const SOURCE_EXTENSIONS = new Set([
-  ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".py",
-]);
 const TS_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]);
 const RESOLUTION_EXTENSIONS = [
   ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
@@ -243,11 +240,13 @@ function main() {
     const fileSet = new Set(sourceFiles.map(file => file.relativePath));
     const workspacePackages = collectWorkspacePackages(projectRoot);
     const records = [];
+    const auditedFiles = new Set();
     const configCache = new Map();
 
     for (const file of sourceFiles) {
       const content = readFileSync(file.absolute, "utf8");
       if (TS_EXTENSIONS.has(extname(file.absolute))) {
+        auditedFiles.add(file.relativePath);
         let config = configCache.get(file.absolute);
         if (!config) {
           config = loadTsConfig(file.absolute, projectRoot);
@@ -258,6 +257,7 @@ function main() {
           records.push({ file: file.relativePath, line: imported.line, source: imported.source, kind: imported.importKind, ...resolution });
         }
       } else if (extname(file.absolute) === ".py") {
+        auditedFiles.add(file.relativePath);
         const analysis = plugins.analyzeFile(file.absolute, content);
         for (const imported of analysis?.imports ?? []) {
           const resolution = resolvePythonImport(imported, file.absolute, projectRoot, fileSet);
@@ -283,7 +283,7 @@ function main() {
       projectRoot,
       ref: args.ref,
       commit,
-      inventory: { sourceFiles: sourceFiles.length, filesWithImportExtraction: records.length > 0 ? [...new Set(records.map(record => record.file))].length : 0, workspacePackages: [...workspacePackages.keys()].sort() },
+      inventory: { sourceFiles: sourceFiles.length, filesWithImportExtraction: auditedFiles.size, workspacePackages: [...workspacePackages.keys()].sort() },
       counts,
       unresolvedCauses: Object.fromEntries([...new Set(records.filter(x => x.cause).map(x => x.cause))].sort()
         .map(cause => [cause, records.filter(x => x.cause === cause).length])),
