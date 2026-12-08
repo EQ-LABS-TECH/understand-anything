@@ -3,12 +3,30 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectTsImports, fileCandidates, isAuditableSourceFile, resolvePythonImport, resolveTypeScriptImport, resolveWorkspaceExport, resolveGeneratedWorkspaceTarget } from "./import-audit-utils.mjs";
+import { collectWorkspacePackages, loadTsConfig, collectTsImports, fileCandidates, isAuditableSourceFile, resolvePythonImport, resolveTypeScriptImport, resolveWorkspaceExport, resolveGeneratedWorkspaceTarget } from "./import-audit-utils.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, "fixtures", "import-audit");
 const require = createRequire(join(here, "../../package.json"));
 const ts = require("typescript");
+
+describe("shared project import resolution context", () => {
+  it("discovers workspace packages for both repository and plugin workspaces", () => {
+    const projectRoot = resolve(here, "../../../../..");
+    const packages = collectWorkspacePackages(projectRoot);
+    expect(packages.has("@understand-anything/core")).toBe(true);
+    expect(packages.has("@understand-anything/skill")).toBe(true);
+  });
+
+  it("loads the nearest TypeScript configuration for a source file", () => {
+    const pluginRoot = resolve(here, "../..");
+    const projectRoot = resolve(pluginRoot, "../../..");
+    const sourceFile = join(pluginRoot, "packages", "core", "src", "index.ts");
+    const config = loadTsConfig(sourceFile, projectRoot);
+    expect(config.configPath).toContain("tsconfig.json");
+    expect(config.options).toBeDefined();
+  });
+});
 
 describe("import audit fixtures", () => {
   it("detects static imports, re-exports, dynamic imports and CommonJS requires", () => {
