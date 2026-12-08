@@ -74,6 +74,8 @@ jobs:
                 fi
 
                 echo "VITE_GRAPH_URL=${GRAPH_URL}" >> "${GITHUB_ENV}"
+                echo "VITE_SOURCE_REPOSITORY=https://github.com/${GITHUB_REPOSITORY}" >> "${GITHUB_ENV}"
+                echo "VITE_SOURCE_COMMIT=${SOURCE_SHA}" >> "${GITHUB_ENV}"
                 echo "Resolved graph generation ${GENERATION_ID} for ${SOURCE_SHA}."
                 MATCHED=true
                 break
