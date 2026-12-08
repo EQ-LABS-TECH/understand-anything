@@ -6,15 +6,15 @@
   --surface-dark: #10131d;
   --border: #e8e1ff;
   --border-soft: #eceef4;
-  --egonex-violet-deep: #35138f;
-  --egonex-violet: #582be8;
-  --egonex-violet-bright: #744bef;
-  --egonex-violet-light: #a996ff;
-  --egonex-violet-mist: #c2b6ff;
-  --egonex-gradient-primary: linear-gradient(90deg, #35138f 0%, #582be8 52%, #744bef 100%);
-  --egonex-gradient-on-dark: linear-gradient(90deg, #a996ff 0%, #8064f4 45%, #c2b6ff 100%);
-  --egonex-button-glow: 0 12px 28px rgba(88, 43, 232, 0.24);
-  --egonex-button-glow-hover: 0 16px 36px rgba(88, 43, 232, 0.34);
+  --brand-violet-deep: #35138f;
+  --brand-violet: #582be8;
+  --brand-violet-bright: #744bef;
+  --brand-violet-light: #a996ff;
+  --brand-violet-mist: #c2b6ff;
+  --brand-gradient-primary: linear-gradient(90deg, #35138f 0%, #582be8 52%, #744bef 100%);
+  --brand-gradient-on-dark: linear-gradient(90deg, #a996ff 0%, #8064f4 45%, #c2b6ff 100%);
+  --brand-button-glow: 0 12px 28px rgba(88, 43, 232, 0.24);
+  --brand-button-glow-hover: 0 16px 36px rgba(88, 43, 232, 0.34);
   --accent: #582be8;
   --accent-2: #582be8;
   --accent-3: #744bef;
@@ -29,11 +29,11 @@
   --shadow-soft: 0 30px 80px rgba(88, 43, 232, 0.12), 0 10px 30px rgba(15, 16, 32, 0.08);
   --shadow-card: 0 18px 42px rgba(80, 70, 120, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.86);
 
-  /* Egonex sweep: deep violet -> brand violet -> bright violet */
+  /* Brand sweep: deep violet -> primary violet -> bright violet */
   --grad-cool: #35138f;
   --grad-mid: #582be8;
   --grad-warm: #744bef;
-  --gradient: var(--egonex-gradient-primary);
+  --gradient: var(--brand-gradient-primary);
 
   --font-heading: 'Mazzard H', sans-serif;
   --font-body: 'Mazzard H', sans-serif;
