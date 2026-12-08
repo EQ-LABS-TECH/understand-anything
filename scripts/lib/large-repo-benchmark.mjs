@@ -36,9 +36,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(__dirname, '../..');
-export const REPORT_SCHEMA_VERSION = '1.0.0';
+export const REPORT_SCHEMA_VERSION = '1.1.0';
 export const REPORT_SCHEMA_URL =
-  'https://raw.githubusercontent.com/Egonex-AI/Understand-Anything/main/docs/benchmarks/large-repo-report-1.0.0.schema.json';
+  'https://raw.githubusercontent.com/Egonex-AI/Understand-Anything/main/docs/benchmarks/large-repo-report-1.1.0.schema.json';
 
 const WORKER = resolve(__dirname, 'benchmark-stage-worker.mjs');
 const SCAN_SCRIPT = resolve(
@@ -1078,6 +1078,7 @@ export function renderMarkdownReport(report) {
     metricRow('All scanned files batched', integrity.allScannedFilesBatched),
     metricRow('Structure coverage', integrity.structureCoverage),
     metricRow('Files skipped', integrity.filesSkipped),
+    metricRow('Files unreadable', integrity.filesUnreadable),
     metricRow('Failed batches', integrity.failedBatches),
     metricRow('Missing structure paths', integrity.missingStructurePaths),
     metricRow('Duplicate structure paths', integrity.duplicateStructurePaths),
@@ -1512,6 +1513,10 @@ export function buildBenchmarkIntegrity(
     (sum, summary) => sum + summary.filesSkipped,
     0,
   );
+  const filesUnreadable = structureSummaries.reduce(
+    (sum, summary) => sum + summary.filesUnreadable,
+    0,
+  );
   const missingStructurePaths = structureSummaries.reduce(
     (sum, summary) => sum + summary.missingStructurePaths,
     0,
@@ -1543,6 +1548,7 @@ export function buildBenchmarkIntegrity(
     structureFailures,
     callGraphFailures,
     filesSkipped,
+    filesUnreadable,
     failedBatches,
     missingStructurePaths,
     duplicateStructurePaths,
@@ -2036,6 +2042,11 @@ export async function runBenchmark(options, hooks = {}) {
       batchesFailed: failedBatches,
       filesAnalyzed: structureAggregate.filesAnalyzed,
       filesSkipped: structureAggregate.filesSkipped,
+      filesUnreadable: structureAggregate.filesUnreadable,
+      skippedFileSamples: structureAggregate.skippedFileSamples,
+      skippedFileSamplesTruncated:
+        structureAggregate.skippedFileSamplesTruncated ||
+        skippedFileDiagnosticResult?.truncated === true,
       structureSucceeded: structureAggregate.structureSucceeded,
       structureFailed: structureAggregate.structureFailed,
       callGraphSucceeded: structureAggregate.callGraphSucceeded,
