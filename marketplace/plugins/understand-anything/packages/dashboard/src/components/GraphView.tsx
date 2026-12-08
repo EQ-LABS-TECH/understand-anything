@@ -512,8 +512,18 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       );
     }
 
-    // Derive containers + bucket edges
+    // Keep file nodes as a layout basis, but do not render them in class view.
+    // Classes/functions are projected onto the same file/folder containers by filePath.
     const basisNodes = filteredGraphNodes.filter((n) => n.type === "file");
+    if (detailLevel === "class") {
+      filteredGraphNodes = filteredGraphNodes.filter((n) => n.type !== "file");
+      filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
+      filteredGraphEdges = filteredGraphEdges.filter(
+        (edge) => filteredNodeIds.has(edge.source) && filteredNodeIds.has(edge.target),
+      );
+    }
+
+    // Derive containers + bucket edges
     const basisIds = new Set(basisNodes.map((n) => n.id));
     const basisEdges = graph.edges.filter(
       (e) => basisIds.has(e.source) && basisIds.has(e.target),
@@ -534,6 +544,22 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // aggregation treats inter-(container,ungrouped) edges as cross-atom.
     for (const id of ungroupedSet) {
       nodeToContainer.set(id, id);
+    }
+    // Preserve cross-layer portal routing from file-level dependencies even
+    // though file nodes are hidden in class view.
+    if (detailLevel === "class") {
+      const containerByFilePath = new Map<string, string>();
+      for (const node of filteredGraphNodes) {
+        if (node.type !== "class" && node.type !== "function") continue;
+        if (!node.filePath) continue;
+        const containerId = nodeToContainer.get(node.id);
+        if (containerId) containerByFilePath.set(node.filePath, containerId);
+      }
+      for (const fileNode of basisNodes) {
+        if (!fileNode.filePath) continue;
+        const containerId = containerByFilePath.get(fileNode.filePath);
+        if (containerId) nodeToContainer.set(fileNode.id, containerId);
+      }
     }
     const { intraContainer, interContainerAggregated } = aggregateContainerEdges(
       filteredGraphEdges,
