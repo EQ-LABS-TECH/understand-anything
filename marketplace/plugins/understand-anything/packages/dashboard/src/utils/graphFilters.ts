@@ -4,7 +4,7 @@ import {
   EDGE_CATEGORY_MAP,
   NODE_TYPE_CATEGORY_MAP,
 } from "../store";
-import type { FilterState, NodeCategory, NodeType } from "../store";
+import type { Complexity, FilterState, NodeCategory, NodeType } from "../store";
 
 export function matchesNodeFilters(
   node: GraphNode,
@@ -16,7 +16,7 @@ export function matchesNodeFilters(
   const hasSelectedCategory = Object.values(categoryFilters).some(Boolean);
   const matchesNodeType = filters.nodeTypes.size === 0 || filters.nodeTypes.has(type);
   const matchesComplexity = filters.complexities.size === 0
-    || filters.complexities.has(node.complexity as FilterState["complexities"] extends Set<infer T> ? T : never);
+    || filters.complexities.has(node.complexity as Complexity);
   return matchesNodeType
     && (!hasSelectedCategory || !category || categoryFilters[category])
     && matchesComplexity;
