@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
-import { filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters } from "./graphFilters";
+import { expandCodeHierarchyNodeIds, filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters } from "./graphFilters";
 import { computePortals } from "./edgeAggregation";
 import type { FilterState, NodeCategory } from "../store";
 
@@ -28,6 +28,33 @@ const graph = {
   ],
 } as unknown as KnowledgeGraph;
 
+describe("code hierarchy expansion", () => {
+  const file = node("file-a", "file");
+  const cls = node("class-a", "class");
+  const method = node("function-method", "function");
+  const nested = node("function-nested", "function");
+  const topLevel = node("function-top", "function");
+  const nodes = [file, cls, method, nested, topLevel];
+  const byId = new Map(nodes.map((item) => [item.id, item]));
+  const edges = [
+    { source: file.id, target: cls.id, type: "contains" },
+    { source: cls.id, target: method.id, type: "contains" },
+    { source: method.id, target: nested.id, type: "contains" },
+    { source: file.id, target: topLevel.id, type: "contains" },
+    { source: method.id, target: topLevel.id, type: "calls" },
+  ];
+
+  it("expands files to classes without including functions when disabled", () => {
+    expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), false)].sort())
+      .toEqual(["file-a", "class-a"].sort());
+  });
+
+  it("recursively expands class methods and nested functions when enabled", () => {
+    expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), true)].sort())
+      .toEqual(["file-a", "class-a", "function-method", "function-top", "function-nested"].sort());
+  });
+});
+
 describe("class detail node selection", () => {
   const detailNodes = [
     node("file-a", "file"),
@@ -36,14 +63,14 @@ describe("class detail node selection", () => {
     node("service-a", "service"),
   ];
 
-  it("shows only classes when function expansion is disabled", () => {
+  it("shows files and classes when function expansion is disabled", () => {
     expect(filterClassDetailNodes(detailNodes, false).map((item) => item.id))
-      .toEqual(["class-a"]);
+      .toEqual(["file-a", "class-a"]);
   });
 
-  it("includes functions only when function expansion is enabled", () => {
+  it("shows files, classes, and functions when function expansion is enabled", () => {
     expect(filterClassDetailNodes(detailNodes, true).map((item) => item.id))
-      .toEqual(["class-a", "function-a"]);
+      .toEqual(["file-a", "class-a", "function-a"]);
   });
 });
 

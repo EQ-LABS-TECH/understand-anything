@@ -59,15 +59,55 @@ export function filterKnowledgeGraph(
 }
 
 /**
- * Class detail is a focused code-structure view: files are layout context,
- * not visible nodes. Functions are included only when explicitly enabled.
+ * Expand the code hierarchy from layer roots using real "contains" edges.
+ * Files remain roots; classes are included at class detail, and functions
+ * (including class methods and nested functions) only when explicitly enabled.
+ */
+export function expandCodeHierarchyNodeIds(
+  edges: GraphEdge[],
+  nodesById: ReadonlyMap<string, GraphNode>,
+  rootNodeIds: ReadonlySet<string>,
+  showFunctions: boolean,
+): Set<string> {
+  const expanded = new Set(rootNodeIds);
+  const queue = [...rootNodeIds];
+  const childrenByParent = new Map<string, string[]>();
+
+  // Index containment once so traversal is O(V + E), rather than scanning
+  // every edge again for each visited node.
+  for (const edge of edges) {
+    if (edge.type !== "contains") continue;
+    const children = childrenByParent.get(edge.source) ?? [];
+    children.push(edge.target);
+    childrenByParent.set(edge.source, children);
+  }
+
+  for (let index = 0; index < queue.length; index++) {
+    const parentId = queue[index];
+    for (const childId of childrenByParent.get(parentId) ?? []) {
+      const child = nodesById.get(childId);
+      if (!child) continue;
+      if (child.type !== "class" && !(showFunctions && child.type === "function")) continue;
+      if (expanded.has(child.id)) continue;
+      expanded.add(child.id);
+      queue.push(child.id);
+    }
+  }
+
+  return expanded;
+}
+
+/**
+ * Class detail preserves files and classes, with optional function expansion.
  */
 export function filterClassDetailNodes(
   nodes: GraphNode[],
   showFunctions: boolean,
 ): GraphNode[] {
   return nodes.filter((node) =>
-    node.type === "class" || (showFunctions && node.type === "function"),
+    node.type === "file"
+    || node.type === "class"
+    || (showFunctions && node.type === "function"),
   );
 }
 
