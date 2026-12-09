@@ -389,7 +389,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => {
       // Project overview is file-only: category "code" also includes classes
       // and functions, so it must not be toggleable at the root level.
-      if (state.navigationLevel === "overview" && category === "code") return state;
+      if (state.persona === "non-technical" && category === "code") return state;
 
       const nodeTypeFilters = {
         ...state.nodeTypeFilters,
@@ -418,7 +418,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   detailLevel: "file",
   setDetailLevel: (level) =>
     set((state) => {
-      if ((state.navigationLevel === "overview" || state.selectedNodeId === null) && level === "class") return state;
+      if (state.persona === "non-technical" && level === "class") return state;
       return {
         detailLevel: level,
         // Detail level changes which nodes are visible; cached positions stale.
@@ -434,7 +434,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   showFunctionsInClassView: false,
   toggleShowFunctionsInClassView: () =>
     set((state) => {
-      if (state.navigationLevel === "overview" || state.selectedNodeId === null || state.detailLevel !== "class") return state;
+      if (state.persona === "non-technical" || state.detailLevel !== "class") return state;
       return {
         showFunctionsInClassView: !state.showFunctionsInClassView,
         containerLayoutCache: new Map(),
@@ -765,6 +765,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   setPersona: (persona) =>
     set({
       persona,
+      ...(persona === "non-technical"
+        ? { detailLevel: "file" as const, showFunctionsInClassView: false }
+        : {}),
       // Persona changes filter node types, which shifts container.nodeIds.
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
