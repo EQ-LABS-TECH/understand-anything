@@ -64,6 +64,7 @@ export default function SearchBar() {
 
   const handleResultClick = useCallback(
     (nodeId: string) => {
+      if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect the exact search-result node before navigation.
       const selectedNode = nodeMap.get(nodeId);
       if (selectedNode) setSearchQuery(selectedNode.name);
       navigateToNodeInLayer(nodeId);
