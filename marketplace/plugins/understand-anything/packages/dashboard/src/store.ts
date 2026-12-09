@@ -418,7 +418,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   detailLevel: "file",
   setDetailLevel: (level) =>
     set((state) => {
-      if (state.navigationLevel === "overview" && level === "class") return state;
+      if ((state.navigationLevel === "overview" || state.selectedNodeId === null) && level === "class") return state;
       return {
         detailLevel: level,
         // Detail level changes which nodes are visible; cached positions stale.
@@ -434,7 +434,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   showFunctionsInClassView: false,
   toggleShowFunctionsInClassView: () =>
     set((state) => {
-      if (state.navigationLevel === "overview" || state.detailLevel !== "class") return state;
+      if (state.navigationLevel === "overview" || state.selectedNodeId === null || state.detailLevel !== "class") return state;
       return {
         showFunctionsInClassView: !state.showFunctionsInClassView,
         containerLayoutCache: new Map(),
@@ -489,6 +489,17 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       set({
         selectedNodeId: nodeId,
         nodeHistory: [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY),
+      });
+    } else if (nodeId === null) {
+      // Clearing the selection returns to the layer root: file-only detail.
+      set({
+        selectedNodeId: null,
+        detailLevel: "file",
+        showFunctionsInClassView: false,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
       });
     } else {
       set({ selectedNodeId: nodeId });
@@ -670,6 +681,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       navigationLevel: "layer-detail",
       activeLayerId: layerId,
       selectedNodeId: null,
+      detailLevel: "file",
+      showFunctionsInClassView: false,
       focusNodeId: null,
       codeViewerOpen: false,
       codeViewerNodeId: null,
