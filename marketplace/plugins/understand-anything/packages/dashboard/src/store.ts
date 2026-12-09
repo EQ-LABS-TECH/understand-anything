@@ -500,12 +500,46 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     // Some extracted symbols have a filePath but no complete "contains"
     // ancestry. Resolve their layer through the matching file node so search
     // navigation still reaches the canvas that can render the symbol.
-    const fileNode = targetNode?.filePath
+    const normalizeFilePath = (filePath: string) =>
+      filePath.replace(/\\/g, "/").replace(/^\.\//, "");
+    const targetFilePath = targetNode?.filePath
+      ? normalizeFilePath(targetNode.filePath)
+      : null;
+    const fileNode = targetFilePath
       ? graph.nodes.find(
-          (node) => node.type === "file" && node.filePath === targetNode.filePath,
+          (node) =>
+            node.type === "file"
+            && node.filePath
+            && normalizeFilePath(node.filePath) === targetFilePath,
         )
       : undefined;
+    // Resolve through incoming containment edges as well. This covers graphs
+    // where the layer index was built before a symbol's full ancestry could be
+    // inferred, while still preferring the symbol's own indexed layer.
+    const findAncestorLayer = (): string | undefined => {
+      const parentsByChild = new Map<string, string[]>();
+      for (const edge of graph.edges) {
+        if (edge.type !== "contains") continue;
+        const parents = parentsByChild.get(edge.target) ?? [];
+        parents.push(edge.source);
+        parentsByChild.set(edge.target, parents);
+      }
+      const queue = [nodeId];
+      const visited = new Set(queue);
+      for (let index = 0; index < queue.length; index++) {
+        for (const parentId of parentsByChild.get(queue[index]) ?? []) {
+          const parentLayerId = nodeIdToLayerId.get(parentId);
+          if (parentLayerId) return parentLayerId;
+          if (!visited.has(parentId)) {
+            visited.add(parentId);
+            queue.push(parentId);
+          }
+        }
+      }
+      return undefined;
+    };
     const layerId = nodeIdToLayerId.get(nodeId)
+      ?? findAncestorLayer()
       ?? (fileNode ? nodeIdToLayerId.get(fileNode.id) : undefined)
       ?? null;
     // Search navigation is resolved centrally from the semantic node type.
