@@ -515,9 +515,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     // detail level while still navigating to their containing layer.
     const nextDetailLevel = targetNode?.type === "function" || targetNode?.type === "class"
       ? "class"
-      : targetNode?.type === "file"
-        ? "file"
-        : detailLevel;
+      : "file";
     const nextShowFunctions = targetNode?.type === "function";
     const detailChanged =
       nextDetailLevel !== detailLevel || nextShowFunctions !== showFunctionsInClassView;
