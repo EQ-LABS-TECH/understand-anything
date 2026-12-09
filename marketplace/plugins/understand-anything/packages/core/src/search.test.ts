@@ -3,14 +3,15 @@ import { SearchEngine } from "./search.js";
 import type { GraphNode } from "./types.js";
 
 function node(overrides: Partial<GraphNode> & Pick<GraphNode, "id" | "name">): GraphNode {
+  const { id, name, ...rest } = overrides;
   return {
-    id: overrides.id,
-    name: overrides.name,
+    id,
+    name,
     type: "function",
     summary: "",
     tags: [],
     complexity: "simple",
-    ...overrides,
+    ...rest,
   };
 }
 
