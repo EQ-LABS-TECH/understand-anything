@@ -317,7 +317,7 @@ function DashboardContent({
   const toggleNodeTypeFilter = useDashboardStore((s) => s.toggleNodeTypeFilter);
   const detailLevel = useDashboardStore((s) => s.detailLevel);
   const navigationLevel = useDashboardStore((s) => s.navigationLevel);
-  const isRootContext = navigationLevel === "overview" || selectedNodeId === null;
+  const isOverviewPersona = persona === "non-technical";
   const setDetailLevel = useDashboardStore((s) => s.setDetailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const toggleShowFunctionsInClassView = useDashboardStore((s) => s.toggleShowFunctionsInClassView);
@@ -609,7 +609,7 @@ function DashboardContent({
                   <button
                     type="button"
                     onClick={() => setDetailLevel("class")}
-                    disabled={isRootContext}
+                    disabled={isOverviewPersona}
                     title={t.detailLevel.classesTitle}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       detailLevel === "class"
@@ -620,12 +620,12 @@ function DashboardContent({
                     {t.detailLevel.classes}
                   </button>
                 </div>
-                {(detailLevel === "class" || isRootContext) && (
+                {(detailLevel === "class" || isOverviewPersona) && (
                   <button
                     type="button"
                     onClick={toggleShowFunctionsInClassView}
                     title={t.detailLevel.fnTitle}
-                    disabled={isRootContext}
+                    disabled={isOverviewPersona}
                     className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       showFunctionsInClassView
                         ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
@@ -653,15 +653,15 @@ function DashboardContent({
                   key={cat.key}
                   type="button"
                   onClick={() => toggleNodeTypeFilter(cat.key)}
-                  disabled={navigationLevel === "overview" && cat.key === "code"}
-                  aria-disabled={navigationLevel === "overview" && cat.key === "code"}
+                  disabled={isOverviewPersona && cat.key === "code"}
+                  aria-disabled={isOverviewPersona && cat.key === "code"}
                   className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40 ${
                     nodeTypeFilters[cat.key] !== false
                       ? "border-border-medium bg-elevated text-text-secondary hover:text-text-primary"
                       : "border-transparent bg-transparent text-text-muted/40 line-through hover:text-text-muted"
                   }`}
-                  title={navigationLevel === "overview" && cat.key === "code"
-                    ? "Code filters are unavailable at project overview"
+                  title={isOverviewPersona && cat.key === "code"
+                    ? "Code filters are unavailable in Overview persona"
                     : `${nodeTypeFilters[cat.key] !== false ? "Hide" : "Show"} ${cat.label} nodes`}
                 >
                   <span
