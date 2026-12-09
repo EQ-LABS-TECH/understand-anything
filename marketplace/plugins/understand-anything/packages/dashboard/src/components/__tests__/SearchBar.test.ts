@@ -65,6 +65,18 @@ describe("search results navigation", () => {
     expect(selectionHandler).toContain("navigateToNodeInLayer(nodeId)");
   });
 
+  it("expands the selected node's container and raises it above the container", () => {
+    const detailGraph = graphViewSource.slice(
+      graphViewSource.indexOf("function useLayerDetailGraph"),
+      graphViewSource.indexOf("// ── Overview level"),
+    );
+
+    expect(detailGraph).toContain("topo.nodeToContainer.get(selectedNodeId)");
+    expect(detailGraph).toContain("expandContainer(containerId)");
+    expect(detailGraph).toContain("zIndex: selectedZIndex");
+    expect(detailGraph).toContain("const selectedZIndex = isSelected ? 1000 : 0");
+  });
+
   it("centers the selected node using its absolute position after layout settles", () => {
     const selectedNodeFitView = graphViewSource.slice(
       graphViewSource.indexOf("function SelectedNodeFitView"),
