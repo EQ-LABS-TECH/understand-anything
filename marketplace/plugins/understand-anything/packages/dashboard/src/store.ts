@@ -420,14 +420,14 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => {
       if (state.navigationLevel === "overview" && level === "class") return state;
       return {
-      detailLevel: level,
-      // Detail level changes which nodes are visible; cached positions stale.
-      // Reset fn toggle so it doesn't resurrect when re-entering class view.
-      showFunctionsInClassView: false,
-      containerLayoutCache: new Map(),
-      containerSizeMemory: new Map(),
-      expandedContainers: new Set(),
-      pendingFocusContainer: null,
+        detailLevel: level,
+        // Detail level changes which nodes are visible; cached positions stale.
+        // Reset fn toggle so it doesn't resurrect when re-entering class view.
+        showFunctionsInClassView: false,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
       };
     }),
 
@@ -436,11 +436,11 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => {
       if (state.navigationLevel === "overview" || state.detailLevel !== "class") return state;
       return {
-      showFunctionsInClassView: !state.showFunctionsInClassView,
-      containerLayoutCache: new Map(),
-      containerSizeMemory: new Map(),
-      expandedContainers: new Set(),
-      pendingFocusContainer: null,
+        showFunctionsInClassView: !state.showFunctionsInClassView,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
       };
     }),
 
@@ -465,6 +465,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       searchResults,
       filters: { ...get().filters, layerIds: new Set() },
       navigationLevel: "overview",
+      detailLevel: "file",
+      showFunctionsInClassView: false,
       activeLayerId: null,
       selectedNodeId: null,
       focusNodeId: null,
