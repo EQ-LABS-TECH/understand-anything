@@ -147,6 +147,31 @@ export default function SearchBar() {
 
   const showDropdown = dropdownOpen && searchQuery.trim() && searchResults.length > 0;
 
+  useEffect(() => {
+    logSearchNavigation("search.ui.state", {
+      query: searchQuery,
+      mode: searchMode,
+      dropdownOpen,
+      showDropdown: Boolean(showDropdown),
+      resultCount: searchResults.length,
+      mappedResultCount: searchResults.filter((result) => nodeMap.has(result.nodeId)).length,
+      missingNodeIds: searchResults
+        .filter((result) => !nodeMap.has(result.nodeId))
+        .slice(0, 30)
+        .map((result) => result.nodeId),
+      results: searchResults.slice(0, 30).map((result) => {
+        const node = nodeMap.get(result.nodeId);
+        return {
+          nodeId: result.nodeId,
+          foundInGraph: Boolean(node),
+          type: node?.type ?? null,
+          name: node?.name ?? null,
+          filePath: node?.filePath ?? null,
+        };
+      }),
+    });
+  }, [searchQuery, searchMode, searchResults, dropdownOpen, showDropdown, nodeMap]);
+
   return (
     <div ref={containerRef} className="relative z-50">
       <div className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-surface border-b border-border-subtle">
