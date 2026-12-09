@@ -228,7 +228,7 @@ function SelectedNodeFitView() {
           duration: 500,
           padding: 0.3,
           maxZoom: 1.2,
-          minZoom: 0.01,
+          minZoom: 0.4,
         });
         fittedRef.current = selectedNodeId;
         return;
