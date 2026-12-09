@@ -57,7 +57,8 @@ export class SearchEngine {
 
   /**
    * Literal, case-insensitive match against a node's name, qualified name,
-   * or stable id. Unlike fuzzy search, this never returns partial matches.
+   * or stable id. File nodes also match their basename without the extension.
+   * Unlike fuzzy search, this never returns partial matches.
    * Duplicate names are intentionally preserved and sorted by file location.
    */
   searchExact(query: string, options?: SearchOptions): SearchResult[] {
@@ -71,7 +72,12 @@ export class SearchEngine {
     return this.nodes
       .filter((node) => {
         if (allowedTypes && !allowedTypes.has(node.type)) return false;
-        return node.name.toLocaleLowerCase() === trimmed
+
+        const name = node.name.toLocaleLowerCase();
+        const matchesName = name === trimmed
+          || (node.type === "file" && name.replace(/\.[^./\\]+$/, "") === trimmed);
+
+        return matchesName
           || node.qualifiedName?.toLocaleLowerCase() === trimmed
           || node.id.toLocaleLowerCase() === trimmed;
       })
