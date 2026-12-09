@@ -1061,6 +1061,7 @@ function useLayerDetailGraph() {
   const affectedNodeIds = useDashboardStore((s) => s.affectedNodeIds);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
   const selectNode = useDashboardStore((s) => s.selectNode);
+  const expandContainer = useDashboardStore((s) => s.expandContainer);
 
   const handleNodeSelect = useCallback(
     (nodeId: string) => selectNode(nodeId),
