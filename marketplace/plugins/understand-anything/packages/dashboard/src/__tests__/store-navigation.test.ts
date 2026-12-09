@@ -86,15 +86,42 @@ describe("project overview file-only controls", () => {
     expect(state.showFunctionsInClassView).toBe(false);
   });
 
-  it("keeps class and function controls available inside a layer", () => {
+  it("keeps the layer root file-only until a node is selected", () => {
     useDashboardStore.getState().setGraph(graph());
     useDashboardStore.getState().drillIntoLayer("layer:a");
     useDashboardStore.getState().setDetailLevel("class");
     useDashboardStore.getState().toggleShowFunctionsInClassView();
 
+    const rootState = useDashboardStore.getState();
+    expect(rootState.navigationLevel).toBe("layer-detail");
+    expect(rootState.activeLayerId).toBe("layer:a");
+    expect(rootState.selectedNodeId).toBeNull();
+    expect(rootState.detailLevel).toBe("file");
+    expect(rootState.showFunctionsInClassView).toBe(false);
+
+    useDashboardStore.getState().selectNode("a1");
+    useDashboardStore.getState().setDetailLevel("class");
+    useDashboardStore.getState().toggleShowFunctionsInClassView();
+
+    const detailState = useDashboardStore.getState();
+    expect(detailState.selectedNodeId).toBe("a1");
+    expect(detailState.detailLevel).toBe("class");
+    expect(detailState.showFunctionsInClassView).toBe(true);
+  });
+
+  it("returns to file-only detail when the layer selection is cleared", () => {
+    useDashboardStore.getState().setGraph(graph());
+    useDashboardStore.getState().drillIntoLayer("layer:a");
+    useDashboardStore.getState().selectNode("a1");
+    useDashboardStore.getState().setDetailLevel("class");
+    useDashboardStore.getState().toggleShowFunctionsInClassView();
+
+    useDashboardStore.getState().selectNode(null);
+
     const state = useDashboardStore.getState();
-    expect(state.detailLevel).toBe("class");
-    expect(state.showFunctionsInClassView).toBe(true);
+    expect(state.selectedNodeId).toBeNull();
+    expect(state.detailLevel).toBe("file");
+    expect(state.showFunctionsInClassView).toBe(false);
   });
 });
 
