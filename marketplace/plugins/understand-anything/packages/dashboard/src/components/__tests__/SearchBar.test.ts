@@ -31,8 +31,9 @@ describe("search results navigation", () => {
 
 
   it("exposes exact and fuzzy modes while keeping semantic unavailable without embeddings", () => {
-    expect(searchBarSource).toContain('setSearchMode("exact")');
-    expect(searchBarSource).toContain('setSearchMode("fuzzy")');
+    expect(searchBarSource).toContain('handleSearchModeChange("exact")');
+    expect(searchBarSource).toContain('handleSearchModeChange("fuzzy")');
+    expect(searchBarSource).toContain('setSearchMode(mode)');
     expect(searchBarSource).toContain('disabled');
     expect(searchBarSource).toContain("Semantic search is unavailable until query embeddings are configured.");
   });
