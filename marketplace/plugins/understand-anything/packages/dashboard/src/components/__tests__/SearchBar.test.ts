@@ -50,6 +50,15 @@ describe("search results navigation", () => {
     expect(searchBarSource).toContain('handleSearchModeChange("fuzzy")');
   });
 
+  it("provides a clear action that resets the query and keeps the input focused", () => {
+    expect(searchBarSource).toContain("const handleClearSearch = useCallback");
+    expect(searchBarSource).toContain('setSearchQuery("")');
+    expect(searchBarSource).toContain('data-testid="search-clear"');
+    expect(searchBarSource).toContain('aria-label="Clear search"');
+    expect(searchBarSource).toContain("inputRef.current?.focus()");
+    expect(searchBarSource).toContain('max-w-md');
+  });
+
   it("shows the file location to distinguish nodes with identical names", () => {
     expect(searchBarSource).toContain("node.filePath ?? node.qualifiedName ?? node.id");
     expect(searchBarSource).toContain("node.lineRange[0]");
