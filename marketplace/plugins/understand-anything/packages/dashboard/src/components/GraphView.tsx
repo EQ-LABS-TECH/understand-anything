@@ -355,7 +355,7 @@ function useOverviewGraph() {
     const baseNodes = clusterNodes as unknown as Node[];
     const elkInput = nodesToElkInput(baseNodes, flowEdges, dims);
     setLayoutStatus("computing");
-    applyElkLayout(elkInput, { strict: import.meta.env.DEV })
+    applyElkLayout(elkInput, { strict: import.meta.env.DEV, phase: "overview" })
       .then(({ positioned, issues }) => {
         if (!run.isCurrent()) return;
         if (issues.length > 0) {
@@ -812,7 +812,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     };
 
     setLayoutStatus("computing");
-    applyElkLayout(elkInput, { strict: import.meta.env.DEV })
+    applyElkLayout(elkInput, { strict: import.meta.env.DEV, phase: "layer-detail-stage1" })
       .then(({ positioned, issues }) => {
         if (!run.isCurrent()) return;
         if (issues.length > 0) {
@@ -900,6 +900,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         try {
           const { positioned, issues } = await applyElkLayout(stage2Input, {
             strict: import.meta.env.DEV,
+            phase: "layer-detail-stage2",
           });
           const childPositions = new Map<string, { x: number; y: number }>();
           let maxX = 0;
