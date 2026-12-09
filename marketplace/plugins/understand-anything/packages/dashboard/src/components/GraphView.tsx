@@ -220,6 +220,7 @@ function SelectedNodeFitView() {
     const tick = () => {
       if (cancelled || ++frame > 240) return;
       const internal = getInternalNode(selectedNodeId);
+      if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect whether the selected symbol exists as a measured React Flow node.
       const width = internal?.measured?.width ?? 0;
       const height = internal?.measured?.height ?? 0;
       const absolute = internal?.internals?.positionAbsolute;
@@ -501,6 +502,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     });
 
 
+    if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect whether the selected symbol survived hierarchy expansion and filters.
     let filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
 
     let filteredGraphEdges = graph.edges.filter(
@@ -548,6 +550,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       "Cluster",
       { nodes: basisNodes, edges: basisEdges },
     );
+    if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect container membership for the selected symbol.
     const ungroupedSet = new Set(ungrouped);
     const nodeToContainer = new Map<string, string>();
     for (const c of containers) {
@@ -1109,6 +1112,7 @@ function useLayerDetailGraph() {
         } as Node);
       }
     }
+    if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect Stage 2 children immediately before React Flow receives them.
     return out;
   }, [
     expandedContainers,
