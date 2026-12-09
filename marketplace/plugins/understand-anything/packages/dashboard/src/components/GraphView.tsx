@@ -216,11 +216,19 @@ function SelectedNodeFitView() {
     let frame = 0;
     let stableFrames = 0;
     let previousPosition = "";
+    let debugFocusBreakpointHit = false;
 
     const tick = () => {
       if (cancelled || ++frame > 240) return;
       const internal = getInternalNode(selectedNodeId);
-      if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect whether the selected symbol exists as a measured React Flow node.
+      if (
+        !debugFocusBreakpointHit
+        && (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1")
+        && (internal || frame === 1)
+      ) {
+        debugFocusBreakpointHit = true;
+        debugger; // Inspect whether the selected symbol exists as a measured React Flow node.
+      }
       const width = internal?.measured?.width ?? 0;
       const height = internal?.measured?.height ?? 0;
       const absolute = internal?.internals?.positionAbsolute;
