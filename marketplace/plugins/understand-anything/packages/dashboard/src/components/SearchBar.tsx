@@ -140,7 +140,7 @@ export default function SearchBar() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Close dropdown on outside click.
+  // Close dropdown after clicking anywhere outside the search component.
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -148,8 +148,8 @@ export default function SearchBar() {
         setActiveIndex(-1);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
   const showDropdown = dropdownOpen && searchQuery.trim() && searchResults.length > 0;
