@@ -11,9 +11,27 @@ import type { ReactFlowInstance } from "@xyflow/react";
 
 export type Persona = "non-technical" | "junior" | "experienced";
 export type NavigationLevel = "overview" | "layer-detail";
-export type NodeType = "file" | "function" | "class" | "module" | "concept" | "config" | "document" | "service" | "table" | "endpoint" | "pipeline" | "schema" | "resource" | "domain" | "flow" | "step" | "article" | "entity" | "topic" | "claim" | "source" | "page" | "screen" | "component" | "componentSet" | "instance" | "token";
-export type Complexity = "simple" | "moderate" | "complex";
-export type EdgeCategory = "structural" | "behavioral" | "data-flow" | "dependencies" | "semantic" | "infrastructure" | "domain" | "knowledge" | "design";
+
+const NODE_TYPE_VALUES = [
+  "file", "function", "class", "module", "concept", "config", "document",
+  "service", "table", "endpoint", "pipeline", "schema", "resource", "domain",
+  "flow", "step", "article", "entity", "topic", "claim", "source", "page",
+  "screen", "component", "componentSet", "instance", "token",
+] as const;
+export type NodeType = (typeof NODE_TYPE_VALUES)[number];
+export const ALL_NODE_TYPES: NodeType[] = [...NODE_TYPE_VALUES];
+
+const COMPLEXITY_VALUES = ["simple", "moderate", "complex"] as const;
+export type Complexity = (typeof COMPLEXITY_VALUES)[number];
+export const ALL_COMPLEXITIES: Complexity[] = [...COMPLEXITY_VALUES];
+
+const EDGE_CATEGORY_VALUES = [
+  "structural", "behavioral", "data-flow", "dependencies", "semantic",
+  "infrastructure", "domain", "knowledge", "design",
+] as const;
+export type EdgeCategory = (typeof EDGE_CATEGORY_VALUES)[number];
+export const ALL_EDGE_CATEGORIES: EdgeCategory[] = [...EDGE_CATEGORY_VALUES];
+
 export type ViewMode = "structural" | "domain" | "knowledge";
 export type DetailLevel = "file" | "class";
 
@@ -23,10 +41,6 @@ export interface FilterState {
   layerIds: Set<string>;
   edgeCategories: Set<EdgeCategory>;
 }
-
-export const ALL_NODE_TYPES: NodeType[] = ["file", "function", "class", "module", "concept", "config", "document", "service", "table", "endpoint", "pipeline", "schema", "resource", "domain", "flow", "step", "article", "entity", "topic", "claim", "source", "page", "screen", "component", "componentSet", "instance", "token"];
-export const ALL_COMPLEXITIES: Complexity[] = ["simple", "moderate", "complex"];
-export const ALL_EDGE_CATEGORIES: EdgeCategory[] = ["structural", "behavioral", "data-flow", "dependencies", "semantic", "infrastructure", "domain", "knowledge", "design"];
 
 export const EDGE_CATEGORY_MAP: Record<EdgeCategory, string[]> = {
   structural: ["imports", "exports", "contains", "inherits", "implements"],
@@ -42,11 +56,12 @@ export const EDGE_CATEGORY_MAP: Record<EdgeCategory, string[]> = {
 
 export const DOMAIN_EDGE_TYPES = EDGE_CATEGORY_MAP.domain;
 
+// Empty selections represent the neutral "Any" state for each dimension.
 const DEFAULT_FILTERS: FilterState = {
-  nodeTypes: new Set<NodeType>(ALL_NODE_TYPES),
-  complexities: new Set<Complexity>(ALL_COMPLEXITIES),
+  nodeTypes: new Set<NodeType>(),
+  complexities: new Set<Complexity>(),
   layerIds: new Set<string>(),
-  edgeCategories: new Set<EdgeCategory>(ALL_EDGE_CATEGORIES),
+  edgeCategories: new Set<EdgeCategory>(),
 };
 
 /** Categories used for node type filter toggles. Single source of truth for NodeCategory. */
@@ -112,6 +127,32 @@ function buildGraphIndexes(graph: KnowledgeGraph): {
       set.add(layer.id);
     }
   }
+
+  // Searchable code symbols are descendants of layer file roots, not
+  // necessarily direct layer members. Inherit their navigation layer through
+  // real containment edges without changing direct layer-membership indexes.
+  const childrenByParent = new Map<string, string[]>();
+  for (const edge of graph.edges) {
+    if (edge.type !== "contains") continue;
+    const children = childrenByParent.get(edge.source) ?? [];
+    children.push(edge.target);
+    childrenByParent.set(edge.source, children);
+  }
+  for (const layer of graph.layers) {
+    const queue = [...layer.nodeIds];
+    const visited = new Set(queue);
+    for (let index = 0; index < queue.length; index++) {
+      const parentId = queue[index];
+      for (const childId of childrenByParent.get(parentId) ?? []) {
+        const existingLayerId = nodeIdToLayerId.get(childId);
+        if (!existingLayerId) nodeIdToLayerId.set(childId, layer.id);
+        if ((existingLayerId ?? layer.id) !== layer.id || visited.has(childId)) continue;
+        visited.add(childId);
+        queue.push(childId);
+      }
+    }
+  }
+
   return { nodesById, nodeIdToLayerId, nodeIdToLayerIds };
 }
 
@@ -353,9 +394,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       const selectedCategories = (Object.keys(nodeTypeFilters) as NodeCategory[])
         .filter((item) => nodeTypeFilters[item]);
       // No category selected means no category restriction: show the full graph.
-      const nodeTypes = selectedCategories.length === 0
-        ? new Set<NodeType>(ALL_NODE_TYPES)
-        : new Set<NodeType>(selectedCategories.flatMap((item) => NODE_TYPES_BY_CATEGORY[item]));
+      const nodeTypes = new Set<NodeType>(
+        selectedCategories.flatMap((item) => NODE_TYPES_BY_CATEGORY[item]),
+      );
 
       return {
         nodeTypeFilters,
@@ -408,7 +449,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       nodeIdToLayerIds,
       searchEngine,
       searchResults,
-      filters: { ...get().filters, layerIds: new Set(graph.layers.map((layer) => layer.id)) },
+      filters: { ...get().filters, layerIds: new Set() },
       navigationLevel: "overview",
       activeLayerId: null,
       selectedNodeId: null,
@@ -443,9 +484,28 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   navigateToNodeInLayer: (nodeId) => {
-    const { graph, selectedNodeId, nodeHistory, nodeIdToLayerId, activeLayerId } = get();
+    const {
+      graph,
+      nodesById,
+      selectedNodeId,
+      nodeHistory,
+      nodeIdToLayerId,
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      filters,
+    } = get();
     if (!graph) return;
     const layerId = nodeIdToLayerId.get(nodeId) ?? null;
+    const targetNode = nodesById.get(nodeId);
+    const needsClassDetail = targetNode?.type === "class" || targetNode?.type === "function";
+    const nextDetailLevel = needsClassDetail ? "class" : detailLevel;
+    const nextShowFunctions = targetNode?.type === "function" || showFunctionsInClassView;
+    const detailChanged =
+      nextDetailLevel !== detailLevel || nextShowFunctions !== showFunctionsInClassView;
+    const nextFilters = layerId && !filters.layerIds.has(layerId)
+      ? { ...filters, layerIds: new Set([...filters.layerIds, layerId]) }
+      : filters;
     const newHistory =
       selectedNodeId && nodeId !== selectedNodeId
         ? [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY)
@@ -459,11 +519,22 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         ...layerNav,
         selectedNodeId: nodeId,
         focusNodeId: null,
+        detailLevel: nextDetailLevel,
+        showFunctionsInClassView: nextShowFunctions,
+        filters: nextFilters,
         codeViewerOpen: false,
         codeViewerNodeId: null,
         codeViewerExpanded: false,
         nodeHistory: newHistory,
         ...layerResetIfChanged(layerNav, activeLayerId),
+        ...(detailChanged && layerId === activeLayerId
+          ? {
+              containerLayoutCache: new Map(),
+              containerSizeMemory: new Map(),
+              expandedContainers: new Set(),
+              pendingFocusContainer: null,
+            }
+          : {}),
       });
     } else {
       set({
@@ -645,15 +716,14 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   }),
 
   resetFilters: () => {
-    const graph = get().graph;
     set({
       filters: {
-        nodeTypes: new Set<NodeType>(ALL_NODE_TYPES),
-        complexities: new Set<Complexity>(ALL_COMPLEXITIES),
-        layerIds: new Set(graph?.layers.map((layer) => layer.id) ?? []),
-        edgeCategories: new Set<EdgeCategory>(ALL_EDGE_CATEGORIES),
+        nodeTypes: new Set<NodeType>(),
+        complexities: new Set<Complexity>(),
+        layerIds: new Set<string>(),
+        edgeCategories: new Set<EdgeCategory>(),
       },
-      nodeTypeFilters: { code: true, config: true, docs: true, infra: true, data: true, domain: true, knowledge: true },
+      nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false },
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
@@ -662,11 +732,11 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   hasActiveFilters: () => {
-    const { filters, graph } = get();
-    return filters.nodeTypes.size !== ALL_NODE_TYPES.length
-      || filters.complexities.size !== ALL_COMPLEXITIES.length
-      || filters.layerIds.size !== (graph?.layers.length ?? 0)
-      || filters.edgeCategories.size !== ALL_EDGE_CATEGORIES.length;
+    const { filters } = get();
+    return filters.nodeTypes.size > 0
+      || filters.complexities.size > 0
+      || filters.layerIds.size > 0
+      || filters.edgeCategories.size > 0;
   },
 
   startTour: () => {

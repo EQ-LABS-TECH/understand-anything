@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import type { GraphIssue } from "@understand-anything/core/schema";
 import { useDashboardStore } from "../store";
+import type { GraphSource } from "../utils/graph-source";
 import { useI18n } from "../contexts/I18nContext";
 import GraphView from "./GraphView";
 import DomainGraphView from "./DomainGraphView";
@@ -29,6 +30,9 @@ interface Props {
   allIssues: GraphIssue[];
   graphFreshness: DashboardFreshnessReport | null;
   shortcuts: import("../hooks/useKeyboardShortcuts").KeyboardShortcut[];
+  graphSource: GraphSource;
+  onGraphSourceChange: (source: GraphSource) => void;
+  showGraphSourceControl: boolean;
 }
 
 export default function MobileLayout({
@@ -39,6 +43,9 @@ export default function MobileLayout({
   allIssues,
   graphFreshness,
   shortcuts,
+  graphSource,
+  onGraphSourceChange,
+  showGraphSourceControl,
 }: Props) {
   const graph = useDashboardStore((s) => s.graph);
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
@@ -104,6 +111,26 @@ export default function MobileLayout({
         <h1 className="font-heading text-base flex-1 min-w-0 truncate text-center text-text-primary tracking-wide">
           {graph?.project.name ?? t.common.appName}
         </h1>
+
+        {showGraphSourceControl && (
+          <div className="flex items-center gap-1 shrink-0">
+            <select
+              aria-label="Graph source"
+              value={graphSource}
+              onChange={(event) => onGraphSourceChange(event.target.value as GraphSource)}
+              className="max-w-[88px] rounded-md border border-border-medium bg-elevated px-1.5 py-1 text-[11px] text-text-secondary"
+              title="Switch between the local graph and the published demo graph"
+            >
+              <option value="local">Local</option>
+              <option value="remote">Published</option>
+            </select>
+            {graph?.project.gitCommitHash && (
+              <span className="text-[9px] text-text-muted" title={graph.project.gitCommitHash}>
+                {graph.project.gitCommitHash.slice(0, 7)}
+              </span>
+            )}
+          </div>
+        )}
 
         <button
           type="button"
@@ -210,7 +237,7 @@ export default function MobileLayout({
           >
             <Suspense fallback={null}>
               <CodeViewer
-                accessToken={accessToken}
+                accessToken={graphSource === "remote" ? "__demo__" : accessToken}
                 presentation="modal"
                 onClose={closeCodeViewer}
               />

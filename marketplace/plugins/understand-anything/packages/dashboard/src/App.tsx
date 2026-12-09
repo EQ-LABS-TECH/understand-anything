@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo, useCallback, lazy, Suspense } from "react
 import { validateGraph } from "@understand-anything/core/schema";
 import type { GraphIssue } from "@understand-anything/core/schema";
 import { useDashboardStore } from "./store";
+import { resolveGraphAssetUrl, type GraphSource } from "./utils/graph-source";
 import GraphView from "./components/GraphView";
 import DomainGraphView from "./components/DomainGraphView";
 import KnowledgeGraphView from "./components/KnowledgeGraphView";
@@ -43,6 +44,20 @@ const OnboardingOverlay = lazy(() => import("./components/OnboardingOverlay"));
 
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
 const SESSION_TOKEN_KEY = "understand-anything-token";
+
+function resolveInitialGraphSource(): GraphSource {
+  if (DEMO_MODE) return "remote";
+  return new URLSearchParams(window.location.search).get("graphSource") === "remote"
+    ? "remote"
+    : "local";
+}
+
+function changeGraphSource(source: GraphSource): void {
+  const url = new URL(window.location.href);
+  if (source === "remote") url.searchParams.set("graphSource", "remote");
+  else url.searchParams.delete("graphSource");
+  window.location.assign(url.toString());
+}
 const ONBOARDING_DISMISSED_KEY = "ua-onboarding-dismissed-v1";
 type SidebarTab = "info" | "files";
 
@@ -53,8 +68,8 @@ function shouldShowOnboarding(): boolean {
   return window.localStorage.getItem(ONBOARDING_DISMISSED_KEY) !== "1";
 }
 
-/** Resolve data file URL — in demo mode, use env var URLs; otherwise use local paths with token. */
-function dataUrl(fileName: string, token: string | null): string {
+/** Resolve data URLs for the demo build or the selected local/remote graph source. */
+function dataUrl(fileName: string, token: string | null, graphSource: GraphSource = "local"): string {
   if (DEMO_MODE) {
     const envMap: Record<string, string | undefined> = {
       "knowledge-graph.json": import.meta.env.VITE_GRAPH_URL,
@@ -69,8 +84,7 @@ function dataUrl(fileName: string, token: string | null): string {
     const base = import.meta.env.BASE_URL || "/";
     return `${base.endsWith("/") ? base : `${base}/`}${fileName}`;
   }
-  const path = `/${fileName}`;
-  return token ? `${path}?token=${encodeURIComponent(token)}` : path;
+  return resolveGraphAssetUrl(fileName, graphSource, token, import.meta.env.VITE_REMOTE_GRAPH_URL);
 }
 
 /**
@@ -104,7 +118,7 @@ function App() {
 
   // In demo mode, skip token gate entirely
   if (DEMO_MODE) {
-    return <Dashboard accessToken="__demo__" />;
+    return <Dashboard accessToken="__demo__" graphSource="remote" />;
   }
 
   // Show the token gate when no token is available
@@ -112,10 +126,10 @@ function App() {
     return <TokenGate onTokenValid={handleTokenValid} />;
   }
 
-  return <Dashboard accessToken={accessToken} />;
+  return <Dashboard accessToken={accessToken} graphSource={resolveInitialGraphSource()} />;
 }
 
-function Dashboard({ accessToken }: { accessToken: string }) {
+function Dashboard({ accessToken, graphSource }: { accessToken: string; graphSource: GraphSource }) {
   const setGraph = useDashboardStore((s) => s.setGraph);
   const setDomainGraph = useDashboardStore((s) => s.setDomainGraph);
   const setDiffOverlay = useDashboardStore((s) => s.setDiffOverlay);
@@ -127,22 +141,22 @@ function Dashboard({ accessToken }: { accessToken: string }) {
   const [outputLanguage, setOutputLanguage] = useState<string | undefined>();
 
   useEffect(() => {
-    fetch(dataUrl("meta.json", accessToken))
+    fetch(dataUrl("meta.json", accessToken, graphSource))
       .then((r) => (r.ok ? r.json() : null))
       .then((meta) => {
         if (meta?.theme) setMetaTheme(meta.theme);
       })
       .catch(() => {});
-    fetch(dataUrl("config.json", accessToken))
+    fetch(dataUrl("config.json", accessToken, graphSource))
       .then((r) => (r.ok ? r.json() : null))
       .then((config) => {
         if (config?.outputLanguage) setOutputLanguage(config.outputLanguage);
       })
       .catch(() => {});
-  }, []);
+  }, [accessToken, graphSource]);
 
   useEffect(() => {
-    fetch(dataUrl("knowledge-graph.json", accessToken))
+    fetch(dataUrl("knowledge-graph.json", accessToken, graphSource))
       .then(async (res) => {
         // Guard res.ok before parsing (matching the meta.json/config.json/
         // diff-overlay.json/domain-graph.json fetches in this file). Without
@@ -191,10 +205,11 @@ function Dashboard({ accessToken }: { accessToken: string }) {
         console.error("Failed to load knowledge graph:", err);
         setLoadError(`Failed to load knowledge graph: ${err instanceof Error ? err.message : String(err)}`);
       });
-  }, [setGraph]);
+  }, [setGraph, accessToken, graphSource]);
 
   useEffect(() => {
     if (
+      graphSource === "remote" ||
       !shouldRequestFreshness(
         DEMO_MODE,
         import.meta.env.VITE_STALENESS_URL,
@@ -208,15 +223,15 @@ function Dashboard({ accessToken }: { accessToken: string }) {
       target: window,
       load: (signal) =>
         requestFreshnessReport(
-          dataUrl("staleness.json", accessToken),
+          dataUrl("staleness.json", accessToken, graphSource),
           signal,
         ),
       onResult: setGraphFreshness,
     });
-  }, [accessToken]);
+  }, [accessToken, graphSource]);
 
   useEffect(() => {
-    fetch(dataUrl("diff-overlay.json", accessToken))
+    fetch(dataUrl("diff-overlay.json", accessToken, graphSource))
       .then((res) => {
         if (!res.ok) return null;
         return res.json();
@@ -237,10 +252,10 @@ function Dashboard({ accessToken }: { accessToken: string }) {
         }
       })
       .catch(() => {});
-  }, [setDiffOverlay]);
+  }, [setDiffOverlay, accessToken, graphSource]);
 
   useEffect(() => {
-    fetch(dataUrl("domain-graph.json", accessToken))
+    fetch(dataUrl("domain-graph.json", accessToken, graphSource))
       .then((res) => {
         if (!res.ok) return null;
         return res.json();
@@ -255,7 +270,7 @@ function Dashboard({ accessToken }: { accessToken: string }) {
         }
       })
       .catch(() => {});
-  }, [setDomainGraph]);
+  }, [setDomainGraph, accessToken, graphSource]);
 
   return (
     <I18nProvider language={outputLanguage ?? "en"}>
@@ -265,6 +280,8 @@ function Dashboard({ accessToken }: { accessToken: string }) {
           loadError={loadError}
           graphIssues={graphIssues}
           graphFreshness={graphFreshness}
+          graphSource={graphSource}
+          onGraphSourceChange={changeGraphSource}
         />
       </ThemeProvider>
     </I18nProvider>
@@ -276,11 +293,15 @@ function DashboardContent({
   loadError,
   graphIssues,
   graphFreshness,
+  graphSource,
+  onGraphSourceChange,
 }: {
   accessToken: string;
   loadError: string | null;
   graphIssues: GraphIssue[];
   graphFreshness: DashboardFreshnessReport | null;
+  graphSource: GraphSource;
+  onGraphSourceChange: (source: GraphSource) => void;
 }) {
   const graph = useDashboardStore((s) => s.graph);
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
@@ -491,6 +512,9 @@ function DashboardContent({
         allIssues={allIssues}
         graphFreshness={graphFreshness}
         shortcuts={shortcuts}
+        graphSource={graphSource}
+        onGraphSourceChange={changeGraphSource}
+        showGraphSourceControl={!DEMO_MODE}
       />
     );
   }
@@ -504,6 +528,26 @@ function DashboardContent({
           <h1 className="font-heading text-base sm:text-lg text-text-primary tracking-wide truncate max-w-[160px] sm:max-w-[220px] lg:max-w-none">
             {graph?.project.name ?? t.common.appName}
           </h1>
+          {!DEMO_MODE && (
+            <label className="flex items-center gap-1.5 text-[10px] text-text-muted shrink-0">
+              <span className="sr-only">Graph source</span>
+              <select
+                aria-label="Graph source"
+                value={graphSource}
+                onChange={(event) => onGraphSourceChange(event.target.value as GraphSource)}
+                className="max-w-[112px] rounded-md border border-border-medium bg-elevated px-2 py-1 text-xs text-text-secondary"
+                title="Switch between the local graph and the published demo graph"
+              >
+                <option value="local">Local</option>
+                <option value="remote">Published</option>
+              </select>
+              {graph?.project.gitCommitHash && (
+                <span title={graph.project.gitCommitHash}>
+                  {graph.project.gitCommitHash.slice(0, 7)}
+                </span>
+              )}
+            </label>
+          )}
           <div className="w-px h-5 bg-border-subtle hidden sm:block" />
           <PersonaSelector />
           {graph && !isKnowledgeGraph && domainGraph && (
@@ -716,7 +760,7 @@ function DashboardContent({
         {codeViewerOpen && !codeViewerExpanded && (
           <div className="absolute bottom-0 left-0 right-0 h-[40vh] bg-surface border-t border-border-subtle animate-slide-up z-20 overflow-hidden">
             <Suspense fallback={null}>
-              <CodeViewer accessToken={accessToken} onExpand={expandCodeViewer} />
+              <CodeViewer accessToken={graphSource === "remote" ? "__demo__" : accessToken} onExpand={expandCodeViewer} />
             </Suspense>
           </div>
         )}
@@ -734,7 +778,7 @@ function DashboardContent({
           >
             <Suspense fallback={null}>
               <CodeViewer
-                accessToken={accessToken}
+                accessToken={graphSource === "remote" ? "__demo__" : accessToken}
                 presentation="modal"
                 onClose={collapseCodeViewer}
               />

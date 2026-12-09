@@ -4,7 +4,8 @@ import {
   EDGE_CATEGORY_MAP,
   NODE_TYPE_CATEGORY_MAP,
 } from "../store";
-import type { FilterState, NodeCategory, NodeType } from "../store";
+import type { Complexity, FilterState, NodeCategory, NodeType } from "../store";
+import { matchesOptionalSelection, matchesSelection } from "./filter-contract";
 
 export function matchesNodeFilters(
   node: GraphNode,
@@ -14,16 +15,29 @@ export function matchesNodeFilters(
   const type = node.type as NodeType;
   const category = NODE_TYPE_CATEGORY_MAP[type];
   const hasSelectedCategory = Object.values(categoryFilters).some(Boolean);
-  return filters.nodeTypes.has(type)
+  const matchesNodeType = matchesSelection(type, filters.nodeTypes);
+  const matchesComplexity = matchesOptionalSelection(
+    node.complexity as Complexity | undefined,
+    filters.complexities,
+  );
+  return matchesNodeType
     && (!hasSelectedCategory || !category || categoryFilters[category])
-    && filters.complexities.has(node.complexity);
+    && matchesComplexity;
+}
+
+/** Empty layer selection is the neutral "Any" state. */
+export function matchesLayerFilter(
+  layerId: string,
+  selectedLayerIds: ReadonlySet<string>,
+): boolean {
+  return matchesSelection(layerId, selectedLayerIds);
 }
 
 export function matchesEdgeFilters(edge: GraphEdge, filters: FilterState): boolean {
-  if (filters.edgeCategories.size === ALL_EDGE_CATEGORIES.length) return true;
-  return [...filters.edgeCategories].some((category) =>
-    EDGE_CATEGORY_MAP[category].includes(edge.type),
+  const category = ALL_EDGE_CATEGORIES.find((candidate) =>
+    EDGE_CATEGORY_MAP[candidate].includes(edge.type),
   );
+  return matchesOptionalSelection(category, filters.edgeCategories);
 }
 
 export function filterKnowledgeGraph(
@@ -32,7 +46,11 @@ export function filterKnowledgeGraph(
   categoryFilters: Record<NodeCategory, boolean>,
   applyLayerFilter = true,
 ): KnowledgeGraph {
-  const selectedLayers = applyLayerFilter ? filters.layerIds : new Set(graph.layers.map((layer) => layer.id));
+  const selectedLayers = new Set(
+    graph.layers
+      .filter((layer) => !applyLayerFilter || matchesLayerFilter(layer.id, filters.layerIds))
+      .map((layer) => layer.id),
+  );
   const layerMembership = new Map<string, Set<string>>();
   for (const layer of graph.layers) {
     if (!selectedLayers.has(layer.id)) continue;
@@ -124,6 +142,8 @@ export function filterLayerConnectionsGraph(
   const filtered = filterKnowledgeGraph(graph, filters, categoryFilters, false);
   return {
     ...filtered,
-    layers: filtered.layers.filter((layer) => filters.layerIds.has(layer.id)),
+    layers: filtered.layers.filter((layer) =>
+      matchesLayerFilter(layer.id, filters.layerIds),
+    ),
   };
 }

@@ -34,6 +34,9 @@ export default function FilterPanel() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [filterPanelOpen, toggleFilterPanel]);
 
+  const selectAllNodeTypes = () => setFilters({ nodeTypes: new Set(allNodeTypes) });
+  const clearNodeTypes = () => setFilters({ nodeTypes: new Set() });
+
   const toggleNodeType = (type: NodeType) => {
     const newTypes = new Set(filters.nodeTypes);
     if (newTypes.has(type)) {
@@ -43,6 +46,9 @@ export default function FilterPanel() {
     }
     setFilters({ nodeTypes: newTypes });
   };
+
+  const selectAllComplexities = () => setFilters({ complexities: new Set(allComplexities) });
+  const clearComplexities = () => setFilters({ complexities: new Set() });
 
   const toggleComplexity = (complexity: Complexity) => {
     const newComplexities = new Set(filters.complexities);
@@ -54,12 +60,18 @@ export default function FilterPanel() {
     setFilters({ complexities: newComplexities });
   };
 
+  const selectAllLayers = () => setFilters({ layerIds: new Set(layers.map((layer) => layer.id)) });
+  const clearLayers = () => setFilters({ layerIds: new Set() });
+
   const toggleLayer = (layerId: string) => {
     const newLayers = new Set(filters.layerIds);
     if (newLayers.has(layerId)) newLayers.delete(layerId);
     else newLayers.add(layerId);
     setFilters({ layerIds: newLayers });
   };
+
+  const selectAllEdgeCategories = () => setFilters({ edgeCategories: new Set(allEdgeCategories) });
+  const clearEdgeCategories = () => setFilters({ edgeCategories: new Set() });
 
   const toggleEdgeCategory = (category: EdgeCategory) => {
     const newCategories = new Set(filters.edgeCategories);
@@ -102,12 +114,16 @@ export default function FilterPanel() {
 
       {filterPanelOpen && (
         <div className="absolute right-0 top-full mt-2 w-72 glass rounded-lg shadow-xl overflow-hidden animate-fade-slide-in z-50">
-          <div className="p-4 space-y-4">
+          <div className="p-4 space-y-4 max-h-[min(80vh,36rem)] overflow-y-auto">
             {/* Node Types */}
             <div>
-              <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-2">
-                {t.filterPanel.nodeTypes}
-              </h3>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t.filterPanel.nodeTypes}</h3>
+                <div className="flex items-center gap-2 text-[11px]">
+                  {filters.nodeTypes.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearNodeTypes} className="text-text-secondary hover:text-gold">Clear</button>}
+                  <button onClick={selectAllNodeTypes} className="text-text-secondary hover:text-gold">Select all</button>
+                </div>
+              </div>
               <div className="space-y-1.5">
                 {allNodeTypes.map((type) => (
                   <label
@@ -128,9 +144,13 @@ export default function FilterPanel() {
 
             {/* Complexity */}
             <div>
-              <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-2">
-                {t.filterPanel.complexity}
-              </h3>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t.filterPanel.complexity}</h3>
+                <div className="flex items-center gap-2 text-[11px]">
+                  {filters.complexities.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearComplexities} className="text-text-secondary hover:text-gold">Clear</button>}
+                  <button onClick={selectAllComplexities} className="text-text-secondary hover:text-gold">Select all</button>
+                </div>
+              </div>
               <div className="space-y-1.5">
                 {allComplexities.map((complexity) => (
                   <label
@@ -152,9 +172,13 @@ export default function FilterPanel() {
             {/* Layers */}
             {layers.length > 0 && viewMode !== "domain" && (
               <div>
-                <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-2">
-                  {t.filterPanel.layers}
-                </h3>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t.filterPanel.layers}</h3>
+                  <div className="flex items-center gap-2 text-[11px]">
+                    {filters.layerIds.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearLayers} className="text-text-secondary hover:text-gold">Clear</button>}
+                    <button onClick={selectAllLayers} className="text-text-secondary hover:text-gold">Select all</button>
+                  </div>
+                </div>
                 <div className="space-y-1.5">
                   {layers.map((layer) => (
                     <label
@@ -177,9 +201,13 @@ export default function FilterPanel() {
 
             {/* Edge Categories */}
             <div>
-              <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-2">
-                {t.filterPanel.edgeCategories}
-              </h3>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t.filterPanel.edgeCategories}</h3>
+                <div className="flex items-center gap-2 text-[11px]">
+                  {filters.edgeCategories.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearEdgeCategories} className="text-text-secondary hover:text-gold">Clear</button>}
+                  <button onClick={selectAllEdgeCategories} className="text-text-secondary hover:text-gold">Select all</button>
+                </div>
+              </div>
               <div className="space-y-1.5">
                 {allEdgeCategories.map((category) => (
                   <label

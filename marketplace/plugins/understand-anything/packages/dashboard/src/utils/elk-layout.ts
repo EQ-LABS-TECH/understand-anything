@@ -215,6 +215,14 @@ const elk = new ELK();
 
 export interface ElkLayoutOptions {
   strict?: boolean;
+  phase?: "overview" | "layer-detail-stage1" | "layer-detail-stage2";
+}
+
+function countElkNodes(children: ElkChild[]): number {
+  return children.reduce(
+    (total, child) => total + 1 + countElkNodes(child.children ?? []),
+    0,
+  );
 }
 
 export interface ElkLayoutResult {
@@ -226,19 +234,42 @@ export async function applyElkLayout(
   input: ElkInput,
   opts: ElkLayoutOptions = {},
 ): Promise<ElkLayoutResult> {
-  const { input: repaired, issues } = repairElkInput(input, opts);
+  const startedAt = performance.now();
+  let metricInput = input;
+  let outcome: "success" | "fallback" | "error" = "error";
+
   try {
-    const positioned = (await elk.layout(repaired as never)) as ElkInput;
-    return { positioned, issues };
-  } catch (err) {
-    const fatal: GraphIssue = {
-      level: "fatal",
-      category: "elk-layout-failed",
-      message:
-        `ELK layout failed: ${err instanceof Error ? err.message : String(err)}. ` +
-        `This looks like a dashboard rendering bug — please file an issue with the copied error.`,
-    };
-    if (opts.strict) throw err;
-    return { positioned: { ...repaired, children: [], edges: [] }, issues: [...issues, fatal] };
+    const { input: repaired, issues } = repairElkInput(input, opts);
+    metricInput = repaired;
+
+    try {
+      const positioned = (await elk.layout(repaired as never)) as ElkInput;
+      outcome = "success";
+      return { positioned, issues };
+    } catch (err) {
+      const fatal: GraphIssue = {
+        level: "fatal",
+        category: "elk-layout-failed",
+        message:
+          `ELK layout failed: ${err instanceof Error ? err.message : String(err)}. ` +
+          `This looks like a dashboard rendering bug — please file an issue with the copied error.`,
+      };
+      if (opts.strict) throw err;
+      outcome = "fallback";
+      return {
+        positioned: { ...repaired, children: [], edges: [] },
+        issues: [...issues, fatal],
+      };
+    }
+  } finally {
+    if (import.meta.env.DEV) {
+      console.debug("[layout-metric]", {
+        phase: opts.phase ?? "unspecified",
+        durationMs: Number((performance.now() - startedAt).toFixed(2)),
+        nodeCount: countElkNodes(metricInput.children),
+        edgeCount: metricInput.edges.length,
+        outcome,
+      });
+    }
   }
 }

@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
+import type { GraphEdge, GraphNode, KnowledgeGraph } from "@understand-anything/core/types";
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
-import { expandCodeHierarchyNodeIds, filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters } from "./graphFilters";
+import {
+  expandCodeHierarchyNodeIds,
+  filterClassDetailNodes,
+  filterKnowledgeGraph,
+  filterLayerConnectionsGraph,
+  matchesEdgeFilters,
+  matchesLayerFilter,
+} from "./graphFilters";
 import { computePortals } from "./edgeAggregation";
+import { filterEdges } from "./filters";
 import type { FilterState, NodeCategory } from "../store";
 
 const categories: Record<NodeCategory, boolean> = {
@@ -75,6 +83,50 @@ describe("class detail node selection", () => {
 });
 
 describe("graph filtering", () => {
+  it("treats an empty layer selection as Any", () => {
+    expect(matchesLayerFilter("layer-a", new Set())).toBe(true);
+    expect(matchesLayerFilter("layer-a", new Set(["layer-a"]))).toBe(true);
+    expect(matchesLayerFilter("layer-a", new Set(["layer-b"]))).toBe(false);
+  });
+
+  it("treats empty filter dimensions as Any across the complete graph pipeline", () => {
+    const noCategoriesSelected = {
+      code: false, config: false, docs: false, infra: false,
+      data: false, domain: false, knowledge: false,
+    };
+    const neutralFilters: FilterState = {
+      nodeTypes: new Set(),
+      complexities: new Set(),
+      layerIds: new Set(),
+      edgeCategories: new Set(),
+    };
+
+    const result = filterKnowledgeGraph(graph, neutralFilters, noCategoriesSelected);
+
+    expect(result.nodes.map((item) => item.id)).toEqual(["a", "b", "c"]);
+    expect(result.edges).toHaveLength(2);
+    expect(result.layers.map((layer) => layer.id)).toEqual(["layer-a", "layer-b"]);
+  });
+
+  it("treats an empty layer selection as Any when building portal connections", () => {
+    const noCategoriesSelected = {
+      code: false, config: false, docs: false, infra: false,
+      data: false, domain: false, knowledge: false,
+    };
+    const neutralFilters: FilterState = {
+      nodeTypes: new Set(),
+      complexities: new Set(),
+      layerIds: new Set(),
+      edgeCategories: new Set(),
+    };
+
+    const result = filterLayerConnectionsGraph(graph, neutralFilters, noCategoriesSelected);
+
+    expect(result.nodes.map((item) => item.id)).toEqual(["a", "b", "c"]);
+    expect(result.edges).toHaveLength(2);
+    expect(result.layers.map((layer) => layer.id)).toEqual(["layer-a", "layer-b"]);
+  });
+
   it("shows the full graph when no category is selected", () => {
     const noCategoriesSelected = {
       code: false, config: false, docs: false, infra: false,
@@ -118,6 +170,24 @@ describe("graph filtering", () => {
     expect(result.nodes.map((item) => item.id)).toEqual(["a"]);
     expect(result.layers.map((layer) => layer.id)).toEqual(["layer-a"]);
     expect(result.layers[0].nodeIds).toEqual(["a"]);
+  });
+
+  it("excludes unknown edge types even when every known category is selected", () => {
+    // Exercise runtime handling of malformed/forward-unknown data without widening EdgeType.
+    const unknownEdge = {
+      source: "a",
+      target: "b",
+      type: "unclassified_relation",
+      direction: "forward",
+      weight: 1,
+    } as unknown as GraphEdge;
+    const allCategoriesSelected = {
+      ...filters,
+      edgeCategories: new Set(ALL_EDGE_CATEGORIES),
+    };
+
+    expect(matchesEdgeFilters(unknownEdge, allCategoriesSelected)).toBe(false);
+    expect(filterEdges([unknownEdge], new Set(["a", "b"]), allCategoriesSelected)).toEqual([]);
   });
 
   it("filters edges by the selected edge categories", () => {

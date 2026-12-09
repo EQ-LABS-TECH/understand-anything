@@ -53,8 +53,17 @@ import {
 import { deriveContainers } from "../utils/containers";
 import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
-import { expandCodeHierarchyNodeIds, filterClassDetailNodes, filterKnowledgeGraph, filterLayerConnectionsGraph, matchesEdgeFilters, matchesNodeFilters } from "../utils/graphFilters";
+import {
+  expandCodeHierarchyNodeIds,
+  filterClassDetailNodes,
+  filterKnowledgeGraph,
+  filterLayerConnectionsGraph,
+  matchesEdgeFilters,
+  matchesLayerFilter,
+  matchesNodeFilters,
+} from "../utils/graphFilters";
 import { hasPendingStage2Layouts } from "../utils/stage2-layout";
+import { createLayoutRunGuard } from "../utils/layout-run";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -192,14 +201,28 @@ function TourFitView() {
 /** Centers the graph on the selected node (e.g. from search). */
 function SelectedNodeFitView() {
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
-  const { fitView } = useReactFlow();
-  const prevRef = useRef<string | null>(null);
+  const { fitView, getInternalNode } = useReactFlow();
+  const nodes = useNodes();
+  const fittedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (selectedNodeId && selectedNodeId !== prevRef.current) {
-      // Delay slightly so this runs after any layer-level fitView triggered
-      // by navigateToNodeInLayer (which also changes activeLayerId).
-      const timer = setTimeout(() => {
+    if (!selectedNodeId) {
+      fittedRef.current = null;
+      return;
+    }
+    if (selectedNodeId === fittedRef.current) return;
+
+    // Search navigation can select a child before Stage 2 has materialized
+    // it inside its expanded container. Wait for React Flow to measure it.
+    const MAX_FRAMES = 240;
+    let frame = 0;
+    let cancelled = false;
+    let rafId = 0;
+
+    const tick = () => {
+      if (cancelled) return;
+      const internal = getInternalNode(selectedNodeId);
+      if (internal?.measured?.width && internal?.measured?.height) {
         fitView({
           nodes: [{ id: selectedNodeId }],
           duration: 500,
@@ -207,12 +230,20 @@ function SelectedNodeFitView() {
           maxZoom: 1.2,
           minZoom: 0.01,
         });
-      }, 100);
-      prevRef.current = selectedNodeId;
-      return () => clearTimeout(timer);
-    }
-    prevRef.current = selectedNodeId;
-  }, [selectedNodeId, fitView]);
+        fittedRef.current = selectedNodeId;
+        return;
+      }
+      if (++frame < MAX_FRAMES) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [selectedNodeId, nodes, fitView, getInternalNode]);
 
   return null;
 }
@@ -319,14 +350,14 @@ function useOverviewGraph() {
       setLayoutStatus("ready");
       return;
     }
-    let cancelled = false;
+    const run = createLayoutRunGuard();
     const { clusterNodes, flowEdges, dims } = built;
     const baseNodes = clusterNodes as unknown as Node[];
     const elkInput = nodesToElkInput(baseNodes, flowEdges, dims);
     setLayoutStatus("computing");
-    applyElkLayout(elkInput, { strict: import.meta.env.DEV })
+    applyElkLayout(elkInput, { strict: import.meta.env.DEV, phase: "overview" })
       .then(({ positioned, issues }) => {
-        if (cancelled) return;
+        if (!run.isCurrent()) return;
         if (issues.length > 0) {
           // Funnel into store so WarningBanner surfaces them. getState()
           // avoids re-creating the closure on every layoutIssues change.
@@ -337,13 +368,11 @@ function useOverviewGraph() {
         setLayoutStatus("ready");
       })
       .catch((err) => {
-        if (cancelled) return;
+        if (!run.isCurrent()) return;
         console.error("[overview ELK] layout failed:", err);
         setLayoutStatus("ready");
       });
-    return () => {
-      cancelled = true;
-    };
+    return () => run.cancel();
   }, [built]);
 
   return { ...overview, layoutStatus };
@@ -379,9 +408,9 @@ const EMPTY_TOPOLOGY: LayerDetailTopology = {
  * Topology hook: derives containers, aggregates inter-container edges, then
  * runs Stage 1 ELK on container atoms (no children rendered yet — Task 12
  * lazy-expands them). Only recomputes when the graph structure, active
- * layer, persona, diff state, focus, or filters change. Does NOT depend on
- * selectedNodeId, searchResults, tourHighlightedNodeIds, or
- * expandedContainers (Stage 2 concern).
+ * layer, persona, selection, diff state, focus, or filters change. Does NOT
+ * depend on searchResults, tourHighlightedNodeIds, or expandedContainers
+ * (Stage 2 concern).
  */
 function useLayerDetailTopology(): LayerDetailTopology & {
   layoutStatus: "computing" | "ready";
@@ -389,6 +418,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
   const graph = useDashboardStore((s) => s.graph);
   const nodesById = useDashboardStore((s) => s.nodesById);
   const activeLayerId = useDashboardStore((s) => s.activeLayerId);
+  const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const selectNode = useDashboardStore((s) => s.selectNode);
   const persona = useDashboardStore((s) => s.persona);
   const diffMode = useDashboardStore((s) => s.diffMode);
@@ -423,7 +453,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     if (!graph || !activeLayerId) return null;
 
     const activeLayer = graph.layers.find((l) => l.id === activeLayerId);
-    if (!activeLayer || !filters.layerIds.has(activeLayerId)) return null;
+    if (!activeLayer || !matchesLayerFilter(activeLayerId, filters.layerIds)) return null;
 
     const layerNodeIds = new Set(activeLayer.nodeIds);
 
@@ -446,8 +476,11 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     let filteredGraphNodes = graph.nodes.filter((n) => {
       if (!expandedLayerNodeIds.has(n.id)) return false;
       if (!allVisibleTypes.has(n.type)) return false;
-      if (persona === "non-technical" && subFileTypes.has(n.type)) return false;
-      if (!matchesNodeFilters(n, filters, nodeTypeFilters)) return false;
+      const isSelectedNode = n.id === selectedNodeId;
+      if (persona === "non-technical" && subFileTypes.has(n.type) && !isSelectedNode) return false;
+      // An explicit search selection takes precedence over visibility filters
+      // so the target can be located without resetting the user's filters.
+      if (!isSelectedNode && !matchesNodeFilters(n, filters, nodeTypeFilters)) return false;
       return true;
     });
 
@@ -683,6 +716,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     graph,
     nodesById,
     activeLayerId,
+    selectedNodeId,
     persona,
     diffMode,
     changedNodeIds,
@@ -712,7 +746,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       setLayoutStatus("ready");
       return;
     }
-    let cancelled = false;
+    const run = createLayoutRunGuard();
     const {
       containers,
       nodeToContainer,
@@ -778,9 +812,9 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     };
 
     setLayoutStatus("computing");
-    applyElkLayout(elkInput, { strict: import.meta.env.DEV })
+    applyElkLayout(elkInput, { strict: import.meta.env.DEV, phase: "layer-detail-stage1" })
       .then(({ positioned, issues }) => {
-        if (cancelled) return;
+        if (!run.isCurrent()) return;
         if (issues.length > 0) {
           // Funnel into store so WarningBanner surfaces them.
           useDashboardStore.getState().appendLayoutIssues(issues);
@@ -805,14 +839,12 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         setLayoutStatus("ready");
       })
       .catch((err) => {
-        if (cancelled) return;
+        if (!run.isCurrent()) return;
         console.error("[layer-detail Stage 1 ELK] layout failed:", err);
         setLayoutStatus("ready");
       });
 
-    return () => {
-      cancelled = true;
-    };
+    return () => run.cancel();
   }, [built, stage1Tick]);
 
   // ── Stage 2: lazy per-container layout on expand ───────────────────────
@@ -835,7 +867,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     );
     if (toCompute.length === 0) return;
 
-    let cancelled = false;
+    const run = createLayoutRunGuard();
     // Capture sizeMemory BEFORE any setContainerLayout writes so the
     // deviation check below compares against the size Stage 1 actually
     // used. (setContainerLayout overwrites containerSizeMemory with the
@@ -868,11 +900,8 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         try {
           const { positioned, issues } = await applyElkLayout(stage2Input, {
             strict: import.meta.env.DEV,
+            phase: "layer-detail-stage2",
           });
-          if (issues.length > 0) {
-            // Funnel into store so WarningBanner surfaces them.
-            useDashboardStore.getState().appendLayoutIssues(issues);
-          }
           const childPositions = new Map<string, { x: number; y: number }>();
           let maxX = 0;
           let maxY = 0;
@@ -907,17 +936,24 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           const dw = Math.abs(actualSize.width - stage1Width) / stage1Width;
           const dh = Math.abs(actualSize.height - stage1Height) / stage1Height;
           const deviated = dw > 0.2 || dh > 0.2;
-          return { containerId, childPositions, actualSize, deviated };
+          return { containerId, childPositions, actualSize, deviated, issues };
         } catch (err) {
-          console.error(`[Stage 2 ${containerId}] layout failed:`, err);
-          return null;
+          return { containerId, error: err };
         }
       }),
     ).then((results) => {
-      if (cancelled) return;
+      if (!run.isCurrent()) return;
       let anyDeviated = false;
       for (const r of results) {
         if (!r) continue;
+        if ("error" in r) {
+          console.error(`[Stage 2 ${r.containerId}] layout failed:`, r.error);
+          continue;
+        }
+        if (r.issues.length > 0) {
+          // Publish diagnostics only after confirming this run is still current.
+          useDashboardStore.getState().appendLayoutIssues(r.issues);
+        }
         setContainerLayout(r.containerId, r.childPositions, r.actualSize);
         if (r.deviated) anyDeviated = true;
       }
@@ -929,9 +965,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       if (anyDeviated) bumpStage1Tick();
     });
 
-    return () => {
-      cancelled = true;
-    };
+    return () => run.cancel();
   }, [
     expandedContainers,
     stage2Containers,
@@ -1411,8 +1445,16 @@ function GraphViewInner() {
   }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView]);
 
   useEffect(() => {
+    if (!pendingFitRef.current) return;
+
+    // TourFitView owns the viewport while a tour highlight is active.
+    // Do not race its targeted fit with a whole-graph fit.
+    if (tourHighlightedNodeIds.length > 0) {
+      pendingFitRef.current = false;
+      return;
+    }
+
     if (
-      !pendingFitRef.current ||
       nodes.length === 0 ||
       !nodesInitialized ||
       layoutStatus !== "ready" ||
@@ -1443,6 +1485,7 @@ function GraphViewInner() {
     stage2Pending,
     detailLevel,
     showFunctionsInClassView,
+    tourHighlightedNodeIds,
     fitView,
   ]);
 
