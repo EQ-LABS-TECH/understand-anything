@@ -171,8 +171,8 @@ interface DashboardStore {
   searchQuery: string;
   searchResults: SearchResult[];
   searchEngine: SearchEngine | null;
-  searchMode: "fuzzy" | "semantic";
-  setSearchMode: (mode: "fuzzy" | "semantic") => void;
+  searchMode: "exact" | "fuzzy" | "semantic";
+  setSearchMode: (mode: "exact" | "fuzzy" | "semantic") => void;
 
   // Lens navigation
   navigationLevel: NavigationLevel;
@@ -638,10 +638,14 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       set({ searchQuery: query, searchResults: [] });
       return;
     }
-    // Currently both modes use the same fuzzy engine
-    // When embeddings are available, "semantic" mode will use SemanticSearchEngine
-    void mode;
-    const searchResults = engine.search(query);
+    // Semantic mode must not silently fall back to fuzzy matching.
+    if (mode === "semantic") {
+      set({ searchQuery: query, searchResults: [] });
+      return;
+    }
+    const searchResults = mode === "exact"
+      ? engine.searchExact(query, { limit: get().graph?.nodes.length ?? 50 })
+      : engine.search(query, { limit: get().graph?.nodes.length ?? 50 });
     set({ searchQuery: query, searchResults });
   },
 
