@@ -57,6 +57,31 @@ beforeEach(() => {
 });
 
 describe("store layer navigation container cache resets", () => {
+  it("re-runs the current query when switching to exact search mode", () => {
+    const fileNode: GraphNode = {
+      ...node("file:generate-ignore.mjs", "file"),
+      name: "generate-ignore.mjs",
+      filePath: "skills/generate-ignore.mjs",
+    };
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode],
+      edges: [],
+      layers: [{ id: "layer:skills", name: "Skills", description: "", nodeIds: [fileNode.id] }],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().setSearchQuery("generate-ignore");
+    expect(useDashboardStore.getState().searchResults.map((result) => result.nodeId)).not.toContain(fileNode.id);
+
+    useDashboardStore.getState().setSearchMode("exact");
+
+    const state = useDashboardStore.getState();
+    expect(state.searchMode).toBe("exact");
+    expect(state.searchResults.map((result) => result.nodeId)).toEqual([fileNode.id]);
+  });
+
+
   it("resolves nested function search results to their containing layer and reveals function detail", () => {
     const fileNode = node("file:settings", "file");
     const classNode = node("class:Settings", "class");
