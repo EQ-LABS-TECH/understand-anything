@@ -497,6 +497,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     } = get();
     if (!graph) return;
     const targetNode = nodesById.get(nodeId);
+    if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect the selected node and its source metadata.
     // Some extracted symbols have a filePath but no complete "contains"
     // ancestry. Resolve their layer through the matching file node so search
     // navigation still reaches the canvas that can render the symbol.
@@ -542,6 +543,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       ?? findAncestorLayer()
       ?? (fileNode ? nodeIdToLayerId.get(fileNode.id) : undefined)
       ?? null;
+    if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect targetNode, fileNode, and resolved layerId.
     // Search navigation is resolved centrally from the semantic node type.
     // Functions require class-level detail with functions visible; classes use
     // class-level detail without expanding every function; files and other
