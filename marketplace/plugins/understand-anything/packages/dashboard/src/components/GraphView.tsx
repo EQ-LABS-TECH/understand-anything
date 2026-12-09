@@ -198,43 +198,57 @@ function TourFitView() {
   return null;
 }
 
-/** Centers the graph on the selected node (e.g. from search). */
+/** Centers the viewport on the selected node after its layout settles. */
 function SelectedNodeFitView() {
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
-  const { fitView, getInternalNode } = useReactFlow();
+  const { getInternalNode, setCenter } = useReactFlow();
   const nodes = useNodes();
-  const fittedRef = useRef<string | null>(null);
+  const fittedPositionRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!selectedNodeId) {
-      fittedRef.current = null;
+      fittedPositionRef.current = null;
       return;
     }
-    if (selectedNodeId === fittedRef.current) return;
 
-    // Search navigation can select a child before Stage 2 has materialized
-    // it inside its expanded container. Wait for React Flow to measure it.
-    const MAX_FRAMES = 240;
-    let frame = 0;
     let cancelled = false;
     let rafId = 0;
+    let stableFrames = 0;
+    let previousPosition = "";
 
     const tick = () => {
       if (cancelled) return;
       const internal = getInternalNode(selectedNodeId);
-      if (internal?.measured?.width && internal?.measured?.height) {
-        fitView({
-          nodes: [{ id: selectedNodeId }],
-          duration: 500,
-          padding: 0.3,
-          maxZoom: 1.2,
-          minZoom: 0.4,
-        });
-        fittedRef.current = selectedNodeId;
+      const width = internal?.measured?.width ?? 0;
+      const height = internal?.measured?.height ?? 0;
+      const absolute = internal?.internals?.positionAbsolute;
+
+      if (!internal || !width || !height || !absolute) {
+        rafId = requestAnimationFrame(tick);
         return;
       }
-      if (++frame < MAX_FRAMES) {
+
+      // Child nodes are positioned by Stage 2 inside their parent container.
+      // Wait for their absolute position to stop changing before focusing.
+      const positionKey = `${absolute.x}:${absolute.y}:${width}:${height}`;
+      if (positionKey === previousPosition) {
+        stableFrames += 1;
+      } else {
+        previousPosition = positionKey;
+        stableFrames = 0;
+      }
+
+      if (stableFrames < 2) {
         rafId = requestAnimationFrame(tick);
+        return;
+      }
+
+      if (fittedPositionRef.current !== `${selectedNodeId}:${positionKey}`) {
+        setCenter(absolute.x + width / 2, absolute.y + height / 2, {
+          zoom: 1.2,
+          duration: 500,
+        });
+        fittedPositionRef.current = `${selectedNodeId}:${positionKey}`;
       }
     };
 
@@ -243,7 +257,7 @@ function SelectedNodeFitView() {
       cancelled = true;
       cancelAnimationFrame(rafId);
     };
-  }, [selectedNodeId, nodes, fitView, getInternalNode]);
+  }, [selectedNodeId, nodes, getInternalNode, setCenter]);
 
   return null;
 }
