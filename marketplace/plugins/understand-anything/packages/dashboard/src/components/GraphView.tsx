@@ -960,6 +960,26 @@ function useLayerDetailTopology(): LayerDetailTopology & {
             strict: import.meta.env.DEV,
             phase: "layer-detail-stage2",
           });
+          const positionedChildIds = new Set(
+            (positioned.children ?? []).map((child) => child.id),
+          );
+          const selectedNodeId = useDashboardStore.getState().selectedNodeId;
+          logSearchNavigation("stage2.layout", {
+            containerId,
+            inputChildCount: stage2Children.length,
+            positionedChildCount: positionedChildIds.size,
+            selectedNodeId,
+            selectedInInput: selectedNodeId
+              ? stage2Children.some((child) => child.id === selectedNodeId)
+              : false,
+            selectedInOutput: selectedNodeId
+              ? positionedChildIds.has(selectedNodeId)
+              : false,
+            missingChildIds: stage2Children
+              .filter((child) => !positionedChildIds.has(child.id))
+              .map((child) => child.id),
+            issueCategories: issues.map((issue) => issue.category),
+          });
           const childPositions = new Map<string, { x: number; y: number }>();
           let maxX = 0;
           let maxY = 0;
