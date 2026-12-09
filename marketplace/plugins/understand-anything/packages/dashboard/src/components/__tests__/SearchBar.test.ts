@@ -30,6 +30,18 @@ describe("search results navigation", () => {
   });
 
 
+  it("exposes exact and fuzzy modes while keeping semantic unavailable without embeddings", () => {
+    expect(searchBarSource).toContain('setSearchMode("exact")');
+    expect(searchBarSource).toContain('setSearchMode("fuzzy")');
+    expect(searchBarSource).toContain('disabled');
+    expect(searchBarSource).toContain("Semantic search is unavailable until query embeddings are configured.");
+  });
+
+  it("shows the file location to distinguish nodes with identical names", () => {
+    expect(searchBarSource).toContain("node.filePath ?? node.qualifiedName ?? node.id");
+    expect(searchBarSource).toContain("node.lineRange[0]");
+  });
+
   it("shows the selected node name in the search input", () => {
     const selectionHandler = searchBarSource.slice(
       searchBarSource.indexOf("const handleResultClick"),
