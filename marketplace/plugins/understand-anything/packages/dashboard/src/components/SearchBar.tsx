@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useDashboardStore } from "../store";
+import { logSearchNavigation, useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 
 const typeBadgeColors: Record<string, string> = {
@@ -64,8 +64,14 @@ export default function SearchBar() {
 
   const handleResultClick = useCallback(
     (nodeId: string) => {
-      if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect the exact search-result node before navigation.
       const selectedNode = nodeMap.get(nodeId);
+      logSearchNavigation("search.selected", {
+        nodeId,
+        found: Boolean(selectedNode),
+        type: selectedNode?.type ?? null,
+        name: selectedNode?.name ?? null,
+        filePath: selectedNode?.filePath ?? null,
+      });
       if (selectedNode) setSearchQuery(selectedNode.name);
       navigateToNodeInLayer(nodeId);
       setDropdownOpen(false);
