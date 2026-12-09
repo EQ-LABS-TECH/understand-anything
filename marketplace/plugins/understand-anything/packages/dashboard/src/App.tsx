@@ -317,6 +317,7 @@ function DashboardContent({
   const toggleNodeTypeFilter = useDashboardStore((s) => s.toggleNodeTypeFilter);
   const detailLevel = useDashboardStore((s) => s.detailLevel);
   const navigationLevel = useDashboardStore((s) => s.navigationLevel);
+  const isRootContext = navigationLevel === "overview" || selectedNodeId === null;
   const setDetailLevel = useDashboardStore((s) => s.setDetailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const toggleShowFunctionsInClassView = useDashboardStore((s) => s.toggleShowFunctionsInClassView);
@@ -608,7 +609,7 @@ function DashboardContent({
                   <button
                     type="button"
                     onClick={() => setDetailLevel("class")}
-                    disabled={navigationLevel === "overview"}
+                    disabled={isRootContext}
                     title={t.detailLevel.classesTitle}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       detailLevel === "class"
@@ -619,12 +620,12 @@ function DashboardContent({
                     {t.detailLevel.classes}
                   </button>
                 </div>
-                {(detailLevel === "class" || navigationLevel === "overview") && (
+                {(detailLevel === "class" || isRootContext) && (
                   <button
                     type="button"
                     onClick={toggleShowFunctionsInClassView}
                     title={t.detailLevel.fnTitle}
-                    disabled={navigationLevel === "overview"}
+                    disabled={isRootContext}
                     className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       showFunctionsInClassView
                         ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
