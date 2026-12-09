@@ -86,9 +86,21 @@ export function expandCodeHierarchyNodeIds(
   nodesById: ReadonlyMap<string, GraphNode>,
   rootNodeIds: ReadonlySet<string>,
   showFunctions: boolean,
+  selectedNodeId?: string | null,
 ): Set<string> {
   const expanded = new Set(rootNodeIds);
   const queue = [...rootNodeIds];
+  // A search selection is an explicit request to reveal this symbol.
+  // Keep it visible even when the graph lacks a "contains" edge from its file.
+  if (selectedNodeId) {
+    const selected = nodesById.get(selectedNodeId);
+    if (
+      selected
+      && (selected.type === "class" || (showFunctions && selected.type === "function"))
+    ) {
+      expanded.add(selectedNodeId);
+    }
+  }
   const childrenByParent = new Map<string, string[]>();
 
   // Index containment once so traversal is O(V + E), rather than scanning
