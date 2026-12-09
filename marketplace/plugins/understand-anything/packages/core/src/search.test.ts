@@ -36,4 +36,19 @@ describe("SearchEngine", () => {
     expect(engine.searchExact("function:main").map((result) => result.nodeId)).toEqual(["function:main"]);
     expect(engine.searchExact("mai").map((result) => result.nodeId)).toEqual([]);
   });
+
+  it("matches file names with or without their extension, without partial matches", () => {
+    const engine = new SearchEngine([
+      node({ id: "file:compute-batches", name: "compute-batches.mjs", type: "file" }),
+      node({ id: "file:compute-batch", name: "compute-batch.mjs", type: "file" }),
+    ]);
+
+    expect(engine.searchExact("compute-batches").map((result) => result.nodeId)).toEqual([
+      "file:compute-batches",
+    ]);
+    expect(engine.searchExact("compute-batches.mjs").map((result) => result.nodeId)).toEqual([
+      "file:compute-batches",
+    ]);
+    expect(engine.searchExact("compute-batche").map((result) => result.nodeId)).toEqual([]);
+  });
 });
