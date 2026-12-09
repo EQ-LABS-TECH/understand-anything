@@ -387,6 +387,10 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   toggleNodeTypeFilter: (category) =>
     set((state) => {
+      // Project overview is file-only: category "code" also includes classes
+      // and functions, so it must not be toggleable at the root level.
+      if (state.navigationLevel === "overview" && category === "code") return state;
+
       const nodeTypeFilters = {
         ...state.nodeTypeFilters,
         [category]: !state.nodeTypeFilters[category],
@@ -413,7 +417,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   detailLevel: "file",
   setDetailLevel: (level) =>
-    set({
+    set((state) => {
+      if (state.navigationLevel === "overview" && level === "class") return state;
+      return {
       detailLevel: level,
       // Detail level changes which nodes are visible; cached positions stale.
       // Reset fn toggle so it doesn't resurrect when re-entering class view.
@@ -422,17 +428,21 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
       pendingFocusContainer: null,
+      };
     }),
 
   showFunctionsInClassView: false,
   toggleShowFunctionsInClassView: () =>
-    set((state) => ({
+    set((state) => {
+      if (state.navigationLevel === "overview" || state.detailLevel !== "class") return state;
+      return {
       showFunctionsInClassView: !state.showFunctionsInClassView,
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
       pendingFocusContainer: null,
-    })),
+      };
+    }),
 
   setGraph: (graph) => {
     const searchEngine = new SearchEngine(graph.nodes);
@@ -674,6 +684,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   navigateToOverview: () =>
     set({
       navigationLevel: "overview",
+      detailLevel: "file",
+      showFunctionsInClassView: false,
       activeLayerId: null,
       selectedNodeId: null,
       focusNodeId: null,
