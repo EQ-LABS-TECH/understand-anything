@@ -1069,6 +1069,16 @@ function useLayerDetailGraph() {
 
   const topo = useLayerDetailTopology();
 
+  // Search navigation must reveal a selected symbol even when the user had
+  // previously collapsed its containing file/folder.
+  useEffect(() => {
+    if (!selectedNodeId) return;
+    const containerId = topo.nodeToContainer.get(selectedNodeId);
+    if (containerId && containerId !== selectedNodeId) {
+      expandContainer(containerId);
+    }
+  }, [selectedNodeId, topo.nodeToContainer, expandContainer]);
+
   // Build expanded child nodes from the layout cache for any expanded
   // container whose layout has been computed. Collapsed containers
   // contribute zero children (gating on `expandedContainers`).
@@ -1249,18 +1259,25 @@ function useLayerDetailGraph() {
       const data = node.data as CustomFlowNode["data"];
 
       // Skip creating a new object if nothing visual changed
+      const selectedZIndex = isSelected ? 1000 : 0;
+
       if (
         data.isHighlighted === isHighlighted &&
         data.searchScore === searchScore &&
         data.isSelected === isSelected &&
         data.isTourHighlighted === isTourHighlighted &&
         data.isNeighbor === isNeighbor &&
-        data.isSelectionFaded === isSelectionFaded
+        data.isSelectionFaded === isSelectionFaded &&
+        node.zIndex === selectedZIndex
       ) {
         return node;
       }
 
-      return { ...node, data: { ...data, isHighlighted, searchScore, isSelected, isTourHighlighted, isNeighbor, isSelectionFaded } };
+      return {
+        ...node,
+        zIndex: selectedZIndex,
+        data: { ...data, isHighlighted, searchScore, isSelected, isTourHighlighted, isNeighbor, isSelectionFaded },
+      };
     });
   }, [
     topo.nodes,
