@@ -92,7 +92,6 @@ export default function SearchBar() {
 
   useEffect(() => {
     setActiveIndex(-1);
-    resultRefs.current.clear();
     if (resultsRef.current) resultsRef.current.scrollTop = 0;
   }, [searchQuery, searchResults]);
 
