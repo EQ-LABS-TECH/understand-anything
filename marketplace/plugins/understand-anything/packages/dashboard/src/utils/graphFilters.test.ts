@@ -173,10 +173,14 @@ describe("graph filtering", () => {
   });
 
   it("excludes unknown edge types even when every known category is selected", () => {
-    const unknownEdge: GraphEdge = {
-      source: "a", target: "b", type: "unclassified_relation",
-      direction: "forward", weight: 1,
-    };
+    // Exercise runtime handling of malformed/forward-unknown data without widening EdgeType.
+    const unknownEdge = {
+      source: "a",
+      target: "b",
+      type: "unclassified_relation",
+      direction: "forward",
+      weight: 1,
+    } as unknown as GraphEdge;
     const allCategoriesSelected = {
       ...filters,
       edgeCategories: new Set(ALL_EDGE_CATEGORIES),
