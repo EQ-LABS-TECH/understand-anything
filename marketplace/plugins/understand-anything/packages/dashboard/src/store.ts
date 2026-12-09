@@ -508,9 +508,17 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     const layerId = nodeIdToLayerId.get(nodeId)
       ?? (fileNode ? nodeIdToLayerId.get(fileNode.id) : undefined)
       ?? null;
-    const needsClassDetail = targetNode?.type === "class" || targetNode?.type === "function";
-    const nextDetailLevel = needsClassDetail ? "class" : detailLevel;
-    const nextShowFunctions = targetNode?.type === "function" || showFunctionsInClassView;
+    // Search navigation is resolved centrally from the semantic node type.
+    // Functions require class-level detail with functions visible; classes use
+    // class-level detail without expanding every function; files return to the
+    // architecture/file level. Other structural node types keep the current
+    // detail level while still navigating to their containing layer.
+    const nextDetailLevel = targetNode?.type === "function" || targetNode?.type === "class"
+      ? "class"
+      : targetNode?.type === "file"
+        ? "file"
+        : detailLevel;
+    const nextShowFunctions = targetNode?.type === "function";
     const detailChanged =
       nextDetailLevel !== detailLevel || nextShowFunctions !== showFunctionsInClassView;
     const nextFilters = layerId && !filters.layerIds.has(layerId)
