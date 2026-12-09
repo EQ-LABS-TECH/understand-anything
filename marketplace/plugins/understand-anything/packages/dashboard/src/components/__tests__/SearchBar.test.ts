@@ -29,6 +29,17 @@ describe("search results navigation", () => {
     expect(searchBarSource).toContain('scrollIntoView({ block: "nearest" })');
   });
 
+
+  it("shows the selected node name in the search input", () => {
+    const selectionHandler = searchBarSource.slice(
+      searchBarSource.indexOf("const handleResultClick"),
+      searchBarSource.indexOf("const handleInputKeyDown"),
+    );
+
+    expect(selectionHandler).toContain("setSearchQuery(selectedNode.name)");
+    expect(selectionHandler).toContain("navigateToNodeInLayer(nodeId)");
+  });
+
   it("keeps a selected search node at a readable zoom level", () => {
     const selectedNodeFitView = graphViewSource.slice(
       graphViewSource.indexOf("function SelectedNodeFitView"),
