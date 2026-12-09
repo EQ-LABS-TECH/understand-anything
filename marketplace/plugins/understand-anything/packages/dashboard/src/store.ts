@@ -490,17 +490,6 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         selectedNodeId: nodeId,
         nodeHistory: [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY),
       });
-    } else if (nodeId === null) {
-      // Clearing the selection returns to the layer root: file-only detail.
-      set({
-        selectedNodeId: null,
-        detailLevel: "file",
-        showFunctionsInClassView: false,
-        containerLayoutCache: new Map(),
-        containerSizeMemory: new Map(),
-        expandedContainers: new Set(),
-        pendingFocusContainer: null,
-      });
     } else {
       set({ selectedNodeId: nodeId });
     }
