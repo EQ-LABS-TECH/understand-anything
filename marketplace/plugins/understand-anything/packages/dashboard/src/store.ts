@@ -719,7 +719,19 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       expandedContainers: new Set(),
       pendingFocusContainer: null,
     }),
-  setSearchMode: (mode) => set({ searchMode: mode }),
+  setSearchMode: (mode) => {
+    const { searchEngine, searchQuery, graph } = get();
+    if (!searchEngine || !searchQuery.trim()) {
+      set({ searchMode: mode, searchResults: [] });
+      return;
+    }
+    const searchResults = mode === "semantic"
+      ? []
+      : mode === "exact"
+        ? searchEngine.searchExact(searchQuery, { limit: graph?.nodes.length ?? 50 })
+        : searchEngine.search(searchQuery, { limit: graph?.nodes.length ?? 50 });
+    set({ searchMode: mode, searchResults });
+  },
   setSearchQuery: (query) => {
     const engine = get().searchEngine;
     const mode = get().searchMode;
