@@ -68,7 +68,6 @@ describe("search results navigation", () => {
   it("expands the selected node's container and raises it above the container", () => {
     const detailGraph = graphViewSource.slice(
       graphViewSource.indexOf("function useLayerDetailGraph"),
-      graphViewSource.indexOf("// ── Overview level"),
     );
 
     expect(detailGraph).toContain("topo.nodeToContainer.get(selectedNodeId)");
