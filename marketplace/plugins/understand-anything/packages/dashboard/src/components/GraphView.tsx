@@ -597,8 +597,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         containerId: selectedContainerId,
         containerFound: Boolean(selectedContainer),
         containerChildCount: selectedContainer?.nodeIds.length ?? 0,
-        isUngrouped: ungroupedSet.has(selectedNodeId),
-      });
+        isUngrouped: ungroupedSet.has(selectedNodeId),      });
     }
     // Preserve cross-layer portal routing from file-level dependencies even
     // though file nodes are hidden in class view.
@@ -1152,11 +1151,37 @@ function useLayerDetailGraph() {
       }
     }
     const selectedNodeId = useDashboardStore.getState().selectedNodeId;
+    const selectedContainerId = selectedNodeId
+      ? topo.nodeToContainer.get(selectedNodeId) ?? null
+      : null;
+    const selectedContainer = selectedContainerId
+      ? topo.containers.find((container) => container.id === selectedContainerId)
+      : undefined;
+    const selectedCache = selectedContainerId
+      ? containerLayoutCache.get(selectedContainerId)
+      : undefined;
+    const selectedNode = selectedNodeId
+      ? nodeById.get(selectedNodeId)
+      : undefined;
     logSearchNavigation("stage2.children", {
       selectedNodeId,
       selectedIncluded: out.some((node) => node.id === selectedNodeId),
       childNodeCount: out.length,
       selectedParentId: out.find((node) => node.id === selectedNodeId)?.parentId ?? null,
+      selectedContainerId,
+      selectedContainerExpanded: selectedContainerId
+        ? expandedContainers.has(selectedContainerId)
+        : false,
+      selectedContainerExists: Boolean(selectedContainer),
+      selectedContainerChildCount: selectedContainer?.nodeIds.length ?? 0,
+      selectedInContainerNodeIds: selectedNodeId
+        ? selectedContainer?.nodeIds.includes(selectedNodeId) ?? false
+        : false,
+      selectedInFilteredNodes: Boolean(selectedNode),
+      selectedCacheExists: Boolean(selectedCache),
+      selectedInChildPositions: selectedNodeId
+        ? selectedCache?.childPositions.has(selectedNodeId) ?? false
+        : false,
     });
     return out;
   }, [
@@ -1198,7 +1223,6 @@ function useLayerDetailGraph() {
     }
     return s;
   }, [diffMode, changedNodeIds, affectedNodeIds, topo.nodeToContainer]);
-
   // O(filteredEdges) — focus node's container + 1-hop neighbor containers.
   const focusContainerIds = useMemo(() => {
     const s = new Set<string>();
