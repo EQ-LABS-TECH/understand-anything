@@ -84,6 +84,36 @@ describe("store layer navigation container cache resets", () => {
     expect(state.showFunctionsInClassView).toBe(true);
   });
 
+  it("resolves a symbol to its file layer when its contains ancestry is missing", () => {
+    const fileNode: GraphNode = {
+      ...node("file:entry", "file"),
+      filePath: "src/entry.ts",
+    };
+    const functionNode: GraphNode = {
+      ...node("function:main", "function"),
+      filePath: "src/entry.ts",
+      lineRange: [51, 58],
+    };
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, functionNode],
+      // Deliberately no "contains" edge: filePath is the fallback.
+      edges: [],
+      layers: [
+        { id: "layer:entry", name: "Entry", description: "", nodeIds: [fileNode.id] },
+      ],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().navigateToNodeInLayer(functionNode.id);
+
+    const state = useDashboardStore.getState();
+    expect(state.activeLayerId).toBe("layer:entry");
+    expect(state.selectedNodeId).toBe(functionNode.id);
+    expect(state.detailLevel).toBe("class");
+    expect(state.showFunctionsInClassView).toBe(true);
+  });
+
   it("includes the target layer when search navigation selects a filtered-out layer", () => {
     const fixture = graph();
     useDashboardStore.getState().setGraph(fixture);
