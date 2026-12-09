@@ -496,8 +496,18 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       filters,
     } = get();
     if (!graph) return;
-    const layerId = nodeIdToLayerId.get(nodeId) ?? null;
     const targetNode = nodesById.get(nodeId);
+    // Some extracted symbols have a filePath but no complete "contains"
+    // ancestry. Resolve their layer through the matching file node so search
+    // navigation still reaches the canvas that can render the symbol.
+    const fileNode = targetNode?.filePath
+      ? graph.nodes.find(
+          (node) => node.type === "file" && node.filePath === targetNode.filePath,
+        )
+      : undefined;
+    const layerId = nodeIdToLayerId.get(nodeId)
+      ?? (fileNode ? nodeIdToLayerId.get(fileNode.id) : undefined)
+      ?? null;
     const needsClassDetail = targetNode?.type === "class" || targetNode?.type === "function";
     const nextDetailLevel = needsClassDetail ? "class" : detailLevel;
     const nextShowFunctions = targetNode?.type === "function" || showFunctionsInClassView;
