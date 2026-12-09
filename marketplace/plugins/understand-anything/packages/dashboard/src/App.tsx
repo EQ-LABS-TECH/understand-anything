@@ -760,7 +760,7 @@ function DashboardContent({
         {codeViewerOpen && !codeViewerExpanded && (
           <div className="absolute bottom-0 left-0 right-0 h-[40vh] bg-surface border-t border-border-subtle animate-slide-up z-20 overflow-hidden">
             <Suspense fallback={null}>
-              <CodeViewer accessToken={accessToken} onExpand={expandCodeViewer} />
+              <CodeViewer accessToken={graphSource === "remote" ? "__demo__" : accessToken} onExpand={expandCodeViewer} />
             </Suspense>
           </div>
         )}
@@ -778,7 +778,7 @@ function DashboardContent({
           >
             <Suspense fallback={null}>
               <CodeViewer
-                accessToken={accessToken}
+                accessToken={graphSource === "remote" ? "__demo__" : accessToken}
                 presentation="modal"
                 onClose={collapseCodeViewer}
               />
