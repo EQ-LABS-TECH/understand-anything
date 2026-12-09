@@ -84,6 +84,46 @@ describe("store layer navigation container cache resets", () => {
     expect(state.showFunctionsInClassView).toBe(true);
   });
 
+  it("invalidates child layouts when selecting another function in the same layer", () => {
+    const fileNode: GraphNode = {
+      ...node("file:entry", "file"),
+      filePath: "src/entry.ts",
+    };
+    const firstFunction: GraphNode = {
+      ...node("function:first", "function"),
+      filePath: "src/entry.ts",
+    };
+    const secondFunction: GraphNode = {
+      ...node("function:second", "function"),
+      filePath: "src/entry.ts",
+    };
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, firstFunction, secondFunction],
+      edges: [
+        { source: fileNode.id, target: firstFunction.id, type: "contains", direction: "forward", weight: 1 },
+        { source: fileNode.id, target: secondFunction.id, type: "contains", direction: "forward", weight: 1 },
+      ],
+      layers: [
+        { id: "layer:entry", name: "Entry", description: "", nodeIds: [fileNode.id] },
+      ],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().navigateToNodeInLayer(firstFunction.id);
+    seedContainerState();
+
+    useDashboardStore.getState().navigateToNodeInLayer(secondFunction.id);
+
+    const state = useDashboardStore.getState();
+    expect(state.selectedNodeId).toBe(secondFunction.id);
+    expect(state.detailLevel).toBe("class");
+    expect(state.showFunctionsInClassView).toBe(true);
+    expect(state.containerLayoutCache.size).toBe(0);
+    expect(state.containerSizeMemory.size).toBe(0);
+    expect(state.expandedContainers.has("container:cluster-0")).toBe(true);
+  });
+
   it("resolves a symbol to its file layer when its contains ancestry is missing", () => {
     const fileNode: GraphNode = {
       ...node("file:entry", "file"),
