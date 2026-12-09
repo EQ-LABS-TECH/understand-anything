@@ -55,11 +55,13 @@ export default function SearchBar() {
 
   const handleResultClick = useCallback(
     (nodeId: string) => {
+      const selectedNode = nodeMap.get(nodeId);
+      if (selectedNode) setSearchQuery(selectedNode.name);
       navigateToNodeInLayer(nodeId);
       setDropdownOpen(false);
       setActiveIndex(-1);
     },
-    [navigateToNodeInLayer],
+    [navigateToNodeInLayer, nodeMap, setSearchQuery],
   );
 
   const handleInputKeyDown = useCallback(
