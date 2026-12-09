@@ -62,6 +62,13 @@ export default function SearchBar() {
     [setSearchMode],
   );
 
+  const handleClearSearch = useCallback(() => {
+    setSearchQuery("");
+    setDropdownOpen(false);
+    setActiveIndex(-1);
+    inputRef.current?.focus();
+  }, [setSearchQuery]);
+
   const handleResultClick = useCallback(
     (nodeId: string) => {
       const selectedNode = nodeMap.get(nodeId);
@@ -188,24 +195,51 @@ export default function SearchBar() {
             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
           />
         </svg>
-        <input
-          ref={inputRef}
-          type="text"
-          value={searchQuery}
-          onChange={handleInputChange}
-          onKeyDown={handleInputKeyDown}
-          onFocus={() => setDropdownOpen(true)}
-          placeholder={t.search.placeholder}
-          data-testid="search-input"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={Boolean(showDropdown)}
-          aria-controls="search-results-list"
-          aria-activedescendant={
-            activeIndex >= 0 ? `search-result-${searchResults[activeIndex]?.nodeId}` : undefined
-          }
-          className="flex-1 min-w-0 bg-elevated text-text-primary text-sm rounded-lg px-3 py-1.5 border border-border-subtle focus:outline-none focus:border-accent/50 placeholder-text-muted"
-        />
+        <div className="relative flex-1 min-w-0 max-w-md">
+          <input
+            ref={inputRef}
+            type="text"
+            value={searchQuery}
+            onChange={handleInputChange}
+            onKeyDown={handleInputKeyDown}
+            onFocus={() => setDropdownOpen(true)}
+            placeholder={t.search.placeholder}
+            data-testid="search-input"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={Boolean(showDropdown)}
+            aria-controls="search-results-list"
+            aria-activedescendant={
+              activeIndex >= 0 ? `search-result-${searchResults[activeIndex]?.nodeId}` : undefined
+            }
+            className={`w-full min-w-0 bg-elevated text-text-primary text-sm rounded-lg py-1.5 pl-3 border border-border-subtle focus:outline-none focus:border-accent/50 placeholder-text-muted ${searchQuery.trim() ? "pr-8" : "pr-3"}`}
+          />
+          {searchQuery.trim() && (
+            <button
+              type="button"
+              onClick={handleClearSearch}
+              aria-label="Clear search"
+              title="Clear search"
+              data-testid="search-clear"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center w-6 h-6 rounded text-text-muted hover:text-text-primary hover:bg-surface transition-colors"
+            >
+              <svg
+                className="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 6l12 12M18 6L6 18"
+                />
+              </svg>
+            </button>
+          )}
+        </div>
         <div className="flex items-center gap-1 bg-elevated rounded-lg p-0.5 shrink-0">
           <button
             type="button"
