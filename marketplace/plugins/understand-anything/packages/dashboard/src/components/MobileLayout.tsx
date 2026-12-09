@@ -237,7 +237,7 @@ export default function MobileLayout({
           >
             <Suspense fallback={null}>
               <CodeViewer
-                accessToken={accessToken}
+                accessToken={graphSource === "remote" ? "__demo__" : accessToken}
                 presentation="modal"
                 onClose={closeCodeViewer}
               />
