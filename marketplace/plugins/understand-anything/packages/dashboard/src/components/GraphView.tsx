@@ -1532,7 +1532,7 @@ function GraphViewInner() {
     if (!layoutCommitted) return;
 
     const raf = requestAnimationFrame(() => {
-      fitView({ duration: 400, padding: 0.2 });
+      fitView({ nodes: nodes.map((node) => ({ id: node.id })), duration: 400, padding: 0.2 });
       pendingFitRef.current = false;
     });
     return () => cancelAnimationFrame(raf);
