@@ -643,6 +643,53 @@ const config: DashboardViteConfig = {
           );
         });
 
+        server.middlewares.use((req, res, next) => {
+          if (req.url?.split("?")[0] !== "/__ua-debug-search-navigation") {
+            next();
+            return;
+          }
+          if (req.method !== "POST") {
+            res.statusCode = 405;
+            res.end();
+            return;
+          }
+          let body = "";
+          let tooLarge = false;
+          req.on("data", (chunk: Buffer) => {
+            body += chunk.toString("utf8");
+            if (body.length > 16 * 1024) {
+              tooLarge = true;
+              res.statusCode = 413;
+              res.end();
+              req.destroy();
+            }
+          });
+          req.on("end", () => {
+            if (tooLarge || res.writableEnded) return;
+            try {
+              const payload = JSON.parse(body) as {
+                stage?: unknown;
+                details?: unknown;
+                timestamp?: unknown;
+              };
+              if (typeof payload.stage !== "string" || payload.stage.length > 80) {
+                res.statusCode = 400;
+                res.end();
+                return;
+              }
+              console.log(
+                `[UA search-navigation] ${payload.timestamp ?? new Date().toISOString()} ${payload.stage}`,
+                payload.details ?? {},
+              );
+              res.statusCode = 204;
+              res.end();
+            } catch {
+              res.statusCode = 400;
+              res.end();
+            }
+          });
+        });
+
         server.middlewares.use(createDashboardDataMiddleware(ACCESS_TOKEN));
         server.middlewares.use(createDataEndpointsMiddleware(ACCESS_TOKEN));
       },
