@@ -597,6 +597,8 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         containerId: selectedContainerId,
         containerFound: Boolean(selectedContainer),
         containerChildCount: selectedContainer?.nodeIds.length ?? 0,
+        containerNodeIds: selectedContainer?.nodeIds ?? [],
+        filteredNodeIds: filteredGraphNodes.map((node) => node.id),
         isUngrouped: ungroupedSet.has(selectedNodeId),
       });
     }
@@ -966,6 +968,8 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           const selectedNodeId = useDashboardStore.getState().selectedNodeId;
           logSearchNavigation("stage2.layout", {
             containerId,
+            containerNodeIds: c.nodeIds,
+            stage2ChildIds: stage2Children.map((child) => child.id),
             inputChildCount: stage2Children.length,
             positionedChildCount: positionedChildIds.size,
             selectedNodeId,
