@@ -37,26 +37,24 @@ describe("SearchEngine", () => {
     expect(engine.searchExact("mai").map((result) => result.nodeId)).toEqual([]);
   });
 
-  it("matches source file basenames with or without extensions", () => {
+  it("matches file/module basenames with or without extensions, not symbols in that file", () => {
+    const filePath = "marketplace/plugins/understand-anything/skills/generate-ignore.mjs";
     const engine = new SearchEngine([
       node({
         id: "module:marketplace/plugins/understand-anything/skills/generate-ignore.mjs",
         name: "generateIgnore",
         type: "module",
-        filePath: "marketplace/plugins/understand-anything/skills/generate-ignore.mjs",
+        filePath,
       }),
       node({
         id: "function:marketplace/plugins/understand-anything/skills/generate-ignore.mjs:main",
         name: "main",
         type: "function",
-        filePath: "marketplace/plugins/understand-anything/skills/generate-ignore.mjs",
+        filePath,
       }),
     ]);
 
-    const expected = [
-      "function:marketplace/plugins/understand-anything/skills/generate-ignore.mjs:main",
-      "module:marketplace/plugins/understand-anything/skills/generate-ignore.mjs",
-    ];
+    const expected = ["module:marketplace/plugins/understand-anything/skills/generate-ignore.mjs"];
     expect(engine.searchExact("generate-ignore").map((result) => result.nodeId)).toEqual(expected);
     expect(engine.searchExact("generate-ignore.mjs").map((result) => result.nodeId)).toEqual(expected);
     expect(engine.searchExact("generate-ignor").map((result) => result.nodeId)).toEqual([]);
