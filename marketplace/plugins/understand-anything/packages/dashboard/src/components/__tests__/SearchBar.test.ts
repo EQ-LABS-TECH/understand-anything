@@ -40,14 +40,16 @@ describe("search results navigation", () => {
     expect(selectionHandler).toContain("navigateToNodeInLayer(nodeId)");
   });
 
-  it("keeps a selected search node at a readable zoom level", () => {
+  it("centers the selected node using its absolute position after layout settles", () => {
     const selectedNodeFitView = graphViewSource.slice(
       graphViewSource.indexOf("function SelectedNodeFitView"),
       graphViewSource.indexOf("// ── Overview"),
     );
 
-    expect(selectedNodeFitView).toContain("maxZoom: 1.2");
-    expect(selectedNodeFitView).toContain("minZoom: 0.4");
-    expect(selectedNodeFitView).not.toContain("minZoom: 0.01");
+    expect(selectedNodeFitView).toContain("internals?.positionAbsolute");
+    expect(selectedNodeFitView).toContain("stableFrames < 2");
+    expect(selectedNodeFitView).toContain("setCenter(absolute.x + width / 2, absolute.y + height / 2");
+    expect(selectedNodeFitView).toContain("zoom: 1.2");
+    expect(selectedNodeFitView).not.toContain("fitView({");
   });
 });
