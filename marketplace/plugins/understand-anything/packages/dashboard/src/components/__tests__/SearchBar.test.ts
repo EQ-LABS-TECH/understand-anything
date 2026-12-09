@@ -37,6 +37,18 @@ describe("search results navigation", () => {
     expect(searchBarSource).toContain("Semantic search is unavailable until query embeddings are configured.");
   });
 
+  it("closes the result list when switching between Exact and Fuzzy", () => {
+    const modeHandler = searchBarSource.slice(
+      searchBarSource.indexOf("const handleSearchModeChange"),
+      searchBarSource.indexOf("const handleResultClick"),
+    );
+
+    expect(modeHandler).toContain("setDropdownOpen(false)");
+    expect(modeHandler).toContain("setActiveIndex(-1)");
+    expect(searchBarSource).toContain('handleSearchModeChange("exact")');
+    expect(searchBarSource).toContain('handleSearchModeChange("fuzzy")');
+  });
+
   it("shows the file location to distinguish nodes with identical names", () => {
     expect(searchBarSource).toContain("node.filePath ?? node.qualifiedName ?? node.id");
     expect(searchBarSource).toContain("node.lineRange[0]");
