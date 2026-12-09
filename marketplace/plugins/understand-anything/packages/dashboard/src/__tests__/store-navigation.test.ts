@@ -124,6 +124,36 @@ describe("store layer navigation container cache resets", () => {
     expect(state.expandedContainers.has("container:cluster-0")).toBe(true);
   });
 
+  it("matches symbol and file paths across slash conventions when contains ancestry is missing", () => {
+    const fileNode: GraphNode = {
+      ...node("file:entry", "file"),
+      filePath: "marketplace\\plugins\\understand-anything\\skills\\understand\\prepare-symbol-retry.mjs",
+    };
+    const functionNode: GraphNode = {
+      ...node("function:main", "function"),
+      filePath: "marketplace/plugins/understand-anything/skills/understand/prepare-symbol-retry.mjs",
+      lineRange: [17, 24],
+    };
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, functionNode],
+      edges: [],
+      layers: [
+        { id: "layer:understand", name: "Understand", description: "", nodeIds: [fileNode.id] },
+      ],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().navigateToNodeInLayer(functionNode.id);
+
+    const state = useDashboardStore.getState();
+    expect(state.navigationLevel).toBe("layer-detail");
+    expect(state.activeLayerId).toBe("layer:understand");
+    expect(state.selectedNodeId).toBe(functionNode.id);
+    expect(state.detailLevel).toBe("class");
+    expect(state.showFunctionsInClassView).toBe(true);
+  });
+
   it("resolves a symbol to its file layer when its contains ancestry is missing", () => {
     const fileNode: GraphNode = {
       ...node("file:entry", "file"),
