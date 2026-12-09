@@ -551,6 +551,18 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
               pendingFocusContainer: null,
             }
           : {}),
+        // Selecting another code symbol in the same layer can change the
+        // visible child set without changing detailLevel. Invalidate cached
+        // positions so Stage 2 lays out newly revealed functions/classes.
+        ...(!detailChanged
+          && selectedNodeId !== nodeId
+          && layerId === activeLayerId
+          && (targetNode?.type === "function" || targetNode?.type === "class")
+          ? {
+              containerLayoutCache: new Map(),
+              containerSizeMemory: new Map(),
+            }
+          : {}),
       });
     } else {
       set({
