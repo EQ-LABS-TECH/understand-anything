@@ -173,7 +173,10 @@ describe("graph filtering", () => {
   });
 
   it("excludes unknown edge types even when every known category is selected", () => {
-    const unknownEdge = { source: "a", target: "b", type: "unclassified_relation" } as GraphEdge;
+    const unknownEdge: GraphEdge = {
+      source: "a", target: "b", type: "unclassified_relation",
+      direction: "forward", weight: 1,
+    };
     const allCategoriesSelected = {
       ...filters,
       edgeCategories: new Set(ALL_EDGE_CATEGORIES),
