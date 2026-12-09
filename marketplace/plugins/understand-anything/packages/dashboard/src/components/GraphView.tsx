@@ -597,8 +597,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         containerId: selectedContainerId,
         containerFound: Boolean(selectedContainer),
         containerChildCount: selectedContainer?.nodeIds.length ?? 0,
-        isUngrouped: ungroupedSet.has(selectedNodeId),      });
-    }
+        isUngrouped: ungroupedSet.has(selectedNodeId),      });    }
     // Preserve cross-layer portal routing from file-level dependencies even
     // though file nodes are hidden in class view.
     if (detailLevel === "class") {
@@ -1188,6 +1187,7 @@ function useLayerDetailGraph() {
     expandedContainers,
     containerLayoutCache,
     topo.containers,
+    topo.nodeToContainer,
     topo.filteredNodes,
     diffMode,
     changedNodeIds,
@@ -1197,8 +1197,7 @@ function useLayerDetailGraph() {
 
   // ── Container visual overlay flags (Task 14) ────────────────────────────
   // O(searchResults) — bucket search hits by container atom.
-  const searchHitsByContainer = useMemo(() => {
-    const m = new Map<string, number>();
+  const searchHitsByContainer = useMemo(() => {    const m = new Map<string, number>();
     if (searchResults.length === 0) return m;
     for (const r of searchResults) {
       const cid = topo.nodeToContainer.get(r.nodeId);
