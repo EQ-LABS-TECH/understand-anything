@@ -171,8 +171,8 @@ interface DashboardStore {
   searchQuery: string;
   searchResults: SearchResult[];
   searchEngine: SearchEngine | null;
-  searchMode: "fuzzy" | "semantic";
-  setSearchMode: (mode: "fuzzy" | "semantic") => void;
+  searchMode: "exact" | "fuzzy" | "semantic";
+  setSearchMode: (mode: "exact" | "fuzzy" | "semantic") => void;
 
   // Lens navigation
   navigationLevel: NavigationLevel;
@@ -436,9 +436,13 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   setGraph: (graph) => {
     const searchEngine = new SearchEngine(graph.nodes);
-    const query = get().searchQuery;
-    const searchResults = query.trim() ? searchEngine.search(query) : [];
-    const { viewMode, domainGraph, activeDomainId } = get();
+    const { searchQuery: query, searchMode, viewMode, domainGraph, activeDomainId } = get();
+    const searchResults = !query.trim() || searchMode === "semantic"
+      ? []
+      : searchMode === "exact"
+        ? searchEngine.searchExact(query, { limit: graph.nodes.length })
+        : searchEngine.search(query, { limit: graph.nodes.length });
+    
     // Preserve domain view if a domain graph is already loaded
     const keepDomainView = viewMode === "domain" && domainGraph !== null;
     const { nodesById, nodeIdToLayerId, nodeIdToLayerIds } = buildGraphIndexes(graph);
@@ -496,11 +500,63 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       filters,
     } = get();
     if (!graph) return;
-    const layerId = nodeIdToLayerId.get(nodeId) ?? null;
     const targetNode = nodesById.get(nodeId);
-    const needsClassDetail = targetNode?.type === "class" || targetNode?.type === "function";
-    const nextDetailLevel = needsClassDetail ? "class" : detailLevel;
-    const nextShowFunctions = targetNode?.type === "function" || showFunctionsInClassView;
+    
+    // Some extracted symbols have a filePath but no complete "contains"
+    // ancestry. Resolve their layer through the matching file node so search
+    // navigation still reaches the canvas that can render the symbol.
+    const normalizeFilePath = (filePath: string) =>
+      filePath.replace(/\\/g, "/").replace(/^\.\//, "");
+    const targetFilePath = targetNode?.filePath
+      ? normalizeFilePath(targetNode.filePath)
+      : null;
+    const fileNode = targetFilePath
+      ? graph.nodes.find(
+          (node) =>
+            node.type === "file"
+            && node.filePath
+            && normalizeFilePath(node.filePath) === targetFilePath,
+        )
+      : undefined;
+    // Resolve through incoming containment edges as well. This covers graphs
+    // where the layer index was built before a symbol's full ancestry could be
+    // inferred, while still preferring the symbol's own indexed layer.
+    const findAncestorLayer = (): string | undefined => {
+      const parentsByChild = new Map<string, string[]>();
+      for (const edge of graph.edges) {
+        if (edge.type !== "contains") continue;
+        const parents = parentsByChild.get(edge.target) ?? [];
+        parents.push(edge.source);
+        parentsByChild.set(edge.target, parents);
+      }
+      const queue = [nodeId];
+      const visited = new Set(queue);
+      for (let index = 0; index < queue.length; index++) {
+        for (const parentId of parentsByChild.get(queue[index]) ?? []) {
+          const parentLayerId = nodeIdToLayerId.get(parentId);
+          if (parentLayerId) return parentLayerId;
+          if (!visited.has(parentId)) {
+            visited.add(parentId);
+            queue.push(parentId);
+          }
+        }
+      }
+      return undefined;
+    };
+    const layerId = nodeIdToLayerId.get(nodeId)
+      ?? findAncestorLayer()
+      ?? (fileNode ? nodeIdToLayerId.get(fileNode.id) : undefined)
+      ?? null;
+    
+    // Search navigation is resolved centrally from the semantic node type.
+    // Functions require class-level detail with functions visible; classes use
+    // class-level detail without expanding every function; files and other
+    // structural nodes return to the architecture/file level while navigating
+    // to their containing layer.
+    const nextDetailLevel = targetNode?.type === "function" || targetNode?.type === "class"
+      ? "class"
+      : "file";
+    const nextShowFunctions = targetNode?.type === "function";
     const detailChanged =
       nextDetailLevel !== detailLevel || nextShowFunctions !== showFunctionsInClassView;
     const nextFilters = layerId && !filters.layerIds.has(layerId)
@@ -533,6 +589,18 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
               containerSizeMemory: new Map(),
               expandedContainers: new Set(),
               pendingFocusContainer: null,
+            }
+          : {}),
+        // Selecting another code symbol in the same layer can change the
+        // visible child set without changing detailLevel. Invalidate cached
+        // positions so Stage 2 lays out newly revealed functions/classes.
+        ...(!detailChanged
+          && selectedNodeId !== nodeId
+          && layerId === activeLayerId
+          && (targetNode?.type === "function" || targetNode?.type === "class")
+          ? {
+              containerLayoutCache: new Map(),
+              containerSizeMemory: new Map(),
             }
           : {}),
       });
@@ -630,19 +698,41 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       expandedContainers: new Set(),
       pendingFocusContainer: null,
     }),
-  setSearchMode: (mode) => set({ searchMode: mode }),
-  setSearchQuery: (query) => {
-    const engine = get().searchEngine;
-    const mode = get().searchMode;
-    if (!engine || !query.trim()) {
-      set({ searchQuery: query, searchResults: [] });
+  setSearchMode: (mode) => {
+    const { searchEngine, searchQuery, graph } = get();
+    
+    if (!searchEngine || !searchQuery.trim()) {
+      set({ searchMode: mode, searchResults: [] });
+      
       return;
     }
-    // Currently both modes use the same fuzzy engine
-    // When embeddings are available, "semantic" mode will use SemanticSearchEngine
-    void mode;
-    const searchResults = engine.search(query);
+    const searchResults = mode === "semantic"
+      ? []
+      : mode === "exact"
+        ? searchEngine.searchExact(searchQuery, { limit: graph?.nodes.length ?? 50 })
+        : searchEngine.search(searchQuery, { limit: graph?.nodes.length ?? 50 });
+    set({ searchMode: mode, searchResults });
+    
+  },
+  setSearchQuery: (query) => {
+    const { searchEngine: engine, searchMode: mode, graph } = get();
+    
+    if (!engine || !query.trim()) {
+      set({ searchQuery: query, searchResults: [] });
+      
+      return;
+    }
+    // Semantic mode must not silently fall back to fuzzy matching.
+    if (mode === "semantic") {
+      set({ searchQuery: query, searchResults: [] });
+      
+      return;
+    }
+    const searchResults = mode === "exact"
+      ? engine.searchExact(query, { limit: graph?.nodes.length ?? 50 })
+      : engine.search(query, { limit: graph?.nodes.length ?? 50 });
     set({ searchQuery: query, searchResults });
+    
   },
 
   setPersona: (persona) =>

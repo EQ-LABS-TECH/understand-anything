@@ -57,6 +57,29 @@ beforeEach(() => {
 });
 
 describe("store layer navigation container cache resets", () => {
+  it("re-runs the current query when switching to exact search mode", () => {
+    const fileNode: GraphNode = {
+      ...node("file:generate-ignore.mjs", "file"),
+      name: "generate-ignore.mjs",
+      filePath: "skills/generate-ignore.mjs",
+    };
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode],
+      edges: [],
+      layers: [{ id: "layer:skills", name: "Skills", description: "", nodeIds: [fileNode.id] }],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().setSearchQuery("generate-ignore");
+    useDashboardStore.getState().setSearchMode("exact");
+
+    const state = useDashboardStore.getState();
+    expect(state.searchMode).toBe("exact");
+    expect(state.searchResults.map((result) => result.nodeId)).toEqual([fileNode.id]);
+  });
+
+
   it("resolves nested function search results to their containing layer and reveals function detail", () => {
     const fileNode = node("file:settings", "file");
     const classNode = node("class:Settings", "class");
@@ -82,6 +105,180 @@ describe("store layer navigation container cache resets", () => {
     expect(state.selectedNodeId).toBe(functionNode.id);
     expect(state.detailLevel).toBe("class");
     expect(state.showFunctionsInClassView).toBe(true);
+  });
+
+  it("invalidates child layouts when selecting another function in the same layer", () => {
+    const fileNode: GraphNode = {
+      ...node("file:entry", "file"),
+      filePath: "src/entry.ts",
+    };
+    const firstFunction: GraphNode = {
+      ...node("function:first", "function"),
+      filePath: "src/entry.ts",
+    };
+    const secondFunction: GraphNode = {
+      ...node("function:second", "function"),
+      filePath: "src/entry.ts",
+    };
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, firstFunction, secondFunction],
+      edges: [
+        { source: fileNode.id, target: firstFunction.id, type: "contains", direction: "forward", weight: 1 },
+        { source: fileNode.id, target: secondFunction.id, type: "contains", direction: "forward", weight: 1 },
+      ],
+      layers: [
+        { id: "layer:entry", name: "Entry", description: "", nodeIds: [fileNode.id] },
+      ],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().navigateToNodeInLayer(firstFunction.id);
+    seedContainerState();
+
+    useDashboardStore.getState().navigateToNodeInLayer(secondFunction.id);
+
+    const state = useDashboardStore.getState();
+    expect(state.selectedNodeId).toBe(secondFunction.id);
+    expect(state.detailLevel).toBe("class");
+    expect(state.showFunctionsInClassView).toBe(true);
+    expect(state.containerLayoutCache.size).toBe(0);
+    expect(state.containerSizeMemory.size).toBe(0);
+    expect(state.expandedContainers.has("container:cluster-0")).toBe(true);
+  });
+
+  it("matches symbol and file paths across slash conventions when contains ancestry is missing", () => {
+    const fileNode: GraphNode = {
+      ...node("file:entry", "file"),
+      filePath: "marketplace\\plugins\\understand-anything\\skills\\understand\\prepare-symbol-retry.mjs",
+    };
+    const functionNode: GraphNode = {
+      ...node("function:main", "function"),
+      filePath: "marketplace/plugins/understand-anything/skills/understand/prepare-symbol-retry.mjs",
+      lineRange: [17, 24],
+    };
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, functionNode],
+      edges: [],
+      layers: [
+        { id: "layer:understand", name: "Understand", description: "", nodeIds: [fileNode.id] },
+      ],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().navigateToNodeInLayer(functionNode.id);
+
+    const state = useDashboardStore.getState();
+    expect(state.navigationLevel).toBe("layer-detail");
+    expect(state.activeLayerId).toBe("layer:understand");
+    expect(state.selectedNodeId).toBe(functionNode.id);
+    expect(state.detailLevel).toBe("class");
+    expect(state.showFunctionsInClassView).toBe(true);
+  });
+
+  it("resolves a symbol to its file layer when its contains ancestry is missing", () => {
+    const fileNode: GraphNode = {
+      ...node("file:entry", "file"),
+      filePath: "src/entry.ts",
+    };
+    const functionNode: GraphNode = {
+      ...node("function:main", "function"),
+      filePath: "src/entry.ts",
+      lineRange: [51, 58],
+    };
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, functionNode],
+      // Deliberately no "contains" edge: filePath is the fallback.
+      edges: [],
+      layers: [
+        { id: "layer:entry", name: "Entry", description: "", nodeIds: [fileNode.id] },
+      ],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().navigateToNodeInLayer(functionNode.id);
+
+    const state = useDashboardStore.getState();
+    expect(state.activeLayerId).toBe("layer:entry");
+    expect(state.selectedNodeId).toBe(functionNode.id);
+    expect(state.detailLevel).toBe("class");
+    expect(state.showFunctionsInClassView).toBe(true);
+  });
+
+  it("opens class results in class detail without enabling all functions", () => {
+    const fileNode = node("file:settings", "file");
+    const classNode = node("class:Settings", "class");
+    const functionNode = node("function:autoUpdateEnabled", "function");
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, classNode, functionNode],
+      edges: [
+        { source: fileNode.id, target: classNode.id, type: "contains", direction: "forward", weight: 1 },
+        { source: classNode.id, target: functionNode.id, type: "contains", direction: "forward", weight: 1 },
+      ],
+      layers: [{ id: "layer:a", name: "A", description: "", nodeIds: [fileNode.id] }],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().navigateToNodeInLayer(functionNode.id);
+    useDashboardStore.getState().navigateToNodeInLayer(classNode.id);
+
+    const state = useDashboardStore.getState();
+    expect(state.navigationLevel).toBe("layer-detail");
+    expect(state.activeLayerId).toBe("layer:a");
+    expect(state.selectedNodeId).toBe(classNode.id);
+    expect(state.detailLevel).toBe("class");
+    expect(state.showFunctionsInClassView).toBe(false);
+  });
+
+  it("returns file results to file-level detail after navigating from a function", () => {
+    const fileNode = node("file:settings", "file");
+    const classNode = node("class:Settings", "class");
+    const functionNode = node("function:autoUpdateEnabled", "function");
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, classNode, functionNode],
+      edges: [
+        { source: fileNode.id, target: classNode.id, type: "contains", direction: "forward", weight: 1 },
+        { source: classNode.id, target: functionNode.id, type: "contains", direction: "forward", weight: 1 },
+      ],
+      layers: [{ id: "layer:a", name: "A", description: "", nodeIds: [fileNode.id] }],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().navigateToNodeInLayer(functionNode.id);
+    useDashboardStore.getState().navigateToNodeInLayer(fileNode.id);
+
+    const state = useDashboardStore.getState();
+    expect(state.navigationLevel).toBe("layer-detail");
+    expect(state.selectedNodeId).toBe(fileNode.id);
+    expect(state.detailLevel).toBe("file");
+    expect(state.showFunctionsInClassView).toBe(false);
+  });
+
+  it("routes component results to their containing layer without forcing code detail", () => {
+    const fileNode = node("file:design", "file");
+    const componentNode = node("component:Button", "component");
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, componentNode],
+      edges: [
+        { source: fileNode.id, target: componentNode.id, type: "contains", direction: "forward", weight: 1 },
+      ],
+      layers: [{ id: "layer:design", name: "Design", description: "", nodeIds: [fileNode.id] }],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().navigateToNodeInLayer(componentNode.id);
+
+    const state = useDashboardStore.getState();
+    expect(state.navigationLevel).toBe("layer-detail");
+    expect(state.activeLayerId).toBe("layer:design");
+    expect(state.selectedNodeId).toBe(componentNode.id);
+    expect(state.detailLevel).toBe("file");
+    expect(state.showFunctionsInClassView).toBe(false);
   });
 
   it("includes the target layer when search navigation selects a filtered-out layer", () => {

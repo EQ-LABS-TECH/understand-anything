@@ -32,38 +32,101 @@ export default function SearchBar() {
   const { t } = useI18n();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const resultRefs = useRef(new Map<string, HTMLButtonElement>());
 
-  // Build a lookup map for node details
+  // Build a lookup map for node details.
   const nodeMap = useMemo(
     () => new Map((graph?.nodes ?? []).map((n) => [n.id, n])),
     [graph],
   );
 
-  const topResults = searchResults.slice(0, 5);
-
   const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       setSearchQuery(e.target.value);
+      setActiveIndex(-1);
       setDropdownOpen(true);
     },
     [setSearchQuery],
   );
 
-  const handleResultClick = useCallback(
-    (nodeId: string) => {
-      navigateToNodeInLayer(nodeId);
+  const handleSearchModeChange = useCallback(
+    (mode: "exact" | "fuzzy") => {
+      setSearchMode(mode);
       setDropdownOpen(false);
+      setActiveIndex(-1);
     },
-    [navigateToNodeInLayer],
+    [setSearchMode],
   );
 
-  // Close dropdown on Escape
+  const handleClearSearch = useCallback(() => {
+    setSearchQuery("");
+    setDropdownOpen(false);
+    setActiveIndex(-1);
+    inputRef.current?.focus();
+  }, [setSearchQuery]);
+
+  const handleResultClick = useCallback(
+    (nodeId: string) => {
+      const selectedNode = nodeMap.get(nodeId);
+      
+      if (selectedNode) setSearchQuery(selectedNode.name);
+      navigateToNodeInLayer(nodeId);
+      setDropdownOpen(false);
+      setActiveIndex(-1);
+    },
+    [navigateToNodeInLayer, nodeMap, setSearchQuery],
+  );
+
+  const handleInputKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (!dropdownOpen || searchResults.length === 0) {
+        if (event.key === "ArrowDown" && searchResults.length > 0) {
+          setDropdownOpen(true);
+          setActiveIndex(0);
+          event.preventDefault();
+        }
+        return;
+      }
+
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setActiveIndex((current) => (current + 1) % searchResults.length);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setActiveIndex((current) =>
+          current <= 0 ? searchResults.length - 1 : current - 1,
+        );
+      } else if (event.key === "Enter" && activeIndex >= 0) {
+        event.preventDefault();
+        const result = searchResults[activeIndex];
+        if (result) handleResultClick(result.nodeId);
+      }
+    },
+    [activeIndex, dropdownOpen, handleResultClick, searchResults],
+  );
+
+  useEffect(() => {
+    setActiveIndex(-1);
+    if (resultsRef.current) resultsRef.current.scrollTop = 0;
+  }, [searchQuery, searchResults]);
+
+  useEffect(() => {
+    if (activeIndex < 0) return;
+    const result = searchResults[activeIndex];
+    if (!result) return;
+    resultRefs.current.get(result.nodeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, searchResults]);
+
+  // Close dropdown on Escape.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setDropdownOpen(false);
+        setActiveIndex(-1);
         inputRef.current?.blur();
       }
     };
@@ -71,21 +134,26 @@ export default function SearchBar() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Close dropdown on outside click
+  // Close dropdown after clicking anywhere outside the search component.
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setDropdownOpen(false);
+        setActiveIndex(-1);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
-  const showDropdown = dropdownOpen && searchQuery.trim() && topResults.length > 0;
+  const showDropdown = dropdownOpen && searchQuery.trim() && searchResults.length > 0;
+
+  useEffect(() => {
+    
+  }, [searchQuery, searchMode, searchResults, dropdownOpen, showDropdown, nodeMap]);
 
   return (
-    <div ref={containerRef} className="relative z-30">
+    <div ref={containerRef} className="relative z-50">
       <div className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-surface border-b border-border-subtle">
         <svg
           className="w-4 h-4 text-text-muted shrink-0"
@@ -100,19 +168,66 @@ export default function SearchBar() {
             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
           />
         </svg>
-        <input
-          ref={inputRef}
-          type="text"
-          value={searchQuery}
-          onChange={handleInputChange}
-          onFocus={() => setDropdownOpen(true)}
-          placeholder={t.search.placeholder}
-          data-testid="search-input"
-          className="flex-1 min-w-0 bg-elevated text-text-primary text-sm rounded-lg px-3 py-1.5 border border-border-subtle focus:outline-none focus:border-accent/50 placeholder-text-muted"
-        />
+        <div className="relative flex-1 min-w-0">
+          <input
+            ref={inputRef}
+            type="text"
+            value={searchQuery}
+            onChange={handleInputChange}
+            onKeyDown={handleInputKeyDown}
+            onFocus={() => setDropdownOpen(true)}
+            placeholder={t.search.placeholder}
+            data-testid="search-input"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={Boolean(showDropdown)}
+            aria-controls="search-results-list"
+            aria-activedescendant={
+              activeIndex >= 0 ? `search-result-${searchResults[activeIndex]?.nodeId}` : undefined
+            }
+            className={`w-full min-w-0 bg-elevated text-text-primary text-sm rounded-lg py-1.5 pl-3 border border-border-subtle focus:outline-none focus:border-accent/50 placeholder-text-muted ${searchQuery.trim() ? "pr-8" : "pr-3"}`}
+          />
+          {searchQuery.trim() && (
+            <button
+              type="button"
+              onClick={handleClearSearch}
+              aria-label="Clear search"
+              title="Clear search"
+              data-testid="search-clear"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center w-6 h-6 rounded text-text-muted hover:text-text-primary hover:bg-surface transition-colors"
+            >
+              <svg
+                className="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 6l12 12M18 6L6 18"
+                />
+              </svg>
+            </button>
+          )}
+        </div>
         <div className="flex items-center gap-1 bg-elevated rounded-lg p-0.5 shrink-0">
           <button
-            onClick={() => setSearchMode("fuzzy")}
+            type="button"
+            onClick={() => handleSearchModeChange("exact")}
+            className={`text-[10px] px-1.5 py-0.5 rounded transition-colors ${
+              searchMode === "exact"
+                ? "bg-accent/20 text-accent"
+                : "text-text-muted hover:text-text-secondary"
+            }`}
+          >
+            Exact
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSearchModeChange("fuzzy")}
             className={`text-[10px] px-1.5 py-0.5 rounded transition-colors ${
               searchMode === "fuzzy"
                 ? "bg-accent/20 text-accent"
@@ -122,12 +237,11 @@ export default function SearchBar() {
             {t.search.fuzzy}
           </button>
           <button
-            onClick={() => setSearchMode("semantic")}
-            className={`text-[10px] px-1.5 py-0.5 rounded transition-colors ${
-              searchMode === "semantic"
-                ? "bg-accent/20 text-accent"
-                : "text-text-muted hover:text-text-secondary"
-            }`}
+            type="button"
+            disabled
+            title="Semantic search is unavailable until query embeddings are configured."
+            aria-label="Semantic search unavailable"
+            className="text-[10px] px-1.5 py-0.5 rounded text-text-muted/50 cursor-not-allowed"
           >
             {t.search.semantic}
           </button>
@@ -140,36 +254,56 @@ export default function SearchBar() {
         )}
       </div>
 
-      {/* Dropdown results */}
+      {/* Scrollable search results. */}
       {showDropdown && (
-        <div className="absolute left-4 right-4 top-full mt-0.5 glass rounded-lg shadow-xl overflow-hidden">
-          {topResults.map((result) => {
+        <div
+          ref={resultsRef}
+          id="search-results-list"
+          role="listbox"
+          aria-label={t.search.placeholder}
+          data-testid="search-results-list"
+          className="absolute left-4 right-4 top-full mt-0.5 glass rounded-lg shadow-xl max-h-[min(60vh,24rem)] overflow-y-auto overscroll-contain"
+        >
+          {searchResults.map((result, index) => {
             const node = nodeMap.get(result.nodeId);
             if (!node) return null;
 
             const relevance = Math.round((1 - result.score) * 100);
             const badgeColor = typeBadgeColors[node.type] ?? typeBadgeColors.file;
+            const isActive = index === activeIndex;
 
             return (
               <button
                 key={result.nodeId}
+                id={`search-result-${result.nodeId}`}
+                ref={(element) => {
+                  if (element) resultRefs.current.set(result.nodeId, element);
+                  else resultRefs.current.delete(result.nodeId);
+                }}
                 type="button"
+                role="option"
+                aria-selected={isActive}
+                tabIndex={-1}
+                onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => handleResultClick(result.nodeId)}
-                className="w-full flex items-center gap-3 px-3 py-2 hover:bg-elevated transition-colors text-left"
+                className={`w-full flex items-center gap-3 px-3 py-2 transition-colors text-left ${
+                  isActive ? "bg-elevated" : "hover:bg-elevated"
+                }`}
               >
-                {/* Type badge */}
                 <span
                   className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${badgeColor} shrink-0`}
                 >
                   {node.type}
                 </span>
-
-                {/* Node name */}
-                <span className="text-sm text-text-primary truncate flex-1">
-                  {node.name}
+                <span className="min-w-0 flex-1 flex flex-col">
+                  <span className="text-sm text-text-primary truncate">
+                    {node.name}
+                  </span>
+                  <span className="text-[10px] text-text-muted truncate">
+                    {node.filePath ?? node.qualifiedName ?? node.id}
+                    {node.lineRange ? ` · L${node.lineRange[0]}` : ""}
+                  </span>
                 </span>
-
-                {/* Relevance bar */}
                 <div className="flex items-center gap-1.5 shrink-0">
                   <div className="w-16 h-1.5 bg-elevated rounded-full overflow-hidden">
                     <div

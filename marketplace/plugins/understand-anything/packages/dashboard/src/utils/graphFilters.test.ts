@@ -57,6 +57,21 @@ describe("code hierarchy expansion", () => {
       .toEqual(["file-a", "class-a"].sort());
   });
 
+  it("includes the explicitly selected function even without a contains edge", () => {
+    const orphanFunction = node("function-orphan", "function");
+    const orphanMap = new Map([[orphanFunction.id, orphanFunction]]);
+
+    expect([
+      ...expandCodeHierarchyNodeIds(
+        [],
+        orphanMap,
+        new Set(["file-root"]),
+        true,
+        orphanFunction.id,
+      ),
+    ]).toContain(orphanFunction.id);
+  });
+
   it("recursively expands class methods and nested functions when enabled", () => {
     expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), true)].sort())
       .toEqual(["file-a", "class-a", "function-method", "function-top", "function-nested"].sort());

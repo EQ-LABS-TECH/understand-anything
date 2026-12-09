@@ -643,6 +643,8 @@ const config: DashboardViteConfig = {
           );
         });
 
+
+
         server.middlewares.use(createDashboardDataMiddleware(ACCESS_TOKEN));
         server.middlewares.use(createDataEndpointsMiddleware(ACCESS_TOKEN));
       },

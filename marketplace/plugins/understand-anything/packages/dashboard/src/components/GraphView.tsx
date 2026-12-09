@@ -198,43 +198,64 @@ function TourFitView() {
   return null;
 }
 
-/** Centers the graph on the selected node (e.g. from search). */
+/** Centers the viewport on the selected node after its layout settles. */
 function SelectedNodeFitView() {
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
-  const { fitView, getInternalNode } = useReactFlow();
+  const { getInternalNode, setCenter } = useReactFlow();
   const nodes = useNodes();
-  const fittedRef = useRef<string | null>(null);
+  const fittedPositionRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!selectedNodeId) {
-      fittedRef.current = null;
+      fittedPositionRef.current = null;
       return;
     }
-    if (selectedNodeId === fittedRef.current) return;
 
-    // Search navigation can select a child before Stage 2 has materialized
-    // it inside its expanded container. Wait for React Flow to measure it.
-    const MAX_FRAMES = 240;
-    let frame = 0;
     let cancelled = false;
     let rafId = 0;
+    let frame = 0;
+    let stableFrames = 0;
+    let previousPosition = "";
+    let debugFocusLookupLogged = false;
 
     const tick = () => {
-      if (cancelled) return;
+      if (cancelled || ++frame > 240) return;
       const internal = getInternalNode(selectedNodeId);
-      if (internal?.measured?.width && internal?.measured?.height) {
-        fitView({
-          nodes: [{ id: selectedNodeId }],
-          duration: 500,
-          padding: 0.3,
-          maxZoom: 1.2,
-          minZoom: 0.01,
-        });
-        fittedRef.current = selectedNodeId;
+      if (!debugFocusLookupLogged && (internal || frame === 1)) {
+        debugFocusLookupLogged = true;
+        
+      }
+      const width = internal?.measured?.width ?? 0;
+      const height = internal?.measured?.height ?? 0;
+      const absolute = internal?.internals?.positionAbsolute;
+
+      if (!internal || !width || !height || !absolute) {
+        rafId = requestAnimationFrame(tick);
         return;
       }
-      if (++frame < MAX_FRAMES) {
+
+      // Child nodes are positioned by Stage 2 inside their parent container.
+      // Wait for their absolute position to stop changing before focusing.
+      const positionKey = `${absolute.x}:${absolute.y}:${width}:${height}`;
+      if (positionKey === previousPosition) {
+        stableFrames += 1;
+      } else {
+        previousPosition = positionKey;
+        stableFrames = 0;
+      }
+
+      if (stableFrames < 2) {
         rafId = requestAnimationFrame(tick);
+        return;
+      }
+
+      if (fittedPositionRef.current !== `${selectedNodeId}:${positionKey}`) {
+        setCenter(absolute.x + width / 2, absolute.y + height / 2, {
+          zoom: 1.2,
+          duration: 500,
+        });
+        
+        fittedPositionRef.current = `${selectedNodeId}:${positionKey}`;
       }
     };
 
@@ -243,7 +264,7 @@ function SelectedNodeFitView() {
       cancelled = true;
       cancelAnimationFrame(rafId);
     };
-  }, [selectedNodeId, nodes, fitView, getInternalNode]);
+  }, [selectedNodeId, nodes, getInternalNode, setCenter]);
 
   return null;
 }
@@ -468,6 +489,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           nodesById,
           layerNodeIds,
           showFunctionsInClassView,
+          selectedNodeId,
         );
 
     const subFileTypes = new Set(["function", "class"]);
@@ -483,8 +505,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       if (!isSelectedNode && !matchesNodeFilters(n, filters, nodeTypeFilters)) return false;
       return true;
     });
-
-
+    
     let filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
 
     let filteredGraphEdges = graph.edges.filter(
@@ -862,9 +883,16 @@ function useLayerDetailTopology(): LayerDetailTopology & {
 
   useEffect(() => {
     if (stage2Containers.length === 0) return;
-    const toCompute = [...expandedContainers].filter(
-      (id) => !containerLayoutCache.has(id),
-    );
+    const toCompute = [...expandedContainers].filter((id) => {
+      const container = stage2Containers.find((candidate) => candidate.id === id);
+      if (!container) return false;
+      const cached = containerLayoutCache.get(id);
+      const missingChildIds = cached
+        ? container.nodeIds.filter((childId) => !cached.childPositions.has(childId))
+        : container.nodeIds;
+      
+      return !cached || missingChildIds.length > 0;
+    });
     if (toCompute.length === 0) return;
 
     const run = createLayoutRunGuard();
@@ -902,6 +930,18 @@ function useLayerDetailTopology(): LayerDetailTopology & {
             strict: import.meta.env.DEV,
             phase: "layer-detail-stage2",
           });
+          const positionedChildIds = new Set(
+            (positioned.children ?? []).map((child) => child.id),
+          );
+          const missingPositionIds = stage2Children
+            .filter((child) => !positionedChildIds.has(child.id))
+            .map((child) => child.id);
+          
+          if (missingPositionIds.length > 0) {
+            throw new Error(
+              `Stage 2 layout omitted ${missingPositionIds.length} child position(s): ${missingPositionIds.join(", ")}`,
+            );
+          }
           const childPositions = new Map<string, { x: number; y: number }>();
           let maxX = 0;
           let maxY = 0;
@@ -1045,6 +1085,7 @@ function useLayerDetailGraph() {
   const affectedNodeIds = useDashboardStore((s) => s.affectedNodeIds);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
   const selectNode = useDashboardStore((s) => s.selectNode);
+  const expandContainer = useDashboardStore((s) => s.expandContainer);
 
   const handleNodeSelect = useCallback(
     (nodeId: string) => selectNode(nodeId),
@@ -1052,6 +1093,16 @@ function useLayerDetailGraph() {
   );
 
   const topo = useLayerDetailTopology();
+
+  // Search navigation must reveal a selected symbol even when the user had
+  // previously collapsed its containing file/folder.
+  useEffect(() => {
+    if (!selectedNodeId) return;
+    const containerId = topo.nodeToContainer.get(selectedNodeId);
+    if (containerId && containerId !== selectedNodeId) {
+      expandContainer(containerId);
+    }
+  }, [selectedNodeId, topo.nodeToContainer, expandContainer]);
 
   // Build expanded child nodes from the layout cache for any expanded
   // container whose layout has been computed. Collapsed containers
@@ -1082,11 +1133,13 @@ function useLayerDetailGraph() {
         } as Node);
       }
     }
+    
     return out;
   }, [
     expandedContainers,
     containerLayoutCache,
     topo.containers,
+    topo.nodeToContainer,
     topo.filteredNodes,
     diffMode,
     changedNodeIds,
@@ -1122,7 +1175,6 @@ function useLayerDetailGraph() {
     }
     return s;
   }, [diffMode, changedNodeIds, affectedNodeIds, topo.nodeToContainer]);
-
   // O(filteredEdges) — focus node's container + 1-hop neighbor containers.
   const focusContainerIds = useMemo(() => {
     const s = new Set<string>();
@@ -1233,18 +1285,25 @@ function useLayerDetailGraph() {
       const data = node.data as CustomFlowNode["data"];
 
       // Skip creating a new object if nothing visual changed
+      const selectedZIndex = isSelected ? 1000 : 0;
+
       if (
         data.isHighlighted === isHighlighted &&
         data.searchScore === searchScore &&
         data.isSelected === isSelected &&
         data.isTourHighlighted === isTourHighlighted &&
         data.isNeighbor === isNeighbor &&
-        data.isSelectionFaded === isSelectionFaded
+        data.isSelectionFaded === isSelectionFaded &&
+        node.zIndex === selectedZIndex
       ) {
         return node;
       }
 
-      return { ...node, data: { ...data, isHighlighted, searchScore, isSelected, isTourHighlighted, isNeighbor, isSelectionFaded } };
+      return {
+        ...node,
+        zIndex: selectedZIndex,
+        data: { ...data, isHighlighted, searchScore, isSelected, isTourHighlighted, isNeighbor, isSelectionFaded },
+      };
     });
   }, [
     topo.nodes,

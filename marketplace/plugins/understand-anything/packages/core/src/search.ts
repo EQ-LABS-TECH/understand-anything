@@ -24,6 +24,14 @@ const FUSE_OPTIONS: IFuseOptions<GraphNode> = {
   useExtendedSearch: true,
 };
 
+function basename(value: string): string {
+  return value.replace(/\\/g, "/").split("/").pop() ?? value;
+}
+
+function withoutExtension(value: string): string {
+  return value.replace(/\.[^./]+$/, "");
+}
+
 export class SearchEngine {
   private fuse: Fuse<GraphNode>;
   private nodes: GraphNode[];
@@ -35,14 +43,11 @@ export class SearchEngine {
 
   search(query: string, options?: SearchOptions): SearchResult[] {
     const trimmed = query.trim();
-    if (!trimmed) {
-      return [];
-    }
+    if (!trimmed) return [];
 
     const limit = options?.limit ?? 50;
 
-    // Use extended search: join space-separated tokens with | (OR)
-    // so "auth contrl" becomes "auth | contrl" — matches items containing either token
+    // Fuzzy search uses OR between terms: "auth contrl" can match either token.
     const extendedQuery = trimmed.split(/\s+/).join(" | ");
     const rawResults = this.fuse.search(extendedQuery);
 
@@ -56,6 +61,54 @@ export class SearchEngine {
       nodeId: r.item.id,
       score: r.score ?? 0,
     }));
+  }
+
+  /**
+   * Literal, case-insensitive match against a node's name, qualified name,
+   * stable id, or source-file basename. File/module basenames match with or
+   * without their extension. Unlike fuzzy search, this never returns partial
+   * matches. Duplicate names are preserved and sorted by file location.
+   */
+  searchExact(query: string, options?: SearchOptions): SearchResult[] {
+    const trimmed = query.trim().toLocaleLowerCase();
+    if (!trimmed) return [];
+
+    const allowedTypes = options?.types?.length
+      ? new Set(options.types)
+      : null;
+
+    return this.nodes
+      .filter((node) => {
+        if (allowedTypes && !allowedTypes.has(node.type)) return false;
+
+        const name = node.name.toLocaleLowerCase();
+        const matchesName = name === trimmed;
+        const isFileLikeNode = node.type === "file" || node.type === "module";
+        const sourceFileName = isFileLikeNode && node.filePath
+          ? basename(node.filePath).toLocaleLowerCase()
+          : "";
+        const idTail = isFileLikeNode
+          ? basename(node.id.toLocaleLowerCase().replace(/^[^:]+:/, ""))
+          : "";
+
+        const matchesFileName = isFileLikeNode
+          && [name, sourceFileName, idTail]
+            .filter(Boolean)
+            .some((candidate) =>
+              candidate === trimmed || withoutExtension(candidate) === trimmed,
+            );
+
+        return matchesName
+          || matchesFileName
+          || node.qualifiedName?.toLocaleLowerCase() === trimmed
+          || node.id.toLocaleLowerCase() === trimmed;
+      })
+      .sort((a, b) =>
+        (a.filePath ?? "").localeCompare(b.filePath ?? "")
+        || a.id.localeCompare(b.id),
+      )
+      .slice(0, options?.limit ?? this.nodes.length)
+      .map((node) => ({ nodeId: node.id, score: 0 }));
   }
 
   updateNodes(nodes: GraphNode[]): void {

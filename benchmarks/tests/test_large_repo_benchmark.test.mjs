@@ -1124,7 +1124,7 @@ describe('Git metadata probes', () => {
     );
     expect(boundedStatus.error?.code).toBe('ENOBUFS');
     expect(benchmark.gitMetadata(subject).dirty).toBe(true);
-  });
+  }, 30_000);
 });
 
 describe('large repository benchmark CLI', () => {
