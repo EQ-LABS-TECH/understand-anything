@@ -68,7 +68,7 @@ function shouldShowOnboarding(): boolean {
   return window.localStorage.getItem(ONBOARDING_DISMISSED_KEY) !== "1";
 }
 
-/** Resolve data file URL — in demo mode, use env var URLs; otherwise use local paths with token. */
+/** Resolve data URLs for the demo build or the selected local/remote graph source. */
 function dataUrl(fileName: string, token: string | null, graphSource: GraphSource = "local"): string {
   if (DEMO_MODE) {
     const envMap: Record<string, string | undefined> = {
