@@ -167,6 +167,16 @@ export default function SearchBar() {
         />
         <div className="flex items-center gap-1 bg-elevated rounded-lg p-0.5 shrink-0">
           <button
+            onClick={() => setSearchMode("exact")}
+            className={`text-[10px] px-1.5 py-0.5 rounded transition-colors ${
+              searchMode === "exact"
+                ? "bg-accent/20 text-accent"
+                : "text-text-muted hover:text-text-secondary"
+            }`}
+          >
+            Exact
+          </button>
+          <button
             onClick={() => setSearchMode("fuzzy")}
             className={`text-[10px] px-1.5 py-0.5 rounded transition-colors ${
               searchMode === "fuzzy"
@@ -177,12 +187,11 @@ export default function SearchBar() {
             {t.search.fuzzy}
           </button>
           <button
-            onClick={() => setSearchMode("semantic")}
-            className={`text-[10px] px-1.5 py-0.5 rounded transition-colors ${
-              searchMode === "semantic"
-                ? "bg-accent/20 text-accent"
-                : "text-text-muted hover:text-text-secondary"
-            }`}
+            type="button"
+            disabled
+            title="Semantic search is unavailable until query embeddings are configured."
+            aria-label="Semantic search unavailable"
+            className="text-[10px] px-1.5 py-0.5 rounded text-text-muted/50 cursor-not-allowed"
           >
             {t.search.semantic}
           </button>
@@ -236,8 +245,14 @@ export default function SearchBar() {
                 >
                   {node.type}
                 </span>
-                <span className="text-sm text-text-primary truncate flex-1">
-                  {node.name}
+                <span className="min-w-0 flex-1 flex flex-col">
+                  <span className="text-sm text-text-primary truncate">
+                    {node.name}
+                  </span>
+                  <span className="text-[10px] text-text-muted truncate">
+                    {node.filePath ?? node.qualifiedName ?? node.id}
+                    {node.lineRange ? ` · L${node.lineRange[0]}` : ""}
+                  </span>
                 </span>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <div className="w-16 h-1.5 bg-elevated rounded-full overflow-hidden">
