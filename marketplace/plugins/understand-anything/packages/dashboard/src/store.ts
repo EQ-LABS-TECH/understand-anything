@@ -9,18 +9,6 @@ import type {
 } from "@understand-anything/core/types";
 import type { ReactFlowInstance } from "@xyflow/react";
 
-/** Sends temporary search-navigation diagnostics to the local Vite terminal. */
-export function logSearchNavigation(stage: string, details: Record<string, unknown>) {
-  if (!import.meta.env.DEV || typeof window === "undefined") return;
-  void fetch("/__ua-debug-search-navigation", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ stage, details, timestamp: new Date().toISOString() }),
-  }).catch(() => {
-    // Diagnostics must never interfere with dashboard navigation.
-  });
-}
-
 export type Persona = "non-technical" | "junior" | "experienced";
 export type NavigationLevel = "overview" | "layer-detail";
 
@@ -454,13 +442,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       : searchMode === "exact"
         ? searchEngine.searchExact(query, { limit: graph.nodes.length })
         : searchEngine.search(query, { limit: graph.nodes.length });
-    logSearchNavigation("search.graph.loaded", {
-      query,
-      mode: searchMode,
-      nodeCount: graph.nodes.length,
-      resultCount: searchResults.length,
-      resultIds: searchResults.slice(0, 20).map((result) => result.nodeId),
-    });
+    
     // Preserve domain view if a domain graph is already loaded
     const keepDomainView = viewMode === "domain" && domainGraph !== null;
     const { nodesById, nodeIdToLayerId, nodeIdToLayerIds } = buildGraphIndexes(graph);
@@ -519,13 +501,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     } = get();
     if (!graph) return;
     const targetNode = nodesById.get(nodeId);
-    logSearchNavigation("navigation.target", {
-      nodeId,
-      found: Boolean(targetNode),
-      type: targetNode?.type ?? null,
-      name: targetNode?.name ?? null,
-      filePath: targetNode?.filePath ?? null,
-    });
+    
     // Some extracted symbols have a filePath but no complete "contains"
     // ancestry. Resolve their layer through the matching file node so search
     // navigation still reaches the canvas that can render the symbol.
@@ -571,14 +547,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       ?? findAncestorLayer()
       ?? (fileNode ? nodeIdToLayerId.get(fileNode.id) : undefined)
       ?? null;
-    logSearchNavigation("navigation.resolved", {
-      nodeId,
-      type: targetNode?.type ?? null,
-      fileNodeId: fileNode?.id ?? null,
-      layerId,
-      detailLevel: targetNode?.type === "function" || targetNode?.type === "class" ? "class" : "file",
-      showFunctionsInClassView: targetNode?.type === "function",
-    });
+    
     // Search navigation is resolved centrally from the semantic node type.
     // Functions require class-level detail with functions visible; classes use
     // class-level detail without expanding every function; files and other
@@ -731,16 +700,10 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     }),
   setSearchMode: (mode) => {
     const { searchEngine, searchQuery, graph } = get();
-    logSearchNavigation("search.mode.requested", {
-      previousMode: get().searchMode,
-      nextMode: mode,
-      query: searchQuery,
-      hasSearchEngine: Boolean(searchEngine),
-      graphNodeCount: graph?.nodes.length ?? 0,
-    });
+    
     if (!searchEngine || !searchQuery.trim()) {
       set({ searchMode: mode, searchResults: [] });
-      logSearchNavigation("search.mode.completed", { mode, query: searchQuery, resultCount: 0, reason: !searchEngine ? "missing-search-engine" : "empty-query" });
+      
       return;
     }
     const searchResults = mode === "semantic"
@@ -749,12 +712,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         ? searchEngine.searchExact(searchQuery, { limit: graph?.nodes.length ?? 50 })
         : searchEngine.search(searchQuery, { limit: graph?.nodes.length ?? 50 });
     set({ searchMode: mode, searchResults });
-    logSearchNavigation("search.mode.completed", {
-      mode,
-      query: searchQuery,
-      resultCount: searchResults.length,
-      resultIds: searchResults.slice(0, 30).map((result) => result.nodeId),
-    });
+    
   },
   setSearchQuery: (query) => {
     const { searchEngine: engine, searchMode: mode, graph } = get();
@@ -769,37 +727,23 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
           );
         })
       : [];
-    logSearchNavigation("search.query.received", {
-      query,
-      mode,
-      hasSearchEngine: Boolean(engine),
-      graphNodeCount: graph?.nodes.length ?? 0,
-      candidateCount: candidateNodes.length,
-      candidates: candidateNodes.slice(0, 30).map((node) => ({
-        id: node.id, type: node.type, name: node.name, filePath: node.filePath ?? null,
-      })),
-    });
+    
     if (!engine || !query.trim()) {
       set({ searchQuery: query, searchResults: [] });
-      logSearchNavigation("search.query.completed", { query, mode, resultCount: 0, reason: !engine ? "missing-search-engine" : "empty-query" });
+      
       return;
     }
     // Semantic mode must not silently fall back to fuzzy matching.
     if (mode === "semantic") {
       set({ searchQuery: query, searchResults: [] });
-      logSearchNavigation("search.query.completed", { query, mode, resultCount: 0, reason: "semantic-mode-unavailable" });
+      
       return;
     }
     const searchResults = mode === "exact"
       ? engine.searchExact(query, { limit: graph?.nodes.length ?? 50 })
       : engine.search(query, { limit: graph?.nodes.length ?? 50 });
     set({ searchQuery: query, searchResults });
-    logSearchNavigation("search.query.completed", {
-      query,
-      mode,
-      resultCount: searchResults.length,
-      resultIds: searchResults.slice(0, 30).map((result) => result.nodeId),
-    });
+    
   },
 
   setPersona: (persona) =>
