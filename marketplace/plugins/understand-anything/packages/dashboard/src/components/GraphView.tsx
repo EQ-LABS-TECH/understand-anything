@@ -24,7 +24,7 @@ import type { PortalFlowNode } from "./PortalNode";
 import ContainerNode from "./ContainerNode";
 import type { ContainerFlowNode, ContainerNodeData } from "./ContainerNode";
 import Breadcrumb from "./Breadcrumb";
-import { useDashboardStore } from "../store";
+import { logSearchNavigation, useDashboardStore } from "../store";
 import type {
   GraphEdge,
   GraphNode,
@@ -216,18 +216,20 @@ function SelectedNodeFitView() {
     let frame = 0;
     let stableFrames = 0;
     let previousPosition = "";
-    let debugFocusBreakpointHit = false;
+    let debugFocusLookupLogged = false;
 
     const tick = () => {
       if (cancelled || ++frame > 240) return;
       const internal = getInternalNode(selectedNodeId);
-      if (
-        !debugFocusBreakpointHit
-        && (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1")
-        && (internal || frame === 1)
-      ) {
-        debugFocusBreakpointHit = true;
-        debugger; // Inspect whether the selected symbol exists as a measured React Flow node.
+      if (!debugFocusLookupLogged && (internal || frame === 1)) {
+        debugFocusLookupLogged = true;
+        logSearchNavigation("focus.lookup", {
+          selectedNodeId,
+          foundInReactFlow: Boolean(internal),
+          width: internal?.measured?.width ?? 0,
+          height: internal?.measured?.height ?? 0,
+          frame,
+        });
       }
       const width = internal?.measured?.width ?? 0;
       const height = internal?.measured?.height ?? 0;
@@ -257,6 +259,15 @@ function SelectedNodeFitView() {
         setCenter(absolute.x + width / 2, absolute.y + height / 2, {
           zoom: 1.2,
           duration: 500,
+        });
+        logSearchNavigation("focus.applied", {
+          selectedNodeId,
+          x: absolute.x,
+          y: absolute.y,
+          width,
+          height,
+          zoom: 1.2,
+          stableFrames,
         });
         fittedPositionRef.current = `${selectedNodeId}:${positionKey}`;
       }
@@ -510,7 +521,17 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     });
 
 
-    if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect whether the selected symbol survived hierarchy expansion and filters.
+    const selectedAfterFilters = selectedNodeId
+      ? filteredGraphNodes.find((node) => node.id === selectedNodeId)
+      : undefined;
+    logSearchNavigation("topology.filtered", {
+      selectedNodeId,
+      selectedType: selectedNodeId ? nodesById.get(selectedNodeId)?.type ?? null : null,
+      included: Boolean(selectedAfterFilters),
+      filteredNodeCount: filteredGraphNodes.length,
+      detailLevel,
+      showFunctionsInClassView,
+    });
     let filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
 
     let filteredGraphEdges = graph.edges.filter(
@@ -558,7 +579,6 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       "Cluster",
       { nodes: basisNodes, edges: basisEdges },
     );
-    if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect container membership for the selected symbol.
     const ungroupedSet = new Set(ungrouped);
     const nodeToContainer = new Map<string, string>();
     for (const c of containers) {
@@ -568,6 +588,17 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // aggregation treats inter-(container,ungrouped) edges as cross-atom.
     for (const id of ungroupedSet) {
       nodeToContainer.set(id, id);
+    }
+    if (selectedNodeId) {
+      const selectedContainerId = nodeToContainer.get(selectedNodeId) ?? null;
+      const selectedContainer = containers.find((container) => container.id === selectedContainerId);
+      logSearchNavigation("topology.container", {
+        selectedNodeId,
+        containerId: selectedContainerId,
+        containerFound: Boolean(selectedContainer),
+        containerChildCount: selectedContainer?.nodeIds.length ?? 0,
+        isUngrouped: ungroupedSet.has(selectedNodeId),
+      });
     }
     // Preserve cross-layer portal routing from file-level dependencies even
     // though file nodes are hidden in class view.
@@ -1120,7 +1151,13 @@ function useLayerDetailGraph() {
         } as Node);
       }
     }
-    if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect Stage 2 children immediately before React Flow receives them.
+    const selectedNodeId = useDashboardStore.getState().selectedNodeId;
+    logSearchNavigation("stage2.children", {
+      selectedNodeId,
+      selectedIncluded: out.some((node) => node.id === selectedNodeId),
+      childNodeCount: out.length,
+      selectedParentId: out.find((node) => node.id === selectedNodeId)?.parentId ?? null,
+    });
     return out;
   }, [
     expandedContainers,
