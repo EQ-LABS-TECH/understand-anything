@@ -24,7 +24,7 @@ import type { PortalFlowNode } from "./PortalNode";
 import ContainerNode from "./ContainerNode";
 import type { ContainerFlowNode, ContainerNodeData } from "./ContainerNode";
 import Breadcrumb from "./Breadcrumb";
-import { logSearchNavigation, useDashboardStore } from "../store";
+import { useDashboardStore } from "../store";
 import type {
   GraphEdge,
   GraphNode,
@@ -223,13 +223,7 @@ function SelectedNodeFitView() {
       const internal = getInternalNode(selectedNodeId);
       if (!debugFocusLookupLogged && (internal || frame === 1)) {
         debugFocusLookupLogged = true;
-        logSearchNavigation("focus.lookup", {
-          selectedNodeId,
-          foundInReactFlow: Boolean(internal),
-          width: internal?.measured?.width ?? 0,
-          height: internal?.measured?.height ?? 0,
-          frame,
-        });
+        
       }
       const width = internal?.measured?.width ?? 0;
       const height = internal?.measured?.height ?? 0;
@@ -260,15 +254,7 @@ function SelectedNodeFitView() {
           zoom: 1.2,
           duration: 500,
         });
-        logSearchNavigation("focus.applied", {
-          selectedNodeId,
-          x: absolute.x,
-          y: absolute.y,
-          width,
-          height,
-          zoom: 1.2,
-          stableFrames,
-        });
+        
         fittedPositionRef.current = `${selectedNodeId}:${positionKey}`;
       }
     };
@@ -524,14 +510,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     const selectedAfterFilters = selectedNodeId
       ? filteredGraphNodes.find((node) => node.id === selectedNodeId)
       : undefined;
-    logSearchNavigation("topology.filtered", {
-      selectedNodeId,
-      selectedType: selectedNodeId ? nodesById.get(selectedNodeId)?.type ?? null : null,
-      included: Boolean(selectedAfterFilters),
-      filteredNodeCount: filteredGraphNodes.length,
-      detailLevel,
-      showFunctionsInClassView,
-    });
+    
     let filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
 
     let filteredGraphEdges = graph.edges.filter(
@@ -592,15 +571,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     if (selectedNodeId) {
       const selectedContainerId = nodeToContainer.get(selectedNodeId) ?? null;
       const selectedContainer = containers.find((container) => container.id === selectedContainerId);
-      logSearchNavigation("topology.container", {
-        selectedNodeId,
-        containerId: selectedContainerId,
-        containerFound: Boolean(selectedContainer),
-        containerChildCount: selectedContainer?.nodeIds.length ?? 0,
-        containerNodeIds: selectedContainer?.nodeIds ?? [],
-        filteredNodeIds: filteredGraphNodes.map((node) => node.id),
-        isUngrouped: ungroupedSet.has(selectedNodeId),
-      });
+      
     }
     // Preserve cross-layer portal routing from file-level dependencies even
     // though file nodes are hidden in class view.
@@ -931,14 +902,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       const missingChildIds = cached
         ? container.nodeIds.filter((childId) => !cached.childPositions.has(childId))
         : container.nodeIds;
-      logSearchNavigation("stage2.cache", {
-        runId,
-        containerId: id,
-        currentChildCount: container.nodeIds.length,
-        cachedChildCount: cached?.childPositions.size ?? 0,
-        missingChildIds,
-        cacheReusable: Boolean(cached) && missingChildIds.length === 0,
-      });
+      
       return !cached || missingChildIds.length > 0;
     });
     if (toCompute.length === 0) return;
@@ -985,23 +949,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           const missingPositionIds = stage2Children
             .filter((child) => !positionedChildIds.has(child.id))
             .map((child) => child.id);
-          logSearchNavigation("stage2.layout", {
-            runId,
-            containerId,
-            containerNodeIds: c.nodeIds,
-            stage2ChildIds: stage2Children.map((child) => child.id),
-            inputChildCount: stage2Children.length,
-            positionedChildCount: positionedChildIds.size,
-            selectedNodeId: selectedNodeIdAtStart,
-            selectedInInput: selectedNodeIdAtStart
-              ? stage2Children.some((child) => child.id === selectedNodeIdAtStart)
-              : false,
-            selectedInOutput: selectedNodeIdAtStart
-              ? positionedChildIds.has(selectedNodeIdAtStart)
-              : false,
-            missingChildIds: missingPositionIds,
-            issueCategories: issues.map((issue) => issue.category),
-          });
+          
           if (missingPositionIds.length > 0) {
             throw new Error(
               `Stage 2 layout omitted ${missingPositionIds.length} child position(s): ${missingPositionIds.join(", ")}`,
@@ -1211,26 +1159,7 @@ function useLayerDetailGraph() {
     const selectedNode = selectedNodeId
       ? nodeById.get(selectedNodeId)
       : undefined;
-    logSearchNavigation("stage2.children", {
-      selectedNodeId,
-      selectedIncluded: out.some((node) => node.id === selectedNodeId),
-      childNodeCount: out.length,
-      selectedParentId: out.find((node) => node.id === selectedNodeId)?.parentId ?? null,
-      selectedContainerId,
-      selectedContainerExpanded: selectedContainerId
-        ? expandedContainers.has(selectedContainerId)
-        : false,
-      selectedContainerExists: Boolean(selectedContainer),
-      selectedContainerChildCount: selectedContainer?.nodeIds.length ?? 0,
-      selectedInContainerNodeIds: selectedNodeId
-        ? selectedContainer?.nodeIds.includes(selectedNodeId) ?? false
-        : false,
-      selectedInFilteredNodes: Boolean(selectedNode),
-      selectedCacheExists: Boolean(selectedCache),
-      selectedInChildPositions: selectedNodeId
-        ? selectedCache?.childPositions.has(selectedNodeId) ?? false
-        : false,
-    });
+    
     return out;
   }, [
     expandedContainers,
