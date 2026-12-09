@@ -483,6 +483,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           nodesById,
           layerNodeIds,
           showFunctionsInClassView,
+          selectedNodeId,
         );
 
     const subFileTypes = new Set(["function", "class"]);
