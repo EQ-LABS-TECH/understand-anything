@@ -454,6 +454,13 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       : searchMode === "exact"
         ? searchEngine.searchExact(query, { limit: graph.nodes.length })
         : searchEngine.search(query, { limit: graph.nodes.length });
+    logSearchNavigation("search.graph.loaded", {
+      query,
+      mode: searchMode,
+      nodeCount: graph.nodes.length,
+      resultCount: searchResults.length,
+      resultIds: searchResults.slice(0, 20).map((result) => result.nodeId),
+    });
     // Preserve domain view if a domain graph is already loaded
     const keepDomainView = viewMode === "domain" && domainGraph !== null;
     const { nodesById, nodeIdToLayerId, nodeIdToLayerIds } = buildGraphIndexes(graph);
@@ -724,8 +731,16 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     }),
   setSearchMode: (mode) => {
     const { searchEngine, searchQuery, graph } = get();
+    logSearchNavigation("search.mode.requested", {
+      previousMode: get().searchMode,
+      nextMode: mode,
+      query: searchQuery,
+      hasSearchEngine: Boolean(searchEngine),
+      graphNodeCount: graph?.nodes.length ?? 0,
+    });
     if (!searchEngine || !searchQuery.trim()) {
       set({ searchMode: mode, searchResults: [] });
+      logSearchNavigation("search.mode.completed", { mode, query: searchQuery, resultCount: 0, reason: !searchEngine ? "missing-search-engine" : "empty-query" });
       return;
     }
     const searchResults = mode === "semantic"
@@ -734,23 +749,57 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         ? searchEngine.searchExact(searchQuery, { limit: graph?.nodes.length ?? 50 })
         : searchEngine.search(searchQuery, { limit: graph?.nodes.length ?? 50 });
     set({ searchMode: mode, searchResults });
+    logSearchNavigation("search.mode.completed", {
+      mode,
+      query: searchQuery,
+      resultCount: searchResults.length,
+      resultIds: searchResults.slice(0, 30).map((result) => result.nodeId),
+    });
   },
   setSearchQuery: (query) => {
-    const engine = get().searchEngine;
-    const mode = get().searchMode;
+    const { searchEngine: engine, searchMode: mode, graph } = get();
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const candidateNodes = normalizedQuery
+      ? (graph?.nodes ?? []).filter((node) => {
+          const fileName = (node.filePath ?? "").replace(/\\\\/g, "/").split("/").pop()?.toLocaleLowerCase() ?? "";
+          const nodeName = node.name.toLocaleLowerCase();
+          const idTail = node.id.toLocaleLowerCase().replace(/^[^:]+:/, "").split("/").pop() ?? "";
+          return [nodeName, fileName, idTail].some((value) =>
+            value.includes(normalizedQuery) || value.replace(/\\.[^./]+$/, "") === normalizedQuery
+          );
+        })
+      : [];
+    logSearchNavigation("search.query.received", {
+      query,
+      mode,
+      hasSearchEngine: Boolean(engine),
+      graphNodeCount: graph?.nodes.length ?? 0,
+      candidateCount: candidateNodes.length,
+      candidates: candidateNodes.slice(0, 30).map((node) => ({
+        id: node.id, type: node.type, name: node.name, filePath: node.filePath ?? null,
+      })),
+    });
     if (!engine || !query.trim()) {
       set({ searchQuery: query, searchResults: [] });
+      logSearchNavigation("search.query.completed", { query, mode, resultCount: 0, reason: !engine ? "missing-search-engine" : "empty-query" });
       return;
     }
     // Semantic mode must not silently fall back to fuzzy matching.
     if (mode === "semantic") {
       set({ searchQuery: query, searchResults: [] });
+      logSearchNavigation("search.query.completed", { query, mode, resultCount: 0, reason: "semantic-mode-unavailable" });
       return;
     }
     const searchResults = mode === "exact"
-      ? engine.searchExact(query, { limit: get().graph?.nodes.length ?? 50 })
-      : engine.search(query, { limit: get().graph?.nodes.length ?? 50 });
+      ? engine.searchExact(query, { limit: graph?.nodes.length ?? 50 })
+      : engine.search(query, { limit: graph?.nodes.length ?? 50 });
     set({ searchQuery: query, searchResults });
+    logSearchNavigation("search.query.completed", {
+      query,
+      mode,
+      resultCount: searchResults.length,
+      resultIds: searchResults.slice(0, 30).map((result) => result.nodeId),
+    });
   },
 
   setPersona: (persona) =>
