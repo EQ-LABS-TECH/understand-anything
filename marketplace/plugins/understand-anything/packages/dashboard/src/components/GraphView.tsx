@@ -919,12 +919,28 @@ function useLayerDetailTopology(): LayerDetailTopology & {
 
   const stage2Containers = topology.containers;
   const stage2Intra = topology.intraContainer;
+  const stage2RunSequence = useRef(0);
 
   useEffect(() => {
     if (stage2Containers.length === 0) return;
-    const toCompute = [...expandedContainers].filter(
-      (id) => !containerLayoutCache.has(id),
-    );
+    const runId = ++stage2RunSequence.current;
+    const toCompute = [...expandedContainers].filter((id) => {
+      const container = stage2Containers.find((candidate) => candidate.id === id);
+      if (!container) return false;
+      const cached = containerLayoutCache.get(id);
+      const missingChildIds = cached
+        ? container.nodeIds.filter((childId) => !cached.childPositions.has(childId))
+        : container.nodeIds;
+      logSearchNavigation("stage2.cache", {
+        runId,
+        containerId: id,
+        currentChildCount: container.nodeIds.length,
+        cachedChildCount: cached?.childPositions.size ?? 0,
+        missingChildIds,
+        cacheReusable: Boolean(cached) && missingChildIds.length === 0,
+      });
+      return !cached || missingChildIds.length > 0;
+    });
     if (toCompute.length === 0) return;
 
     const run = createLayoutRunGuard();
@@ -946,6 +962,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           width: NODE_WIDTH,
           height: NODE_HEIGHT,
         }));
+        const selectedNodeIdAtStart = useDashboardStore.getState().selectedNodeId;
         const stage2Edges: ElkEdge[] = childEdges.map((e, i) => ({
           id: `${containerId}-e${i}`,
           sources: [e.source],
@@ -965,25 +982,31 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           const positionedChildIds = new Set(
             (positioned.children ?? []).map((child) => child.id),
           );
-          const selectedNodeId = useDashboardStore.getState().selectedNodeId;
+          const missingPositionIds = stage2Children
+            .filter((child) => !positionedChildIds.has(child.id))
+            .map((child) => child.id);
           logSearchNavigation("stage2.layout", {
+            runId,
             containerId,
             containerNodeIds: c.nodeIds,
             stage2ChildIds: stage2Children.map((child) => child.id),
             inputChildCount: stage2Children.length,
             positionedChildCount: positionedChildIds.size,
-            selectedNodeId,
-            selectedInInput: selectedNodeId
-              ? stage2Children.some((child) => child.id === selectedNodeId)
+            selectedNodeId: selectedNodeIdAtStart,
+            selectedInInput: selectedNodeIdAtStart
+              ? stage2Children.some((child) => child.id === selectedNodeIdAtStart)
               : false,
-            selectedInOutput: selectedNodeId
-              ? positionedChildIds.has(selectedNodeId)
+            selectedInOutput: selectedNodeIdAtStart
+              ? positionedChildIds.has(selectedNodeIdAtStart)
               : false,
-            missingChildIds: stage2Children
-              .filter((child) => !positionedChildIds.has(child.id))
-              .map((child) => child.id),
+            missingChildIds: missingPositionIds,
             issueCategories: issues.map((issue) => issue.category),
           });
+          if (missingPositionIds.length > 0) {
+            throw new Error(
+              `Stage 2 layout omitted ${missingPositionIds.length} child position(s): ${missingPositionIds.join(", ")}`,
+            );
+          }
           const childPositions = new Map<string, { x: number; y: number }>();
           let maxX = 0;
           let maxY = 0;
