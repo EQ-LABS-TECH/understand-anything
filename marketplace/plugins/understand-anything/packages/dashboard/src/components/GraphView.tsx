@@ -213,11 +213,12 @@ function SelectedNodeFitView() {
 
     let cancelled = false;
     let rafId = 0;
+    let frame = 0;
     let stableFrames = 0;
     let previousPosition = "";
 
     const tick = () => {
-      if (cancelled) return;
+      if (cancelled || ++frame > 240) return;
       const internal = getInternalNode(selectedNodeId);
       const width = internal?.measured?.width ?? 0;
       const height = internal?.measured?.height ?? 0;
