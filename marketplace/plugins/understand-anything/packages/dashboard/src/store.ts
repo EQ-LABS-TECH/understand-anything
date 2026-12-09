@@ -9,6 +9,18 @@ import type {
 } from "@understand-anything/core/types";
 import type { ReactFlowInstance } from "@xyflow/react";
 
+/** Sends temporary search-navigation diagnostics to the local Vite terminal. */
+export function logSearchNavigation(stage: string, details: Record<string, unknown>) {
+  if (!import.meta.env.DEV || typeof window === "undefined") return;
+  void fetch("/__ua-debug-search-navigation", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ stage, details, timestamp: new Date().toISOString() }),
+  }).catch(() => {
+    // Diagnostics must never interfere with dashboard navigation.
+  });
+}
+
 export type Persona = "non-technical" | "junior" | "experienced";
 export type NavigationLevel = "overview" | "layer-detail";
 
@@ -497,7 +509,13 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     } = get();
     if (!graph) return;
     const targetNode = nodesById.get(nodeId);
-    if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect the selected node and its source metadata.
+    logSearchNavigation("navigation.target", {
+      nodeId,
+      found: Boolean(targetNode),
+      type: targetNode?.type ?? null,
+      name: targetNode?.name ?? null,
+      filePath: targetNode?.filePath ?? null,
+    });
     // Some extracted symbols have a filePath but no complete "contains"
     // ancestry. Resolve their layer through the matching file node so search
     // navigation still reaches the canvas that can render the symbol.
@@ -543,7 +561,14 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       ?? findAncestorLayer()
       ?? (fileNode ? nodeIdToLayerId.get(fileNode.id) : undefined)
       ?? null;
-    if (typeof window !== "undefined" && window.sessionStorage.getItem("ua:debug-search-navigation") === "1") debugger; // Inspect targetNode, fileNode, and resolved layerId.
+    logSearchNavigation("navigation.resolved", {
+      nodeId,
+      type: targetNode?.type ?? null,
+      fileNodeId: fileNode?.id ?? null,
+      layerId,
+      detailLevel: targetNode?.type === "function" || targetNode?.type === "class" ? "class" : "file",
+      showFunctionsInClassView: targetNode?.type === "function",
+    });
     // Search navigation is resolved centrally from the semantic node type.
     // Functions require class-level detail with functions visible; classes use
     // class-level detail without expanding every function; files and other
