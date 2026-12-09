@@ -448,9 +448,12 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   setGraph: (graph) => {
     const searchEngine = new SearchEngine(graph.nodes);
-    const query = get().searchQuery;
-    const searchResults = query.trim() ? searchEngine.search(query) : [];
-    const { viewMode, domainGraph, activeDomainId } = get();
+    const { searchQuery: query, searchMode, viewMode, domainGraph, activeDomainId } = get();
+    const searchResults = !query.trim() || searchMode === "semantic"
+      ? []
+      : searchMode === "exact"
+        ? searchEngine.searchExact(query, { limit: graph.nodes.length })
+        : searchEngine.search(query, { limit: graph.nodes.length });
     // Preserve domain view if a domain graph is already loaded
     const keepDomainView = viewMode === "domain" && domainGraph !== null;
     const { nodesById, nodeIdToLayerId, nodeIdToLayerIds } = buildGraphIndexes(graph);
