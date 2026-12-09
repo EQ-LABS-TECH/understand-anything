@@ -260,8 +260,8 @@ export default function CodeViewer({
     const request =
       accessToken === "__demo__"
         ? sourceRepositoryRawUrl(
-            import.meta.env.VITE_SOURCE_REPOSITORY,
-            import.meta.env.VITE_SOURCE_COMMIT,
+            import.meta.env.VITE_SOURCE_REPOSITORY || "https://github.com/EQ-LABS-TECH/understand-anything",
+            import.meta.env.VITE_SOURCE_COMMIT || graph?.project.gitCommitHash,
             node.filePath,
           )
         : fileContentUrl(node.filePath, accessToken);
