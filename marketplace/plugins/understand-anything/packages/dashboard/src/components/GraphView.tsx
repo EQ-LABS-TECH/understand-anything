@@ -505,11 +505,6 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       if (!isSelectedNode && !matchesNodeFilters(n, filters, nodeTypeFilters)) return false;
       return true;
     });
-
-
-    const selectedAfterFilters = selectedNodeId
-      ? filteredGraphNodes.find((node) => node.id === selectedNodeId)
-      : undefined;
     
     let filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
 
@@ -567,11 +562,6 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     // aggregation treats inter-(container,ungrouped) edges as cross-atom.
     for (const id of ungroupedSet) {
       nodeToContainer.set(id, id);
-    }
-    if (selectedNodeId) {
-      const selectedContainerId = nodeToContainer.get(selectedNodeId) ?? null;
-      const selectedContainer = containers.find((container) => container.id === selectedContainerId);
-      
     }
     // Preserve cross-layer portal routing from file-level dependencies even
     // though file nodes are hidden in class view.
@@ -890,11 +880,9 @@ function useLayerDetailTopology(): LayerDetailTopology & {
 
   const stage2Containers = topology.containers;
   const stage2Intra = topology.intraContainer;
-  const stage2RunSequence = useRef(0);
 
   useEffect(() => {
     if (stage2Containers.length === 0) return;
-    const runId = ++stage2RunSequence.current;
     const toCompute = [...expandedContainers].filter((id) => {
       const container = stage2Containers.find((candidate) => candidate.id === id);
       if (!container) return false;
@@ -926,7 +914,6 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           width: NODE_WIDTH,
           height: NODE_HEIGHT,
         }));
-        const selectedNodeIdAtStart = useDashboardStore.getState().selectedNodeId;
         const stage2Edges: ElkEdge[] = childEdges.map((e, i) => ({
           id: `${containerId}-e${i}`,
           sources: [e.source],
@@ -1146,19 +1133,6 @@ function useLayerDetailGraph() {
         } as Node);
       }
     }
-    const selectedNodeId = useDashboardStore.getState().selectedNodeId;
-    const selectedContainerId = selectedNodeId
-      ? topo.nodeToContainer.get(selectedNodeId) ?? null
-      : null;
-    const selectedContainer = selectedContainerId
-      ? topo.containers.find((container) => container.id === selectedContainerId)
-      : undefined;
-    const selectedCache = selectedContainerId
-      ? containerLayoutCache.get(selectedContainerId)
-      : undefined;
-    const selectedNode = selectedNodeId
-      ? nodeById.get(selectedNodeId)
-      : undefined;
     
     return out;
   }, [
