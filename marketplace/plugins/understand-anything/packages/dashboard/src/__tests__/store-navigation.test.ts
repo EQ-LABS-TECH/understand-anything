@@ -105,19 +105,19 @@ describe("project overview file-only controls", () => {
     },
   );
 
-  it("returns to file-only detail when the layer selection is cleared", () => {
+  it("preserves Learn and Deep Dive detail when clearing node selection", () => {
     useDashboardStore.getState().setGraph(graph());
     useDashboardStore.getState().drillIntoLayer("layer:a");
-    useDashboardStore.getState().selectNode("a1");
     useDashboardStore.getState().setDetailLevel("class");
     useDashboardStore.getState().toggleShowFunctionsInClassView();
 
+    useDashboardStore.getState().selectNode("a1");
     useDashboardStore.getState().selectNode(null);
 
     const state = useDashboardStore.getState();
     expect(state.selectedNodeId).toBeNull();
-    expect(state.detailLevel).toBe("file");
-    expect(state.showFunctionsInClassView).toBe(false);
+    expect(state.detailLevel).toBe("class");
+    expect(state.showFunctionsInClassView).toBe(true);
   });
 });
 
