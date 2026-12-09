@@ -56,7 +56,16 @@ describe("search results navigation", () => {
     expect(searchBarSource).toContain('data-testid="search-clear"');
     expect(searchBarSource).toContain('aria-label="Clear search"');
     expect(searchBarSource).toContain("inputRef.current?.focus()");
-    expect(searchBarSource).toContain('max-w-md');
+    expect(searchBarSource).toContain('className="relative flex-1 min-w-0"');
+    expect(searchBarSource).not.toContain("max-w-md");
+  });
+
+  it("closes the result list on clicks outside the search component", () => {
+    expect(searchBarSource).toContain('document.addEventListener("click", handleClickOutside)');
+    expect(searchBarSource).toContain('document.removeEventListener("click", handleClickOutside)');
+    expect(searchBarSource).toContain("!containerRef.current.contains(e.target as Node)");
+    expect(searchBarSource).toContain("setDropdownOpen(false)");
+    expect(searchBarSource).toContain("setActiveIndex(-1)");
   });
 
   it("shows the file location to distinguish nodes with identical names", () => {
