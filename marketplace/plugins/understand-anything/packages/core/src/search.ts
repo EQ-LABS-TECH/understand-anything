@@ -65,9 +65,9 @@ export class SearchEngine {
 
   /**
    * Literal, case-insensitive match against a node's name, qualified name,
-   * stable id, or source-file basename. File basenames match with or without
-   * their extension. Unlike fuzzy search, this never returns partial matches.
-   * Duplicate matches are intentionally preserved and sorted by file location.
+   * stable id, or source-file basename. File/module basenames match with or
+   * without their extension. Unlike fuzzy search, this never returns partial
+   * matches. Duplicate names are preserved and sorted by file location.
    */
   searchExact(query: string, options?: SearchOptions): SearchResult[] {
     const trimmed = query.trim().toLocaleLowerCase();
@@ -82,22 +82,26 @@ export class SearchEngine {
         if (allowedTypes && !allowedTypes.has(node.type)) return false;
 
         const name = node.name.toLocaleLowerCase();
-        const id = node.id.toLocaleLowerCase();
-        const qualifiedName = node.qualifiedName?.toLocaleLowerCase();
-        const sourceFileName = node.filePath
+        const matchesName = name === trimmed;
+        const isFileLikeNode = node.type === "file" || node.type === "module";
+        const sourceFileName = isFileLikeNode && node.filePath
           ? basename(node.filePath).toLocaleLowerCase()
           : "";
-        const idTail = basename(id.replace(/^[^:]+:/, "")).toLocaleLowerCase();
+        const idTail = isFileLikeNode
+          ? basename(node.id.toLocaleLowerCase().replace(/^[^:]+:/, ""))
+          : "";
 
-        const exactFileNameMatch = [name, sourceFileName, idTail]
-          .filter(Boolean)
-          .some((candidate) =>
-            candidate === trimmed || withoutExtension(candidate) === trimmed,
-          );
+        const matchesFileName = isFileLikeNode
+          && [name, sourceFileName, idTail]
+            .filter(Boolean)
+            .some((candidate) =>
+              candidate === trimmed || withoutExtension(candidate) === trimmed,
+            );
 
-        return exactFileNameMatch
-          || qualifiedName === trimmed
-          || id === trimmed;
+        return matchesName
+          || matchesFileName
+          || node.qualifiedName?.toLocaleLowerCase() === trimmed
+          || node.id.toLocaleLowerCase() === trimmed;
       })
       .sort((a, b) =>
         (a.filePath ?? "").localeCompare(b.filePath ?? "")
