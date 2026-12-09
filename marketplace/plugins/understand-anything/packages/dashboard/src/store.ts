@@ -761,11 +761,11 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     const normalizedQuery = query.trim().toLocaleLowerCase();
     const candidateNodes = normalizedQuery
       ? (graph?.nodes ?? []).filter((node) => {
-          const fileName = (node.filePath ?? "").replace(/\\\\/g, "/").split("/").pop()?.toLocaleLowerCase() ?? "";
+          const fileName = (node.filePath ?? "").replace(/\\/g, "/").split("/").pop()?.toLocaleLowerCase() ?? "";
           const nodeName = node.name.toLocaleLowerCase();
           const idTail = node.id.toLocaleLowerCase().replace(/^[^:]+:/, "").split("/").pop() ?? "";
           return [nodeName, fileName, idTail].some((value) =>
-            value.includes(normalizedQuery) || value.replace(/\\.[^./]+$/, "") === normalizedQuery
+            value.includes(normalizedQuery) || value.replace(/\.[^./]+$/, "") === normalizedQuery
           );
         })
       : [];
