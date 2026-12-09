@@ -53,6 +53,15 @@ export default function SearchBar() {
     [setSearchQuery],
   );
 
+  const handleSearchModeChange = useCallback(
+    (mode: "exact" | "fuzzy") => {
+      setSearchMode(mode);
+      setDropdownOpen(false);
+      setActiveIndex(-1);
+    },
+    [setSearchMode],
+  );
+
   const handleResultClick = useCallback(
     (nodeId: string) => {
       const selectedNode = nodeMap.get(nodeId);
@@ -167,7 +176,8 @@ export default function SearchBar() {
         />
         <div className="flex items-center gap-1 bg-elevated rounded-lg p-0.5 shrink-0">
           <button
-            onClick={() => setSearchMode("exact")}
+            type="button"
+            onClick={() => handleSearchModeChange("exact")}
             className={`text-[10px] px-1.5 py-0.5 rounded transition-colors ${
               searchMode === "exact"
                 ? "bg-accent/20 text-accent"
@@ -177,7 +187,8 @@ export default function SearchBar() {
             Exact
           </button>
           <button
-            onClick={() => setSearchMode("fuzzy")}
+            type="button"
+            onClick={() => handleSearchModeChange("fuzzy")}
             className={`text-[10px] px-1.5 py-0.5 rounded transition-colors ${
               searchMode === "fuzzy"
                 ? "bg-accent/20 text-accent"
