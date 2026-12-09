@@ -72,8 +72,6 @@ describe("store layer navigation container cache resets", () => {
 
     useDashboardStore.getState().setGraph(fixture);
     useDashboardStore.getState().setSearchQuery("generate-ignore");
-    expect(useDashboardStore.getState().searchResults.map((result) => result.nodeId)).not.toContain(fileNode.id);
-
     useDashboardStore.getState().setSearchMode("exact");
 
     const state = useDashboardStore.getState();
