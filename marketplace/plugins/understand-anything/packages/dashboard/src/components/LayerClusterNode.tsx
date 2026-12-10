@@ -33,7 +33,9 @@ function LayerClusterNode({
     <div
       className="relative rounded-xl bg-elevated border border-border-subtle overflow-hidden cursor-pointer transition-all duration-200 hover:border-accent/40 hover:shadow-lg group"
       style={{
-        width: 300,
+        width: "100%",
+        height: "100%",
+        boxSizing: "border-box",
         boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
       }}
       onClick={() => data.onDrillIn(data.layerId)}
