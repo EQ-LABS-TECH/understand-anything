@@ -11,6 +11,7 @@
   SectionInfo,
 } from "../types.js";
 import { LanguageRegistry } from "../languages/language-registry.js";
+import { classifyArchitectureNodes } from "./architecture-classifier.js";
 
 interface FileMeta {
   summary: string;
@@ -393,7 +394,7 @@ export class GraphBuilder {
         analyzedAt: new Date().toISOString(),
         gitCommitHash: this.gitHash,
       },
-      nodes: [...this.nodes],
+      nodes: classifyArchitectureNodes([...this.nodes], [...this.edges]),
       edges: [...this.edges],
       layers: [],
       tour: [],
