@@ -2,7 +2,6 @@ import type { GraphEdge, GraphNode, KnowledgeGraph } from "@understand-anything/
 import {
   ALL_EDGE_CATEGORIES,
   EDGE_CATEGORY_MAP,
-  NODE_TYPE_CATEGORY_MAP,
 } from "../store";
 import type { Complexity, FilterState, NodeCategory, NodeType } from "../store";
 import { matchesOptionalSelection, matchesSelection } from "./filter-contract";
@@ -13,16 +12,22 @@ export function matchesNodeFilters(
   categoryFilters: Record<NodeCategory, boolean>,
 ): boolean {
   const type = node.type as NodeType;
-  const category = NODE_TYPE_CATEGORY_MAP[type];
+  const category = node.architectureCategory ?? "unknown";
   const hasSelectedCategory = Object.values(categoryFilters).some(Boolean);
   const matchesNodeType = matchesSelection(type, filters.nodeTypes);
   const matchesComplexity = matchesOptionalSelection(
     node.complexity as Complexity | undefined,
     filters.complexities,
   );
+  const matchesTestContext = matchesOptionalSelection(
+    node.testContext,
+    filters.testContexts,
+  );
   return matchesNodeType
-    && (!hasSelectedCategory || !category || categoryFilters[category])
-    && matchesComplexity;
+    && (!hasSelectedCategory || categoryFilters[category])
+    && matchesOptionalSelection(category, filters.architectureCategories)
+    && matchesComplexity
+    && matchesTestContext;
 }
 
 /** Empty layer selection is the neutral "Any" state. */
