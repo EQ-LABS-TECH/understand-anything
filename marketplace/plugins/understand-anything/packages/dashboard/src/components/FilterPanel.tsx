@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import { useDashboardStore, ALL_NODE_TYPES, ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES } from "../store";
-import type { NodeType, Complexity, EdgeCategory } from "../store";
+import { useDashboardStore, ALL_NODE_TYPES, ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_ARCHITECTURE_CATEGORIES, ALL_TEST_CONTEXTS } from "../store";
+import type { NodeType, Complexity, EdgeCategory, NodeCategory } from "../store";
+import type { TestContext } from "@understand-anything/core/types";
 import { useI18n } from "../contexts/I18nContext";
 
 export default function FilterPanel() {
@@ -19,6 +20,8 @@ export default function FilterPanel() {
   const allNodeTypes = ALL_NODE_TYPES;
   const allComplexities = ALL_COMPLEXITIES;
   const allEdgeCategories = ALL_EDGE_CATEGORIES;
+  const allArchitectureCategories = ALL_ARCHITECTURE_CATEGORIES;
+  const allTestContexts = ALL_TEST_CONTEXTS;
   const layers = graph?.layers ?? [];
 
   // Close dropdown on outside click
@@ -33,6 +36,26 @@ export default function FilterPanel() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [filterPanelOpen, toggleFilterPanel]);
+
+  const toggleArchitectureCategory = (category: NodeCategory) => {
+    const next = new Set(filters.architectureCategories);
+    if (next.has(category)) next.delete(category);
+    else next.add(category);
+    setFilters({ architectureCategories: next });
+  };
+  const selectAllArchitectureCategories = () =>
+    setFilters({ architectureCategories: new Set(allArchitectureCategories) });
+  const clearArchitectureCategories = () =>
+    setFilters({ architectureCategories: new Set() });
+
+  const toggleTestContext = (context: TestContext) => {
+    const next = new Set(filters.testContexts);
+    if (next.has(context)) next.delete(context);
+    else next.add(context);
+    setFilters({ testContexts: next });
+  };
+  const selectAllTestContexts = () => setFilters({ testContexts: new Set(allTestContexts) });
+  const clearTestContexts = () => setFilters({ testContexts: new Set() });
 
   const selectAllNodeTypes = () => setFilters({ nodeTypes: new Set(allNodeTypes) });
   const clearNodeTypes = () => setFilters({ nodeTypes: new Set() });
@@ -115,6 +138,54 @@ export default function FilterPanel() {
       {filterPanelOpen && (
         <div className="absolute right-0 top-full mt-2 w-72 glass rounded-lg shadow-xl overflow-hidden animate-fade-slide-in z-50">
           <div className="p-4 space-y-4 max-h-[min(80vh,36rem)] overflow-y-auto">
+            {/* Architectural Categories */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Architectural categories</h3>
+                <div className="flex items-center gap-2 text-[11px]">
+                  {filters.architectureCategories.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearArchitectureCategories} className="text-text-secondary hover:text-gold">Clear</button>}
+                  <button onClick={selectAllArchitectureCategories} className="text-text-secondary hover:text-gold">Select all</button>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                {allArchitectureCategories.map((category) => (
+                  <label key={category} className="flex items-center gap-2 cursor-pointer hover:bg-elevated/50 rounded px-2 py-1 transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={filters.architectureCategories.has(category)}
+                      onChange={() => toggleArchitectureCategory(category)}
+                      className="w-3.5 h-3.5 rounded border-border-subtle bg-elevated checked:bg-gold checked:border-gold focus:ring-0 focus:ring-offset-0 cursor-pointer"
+                    />
+                    <span className="text-sm text-text-primary capitalize">{category}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Test Context */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Test context</h3>
+                <div className="flex items-center gap-2 text-[11px]">
+                  {filters.testContexts.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearTestContexts} className="text-text-secondary hover:text-gold">Clear</button>}
+                  <button onClick={selectAllTestContexts} className="text-text-secondary hover:text-gold">Select all</button>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                {allTestContexts.map((context) => (
+                  <label key={context} className="flex items-center gap-2 cursor-pointer hover:bg-elevated/50 rounded px-2 py-1 transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={filters.testContexts.has(context)}
+                      onChange={() => toggleTestContext(context)}
+                      className="w-3.5 h-3.5 rounded border-border-subtle bg-elevated checked:bg-gold checked:border-gold focus:ring-0 focus:ring-offset-0 cursor-pointer"
+                    />
+                    <span className="text-sm text-text-primary capitalize">{context}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
             {/* Node Types */}
             <div>
               <div className="flex items-center justify-between mb-2">
