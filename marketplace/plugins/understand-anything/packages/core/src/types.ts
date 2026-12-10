@@ -70,6 +70,16 @@ export interface GraphNode {
   domainMeta?: DomainMeta;
   knowledgeMeta?: KnowledgeMeta;
   figmaMeta?: FigmaMeta;
+  /** Responsibility-based architectural classification; populated during graph normalization. */
+  architectureCategory?: ArchitectureCategory;
+  classificationSource?: ClassificationSource;
+  classificationConfidence?: number;
+  classificationReason?: string;
+  classificationRuleId?: string;
+  inheritedFromNodeId?: string;
+  classificationOverride?: boolean;
+  /** Test strategy is independent from architectural category. */
+  testContext?: TestContext;
 }
 
 // GraphEdge with rich relationship modeling
