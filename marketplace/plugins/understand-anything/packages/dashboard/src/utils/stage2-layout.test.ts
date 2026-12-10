@@ -29,8 +29,14 @@ describe("isLayoutResultCurrent", () => {
   it.each(["INFRA", "DOMAIN", "CONFIG"])(
     "does not accept the previous four-node topology while %s is being cleared",
     (category) => {
-      const previousBuild = { filter: category, nodeCount: 4 };
-      const restoredBuild = { filter: null, nodeCount: 380 };
+      const previousBuild: { filter: string | null; nodeCount: number } = {
+        filter: category,
+        nodeCount: 4,
+      };
+      const restoredBuild: { filter: string | null; nodeCount: number } = {
+        filter: null,
+        nodeCount: 380,
+      };
 
       expect(isLayoutResultCurrent(restoredBuild, previousBuild, 1, 1)).toBe(false);
       expect(isLayoutResultCurrent(restoredBuild, restoredBuild, 1, 1)).toBe(true);
