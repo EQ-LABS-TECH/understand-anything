@@ -175,11 +175,13 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
       || explicitSource === "explicit"
       || explicitSource === "repository_rule";
     if (preserveExplicit && isAuthoritativeExplicit
-      && typeof explicit === "string" && CATEGORIES.has(explicit as ArchitectureCategory)) {
+      && typeof explicit === "string" && CATEGORIES.has(explicit as ArchitectureCategory)
+      && (explicit !== "unknown" || explicitSource === "explicit" || explicitSource === "repository_rule"
+        || node.classificationOverride === true)) {
       const result = {
         ...node,
         architectureCategory: explicit,
-        classificationSource: explicitSource ?? "explicit",
+        classificationSource: node.classificationOverride === true ? "explicit" : (explicitSource ?? "explicit"),
         classificationConfidence: typeof node.classificationConfidence === "number"
           ? Math.max(0, Math.min(1, node.classificationConfidence)) : 1,
         classificationReason: typeof node.classificationReason === "string"
