@@ -115,7 +115,7 @@ describe("graph filtering", () => {
   it("treats empty filter dimensions as Any across the complete graph pipeline", () => {
     const noCategoriesSelected = {
       code: false, config: false, docs: false, infra: false,
-      data: false, domain: false, knowledge: false,
+      data: false, domain: false, knowledge: false, unknown: false,
     };
     const neutralFilters: FilterState = {
       nodeTypes: new Set(),
@@ -136,7 +136,7 @@ describe("graph filtering", () => {
   it("treats an empty layer selection as Any when building portal connections", () => {
     const noCategoriesSelected = {
       code: false, config: false, docs: false, infra: false,
-      data: false, domain: false, knowledge: false,
+      data: false, domain: false, knowledge: false, unknown: false,
     };
     const neutralFilters: FilterState = {
       nodeTypes: new Set(),
@@ -157,7 +157,7 @@ describe("graph filtering", () => {
   it("shows the full graph when no category is selected", () => {
     const noCategoriesSelected = {
       code: false, config: false, docs: false, infra: false,
-      data: false, domain: false, knowledge: false,
+      data: false, domain: false, knowledge: false, unknown: false,
     };
     const result = filterKnowledgeGraph(
       graph,
