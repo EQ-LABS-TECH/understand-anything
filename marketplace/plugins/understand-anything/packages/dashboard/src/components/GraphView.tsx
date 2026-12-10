@@ -1449,7 +1449,12 @@ function GraphViewInner() {
   const detailLevel = useDashboardStore((s) => s.detailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const layerIds = useDashboardStore((s) => s.filters.layerIds);
+  const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const layerFilterKey = [...layerIds].sort().join("\n");
+  const nodeTypeFilterKey = Object.entries(nodeTypeFilters)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([type, enabled]) => `${type}:${enabled}`)
+    .join("\n");
   const selectNode = useDashboardStore((s) => s.selectNode);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
@@ -1508,7 +1513,7 @@ function GraphViewInner() {
   const pendingFitRef = useRef(false);
   useEffect(() => {
     pendingFitRef.current = true;
-  }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView, layerFilterKey]);
+  }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView, layerFilterKey, nodeTypeFilterKey]);
 
   useEffect(() => {
     if (!pendingFitRef.current) return;
