@@ -294,7 +294,12 @@ function useOverviewGraph() {
     if (!filteredGraph) {
       return null;
     }
-    const layers = filteredGraph.layers ?? [];
+    // Only render layer clusters that still contain nodes after filtering.
+    // Keeping empty layers here makes category filters appear to rearrange
+    // unrelated content instead of showing an empty result.
+    const layers = (filteredGraph.layers ?? []).filter(
+      (layer) => layer.nodeIds.length > 0,
+    );
     if (layers.length === 0) {
       return null;
     }
