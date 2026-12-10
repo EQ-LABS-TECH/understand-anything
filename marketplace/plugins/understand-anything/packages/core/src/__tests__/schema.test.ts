@@ -96,6 +96,22 @@ describe("schema validation", () => {
     expect(result.data!.nodes[1].inheritedFromNodeId).toBe("node-1");
   });
 
+  it("applies repository-specific classification rules through graph validation", () => {
+    const result = validateGraph(validGraph, {
+      repositoryRules: [{
+        id: "local-entrypoint-rule",
+        category: "infra",
+        pathPattern: "^src/index\\.ts$",
+        reason: "This repository uses its entrypoint as an infrastructure bootstrap",
+        confidence: 0.95,
+      }],
+    });
+    expect(result.success).toBe(true);
+    expect(result.data!.nodes[0].architectureCategory).toBe("infra");
+    expect(result.data!.nodes[0].classificationSource).toBe("repository_rule");
+    expect(result.data!.nodes[0].classificationRuleId).toBe("local-entrypoint-rule");
+  });
+
   it("rejects graph with missing required fields", () => {
     const incomplete = { version: "1.0.0" };
     const result = validateGraph(incomplete);
