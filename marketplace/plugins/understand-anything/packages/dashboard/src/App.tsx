@@ -8,7 +8,6 @@ import DomainGraphView from "./components/DomainGraphView";
 import KnowledgeGraphView from "./components/KnowledgeGraphView";
 import SearchBar from "./components/SearchBar";
 import NodeInfo from "./components/NodeInfo";
-import LayerLegend from "./components/LayerLegend";
 import DiffToggle from "./components/DiffToggle";
 import FilterPanel from "./components/FilterPanel";
 import ExportMenu from "./components/ExportMenu";
@@ -674,7 +673,6 @@ function DashboardContent({
                 </button>
               ))}
             </div>
-            <LayerLegend />
           </div>
         </div>
 
