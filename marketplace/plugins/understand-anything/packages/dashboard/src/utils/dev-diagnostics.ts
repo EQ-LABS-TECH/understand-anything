@@ -28,7 +28,7 @@ export function installDevFetchDiagnostics(): void {
   const originalFetch = window.fetch;
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const requestUrl = input instanceof Request ? input.url : String(input);
-    const isRelevantRequest = /(?:domain-graph|diff-overlay)\\.json(?:$|[?#])/.test(requestUrl);
+    const isRelevantRequest = /(?:domain-graph|diff-overlay)\.json(?:$|[?#])/.test(requestUrl);
     const requestStack = isRelevantRequest ? new Error("UA fetch origin").stack : undefined;
 
     try {
