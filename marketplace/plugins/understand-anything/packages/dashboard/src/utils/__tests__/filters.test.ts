@@ -37,6 +37,8 @@ function defaultFilters(overrides: Partial<FilterState> = {}): FilterState {
     complexities: new Set<Complexity>(),
     layerIds: new Set<string>(),
     edgeCategories: new Set<EdgeCategory>(),
+    architectureCategories: new Set(),
+    testContexts: new Set(),
     ...overrides,
   };
 }
