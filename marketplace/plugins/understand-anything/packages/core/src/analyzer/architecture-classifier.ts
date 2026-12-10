@@ -190,6 +190,7 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
   classificationConfidence: number;
   classificationReason: string;
   classificationRuleId?: string;
+  classificationOverride?: boolean;
   testContext?: TestContext;
   inheritedFromNodeId?: string;
 }> {
@@ -319,6 +320,7 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
     classificationConfidence: number;
     classificationReason: string;
     classificationRuleId?: string;
+    classificationOverride?: boolean;
     testContext?: TestContext;
     inheritedFromNodeId?: string;
   });
