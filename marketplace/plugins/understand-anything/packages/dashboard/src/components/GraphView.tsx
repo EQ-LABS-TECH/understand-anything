@@ -1108,7 +1108,17 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     bumpStage1Tick,
   ]);
 
-  return { ...topology, layoutStatus };
+  // Stage 1 status is committed asynchronously. Until the topology and
+  // revision match the current structural build, the previous layout must
+  // not be considered ready by GraphView's viewport-fit effect.
+  const currentLayoutStatus = isLayoutResultCurrent(
+    built,
+    topology.source,
+    stage1Tick,
+    topology.stage1Tick,
+  ) ? layoutStatus : "computing";
+
+  return { ...topology, layoutStatus: currentLayoutStatus };
 }
 
 /**
@@ -1535,22 +1545,12 @@ function useLayerDetailGraph() {
     () => hasPendingStage2Layouts(containerIds, expandedContainers, containerLayoutCache),
     [containerIds, expandedContainers, containerLayoutCache],
   );
-  // Stage 1 status is committed asynchronously. Until the topology and
-  // revision match the current structural build, the previous layout must
-  // not be considered ready by GraphView's viewport-fit effect.
-  const currentLayoutStatus = isLayoutResultCurrent(
-    built,
-    topology.source,
-    stage1Tick,
-    topology.stage1Tick,
-  ) ? layoutStatus : "computing";
-
   return {
     nodes,
     edges,
     nodeToContainer: topo.nodeToContainer,
     containerIds,
-    layoutStatus: currentLayoutStatus,
+    layoutStatus: topo.layoutStatus,
     stage2Pending,
   };
 }

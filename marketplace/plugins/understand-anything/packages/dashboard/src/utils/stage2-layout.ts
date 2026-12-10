@@ -13,7 +13,6 @@ export function hasPendingStage2Layouts<T>(
   );
 }
 
-
 /**
  * Returns true only when the committed Stage 1 result belongs to the current
  * structural input and layout revision. This closes the render/effect gap in

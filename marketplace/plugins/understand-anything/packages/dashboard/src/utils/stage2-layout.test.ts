@@ -25,9 +25,8 @@ describe("hasPendingStage2Layouts", () => {
   });
 });
 
-
 describe("isLayoutResultCurrent", () => {
-  it.each(["INFRA", "DOMAIN", "CONFIG"]) (
+  it.each(["INFRA", "DOMAIN", "CONFIG"])(
     "does not accept the previous four-node topology while %s is being cleared",
     (category) => {
       const previousBuild = { filter: category, nodeCount: 4 };
