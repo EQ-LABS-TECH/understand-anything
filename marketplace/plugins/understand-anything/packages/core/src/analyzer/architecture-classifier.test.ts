@@ -42,6 +42,20 @@ describe("portable architectural classification", () => {
     expect(result[2].inheritedFromNodeId).toBe("class");
   });
 
+  it("marks ambiguous multi-container inheritance as unknown", () => {
+    const nodes = [
+      makeNode("infra-parent", "file", "infrastructure/platform.ts"),
+      makeNode("domain-parent", "file", "domain/policies.ts"),
+      makeNode("shared-child", "class", "src/shared.ts"),
+    ];
+    const result = classifyArchitectureNodes(nodes, [
+      { source: "infra-parent", target: "shared-child", type: "contains" },
+      { source: "domain-parent", target: "shared-child", type: "contains" },
+    ]);
+    expect(result[2].architectureCategory).toBe("unknown");
+    expect(result[2].classificationReason).toContain("conflicting");
+  });
+
   it("preserves explicit classifications as overrides", () => {
     const [result] = classifyArchitectureNodes([
       { ...makeNode("special", "function", "src/mixed.ts"), architectureCategory: "infra",
