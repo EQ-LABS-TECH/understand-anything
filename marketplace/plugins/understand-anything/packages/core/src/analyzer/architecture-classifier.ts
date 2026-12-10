@@ -42,6 +42,30 @@ function inferFromEvidence(node: Record<string, unknown>): {
   const testContext = inferTestContext(node);
   const isTest = testContext !== undefined;
 
+  // A test's strategy and location never decide its architecture by themselves.
+  // Classify it from the responsibility it validates; otherwise retain unknown.
+  if (isTest) {
+    if (/documentation|user guide|markdown rendering|docs validation/.test(identity)) {
+      return { category: "docs", reason: "Test validates documentation behavior", confidence: 0.76 };
+    }
+    if (/deploy|provision|platform|infrastructure|workflow|runner|pipeline|release|environment|cluster|container|ci\/cd/.test(identity)) {
+      return { category: "infra", reason: "Test validates infrastructure or delivery behavior", confidence: 0.78 };
+    }
+    if (/config|settings|environment variable|feature flag|configuration/.test(identity)) {
+      return { category: "config", reason: "Test validates configuration behavior", confidence: 0.76 };
+    }
+    if (/database|migration|query|schema|table|repository|persistence|storage|dataset/.test(identity)) {
+      return { category: "data", reason: "Test validates data or persistence behavior", confidence: 0.78 };
+    }
+    if (/domain|business|policy|checkout|payment|order|customer|pricing|rule/.test(identity)) {
+      return { category: "domain", reason: "Test validates business-domain behavior", confidence: 0.76 };
+    }
+    if (/parser|compiler|lexer|formatter|algorithm|utility|helper|runtime|library/.test(identity)) {
+      return { category: "code", reason: "Test validates implementation-level behavior", confidence: 0.72 };
+    }
+    return { category: "unknown", reason: "Test context is known or suspected, but its architectural responsibility is unclear", confidence: 0.2 };
+  }
+
   if (/^(?:docs?|documentation|adr|rfcs?|guides?)\//.test(path)
     || /\.(?:md|mdx|rst|adoc)$/i.test(path)
     || /documentation|user guide|architecture decision record/.test(text)) {
@@ -69,24 +93,6 @@ function inferFromEvidence(node: Record<string, unknown>): {
     || ["article", "entity", "topic", "claim", "source"].includes(String(node.type))
     || node.knowledgeMeta !== undefined) {
     return { category: "knowledge", reason: "Semantic knowledge representation", confidence: 0.94 };
-  }
-
-  // Tests are classified by the responsibility they validate, not by their
-  // unit/int/e2e prefix or by the fact that they are tests.
-  if (isTest) {
-    if (/deploy|provision|platform|infrastructure|workflow|runner|pipeline|release|environment/.test(identity)) {
-      return { category: "infra", reason: "Test validates infrastructure or delivery behavior", confidence: 0.78 };
-    }
-    if (/database|migration|query|schema|table|repository|persistence|storage|dataset/.test(identity)) {
-      return { category: "data", reason: "Test validates data or persistence behavior", confidence: 0.78 };
-    }
-    if (/domain|business|policy|checkout|payment|order|customer|pricing|rule/.test(identity)) {
-      return { category: "domain", reason: "Test validates business-domain behavior", confidence: 0.76 };
-    }
-    if (/parser|compiler|lexer|formatter|algorithm|utility|helper|runtime|library/.test(identity)) {
-      return { category: "code", reason: "Test validates implementation-level behavior", confidence: 0.72 };
-    }
-    return { category: "unknown", reason: "Test context is known or suspected, but its architectural responsibility is unclear", confidence: 0.2 };
   }
 
   const type = String(node.type ?? "");
