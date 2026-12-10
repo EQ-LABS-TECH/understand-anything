@@ -6,6 +6,7 @@ export default function Breadcrumb() {
   const activeLayerId = useDashboardStore((s) => s.activeLayerId);
   const graph = useDashboardStore((s) => s.graph);
   const navigateToOverview = useDashboardStore((s) => s.navigateToOverview);
+  const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const { t } = useI18n();
 
   const activeLayer = graph?.layers.find((l) => l.id === activeLayerId);
@@ -27,9 +28,17 @@ export default function Breadcrumb() {
             {t.breadcrumb.project}
           </button>
           <span className="text-text-muted">›</span>
-          <span className="text-text-primary">
+          <button
+            type="button"
+            onClick={() => {
+              if (activeLayerId) drillIntoLayer(activeLayerId);
+            }}
+            disabled={!activeLayerId}
+            aria-label={activeLayer?.name ?? t.layer.defaultName}
+            className="text-text-primary hover:text-gold-bright transition-colors disabled:cursor-default"
+          >
             {activeLayer?.name ?? t.layer.defaultName}
-          </span>
+          </button>
           <span className="text-text-muted ml-1 text-[10px] normal-case tracking-normal">
             ({t.breadcrumb.escBack})
           </span>
