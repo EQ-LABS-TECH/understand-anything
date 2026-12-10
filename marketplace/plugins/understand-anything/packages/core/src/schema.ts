@@ -572,10 +572,12 @@ export function normalizeGraph(data: unknown): unknown {
     });
   }
 
-  if (Array.isArray(result.nodes) && Array.isArray(result.edges)) {
+  if (Array.isArray(result.nodes)) {
     result.nodes = classifyArchitectureNodes(
       result.nodes as Record<string, unknown>[],
-      result.edges as Array<{ source: string; target: string; type: string }>,
+      Array.isArray(result.edges)
+        ? result.edges as Array<{ source: string; target: string; type: string }>
+        : [],
     );
   }
 
