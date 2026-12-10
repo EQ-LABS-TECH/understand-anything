@@ -3,12 +3,14 @@ export * from "./persistence/index.js";
 export {
   KnowledgeGraphSchema,
   validateGraph,
+  normalizeGraph,
   sanitizeGraph,
   autoFixGraph,
   COMPLEXITY_ALIASES,
   DIRECTION_ALIASES,
   type ValidationResult,
   type GraphIssue,
+  type GraphNormalizationOptions,
 } from "./schema.js";
 export { TreeSitterPlugin } from "./plugins/tree-sitter-plugin.js";
 export type { LanguageExtractor } from "./plugins/extractors/types.js";
