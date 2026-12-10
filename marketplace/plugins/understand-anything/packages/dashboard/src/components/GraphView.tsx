@@ -366,15 +366,20 @@ function useOverviewGraph() {
     return { clusterNodes, flowEdges, dims };
   }, [filteredGraph, filteredNodesById, nodeIdToLayerId, searchResults, drillIntoLayer]);
 
-  const [overview, setOverview] = useState<{ nodes: Node[]; edges: Edge[] }>({
+  const [overview, setOverview] = useState<{
+    nodes: Node[];
+    edges: Edge[];
+    source: typeof built;
+  }>({
     nodes: [],
     edges: [],
+    source: null,
   });
   const [layoutStatus, setLayoutStatus] = useState<"computing" | "ready">("ready");
 
   useEffect(() => {
     if (!built) {
-      setOverview({ nodes: [], edges: [] });
+      setOverview({ nodes: [], edges: [], source: null });
       setLayoutStatus("ready");
       return;
     }
@@ -392,18 +397,25 @@ function useOverviewGraph() {
           useDashboardStore.getState().appendLayoutIssues(issues);
         }
         const positionedNodes = mergeElkPositions(baseNodes, positioned);
-        setOverview({ nodes: positionedNodes, edges: flowEdges });
+        setOverview({ nodes: positionedNodes, edges: flowEdges, source: built });
         setLayoutStatus("ready");
       })
       .catch((err) => {
         if (!run.isCurrent()) return;
         console.error("[overview ELK] layout failed:", err);
+        setOverview({ nodes: baseNodes, edges: flowEdges, source: built });
         setLayoutStatus("ready");
       });
     return () => run.cancel();
   }, [built]);
 
-  return { ...overview, layoutStatus };
+  const isCurrentLayout = isLayoutResultCurrent(built, overview.source, 0, 0);
+
+  return {
+    nodes: isCurrentLayout ? overview.nodes : [],
+    edges: isCurrentLayout ? overview.edges : [],
+    layoutStatus: isCurrentLayout ? layoutStatus : "computing",
+  };
 }
 
 // ── Layer detail level: topology (ELK Stage 1) + visual overlay ─────────
