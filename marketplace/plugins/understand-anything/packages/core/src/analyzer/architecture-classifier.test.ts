@@ -47,6 +47,23 @@ describe("portable architectural classification", () => {
     expect(result.classificationSource).toBe("explicit");
   });
 
+  it("supports repository-specific rules without changing the shared taxonomy", () => {
+    const [result] = classifyArchitectureNodes([
+      makeNode("special-check", "file", "specs/platform-check.mjs"),
+    ], [], {
+      repositoryRules: [{
+        id: "repo-platform-tests",
+        category: "infra",
+        pathPattern: "^specs/platform-check",
+        reason: "Repository-specific platform validation convention",
+        confidence: 0.97,
+      }],
+    });
+    expect(result.architectureCategory).toBe("infra");
+    expect(result.classificationSource).toBe("repository_rule");
+    expect(result.classificationRuleId).toBe("repo-platform-tests");
+  });
+
   it("classifies semantic nodes without containers or leaves them unknown", () => {
     const [entity, unknown] = classifyArchitectureNodes([
       makeNode("entity", "entity", ""),
