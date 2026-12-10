@@ -67,6 +67,7 @@ import { createLayoutRunGuard } from "../utils/layout-run";
 import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 import { reportDevDiagnostic } from "../utils/dev-diagnostics";
 import { areNodeMeasurementsStable } from "../utils/viewport-measurements";
+import { createViewportFitRunController } from "../utils/viewport-fit-run";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -371,19 +372,23 @@ function useOverviewGraph() {
     nodes: [],
     edges: [],
   });
-  const [layoutStatus, setLayoutStatus] = useState<"computing" | "ready">("ready");
+  // Readiness belongs to the exact structural input whose ELK result was
+  // committed, not to a boolean left over from the previous graph.
+  const [committedBuilt, setCommittedBuilt] = useState<typeof built>(null);
+  const layoutStatus: "computing" | "ready" = committedBuilt === built
+    ? "ready"
+    : "computing";
 
   useEffect(() => {
     if (!built) {
       setOverview({ nodes: [], edges: [] });
-      setLayoutStatus("ready");
+      setCommittedBuilt(null);
       return;
     }
     const run = createLayoutRunGuard();
     const { clusterNodes, flowEdges, dims } = built;
     const baseNodes = clusterNodes as unknown as Node[];
     const elkInput = nodesToElkInput(baseNodes, flowEdges, dims);
-    setLayoutStatus("computing");
     applyElkLayout(elkInput, { strict: import.meta.env.DEV, phase: "overview" })
       .then(({ positioned, issues }) => {
         if (!run.isCurrent()) return;
@@ -394,12 +399,13 @@ function useOverviewGraph() {
         }
         const positionedNodes = mergeElkPositions(baseNodes, positioned);
         setOverview({ nodes: positionedNodes, edges: flowEdges });
-        setLayoutStatus("ready");
+        setCommittedBuilt(built);
       })
       .catch((err) => {
         if (!run.isCurrent()) return;
         console.error("[overview ELK] layout failed:", err);
-        setLayoutStatus("ready");
+        setOverview({ nodes: baseNodes, edges: flowEdges });
+        setCommittedBuilt(built);
       });
     return () => run.cancel();
   }, [built]);
@@ -1349,7 +1355,7 @@ function useLayerDetailGraph() {
       counts[type] = (counts[type] ?? 0) + 1;
       return counts;
     }, {});
-    reportDevDiagnostic("topology.react-flow-nodes", {
+    reportDevDiagnostic("topology.layer-detail.react-flow-nodes", {
       stage1NodeCount: topo.nodes.length,
       expandedChildNodeCount: expandedChildNodes.length,
       combinedNodeCount: combined.length,
@@ -1624,6 +1630,7 @@ function GraphViewInner() {
   // sufficient: on slower devices the first fit can run before measurement,
   // leaving the graph blank or off-screen until the user changes the zoom.
   const pendingFitRef = useRef(false);
+  const viewportFitRun = useRef(createViewportFitRunController()).current;
 
   useEffect(() => {
     reportDevDiagnostic("viewport.filter-state", {
@@ -1635,6 +1642,7 @@ function GraphViewInner() {
   }, [nodeTypeFilterKey, navigationLevel, activeLayerId]);
 
   useEffect(() => {
+    viewportFitRun.request();
     pendingFitRef.current = true;
     reportDevDiagnostic("viewport.fit-requested", {
       navigationLevel,
@@ -1646,8 +1654,25 @@ function GraphViewInner() {
     });
   }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView, layerFilterKey, nodeTypeFilterKey]);
 
+  // This is the actual React Flow node set in overview. Detail topology has
+  // its own diagnostic and must not be mistaken for the overview node count.
+  useEffect(() => {
+    if (navigationLevel !== "overview") return;
+    const nodeTypeCounts = nodes.reduce<Record<string, number>>((counts, node) => {
+      const type = node.type ?? "unknown";
+      counts[type] = (counts[type] ?? 0) + 1;
+      return counts;
+    }, {});
+    reportDevDiagnostic("topology.overview.react-flow-nodes", {
+      nodeCount: nodes.length,
+      nodeTypeCounts,
+      nodeIds: nodes.map((node) => node.id),
+    });
+  }, [navigationLevel, nodes]);
+
   useEffect(() => {
     if (!pendingFitRef.current) return;
+    const generation = viewportFitRun.current();
 
     // TourFitView owns the viewport while a tour highlight is active.
     // Do not race its targeted fit with a whole-graph fit.
@@ -1715,6 +1740,7 @@ function GraphViewInner() {
     let raf = 0;
 
     const waitForStableMeasurements = () => {
+      if (!viewportFitRun.isCurrent(generation)) return;
       const measurements = nodes.map((node) => {
         const internal = getInternalNode(node.id);
         const width = internal?.measured?.width ?? 0;
@@ -1762,16 +1788,21 @@ function GraphViewInner() {
         });
 
         reportDevDiagnostic('viewport.fit-geometry.before', {
-          nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
+          generation, nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
           viewport: viewportBefore, bounds: boundsBefore, nodes: nodeGeometry,
           container: container ? { width: container.width, height: container.height, left: container.left, top: container.top } : null,
           fitOptions: { padding: fitOptions.padding, duration: fitOptions.duration, maxZoom: 'React Flow default' },
           measurementStableFrames: stableFrames,
         });
 
+        if (!viewportFitRun.consume(generation)) return;
+        // Consume before the animation so measurement-driven rerenders cannot
+        // schedule a duplicate fit for the same filter/navigation request.
+        pendingFitRef.current = false;
         void fitView(fitOptions).then((fitted) => {
+          if (!viewportFitRun.isCurrent(generation)) return;
           reportDevDiagnostic('viewport.fit-geometry.after', {
-            fitted, nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
+            generation, fitted, nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
             viewportBefore, viewportAfter: getViewport(), boundsAfter: getNodesBounds(nodes),
             nodes: nodes.map((node) => {
               const internal = getInternalNode(node.id);
@@ -1791,13 +1822,13 @@ function GraphViewInner() {
             container: container ? { width: container.width, height: container.height, left: container.left, top: container.top } : null,
           });
         });
-        pendingFitRef.current = false;
         return;
       }
 
       if (++frame >= MAX_MEASUREMENT_FRAMES) {
+        if (!viewportFitRun.isCurrent(generation)) return;
         reportDevDiagnostic('viewport.fit-measurement-timeout', {
-          nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
+          generation, nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
           measuredNodeCount: measurements.filter(Boolean).length,
         });
         pendingFitRef.current = false;
