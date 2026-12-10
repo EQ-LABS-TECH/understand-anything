@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { classifyArchitectureNodes } from "./analyzer/architecture-classifier.js";
 
 // Edge types (38 values across 9 categories)
 export const EdgeTypeSchema = z.enum([
@@ -437,6 +438,14 @@ export const GraphNodeSchema = z.object({
   domainMeta: DomainMetaSchema.optional(),
   knowledgeMeta: KnowledgeMetaSchema.optional(),
   figmaMeta: FigmaMetaSchema.optional(),
+  architectureCategory: z.enum(["code", "config", "docs", "infra", "data", "domain", "knowledge", "unknown"]).optional(),
+  classificationSource: z.enum(["explicit", "inherited", "semantic", "repository_rule", "unknown"]).optional(),
+  classificationConfidence: z.number().min(0).max(1).optional(),
+  classificationReason: z.string().optional(),
+  classificationRuleId: z.string().optional(),
+  inheritedFromNodeId: z.string().optional(),
+  classificationOverride: z.boolean().optional(),
+  testContext: z.enum(["unit", "integration", "e2e", "other", "unknown"]).optional(),
 }).passthrough();
 
 export const GraphEdgeSchema = z.object({
@@ -561,6 +570,13 @@ export function normalizeGraph(data: unknown): unknown {
       }
       return edge;
     });
+  }
+
+  if (Array.isArray(result.nodes) && Array.isArray(result.edges)) {
+    result.nodes = classifyArchitectureNodes(
+      result.nodes as Record<string, unknown>[],
+      result.edges as Array<{ source: string; target: string; type: string }>,
+    );
   }
 
   return result;
