@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { classifyArchitectureNodes } from "./analyzer/architecture-classifier.js";
+import type { ArchitectureClassificationRule } from "./analyzer/architecture-classifier.js";
 
 // Edge types (38 values across 9 categories)
 export const EdgeTypeSchema = z.enum([
@@ -528,7 +529,12 @@ function buildErrors(issues: GraphIssue[], fatal?: string): string[] | undefined
   return messages.length > 0 ? messages : undefined;
 }
 
-export function normalizeGraph(data: unknown): unknown {
+export interface GraphNormalizationOptions {
+  /** Repository-specific rules extend shared classification without changing the taxonomy. */
+  repositoryRules?: ArchitectureClassificationRule[];
+}
+
+export function normalizeGraph(data: unknown, options: GraphNormalizationOptions = {}): unknown {
   if (typeof data !== "object" || data === null) return data;
 
   const d = data as Record<string, unknown>;
@@ -578,13 +584,14 @@ export function normalizeGraph(data: unknown): unknown {
       Array.isArray(result.edges)
         ? result.edges as Array<{ source: string; target: string; type: string }>
         : [],
+      { repositoryRules: options.repositoryRules },
     );
   }
 
   return result;
 }
 
-export function validateGraph(data: unknown): ValidationResult {
+export function validateGraph(data: unknown, options: GraphNormalizationOptions = {}): ValidationResult {
   // Tier 4: Fatal — not even an object
   if (typeof data !== "object" || data === null) {
     const fatal = "Invalid input: not an object";
@@ -597,7 +604,7 @@ export function validateGraph(data: unknown): ValidationResult {
   const sanitized = sanitizeGraph(raw);
 
   // Existing: Normalize type aliases
-  const normalized = normalizeGraph(sanitized) as Record<string, unknown>;
+  const normalized = normalizeGraph(sanitized, options) as Record<string, unknown>;
 
   // Tier 2: Auto-fix defaults and coercion
   const { data: fixed, issues } = autoFixGraph(normalized);
