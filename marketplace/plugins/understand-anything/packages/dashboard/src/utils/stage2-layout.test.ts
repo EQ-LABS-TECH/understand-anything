@@ -43,6 +43,14 @@ describe("isLayoutResultCurrent", () => {
     },
   );
 
+  it("rejects the previous four-layer overview while CODE is being cleared", () => {
+    const filteredBuild = { filter: "CODE", layerCount: 4 };
+    const restoredBuild = { filter: null, layerCount: 6 };
+
+    expect(isLayoutResultCurrent(restoredBuild, filteredBuild, 0, 0)).toBe(false);
+    expect(isLayoutResultCurrent(restoredBuild, restoredBuild, 0, 0)).toBe(true);
+  });
+
   it("rejects a result from an earlier Stage 1 revision of the same input", () => {
     const build = { nodeCount: 380 };
     expect(isLayoutResultCurrent(build, build, 2, 1)).toBe(false);
