@@ -155,10 +155,12 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
   const preserveExplicit = options.preserveExplicit ?? true;
   const repositoryRules = options.repositoryRules ?? [];
   const byId = new Map(nodes.map((node) => [String(node.id), node]));
-  const parentByChild = new Map<string, string>();
+  const parentsByChild = new Map<string, string[]>();
   for (const edge of edges) {
     if (edge.type === "contains" && byId.has(edge.source) && byId.has(edge.target)) {
-      if (!parentByChild.has(edge.target)) parentByChild.set(edge.target, edge.source);
+      const parents = parentsByChild.get(edge.target) ?? [];
+      parents.push(edge.source);
+      parentsByChild.set(edge.target, parents);
     }
   }
 
@@ -198,25 +200,45 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
       return result;
     }
 
-    const parentId = parentByChild.get(id);
-    if (parentId) {
-      const parent = byId.get(parentId);
-      if (parent) {
-        const classifiedParent = classify(parent, nextVisiting);
-        const inheritedCategory = classifiedParent.architectureCategory as ArchitectureCategory;
-        if (inheritedCategory !== "unknown") {
-          const result = {
-            ...node,
-            architectureCategory: inheritedCategory,
-            classificationSource: "inherited" satisfies ClassificationSource,
-            classificationConfidence: Math.min(0.9, Number(classifiedParent.classificationConfidence ?? 0.8)),
-            classificationReason: `Inherited from containing node ${parentId}`,
-            inheritedFromNodeId: parentId,
-            ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
-          };
-          classified.set(id, result);
-          return result;
-        }
+    const parentIds = parentsByChild.get(id) ?? [];
+    if (parentIds.length > 0) {
+      const parentResults = parentIds
+        .map((parentId) => byId.get(parentId))
+        .filter((parent): parent is T => parent !== undefined)
+        .map((parent) => ({ parentId: String(parent.id), result: classify(parent, nextVisiting) }));
+      const inheritedCategories = new Set(
+        parentResults
+          .map(({ result }) => result.architectureCategory as ArchitectureCategory)
+          .filter((category) => category !== "unknown"),
+      );
+      if (inheritedCategories.size > 1) {
+        const result = {
+          ...node,
+          architectureCategory: "unknown",
+          classificationSource: "unknown" satisfies ClassificationSource,
+          classificationConfidence: 0,
+          classificationReason: "Containing nodes have conflicting architectural classifications",
+          ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+        };
+        classified.set(id, result);
+        return result;
+      }
+      const inheritedCategory = [...inheritedCategories][0];
+      const inheritedFrom = parentResults.find(
+        ({ result }) => result.architectureCategory === inheritedCategory,
+      );
+      if (inheritedCategory && inheritedFrom) {
+        const result = {
+          ...node,
+          architectureCategory: inheritedCategory,
+          classificationSource: "inherited" satisfies ClassificationSource,
+          classificationConfidence: Math.min(0.9, Number(inheritedFrom.result.classificationConfidence ?? 0.8)),
+          classificationReason: `Inherited from containing node ${inheritedFrom.parentId}`,
+          inheritedFromNodeId: inheritedFrom.parentId,
+          ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+        };
+        classified.set(id, result);
+        return result;
       }
     }
 
