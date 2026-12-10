@@ -320,6 +320,7 @@ function DashboardContent({
   const detailLevel = useDashboardStore((s) => s.detailLevel);
   const isOverviewPersona = persona === "non-technical";
   const setDetailLevel = useDashboardStore((s) => s.setDetailLevel);
+  const setClassDetailView = useDashboardStore((s) => s.setClassDetailView);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const toggleFunctionsView = useDashboardStore((s) => s.toggleFunctionsView);
   const codeSymbolAvailability = useMemo(
@@ -626,7 +627,7 @@ function DashboardContent({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setDetailLevel("class")}
+                    onClick={() => setClassDetailView(codeSymbolAvailability.hasClasses)}
                     disabled={isOverviewPersona || !codeSymbolAvailability.hasClasses}
                     title={t.detailLevel.classesTitle}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${

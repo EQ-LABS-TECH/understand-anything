@@ -6,10 +6,12 @@ const makeGraph = (layerId: string) => ({
   project: { name: "Test", rootPath: "." },
   nodes: [
     { id: `file:${layerId}`, type: "file", name: "index.ts" },
+    { id: `class:${layerId}`, type: "class", name: "Runner" },
     { id: `function:${layerId}`, type: "function", name: "run" },
   ],
   edges: [
-    { source: `file:${layerId}`, target: `function:${layerId}`, type: "contains" },
+    { source: `file:${layerId}`, target: `class:${layerId}`, type: "contains" },
+    { source: `class:${layerId}`, target: `function:${layerId}`, type: "contains" },
   ],
   layers: [{ id: layerId, name: layerId, nodeIds: [`file:${layerId}`] }],
 }) as unknown as KnowledgeGraph;
@@ -63,6 +65,47 @@ describe("FN toggle from a collapsed layer overview", () => {
       expect([...state.filters.layerIds]).toEqual([layerId]);
     },
   );
+
+  it("expands a collapsed single-layer overview to class detail without enabling FN", () => {
+    useDashboardStore.getState().setClassDetailView(true);
+
+    expect(useDashboardStore.getState()).toMatchObject({
+      navigationLevel: "layer-detail",
+      activeLayerId: "layer:alpha",
+      detailLevel: "class",
+      showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: "layer:alpha",
+    });
+
+    useDashboardStore.getState().toggleFunctionsView(true);
+    expect(useDashboardStore.getState().showFunctionsInClassView).toBe(true);
+    useDashboardStore.getState().toggleFunctionsView(true);
+    expect(useDashboardStore.getState()).toMatchObject({
+      navigationLevel: "overview",
+      activeLayerId: null,
+      detailLevel: "file",
+      showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
+    });
+    expect([...useDashboardStore.getState().filters.layerIds]).toEqual(["layer:alpha"]);
+  });
+
+  it("does not expand class detail when multiple layers are selected", () => {
+    useDashboardStore.setState({
+      filters: {
+        ...useDashboardStore.getState().filters,
+        layerIds: new Set(["layer:alpha", "layer:beta"]),
+      },
+    });
+    useDashboardStore.getState().setClassDetailView(true);
+    expect(useDashboardStore.getState()).toMatchObject({
+      navigationLevel: "overview",
+      activeLayerId: null,
+      detailLevel: "file",
+      showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
+    });
+  });
 
   it("does not expand an overview with multiple selected layers", () => {
     useDashboardStore.setState({

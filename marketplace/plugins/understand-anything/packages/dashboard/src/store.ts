@@ -208,6 +208,7 @@ interface DashboardStore {
   // with optional functions and their real containment/call relationships.
   detailLevel: DetailLevel;
   setDetailLevel: (level: DetailLevel) => void;
+  setClassDetailView: (hasClasses: boolean) => void;
   showFunctionsInClassView: boolean;
   /** Backward-compatible toggle used by existing store consumers. */
   toggleShowFunctionsInClassView: () => void;
@@ -437,6 +438,42 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       };
     }),
 
+  setClassDetailView: (hasClasses) =>
+    set((state) => {
+      if (state.persona === "non-technical" || !hasClasses) return state;
+
+      // A collapsed, single-layer overview must enter that layer before
+      // class nodes can be rendered. Keep the overview context for FN exit.
+      if (state.navigationLevel === "overview" && state.activeLayerId === null) {
+        if (state.filters.layerIds.size !== 1) return state;
+        const [layerId] = state.filters.layerIds;
+        if (!state.graph?.layers.some((layer) => layer.id === layerId)) return state;
+        return {
+          navigationLevel: "layer-detail",
+          activeLayerId: layerId,
+          detailLevel: "class",
+          showFunctionsInClassView: false,
+          functionsReturnLayerOverviewId: layerId,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      if (state.detailLevel === "class") return state;
+      return {
+        detailLevel: "class",
+        showFunctionsInClassView: false,
+        functionsReturnLayerOverviewId: null,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
+    }),
   showFunctionsInClassView: false,
   toggleShowFunctionsInClassView: () =>
     set((state) => {
