@@ -65,6 +65,7 @@ import {
 import { hasPendingStage2Layouts } from "../utils/stage2-layout";
 import { createLayoutRunGuard } from "../utils/layout-run";
 import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
+import { reportDevDiagnostic } from "../utils/dev-diagnostics";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -1509,8 +1510,26 @@ function GraphViewInner() {
   // sufficient: on slower devices the first fit can run before measurement,
   // leaving the graph blank or off-screen until the user changes the zoom.
   const pendingFitRef = useRef(false);
+
+  useEffect(() => {
+    reportDevDiagnostic("viewport.filter-state", {
+      nodeTypeFilters,
+      nodeTypeFilterKey,
+      navigationLevel,
+      activeLayerId,
+    });
+  }, [nodeTypeFilterKey, navigationLevel, activeLayerId]);
+
   useEffect(() => {
     pendingFitRef.current = true;
+    reportDevDiagnostic("viewport.fit-requested", {
+      navigationLevel,
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      layerFilterKey,
+      nodeTypeFilterKey,
+    });
   }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView, layerFilterKey, nodeTypeFilterKey]);
 
   useEffect(() => {
@@ -1519,16 +1538,34 @@ function GraphViewInner() {
     // TourFitView owns the viewport while a tour highlight is active.
     // Do not race its targeted fit with a whole-graph fit.
     if (tourHighlightedNodeIds.length > 0) {
+      reportDevDiagnostic("viewport.fit-skipped", {
+        reason: "tour-highlight-active",
+        highlightedNodeCount: tourHighlightedNodeIds.length,
+      });
       pendingFitRef.current = false;
       return;
     }
 
-    if (
-      nodes.length === 0 ||
-      !nodesInitialized ||
-      layoutStatus !== "ready" ||
-      stage2Pending
-    ) return;
+    const blockers: string[] = [];
+    if (nodes.length === 0) blockers.push("no-nodes");
+    if (!nodesInitialized) blockers.push("nodes-not-initialized");
+    if (layoutStatus !== "ready") blockers.push("layout-not-ready");
+    if (stage2Pending) blockers.push("stage2-pending");
+
+    if (blockers.length > 0) {
+      reportDevDiagnostic("viewport.fit-waiting", {
+        blockers,
+        nodeCount: nodes.length,
+        initialNodeCount: initialNodes.length,
+        nodesInitialized,
+        layoutStatus,
+        stage2Pending,
+        navigationLevel,
+        activeLayerId,
+        nodeTypeFilterKey,
+      });
+      return;
+    }
 
     // Ignore the previous layer's nodes while the new layout is being
     // committed through useNodesState.
@@ -1539,9 +1576,31 @@ function GraphViewInner() {
         node.position.x === initialNodes[index]?.position.x &&
         node.position.y === initialNodes[index]?.position.y
       );
-    if (!layoutCommitted) return;
+    if (!layoutCommitted) {
+      reportDevDiagnostic("viewport.fit-waiting", {
+        blockers: ["layout-not-committed"],
+        nodeCount: nodes.length,
+        initialNodeCount: initialNodes.length,
+        navigationLevel,
+        activeLayerId,
+        nodeTypeFilterKey,
+      });
+      return;
+    }
 
+    reportDevDiagnostic("viewport.fit-scheduled", {
+      nodeCount: nodes.length,
+      navigationLevel,
+      activeLayerId,
+      nodeTypeFilterKey,
+    });
     const raf = requestAnimationFrame(() => {
+      reportDevDiagnostic("viewport.fit-executed", {
+        nodeCount: nodes.length,
+        navigationLevel,
+        activeLayerId,
+        nodeTypeFilterKey,
+      });
       fitView({ nodes: nodes.map((node) => ({ id: node.id })), duration: 400, padding: 0.2 });
       pendingFitRef.current = false;
     });
@@ -1556,6 +1615,9 @@ function GraphViewInner() {
     showFunctionsInClassView,
     tourHighlightedNodeIds,
     fitView,
+    navigationLevel,
+    activeLayerId,
+    nodeTypeFilterKey,
   ]);
 
   // Lock viewport onto a container the user just manually expanded so it
