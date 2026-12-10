@@ -418,7 +418,10 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   detailLevel: "file",
   setDetailLevel: (level) =>
     set((state) => {
-      if (state.persona === "non-technical" && level === "class") return state;
+      if (
+        (state.persona === "non-technical" && level === "class") ||
+        state.detailLevel === level
+      ) return state;
       return {
         detailLevel: level,
         // Detail level changes which nodes are visible; cached positions stale.
