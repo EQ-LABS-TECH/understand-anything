@@ -689,7 +689,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     }),
 
   navigateToOverview: () =>
-    set({
+    set((state) => ({
       navigationLevel: "overview",
       detailLevel: "file",
       showFunctionsInClassView: false,
@@ -699,11 +699,14 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       codeViewerOpen: false,
       codeViewerNodeId: null,
       codeViewerExpanded: false,
+      // Search navigation adds its target layer to the active layer filter.
+      // Clear that drill-in constraint when returning to the global overview.
+      filters: { ...state.filters, layerIds: new Set() },
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
       pendingFocusContainer: null,
-    }),
+    })),
 
   setFocusNode: (nodeId) =>
     set({
