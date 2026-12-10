@@ -57,7 +57,7 @@ beforeEach(() => {
 });
 
 describe("project overview file-only controls", () => {
-  it("blocks class, function, and code-category controls in Overview persona", () => {
+  it("allows the code category filter while keeping class and function detail controls disabled in Overview persona", () => {
     const store = useDashboardStore.getState();
     store.setPersona("non-technical");
 
@@ -69,7 +69,8 @@ describe("project overview file-only controls", () => {
     expect(state.navigationLevel).toBe("overview");
     expect(state.detailLevel).toBe("file");
     expect(state.showFunctionsInClassView).toBe(false);
-    expect(state.nodeTypeFilters.code).toBe(false);
+    expect(state.nodeTypeFilters.code).toBe(true);
+    expect(state.filters.architectureCategories.has("code")).toBe(true);
     expect(state.filters.nodeTypes.size).toBe(0);
   });
 
