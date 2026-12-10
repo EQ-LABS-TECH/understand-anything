@@ -64,6 +64,7 @@ import {
 } from "../utils/graphFilters";
 import { hasPendingStage2Layouts } from "../utils/stage2-layout";
 import { createLayoutRunGuard } from "../utils/layout-run";
+import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -1451,10 +1452,7 @@ function GraphViewInner() {
   const layerIds = useDashboardStore((s) => s.filters.layerIds);
   const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const layerFilterKey = [...layerIds].sort().join("\n");
-  const nodeTypeFilterKey = Object.entries(nodeTypeFilters)
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([type, enabled]) => `${type}:${enabled}`)
-    .join("\n");
+  const nodeTypeFilterKey = createNodeTypeFilterKey(nodeTypeFilters);
   const selectNode = useDashboardStore((s) => s.selectNode);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
