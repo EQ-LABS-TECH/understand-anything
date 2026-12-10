@@ -1485,7 +1485,7 @@ function GraphViewInner() {
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
   const nodesInitialized = useNodesInitialized();
-  const { fitView, getViewport, getNodesBounds, setCenter } = useReactFlow();
+  const { fitView, getViewport, getNodesBounds, getInternalNode, setCenter } = useReactFlow();
 
   useEffect(() => {
     setNodes(initialNodes);
@@ -1600,6 +1600,33 @@ function GraphViewInner() {
       const container = document.querySelector(".react-flow")?.getBoundingClientRect();
       const boundsBefore = getNodesBounds(nodes);
       const viewportBefore = getViewport();
+      const nodeGeometry = nodes.map((node) => {
+        const internal = getInternalNode(node.id);
+        return {
+          id: node.id,
+          type: node.type ?? null,
+          parentId: node.parentId ?? null,
+          position: node.position,
+          dimensions: {
+            width: node.width ?? null,
+            height: node.height ?? null,
+          },
+          measured: node.measured ?? null,
+          style: {
+            width: node.style?.width ?? null,
+            height: node.style?.height ?? null,
+          },
+          internal: internal
+            ? {
+                positionAbsolute: internal.internals?.positionAbsolute ?? null,
+                width: internal.width ?? null,
+                height: internal.height ?? null,
+                measured: internal.measured ?? null,
+              }
+            : null,
+          bounds: getNodesBounds([node]),
+        };
+      });
 
       reportDevDiagnostic("viewport.fit-geometry.before", {
         nodeCount: nodes.length,
@@ -1608,6 +1635,7 @@ function GraphViewInner() {
         nodeTypeFilterKey,
         viewport: viewportBefore,
         bounds: boundsBefore,
+        nodes: nodeGeometry,
         container: container
           ? { width: container.width, height: container.height, left: container.left, top: container.top }
           : null,
@@ -1624,6 +1652,33 @@ function GraphViewInner() {
           viewportBefore,
           viewportAfter: getViewport(),
           boundsAfter: getNodesBounds(nodes),
+          nodes: nodes.map((node) => {
+            const internal = getInternalNode(node.id);
+            return {
+              id: node.id,
+              type: node.type ?? null,
+              parentId: node.parentId ?? null,
+              position: node.position,
+              dimensions: {
+                width: node.width ?? null,
+                height: node.height ?? null,
+              },
+              measured: node.measured ?? null,
+              style: {
+                width: node.style?.width ?? null,
+                height: node.style?.height ?? null,
+              },
+              internal: internal
+                ? {
+                    positionAbsolute: internal.internals?.positionAbsolute ?? null,
+                    width: internal.width ?? null,
+                    height: internal.height ?? null,
+                    measured: internal.measured ?? null,
+                  }
+                : null,
+              bounds: getNodesBounds([node]),
+            };
+          }),
           container: container
             ? { width: container.width, height: container.height, left: container.left, top: container.top }
             : null,
