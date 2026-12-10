@@ -321,31 +321,15 @@ function DashboardContent({
   const isOverviewPersona = persona === "non-technical";
   const setDetailLevel = useDashboardStore((s) => s.setDetailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
-  const toggleShowFunctionsInClassView = useDashboardStore((s) => s.toggleShowFunctionsInClassView);
+  const toggleFunctionsView = useDashboardStore((s) => s.toggleFunctionsView);
   const codeSymbolAvailability = useMemo(
     () => getLayerCodeSymbolAvailability(graph, activeLayerId, selectedLayerIds),
     [graph, activeLayerId, selectedLayerIds],
   );
   const handleFunctionsToggle = useCallback(() => {
     if (!codeSymbolAvailability.hasFunctions || isOverviewPersona) return;
-    if (detailLevel !== "class") {
-      setDetailLevel("class");
-      toggleShowFunctionsInClassView();
-      return;
-    }
-    if (!codeSymbolAvailability.hasClasses && showFunctionsInClassView) {
-      setDetailLevel("file");
-      return;
-    }
-    toggleShowFunctionsInClassView();
-  }, [
-    codeSymbolAvailability,
-    detailLevel,
-    isOverviewPersona,
-    setDetailLevel,
-    showFunctionsInClassView,
-    toggleShowFunctionsInClassView,
-  ]);
+    toggleFunctionsView(codeSymbolAvailability.hasClasses);
+  }, [codeSymbolAvailability, isOverviewPersona, toggleFunctionsView]);
   useEffect(() => {
     if (
       detailLevel === "class"

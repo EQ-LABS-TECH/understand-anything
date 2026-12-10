@@ -209,7 +209,9 @@ interface DashboardStore {
   detailLevel: DetailLevel;
   setDetailLevel: (level: DetailLevel) => void;
   showFunctionsInClassView: boolean;
-  toggleShowFunctionsInClassView: () => void;
+  /** Layer overview to restore when FN is toggled off after expanding its single cluster. */
+  functionsReturnLayerOverviewId: string | null;
+  toggleFunctionsView: (hasClasses: boolean) => void;
 
   setGraph: (graph: KnowledgeGraph) => void;
   selectNode: (nodeId: string | null) => void;
@@ -421,6 +423,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       ) return state;
       return {
         detailLevel: level,
+        // A manual detail-level change leaves the temporary layer overview context.
+        functionsReturnLayerOverviewId: null,
         // Detail level changes which nodes are visible; cached positions stale.
         // Reset fn toggle so it doesn't resurrect when re-entering class view.
         showFunctionsInClassView: false,
@@ -432,9 +436,76 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     }),
 
   showFunctionsInClassView: false,
-  toggleShowFunctionsInClassView: () =>
+  functionsReturnLayerOverviewId: null,
+  toggleFunctionsView: (hasClasses) =>
     set((state) => {
-      if (state.persona === "non-technical" || state.detailLevel !== "class") return state;
+      if (state.persona === "non-technical") return state;
+
+      if (
+        state.functionsReturnLayerOverviewId
+        && state.activeLayerId === state.functionsReturnLayerOverviewId
+        && state.showFunctionsInClassView
+      ) {
+        return {
+          navigationLevel: "overview",
+          activeLayerId: null,
+          detailLevel: "file",
+          showFunctionsInClassView: false,
+          functionsReturnLayerOverviewId: null,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      if (
+        state.navigationLevel === "overview"
+        && state.activeLayerId === null
+        && state.filters.layerIds.size === 1
+        && !state.showFunctionsInClassView
+      ) {
+        const [layerId] = state.filters.layerIds;
+        if (!state.graph?.layers.some((layer) => layer.id === layerId)) return state;
+        return {
+          navigationLevel: "layer-detail",
+          activeLayerId: layerId,
+          detailLevel: "class",
+          showFunctionsInClassView: true,
+          functionsReturnLayerOverviewId: layerId,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      if (state.detailLevel !== "class") {
+        return {
+          detailLevel: "class",
+          showFunctionsInClassView: true,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      if (!hasClasses && state.showFunctionsInClassView) {
+        return {
+          detailLevel: "file",
+          showFunctionsInClassView: false,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
       return {
         showFunctionsInClassView: !state.showFunctionsInClassView,
         containerLayoutCache: new Map(),
@@ -469,6 +540,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       navigationLevel: "overview",
       detailLevel: "file",
       showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
       activeLayerId: null,
       selectedNodeId: null,
       focusNodeId: null,
@@ -674,6 +746,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       selectedNodeId: null,
       detailLevel: "file",
       showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
       focusNodeId: null,
       codeViewerOpen: false,
       codeViewerNodeId: null,
@@ -692,6 +765,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       navigationLevel: "overview",
       detailLevel: "file",
       showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
       activeLayerId: null,
       selectedNodeId: null,
       focusNodeId: null,
