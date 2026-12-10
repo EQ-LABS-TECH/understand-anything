@@ -52,7 +52,7 @@ function inferFromEvidence(node: Record<string, unknown>): {
     return { category: "infra", reason: "Operational infrastructure or delivery responsibility", confidence: 0.92 };
   }
   if (/(^|\/)(?:config|configs|configuration|settings)(\/|$)/.test(path)
-    || /(?:^|\/)(?:dockerfile|makefile|\.env(?:\.|$)|[^/]+\.(?:ya?ml|toml|ini|conf|properties|jsonc))$/.test(path)
+    || /(?:^|\/)(?:dockerfile|makefile|package\.json|tsconfig(?:\.[^/]+)?\.json|jsconfig\.json|\.env(?:\.|$)|[^/]+\.(?:ya?ml|toml|ini|conf|properties|jsonc))$/.test(path)
     || /configuration for|runtime settings|environment configuration/.test(text)) {
     return { category: "config", reason: "Configuration artifact or responsibility", confidence: 0.9 };
   }
@@ -103,7 +103,7 @@ function inferFromEvidence(node: Record<string, unknown>): {
   }
 
   if (/\.(?:[cm]?[jt]sx?|py|java|kt|kts|go|rs|cs|fs|rb|php|swift|scala|sh|bash)$/i.test(path)
-    || ["function", "class", "module", "component", "screen", "page"].includes(type)) {
+    || ["function", "class", "module"].includes(type)) {
     return { category: "code", reason: "Executable source or implementation artifact", confidence: 0.88 };
   }
 
@@ -182,6 +182,8 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
         classificationSource: explicitSource ?? "explicit",
         classificationConfidence: typeof node.classificationConfidence === "number"
           ? Math.max(0, Math.min(1, node.classificationConfidence)) : 1,
+        classificationReason: typeof node.classificationReason === "string"
+          ? node.classificationReason : "Explicit classification supplied by graph producer",
         ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
       };
       classified.set(id, result);
