@@ -66,7 +66,7 @@ describe("FN toggle from a collapsed layer overview", () => {
     },
   );
 
-  it("expands a collapsed single-layer overview to class detail without enabling FN", () => {
+  it("activates and deactivates Class from a collapsed single-layer graph", () => {
     useDashboardStore.getState().setClassDetailView(true);
 
     expect(useDashboardStore.getState()).toMatchObject({
@@ -77,17 +77,41 @@ describe("FN toggle from a collapsed layer overview", () => {
       functionsReturnLayerOverviewId: "layer:alpha",
     });
 
-    useDashboardStore.getState().toggleFunctionsView(true);
-    expect(useDashboardStore.getState().showFunctionsInClassView).toBe(true);
-    useDashboardStore.getState().toggleFunctionsView(true);
-    expect(useDashboardStore.getState()).toMatchObject({
+    useDashboardStore.getState().setClassDetailView(true);
+    const state = useDashboardStore.getState();
+    expect(state).toMatchObject({
       navigationLevel: "overview",
       activeLayerId: null,
       detailLevel: "file",
       showFunctionsInClassView: false,
       functionsReturnLayerOverviewId: null,
     });
-    expect([...useDashboardStore.getState().filters.layerIds]).toEqual(["layer:alpha"]);
+    expect([...state.filters.layerIds]).toEqual(["layer:alpha"]);
+  });
+
+  it("deactivates Class inside an opened layer without leaving that layer", () => {
+    useDashboardStore.setState({
+      navigationLevel: "layer-detail",
+      activeLayerId: "layer:alpha",
+      filters: { ...useDashboardStore.getState().filters, layerIds: new Set() },
+    });
+
+    useDashboardStore.getState().setClassDetailView(true);
+    expect(useDashboardStore.getState()).toMatchObject({
+      navigationLevel: "layer-detail",
+      activeLayerId: "layer:alpha",
+      detailLevel: "class",
+      functionsReturnLayerOverviewId: null,
+    });
+
+    useDashboardStore.getState().setClassDetailView(true);
+    expect(useDashboardStore.getState()).toMatchObject({
+      navigationLevel: "layer-detail",
+      activeLayerId: "layer:alpha",
+      detailLevel: "file",
+      showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
+    });
   });
 
   it("does not expand class detail when multiple layers are selected", () => {
