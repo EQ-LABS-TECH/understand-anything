@@ -1,0 +1,198 @@
+import type { ArchitectureCategory, ClassificationSource, GraphEdge, GraphNode, TestContext } from "../types.js";
+
+const CATEGORIES = new Set<ArchitectureCategory>([
+  "code", "config", "docs", "infra", "data", "domain", "knowledge", "unknown",
+]);
+
+const TEST_CONTEXT_PATTERNS: Array<[TestContext, RegExp]> = [
+  ["unit", /(?:^|[/\\._-])unit(?:$|[/\\._-])/i],
+  ["integration", /(?:^|[/\\._-])(?:int|integration)(?:$|[/\\._-])/i],
+  ["e2e", /(?:^|[/\\._-])e2e(?:$|[/\\._-])/i],
+];
+
+function normalizePath(value: string): string {
+  return value.replace(/\\/g, "/").toLowerCase();
+}
+
+function inferTestContext(node: Record<string, unknown>): TestContext | undefined {
+  if (typeof node.testContext === "string"
+    && ["unit", "integration", "e2e", "other", "unknown"].includes(node.testContext)) {
+    return node.testContext as TestContext;
+  }
+  const identity = [node.filePath, node.name, node.id].filter(Boolean).join("/");
+  const isTest = /(?:\.test\.|\.spec\.|(?:^|[/\\])tests?(?:[/\\]|$))/i.test(identity);
+  if (!isTest) return undefined;
+  for (const [context, pattern] of TEST_CONTEXT_PATTERNS) {
+    if (pattern.test(identity)) return context;
+  }
+  return "unknown";
+}
+
+function inferFromEvidence(node: Record<string, unknown>): {
+  category: ArchitectureCategory;
+  reason: string;
+  confidence: number;
+} {
+  const path = normalizePath(String(node.filePath ?? node.name ?? ""));
+  const text = [
+    node.name, node.summary, node.languageNotes,
+    ...(Array.isArray(node.tags) ? node.tags : []),
+  ].filter(Boolean).join(" ").toLowerCase();
+  const identity = `${path} ${text}`;
+  const testContext = inferTestContext(node);
+  const isTest = testContext !== undefined;
+
+  if (/^(?:docs?|documentation|adr|rfcs?|guides?)\//.test(path)
+    || /\.(?:md|mdx|rst|adoc)$/i.test(path)
+    || /documentation|user guide|architecture decision record/.test(text)) {
+    return { category: "docs", reason: "Documentation path, format, or purpose", confidence: 0.96 };
+  }
+  if (/(^|\/)(?:\.github\/workflows|\.circleci|\.buildkite|terraform|infrastructure|infra|deploy(?:ment)?|k8s|kubernetes|helm|ansible|iac)(\/|$)/.test(path)
+    || /(?:ci\/cd|deployment pipeline|infrastructure provisioning|container orchestration|observability|platform operations)/.test(identity)) {
+    return { category: "infra", reason: "Operational infrastructure or delivery responsibility", confidence: 0.92 };
+  }
+  if (/(^|\/)(?:config|configs|configuration|settings)(\/|$)/.test(path)
+    || /(?:^|\/)(?:dockerfile|makefile|\.env(?:\.|$)|[^/]+\.(?:ya?ml|toml|ini|conf|properties|jsonc))$/.test(path)
+    || /configuration for|runtime settings|environment configuration/.test(text)) {
+    return { category: "config", reason: "Configuration artifact or responsibility", confidence: 0.9 };
+  }
+  if (/(^|\/)(?:migrations?|database|db|datasets?|warehouse|storage|persistence)(\/|$)/.test(path)
+    || /\.(?:sql|prisma|avsc|proto|graphqls?)$/i.test(path)
+    || /database migration|table schema|data model|data pipeline|data transformation/.test(text)) {
+    return { category: "data", reason: "Data structure, persistence, or transformation responsibility", confidence: 0.9 };
+  }
+  if (/(^|\/)(?:domain|domains|business|use-cases?|usecases|policies|workflows)(\/|$)/.test(path)
+    || /business rule|domain policy|business process|use case|domain model/.test(text)) {
+    return { category: "domain", reason: "Business-domain behavior or policy", confidence: 0.88 };
+  }
+  if (/(^|\/)(?:knowledge|wiki|notes|research|references)(\/|$)/.test(path)
+    || ["article", "entity", "topic", "claim", "source"].includes(String(node.type))
+    || node.knowledgeMeta !== undefined) {
+    return { category: "knowledge", reason: "Semantic knowledge representation", confidence: 0.94 };
+  }
+
+  // Tests are classified by the responsibility they validate, not by their
+  // unit/int/e2e prefix or by the fact that they are tests.
+  if (isTest) {
+    if (/deploy|provision|platform|infrastructure|workflow|runner|pipeline|release|environment/.test(identity)) {
+      return { category: "infra", reason: "Test validates infrastructure or delivery behavior", confidence: 0.78 };
+    }
+    if (/database|migration|query|schema|table|repository|persistence|storage|dataset/.test(identity)) {
+      return { category: "data", reason: "Test validates data or persistence behavior", confidence: 0.78 };
+    }
+    if (/domain|business|policy|checkout|payment|order|customer|pricing|rule/.test(identity)) {
+      return { category: "domain", reason: "Test validates business-domain behavior", confidence: 0.76 };
+    }
+    if (/parser|compiler|lexer|formatter|algorithm|utility|helper|runtime|library/.test(identity)) {
+      return { category: "code", reason: "Test validates implementation-level behavior", confidence: 0.72 };
+    }
+    return { category: "unknown", reason: "Test context is known or suspected, but its architectural responsibility is unclear", confidence: 0.2 };
+  }
+
+  const type = String(node.type ?? "");
+  if (type === "config") return { category: "config", reason: "Configuration node type", confidence: 0.82 };
+  if (type === "document") return { category: "docs", reason: "Document node type", confidence: 0.82 };
+  if (["table", "schema"].includes(type)) return { category: "data", reason: "Data structure node type", confidence: 0.82 };
+  if (["domain", "flow", "step"].includes(type)) return { category: "domain", reason: "Domain model node type", confidence: 0.82 };
+  if (["article", "entity", "topic", "claim", "source"].includes(type)) {
+    return { category: "knowledge", reason: "Knowledge model node type", confidence: 0.9 };
+  }
+  if (["service", "resource", "pipeline"].includes(type)
+    && /infra|deploy|platform|runtime|provision|cluster|container|orchestrat/.test(identity)) {
+    return { category: "infra", reason: "Infrastructure resource or service", confidence: 0.76 };
+  }
+
+  if (/\.(?:[cm]?[jt]sx?|py|java|kt|kts|go|rs|cs|fs|rb|php|swift|scala|sh|bash)$/i.test(path)
+    || ["function", "class", "module", "component", "screen", "page"].includes(type)) {
+    return { category: "code", reason: "Executable source or implementation artifact", confidence: 0.88 };
+  }
+
+  return { category: "unknown", reason: "Insufficient architectural evidence", confidence: 0 };
+}
+
+export interface ArchitectureClassificationOptions {
+  /** Explicit per-node classifications are trusted only when they use a supported value. */
+  preserveExplicit?: boolean;
+}
+
+/**
+ * Assigns portable architectural metadata. Classification is responsibility-based;
+ * test naming conventions only identify test context and never determine category.
+ */
+export function classifyArchitectureNodes<T extends Record<string, unknown>>(
+  nodes: T[],
+  edges: Array<Pick<GraphEdge, "source" | "target" | "type">>,
+  options: ArchitectureClassificationOptions = {},
+): T[] {
+  const preserveExplicit = options.preserveExplicit ?? true;
+  const byId = new Map(nodes.map((node) => [String(node.id), node]));
+  const parentByChild = new Map<string, string>();
+  for (const edge of edges) {
+    if (edge.type === "contains" && byId.has(edge.source) && byId.has(edge.target)) {
+      if (!parentByChild.has(edge.target)) parentByChild.set(edge.target, edge.source);
+    }
+  }
+
+  const classified = new Map<string, Record<string, unknown>>();
+  const classify = (node: T, visiting = new Set<string>()): Record<string, unknown> => {
+    const id = String(node.id);
+    const cached = classified.get(id);
+    if (cached) return cached;
+    if (visiting.has(id)) {
+      const fallback = { ...node, architectureCategory: "unknown", classificationSource: "unknown",
+        classificationConfidence: 0, classificationReason: "Containment cycle prevents safe inheritance" };
+      classified.set(id, fallback);
+      return fallback;
+    }
+    const nextVisiting = new Set(visiting).add(id);
+    const explicit = node.architectureCategory;
+    if (preserveExplicit && typeof explicit === "string" && CATEGORIES.has(explicit as ArchitectureCategory)) {
+      const result = {
+        ...node,
+        architectureCategory: explicit,
+        classificationSource: node.classificationSource === "inherited" ? "explicit" : (node.classificationSource ?? "explicit"),
+        classificationConfidence: typeof node.classificationConfidence === "number"
+          ? Math.max(0, Math.min(1, node.classificationConfidence)) : 1,
+        ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+      };
+      classified.set(id, result);
+      return result;
+    }
+
+    const parentId = parentByChild.get(id);
+    if (parentId) {
+      const parent = byId.get(parentId);
+      if (parent) {
+        const classifiedParent = classify(parent, nextVisiting);
+        const inheritedCategory = classifiedParent.architectureCategory as ArchitectureCategory;
+        if (inheritedCategory !== "unknown") {
+          const result = {
+            ...node,
+            architectureCategory: inheritedCategory,
+            classificationSource: "inherited" satisfies ClassificationSource,
+            classificationConfidence: Math.min(0.9, Number(classifiedParent.classificationConfidence ?? 0.8)),
+            classificationReason: `Inherited from containing node ${parentId}`,
+            inheritedFromNodeId: parentId,
+            ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+          };
+          classified.set(id, result);
+          return result;
+        }
+      }
+    }
+
+    const inferred = inferFromEvidence(node);
+    const result = {
+      ...node,
+      architectureCategory: inferred.category,
+      classificationSource: inferred.category === "unknown" ? "unknown" : "semantic",
+      classificationConfidence: inferred.confidence,
+      classificationReason: inferred.reason,
+      ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+    };
+    classified.set(id, result);
+    return result;
+  };
+
+  return nodes.map((node) => classify(node) as T);
+}
