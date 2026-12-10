@@ -87,16 +87,6 @@ export const NODE_TYPE_CATEGORY_MAP: Record<NodeType, NodeCategory> = {
   page: "code", screen: "code", component: "code", componentSet: "code", instance: "code", token: "code",
 };
 
-const NODE_TYPES_BY_CATEGORY = Object.fromEntries(
-  (Object.keys(NODE_TYPE_CATEGORY_MAP) as NodeType[]).reduce((entries, type) => {
-    const category = NODE_TYPE_CATEGORY_MAP[type];
-    const entry = entries.find(([key]) => key === category);
-    if (entry) entry[1].push(type);
-    else entries.push([category, [type]]);
-    return entries;
-  }, [] as [NodeCategory, NodeType[]][]),
-) as Record<NodeCategory, NodeType[]>;
-
 /**
  * Build the (id → node) and (id → layerId) lookup maps that the rest of
  * the dashboard reads via store selectors. Centralised so `setGraph` and
@@ -847,8 +837,14 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   setFilters: (newFilters) => set((state) => {
     const filters = { ...state.filters, ...newFilters };
+    const nodeTypeFilters = newFilters.architectureCategories
+      ? Object.fromEntries(ALL_ARCHITECTURE_CATEGORIES.map((category) => [
+          category, filters.architectureCategories.has(category),
+        ])) as Record<NodeCategory, boolean>
+      : state.nodeTypeFilters;
     return {
       filters,
+      nodeTypeFilters,
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
