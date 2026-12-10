@@ -262,7 +262,7 @@ export function classifyArchitectureNodes<T extends object>(
     if (parentIds.length > 0) {
       const parentResults = parentIds
         .map((parentId) => byId.get(parentId))
-        .filter((parent): parent is T => parent !== undefined)
+        .filter((parent): parent is T & Record<string, unknown> => parent !== undefined)
         .map((parent) => ({ parentId: String(parent.id), result: classify(parent, nextVisiting) }));
       const inheritedCategories = new Set(
         parentResults
