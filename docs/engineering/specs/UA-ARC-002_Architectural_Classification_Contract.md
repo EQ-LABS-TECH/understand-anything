@@ -309,6 +309,7 @@ La implementación cumple este contrato cuando:
 | Función con responsabilidad distinta demostrable | Evidencia explícita y override | Categoría propia con justificación |
 | Nodo semántico sin archivo | Significado y relaciones semánticas | Categoría sustentada o `unknown` |
 | Archivo con señales contradictorias | Evidencia insuficiente para una responsabilidad dominante | `unknown` o clasificación de unidades internas independientes |
+| Nodo con contenedores de categorías incompatibles | Relaciones `contains` apuntan a contenedores clasificados de forma distinta | `unknown`, salvo override explícito y trazable |
 
 Estos casos son ejemplos de comportamiento del contrato; no constituyen una lista cerrada de nombres de archivo ni reglas específicas de un repositorio.
 
@@ -324,14 +325,23 @@ Estos casos son ejemplos de comportamiento del contrato; no constituyen una list
 8. Las layers se conservan como dimensión independiente.
 9. Los grafos antiguos se normalizan de forma determinista y conservadora.
 
-## 15. Pendientes para la implementación
+## 15. Estado de implementación y pendientes
 
-Este documento define el contrato conceptual y lógico. Antes de implementar se deben resolver, en una especificación técnica:
+### Implementado en el modelo de referencia
 
-- La integración exacta de estos metadatos en el esquema de nodos y su versionado.
-- Los clasificadores genéricos y los adaptadores por lenguaje, framework y convenciones locales.
-- La estrategia de confianza, umbrales de revisión y manejo de conflictos.
-- La migración de grafos existentes y la compatibilidad con consumidores.
-- Los filtros, visualización y pruebas de regresión correspondientes.
+- Metadatos de clasificación incorporados al esquema de nodos y validados de forma compatible con grafos anteriores.
+- Clasificador portable integrado en la construcción y normalización de grafos.
+- Herencia por relaciones `contains`, detección de conflictos entre contenedores y overrides explícitos.
+- Reglas locales configurables mediante opciones de validación, sin alterar la taxonomía común.
+- Detección independiente de contexto `unit`, `integration`, `e2e`, `other` y `unknown`.
+- Filtros independientes por categoría arquitectónica, tipo técnico, contexto de prueba y layer.
+- Pruebas automatizadas añadidas para clasificación, herencia, overrides, reglas locales, normalización y filtros.
+
+### Pendientes de cierre
+
+- Formalizar el versionado del esquema cuando se estabilice el contrato.
+- Definir umbrales operativos de confianza y un flujo de revisión para nodos `unknown`.
+- Ejecutar lint, pruebas y builds completos; los casos añadidos deben pasar antes de considerar aceptados los criterios de la sección 12.
+- Verificar compatibilidad con todos los consumidores y formatos de grafo soportados.
 
 La implementación en Understand Anything debe ser una aplicación de este contrato, no una fuente de reglas exclusivas del producto. Cualquier otro repositorio debe poder adoptar el mismo modelo sin replicar las convenciones internas de Understand Anything.
