@@ -25,7 +25,7 @@ function inferTestContext(node: Record<string, unknown>): TestContext | undefine
   for (const [context, pattern] of TEST_CONTEXT_PATTERNS) {
     if (pattern.test(identity)) return context;
   }
-  return "unknown";
+  return "other";
 }
 
 function inferFromEvidence(node: Record<string, unknown>): {
