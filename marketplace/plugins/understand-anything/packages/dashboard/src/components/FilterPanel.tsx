@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useDashboardStore, ALL_NODE_TYPES, ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_ARCHITECTURE_CATEGORIES, ALL_TEST_CONTEXTS } from "../store";
+import { useDashboardStore, ALL_NODE_TYPES, ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_ARCHITECTURE_CATEGORIES, ALL_CLASSIFICATION_FILTER_VALUES, ALL_TEST_CONTEXTS } from "../store";
 import type { NodeType, Complexity, EdgeCategory, NodeCategory } from "../store";
 import type { TestContext } from "@understand-anything/core/types";
 import { useI18n } from "../contexts/I18nContext";
@@ -44,7 +44,7 @@ export default function FilterPanel() {
     setFilters({ architectureCategories: next });
   };
   const selectAllArchitectureCategories = () =>
-    setFilters({ architectureCategories: new Set(allArchitectureCategories) });
+    setFilters({ architectureCategories: new Set(ALL_CLASSIFICATION_FILTER_VALUES) });
   const clearArchitectureCategories = () =>
     setFilters({ architectureCategories: new Set() });
 
@@ -159,6 +159,15 @@ export default function FilterPanel() {
                     <span className="text-sm text-text-primary capitalize">{category}</span>
                   </label>
                 ))}
+                <label className="flex items-center gap-2 cursor-pointer hover:bg-elevated/50 rounded px-2 py-1 transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={filters.architectureCategories.has("unknown")}
+                    onChange={() => toggleArchitectureCategory("unknown")}
+                    className="w-3.5 h-3.5 rounded border-border-subtle bg-elevated checked:bg-gold checked:border-gold focus:ring-0 focus:ring-offset-0 cursor-pointer"
+                  />
+                  <span className="text-sm text-text-secondary">Unclassified</span>
+                </label>
               </div>
             </div>
 
