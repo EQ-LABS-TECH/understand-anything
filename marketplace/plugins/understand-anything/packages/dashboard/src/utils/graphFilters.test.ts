@@ -14,16 +14,24 @@ import { filterEdges } from "./filters";
 import type { FilterState, NodeCategory } from "../store";
 
 const categories: Record<NodeCategory, boolean> = {
-  code: true, config: true, docs: true, infra: true, data: true, domain: true, knowledge: true,
+  code: true, config: true, docs: true, infra: true, data: true, domain: true, knowledge: true, unknown: true,
 };
 const filters: FilterState = {
   nodeTypes: new Set(ALL_NODE_TYPES),
   complexities: new Set(ALL_COMPLEXITIES),
   layerIds: new Set(["layer-a"]),
   edgeCategories: new Set(ALL_EDGE_CATEGORIES),
+  architectureCategories: new Set(),
+  testContexts: new Set(),
 };
-const node = (id: string, type: string, complexity = "simple") =>
-  ({ id, type, complexity, name: id } as GraphNode);
+const CATEGORY_BY_TYPE: Record<string, NodeCategory> = {
+  file: "code", function: "code", class: "code", module: "code", concept: "code",
+  config: "config", document: "docs", service: "infra", resource: "infra", pipeline: "infra",
+  table: "data", endpoint: "data", schema: "data", domain: "domain", flow: "domain", step: "domain",
+  article: "knowledge", entity: "knowledge", topic: "knowledge", claim: "knowledge", source: "knowledge",
+};
+const node = (id: string, type: string, complexity = "simple", architectureCategory = CATEGORY_BY_TYPE[type] ?? "unknown") =>
+  ({ id, type, complexity, name: id, architectureCategory } as GraphNode);
 const graph = {
   nodes: [node("a", "file"), node("b", "document"), node("c", "config")],
   edges: [
@@ -114,6 +122,8 @@ describe("graph filtering", () => {
       complexities: new Set(),
       layerIds: new Set(),
       edgeCategories: new Set(),
+      architectureCategories: new Set(),
+      testContexts: new Set(),
     };
 
     const result = filterKnowledgeGraph(graph, neutralFilters, noCategoriesSelected);
