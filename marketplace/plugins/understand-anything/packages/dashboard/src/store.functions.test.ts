@@ -68,11 +68,15 @@ describe("FN toggle from a collapsed layer overview", () => {
     useDashboardStore.setState({
       filters: { ...useDashboardStore.getState().filters, layerIds: new Set(["layer:alpha", "layer:beta"]) },
     });
+    const before = useDashboardStore.getState();
     useDashboardStore.getState().toggleFunctionsView(true);
     expect(useDashboardStore.getState()).toMatchObject({
       navigationLevel: "overview",
       activeLayerId: null,
+      detailLevel: "file",
       showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
     });
+    expect(useDashboardStore.getState().filters.layerIds).toEqual(before.filters.layerIds);
   });
 });

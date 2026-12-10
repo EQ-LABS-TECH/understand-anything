@@ -209,6 +209,8 @@ interface DashboardStore {
   detailLevel: DetailLevel;
   setDetailLevel: (level: DetailLevel) => void;
   showFunctionsInClassView: boolean;
+  /** Backward-compatible toggle used by existing store consumers. */
+  toggleShowFunctionsInClassView: () => void;
   /** Layer overview to restore when FN is toggled off after expanding its single cluster. */
   functionsReturnLayerOverviewId: string | null;
   toggleFunctionsView: (hasClasses: boolean) => void;
@@ -436,10 +438,29 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     }),
 
   showFunctionsInClassView: false,
+  toggleShowFunctionsInClassView: () =>
+    set((state) => {
+      if (state.persona === "non-technical" || state.detailLevel !== "class") return state;
+      return {
+        showFunctionsInClassView: !state.showFunctionsInClassView,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
+    }),
   functionsReturnLayerOverviewId: null,
   toggleFunctionsView: (hasClasses) =>
     set((state) => {
       if (state.persona === "non-technical") return state;
+
+      // A filtered overview with several layer clusters has no unique context
+      // to expand or restore, so FN must leave that view untouched.
+      if (
+        state.navigationLevel === "overview"
+        && state.activeLayerId === null
+        && state.filters.layerIds.size > 1
+      ) return state;
 
       if (
         state.functionsReturnLayerOverviewId
