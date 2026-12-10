@@ -26,23 +26,3 @@ export function isLayoutResultCurrent<T>(
 ): boolean {
   return currentInput === committedInput && currentRevision === committedRevision;
 }
-/**
- * Checks that React Flow has measured a node using the dimensions supplied
- * to the layout engine. This prevents viewport fitting against stale or
- * incomplete measurements after a topology/filter change.
- */
-export function hasExpectedNodeDimensions(
-  expectedWidth: number,
-  expectedHeight: number,
-  measuredWidth: number | null | undefined,
-  measuredHeight: number | null | undefined,
-): boolean {
-  return (
-    Number.isFinite(expectedWidth) &&
-    Number.isFinite(expectedHeight) &&
-    expectedWidth > 0 &&
-    expectedHeight > 0 &&
-    measuredWidth === expectedWidth &&
-    measuredHeight === expectedHeight
-  );
-}

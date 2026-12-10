@@ -62,7 +62,7 @@ import {
   matchesLayerFilter,
   matchesNodeFilters,
 } from "../utils/graphFilters";
-import { hasExpectedNodeDimensions, hasPendingStage2Layouts, isLayoutResultCurrent } from "../utils/stage2-layout";
+import { hasPendingStage2Layouts, isLayoutResultCurrent } from "../utils/stage2-layout";
 import { createLayoutRunGuard } from "../utils/layout-run";
 import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 import { reportDevDiagnostic } from "../utils/dev-diagnostics";
@@ -331,7 +331,6 @@ function useOverviewGraph() {
         id: layer.id,
         type: "layer-cluster" as const,
         position: { x: 0, y: 0 },
-        style: { width: LAYER_CLUSTER_WIDTH, height: LAYER_CLUSTER_HEIGHT },
         data: {
           layerId: layer.id,
           layerName: layer.name,
@@ -367,20 +366,15 @@ function useOverviewGraph() {
     return { clusterNodes, flowEdges, dims };
   }, [filteredGraph, filteredNodesById, nodeIdToLayerId, searchResults, drillIntoLayer]);
 
-  const [overview, setOverview] = useState<{
-    nodes: Node[];
-    edges: Edge[];
-    source: object | null;
-  }>({
+  const [overview, setOverview] = useState<{ nodes: Node[]; edges: Edge[] }>({
     nodes: [],
     edges: [],
-    source: null,
   });
   const [layoutStatus, setLayoutStatus] = useState<"computing" | "ready">("ready");
 
   useEffect(() => {
     if (!built) {
-      setOverview({ nodes: [], edges: [], source: null });
+      setOverview({ nodes: [], edges: [] });
       setLayoutStatus("ready");
       return;
     }
@@ -398,30 +392,18 @@ function useOverviewGraph() {
           useDashboardStore.getState().appendLayoutIssues(issues);
         }
         const positionedNodes = mergeElkPositions(baseNodes, positioned);
-        setOverview({ nodes: positionedNodes, edges: flowEdges, source: built });
+        setOverview({ nodes: positionedNodes, edges: flowEdges });
         setLayoutStatus("ready");
       })
       .catch((err) => {
         if (!run.isCurrent()) return;
         console.error("[overview ELK] layout failed:", err);
-        setOverview({ nodes: [], edges: [], source: built });
         setLayoutStatus("ready");
       });
     return () => run.cancel();
   }, [built]);
 
-  // Effects run after render. Compare the requested build with the
-  // committed result synchronously so a filter change cannot briefly expose
-  // the previous ready topology to the viewport-fit effect.
-  const isCurrentLayout = overview.source === built;
-  const currentLayoutStatus: "computing" | "ready" = isCurrentLayout
-    ? layoutStatus
-    : "computing";
-  return {
-    nodes: isCurrentLayout ? overview.nodes : [],
-    edges: isCurrentLayout ? overview.edges : [],
-    layoutStatus: currentLayoutStatus,
-  };
+  return { ...overview, layoutStatus };
 }
 
 // ── Layer detail level: topology (ELK Stage 1) + visual overlay ─────────
@@ -1680,22 +1662,6 @@ function GraphViewInner() {
     const blockers: string[] = [];
     if (nodes.length === 0) blockers.push("no-nodes");
     if (!nodesInitialized) blockers.push("nodes-not-initialized");
-    if (
-      navigationLevel === "overview" &&
-      !nodes.every((node) => {
-        const expectedWidth = Number(node.style?.width ?? node.width);
-        const expectedHeight = Number(node.style?.height ?? node.height);
-        const measured = getInternalNode(node.id)?.measured;
-        return hasExpectedNodeDimensions(
-          expectedWidth,
-          expectedHeight,
-          measured?.width,
-          measured?.height,
-        );
-      })
-    ) {
-      blockers.push("node-dimensions-not-current");
-    }
     if (layoutStatus !== "ready") blockers.push("layout-not-ready");
     if (stage2Pending) blockers.push("stage2-pending");
 
