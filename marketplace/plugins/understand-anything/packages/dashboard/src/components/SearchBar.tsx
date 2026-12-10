@@ -153,7 +153,7 @@ export default function SearchBar() {
   }, [searchQuery, searchMode, searchResults, dropdownOpen, showDropdown, nodeMap]);
 
   return (
-    <div ref={containerRef} className="relative z-50">
+    <div ref={containerRef} className="relative z-30">
       <div className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-surface border-b border-border-subtle">
         <svg
           className="w-4 h-4 text-text-muted shrink-0"

@@ -56,6 +56,71 @@ beforeEach(() => {
   useDashboardStore.setState(useDashboardStore.getInitialState(), true);
 });
 
+describe("project overview file-only controls", () => {
+  it("blocks class, function, and code-category controls in Overview persona", () => {
+    const store = useDashboardStore.getState();
+    store.setPersona("non-technical");
+
+    store.setDetailLevel("class");
+    store.toggleShowFunctionsInClassView();
+    store.toggleNodeTypeFilter("code");
+
+    const state = useDashboardStore.getState();
+    expect(state.navigationLevel).toBe("overview");
+    expect(state.detailLevel).toBe("file");
+    expect(state.showFunctionsInClassView).toBe(false);
+    expect(state.nodeTypeFilters.code).toBe(false);
+    expect(state.filters.nodeTypes.size).toBe(0);
+  });
+
+  it("resets class and function detail when returning to project root", () => {
+    useDashboardStore.getState().setGraph(graph());
+    useDashboardStore.getState().drillIntoLayer("layer:a");
+    useDashboardStore.getState().setDetailLevel("class");
+    useDashboardStore.getState().toggleShowFunctionsInClassView();
+
+    useDashboardStore.getState().navigateToOverview();
+
+    const state = useDashboardStore.getState();
+    expect(state.navigationLevel).toBe("overview");
+    expect(state.detailLevel).toBe("file");
+    expect(state.showFunctionsInClassView).toBe(false);
+  });
+
+  it.each(["junior", "experienced"] as const)(
+    "keeps class and function controls available at layer root in %s persona",
+    (persona) => {
+      useDashboardStore.getState().setPersona(persona);
+      useDashboardStore.getState().setGraph(graph());
+      useDashboardStore.getState().drillIntoLayer("layer:a");
+      useDashboardStore.getState().setDetailLevel("class");
+      useDashboardStore.getState().toggleShowFunctionsInClassView();
+
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("layer-detail");
+      expect(state.activeLayerId).toBe("layer:a");
+      expect(state.selectedNodeId).toBeNull();
+      expect(state.detailLevel).toBe("class");
+      expect(state.showFunctionsInClassView).toBe(true);
+    },
+  );
+
+  it("preserves Learn and Deep Dive detail when clearing node selection", () => {
+    useDashboardStore.getState().setGraph(graph());
+    useDashboardStore.getState().drillIntoLayer("layer:a");
+    useDashboardStore.getState().setDetailLevel("class");
+    useDashboardStore.getState().toggleShowFunctionsInClassView();
+
+    useDashboardStore.getState().selectNode("a1");
+    useDashboardStore.getState().selectNode(null);
+
+    const state = useDashboardStore.getState();
+    expect(state.selectedNodeId).toBeNull();
+    expect(state.detailLevel).toBe("class");
+    expect(state.showFunctionsInClassView).toBe(true);
+  });
+});
+
 describe("store layer navigation container cache resets", () => {
   it("re-runs the current query when switching to exact search mode", () => {
     const fileNode: GraphNode = {

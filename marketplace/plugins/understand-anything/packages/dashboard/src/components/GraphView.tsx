@@ -294,7 +294,12 @@ function useOverviewGraph() {
     if (!filteredGraph) {
       return null;
     }
-    const layers = filteredGraph.layers ?? [];
+    // Only render layer clusters that still contain nodes after filtering.
+    // Keeping empty layers here makes category filters appear to rearrange
+    // unrelated content instead of showing an empty result.
+    const layers = (filteredGraph.layers ?? []).filter(
+      (layer) => layer.nodeIds.length > 0,
+    );
     if (layers.length === 0) {
       return null;
     }
@@ -1443,6 +1448,8 @@ function GraphViewInner() {
   const activeLayerId = useDashboardStore((s) => s.activeLayerId);
   const detailLevel = useDashboardStore((s) => s.detailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
+  const layerIds = useDashboardStore((s) => s.filters.layerIds);
+  const layerFilterKey = [...layerIds].sort().join("\n");
   const selectNode = useDashboardStore((s) => s.selectNode);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
@@ -1501,7 +1508,7 @@ function GraphViewInner() {
   const pendingFitRef = useRef(false);
   useEffect(() => {
     pendingFitRef.current = true;
-  }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView]);
+  }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView, layerFilterKey]);
 
   useEffect(() => {
     if (!pendingFitRef.current) return;
@@ -1532,7 +1539,7 @@ function GraphViewInner() {
     if (!layoutCommitted) return;
 
     const raf = requestAnimationFrame(() => {
-      fitView({ duration: 400, padding: 0.2 });
+      fitView({ nodes: nodes.map((node) => ({ id: node.id })), duration: 400, padding: 0.2 });
       pendingFitRef.current = false;
     });
     return () => cancelAnimationFrame(raf);

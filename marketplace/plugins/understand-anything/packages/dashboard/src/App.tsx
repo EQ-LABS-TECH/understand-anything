@@ -8,7 +8,6 @@ import DomainGraphView from "./components/DomainGraphView";
 import KnowledgeGraphView from "./components/KnowledgeGraphView";
 import SearchBar from "./components/SearchBar";
 import NodeInfo from "./components/NodeInfo";
-import LayerLegend from "./components/LayerLegend";
 import DiffToggle from "./components/DiffToggle";
 import FilterPanel from "./components/FilterPanel";
 import ExportMenu from "./components/ExportMenu";
@@ -316,6 +315,7 @@ function DashboardContent({
   const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const toggleNodeTypeFilter = useDashboardStore((s) => s.toggleNodeTypeFilter);
   const detailLevel = useDashboardStore((s) => s.detailLevel);
+  const isOverviewPersona = persona === "non-technical";
   const setDetailLevel = useDashboardStore((s) => s.setDetailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const toggleShowFunctionsInClassView = useDashboardStore((s) => s.toggleShowFunctionsInClassView);
@@ -607,8 +607,9 @@ function DashboardContent({
                   <button
                     type="button"
                     onClick={() => setDetailLevel("class")}
+                    disabled={isOverviewPersona}
                     title={t.detailLevel.classesTitle}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       detailLevel === "class"
                         ? "bg-accent/20 text-accent"
                         : "text-text-muted hover:text-text-secondary"
@@ -617,12 +618,13 @@ function DashboardContent({
                     {t.detailLevel.classes}
                   </button>
                 </div>
-                {detailLevel === "class" && (
+                {(detailLevel === "class" || isOverviewPersona) && (
                   <button
                     type="button"
                     onClick={toggleShowFunctionsInClassView}
                     title={t.detailLevel.fnTitle}
-                    className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors ${
+                    disabled={isOverviewPersona}
+                    className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       showFunctionsInClassView
                         ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
                         : "border-border-medium bg-elevated text-text-muted hover:text-text-secondary"
@@ -647,13 +649,18 @@ function DashboardContent({
               ]).map((cat) => (
                 <button
                   key={cat.key}
+                  type="button"
                   onClick={() => toggleNodeTypeFilter(cat.key)}
-                  className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+                  disabled={isOverviewPersona && cat.key === "code"}
+                  aria-disabled={isOverviewPersona && cat.key === "code"}
+                  className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40 ${
                     nodeTypeFilters[cat.key] !== false
                       ? "border-border-medium bg-elevated text-text-secondary hover:text-text-primary"
                       : "border-transparent bg-transparent text-text-muted/40 line-through hover:text-text-muted"
                   }`}
-                  title={`${nodeTypeFilters[cat.key] !== false ? "Hide" : "Show"} ${cat.label} nodes`}
+                  title={isOverviewPersona && cat.key === "code"
+                    ? "Code filters are unavailable in Overview persona"
+                    : `${nodeTypeFilters[cat.key] !== false ? "Hide" : "Show"} ${cat.label} nodes`}
                 >
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
@@ -666,7 +673,6 @@ function DashboardContent({
                 </button>
               ))}
             </div>
-            <LayerLegend />
           </div>
         </div>
 

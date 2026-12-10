@@ -224,6 +224,7 @@ interface DashboardStore {
   goBackNode: () => void;
   drillIntoLayer: (layerId: string) => void;
   navigateToOverview: () => void;
+  navigateToLayerOverview: (layerId: string) => void;
   setFocusNode: (nodeId: string | null) => void;
   setSearchQuery: (query: string) => void;
   setPersona: (persona: Persona) => void;
@@ -387,6 +388,10 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   toggleNodeTypeFilter: (category) =>
     set((state) => {
+      // Project overview is file-only: category "code" also includes classes
+      // and functions, so it must not be toggleable at the root level.
+      if (state.persona === "non-technical" && category === "code") return state;
+
       const nodeTypeFilters = {
         ...state.nodeTypeFilters,
         [category]: !state.nodeTypeFilters[category],
@@ -413,26 +418,35 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   detailLevel: "file",
   setDetailLevel: (level) =>
-    set({
-      detailLevel: level,
-      // Detail level changes which nodes are visible; cached positions stale.
-      // Reset fn toggle so it doesn't resurrect when re-entering class view.
-      showFunctionsInClassView: false,
-      containerLayoutCache: new Map(),
-      containerSizeMemory: new Map(),
-      expandedContainers: new Set(),
-      pendingFocusContainer: null,
+    set((state) => {
+      if (
+        (state.persona === "non-technical" && level === "class") ||
+        state.detailLevel === level
+      ) return state;
+      return {
+        detailLevel: level,
+        // Detail level changes which nodes are visible; cached positions stale.
+        // Reset fn toggle so it doesn't resurrect when re-entering class view.
+        showFunctionsInClassView: false,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
     }),
 
   showFunctionsInClassView: false,
   toggleShowFunctionsInClassView: () =>
-    set((state) => ({
-      showFunctionsInClassView: !state.showFunctionsInClassView,
-      containerLayoutCache: new Map(),
-      containerSizeMemory: new Map(),
-      expandedContainers: new Set(),
-      pendingFocusContainer: null,
-    })),
+    set((state) => {
+      if (state.persona === "non-technical" || state.detailLevel !== "class") return state;
+      return {
+        showFunctionsInClassView: !state.showFunctionsInClassView,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
+    }),
 
   setGraph: (graph) => {
     const searchEngine = new SearchEngine(graph.nodes);
@@ -455,6 +469,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       searchResults,
       filters: { ...get().filters, layerIds: new Set() },
       navigationLevel: "overview",
+      detailLevel: "file",
+      showFunctionsInClassView: false,
       activeLayerId: null,
       selectedNodeId: null,
       focusNodeId: null,
@@ -658,6 +674,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       navigationLevel: "layer-detail",
       activeLayerId: layerId,
       selectedNodeId: null,
+      detailLevel: "file",
+      showFunctionsInClassView: false,
       focusNodeId: null,
       codeViewerOpen: false,
       codeViewerNodeId: null,
@@ -672,19 +690,44 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     }),
 
   navigateToOverview: () =>
-    set({
+    set((state) => ({
       navigationLevel: "overview",
+      detailLevel: "file",
+      showFunctionsInClassView: false,
       activeLayerId: null,
       selectedNodeId: null,
       focusNodeId: null,
       codeViewerOpen: false,
       codeViewerNodeId: null,
       codeViewerExpanded: false,
+      // Search navigation adds its target layer to the active layer filter.
+      // Clear that drill-in constraint when returning to the global overview.
+      filters: { ...state.filters, layerIds: new Set() },
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
       pendingFocusContainer: null,
-    }),
+    })),
+
+  // Return to the overview with only the selected layer visible as one cluster.
+  // Unlike drillIntoLayer, this keeps the layer collapsed at the overview level.
+  navigateToLayerOverview: (layerId) =>
+    set((state) => ({
+      navigationLevel: "overview",
+      detailLevel: "file",
+      showFunctionsInClassView: false,
+      activeLayerId: null,
+      selectedNodeId: null,
+      focusNodeId: null,
+      codeViewerOpen: false,
+      codeViewerNodeId: null,
+      codeViewerExpanded: false,
+      filters: { ...state.filters, layerIds: new Set([layerId]) },
+      containerLayoutCache: new Map(),
+      containerSizeMemory: new Map(),
+      expandedContainers: new Set(),
+      pendingFocusContainer: null,
+    })),
 
   setFocusNode: (nodeId) =>
     set({
@@ -738,6 +781,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   setPersona: (persona) =>
     set({
       persona,
+      ...(persona === "non-technical"
+        ? { detailLevel: "file" as const, showFunctionsInClassView: false }
+        : {}),
       // Persona changes filter node types, which shifts container.nodeIds.
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
