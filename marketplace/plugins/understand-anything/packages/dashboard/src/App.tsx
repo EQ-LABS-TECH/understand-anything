@@ -651,16 +651,12 @@ function DashboardContent({
                   key={cat.key}
                   type="button"
                   onClick={() => toggleNodeTypeFilter(cat.key)}
-                  disabled={isOverviewPersona && cat.key === "code"}
-                  aria-disabled={isOverviewPersona && cat.key === "code"}
                   className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40 ${
                     nodeTypeFilters[cat.key] !== false
                       ? "border-border-medium bg-elevated text-text-secondary hover:text-text-primary"
                       : "border-transparent bg-transparent text-text-muted/40 line-through hover:text-text-muted"
                   }`}
-                  title={isOverviewPersona && cat.key === "code"
-                    ? "Code filters are unavailable in Overview persona"
-                    : `${nodeTypeFilters[cat.key] !== false ? "Hide" : "Show"} ${cat.label} nodes`}
+                  title={`${nodeTypeFilters[cat.key] !== false ? "Hide" : "Show"} ${cat.label} nodes`}
                 >
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
