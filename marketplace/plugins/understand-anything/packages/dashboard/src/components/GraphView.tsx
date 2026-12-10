@@ -62,7 +62,7 @@ import {
   matchesLayerFilter,
   matchesNodeFilters,
 } from "../utils/graphFilters";
-import { hasPendingStage2Layouts } from "../utils/stage2-layout";
+import { hasPendingStage2Layouts, isLayoutResultCurrent } from "../utils/stage2-layout";
 import { createLayoutRunGuard } from "../utils/layout-run";
 import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 import { reportDevDiagnostic } from "../utils/dev-diagnostics";
@@ -418,6 +418,8 @@ interface LayerDetailTopology {
   containers: DerivedContainer[];
   nodeToContainer: Map<string, string>;
   intraContainer: GraphEdge[];
+  source: object | null;
+  stage1Tick: number;
 }
 
 const EMPTY_TOPOLOGY: LayerDetailTopology = {
@@ -430,6 +432,8 @@ const EMPTY_TOPOLOGY: LayerDetailTopology = {
   containers: [],
   nodeToContainer: new Map(),
   intraContainer: [],
+  source: null,
+  stage1Tick: 0,
 };
 
 /**
@@ -808,7 +812,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
 
   useEffect(() => {
     if (!built) {
-      setTopology(EMPTY_TOPOLOGY);
+      setTopology({ ...EMPTY_TOPOLOGY, stage1Tick });
       setLayoutStatus("ready");
       return;
     }
@@ -920,6 +924,8 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           containers,
           nodeToContainer,
           intraContainer,
+          source: built,
+          stage1Tick,
         });
         setLayoutStatus("ready");
       })
@@ -1529,13 +1535,22 @@ function useLayerDetailGraph() {
     () => hasPendingStage2Layouts(containerIds, expandedContainers, containerLayoutCache),
     [containerIds, expandedContainers, containerLayoutCache],
   );
+  // Stage 1 status is committed asynchronously. Until the topology and
+  // revision match the current structural build, the previous layout must
+  // not be considered ready by GraphView's viewport-fit effect.
+  const currentLayoutStatus = isLayoutResultCurrent(
+    built,
+    topology.source,
+    stage1Tick,
+    topology.stage1Tick,
+  ) ? layoutStatus : "computing";
 
   return {
     nodes,
     edges,
     nodeToContainer: topo.nodeToContainer,
     containerIds,
-    layoutStatus: topo.layoutStatus,
+    layoutStatus: currentLayoutStatus,
     stage2Pending,
   };
 }
