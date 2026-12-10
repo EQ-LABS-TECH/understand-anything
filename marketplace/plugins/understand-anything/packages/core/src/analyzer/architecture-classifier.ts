@@ -198,7 +198,7 @@ export function classifyArchitectureNodes<T extends object>(
   const repositoryRules = options.repositoryRules ?? [];
   // GraphNode is a closed interface; use a local record view for metadata-driven
   // classification without requiring an index signature on every graph node.
-  const records = nodes as Array<T & Record<string, unknown>>;
+  const records = nodes.map((node) => node as T & Record<string, unknown>);
   const byId = new Map(records.map((node) => [String(node.id), node]));
   const parentsByChild = new Map<string, string[]>();
   for (const edge of edges) {
@@ -210,7 +210,10 @@ export function classifyArchitectureNodes<T extends object>(
   }
 
   const classified = new Map<string, Record<string, unknown>>();
-  const classify = (node: T & Record<string, unknown>, visiting = new Set<string>()): Record<string, unknown> => {
+  const classify = (
+    node: T & Record<string, unknown>,
+    visiting = new Set<string>(),
+  ): Record<string, unknown> => {
     const id = String(node.id);
     const cached = classified.get(id);
     if (cached) return cached;
