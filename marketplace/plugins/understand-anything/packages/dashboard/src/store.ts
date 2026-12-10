@@ -73,7 +73,11 @@ const DEFAULT_FILTERS: FilterState = {
 /** Stable architectural taxonomy shared by all analyzed repositories. */
 export type NodeCategory = ArchitectureCategory;
 export const ALL_ARCHITECTURE_CATEGORIES: NodeCategory[] = [
-  "code", "config", "docs", "infra", "data", "domain", "knowledge", "unknown",
+  "code", "config", "docs", "infra", "data", "domain", "knowledge",
+];
+/** Includes the unclassified state for filters; it is not a taxonomy category. */
+export const ALL_CLASSIFICATION_FILTER_VALUES: NodeCategory[] = [
+  ...ALL_ARCHITECTURE_CATEGORIES, "unknown",
 ];
 export const ALL_TEST_CONTEXTS: TestContext[] = ["unit", "integration", "e2e", "other", "unknown"];
 
@@ -828,7 +832,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   setFilters: (newFilters) => set((state) => {
     const filters = { ...state.filters, ...newFilters };
     const nodeTypeFilters = newFilters.architectureCategories
-      ? Object.fromEntries(ALL_ARCHITECTURE_CATEGORIES.map((category) => [
+      ? Object.fromEntries(ALL_CLASSIFICATION_FILTER_VALUES.map((category) => [
           category, filters.architectureCategories.has(category),
         ])) as Record<NodeCategory, boolean>
       : state.nodeTypeFilters;
