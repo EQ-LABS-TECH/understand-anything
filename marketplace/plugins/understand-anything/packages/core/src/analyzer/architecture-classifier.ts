@@ -1,4 +1,4 @@
-import type { ArchitectureCategory, ClassificationSource, GraphEdge, GraphNode, TestContext } from "../types.js";
+import type { ArchitectureCategory, ClassificationSource, TestContext } from "../types.js";
 
 const CATEGORIES = new Set<ArchitectureCategory>([
   "code", "config", "docs", "infra", "data", "domain", "knowledge", "unknown",
@@ -121,7 +121,7 @@ export interface ArchitectureClassificationOptions {
  */
 export function classifyArchitectureNodes<T extends Record<string, unknown>>(
   nodes: T[],
-  edges: Array<Pick<GraphEdge, "source" | "target" | "type">>,
+  edges: Array<{ source: string; target: string; type: string }>,
   options: ArchitectureClassificationOptions = {},
 ): T[] {
   const preserveExplicit = options.preserveExplicit ?? true;
@@ -146,11 +146,16 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
     }
     const nextVisiting = new Set(visiting).add(id);
     const explicit = node.architectureCategory;
-    if (preserveExplicit && typeof explicit === "string" && CATEGORIES.has(explicit as ArchitectureCategory)) {
+    const explicitSource = node.classificationSource;
+    const isAuthoritativeExplicit = explicitSource === undefined
+      || explicitSource === "explicit"
+      || explicitSource === "repository_rule";
+    if (preserveExplicit && isAuthoritativeExplicit
+      && typeof explicit === "string" && CATEGORIES.has(explicit as ArchitectureCategory)) {
       const result = {
         ...node,
         architectureCategory: explicit,
-        classificationSource: node.classificationSource === "inherited" ? "explicit" : (node.classificationSource ?? "explicit"),
+        classificationSource: explicitSource ?? "explicit",
         classificationConfidence: typeof node.classificationConfidence === "number"
           ? Math.max(0, Math.min(1, node.classificationConfidence)) : 1,
         ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
