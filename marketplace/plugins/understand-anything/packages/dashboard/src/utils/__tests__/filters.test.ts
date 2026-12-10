@@ -174,8 +174,8 @@ describe("filterNodes", () => {
 describe("architectural and test context filters", () => {
   it("filters by architecture category independently of node type", () => {
     const nodes = [
-      { ...node("platform", "file"), architectureCategory: "infra" },
-      { ...node("business", "file"), architectureCategory: "domain" },
+      { ...node("platform", "file"), architectureCategory: "infra" as const },
+      { ...node("business", "file"), architectureCategory: "domain" as const },
     ];
     const out = filterNodes(
       nodes,
@@ -187,8 +187,8 @@ describe("architectural and test context filters", () => {
 
   it("filters by test context independently of architecture category", () => {
     const nodes = [
-      { ...node("unit-platform", "file"), architectureCategory: "infra", testContext: "unit" },
-      { ...node("e2e-platform", "file"), architectureCategory: "infra", testContext: "e2e" },
+      { ...node("unit-platform", "file"), architectureCategory: "infra", testContext: "unit" as const },
+      { ...node("e2e-platform", "file"), architectureCategory: "infra", testContext: "e2e" as const },
     ];
     const out = filterNodes(
       nodes,
