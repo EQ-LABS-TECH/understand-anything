@@ -251,7 +251,7 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
         [rule.summaryPattern, String(node.summary ?? "")],
       ];
       const activeChecks = checks.filter(([pattern]) => pattern !== undefined);
-      if (activeChecks.length === 0) return false;
+      if (activeChecks.length === 0 && !rule.type && !rule.testContext) return false;
       return activeChecks.every(([pattern, value]) => {
         try {
           return new RegExp(pattern!, "i").test(value);
