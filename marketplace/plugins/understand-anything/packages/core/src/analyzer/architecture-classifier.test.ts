@@ -17,10 +17,14 @@ describe("portable architectural classification", () => {
   });
 
   it("does not infer a category from a generic test prefix alone", () => {
-    const [result] = classifyArchitectureNodes([
+    const [result, untypedContext] = classifyArchitectureNodes([
       makeNode("unit-generic", "file", "tests/unit/unit-example.test.mjs"),
+      makeNode("plain-test", "file", "tests/plain.test.mjs"),
     ], []);
     expect(result.architectureCategory).toBe("unknown");
+    expect(result.testContext).toBe("unit");
+    expect(untypedContext.architectureCategory).toBe("unknown");
+    expect(untypedContext.testContext).toBe("other");
   });
 
   it("inherits category through contains edges for functions and classes", () => {
