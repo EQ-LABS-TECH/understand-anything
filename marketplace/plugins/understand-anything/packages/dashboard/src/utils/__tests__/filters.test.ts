@@ -187,7 +187,7 @@ describe("architectural and test context filters", () => {
 
   it("filters by test context independently of architecture category", () => {
     const nodes = [
-      { ...node("unit-platform", "file"), architectureCategory: "infra", testContext: "unit" as const },
+      { ...node("unit-platform", "file"), architectureCategory: "infra" as const, testContext: "unit" as const },
       { ...node("e2e-platform", "file"), architectureCategory: "infra", testContext: "e2e" as const },
     ];
     const out = filterNodes(
