@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { SearchEngine } from "@understand-anything/core/search";
 import type { SearchResult } from "@understand-anything/core/search";
+import { normalizeGraph } from "@understand-anything/core/schema";
 import type { GraphIssue } from "@understand-anything/core/schema";
 import type {
   GraphNode,
@@ -447,7 +448,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       };
     }),
 
-  setGraph: (graph) => {
+  setGraph: (incomingGraph) => {
+    // Normalize every graph source at the dashboard boundary, including legacy and published graphs.
+    const graph = normalizeGraph(incomingGraph) as KnowledgeGraph;
     const searchEngine = new SearchEngine(graph.nodes);
     const { searchQuery: query, searchMode, viewMode, domainGraph, activeDomainId } = get();
     const searchResults = !query.trim() || searchMode === "semantic"
