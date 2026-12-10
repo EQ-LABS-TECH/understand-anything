@@ -47,6 +47,21 @@ describe("portable architectural classification", () => {
     expect(result.classificationSource).toBe("explicit");
   });
 
+  it("allows a justified explicit child override over container inheritance", () => {
+    const nodes = [
+      makeNode("infra-file", "file", "infrastructure/platform.ts"),
+      { ...makeNode("domain-symbol", "function", "infrastructure/platform.ts"),
+        architectureCategory: "domain", classificationSource: "explicit",
+        classificationOverride: true, classificationReason: "Implements a domain policy" },
+    ];
+    const result = classifyArchitectureNodes(nodes, [
+      { source: "infra-file", target: "domain-symbol", type: "contains" },
+    ]);
+    expect(result[0].architectureCategory).toBe("infra");
+    expect(result[1].architectureCategory).toBe("domain");
+    expect(result[1].classificationSource).toBe("explicit");
+  });
+
   it("supports repository-specific rules without changing the shared taxonomy", () => {
     const [result] = classifyArchitectureNodes([
       makeNode("special-check", "file", "specs/platform-check.mjs"),
