@@ -96,9 +96,14 @@ export function getLayerCodeSymbolAvailability(
 ): LayerCodeSymbolAvailability {
   if (!graph) return { hasClasses: false, hasFunctions: false };
 
-  const roots = layerId
-    ? graph.layers.find((layer) => layer.id === layerId)?.nodeIds ?? []
-    : graph.nodes.map((node) => node.id);
+  if (!layerId) {
+    return {
+      hasClasses: graph.nodes.some((node) => node.type === "class"),
+      hasFunctions: graph.nodes.some((node) => node.type === "function"),
+    };
+  }
+
+  const roots = graph.layers.find((layer) => layer.id === layerId)?.nodeIds ?? [];
   if (roots.length === 0) return { hasClasses: false, hasFunctions: false };
 
   const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
@@ -112,8 +117,8 @@ export function getLayerCodeSymbolAvailability(
 
   const visited = new Set(roots);
   const queue = [...roots];
-  let hasClasses = false;
-  let hasFunctions = false;
+  let hasClasses = roots.some((id) => nodesById.get(id)?.type === "class");
+  let hasFunctions = roots.some((id) => nodesById.get(id)?.type === "function");
   for (let index = 0; index < queue.length; index++) {
     for (const childId of childrenByParent.get(queue[index]) ?? []) {
       if (visited.has(childId)) continue;

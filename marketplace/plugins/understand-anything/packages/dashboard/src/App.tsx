@@ -645,7 +645,7 @@ function DashboardContent({
                     disabled={isOverviewPersona || !codeSymbolAvailability.hasClasses}
                     title={t.detailLevel.classesTitle}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                      detailLevel === "class"
+                      detailLevel === "class" && codeSymbolAvailability.hasClasses
                         ? "bg-accent/20 text-accent"
                         : "text-text-muted hover:text-text-secondary"
                     }`}
