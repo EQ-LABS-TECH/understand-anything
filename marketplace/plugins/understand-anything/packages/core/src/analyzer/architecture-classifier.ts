@@ -123,7 +123,14 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
   nodes: T[],
   edges: Array<{ source: string; target: string; type: string }>,
   options: ArchitectureClassificationOptions = {},
-): T[] {
+): Array<T & {
+  architectureCategory: ArchitectureCategory;
+  classificationSource: ClassificationSource;
+  classificationConfidence: number;
+  classificationReason: string;
+  testContext?: TestContext;
+  inheritedFromNodeId?: string;
+}> {
   const preserveExplicit = options.preserveExplicit ?? true;
   const byId = new Map(nodes.map((node) => [String(node.id), node]));
   const parentByChild = new Map<string, string>();
@@ -199,5 +206,12 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
     return result;
   };
 
-  return nodes.map((node) => classify(node) as T);
+  return nodes.map((node) => classify(node) as T & {
+    architectureCategory: ArchitectureCategory;
+    classificationSource: ClassificationSource;
+    classificationConfidence: number;
+    classificationReason: string;
+    testContext?: TestContext;
+    inheritedFromNodeId?: string;
+  });
 }
