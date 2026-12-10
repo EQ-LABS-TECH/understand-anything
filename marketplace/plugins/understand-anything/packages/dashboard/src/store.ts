@@ -70,23 +70,6 @@ const DEFAULT_FILTERS: FilterState = {
   testContexts: new Set<TestContext>(),
 };
 
-/** Categories used for node type filter toggles. Single source of truth for NodeCategory. */
-export type NodeCategory = ArchitectureCategory;
-export const ALL_ARCHITECTURE_CATEGORIES: NodeCategory[] = [
-  "code", "config", "docs", "infra", "data", "domain", "knowledge", "unknown",
-];
-export const ALL_TEST_CONTEXTS: TestContext[] = ["unit", "integration", "e2e", "other", "unknown"];
-
-export const NODE_TYPE_CATEGORY_MAP: Record<NodeType, NodeCategory> = {
-  file: "code", function: "code", class: "code", module: "code", concept: "code",
-  config: "config", document: "docs",
-  service: "infra", resource: "infra", pipeline: "infra",
-  table: "data", endpoint: "data", schema: "data",
-  domain: "domain", flow: "domain", step: "domain",
-  article: "knowledge", entity: "knowledge", topic: "knowledge", claim: "knowledge", source: "knowledge",
-  page: "code", screen: "code", component: "code", componentSet: "code", instance: "code", token: "code",
-};
-
 /**
  * Build the (id → node) and (id → layerId) lookup maps that the rest of
  * the dashboard reads via store selectors. Centralised so `setGraph` and
@@ -205,7 +188,7 @@ interface DashboardStore {
   pathFinderOpen: boolean;
   reactFlowInstance: ReactFlowInstance | null;
 
-  // Node type category filters
+  // Architectural category filters
   nodeTypeFilters: Record<NodeCategory, boolean>;
   toggleNodeTypeFilter: (category: NodeCategory) => void;
 
