@@ -14,7 +14,7 @@ export { TreeSitterPlugin } from "./plugins/tree-sitter-plugin.js";
 export type { LanguageExtractor } from "./plugins/extractors/types.js";
 export { builtinExtractors } from "./plugins/extractors/index.js";
 export { GraphBuilder } from "./analyzer/graph-builder.js";
-export { classifyArchitectureNodes, type ArchitectureClassificationOptions } from "./analyzer/architecture-classifier.js";
+export { classifyArchitectureNodes, type ArchitectureClassificationOptions, type ArchitectureClassificationRule } from "./analyzer/architecture-classifier.js";
 export {
   buildFileAnalysisPrompt,
   buildProjectSummaryPrompt,
