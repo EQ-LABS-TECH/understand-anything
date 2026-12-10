@@ -4,7 +4,7 @@ import type { ElkInput } from "./elk-layout";
 
 export const NODE_WIDTH = 280;
 export const NODE_HEIGHT = 120;
-export const LAYER_CLUSTER_WIDTH = 320;
+export const LAYER_CLUSTER_WIDTH = 300;
 export const LAYER_CLUSTER_HEIGHT = 180;
 export const PORTAL_NODE_WIDTH = 240;
 export const PORTAL_NODE_HEIGHT = 80;
