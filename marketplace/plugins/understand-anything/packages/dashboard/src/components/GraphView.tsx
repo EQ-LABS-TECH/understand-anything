@@ -1554,6 +1554,7 @@ function GraphViewInner() {
     stage2Pending,
     detailLevel,
     showFunctionsInClassView,
+    nodeTypeFilterKey,
     tourHighlightedNodeIds,
     fitView,
   ]);
