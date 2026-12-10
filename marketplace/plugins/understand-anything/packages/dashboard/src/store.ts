@@ -6,6 +6,8 @@ import type {
   GraphNode,
   KnowledgeGraph,
   TourStep,
+  ArchitectureCategory,
+  TestContext,
 } from "@understand-anything/core/types";
 import type { ReactFlowInstance } from "@xyflow/react";
 
@@ -40,6 +42,8 @@ export interface FilterState {
   complexities: Set<Complexity>;
   layerIds: Set<string>;
   edgeCategories: Set<EdgeCategory>;
+  architectureCategories: Set<ArchitectureCategory>;
+  testContexts: Set<TestContext>;
 }
 
 export const EDGE_CATEGORY_MAP: Record<EdgeCategory, string[]> = {
@@ -62,10 +66,16 @@ const DEFAULT_FILTERS: FilterState = {
   complexities: new Set<Complexity>(),
   layerIds: new Set<string>(),
   edgeCategories: new Set<EdgeCategory>(),
+  architectureCategories: new Set<ArchitectureCategory>(),
+  testContexts: new Set<TestContext>(),
 };
 
 /** Categories used for node type filter toggles. Single source of truth for NodeCategory. */
-export type NodeCategory = "code" | "config" | "docs" | "infra" | "data" | "domain" | "knowledge";
+export type NodeCategory = ArchitectureCategory;
+export const ALL_ARCHITECTURE_CATEGORIES: NodeCategory[] = [
+  "code", "config", "docs", "infra", "data", "domain", "knowledge", "unknown",
+];
+export const ALL_TEST_CONTEXTS: TestContext[] = ["unit", "integration", "e2e", "other", "unknown"];
 
 export const NODE_TYPE_CATEGORY_MAP: Record<NodeType, NodeCategory> = {
   file: "code", function: "code", class: "code", module: "code", concept: "code",
@@ -378,13 +388,21 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   focusNodeId: null,
   nodeHistory: [],
 
-  filters: { ...DEFAULT_FILTERS, nodeTypes: new Set(DEFAULT_FILTERS.nodeTypes), complexities: new Set(DEFAULT_FILTERS.complexities), layerIds: new Set(DEFAULT_FILTERS.layerIds), edgeCategories: new Set(DEFAULT_FILTERS.edgeCategories) },
+  filters: {
+    ...DEFAULT_FILTERS,
+    nodeTypes: new Set(DEFAULT_FILTERS.nodeTypes),
+    complexities: new Set(DEFAULT_FILTERS.complexities),
+    layerIds: new Set(DEFAULT_FILTERS.layerIds),
+    edgeCategories: new Set(DEFAULT_FILTERS.edgeCategories),
+    architectureCategories: new Set(DEFAULT_FILTERS.architectureCategories),
+    testContexts: new Set(DEFAULT_FILTERS.testContexts),
+  },
   filterPanelOpen: false,
   exportMenuOpen: false,
   pathFinderOpen: false,
   reactFlowInstance: null,
 
-  nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false },
+  nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
 
   toggleNodeTypeFilter: (category) =>
     set((state) => {
@@ -396,16 +414,13 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         ...state.nodeTypeFilters,
         [category]: !state.nodeTypeFilters[category],
       };
-      const selectedCategories = (Object.keys(nodeTypeFilters) as NodeCategory[])
-        .filter((item) => nodeTypeFilters[item]);
-      // No category selected means no category restriction: show the full graph.
-      const nodeTypes = new Set<NodeType>(
-        selectedCategories.flatMap((item) => NODE_TYPES_BY_CATEGORY[item]),
+      const architectureCategories = new Set(
+        (Object.keys(nodeTypeFilters) as NodeCategory[]).filter((item) => nodeTypeFilters[item]),
       );
 
       return {
         nodeTypeFilters,
-        filters: { ...state.filters, nodeTypes },
+        filters: { ...state.filters, architectureCategories },
         // Filter changes shift container.nodeIds; cached child positions
         // may reference filtered-out children. Drop the cache so Stage 2
         // recomputes against the current set.
@@ -832,18 +847,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   setFilters: (newFilters) => set((state) => {
     const filters = { ...state.filters, ...newFilters };
-    let nodeTypeFilters = state.nodeTypeFilters;
-    if (newFilters.nodeTypes) {
-      nodeTypeFilters = Object.fromEntries(
-        (Object.keys(NODE_TYPES_BY_CATEGORY) as NodeCategory[]).map((category) => [
-          category,
-          NODE_TYPES_BY_CATEGORY[category].some((type) => filters.nodeTypes.has(type)),
-        ]),
-      ) as Record<NodeCategory, boolean>;
-    }
     return {
       filters,
-      nodeTypeFilters,
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
@@ -858,8 +863,10 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         complexities: new Set<Complexity>(),
         layerIds: new Set<string>(),
         edgeCategories: new Set<EdgeCategory>(),
+        architectureCategories: new Set<ArchitectureCategory>(),
+        testContexts: new Set<TestContext>(),
       },
-      nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false },
+      nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
@@ -872,7 +879,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     return filters.nodeTypes.size > 0
       || filters.complexities.size > 0
       || filters.layerIds.size > 0
-      || filters.edgeCategories.size > 0;
+      || filters.edgeCategories.size > 0
+      || filters.architectureCategories.size > 0
+      || filters.testContexts.size > 0;
   },
 
   startTour: () => {
