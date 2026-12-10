@@ -66,6 +66,7 @@ import { hasPendingStage2Layouts, isLayoutResultCurrent } from "../utils/stage2-
 import { createLayoutRunGuard } from "../utils/layout-run";
 import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 import { reportDevDiagnostic } from "../utils/dev-diagnostics";
+import { areNodeMeasurementsStable } from "../utils/viewport-measurements";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -1707,98 +1708,105 @@ function GraphViewInner() {
       activeLayerId,
       nodeTypeFilterKey,
     });
-    const raf = requestAnimationFrame(() => {
-      const fitNodes = nodes.map((node) => ({ id: node.id }));
-      const fitOptions = { nodes: fitNodes, duration: 400, padding: 0.2 };
-      const container = document.querySelector(".react-flow")?.getBoundingClientRect();
-      const boundsBefore = getNodesBounds(nodes);
-      const viewportBefore = getViewport();
-      const nodeGeometry = nodes.map((node) => {
+    const MAX_MEASUREMENT_FRAMES = 240;
+    let frame = 0;
+    let stableFrames = 0;
+    let previousMeasurements: { id: string; width: number; height: number; x: number; y: number }[] | null = null;
+    let raf = 0;
+
+    const waitForStableMeasurements = () => {
+      const measurements = nodes.map((node) => {
         const internal = getInternalNode(node.id);
-        return {
-          id: node.id,
-          type: node.type ?? null,
-          parentId: node.parentId ?? null,
-          position: node.position,
-          dimensions: {
-            width: node.width ?? null,
-            height: node.height ?? null,
-          },
-          measured: node.measured ?? null,
-          style: {
-            width: node.style?.width ?? null,
-            height: node.style?.height ?? null,
-          },
-          internal: internal
-            ? {
-                positionAbsolute: internal.internals?.positionAbsolute ?? null,
-                width: internal.width ?? null,
-                height: internal.height ?? null,
-                measured: internal.measured ?? null,
-              }
-            : null,
-          bounds: getNodesBounds([node]),
-        };
+        const width = internal?.measured?.width ?? 0;
+        const height = internal?.measured?.height ?? 0;
+        const absolute = internal?.internals?.positionAbsolute;
+        if (!internal || width <= 0 || height <= 0 || !absolute) return null;
+        return { id: node.id, width, height, x: absolute.x, y: absolute.y };
       });
+      const complete = measurements.every((measurement) => measurement !== null);
+      const currentMeasurements = complete
+        ? measurements as { id: string; width: number; height: number; x: number; y: number }[]
+        : null;
 
-      reportDevDiagnostic("viewport.fit-geometry.before", {
-        nodeCount: nodes.length,
-        navigationLevel,
-        activeLayerId,
-        nodeTypeFilterKey,
-        viewport: viewportBefore,
-        bounds: boundsBefore,
-        nodes: nodeGeometry,
-        container: container
-          ? { width: container.width, height: container.height, left: container.left, top: container.top }
-          : null,
-        fitOptions: { padding: fitOptions.padding, duration: fitOptions.duration, maxZoom: "React Flow default" },
-      });
+      if (areNodeMeasurementsStable(previousMeasurements, currentMeasurements)) {
+        stableFrames += 1;
+      } else {
+        stableFrames = 0;
+      }
+      previousMeasurements = currentMeasurements;
 
-      void fitView(fitOptions).then((fitted) => {
-        reportDevDiagnostic("viewport.fit-geometry.after", {
-          fitted,
-          nodeCount: nodes.length,
-          navigationLevel,
-          activeLayerId,
-          nodeTypeFilterKey,
-          viewportBefore,
-          viewportAfter: getViewport(),
-          boundsAfter: getNodesBounds(nodes),
-          nodes: nodes.map((node) => {
-            const internal = getInternalNode(node.id);
-            return {
-              id: node.id,
-              type: node.type ?? null,
-              parentId: node.parentId ?? null,
-              position: node.position,
-              dimensions: {
-                width: node.width ?? null,
-                height: node.height ?? null,
-              },
-              measured: node.measured ?? null,
-              style: {
-                width: node.style?.width ?? null,
-                height: node.style?.height ?? null,
-              },
-              internal: internal
-                ? {
-                    positionAbsolute: internal.internals?.positionAbsolute ?? null,
-                    width: internal.width ?? null,
-                    height: internal.height ?? null,
-                    measured: internal.measured ?? null,
-                  }
-                : null,
-              bounds: getNodesBounds([node]),
-            };
-          }),
-          container: container
-            ? { width: container.width, height: container.height, left: container.left, top: container.top }
-            : null,
+      if (stableFrames >= 2 && currentMeasurements) {
+        const fitNodes = nodes.map((node) => ({ id: node.id }));
+        const fitOptions = { nodes: fitNodes, duration: 400, padding: 0.2 };
+        const container = document.querySelector('.react-flow')?.getBoundingClientRect();
+        const boundsBefore = getNodesBounds(nodes);
+        const viewportBefore = getViewport();
+        const nodeGeometry = nodes.map((node) => {
+          const internal = getInternalNode(node.id);
+          return {
+            id: node.id,
+            type: node.type ?? null,
+            parentId: node.parentId ?? null,
+            position: node.position,
+            dimensions: { width: node.width ?? null, height: node.height ?? null },
+            measured: node.measured ?? null,
+            style: { width: node.style?.width ?? null, height: node.style?.height ?? null },
+            internal: internal ? {
+              positionAbsolute: internal.internals?.positionAbsolute ?? null,
+              width: internal.width ?? null,
+              height: internal.height ?? null,
+              measured: internal.measured ?? null,
+            } : null,
+            bounds: getNodesBounds([node]),
+          };
         });
-      });
-      pendingFitRef.current = false;
-    });
+
+        reportDevDiagnostic('viewport.fit-geometry.before', {
+          nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
+          viewport: viewportBefore, bounds: boundsBefore, nodes: nodeGeometry,
+          container: container ? { width: container.width, height: container.height, left: container.left, top: container.top } : null,
+          fitOptions: { padding: fitOptions.padding, duration: fitOptions.duration, maxZoom: 'React Flow default' },
+          measurementStableFrames: stableFrames,
+        });
+
+        void fitView(fitOptions).then((fitted) => {
+          reportDevDiagnostic('viewport.fit-geometry.after', {
+            fitted, nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
+            viewportBefore, viewportAfter: getViewport(), boundsAfter: getNodesBounds(nodes),
+            nodes: nodes.map((node) => {
+              const internal = getInternalNode(node.id);
+              return {
+                id: node.id, type: node.type ?? null, parentId: node.parentId ?? null,
+                position: node.position,
+                dimensions: { width: node.width ?? null, height: node.height ?? null },
+                measured: node.measured ?? null,
+                style: { width: node.style?.width ?? null, height: node.style?.height ?? null },
+                internal: internal ? {
+                  positionAbsolute: internal.internals?.positionAbsolute ?? null,
+                  width: internal.width ?? null, height: internal.height ?? null, measured: internal.measured ?? null,
+                } : null,
+                bounds: getNodesBounds([node]),
+              };
+            }),
+            container: container ? { width: container.width, height: container.height, left: container.left, top: container.top } : null,
+          });
+        });
+        pendingFitRef.current = false;
+        return;
+      }
+
+      if (++frame >= MAX_MEASUREMENT_FRAMES) {
+        reportDevDiagnostic('viewport.fit-measurement-timeout', {
+          nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
+          measuredNodeCount: measurements.filter(Boolean).length,
+        });
+        pendingFitRef.current = false;
+        return;
+      }
+      raf = requestAnimationFrame(waitForStableMeasurements);
+    };
+
+    raf = requestAnimationFrame(waitForStableMeasurements);
     return () => cancelAnimationFrame(raf);
   }, [
     nodes,
@@ -1813,6 +1821,9 @@ function GraphViewInner() {
     navigationLevel,
     activeLayerId,
     nodeTypeFilterKey,
+    getInternalNode,
+    getNodesBounds,
+    getViewport,
   ]);
 
   // Lock viewport onto a container the user just manually expanded so it

@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Handle, Position } from "@xyflow/react";
 import type { NodeProps, Node } from "@xyflow/react";
 import { getLayerColor } from "./LayerLegend";
+import { LAYER_CLUSTER_HEIGHT, LAYER_CLUSTER_WIDTH } from "../utils/layout";
 
 const complexityColors: Record<string, string> = {
   simple: "text-[var(--color-status-success)]",
@@ -33,7 +34,8 @@ function LayerClusterNode({
     <div
       className="relative rounded-xl bg-elevated border border-border-subtle overflow-hidden cursor-pointer transition-all duration-200 hover:border-accent/40 hover:shadow-lg group"
       style={{
-        width: 300,
+        width: LAYER_CLUSTER_WIDTH,
+        height: LAYER_CLUSTER_HEIGHT,
         boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
       }}
       onClick={() => data.onDrillIn(data.layerId)}
