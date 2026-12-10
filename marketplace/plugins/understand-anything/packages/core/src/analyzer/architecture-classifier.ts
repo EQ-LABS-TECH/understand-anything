@@ -180,7 +180,7 @@ export interface ArchitectureClassificationOptions {
  * Assigns portable architectural metadata. Classification is responsibility-based;
  * test naming conventions only identify test context and never determine category.
  */
-export function classifyArchitectureNodes<T extends Record<string, unknown>>(
+export function classifyArchitectureNodes<T extends object>(
   nodes: T[],
   edges: Array<{ source: string; target: string; type: string }>,
   options: ArchitectureClassificationOptions = {},
@@ -196,7 +196,10 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
 }> {
   const preserveExplicit = options.preserveExplicit ?? true;
   const repositoryRules = options.repositoryRules ?? [];
-  const byId = new Map(nodes.map((node) => [String(node.id), node]));
+  // GraphNode is a closed interface; use a local record view for metadata-driven
+  // classification without requiring an index signature on every graph node.
+  const records = nodes as Array<T & Record<string, unknown>>;
+  const byId = new Map(records.map((node) => [String(node.id), node]));
   const parentsByChild = new Map<string, string[]>();
   for (const edge of edges) {
     if (edge.type === "contains" && byId.has(edge.source) && byId.has(edge.target)) {
@@ -207,7 +210,7 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
   }
 
   const classified = new Map<string, Record<string, unknown>>();
-  const classify = (node: T, visiting = new Set<string>()): Record<string, unknown> => {
+  const classify = (node: T & Record<string, unknown>, visiting = new Set<string>()): Record<string, unknown> => {
     const id = String(node.id);
     const cached = classified.get(id);
     if (cached) return cached;
@@ -314,7 +317,7 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
     return result;
   };
 
-  return nodes.map((node) => classify(node) as T & {
+  return records.map((node) => classify(node) as T & {
     architectureCategory: ArchitectureCategory;
     classificationSource: ClassificationSource;
     classificationConfidence: number;
