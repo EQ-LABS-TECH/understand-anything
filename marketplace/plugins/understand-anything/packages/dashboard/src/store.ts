@@ -391,10 +391,6 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   toggleNodeTypeFilter: (category) =>
     set((state) => {
-      // Project overview is file-only: category "code" also includes classes
-      // and functions, so it must not be toggleable at the root level.
-      if (state.persona === "non-technical" && category === "code") return state;
-
       const nodeTypeFilters = {
         ...state.nodeTypeFilters,
         [category]: !state.nodeTypeFilters[category],
