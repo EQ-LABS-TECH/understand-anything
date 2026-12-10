@@ -38,6 +38,38 @@ describe("GraphBuilder", () => {
     });
   });
 
+  it("assigns architecture categories during graph construction and inherits them", () => {
+    const builder = new GraphBuilder("test-project", "abc123");
+    builder.addFileWithAnalysis("infrastructure/platform-check.mjs", {
+      functions: [{ name: "validatePlatform", lineRange: [1, 5], params: [] }],
+      classes: [],
+      imports: [],
+      exports: [],
+    }, {
+      summary: "Platform validation",
+      tags: [],
+      complexity: "simple",
+      fileSummary: "Infrastructure platform consistency check",
+      summaries: { validatePlatform: "Validates platform consistency" },
+    });
+    builder.addFile("tests/unit/unit-platform-table.test.mjs", {
+      summary: "Platform consistency validation",
+      tags: ["test"],
+      complexity: "simple",
+    });
+
+    const graph = builder.build();
+    const platformFile = graph.nodes.find((node) => node.id === "file:infrastructure/platform-check.mjs");
+    const platformFunction = graph.nodes.find((node) => node.name === "validatePlatform");
+    const unitTest = graph.nodes.find((node) => node.name === "unit-platform-table.test.mjs");
+
+    expect(platformFile?.architectureCategory).toBe("infra");
+    expect(platformFunction?.architectureCategory).toBe("infra");
+    expect(platformFunction?.classificationSource).toBe("inherited");
+    expect(unitTest?.architectureCategory).toBe("infra");
+    expect(unitTest?.testContext).toBe("unit");
+  });
+
   it("should create function and class nodes from structural analysis", () => {
     const builder = new GraphBuilder("test-project", "abc123");
     const analysis: StructuralAnalysis = {
