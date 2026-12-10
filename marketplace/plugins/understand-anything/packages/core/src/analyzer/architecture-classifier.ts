@@ -45,7 +45,7 @@ function inferFromEvidence(node: Record<string, unknown>): {
   // A test's strategy and location never decide its architecture by themselves.
   // Classify it from the responsibility it validates; otherwise retain unknown.
   if (isTest) {
-    if (/documentation|user guide|markdown rendering|docs validation/.test(identity)) {
+    if (/documentation|user guide|markdown rendering|docs validation|(?:^|\\/)docs?(?:\\/|$)/.test(identity)) {
       return { category: "docs", reason: "Test validates documentation behavior", confidence: 0.76 };
     }
     if (/deploy|provision|platform|infrastructure|workflow|runner|pipeline|release|environment|cluster|container|ci\/cd/.test(identity)) {
@@ -191,6 +191,7 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
         architectureCategory: explicit,
         classificationSource: node.classificationOverride === true ? "explicit" : (explicitSource ?? "explicit"),
         classificationConfidence: typeof node.classificationConfidence === "number"
+          && Number.isFinite(node.classificationConfidence)
           ? Math.max(0, Math.min(1, node.classificationConfidence)) : 1,
         classificationReason: typeof node.classificationReason === "string"
           ? node.classificationReason : "Explicit classification supplied by graph producer",
@@ -265,7 +266,8 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
         ...node,
         architectureCategory: repositoryRule.category,
         classificationSource: "repository_rule" satisfies ClassificationSource,
-        classificationConfidence: Math.max(0, Math.min(1, repositoryRule.confidence ?? 0.95)),
+        classificationConfidence: typeof repositoryRule.confidence === "number" && Number.isFinite(repositoryRule.confidence)
+          ? Math.max(0, Math.min(1, repositoryRule.confidence)) : 0.95,
         classificationReason: repositoryRule.reason,
         classificationRuleId: repositoryRule.id,
         ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
