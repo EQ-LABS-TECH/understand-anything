@@ -513,6 +513,30 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       return true;
     });
     
+    const typeCounts = filteredGraphNodes.reduce<Record<string, number>>((counts, node) => {
+      counts[node.type] = (counts[node.type] ?? 0) + 1;
+      return counts;
+    }, {});
+    reportDevDiagnostic("topology.filtered-nodes", {
+      activeLayerId,
+      graphNodeCount: graph.nodes.length,
+      activeLayerNodeCount: layerNodeIds.size,
+      expandedLayerNodeCount: expandedLayerNodeIds.size,
+      filters: {
+        architectureCategories: [...filters.architectureCategories],
+        nodeTypes: [...filters.nodeTypes],
+        testContexts: [...filters.testContexts],
+        layerIds: [...filters.layerIds],
+        edgeCategories: [...filters.edgeCategories],
+        complexities: [...filters.complexities],
+      },
+      nodeTypeFilters,
+      filteredNodeCount: filteredGraphNodes.length,
+      filteredNodeTypeCounts: typeCounts,
+      filteredNodeIds: filteredGraphNodes.map((node) => node.id),
+      focusNodeId,
+      detailLevel,
+    });
     let filteredNodeIds = new Set(filteredGraphNodes.map((n) => n.id));
 
     let filteredGraphEdges = graph.edges.filter(
@@ -560,6 +584,20 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       "Cluster",
       { nodes: basisNodes, edges: basisEdges },
     );
+    reportDevDiagnostic("topology.derived-containers", {
+      activeLayerId,
+      filteredNodeCount: filteredGraphNodes.length,
+      filteredNodeIds: filteredGraphNodes.map((node) => node.id),
+      containerCount: containers.length,
+      containers: containers.map((container) => ({
+        id: container.id,
+        name: container.name,
+        nodeCount: container.nodeIds.length,
+        nodeIds: container.nodeIds,
+      })),
+      ungroupedCount: ungrouped.length,
+      ungroupedNodeIds: ungrouped,
+    });
     const ungroupedSet = new Set(ungrouped);
     const nodeToContainer = new Map<string, string>();
     for (const c of containers) {
@@ -832,6 +870,14 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       })),
     ];
 
+    reportDevDiagnostic("topology.stage1.input", {
+      activeLayerId,
+      stage1NodeCount: stage1Children.length,
+      stage1NodeIds: stage1Children.map((child) => child.id),
+      stage1EdgeCount: stage1Edges.length,
+      filteredNodeCount: filteredGraphNodes.length,
+      containerCount: containers.length,
+    });
     const elkInput: ElkInput = {
       id: "layer",
       layoutOptions: ELK_DEFAULT_LAYOUT_OPTIONS,
@@ -853,6 +899,17 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           ...(portalNodes as unknown as Node[]),
         ];
         const positionedNodes = mergeElkPositions(allBaseNodes, positioned);
+        reportDevDiagnostic("topology.stage1.completed", {
+          activeLayerId,
+          positionedNodeCount: positionedNodes.length,
+          positionedNodeIds: positionedNodes.map((node) => node.id),
+          filteredNodeCount: filteredGraphNodes.length,
+          filteredNodeIds: filteredGraphNodes.map((node) => node.id),
+          containerCount: containers.length,
+          containers: containers.map((container) => ({ id: container.id, nodeCount: container.nodeIds.length, nodeIds: container.nodeIds })),
+          portalNodeCount: portalNodes.length,
+          issueCount: issues.length,
+        });
         setTopology({
           nodes: positionedNodes,
           edges: aggEdges,
@@ -890,6 +947,12 @@ function useLayerDetailTopology(): LayerDetailTopology & {
 
   useEffect(() => {
     if (stage2Containers.length === 0) return;
+    reportDevDiagnostic("topology.stage2.state", {
+      expandedContainerIds: [...expandedContainers],
+      topologyContainerCount: stage2Containers.length,
+      topologyContainers: stage2Containers.map((container) => ({ id: container.id, nodeCount: container.nodeIds.length, nodeIds: container.nodeIds })),
+      cacheEntries: [...containerLayoutCache.entries()].map(([id, cache]) => ({ id, childPositionCount: cache.childPositions.size, childIds: [...cache.childPositions.keys()] })),
+    });
     const toCompute = [...expandedContainers].filter((id) => {
       const container = stage2Containers.find((candidate) => candidate.id === id);
       if (!container) return false;
@@ -899,6 +962,14 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         : container.nodeIds;
       
       return !cached || missingChildIds.length > 0;
+    });
+    reportDevDiagnostic("topology.stage2.scheduled", {
+      expandedContainerIds: [...expandedContainers],
+      scheduledContainerIds: toCompute,
+      scheduledContainers: toCompute.map((id) => {
+        const container = stage2Containers.find((candidate) => candidate.id === id);
+        return { id, childCount: container?.nodeIds.length ?? 0, childIds: container?.nodeIds ?? [] };
+      }),
     });
     if (toCompute.length === 0) return;
 
@@ -943,6 +1014,15 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           const missingPositionIds = stage2Children
             .filter((child) => !positionedChildIds.has(child.id))
             .map((child) => child.id);
+          reportDevDiagnostic("topology.stage2.completed", {
+            containerId,
+            requestedChildCount: stage2Children.length,
+            requestedChildIds: stage2Children.map((child) => child.id),
+            positionedChildCount: positionedChildIds.size,
+            positionedChildIds: [...positionedChildIds],
+            missingPositionIds,
+            issueCount: issues.length,
+          });
           
           if (missingPositionIds.length > 0) {
             throw new Error(
@@ -1118,6 +1198,12 @@ function useLayerDetailGraph() {
     if (expandedContainers.size === 0) return [];
     const out: Node[] = [];
     const nodeById = new Map(topo.filteredNodes.map((n) => [n.id, n]));
+    reportDevDiagnostic("topology.stage2.expanded-children", {
+      expandedContainerIds: [...expandedContainers],
+      cacheContainerIds: [...containerLayoutCache.keys()],
+      filteredNodeCount: topo.filteredNodes.length,
+      filteredNodeIds: topo.filteredNodes.map((node) => node.id),
+    });
     for (const containerId of expandedContainers) {
       const cache = containerLayoutCache.get(containerId);
       const container = topo.containers.find((c) => c.id === containerId);
@@ -1241,6 +1327,18 @@ function useLayerDetailGraph() {
       neighborNodeIds.add(selectedNodeId);
     }
 
+    const combinedTypeCounts = combined.reduce<Record<string, number>>((counts, node) => {
+      const type = node.type ?? "unknown";
+      counts[type] = (counts[type] ?? 0) + 1;
+      return counts;
+    }, {});
+    reportDevDiagnostic("topology.react-flow-nodes", {
+      stage1NodeCount: topo.nodes.length,
+      expandedChildNodeCount: expandedChildNodes.length,
+      combinedNodeCount: combined.length,
+      combinedNodeTypeCounts: combinedTypeCounts,
+      combinedNodeIds: combined.map((node) => node.id),
+    });
     return combined.map((node) => {
       // Portal nodes have no overlay state.
       if (node.type === "portal") return node;
