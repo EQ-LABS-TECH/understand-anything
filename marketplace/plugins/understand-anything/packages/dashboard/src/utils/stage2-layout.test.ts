@@ -44,14 +44,8 @@ describe("isLayoutResultCurrent", () => {
   );
 
   it("rejects the previous four-layer overview while CODE is being cleared", () => {
-    const filteredBuild: { filter: string | null; layerCount: number } = {
-      filter: "CODE",
-      layerCount: 4,
-    };
-    const restoredBuild: { filter: string | null; layerCount: number } = {
-      filter: null,
-      layerCount: 6,
-    };
+    const filteredBuild = { filter: "CODE", layerCount: 4 };
+    const restoredBuild = { filter: null, layerCount: 6 };
 
     expect(isLayoutResultCurrent(restoredBuild, filteredBuild, 0, 0)).toBe(false);
     expect(isLayoutResultCurrent(restoredBuild, restoredBuild, 0, 0)).toBe(true);
