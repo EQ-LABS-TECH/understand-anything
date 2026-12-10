@@ -3,6 +3,7 @@ import { validateGraph } from "@understand-anything/core/schema";
 import type { GraphIssue } from "@understand-anything/core/schema";
 import { useDashboardStore } from "./store";
 import { resolveGraphAssetUrl, type GraphSource } from "./utils/graph-source";
+import { getLayerCodeSymbolAvailability } from "./utils/graphFilters";
 import GraphView from "./components/GraphView";
 import DomainGraphView from "./components/DomainGraphView";
 import KnowledgeGraphView from "./components/KnowledgeGraphView";
@@ -303,6 +304,7 @@ function DashboardContent({
   onGraphSourceChange: (source: GraphSource) => void;
 }) {
   const graph = useDashboardStore((s) => s.graph);
+  const activeLayerId = useDashboardStore((s) => s.activeLayerId);
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const tourActive = useDashboardStore((s) => s.tourActive);
   const persona = useDashboardStore((s) => s.persona);
@@ -319,6 +321,39 @@ function DashboardContent({
   const setDetailLevel = useDashboardStore((s) => s.setDetailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const toggleShowFunctionsInClassView = useDashboardStore((s) => s.toggleShowFunctionsInClassView);
+  const codeSymbolAvailability = useMemo(
+    () => getLayerCodeSymbolAvailability(graph, activeLayerId),
+    [graph, activeLayerId],
+  );
+  const handleFunctionsToggle = useCallback(() => {
+    if (!codeSymbolAvailability.hasFunctions || isOverviewPersona) return;
+    if (detailLevel !== "class") {
+      setDetailLevel("class");
+      toggleShowFunctionsInClassView();
+      return;
+    }
+    if (!codeSymbolAvailability.hasClasses && showFunctionsInClassView) {
+      setDetailLevel("file");
+      return;
+    }
+    toggleShowFunctionsInClassView();
+  }, [
+    codeSymbolAvailability,
+    detailLevel,
+    isOverviewPersona,
+    setDetailLevel,
+    showFunctionsInClassView,
+    toggleShowFunctionsInClassView,
+  ]);
+  useEffect(() => {
+    if (
+      detailLevel === "class"
+      && !codeSymbolAvailability.hasClasses
+      && (!codeSymbolAvailability.hasFunctions || !showFunctionsInClassView)
+    ) {
+      setDetailLevel("file");
+    }
+  }, [codeSymbolAvailability, detailLevel, setDetailLevel, showFunctionsInClassView]);
   const [showKeyboardHelp, setShowKeyboardHelp] = useState(false);
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>("info");
   const [showOnboarding, setShowOnboarding] = useState(shouldShowOnboarding);
@@ -607,7 +642,7 @@ function DashboardContent({
                   <button
                     type="button"
                     onClick={() => setDetailLevel("class")}
-                    disabled={isOverviewPersona}
+                    disabled={isOverviewPersona || !codeSymbolAvailability.hasClasses}
                     title={t.detailLevel.classesTitle}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       detailLevel === "class"
@@ -618,21 +653,19 @@ function DashboardContent({
                     {t.detailLevel.classes}
                   </button>
                 </div>
-                {(detailLevel === "class" || isOverviewPersona) && (
-                  <button
-                    type="button"
-                    onClick={toggleShowFunctionsInClassView}
-                    title={t.detailLevel.fnTitle}
-                    disabled={isOverviewPersona}
-                    className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                      showFunctionsInClassView
-                        ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
-                        : "border-border-medium bg-elevated text-text-muted hover:text-text-secondary"
-                    }`}
-                  >
-                    {t.detailLevel.fn}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleFunctionsToggle}
+                  title={t.detailLevel.fnTitle}
+                  disabled={isOverviewPersona || !codeSymbolAvailability.hasFunctions}
+                  className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                    showFunctionsInClassView
+                      ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
+                      : "border-border-medium bg-elevated text-text-muted hover:text-text-secondary"
+                  }`}
+                >
+                  {t.detailLevel.fn}
+                </button>
               </>
             )}
             <div className="flex items-center gap-1">

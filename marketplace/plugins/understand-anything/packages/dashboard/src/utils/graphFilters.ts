@@ -81,6 +81,54 @@ export function filterKnowledgeGraph(
   return { ...graph, nodes: visibleNodes, edges: visibleEdges, layers };
 }
 
+export interface LayerCodeSymbolAvailability {
+  hasClasses: boolean;
+  hasFunctions: boolean;
+}
+
+/**
+ * Detect code symbols reachable from a layer's roots through real containment
+ * edges. When no layer is active, availability is computed for the whole graph.
+ */
+export function getLayerCodeSymbolAvailability(
+  graph: KnowledgeGraph | null,
+  layerId: string | null,
+): LayerCodeSymbolAvailability {
+  if (!graph) return { hasClasses: false, hasFunctions: false };
+
+  const roots = layerId
+    ? graph.layers.find((layer) => layer.id === layerId)?.nodeIds ?? []
+    : graph.nodes.map((node) => node.id);
+  if (roots.length === 0) return { hasClasses: false, hasFunctions: false };
+
+  const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
+  const childrenByParent = new Map<string, string[]>();
+  for (const edge of graph.edges) {
+    if (edge.type !== "contains") continue;
+    const children = childrenByParent.get(edge.source) ?? [];
+    children.push(edge.target);
+    childrenByParent.set(edge.source, children);
+  }
+
+  const visited = new Set(roots);
+  const queue = [...roots];
+  let hasClasses = false;
+  let hasFunctions = false;
+  for (let index = 0; index < queue.length; index++) {
+    for (const childId of childrenByParent.get(queue[index]) ?? []) {
+      if (visited.has(childId)) continue;
+      visited.add(childId);
+      const child = nodesById.get(childId);
+      if (!child) continue;
+      if (child.type === "class") hasClasses = true;
+      if (child.type === "function") hasFunctions = true;
+      queue.push(childId);
+    }
+  }
+
+  return { hasClasses, hasFunctions };
+}
+
 /**
  * Expand the code hierarchy from layer roots using real "contains" edges.
  * Files remain roots; classes are included at class detail, and functions
@@ -117,14 +165,19 @@ export function expandCodeHierarchyNodeIds(
     childrenByParent.set(edge.source, children);
   }
 
+  const visited = new Set(queue);
   for (let index = 0; index < queue.length; index++) {
     const parentId = queue[index];
     for (const childId of childrenByParent.get(parentId) ?? []) {
+      if (visited.has(childId)) continue;
+      visited.add(childId);
       const child = nodesById.get(childId);
       if (!child) continue;
-      if (child.type !== "class" && !(showFunctions && child.type === "function")) continue;
-      if (expanded.has(child.id)) continue;
-      expanded.add(child.id);
+      if (child.type === "class" || (showFunctions && child.type === "function")) {
+        expanded.add(child.id);
+      }
+      // Traverse intermediary containment nodes too, so top-level and nested
+      // functions remain discoverable even when no class exists between them.
       queue.push(child.id);
     }
   }
