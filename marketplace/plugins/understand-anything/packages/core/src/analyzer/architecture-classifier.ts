@@ -164,6 +164,7 @@ function applyRepositoryRule(
       ? Math.max(0, Math.min(1, rule.confidence)) : 0.95,
     classificationReason: rule.reason,
     classificationRuleId: rule.id,
+    ...(rule.overrideContainer ? { classificationOverride: true } : {}),
     ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
   };
 }
