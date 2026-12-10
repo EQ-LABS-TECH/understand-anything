@@ -124,8 +124,48 @@ export interface ArchitectureClassificationRule {
   summaryPattern?: string;
   type?: string;
   testContext?: TestContext;
+  /** Allows a repository rule to override container inheritance when explicitly justified. */
+  overrideContainer?: boolean;
   reason: string;
   confidence?: number;
+}
+
+function matchesRepositoryRule(
+  rule: ArchitectureClassificationRule,
+  node: Record<string, unknown>,
+): boolean {
+  if (rule.type && rule.type !== node.type) return false;
+  if (rule.testContext && rule.testContext !== inferTestContext(node)) return false;
+  const checks: Array<[string | undefined, string]> = [
+    [rule.pathPattern, String(node.filePath ?? "")],
+    [rule.namePattern, String(node.name ?? "")],
+    [rule.summaryPattern, String(node.summary ?? "")],
+  ];
+  const activeChecks = checks.filter(([pattern]) => pattern !== undefined);
+  if (activeChecks.length === 0 && !rule.type && !rule.testContext) return false;
+  return activeChecks.every(([pattern, value]) => {
+    try {
+      return new RegExp(pattern!, "i").test(value);
+    } catch {
+      return false;
+    }
+  });
+}
+
+function applyRepositoryRule(
+  node: Record<string, unknown>,
+  rule: ArchitectureClassificationRule,
+): Record<string, unknown> {
+  return {
+    ...node,
+    architectureCategory: rule.category,
+    classificationSource: "repository_rule" satisfies ClassificationSource,
+    classificationConfidence: typeof rule.confidence === "number" && Number.isFinite(rule.confidence)
+      ? Math.max(0, Math.min(1, rule.confidence)) : 0.95,
+    classificationReason: rule.reason,
+    classificationRuleId: rule.id,
+    ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+  };
 }
 
 export interface ArchitectureClassificationOptions {
@@ -201,6 +241,15 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
       return result;
     }
 
+    const overrideRule = repositoryRules.find(
+      (rule) => rule.overrideContainer && matchesRepositoryRule(rule, node),
+    );
+    if (overrideRule) {
+      const result = applyRepositoryRule(node, overrideRule);
+      classified.set(id, result);
+      return result;
+    }
+
     const parentIds = parentsByChild.get(id) ?? [];
     if (parentIds.length > 0) {
       const parentResults = parentIds
@@ -243,35 +292,9 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
       }
     }
 
-    const repositoryRule = repositoryRules.find((rule) => {
-      if (rule.type && rule.type !== node.type) return false;
-      if (rule.testContext && rule.testContext !== inferTestContext(node)) return false;
-      const checks: Array<[string | undefined, string]> = [
-        [rule.pathPattern, String(node.filePath ?? "")],
-        [rule.namePattern, String(node.name ?? "")],
-        [rule.summaryPattern, String(node.summary ?? "")],
-      ];
-      const activeChecks = checks.filter(([pattern]) => pattern !== undefined);
-      if (activeChecks.length === 0 && !rule.type && !rule.testContext) return false;
-      return activeChecks.every(([pattern, value]) => {
-        try {
-          return new RegExp(pattern!, "i").test(value);
-        } catch {
-          return false;
-        }
-      });
-    });
+    const repositoryRule = repositoryRules.find((rule) => matchesRepositoryRule(rule, node));
     if (repositoryRule) {
-      const result = {
-        ...node,
-        architectureCategory: repositoryRule.category,
-        classificationSource: "repository_rule" satisfies ClassificationSource,
-        classificationConfidence: typeof repositoryRule.confidence === "number" && Number.isFinite(repositoryRule.confidence)
-          ? Math.max(0, Math.min(1, repositoryRule.confidence)) : 0.95,
-        classificationReason: repositoryRule.reason,
-        classificationRuleId: repositoryRule.id,
-        ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
-      };
+      const result = applyRepositoryRule(node, repositoryRule);
       classified.set(id, result);
       return result;
     }
