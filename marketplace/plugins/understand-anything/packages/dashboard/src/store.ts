@@ -70,6 +70,13 @@ const DEFAULT_FILTERS: FilterState = {
   testContexts: new Set<TestContext>(),
 };
 
+/** Stable architectural taxonomy shared by all analyzed repositories. */
+export type NodeCategory = ArchitectureCategory;
+export const ALL_ARCHITECTURE_CATEGORIES: NodeCategory[] = [
+  "code", "config", "docs", "infra", "data", "domain", "knowledge", "unknown",
+];
+export const ALL_TEST_CONTEXTS: TestContext[] = ["unit", "integration", "e2e", "other", "unknown"];
+
 /**
  * Build the (id → node) and (id → layerId) lookup maps that the rest of
  * the dashboard reads via store selectors. Centralised so `setGraph` and
