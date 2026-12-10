@@ -6,7 +6,7 @@ export default function Breadcrumb() {
   const activeLayerId = useDashboardStore((s) => s.activeLayerId);
   const graph = useDashboardStore((s) => s.graph);
   const navigateToOverview = useDashboardStore((s) => s.navigateToOverview);
-  const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
+  const navigateToLayerOverview = useDashboardStore((s) => s.navigateToLayerOverview);
   const { t } = useI18n();
 
   const activeLayer = graph?.layers.find((l) => l.id === activeLayerId);
@@ -31,7 +31,7 @@ export default function Breadcrumb() {
           <button
             type="button"
             onClick={() => {
-              if (activeLayerId) drillIntoLayer(activeLayerId);
+              if (activeLayerId) navigateToLayerOverview(activeLayerId);
             }}
             disabled={!activeLayerId}
             aria-label={activeLayer?.name ?? t.layer.defaultName}
