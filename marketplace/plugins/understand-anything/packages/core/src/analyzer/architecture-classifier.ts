@@ -45,7 +45,7 @@ function inferFromEvidence(node: Record<string, unknown>): {
   // A test's strategy and location never decide its architecture by themselves.
   // Classify it from the responsibility it validates; otherwise retain unknown.
   if (isTest) {
-    if (/documentation|user guide|markdown rendering|docs validation|(?:^|\\/)docs?(?:\\/|$)/.test(identity)) {
+    if (/documentation|user guide|markdown rendering|docs validation|(?:^|\/)docs?(?:\/|$)/.test(identity)) {
       return { category: "docs", reason: "Test validates documentation behavior", confidence: 0.76 };
     }
     if (/deploy|provision|platform|infrastructure|workflow|runner|pipeline|release|environment|cluster|container|ci\/cd/.test(identity)) {
