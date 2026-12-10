@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasPendingStage2Layouts, isLayoutResultCurrent } from "./stage2-layout";
+import { hasExpectedNodeDimensions, hasPendingStage2Layouts, isLayoutResultCurrent } from "./stage2-layout";
 
 describe("hasPendingStage2Layouts", () => {
   it("returns false when no current container is expanded", () => {
@@ -55,13 +55,11 @@ describe("isLayoutResultCurrent", () => {
 });
 
 describe("hasExpectedNodeDimensions", () => {
-  it("accepts measurements matching the current layout dimensions", async () => {
-    const { hasExpectedNodeDimensions } = await import("./stage2-layout");
+  it("accepts measurements matching the current layout dimensions", () => {
     expect(hasExpectedNodeDimensions(300, 180, 300, 180)).toBe(true);
   });
 
-  it("rejects stale or incomplete measurements", async () => {
-    const { hasExpectedNodeDimensions } = await import("./stage2-layout");
+  it("rejects stale or incomplete measurements", () => {
     expect(hasExpectedNodeDimensions(300, 180, 320, 180)).toBe(false);
     expect(hasExpectedNodeDimensions(300, 180, 300, undefined)).toBe(false);
     expect(hasExpectedNodeDimensions(300, 180, 0, 180)).toBe(false);
