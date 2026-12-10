@@ -93,17 +93,24 @@ export interface LayerCodeSymbolAvailability {
 export function getLayerCodeSymbolAvailability(
   graph: KnowledgeGraph | null,
   layerId: string | null,
+  selectedLayerIds?: ReadonlySet<string>,
 ): LayerCodeSymbolAvailability {
   if (!graph) return { hasClasses: false, hasFunctions: false };
 
-  if (!layerId) {
+  const selectedLayers = layerId
+    ? graph.layers.filter((layer) => layer.id === layerId)
+    : selectedLayerIds && selectedLayerIds.size > 0
+      ? graph.layers.filter((layer) => selectedLayerIds.has(layer.id))
+      : null;
+
+  if (!selectedLayers) {
     return {
       hasClasses: graph.nodes.some((node) => node.type === "class"),
       hasFunctions: graph.nodes.some((node) => node.type === "function"),
     };
   }
 
-  const roots = graph.layers.find((layer) => layer.id === layerId)?.nodeIds ?? [];
+  const roots = selectedLayers.flatMap((layer) => layer.nodeIds);
   if (roots.length === 0) return { hasClasses: false, hasFunctions: false };
 
   const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));

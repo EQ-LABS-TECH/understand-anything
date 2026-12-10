@@ -305,6 +305,7 @@ function DashboardContent({
 }) {
   const graph = useDashboardStore((s) => s.graph);
   const activeLayerId = useDashboardStore((s) => s.activeLayerId);
+  const selectedLayerIds = useDashboardStore((s) => s.filters.layerIds);
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const tourActive = useDashboardStore((s) => s.tourActive);
   const persona = useDashboardStore((s) => s.persona);
@@ -322,8 +323,8 @@ function DashboardContent({
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const toggleShowFunctionsInClassView = useDashboardStore((s) => s.toggleShowFunctionsInClassView);
   const codeSymbolAvailability = useMemo(
-    () => getLayerCodeSymbolAvailability(graph, activeLayerId),
-    [graph, activeLayerId],
+    () => getLayerCodeSymbolAvailability(graph, activeLayerId, selectedLayerIds),
+    [graph, activeLayerId, selectedLayerIds],
   );
   const handleFunctionsToggle = useCallback(() => {
     if (!codeSymbolAvailability.hasFunctions || isOverviewPersona) return;

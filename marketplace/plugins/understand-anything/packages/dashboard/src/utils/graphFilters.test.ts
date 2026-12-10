@@ -420,7 +420,53 @@ describe("layer code symbol availability", () => {
     ]).toEqual(["file:one", "function:one"]);
   });
 
-  it("computes availability for the whole graph when no layer is active", () => {
+  it("uses only the selected overview layers when no layer is active", () => {
+    const graph = {
+      nodes: [
+        node("file:benchmarks", "file"),
+        node("function:benchmark", "function"),
+        node("file:other", "file"),
+        node("class:other", "class"),
+      ],
+      edges: [
+        { source: "file:benchmarks", target: "function:benchmark", type: "contains" },
+        { source: "file:other", target: "class:other", type: "contains" },
+      ],
+      layers: [
+        { id: "layer:benchmarks", name: "Benchmarks", nodeIds: ["file:benchmarks"] },
+        { id: "layer:other", name: "Other", nodeIds: ["file:other"] },
+      ],
+    } as unknown as KnowledgeGraph;
+
+    expect(
+      getLayerCodeSymbolAvailability(graph, null, new Set(["layer:benchmarks"])),
+    ).toEqual({ hasClasses: false, hasFunctions: true });
+  });
+
+  it("unions symbol availability across selected overview layers", () => {
+    const graph = {
+      nodes: [
+        node("file:one", "file"),
+        node("function:one", "function"),
+        node("file:two", "file"),
+        node("class:two", "class"),
+      ],
+      edges: [
+        { source: "file:one", target: "function:one", type: "contains" },
+        { source: "file:two", target: "class:two", type: "contains" },
+      ],
+      layers: [
+        { id: "layer:one", name: "One", nodeIds: ["file:one"] },
+        { id: "layer:two", name: "Two", nodeIds: ["file:two"] },
+      ],
+    } as unknown as KnowledgeGraph;
+
+    expect(
+      getLayerCodeSymbolAvailability(graph, null, new Set(["layer:one", "layer:two"])),
+    ).toEqual({ hasClasses: true, hasFunctions: true });
+  });
+
+  it("computes availability for the whole graph when no layer or layer filter is active", () => {
     const graph = createLayerGraph(
       [node("file:one", "file"), node("class:one", "class")],
       [],
