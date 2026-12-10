@@ -36,6 +36,14 @@ export function filterNodes(
       return false;
     }
 
+    // Architectural responsibility and test strategy are independent of node type.
+    if (!matchesOptionalSelection(node.architectureCategory, filters.architectureCategories)) {
+      return false;
+    }
+    if (!matchesOptionalSelection(node.testContext, filters.testContexts)) {
+      return false;
+    }
+
     // Filter by layer (if any layers are selected)
     if (hasLayerFilter) {
       const layerIds = nodeIdToLayerIds.get(node.id);
