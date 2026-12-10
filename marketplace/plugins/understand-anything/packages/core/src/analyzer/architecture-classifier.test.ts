@@ -97,6 +97,27 @@ describe("portable architectural classification", () => {
     expect(result.classificationRuleId).toBe("repo-platform-tests");
   });
 
+  it("allows an explicit repository rule to override container inheritance", () => {
+    const nodes = [
+      makeNode("infra-file", "file", "infrastructure/mixed.ts"),
+      makeNode("domain-handler", "function", "infrastructure/mixed.ts"),
+    ];
+    const result = classifyArchitectureNodes(nodes, [
+      { source: "infra-file", target: "domain-handler", type: "contains" },
+    ], {
+      repositoryRules: [{
+        id: "domain-handler-override",
+        category: "domain",
+        type: "function",
+        namePattern: "domain-handler",
+        overrideContainer: true,
+        reason: "This symbol implements an independent domain policy",
+      }],
+    });
+    expect(result[1].architectureCategory).toBe("domain");
+    expect(result[1].classificationSource).toBe("repository_rule");
+  });
+
   it("classifies semantic nodes without containers or leaves them unknown", () => {
     const [entity, unknown] = classifyArchitectureNodes([
       makeNode("entity", "entity", ""),
