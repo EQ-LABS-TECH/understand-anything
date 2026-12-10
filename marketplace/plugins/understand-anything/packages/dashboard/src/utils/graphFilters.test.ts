@@ -143,6 +143,8 @@ describe("graph filtering", () => {
       complexities: new Set(),
       layerIds: new Set(),
       edgeCategories: new Set(),
+      architectureCategories: new Set(),
+      testContexts: new Set(),
     };
 
     const result = filterLayerConnectionsGraph(graph, neutralFilters, noCategoriesSelected);
@@ -189,6 +191,45 @@ describe("graph filtering", () => {
     expect(result.nodes.map((item) => item.id)).toEqual(["code-file", "data-table"]);
   });
 
+
+  it("filters by architecture category independently from technical node type", () => {
+    const mixedGraph = {
+      nodes: [
+        node("platform-test", "file", "simple", "infra"),
+        node("business-test", "file", "simple", "domain"),
+      ],
+      edges: [],
+      layers: [{ id: "layer-a", name: "A", nodeIds: ["platform-test", "business-test"] }],
+    } as unknown as KnowledgeGraph;
+    const infraOnly = {
+      ...categories,
+      code: false, config: false, docs: false, infra: true,
+      data: false, domain: false, knowledge: false, unknown: false,
+    };
+    const result = filterKnowledgeGraph(
+      mixedGraph,
+      { ...filters, nodeTypes: new Set(["file"]), layerIds: new Set(["layer-a"]) },
+      infraOnly,
+    );
+    expect(result.nodes.map((item) => item.id)).toEqual(["platform-test"]);
+  });
+
+  it("filters test context independently from architectural category", () => {
+    const testGraph = {
+      nodes: [
+        { ...node("unit-platform", "file", "simple", "infra"), testContext: "unit" },
+        { ...node("e2e-platform", "file", "simple", "infra"), testContext: "e2e" },
+      ],
+      edges: [],
+      layers: [{ id: "layer-a", name: "A", nodeIds: ["unit-platform", "e2e-platform"] }],
+    } as unknown as KnowledgeGraph;
+    const result = filterKnowledgeGraph(
+      testGraph,
+      { ...filters, nodeTypes: new Set(["file"]), layerIds: new Set(["layer-a"]), testContexts: new Set(["unit"]) },
+      categories,
+    );
+    expect(result.nodes.map((item) => item.id)).toEqual(["unit-platform"]);
+  });
 
   it("filters the overview graph by selected layers and node categories", () => {
     const result = filterKnowledgeGraph(graph, filters, { ...categories, docs: false });
