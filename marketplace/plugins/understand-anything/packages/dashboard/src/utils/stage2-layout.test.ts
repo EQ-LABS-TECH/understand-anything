@@ -53,3 +53,17 @@ describe("isLayoutResultCurrent", () => {
     expect(isLayoutResultCurrent(null, null, 0, 0)).toBe(true);
   });
 });
+
+describe("hasExpectedNodeDimensions", () => {
+  it("accepts measurements matching the current layout dimensions", async () => {
+    const { hasExpectedNodeDimensions } = await import("./stage2-layout");
+    expect(hasExpectedNodeDimensions(300, 180, 300, 180)).toBe(true);
+  });
+
+  it("rejects stale or incomplete measurements", async () => {
+    const { hasExpectedNodeDimensions } = await import("./stage2-layout");
+    expect(hasExpectedNodeDimensions(300, 180, 320, 180)).toBe(false);
+    expect(hasExpectedNodeDimensions(300, 180, 300, undefined)).toBe(false);
+    expect(hasExpectedNodeDimensions(300, 180, 0, 180)).toBe(false);
+  });
+});
