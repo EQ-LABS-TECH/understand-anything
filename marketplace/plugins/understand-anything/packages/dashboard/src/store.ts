@@ -224,6 +224,7 @@ interface DashboardStore {
   goBackNode: () => void;
   drillIntoLayer: (layerId: string) => void;
   navigateToOverview: () => void;
+  navigateToLayerOverview: (layerId: string) => void;
   setFocusNode: (nodeId: string | null) => void;
   setSearchQuery: (query: string) => void;
   setPersona: (persona: Persona) => void;
@@ -702,6 +703,26 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       // Search navigation adds its target layer to the active layer filter.
       // Clear that drill-in constraint when returning to the global overview.
       filters: { ...state.filters, layerIds: new Set() },
+      containerLayoutCache: new Map(),
+      containerSizeMemory: new Map(),
+      expandedContainers: new Set(),
+      pendingFocusContainer: null,
+    })),
+
+  // Return to the overview with only the selected layer visible as one cluster.
+  // Unlike drillIntoLayer, this keeps the layer collapsed at the overview level.
+  navigateToLayerOverview: (layerId) =>
+    set((state) => ({
+      navigationLevel: "overview",
+      detailLevel: "file",
+      showFunctionsInClassView: false,
+      activeLayerId: null,
+      selectedNodeId: null,
+      focusNodeId: null,
+      codeViewerOpen: false,
+      codeViewerNodeId: null,
+      codeViewerExpanded: false,
+      filters: { ...state.filters, layerIds: new Set([layerId]) },
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
