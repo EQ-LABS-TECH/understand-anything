@@ -367,15 +367,20 @@ function useOverviewGraph() {
     return { clusterNodes, flowEdges, dims };
   }, [filteredGraph, filteredNodesById, nodeIdToLayerId, searchResults, drillIntoLayer]);
 
-  const [overview, setOverview] = useState<{ nodes: Node[]; edges: Edge[] }>({
+  const [overview, setOverview] = useState<{
+    nodes: Node[];
+    edges: Edge[];
+    source: object | null;
+  }>({
     nodes: [],
     edges: [],
+    source: null,
   });
   const [layoutStatus, setLayoutStatus] = useState<"computing" | "ready">("ready");
 
   useEffect(() => {
     if (!built) {
-      setOverview({ nodes: [], edges: [] });
+      setOverview({ nodes: [], edges: [], source: null });
       setLayoutStatus("ready");
       return;
     }
@@ -393,7 +398,7 @@ function useOverviewGraph() {
           useDashboardStore.getState().appendLayoutIssues(issues);
         }
         const positionedNodes = mergeElkPositions(baseNodes, positioned);
-        setOverview({ nodes: positionedNodes, edges: flowEdges });
+        setOverview({ nodes: positionedNodes, edges: flowEdges, source: built });
         setLayoutStatus("ready");
       })
       .catch((err) => {
@@ -404,7 +409,15 @@ function useOverviewGraph() {
     return () => run.cancel();
   }, [built]);
 
-  return { ...overview, layoutStatus };
+  // Effects run after render. Compare the requested build with the
+  // committed result synchronously so a filter change cannot briefly expose
+  // the previous ready topology to the viewport-fit effect.
+  const isCurrentLayout = overview.source === built;
+  return {
+    nodes: isCurrentLayout ? overview.nodes : [],
+    edges: isCurrentLayout ? overview.edges : [],
+    layoutStatus: isCurrentLayout ? layoutStatus : "computing",
+  };
 }
 
 // ── Layer detail level: topology (ELK Stage 1) + visual overlay ─────────
