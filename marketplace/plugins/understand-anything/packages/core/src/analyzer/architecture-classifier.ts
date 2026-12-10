@@ -110,9 +110,23 @@ function inferFromEvidence(node: Record<string, unknown>): {
   return { category: "unknown", reason: "Insufficient architectural evidence", confidence: 0 };
 }
 
+export interface ArchitectureClassificationRule {
+  id: string;
+  category: Exclude<ArchitectureCategory, "unknown">;
+  pathPattern?: string;
+  namePattern?: string;
+  summaryPattern?: string;
+  type?: string;
+  testContext?: TestContext;
+  reason: string;
+  confidence?: number;
+}
+
 export interface ArchitectureClassificationOptions {
   /** Explicit per-node classifications are trusted only when they use a supported value. */
   preserveExplicit?: boolean;
+  /** Repository-specific rules extend evidence recognition without changing the shared taxonomy. */
+  repositoryRules?: ArchitectureClassificationRule[];
 }
 
 /**
@@ -132,6 +146,7 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
   inheritedFromNodeId?: string;
 }> {
   const preserveExplicit = options.preserveExplicit ?? true;
+  const repositoryRules = options.repositoryRules ?? [];
   const byId = new Map(nodes.map((node) => [String(node.id), node]));
   const parentByChild = new Map<string, string>();
   for (const edge of edges) {
@@ -154,7 +169,8 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
     const nextVisiting = new Set(visiting).add(id);
     const explicit = node.architectureCategory;
     const explicitSource = node.classificationSource;
-    const isAuthoritativeExplicit = explicitSource === undefined
+    const isAuthoritativeExplicit = node.classificationOverride === true
+      || explicitSource === undefined
       || explicitSource === "explicit"
       || explicitSource === "repository_rule";
     if (preserveExplicit && isAuthoritativeExplicit
@@ -191,6 +207,38 @@ export function classifyArchitectureNodes<T extends Record<string, unknown>>(
           return result;
         }
       }
+    }
+
+    const repositoryRule = repositoryRules.find((rule) => {
+      if (rule.type && rule.type !== node.type) return false;
+      if (rule.testContext && rule.testContext !== inferTestContext(node)) return false;
+      const checks: Array<[string | undefined, string]> = [
+        [rule.pathPattern, String(node.filePath ?? "")],
+        [rule.namePattern, String(node.name ?? "")],
+        [rule.summaryPattern, String(node.summary ?? "")],
+      ];
+      const activeChecks = checks.filter(([pattern]) => pattern !== undefined);
+      if (activeChecks.length === 0) return false;
+      return activeChecks.every(([pattern, value]) => {
+        try {
+          return new RegExp(pattern!, "i").test(value);
+        } catch {
+          return false;
+        }
+      });
+    });
+    if (repositoryRule) {
+      const result = {
+        ...node,
+        architectureCategory: repositoryRule.category,
+        classificationSource: "repository_rule" satisfies ClassificationSource,
+        classificationConfidence: Math.max(0, Math.min(1, repositoryRule.confidence ?? 0.95)),
+        classificationReason: repositoryRule.reason,
+        classificationRuleId: repositoryRule.id,
+        ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+      };
+      classified.set(id, result);
+      return result;
     }
 
     const inferred = inferFromEvidence(node);
