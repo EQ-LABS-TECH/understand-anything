@@ -1485,7 +1485,7 @@ function GraphViewInner() {
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
   const nodesInitialized = useNodesInitialized();
-  const { fitView, getViewport, setCenter } = useReactFlow();
+  const { fitView, getViewport, getNodesBounds, setCenter } = useReactFlow();
 
   useEffect(() => {
     setNodes(initialNodes);
@@ -1595,13 +1595,40 @@ function GraphViewInner() {
       nodeTypeFilterKey,
     });
     const raf = requestAnimationFrame(() => {
-      reportDevDiagnostic("viewport.fit-executed", {
+      const fitNodes = nodes.map((node) => ({ id: node.id }));
+      const fitOptions = { nodes: fitNodes, duration: 400, padding: 0.2 };
+      const container = document.querySelector(".react-flow")?.getBoundingClientRect();
+      const boundsBefore = getNodesBounds(nodes);
+      const viewportBefore = getViewport();
+
+      reportDevDiagnostic("viewport.fit-geometry.before", {
         nodeCount: nodes.length,
         navigationLevel,
         activeLayerId,
         nodeTypeFilterKey,
+        viewport: viewportBefore,
+        bounds: boundsBefore,
+        container: container
+          ? { width: container.width, height: container.height, left: container.left, top: container.top }
+          : null,
+        fitOptions: { padding: fitOptions.padding, duration: fitOptions.duration, maxZoom: "React Flow default" },
       });
-      fitView({ nodes: nodes.map((node) => ({ id: node.id })), duration: 400, padding: 0.2 });
+
+      void fitView(fitOptions).then((fitted) => {
+        reportDevDiagnostic("viewport.fit-geometry.after", {
+          fitted,
+          nodeCount: nodes.length,
+          navigationLevel,
+          activeLayerId,
+          nodeTypeFilterKey,
+          viewportBefore,
+          viewportAfter: getViewport(),
+          boundsAfter: getNodesBounds(nodes),
+          container: container
+            ? { width: container.width, height: container.height, left: container.left, top: container.top }
+            : null,
+        });
+      });
       pendingFitRef.current = false;
     });
     return () => cancelAnimationFrame(raf);
