@@ -404,6 +404,7 @@ function useOverviewGraph() {
       .catch((err) => {
         if (!run.isCurrent()) return;
         console.error("[overview ELK] layout failed:", err);
+        setOverview({ nodes: [], edges: [], source: built });
         setLayoutStatus("ready");
       });
     return () => run.cancel();
@@ -413,10 +414,13 @@ function useOverviewGraph() {
   // committed result synchronously so a filter change cannot briefly expose
   // the previous ready topology to the viewport-fit effect.
   const isCurrentLayout = overview.source === built;
+  const currentLayoutStatus: "computing" | "ready" = isCurrentLayout
+    ? layoutStatus
+    : "computing";
   return {
     nodes: isCurrentLayout ? overview.nodes : [],
     edges: isCurrentLayout ? overview.edges : [],
-    layoutStatus: isCurrentLayout ? layoutStatus : "computing",
+    layoutStatus: currentLayoutStatus,
   };
 }
 
