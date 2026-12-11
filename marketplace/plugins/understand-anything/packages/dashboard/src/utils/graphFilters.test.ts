@@ -4,6 +4,7 @@ import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store"
 import {
   expandCodeHierarchyNodeIds,
   getRelatedFileNodeIds,
+  getRelatedSymbolNodeIds,
   filterClassDetailNodes,
   getLayerCodeSymbolAvailability,
   filterKnowledgeGraph,
@@ -85,6 +86,43 @@ describe("code hierarchy expansion", () => {
   it("recursively expands class methods and nested functions when enabled", () => {
     expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), true)].sort())
       .toEqual(["file-a", "class-a", "function-method", "function-top", "function-nested"].sort());
+  });
+});
+
+describe("project-wide symbol neighborhood", () => {
+  it.each(["class", "function"] as const)(
+    "keeps only the selected %s and directly connected symbols of the same type",
+    (symbolType) => {
+      const nodes = [
+        node("selected", symbolType),
+        node("related-a", symbolType),
+        node("related-b", symbolType),
+        node("unrelated", symbolType),
+        node("other-type", symbolType === "class" ? "function" : "class"),
+      ];
+      const byId = new Map(nodes.map((item) => [item.id, item]));
+      const edges = [
+        { source: "selected", target: "related-a", type: "calls" },
+        { source: "related-b", target: "selected", type: "depends_on" },
+        { source: "related-a", target: "unrelated", type: "calls" },
+        { source: "selected", target: "other-type", type: "contains" },
+      ] as GraphEdge[];
+
+      expect([...getRelatedSymbolNodeIds(edges, byId, "selected", symbolType)].sort())
+        .toEqual(["related-a", "related-b", "selected"]);
+    },
+  );
+
+  it("does not expand a selected symbol to its connected symbol's neighbors", () => {
+    const nodes = [node("selected", "class"), node("related", "class"), node("second-degree", "class")];
+    const byId = new Map(nodes.map((item) => [item.id, item]));
+    const edges = [
+      { source: "selected", target: "related", type: "calls" },
+      { source: "related", target: "second-degree", type: "calls" },
+    ] as GraphEdge[];
+
+    expect([...getRelatedSymbolNodeIds(edges, byId, "selected", "class")].sort())
+      .toEqual(["related", "selected"]);
   });
 });
 
