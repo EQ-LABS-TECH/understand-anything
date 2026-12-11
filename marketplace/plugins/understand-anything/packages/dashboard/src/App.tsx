@@ -438,6 +438,20 @@ function DashboardContent({
             } else {
               state.selectNode(null);
             }
+          } else if (
+            state.navigationLevel === "layer-detail" &&
+            state.showFunctionsInClassView
+          ) {
+            // Return from FN to the current layer's file detail before leaving the layer.
+            state.setDetailLevel("file");
+            // Release the browser focus ring from the FN control as well.
+            const focusedElement = document.activeElement;
+            if (
+              focusedElement instanceof HTMLElement &&
+              focusedElement.hasAttribute("data-projection-control")
+            ) {
+              focusedElement.blur();
+            }
           } else if (state.navigationLevel === "layer-detail") {
             state.navigateToOverview();
           } else if (state.tourActive) {

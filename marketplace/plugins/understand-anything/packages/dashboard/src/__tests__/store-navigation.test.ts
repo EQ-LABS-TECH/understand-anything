@@ -568,3 +568,28 @@ describe("store layer navigation container cache resets", () => {
     expectContainerStateCleared();
   });
 });
+
+describe("Escape from layer function detail", () => {
+  it("returns to file detail in the same layer and clears the FN projection", () => {
+    const store = useDashboardStore.getState();
+    store.setPersona("junior");
+    store.setGraph(graph());
+    store.drillIntoLayer("layer:a");
+    store.setDetailLevel("class");
+    store.toggleShowFunctionsInClassView();
+
+    const functionDetail = useDashboardStore.getState();
+    expect(functionDetail.navigationLevel).toBe("layer-detail");
+    expect(functionDetail.activeLayerId).toBe("layer:a");
+    expect(functionDetail.detailLevel).toBe("class");
+    expect(functionDetail.showFunctionsInClassView).toBe(true);
+
+    useDashboardStore.getState().setDetailLevel("file");
+
+    const state = useDashboardStore.getState();
+    expect(state.navigationLevel).toBe("layer-detail");
+    expect(state.activeLayerId).toBe("layer:a");
+    expect(state.detailLevel).toBe("file");
+    expect(state.showFunctionsInClassView).toBe(false);
+  });
+});
