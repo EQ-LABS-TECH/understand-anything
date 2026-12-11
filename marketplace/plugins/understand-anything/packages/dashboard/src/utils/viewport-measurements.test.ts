@@ -32,3 +32,28 @@ describe("areNodeMeasurementsStable", () => {
     expect(areNodeMeasurementsStable(measurements, measurements.slice(0, 1))).toBe(false);
   });
 });
+
+
+import { areViewportMeasurementsStable } from "./viewport-measurements";
+
+describe("areViewportMeasurementsStable", () => {
+  const viewport = { width: 1200, height: 800, left: 10, top: 20 };
+
+  it("accepts identical non-empty viewport measurements", () => {
+    expect(areViewportMeasurementsStable(viewport, viewport)).toBe(true);
+  });
+
+  it("rejects the first measurement", () => {
+    expect(areViewportMeasurementsStable(null, viewport)).toBe(false);
+  });
+
+  it("rejects a viewport that is still resizing or moving", () => {
+    expect(areViewportMeasurementsStable(viewport, { ...viewport, width: 900 })).toBe(false);
+    expect(areViewportMeasurementsStable(viewport, { ...viewport, left: 0 })).toBe(false);
+  });
+
+  it("rejects an unavailable or zero-sized viewport", () => {
+    expect(areViewportMeasurementsStable(viewport, null)).toBe(false);
+    expect(areViewportMeasurementsStable(viewport, { ...viewport, height: 0 })).toBe(false);
+  });
+});

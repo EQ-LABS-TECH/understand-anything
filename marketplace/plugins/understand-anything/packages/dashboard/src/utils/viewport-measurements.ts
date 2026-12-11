@@ -24,3 +24,26 @@ export function areNodeMeasurementsStable(
       && prior.y === measurement.y;
   });
 }
+
+
+export interface ViewportMeasurementSnapshot {
+  width: number;
+  height: number;
+  left: number;
+  top: number;
+}
+
+/** Returns true when the visible React Flow canvas keeps the same geometry across frames. */
+export function areViewportMeasurementsStable(
+  previous: ViewportMeasurementSnapshot | null,
+  current: ViewportMeasurementSnapshot | null,
+): boolean {
+  if (!previous || !current || current.width <= 0 || current.height <= 0) {
+    return false;
+  }
+
+  return previous.width === current.width
+    && previous.height === current.height
+    && previous.left === current.left
+    && previous.top === current.top;
+}

@@ -69,7 +69,7 @@ import { hasPendingStage2Layouts, isLayoutResultCurrent } from "../utils/stage2-
 import { createLayoutRunGuard } from "../utils/layout-run";
 import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 import { reportDevDiagnostic } from "../utils/dev-diagnostics";
-import { areNodeMeasurementsStable } from "../utils/viewport-measurements";
+import { areNodeMeasurementsStable, areViewportMeasurementsStable } from "../utils/viewport-measurements";
 import { createViewportFitRunController } from "../utils/viewport-fit-run";
 
 const nodeTypes = {
@@ -1928,6 +1928,8 @@ function GraphViewInner() {
     let frame = 0;
     let stableFrames = 0;
     let previousMeasurements: { id: string; width: number; height: number; x: number; y: number }[] | null = null;
+    let previousContainerMeasurement: { width: number; height: number; left: number; top: number } | null = null;
+    let stableContainerFrames = 0;
     let raf = 0;
 
     const waitForStableMeasurements = () => {
@@ -1952,16 +1954,33 @@ function GraphViewInner() {
       }
       previousMeasurements = currentMeasurements;
 
-      if (stableFrames >= 2 && currentMeasurements) {
+      // A responsive layout can resize the React Flow canvas after its nodes
+      // have already settled. Wait for the canvas geometry too, otherwise
+      // fitView may calculate its zoom against a transient viewport size.
+      const containerRect = document.querySelector(".react-flow")?.getBoundingClientRect();
+      const currentContainerMeasurement = containerRect && containerRect.width > 0 && containerRect.height > 0
+        ? {
+            width: Math.round(containerRect.width * 100) / 100,
+            height: Math.round(containerRect.height * 100) / 100,
+            left: Math.round(containerRect.left * 100) / 100,
+            top: Math.round(containerRect.top * 100) / 100,
+          }
+        : null;
+      if (areViewportMeasurementsStable(previousContainerMeasurement, currentContainerMeasurement)) {
+        stableContainerFrames += 1;
+      } else {
+        stableContainerFrames = 0;
+      }
+      previousContainerMeasurement = currentContainerMeasurement;
+
+      if (stableFrames >= 2 && stableContainerFrames >= 2 && currentMeasurements) {
         const fitNodes = nodes.map((node) => ({ id: node.id }));
-        // Keep the full overview visible while preventing an oversized zoom.
-        // The lower bound remains permissive so large graphs can still fit.
+        // Let React Flow fit the complete node bounds within its configured
+        // viewport limits. An arbitrary minZoom clips extensive graphs.
         const fitOptions = {
           nodes: fitNodes,
           duration: 400,
           padding: 0.2,
-          minZoom: 0.05,
-          maxZoom: 1.1,
         };
         const container = document.querySelector('.react-flow')?.getBoundingClientRect();
         const boundsBefore = getNodesBounds(nodes);
@@ -1993,10 +2012,9 @@ function GraphViewInner() {
           fitOptions: {
             padding: fitOptions.padding,
             duration: fitOptions.duration,
-            minZoom: fitOptions.minZoom,
-            maxZoom: fitOptions.maxZoom,
           },
           measurementStableFrames: stableFrames,
+          containerStableFrames,
         });
 
         if (!viewportFitRun.consume(generation)) return;

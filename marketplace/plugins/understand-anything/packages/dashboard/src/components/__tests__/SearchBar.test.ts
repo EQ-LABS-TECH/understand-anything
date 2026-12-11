@@ -114,9 +114,11 @@ describe("search results navigation", () => {
     expect(searchBarSource).not.toContain('document.addEventListener("keydown", handleKeyDown)');
   });
 
-  it("fits the overview with explicit zoom bounds after node measurements stabilize", () => {
-    expect(graphViewSource).toContain("minZoom: 0.05");
-    expect(graphViewSource).toContain("maxZoom: 1.1");
+  it("fits extensive graphs without an arbitrary minimum zoom and waits for the canvas to stabilize", () => {
     expect(graphViewSource).toContain("areNodeMeasurementsStable(previousMeasurements, currentMeasurements)");
+    expect(graphViewSource).toContain("areViewportMeasurementsStable(previousContainerMeasurement, currentContainerMeasurement)");
+    expect(graphViewSource).toContain("stableContainerFrames >= 2");
+    expect(graphViewSource).not.toContain("minZoom: 0.05");
+    expect(graphViewSource).not.toContain("maxZoom: 1.1");
   });
 });
