@@ -419,6 +419,7 @@ describe("layer code symbol availability", () => {
   it("reports no available controls when the layer has no classes or functions", () => {
     const graph = createLayerGraph([node("file:one", "file")], []);
     expect(getLayerCodeSymbolAvailability(graph, "layer:active")).toEqual({
+      hasFiles: true,
       hasClasses: false,
       hasFunctions: false,
     });
@@ -433,6 +434,7 @@ describe("layer code symbol availability", () => {
       ],
     );
     expect(getLayerCodeSymbolAvailability(graph, "layer:active")).toEqual({
+      hasFiles: true,
       hasClasses: true,
       hasFunctions: true,
     });
@@ -445,6 +447,7 @@ describe("layer code symbol availability", () => {
     );
     const nodesById = new Map(graph.nodes.map((item) => [item.id, item]));
     expect(getLayerCodeSymbolAvailability(graph, "layer:active")).toEqual({
+      hasFiles: true,
       hasClasses: false,
       hasFunctions: true,
     });
@@ -498,7 +501,7 @@ describe("layer code symbol availability", () => {
 
     expect(
       getLayerCodeSymbolAvailability(graph, null, new Set(["layer:benchmarks"])),
-    ).toEqual({ hasClasses: false, hasFunctions: true });
+    ).toEqual({ hasFiles: true, hasClasses: false, hasFunctions: true });
   });
 
   it("unions symbol availability across selected overview layers", () => {
@@ -521,7 +524,7 @@ describe("layer code symbol availability", () => {
 
     expect(
       getLayerCodeSymbolAvailability(graph, null, new Set(["layer:one", "layer:two"])),
-    ).toEqual({ hasClasses: true, hasFunctions: true });
+    ).toEqual({ hasFiles: true, hasClasses: true, hasFunctions: true });
   });
 
   it("computes availability for the whole graph when no layer or layer filter is active", () => {
