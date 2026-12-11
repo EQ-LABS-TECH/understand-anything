@@ -1738,7 +1738,7 @@ function GraphViewInner() {
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
   const nodesInitialized = useNodesInitialized();
-  const { fitView, getViewport, getNodesBounds, getInternalNode, setCenter } = useReactFlow();
+  const { fitView, getViewport, setViewport, getNodesBounds, getInternalNode, setCenter } = useReactFlow();
 
   useEffect(() => {
     setNodes(initialNodes);
@@ -1764,6 +1764,23 @@ function GraphViewInner() {
   // leaving the graph blank or off-screen until the user changes the zoom.
   const pendingFitRef = useRef(false);
   const viewportFitRun = useRef(createViewportFitRunController()).current;
+  const projectViewWasActiveRef = useRef(projectSymbolViewActive);
+  const overviewViewportRef = useRef<ReturnType<typeof getViewport> | null>(null);
+  const skipNextFitRef = useRef(false);
+
+  useEffect(() => {
+    const wasActive = projectViewWasActiveRef.current;
+    if (!wasActive && projectSymbolViewActive) {
+      overviewViewportRef.current = getViewport();
+    } else if (wasActive && !projectSymbolViewActive) {
+      if (navigationLevel === "overview" && activeLayerId === null && overviewViewportRef.current) {
+        skipNextFitRef.current = true;
+        void setViewport(overviewViewportRef.current, { duration: 0 });
+      }
+      overviewViewportRef.current = null;
+    }
+    projectViewWasActiveRef.current = projectSymbolViewActive;
+  }, [projectSymbolViewActive, navigationLevel, activeLayerId, getViewport, setViewport]);
 
   useEffect(() => {
     reportDevDiagnostic("viewport.filter-state", {
@@ -1805,6 +1822,11 @@ function GraphViewInner() {
 
   useEffect(() => {
     if (!pendingFitRef.current) return;
+    if (skipNextFitRef.current) {
+      skipNextFitRef.current = false;
+      pendingFitRef.current = false;
+      return;
+    }
     const generation = viewportFitRun.current();
 
     // TourFitView owns the viewport while a tour highlight is active.
