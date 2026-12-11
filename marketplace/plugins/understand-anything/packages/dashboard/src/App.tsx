@@ -421,6 +421,9 @@ function DashboardContent({
             state.collapseCodeViewer();
           } else if (state.codeViewerOpen) {
             state.closeCodeViewer();
+          } else if (state.projectAllViewActive || state.projectSymbolViewActive) {
+            // Global FILES / CLASSES / FN projections return to the project overview.
+            state.setProjectAllViewActive(false, false);
           } else if (state.selectedNodeId) {
             if (state.nodeHistory.length > 0) {
               state.goBackNode();

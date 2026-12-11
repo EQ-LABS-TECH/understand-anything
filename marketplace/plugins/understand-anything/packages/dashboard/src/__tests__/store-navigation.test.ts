@@ -195,6 +195,41 @@ describe("global All projection state", () => {
     expect(useDashboardStore.getState().projectAllViewActive).toBe(false);
     expect(useDashboardStore.getState().projectSymbolViewActive).toBe(false);
   });
+
+  it.each(["all", "classes", "functions"] as const)(
+    "resets the %s project-wide projection when returning to the initial overview",
+    (projection) => {
+      const store = useDashboardStore.getState();
+      store.setPersona("junior");
+      store.setGraph(graph());
+
+      if (projection === "all") {
+        store.setProjectAllViewActive(true, true);
+      } else if (projection === "classes") {
+        store.setClassDetailView(true);
+      } else {
+        store.toggleFunctionsView(true);
+      }
+
+      const activeProjection = useDashboardStore.getState();
+      expect(activeProjection.projectSymbolViewActive).toBe(true);
+      expect(activeProjection.projectAllViewActive).toBe(projection === "all");
+      expect(activeProjection.showFunctionsInClassView).toBe(projection === "functions");
+
+      useDashboardStore.getState().selectNode("a1");
+      useDashboardStore.getState().setProjectAllViewActive(false, false);
+
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("overview");
+      expect(state.activeLayerId).toBeNull();
+      expect(state.detailLevel).toBe("file");
+      expect(state.projectAllViewActive).toBe(false);
+      expect(state.projectSymbolViewActive).toBe(false);
+      expect(state.showFunctionsInClassView).toBe(false);
+      expect(state.selectedNodeId).toBeNull();
+      expect(state.focusNodeId).toBeNull();
+    },
+  );
 });
 
 describe("store layer navigation container cache resets", () => {
