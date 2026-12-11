@@ -1785,7 +1785,7 @@ function GraphViewInner() {
       layerFilterKey,
       nodeTypeFilterKey,
     });
-  }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView, layerFilterKey, nodeTypeFilterKey]);
+  }, [navigationLevel, activeLayerId, projectSymbolViewActive, detailLevel, showFunctionsInClassView, layerFilterKey, nodeTypeFilterKey]);
 
   // This is the actual React Flow node set in overview. Detail topology has
   // its own diagnostic and must not be mistaken for the overview node count.
@@ -1984,6 +1984,7 @@ function GraphViewInner() {
     fitView,
     navigationLevel,
     activeLayerId,
+    projectSymbolViewActive,
     nodeTypeFilterKey,
     getInternalNode,
     getNodesBounds,
