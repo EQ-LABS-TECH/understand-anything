@@ -594,12 +594,28 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
           };
         }
 
+        // The second FN click in project-wide exploration restores the initial overview.
+        if (state.projectSymbolViewActive && state.showFunctionsInClassView) {
+          return {
+            detailLevel: "file",
+            projectSymbolViewActive: false,
+            showFunctionsInClassView: false,
+            functionsReturnLayerOverviewId: null,
+            selectedNodeId: null,
+            focusNodeId: null,
+            containerLayoutCache: new Map(),
+            containerSizeMemory: new Map(),
+            expandedContainers: new Set(),
+            pendingFocusContainer: null,
+          };
+        }
+
         // With no layer selected (or after explicitly selecting Files/Classes),
-        // FN is a project-wide projection and toggles back to Classes.
+        // FN is a project-wide projection.
         return {
           detailLevel: "class",
           projectSymbolViewActive: true,
-          showFunctionsInClassView: !state.showFunctionsInClassView,
+          showFunctionsInClassView: true,
           functionsReturnLayerOverviewId: null,
           selectedNodeId: null,
           focusNodeId: null,
