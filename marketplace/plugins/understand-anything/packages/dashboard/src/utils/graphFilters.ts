@@ -99,25 +99,29 @@ export function getLayerCodeSymbolAvailability(
 ): LayerCodeSymbolAvailability {
   if (!graph) return { hasClasses: false, hasFunctions: false };
 
+  const hasLayerScope = layerId !== null || (selectedLayerIds !== undefined && selectedLayerIds.size > 0);
+  const eligibleByFilter = (node: GraphNode) =>
+    !activeFilters || !categoryFilters || matchesNodeFilters(node, activeFilters, categoryFilters);
+
+  // In an unscoped project overview, availability is project-wide. Do not
+  // require containment edges: legacy/partial graphs may still expose symbols.
+  if (!hasLayerScope) {
+    const eligible = graph.nodes.filter(eligibleByFilter);
+    return {
+      hasClasses: eligible.some((node) => node.type === "class"),
+      hasFunctions: eligible.some((node) => node.type === "function"),
+    };
+  }
+
   const selectedLayers = layerId
     ? graph.layers.filter((layer) => layer.id === layerId)
-    : selectedLayerIds && selectedLayerIds.size > 0
-      ? graph.layers.filter((layer) => selectedLayerIds.has(layer.id))
-      : graph.layers;
+    : graph.layers.filter((layer) => selectedLayerIds?.has(layer.id));
   const roots = new Set(selectedLayers.flatMap((layer) => layer.nodeIds));
   if (roots.size === 0) return { hasClasses: false, hasFunctions: false };
 
   const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
-  const expanded = expandCodeHierarchyNodeIds(
-    graph.edges,
-    nodesById,
-    roots,
-    true,
-  );
-  const eligible = graph.nodes.filter((node) =>
-    expanded.has(node.id)
-    && (!activeFilters || !categoryFilters || matchesNodeFilters(node, activeFilters, categoryFilters)),
-  );
+  const expanded = expandCodeHierarchyNodeIds(graph.edges, nodesById, roots, true);
+  const eligible = graph.nodes.filter((node) => expanded.has(node.id) && eligibleByFilter(node));
   return {
     hasClasses: eligible.some((node) => node.type === "class"),
     hasFunctions: eligible.some((node) => node.type === "function"),

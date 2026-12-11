@@ -446,6 +446,29 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       if (state.persona === "non-technical" || !hasClasses) return state;
 
       if (state.navigationLevel === "overview" && state.activeLayerId === null) {
+        // Preserve the original single-layer overview drill-in behavior unless
+        // the user has explicitly entered project-wide symbol exploration.
+        if (!state.projectSymbolViewActive) {
+          if (state.filters.layerIds.size > 1) return state;
+          if (state.filters.layerIds.size === 1) {
+            const [layerId] = state.filters.layerIds;
+            if (!state.graph?.layers.some((layer) => layer.id === layerId)) return state;
+            return {
+              navigationLevel: "layer-detail",
+              activeLayerId: layerId,
+              detailLevel: "class",
+              projectSymbolViewActive: false,
+              showFunctionsInClassView: false,
+              functionsReturnLayerOverviewId: layerId,
+              selectedNodeId: null,
+              focusNodeId: null,
+              containerLayoutCache: new Map(),
+              containerSizeMemory: new Map(),
+              expandedContainers: new Set(),
+              pendingFocusContainer: null,
+            };
+          }
+        }
         if (state.detailLevel === "class" && state.projectSymbolViewActive && !state.showFunctionsInClassView) return state;
         return {
           detailLevel: "class",
@@ -519,6 +542,35 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       if (state.persona === "non-technical") return state;
 
       if (state.navigationLevel === "overview" && state.activeLayerId === null) {
+        // Multiple selected layers have no unique legacy drill-in target.
+        if (!state.projectSymbolViewActive && state.filters.layerIds.size > 1) return state;
+
+        // Keep the original collapsed single-layer FN expansion and restore path.
+        if (
+          !state.projectSymbolViewActive
+          && state.filters.layerIds.size === 1
+          && !state.showFunctionsInClassView
+        ) {
+          const [layerId] = state.filters.layerIds;
+          if (!state.graph?.layers.some((layer) => layer.id === layerId)) return state;
+          return {
+            navigationLevel: "layer-detail",
+            activeLayerId: layerId,
+            detailLevel: "class",
+            projectSymbolViewActive: false,
+            showFunctionsInClassView: true,
+            functionsReturnLayerOverviewId: layerId,
+            selectedNodeId: null,
+            focusNodeId: null,
+            containerLayoutCache: new Map(),
+            containerSizeMemory: new Map(),
+            expandedContainers: new Set(),
+            pendingFocusContainer: null,
+          };
+        }
+
+        // With no layer selected (or after explicitly selecting Files/Classes),
+        // FN is a project-wide projection and toggles back to Classes.
         return {
           detailLevel: "class",
           projectSymbolViewActive: true,
@@ -632,7 +684,6 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       filters: { ...get().filters, layerIds: new Set() },
       navigationLevel: "overview",
       detailLevel: "file",
-      projectSymbolViewActive: false,
       projectSymbolViewActive: false,
       showFunctionsInClassView: false,
       functionsReturnLayerOverviewId: null,

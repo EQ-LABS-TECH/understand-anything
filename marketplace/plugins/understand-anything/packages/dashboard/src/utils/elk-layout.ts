@@ -215,7 +215,7 @@ const elk = new ELK();
 
 export interface ElkLayoutOptions {
   strict?: boolean;
-  phase?: "overview" | "layer-detail-stage1" | "layer-detail-stage2";
+  phase?: "overview" | "layer-detail-stage1" | "layer-detail-stage2" | "project-symbols";
 }
 
 function countElkNodes(children: ElkChild[]): number {
