@@ -1825,7 +1825,7 @@ function GraphViewInner() {
   const viewportFitRun = useRef(createViewportFitRunController()).current;
 
   const [selectionFitRequest, setSelectionFitRequest] = useState(0);
-  const selectionViewportState = {
+  const previousSelectionViewportState = useRef({
     selectedNodeId,
     navigationLevel,
     activeLayerId,
@@ -1834,14 +1834,23 @@ function GraphViewInner() {
     projectSymbolViewActive,
     layerFilterKey,
     nodeTypeFilterKey,
-  };
-  const previousSelectionViewportState = useRef(selectionViewportState);
+  });
 
   useEffect(() => {
+    const current = {
+      selectedNodeId,
+      navigationLevel,
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      projectSymbolViewActive,
+      layerFilterKey,
+      nodeTypeFilterKey,
+    };
     const previous = previousSelectionViewportState.current;
-    previousSelectionViewportState.current = selectionViewportState;
+    previousSelectionViewportState.current = current;
 
-    if (!shouldRefitAfterSelectionCleared(previous, selectionViewportState)) return;
+    if (!shouldRefitAfterSelectionCleared(previous, current)) return;
 
     // Reuse the global fit controller after the selected-node focus is cleared.
     // Its existing effect waits for Stage 1/2 and stable React Flow measurements.
