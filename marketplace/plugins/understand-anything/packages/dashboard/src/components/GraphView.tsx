@@ -439,7 +439,10 @@ function useProjectSymbolGraph() {
     if (roots.size === 0) return null;
 
     const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
-    const expanded = detailLevel === "file"
+    const selectedSymbolType = detailLevel === "file"
+      ? "file"
+      : showFunctionsInClassView ? "function" : "class";
+    const expanded = selectedSymbolType === "file"
       ? roots
       : expandCodeHierarchyNodeIds(
           graph.edges,
@@ -448,13 +451,11 @@ function useProjectSymbolGraph() {
           showFunctionsInClassView,
           selectedNodeId,
         );
-    const visibleNodes = graph.nodes.filter((node) => {
-      if (!expanded.has(node.id)) return false;
-      if (node.type !== "file" && node.type !== "class" && node.type !== "function") return false;
-      if (node.type === "class" && detailLevel !== "class") return false;
-      if (node.type === "function" && (detailLevel !== "class" || !showFunctionsInClassView)) return false;
-      return matchesNodeFilters(node, filters, nodeTypeFilters);
-    });
+    const visibleNodes = graph.nodes.filter((node) =>
+      expanded.has(node.id)
+      && node.type === selectedSymbolType
+      && matchesNodeFilters(node, filters, nodeTypeFilters),
+    );
     const visibleIds = new Set(visibleNodes.map((node) => node.id));
     const visibleEdges = graph.edges.filter((edge) =>
       visibleIds.has(edge.source)
