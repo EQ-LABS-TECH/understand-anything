@@ -1,0 +1,16 @@
+{
+  "repository": "EQ-LABS-TECH/understand-anything",
+  "requestedRef": "main",
+  "commitSha": "6ff76aeb8a3e6d473156de2d57054638f1ac36c0",
+  "analyzerVersion": "0.1.0",
+  "schemaVersion": "1.0.0",
+  "trigger": "push",
+  "mode": "full",
+  "startedAt": "2026-12-11T01:32:29.171Z",
+  "completedAt": "2026-12-11T01:32:32.659Z",
+  "generationId": "2026-12-11T01-32-32-659Z-d3e71362e5b9",
+  "status": "success",
+  "graphSha256": "d3e71362e5b9f866be52e34fc2af3909e3b645b7877cb0ad03bd5471b0a1a6ca",
+  "nodeCount": 1569,
+  "edgeCount": 1861
+}
