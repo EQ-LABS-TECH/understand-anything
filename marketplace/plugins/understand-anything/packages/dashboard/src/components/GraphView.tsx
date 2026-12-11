@@ -1954,7 +1954,15 @@ function GraphViewInner() {
 
       if (stableFrames >= 2 && currentMeasurements) {
         const fitNodes = nodes.map((node) => ({ id: node.id }));
-        const fitOptions = { nodes: fitNodes, duration: 400, padding: 0.2 };
+        // Keep the full overview visible while preventing an oversized zoom.
+        // The lower bound remains permissive so large graphs can still fit.
+        const fitOptions = {
+          nodes: fitNodes,
+          duration: 400,
+          padding: 0.2,
+          minZoom: 0.05,
+          maxZoom: 1.1,
+        };
         const container = document.querySelector('.react-flow')?.getBoundingClientRect();
         const boundsBefore = getNodesBounds(nodes);
         const viewportBefore = getViewport();
@@ -1982,7 +1990,12 @@ function GraphViewInner() {
           generation, nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
           viewport: viewportBefore, bounds: boundsBefore, nodes: nodeGeometry,
           container: container ? { width: container.width, height: container.height, left: container.left, top: container.top } : null,
-          fitOptions: { padding: fitOptions.padding, duration: fitOptions.duration, maxZoom: 'React Flow default' },
+          fitOptions: {
+            padding: fitOptions.padding,
+            duration: fitOptions.duration,
+            minZoom: fitOptions.minZoom,
+            maxZoom: fitOptions.maxZoom,
+          },
           measurementStableFrames: stableFrames,
         });
 

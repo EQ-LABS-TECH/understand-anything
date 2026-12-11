@@ -83,6 +83,15 @@ export default function SearchBar() {
 
   const handleInputKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === "Escape" && dropdownOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        setDropdownOpen(false);
+        setActiveIndex(-1);
+        inputRef.current?.blur();
+        return;
+      }
+
       if (!dropdownOpen || searchResults.length === 0) {
         if (event.key === "ArrowDown" && searchResults.length > 0) {
           setDropdownOpen(true);
@@ -120,19 +129,6 @@ export default function SearchBar() {
     if (!result) return;
     resultRefs.current.get(result.nodeId)?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, searchResults]);
-
-  // Close dropdown on Escape.
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setDropdownOpen(false);
-        setActiveIndex(-1);
-        inputRef.current?.blur();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   // Close dropdown after clicking anywhere outside the search component.
   useEffect(() => {
