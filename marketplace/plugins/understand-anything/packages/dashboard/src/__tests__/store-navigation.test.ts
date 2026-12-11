@@ -143,20 +143,24 @@ describe("project overview file-only controls", () => {
     },
   );
 
-  it("preserves Learn and Deep Dive detail when clearing node selection", () => {
-    useDashboardStore.getState().setGraph(graph());
-    useDashboardStore.getState().drillIntoLayer("layer:a");
-    useDashboardStore.getState().setDetailLevel("class");
-    useDashboardStore.getState().toggleShowFunctionsInClassView();
+  it.each(["junior", "experienced"] as const)(
+    "preserves class and function detail when clearing node selection in %s persona",
+    (persona) => {
+      useDashboardStore.getState().setPersona(persona);
+      useDashboardStore.getState().setGraph(graph());
+      useDashboardStore.getState().drillIntoLayer("layer:a");
+      useDashboardStore.getState().setDetailLevel("class");
+      useDashboardStore.getState().toggleShowFunctionsInClassView();
 
-    useDashboardStore.getState().selectNode("a1");
-    useDashboardStore.getState().selectNode(null);
+      useDashboardStore.getState().selectNode("a1");
+      useDashboardStore.getState().selectNode(null);
 
-    const state = useDashboardStore.getState();
-    expect(state.selectedNodeId).toBeNull();
-    expect(state.detailLevel).toBe("class");
-    expect(state.showFunctionsInClassView).toBe(true);
-  });
+      const state = useDashboardStore.getState();
+      expect(state.selectedNodeId).toBeNull();
+      expect(state.detailLevel).toBe("class");
+      expect(state.showFunctionsInClassView).toBe(true);
+    },
+  );
 });
 
 describe("store layer navigation container cache resets", () => {
