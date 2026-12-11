@@ -196,6 +196,8 @@ describe("project and layer symbol view transitions", () => {
     expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", projectSymbolViewActive: false });
     useDashboardStore.getState().setDetailLevel("file");
     expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", projectSymbolViewActive: true, detailLevel: "file" });
+    useDashboardStore.getState().setDetailLevel("file");
+    expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", projectSymbolViewActive: false, detailLevel: "file" });
   });
 
   it("activates global Classes across the project without drilling into a layer", () => {
