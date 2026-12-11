@@ -215,6 +215,25 @@ export function filterLayerConnectionsGraph(
 }
 
 
+/** Return the selected symbol and same-type symbols connected by a direct graph edge. */
+export function getRelatedSymbolNodeIds(
+  edges: GraphEdge[],
+  nodesById: ReadonlyMap<string, GraphNode>,
+  selectedNodeId: string,
+  symbolType: "class" | "function",
+): Set<string> {
+  const selected = nodesById.get(selectedNodeId);
+  if (!selected || selected.type !== symbolType) return new Set();
+
+  const related = new Set<string>([selectedNodeId]);
+  for (const edge of edges) {
+    if (edge.source !== selectedNodeId && edge.target !== selectedNodeId) continue;
+    const neighborId = edge.source === selectedNodeId ? edge.target : edge.source;
+    if (nodesById.get(neighborId)?.type === symbolType) related.add(neighborId);
+  }
+  return related;
+}
+
 /** Return the selected file and files connected to it by a direct graph edge. */
 export function getRelatedFileNodeIds(
   edges: GraphEdge[],
