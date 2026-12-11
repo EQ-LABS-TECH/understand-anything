@@ -1013,11 +1013,32 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   goBackNode: () => {
-    const { nodeHistory, graph, nodeIdToLayerId, activeLayerId } = get();
+    const {
+      nodeHistory,
+      graph,
+      nodeIdToLayerId,
+      activeLayerId,
+      selectedNodeId,
+      nodesById,
+    } = get();
     if (nodeHistory.length === 0 || !graph) return;
+
     const prevNodeId = nodeHistory[nodeHistory.length - 1];
     const newHistory = nodeHistory.slice(0, -1);
-    const layerId = nodeIdToLayerId.get(prevNodeId) ?? null;    if (layerId) {
+    const previousNode = nodesById.get(prevNodeId);
+    const currentNode = selectedNodeId ? nodesById.get(selectedNodeId) : undefined;
+    const changesFileScope = previousNode?.type === "file" || currentNode?.type === "file";
+    const fileScopeReset = changesFileScope
+      ? {
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set<string>(),
+          pendingFocusContainer: null,
+        }
+      : {};
+    const layerId = nodeIdToLayerId.get(prevNodeId) ?? null;
+
+    if (layerId) {
       const layerNav = {
         navigationLevel: "layer-detail" as const,
         activeLayerId: layerId,
@@ -1029,11 +1050,13 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         selectedNodeId: prevNodeId,
         nodeHistory: newHistory,
         ...layerResetIfChanged(layerNav, activeLayerId),
+        ...fileScopeReset,
       });
     } else {
       set({
         selectedNodeId: prevNodeId,
         nodeHistory: newHistory,
+        ...fileScopeReset,
       });
     }
   },

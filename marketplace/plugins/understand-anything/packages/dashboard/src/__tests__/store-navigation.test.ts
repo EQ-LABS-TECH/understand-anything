@@ -434,7 +434,7 @@ describe("store layer navigation container cache resets", () => {
     expect(state.filters.layerIds.has("layer:a")).toBe(true);
   });
 
-  it("rebuilds file-scope layout when ESC clears a file selected after a symbol", () => {
+  it("uses ESC history to restore the previous symbol before clearing the selection", () => {
     const fileNode = node("file:script", "file");
     const scriptNode = node("function:script", "function");
     const fixture: KnowledgeGraph = {
@@ -462,20 +462,25 @@ describe("store layer navigation container cache resets", () => {
     seedContainerState();
     useDashboardStore.getState().selectNode(fileNode.id);
     expectContainerStateCleared();
+    expect(useDashboardStore.getState().nodeHistory).toEqual([scriptNode.id]);
 
-    // First ESC clears the file projection and must not reuse its layout.
+    // First ESC restores the previous symbol and invalidates file-scope layout.
     seedContainerState();
-    useDashboardStore.getState().selectNode(null);
+    useDashboardStore.getState().goBackNode();
 
-    const restoredLayer = useDashboardStore.getState();
-    expect(restoredLayer.selectedNodeId).toBeNull();
-    expect(restoredLayer.nodeHistory).toEqual([scriptNode.id]);
+    const restoredSymbol = useDashboardStore.getState();
+    expect(restoredSymbol.selectedNodeId).toBe(scriptNode.id);
+    expect(restoredSymbol.nodeHistory).toEqual([]);
+    expect(restoredSymbol.navigationLevel).toBe("layer-detail");
+    expect(restoredSymbol.activeLayerId).toBe("layer:scripts");
     expectContainerStateCleared();
 
-    // Second ESC returns to the initial project overview.
-    useDashboardStore.getState().navigateToOverview();
-    expect(useDashboardStore.getState().navigationLevel).toBe("overview");
-    expect(useDashboardStore.getState().activeLayerId).toBeNull();
+    // Second ESC clears the selection but stays in the current layer.
+    useDashboardStore.getState().selectNode(null);
+    const restoredLayer = useDashboardStore.getState();
+    expect(restoredLayer.selectedNodeId).toBeNull();
+    expect(restoredLayer.navigationLevel).toBe("layer-detail");
+    expect(restoredLayer.activeLayerId).toBe("layer:scripts");
   });
 
   it("clears container state when navigateToNodeInLayer crosses layers", () => {

@@ -422,7 +422,11 @@ function DashboardContent({
           } else if (state.codeViewerOpen) {
             state.closeCodeViewer();
           } else if (state.selectedNodeId) {
-            state.selectNode(null);
+            if (state.nodeHistory.length > 0) {
+              state.goBackNode();
+            } else {
+              state.selectNode(null);
+            }
           } else if (state.navigationLevel === "layer-detail") {
             state.navigateToOverview();
           } else if (state.tourActive) {
