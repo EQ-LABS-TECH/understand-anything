@@ -330,9 +330,12 @@ function DashboardContent({
   );
   const [selectedDetailControl, setSelectedDetailControl] = useState<"file" | "class" | "functions" | null>(null);
   const navigationLevel = useDashboardStore((s) => s.navigationLevel);
+  const projectSymbolViewActive = useDashboardStore((s) => s.projectSymbolViewActive);
   useEffect(() => {
-    if (navigationLevel === "overview") setSelectedDetailControl(null);
-  }, [navigationLevel]);
+    if (navigationLevel === "overview" && !projectSymbolViewActive) {
+      setSelectedDetailControl(null);
+    }
+  }, [navigationLevel, projectSymbolViewActive]);
   const handleFunctionsToggle = useCallback(() => {
     if (!codeSymbolAvailability.hasFunctions || isOverviewPersona) return;
     setSelectedDetailControl(showFunctionsInClassView ? "class" : "functions");
