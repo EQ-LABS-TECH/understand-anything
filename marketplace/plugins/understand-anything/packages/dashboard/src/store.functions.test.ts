@@ -200,11 +200,35 @@ describe("project and layer symbol view transitions", () => {
     expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", projectSymbolViewActive: false, detailLevel: "file" });
   });
 
-  it("activates global Classes across the project without drilling into a layer", () => {
+  it("toggles global Classes back to the initial overview on the second click", () => {
+    useDashboardStore.setState({
+      selectedNodeId: "class:alpha",
+      focusNodeId: "class:alpha",
+      containerLayoutCache: new Map([["stale", { childPositions: new Map(), actualSize: { width: 10, height: 10 } }]]),
+      containerSizeMemory: new Map([["stale", { width: 10, height: 10 }]]),
+      expandedContainers: new Set(["stale"]),
+      pendingFocusContainer: "stale",
+    });
+
     useDashboardStore.getState().setClassDetailView(true);
     expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", activeLayerId: null, projectSymbolViewActive: true, detailLevel: "class", showFunctionsInClassView: false });
+
     useDashboardStore.getState().setClassDetailView(true);
-    expect(useDashboardStore.getState().projectSymbolViewActive).toBe(true);
+    const state = useDashboardStore.getState();
+    expect(state).toMatchObject({
+      navigationLevel: "overview",
+      activeLayerId: null,
+      projectSymbolViewActive: false,
+      detailLevel: "file",
+      showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
+      selectedNodeId: null,
+      focusNodeId: null,
+      pendingFocusContainer: null,
+    });
+    expect(state.containerLayoutCache.size).toBe(0);
+    expect(state.containerSizeMemory.size).toBe(0);
+    expect(state.expandedContainers.size).toBe(0);
   });
 
   it("activates global Functions and toggles back to Classes", () => {
