@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areNodeMeasurementsStable } from "./viewport-measurements";
+import { areNodeMeasurementsStable, areViewportMeasurementsStable } from "./viewport-measurements";
 
 const measurements = [
   { id: "a", width: 320, height: 180, x: 20, y: 40 },
@@ -33,8 +33,6 @@ describe("areNodeMeasurementsStable", () => {
   });
 });
 
-
-import { areViewportMeasurementsStable } from "./viewport-measurements";
 
 describe("areViewportMeasurementsStable", () => {
   const viewport = { width: 1200, height: 800, left: 10, top: 20 };
