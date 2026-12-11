@@ -413,6 +413,134 @@ function useOverviewGraph() {
   return { ...overview, layoutStatus };
 }
 
+// ── Project-wide symbol exploration ────────────────────────────────────
+
+function useProjectSymbolGraph() {
+  const graph = useDashboardStore((s) => s.graph);
+  const filters = useDashboardStore((s) => s.filters);
+  const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
+  const detailLevel = useDashboardStore((s) => s.detailLevel);
+  const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
+  const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
+  const searchResults = useDashboardStore((s) => s.searchResults);
+  const tourHighlightedNodeIds = useDashboardStore((s) => s.tourHighlightedNodeIds);
+  const diffMode = useDashboardStore((s) => s.diffMode);
+  const changedNodeIds = useDashboardStore((s) => s.changedNodeIds);
+  const affectedNodeIds = useDashboardStore((s) => s.affectedNodeIds);
+  const navigateToNodeInLayer = useDashboardStore((s) => s.navigateToNodeInLayer);
+
+  const built = useMemo(() => {
+    if (!graph) return null;
+    const roots = new Set(
+      graph.layers
+        .filter((layer) => matchesLayerFilter(layer.id, filters.layerIds))
+        .flatMap((layer) => layer.nodeIds),
+    );
+    if (roots.size === 0) return null;
+
+    const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
+    const expanded = detailLevel === "file"
+      ? roots
+      : expandCodeHierarchyNodeIds(
+          graph.edges,
+          nodesById,
+          roots,
+          showFunctionsInClassView,
+          selectedNodeId,
+        );
+    const visibleNodes = graph.nodes.filter((node) => {
+      if (!expanded.has(node.id)) return false;
+      if (node.type !== "file" && node.type !== "class" && node.type !== "function") return false;
+      if (node.type === "class" && detailLevel !== "class") return false;
+      if (node.type === "function" && (detailLevel !== "class" || !showFunctionsInClassView)) return false;
+      return matchesNodeFilters(node, filters, nodeTypeFilters);
+    });
+    const visibleIds = new Set(visibleNodes.map((node) => node.id));
+    const visibleEdges = graph.edges.filter((edge) =>
+      visibleIds.has(edge.source)
+      && visibleIds.has(edge.target)
+      && matchesEdgeFilters(edge, filters),
+    );
+    const flowNodes = visibleNodes.map((node) => buildCustomFlowNode(node, {
+      diffMode,
+      changedNodeIds,
+      affectedNodeIds,
+      onNodeClick: navigateToNodeInLayer,
+    }));
+    const flowEdges: Edge[] = visibleEdges.map((edge, index) => ({
+      id: `project-symbol-${index}-${edge.source}-${edge.target}`,
+      source: edge.source,
+      target: edge.target,
+      label: edge.type,
+      style: { stroke: "var(--color-edge)", strokeWidth: 1.25 },
+      labelStyle: { fill: "var(--color-text-secondary)", fontSize: 9 },
+    }));
+    const dims = new Map(flowNodes.map((node) => [
+      node.id,
+      { width: NODE_WIDTH, height: NODE_HEIGHT },
+    ]));
+    return { flowNodes, flowEdges, dims, visibleEdges };
+  }, [
+    graph, filters, nodeTypeFilters, detailLevel, showFunctionsInClassView,
+    selectedNodeId, diffMode, changedNodeIds, affectedNodeIds, navigateToNodeInLayer,
+  ]);
+
+  const [layout, setLayout] = useState<{ nodes: Node[]; edges: Edge[] }>({ nodes: [], edges: [] });
+  const [committedBuilt, setCommittedBuilt] = useState<typeof built>(null);
+  const layoutStatus: "computing" | "ready" = committedBuilt === built ? "ready" : "computing";
+
+  useEffect(() => {
+    if (!built) {
+      setLayout({ nodes: [], edges: [] });
+      setCommittedBuilt(null);
+      return;
+    }
+    const run = createLayoutRunGuard();
+    const baseNodes = built.flowNodes as unknown as Node[];
+    applyElkLayout(nodesToElkInput(baseNodes, built.flowEdges, built.dims), {
+      strict: import.meta.env.DEV,
+      phase: "project-symbols",
+    }).then(({ positioned, issues }) => {
+      if (!run.isCurrent()) return;
+      if (issues.length > 0) useDashboardStore.getState().appendLayoutIssues(issues);
+      setLayout({
+        nodes: mergeElkPositions(baseNodes, positioned),
+        edges: built.flowEdges,
+      });
+      setCommittedBuilt(built);
+    }).catch((error) => {
+      if (!run.isCurrent()) return;
+      console.error("[project symbol ELK] layout failed:", error);
+      setLayout({ nodes: baseNodes, edges: built.flowEdges });
+      setCommittedBuilt(built);
+    });
+    return () => run.cancel();
+  }, [built]);
+
+  const nodes = useMemo(() => {
+    const searchMap = new Map(searchResults.map((result) => [result.nodeId, result.score]));
+    const tourSet = new Set(tourHighlightedNodeIds);
+    return layout.nodes.map((node) => {
+      const data = node.data as CustomFlowNode["data"];
+      const score = searchMap.get(node.id);
+      const selected = node.id === selectedNodeId;
+      return {
+        ...node,
+        zIndex: selected ? 1000 : 0,
+        data: {
+          ...data,
+          isSelected: selected,
+          isHighlighted: score !== undefined,
+          searchScore: score,
+          isTourHighlighted: tourSet.has(node.id),
+        },
+      };
+    });
+  }, [layout.nodes, searchResults, tourHighlightedNodeIds, selectedNodeId]);
+
+  return { nodes, edges: layout.edges, layoutStatus };
+}
+
 // ── Layer detail level: topology (ELK Stage 1) + visual overlay ─────────
 
 interface LayerDetailTopology {
@@ -1588,6 +1716,8 @@ function GraphViewInner() {
   const { preset } = useTheme();
 
   const overviewGraph = useOverviewGraph();
+  const projectSymbolGraph = useProjectSymbolGraph();
+  const projectSymbolViewActive = useDashboardStore((s) => s.projectSymbolViewActive);
   const detailGraph = useLayerDetailGraph();
 
   const {
@@ -1598,7 +1728,9 @@ function GraphViewInner() {
     layoutStatus,
     stage2Pending,
   } = navigationLevel === "overview"
-    ? { ...overviewGraph, nodeToContainer: undefined, containerIds: undefined, stage2Pending: false }
+    ? projectSymbolViewActive
+      ? { ...projectSymbolGraph, nodeToContainer: undefined, containerIds: undefined, stage2Pending: false }
+      : { ...overviewGraph, nodeToContainer: undefined, containerIds: undefined, stage2Pending: false }
     : detailGraph;
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -1935,7 +2067,11 @@ function GraphViewInner() {
   const onNodeClick = useCallback(
     (_: React.MouseEvent, node: { id: string }) => {
       if (navigationLevel === "overview") {
-        drillIntoLayer(node.id);
+        if (projectSymbolViewActive) {
+          useDashboardStore.getState().navigateToNodeInLayer(node.id);
+        } else {
+          drillIntoLayer(node.id);
+        }
       } else if (node.id.startsWith("portal:")) {
         const targetLayerId = node.id.replace("portal:", "");
         drillIntoLayer(targetLayerId);
@@ -1943,7 +2079,7 @@ function GraphViewInner() {
         selectNode(node.id);
       }
     },
-    [navigationLevel, drillIntoLayer, selectNode],
+    [navigationLevel, projectSymbolViewActive, drillIntoLayer, selectNode],
   );
 
   const onPaneClick = useCallback(() => {

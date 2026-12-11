@@ -207,6 +207,8 @@ interface DashboardStore {
   // Detail level: "file" shows files; "class" shows files + classes,
   // with optional functions and their real containment/call relationships.
   detailLevel: DetailLevel;
+  /** Explicitly distinguishes global symbol exploration from the initial layer overview. */
+  projectSymbolViewActive: boolean;
   setDetailLevel: (level: DetailLevel) => void;
   setClassDetailView: (hasClasses: boolean) => void;
   showFunctionsInClassView: boolean;
@@ -418,14 +420,15 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     }),
 
   detailLevel: "file",
+  projectSymbolViewActive: false,
   setDetailLevel: (level) =>
     set((state) => {
-      if (
-        (state.persona === "non-technical" && level === "class") ||
-        state.detailLevel === level
-      ) return state;
+      if (state.persona === "non-technical" && level === "class") return state;
+      const activateProjectView = state.navigationLevel === "overview" && state.activeLayerId === null;
+      if (state.detailLevel === level && (!activateProjectView || state.projectSymbolViewActive)) return state;
       return {
         detailLevel: level,
+        projectSymbolViewActive: activateProjectView,
         // A manual detail-level change leaves the temporary layer overview context.
         functionsReturnLayerOverviewId: null,
         // Detail level changes which nodes are visible; cached positions stale.
@@ -442,18 +445,13 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => {
       if (state.persona === "non-technical" || !hasClasses) return state;
 
-      // A collapsed, single-layer overview must enter that layer before
-      // class nodes can be rendered. Keep the overview context for FN exit.
       if (state.navigationLevel === "overview" && state.activeLayerId === null) {
-        if (state.filters.layerIds.size !== 1) return state;
-        const [layerId] = state.filters.layerIds;
-        if (!state.graph?.layers.some((layer) => layer.id === layerId)) return state;
+        if (state.detailLevel === "class" && state.projectSymbolViewActive && !state.showFunctionsInClassView) return state;
         return {
-          navigationLevel: "layer-detail",
-          activeLayerId: layerId,
           detailLevel: "class",
+          projectSymbolViewActive: true,
           showFunctionsInClassView: false,
-          functionsReturnLayerOverviewId: layerId,
+          functionsReturnLayerOverviewId: null,
           selectedNodeId: null,
           focusNodeId: null,
           containerLayoutCache: new Map(),
@@ -483,6 +481,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
         return {
           detailLevel: "file",
+          projectSymbolViewActive: false,
           showFunctionsInClassView: false,
           functionsReturnLayerOverviewId: null,
           containerLayoutCache: new Map(),
@@ -519,13 +518,20 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => {
       if (state.persona === "non-technical") return state;
 
-      // A filtered overview with several layer clusters has no unique context
-      // to expand or restore, so FN must leave that view untouched.
-      if (
-        state.navigationLevel === "overview"
-        && state.activeLayerId === null
-        && state.filters.layerIds.size > 1
-      ) return state;
+      if (state.navigationLevel === "overview" && state.activeLayerId === null) {
+        return {
+          detailLevel: "class",
+          projectSymbolViewActive: true,
+          showFunctionsInClassView: !state.showFunctionsInClassView,
+          functionsReturnLayerOverviewId: null,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
 
       if (
         state.functionsReturnLayerOverviewId
@@ -536,6 +542,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
           navigationLevel: "overview",
           activeLayerId: null,
           detailLevel: "file",
+          projectSymbolViewActive: false,
           showFunctionsInClassView: false,
           functionsReturnLayerOverviewId: null,
           selectedNodeId: null,
@@ -625,6 +632,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       filters: { ...get().filters, layerIds: new Set() },
       navigationLevel: "overview",
       detailLevel: "file",
+      projectSymbolViewActive: false,
+      projectSymbolViewActive: false,
       showFunctionsInClassView: false,
       functionsReturnLayerOverviewId: null,
       activeLayerId: null,
@@ -745,6 +754,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       };
       set({
         ...layerNav,
+        projectSymbolViewActive: false,
         selectedNodeId: nodeId,
         focusNodeId: null,
         detailLevel: nextDetailLevel,
@@ -796,6 +806,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set({
       selectedNodeId: targetId,
       nodeHistory: newHistory,
+      projectSymbolViewActive: false,
       ...layerNav,
       ...layerResetIfChanged(layerNav, activeLayerId),
     });
@@ -813,6 +824,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       };
       set({
         ...layerNav,
+        projectSymbolViewActive: false,
         selectedNodeId: prevNodeId,
         nodeHistory: newHistory,
         ...layerResetIfChanged(layerNav, activeLayerId),
@@ -829,6 +841,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set({
       navigationLevel: "layer-detail",
       activeLayerId: layerId,
+      projectSymbolViewActive: false,
       selectedNodeId: null,
       detailLevel: "file",
       showFunctionsInClassView: false,
@@ -873,6 +886,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => ({
       navigationLevel: "overview",
       detailLevel: "file",
+      projectSymbolViewActive: false,
       showFunctionsInClassView: false,
       activeLayerId: null,
       selectedNodeId: null,

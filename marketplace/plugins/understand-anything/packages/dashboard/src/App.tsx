@@ -323,9 +323,10 @@ function DashboardContent({
   const setClassDetailView = useDashboardStore((s) => s.setClassDetailView);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const toggleFunctionsView = useDashboardStore((s) => s.toggleFunctionsView);
+  const filters = useDashboardStore((s) => s.filters);
   const codeSymbolAvailability = useMemo(
-    () => getLayerCodeSymbolAvailability(graph, activeLayerId, selectedLayerIds),
-    [graph, activeLayerId, selectedLayerIds],
+    () => getLayerCodeSymbolAvailability(graph, activeLayerId, selectedLayerIds, filters, nodeTypeFilters),
+    [graph, activeLayerId, selectedLayerIds, filters, nodeTypeFilters],
   );
   const handleFunctionsToggle = useCallback(() => {
     if (!codeSymbolAvailability.hasFunctions || isOverviewPersona) return;

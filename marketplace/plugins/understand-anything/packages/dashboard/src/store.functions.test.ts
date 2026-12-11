@@ -147,3 +147,92 @@ describe("FN toggle from a collapsed layer overview", () => {
     expect(useDashboardStore.getState().filters.layerIds).toEqual(before.filters.layerIds);
   });
 });
+
+const makeProjectGraph = (): KnowledgeGraph => ({
+  project: { name: "Test", rootPath: "." },
+  nodes: [
+    { id: "file:alpha", type: "file", name: "alpha.ts" },
+    { id: "class:alpha", type: "class", name: "Alpha", filePath: "alpha.ts" },
+    { id: "function:alpha", type: "function", name: "run", filePath: "alpha.ts" },
+    { id: "file:beta", type: "file", name: "beta.ts" },
+    { id: "class:beta", type: "class", name: "Beta", filePath: "beta.ts" },
+    { id: "function:beta", type: "function", name: "execute", filePath: "beta.ts" },
+  ],
+  edges: [
+    { source: "file:alpha", target: "class:alpha", type: "contains" },
+    { source: "class:alpha", target: "function:alpha", type: "contains" },
+    { source: "file:beta", target: "class:beta", type: "contains" },
+    { source: "class:beta", target: "function:beta", type: "contains" },
+  ],
+  layers: [
+    { id: "layer:alpha", name: "Alpha", nodeIds: ["file:alpha"] },
+    { id: "layer:beta", name: "Beta", nodeIds: ["file:beta"] },
+  ],
+}) as unknown as KnowledgeGraph;
+
+describe("project and layer symbol view transitions", () => {
+  beforeEach(() => {
+    useDashboardStore.setState({
+      graph: makeProjectGraph(),
+      nodeIdToLayerId: new Map([["class:beta", "layer:beta"]]),
+      persona: "experienced",
+      navigationLevel: "overview",
+      activeLayerId: null,
+      detailLevel: "file",
+      projectSymbolViewActive: false,
+      showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
+      selectedNodeId: null,
+      focusNodeId: null,
+      filters: { ...useDashboardStore.getState().filters, layerIds: new Set() },
+      containerLayoutCache: new Map(),
+      containerSizeMemory: new Map(),
+      expandedContainers: new Set(),
+      pendingFocusContainer: null,
+    });
+  });
+
+  it("preserves the initial layer overview until Files is explicitly selected", () => {
+    expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", projectSymbolViewActive: false });
+    useDashboardStore.getState().setDetailLevel("file");
+    expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", projectSymbolViewActive: true, detailLevel: "file" });
+  });
+
+  it("activates global Classes across the project without drilling into a layer", () => {
+    useDashboardStore.getState().setClassDetailView(true);
+    expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", activeLayerId: null, projectSymbolViewActive: true, detailLevel: "class", showFunctionsInClassView: false });
+    useDashboardStore.getState().setClassDetailView(true);
+    expect(useDashboardStore.getState().projectSymbolViewActive).toBe(true);
+  });
+
+  it("activates global Functions and toggles back to Classes", () => {
+    useDashboardStore.getState().toggleFunctionsView(true);
+    expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", projectSymbolViewActive: true, detailLevel: "class", showFunctionsInClassView: true });
+    useDashboardStore.getState().toggleFunctionsView(true);
+    expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", projectSymbolViewActive: true, detailLevel: "class", showFunctionsInClassView: false });
+  });
+
+  it("keeps symbol exploration scoped to an active layer", () => {
+    useDashboardStore.getState().drillIntoLayer("layer:alpha");
+    useDashboardStore.getState().setClassDetailView(true);
+    expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "layer-detail", activeLayerId: "layer:alpha", projectSymbolViewActive: false, detailLevel: "class" });
+    useDashboardStore.getState().toggleFunctionsView(true);
+    expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "layer-detail", activeLayerId: "layer:alpha", projectSymbolViewActive: false, showFunctionsInClassView: true });
+  });
+
+  it("keeps Classes and Functions unavailable in the non-technical persona", () => {
+    useDashboardStore.setState({ persona: "non-technical" });
+    useDashboardStore.getState().setClassDetailView(true);
+    useDashboardStore.getState().toggleFunctionsView(true);
+    expect(useDashboardStore.getState()).toMatchObject({ navigationLevel: "overview", projectSymbolViewActive: false, detailLevel: "file", showFunctionsInClassView: false });
+  });
+
+  it("leaves project-wide mode when drilling into a layer or navigating to a symbol", () => {
+    useDashboardStore.getState().setDetailLevel("file");
+    useDashboardStore.getState().drillIntoLayer("layer:alpha");
+    expect(useDashboardStore.getState().projectSymbolViewActive).toBe(false);
+    useDashboardStore.setState({ navigationLevel: "overview", activeLayerId: null, projectSymbolViewActive: true });
+    useDashboardStore.getState().navigateToNodeInLayer("class:beta");
+    expect(useDashboardStore.getState()).toMatchObject({ projectSymbolViewActive: false, navigationLevel: "layer-detail" });
+  });
+});

@@ -94,6 +94,8 @@ export function getLayerCodeSymbolAvailability(
   graph: KnowledgeGraph | null,
   layerId: string | null,
   selectedLayerIds?: ReadonlySet<string>,
+  activeFilters?: FilterState,
+  categoryFilters?: Record<NodeCategory, boolean>,
 ): LayerCodeSymbolAvailability {
   if (!graph) return { hasClasses: false, hasFunctions: false };
 
@@ -101,46 +103,26 @@ export function getLayerCodeSymbolAvailability(
     ? graph.layers.filter((layer) => layer.id === layerId)
     : selectedLayerIds && selectedLayerIds.size > 0
       ? graph.layers.filter((layer) => selectedLayerIds.has(layer.id))
-      : null;
-
-  if (!selectedLayers) {
-    return {
-      hasClasses: graph.nodes.some((node) => node.type === "class"),
-      hasFunctions: graph.nodes.some((node) => node.type === "function"),
-    };
-  }
-
-  const roots = selectedLayers.flatMap((layer) => layer.nodeIds);
-  if (roots.length === 0) return { hasClasses: false, hasFunctions: false };
+      : graph.layers;
+  const roots = new Set(selectedLayers.flatMap((layer) => layer.nodeIds));
+  if (roots.size === 0) return { hasClasses: false, hasFunctions: false };
 
   const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
-  const childrenByParent = new Map<string, string[]>();
-  for (const edge of graph.edges) {
-    if (edge.type !== "contains") continue;
-    const children = childrenByParent.get(edge.source) ?? [];
-    children.push(edge.target);
-    childrenByParent.set(edge.source, children);
-  }
-
-  const visited = new Set(roots);
-  const queue = [...roots];
-  let hasClasses = roots.some((id) => nodesById.get(id)?.type === "class");
-  let hasFunctions = roots.some((id) => nodesById.get(id)?.type === "function");
-  for (let index = 0; index < queue.length; index++) {
-    for (const childId of childrenByParent.get(queue[index]) ?? []) {
-      if (visited.has(childId)) continue;
-      visited.add(childId);
-      const child = nodesById.get(childId);
-      if (!child) continue;
-      if (child.type === "class") hasClasses = true;
-      if (child.type === "function") hasFunctions = true;
-      queue.push(childId);
-    }
-  }
-
-  return { hasClasses, hasFunctions };
+  const expanded = expandCodeHierarchyNodeIds(
+    graph.edges,
+    nodesById,
+    roots,
+    true,
+  );
+  const eligible = graph.nodes.filter((node) =>
+    expanded.has(node.id)
+    && (!activeFilters || !categoryFilters || matchesNodeFilters(node, activeFilters, categoryFilters)),
+  );
+  return {
+    hasClasses: eligible.some((node) => node.type === "class"),
+    hasFunctions: eligible.some((node) => node.type === "function"),
+  };
 }
-
 /**
  * Expand the code hierarchy from layer roots using real "contains" edges.
  * Files remain roots; classes are included at class detail, and functions
