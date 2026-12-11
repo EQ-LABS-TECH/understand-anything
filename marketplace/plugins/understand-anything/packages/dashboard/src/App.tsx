@@ -740,29 +740,7 @@ function DashboardContent({
         </div>
 
         {/* Right — fixed actions */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          <FilterPanel />
-          <ExportMenu />
-          <button
-            onClick={togglePathFinder}
-            className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-sm bg-elevated text-text-secondary hover:text-text-primary transition-colors"
-            title={t.pathFinder.title}
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-              />
-            </svg>
-            <span className="hidden md:inline">{t.common.path}</span>
-          </button>
+        <div className="flex items-center shrink-0">
           <ThemePicker />
           <button
             onClick={() => setShowKeyboardHelp(true)}
@@ -786,8 +764,24 @@ function DashboardContent({
         </div>
       </header>
 
-      {/* Search */}
-      <SearchBar />
+      {/* Search and graph actions */}
+      <div className="flex items-center gap-2 px-3 sm:px-4 bg-surface border-b border-border-subtle min-w-0">
+        <SearchBar />
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <FilterPanel />
+          <ExportMenu />
+          <button
+            onClick={togglePathFinder}
+            className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-sm bg-elevated text-text-secondary hover:text-text-primary transition-colors"
+            title={t.pathFinder.title}
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            <span className="hidden md:inline">{t.common.path}</span>
+          </button>
+        </div>
+      </div>
 
       {/* Graph freshness warning banner */}
       {!loadError && <StalenessBanner freshness={graphFreshness} />}
