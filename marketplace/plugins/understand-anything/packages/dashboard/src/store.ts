@@ -369,7 +369,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   currentTourStep: 0,
   tourHighlightedNodeIds: [],
 
-  persona: "junior",
+  persona: "non-technical",
 
   diffMode: false,
   changedNodeIds: new Set<string>(),
