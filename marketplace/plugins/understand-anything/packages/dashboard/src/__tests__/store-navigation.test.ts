@@ -163,6 +163,40 @@ describe("project overview file-only controls", () => {
   );
 });
 
+describe("global All projection state", () => {
+  it("activates All only at the project root and clears it when entering a layer", () => {
+    useDashboardStore.getState().setPersona("junior");
+    useDashboardStore.getState().setGraph(graph());
+    useDashboardStore.getState().setProjectAllViewActive(true, true);
+
+    expect(useDashboardStore.getState().projectAllViewActive).toBe(true);
+    expect(useDashboardStore.getState().projectSymbolViewActive).toBe(true);
+
+    useDashboardStore.getState().drillIntoLayer("layer:a");
+    expect(useDashboardStore.getState().projectAllViewActive).toBe(false);
+  });
+
+  it("does not activate All in Overview persona or when no compatible nodes exist", () => {
+    useDashboardStore.getState().setGraph(graph());
+    useDashboardStore.getState().setProjectAllViewActive(true, true);
+    expect(useDashboardStore.getState().projectAllViewActive).toBe(false);
+
+    useDashboardStore.getState().setPersona("junior");
+    useDashboardStore.getState().setProjectAllViewActive(true, false);
+    expect(useDashboardStore.getState().projectAllViewActive).toBe(false);
+  });
+
+  it("clears All when selecting the individual Files projection", () => {
+    useDashboardStore.getState().setPersona("junior");
+    useDashboardStore.getState().setGraph(graph());
+    useDashboardStore.getState().setProjectAllViewActive(true, true);
+    useDashboardStore.getState().setDetailLevel("file");
+
+    expect(useDashboardStore.getState().projectAllViewActive).toBe(false);
+    expect(useDashboardStore.getState().projectSymbolViewActive).toBe(false);
+  });
+});
+
 describe("store layer navigation container cache resets", () => {
   it("re-runs the current query when switching to exact search mode", () => {
     const fileNode: GraphNode = {

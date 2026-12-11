@@ -330,11 +330,20 @@ function DashboardContent({
   );
   const navigationLevel = useDashboardStore((s) => s.navigationLevel);
   const projectSymbolViewActive = useDashboardStore((s) => s.projectSymbolViewActive);
+  const projectAllViewActive = useDashboardStore((s) => s.projectAllViewActive);
+  const setProjectAllViewActive = useDashboardStore((s) => s.setProjectAllViewActive);
+  const isProjectRoot = navigationLevel === "overview" && activeLayerId === null;
+  const hasAllElements =
+    codeSymbolAvailability.hasFiles
+    || codeSymbolAvailability.hasClasses
+    || codeSymbolAvailability.hasFunctions;
   // The selected control must reflect the actual graph projection, not a
   // separate component-local state that can remain highlighted after toggling
   // back to the overview.
-  const selectedDetailControl = projectSymbolViewActive
-    ? showFunctionsInClassView
+  const selectedDetailControl = projectAllViewActive
+    ? "all"
+    : projectSymbolViewActive
+      ? showFunctionsInClassView
       ? "functions"
       : detailLevel === "class"
         ? "class"
@@ -675,6 +684,22 @@ function DashboardContent({
                 >
                   {t.detailLevel.fn}
                 </button>
+                {isProjectRoot && (
+                  <button
+                    type="button"
+                    onClick={() => setProjectAllViewActive(true, hasAllElements)}
+                    disabled={isOverviewPersona || !hasAllElements}
+                    aria-pressed={projectAllViewActive}
+                    title="Show all files, classes, and functions"
+                    className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                      selectedDetailControl === "all"
+                        ? "border-accent/50 bg-accent/10 text-accent"
+                        : "border-border-medium bg-elevated text-text-muted hover:text-text-secondary"
+                    }`}
+                  >
+                    All
+                  </button>
+                )}
               </>
             )}
             <div className="flex items-center gap-1">

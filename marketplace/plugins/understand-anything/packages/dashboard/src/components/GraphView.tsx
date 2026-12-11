@@ -423,6 +423,7 @@ function useProjectSymbolGraph() {
   const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const detailLevel = useDashboardStore((s) => s.detailLevel);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
+  const projectAllViewActive = useDashboardStore((s) => s.projectAllViewActive);
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const searchResults = useDashboardStore((s) => s.searchResults);
   const tourHighlightedNodeIds = useDashboardStore((s) => s.tourHighlightedNodeIds);
@@ -438,40 +439,67 @@ function useProjectSymbolGraph() {
         .filter((layer) => matchesLayerFilter(layer.id, filters.layerIds))
         .flatMap((layer) => layer.nodeIds),
     );
-    if (roots.size === 0) return null;
+    if (roots.size === 0 && !(projectAllViewActive && filters.layerIds.size === 0)) return null;
 
     const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
-    const selectedSymbolType = detailLevel === "file"
-      ? "file"
-      : showFunctionsInClassView ? "function" : "class";
+    const selectedSymbolType = projectAllViewActive
+      ? "all"
+      : detailLevel === "file"
+        ? "file"
+        : showFunctionsInClassView ? "function" : "class";
     const expanded = selectedSymbolType === "file"
       ? roots
-      : expandCodeHierarchyNodeIds(
-          graph.edges,
-          nodesById,
-          roots,
-          showFunctionsInClassView,
-          selectedNodeId,
-        );
+      : selectedSymbolType === "all" && filters.layerIds.size === 0
+        ? new Set(graph.nodes.map((node) => node.id))
+        : expandCodeHierarchyNodeIds(
+            graph.edges,
+            nodesById,
+            roots,
+            selectedSymbolType === "all" || showFunctionsInClassView,
+            selectedNodeId,
+          );
+    if (selectedSymbolType === "all" && filters.layerIds.size > 0) {
+      const normalizeFilePath = (filePath: string) =>
+        filePath.replace(/\\/g, "/").replace(/^\.\//, "");
+      const rootFilePaths = new Set(
+        graph.nodes
+          .filter((node) => roots.has(node.id) && node.type === "file" && node.filePath)
+          .map((node) => normalizeFilePath(node.filePath!)),
+      );
+      for (const node of graph.nodes) {
+        if (
+          (node.type === "class" || node.type === "function")
+          && node.filePath
+          && rootFilePaths.has(normalizeFilePath(node.filePath))
+        ) expanded.add(node.id);
+      }
+    }
     const selectedFileNeighborhood = selectedSymbolType === "file" && selectedNodeId
       ? getRelatedFileNodeIds(graph.edges, nodesById, selectedNodeId)
       : null;
-    const selectedSymbolNeighborhood = selectedSymbolType !== "file" && selectedNodeId
+    const selectedSymbolNeighborhood =
+      (selectedSymbolType === "class" || selectedSymbolType === "function") && selectedNodeId
       ? getRelatedSymbolNodeIds(graph.edges, nodesById, selectedNodeId, selectedSymbolType)
       : null;
-    const visibleNodes = graph.nodes.filter((node) =>
-      expanded.has(node.id)
-      && (!selectedFileNeighborhood || selectedFileNeighborhood.has(node.id))
-      && (!selectedSymbolNeighborhood || selectedSymbolNeighborhood.has(node.id))
-      && node.type === selectedSymbolType
-      && matchesNodeFilters(node, filters, nodeTypeFilters),
-    );
+    const visibleNodes = graph.nodes.filter((node) => {
+      const matchesProjection = selectedSymbolType === "all"
+        ? node.type === "file" || node.type === "class" || node.type === "function"
+        : node.type === selectedSymbolType;
+      return expanded.has(node.id)
+        && (!selectedFileNeighborhood || selectedFileNeighborhood.has(node.id))
+        && (!selectedSymbolNeighborhood || selectedSymbolNeighborhood.has(node.id))
+        && matchesProjection
+        && matchesNodeFilters(node, filters, nodeTypeFilters);
+    });
     const visibleIds = new Set(visibleNodes.map((node) => node.id));
-    const visibleEdges = graph.edges.filter((edge) =>
+    const matchingEdges = graph.edges.filter((edge) =>
       visibleIds.has(edge.source)
       && visibleIds.has(edge.target)
       && matchesEdgeFilters(edge, filters),
     );
+    const visibleEdges = selectedSymbolType === "all"
+      ? [...new Map(matchingEdges.map((edge) => [edge.source + "|" + edge.target + "|" + edge.type, edge])).values()]
+      : matchingEdges;
     const flowNodes = visibleNodes.map((node) => buildCustomFlowNode(node, {
       diffMode,
       changedNodeIds,
@@ -493,7 +521,7 @@ function useProjectSymbolGraph() {
     return { flowNodes, flowEdges, dims, visibleEdges };
   }, [
     graph, filters, nodeTypeFilters, detailLevel, showFunctionsInClassView,
-    selectedNodeId, diffMode, changedNodeIds, affectedNodeIds,
+    projectAllViewActive, selectedNodeId, diffMode, changedNodeIds, affectedNodeIds,
   ]);
 
   const [layout, setLayout] = useState<{ nodes: Node[]; edges: Edge[] }>({ nodes: [], edges: [] });

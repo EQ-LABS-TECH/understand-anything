@@ -82,6 +82,7 @@ export function filterKnowledgeGraph(
 }
 
 export interface LayerCodeSymbolAvailability {
+  hasFiles: boolean;
   hasClasses: boolean;
   hasFunctions: boolean;
 }
@@ -97,7 +98,7 @@ export function getLayerCodeSymbolAvailability(
   activeFilters?: FilterState,
   categoryFilters?: Record<NodeCategory, boolean>,
 ): LayerCodeSymbolAvailability {
-  if (!graph) return { hasClasses: false, hasFunctions: false };
+  if (!graph) return { hasFiles: false, hasClasses: false, hasFunctions: false };
 
   const hasLayerScope = layerId !== null || (selectedLayerIds !== undefined && selectedLayerIds.size > 0);
   const eligibleByFilter = (node: GraphNode) =>
@@ -108,6 +109,7 @@ export function getLayerCodeSymbolAvailability(
   if (!hasLayerScope) {
     const eligible = graph.nodes.filter(eligibleByFilter);
     return {
+      hasFiles: eligible.some((node) => node.type === "file"),
       hasClasses: eligible.some((node) => node.type === "class"),
       hasFunctions: eligible.some((node) => node.type === "function"),
     };
@@ -117,12 +119,13 @@ export function getLayerCodeSymbolAvailability(
     ? graph.layers.filter((layer) => layer.id === layerId)
     : graph.layers.filter((layer) => selectedLayerIds?.has(layer.id));
   const roots = new Set(selectedLayers.flatMap((layer) => layer.nodeIds));
-  if (roots.size === 0) return { hasClasses: false, hasFunctions: false };
+  if (roots.size === 0) return { hasFiles: false, hasClasses: false, hasFunctions: false };
 
   const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
   const expanded = expandCodeHierarchyNodeIds(graph.edges, nodesById, roots, true);
   const eligible = graph.nodes.filter((node) => expanded.has(node.id) && eligibleByFilter(node));
   return {
+    hasFiles: eligible.some((node) => node.type === "file"),
     hasClasses: eligible.some((node) => node.type === "class"),
     hasFunctions: eligible.some((node) => node.type === "function"),
   };
