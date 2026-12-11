@@ -425,7 +425,19 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => {
       if (state.persona === "non-technical" && level === "class") return state;
       const activateProjectView = state.navigationLevel === "overview" && state.activeLayerId === null;
-      if (state.detailLevel === level && (!activateProjectView || state.projectSymbolViewActive)) return state;
+      if (state.detailLevel === level && !activateProjectView) return state;
+      if (state.detailLevel === level && activateProjectView && state.projectSymbolViewActive) {
+        return {
+          projectSymbolViewActive: false,
+          selectedNodeId: null,
+          focusNodeId: null,
+          functionsReturnLayerOverviewId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
       return {
         detailLevel: level,
         projectSymbolViewActive: activateProjectView,
