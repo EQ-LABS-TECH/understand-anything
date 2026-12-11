@@ -693,7 +693,7 @@ function DashboardContent({
                     title="Show all files, classes, and functions"
                     className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       selectedDetailControl === "all"
-                        ? "border-accent/50 bg-accent/10 text-accent"
+                        ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
                         : "border-border-medium bg-elevated text-text-muted hover:text-text-secondary"
                     }`}
                   >
