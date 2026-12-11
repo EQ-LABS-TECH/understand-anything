@@ -302,6 +302,23 @@ describe("project and layer symbol view transitions", () => {
     });
   });
 
+  it("returns from project-wide Files to the initial overview through the Project breadcrumb", () => {
+    useDashboardStore.getState().setDetailLevel("file");
+
+    expect(useDashboardStore.getState().projectSymbolViewActive).toBe(true);
+
+    useDashboardStore.getState().navigateToOverview();
+
+    const state = useDashboardStore.getState();
+    expect(state).toMatchObject({
+      navigationLevel: "overview",
+      activeLayerId: null,
+      projectSymbolViewActive: false,
+      detailLevel: "file",
+    });
+    expect(state.filters.layerIds.size).toBe(0);
+  });
+
   it("keeps symbol exploration scoped to an active layer", () => {
     useDashboardStore.getState().drillIntoLayer("layer:alpha");
     useDashboardStore.getState().setClassDetailView(true);

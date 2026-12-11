@@ -968,6 +968,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => ({
       navigationLevel: "overview",
       detailLevel: "file",
+      projectSymbolViewActive: false,
       showFunctionsInClassView: false,
       functionsReturnLayerOverviewId: null,
       activeLayerId: null,
