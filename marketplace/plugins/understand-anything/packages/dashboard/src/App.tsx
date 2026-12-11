@@ -328,10 +328,12 @@ function DashboardContent({
     () => getLayerCodeSymbolAvailability(graph, activeLayerId, selectedLayerIds, filters, nodeTypeFilters),
     [graph, activeLayerId, selectedLayerIds, filters, nodeTypeFilters],
   );
+  const [selectedDetailControl, setSelectedDetailControl] = useState<"file" | "class" | "functions" | null>(null);
   const handleFunctionsToggle = useCallback(() => {
     if (!codeSymbolAvailability.hasFunctions || isOverviewPersona) return;
+    setSelectedDetailControl(showFunctionsInClassView ? "class" : "functions");
     toggleFunctionsView(codeSymbolAvailability.hasClasses);
-  }, [codeSymbolAvailability, isOverviewPersona, toggleFunctionsView]);
+  }, [codeSymbolAvailability, isOverviewPersona, showFunctionsInClassView, toggleFunctionsView]);
   useEffect(() => {
     if (
       detailLevel === "class"
@@ -616,10 +618,13 @@ function DashboardContent({
                 <div className="flex items-center bg-elevated rounded-lg p-0.5">
                   <button
                     type="button"
-                    onClick={() => setDetailLevel("file")}
+                    onClick={() => {
+                      setSelectedDetailControl("file");
+                      setDetailLevel("file");
+                    }}
                     title={t.detailLevel.filesTitle}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                      detailLevel === "file"
+                      selectedDetailControl === "file"
                         ? "bg-accent/20 text-accent"
                         : "text-text-muted hover:text-text-secondary"
                     }`}
@@ -628,11 +633,14 @@ function DashboardContent({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setClassDetailView(codeSymbolAvailability.hasClasses)}
+                    onClick={() => {
+                      setSelectedDetailControl("class");
+                      setClassDetailView(codeSymbolAvailability.hasClasses);
+                    }}
                     disabled={isOverviewPersona || !codeSymbolAvailability.hasClasses}
                     title={t.detailLevel.classesTitle}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                      detailLevel === "class" && codeSymbolAvailability.hasClasses
+                      selectedDetailControl === "class" && codeSymbolAvailability.hasClasses
                         ? "bg-accent/20 text-accent"
                         : "text-text-muted hover:text-text-secondary"
                     }`}
@@ -646,7 +654,7 @@ function DashboardContent({
                   title={t.detailLevel.fnTitle}
                   disabled={isOverviewPersona || !codeSymbolAvailability.hasFunctions}
                   className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                    showFunctionsInClassView
+                    selectedDetailControl === "functions"
                       ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
                       : "border-border-medium bg-elevated text-text-muted hover:text-text-secondary"
                   }`}
