@@ -834,15 +834,31 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   selectNode: (nodeId) => {
-    const { selectedNodeId, nodeHistory } = get();
+    const { selectedNodeId, nodeHistory, nodesById } = get();
+    const previousNode = selectedNodeId ? nodesById.get(selectedNodeId) : undefined;
+    const nextNode = nodeId ? nodesById.get(nodeId) : undefined;
+    const changesFileScope = previousNode?.type === "file" || nextNode?.type === "file";
+    const fileScopeReset = changesFileScope
+      ? {
+          // A selected file changes the structural graph rendered inside its
+          // layer. Never reuse Stage 2 child positions or container dimensions
+          // across that projection boundary (including when ESC clears it).
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set<string>(),
+          pendingFocusContainer: null,
+        }
+      : {};
+
     if (nodeId && selectedNodeId && nodeId !== selectedNodeId) {
       // Push current node to history before navigating away
       set({
         selectedNodeId: nodeId,
         nodeHistory: [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY),
+        ...fileScopeReset,
       });
     } else {
-      set({ selectedNodeId: nodeId });
+      set({ selectedNodeId: nodeId, ...fileScopeReset });
     }
   },
 
