@@ -56,6 +56,7 @@ import { computeLayerStats } from "../utils/layerStats";
 import {
   expandCodeHierarchyNodeIds,
   getRelatedFileNodeIds,
+  getRelatedSymbolNodeIds,
   filterClassDetailNodes,
   filterKnowledgeGraph,
   filterLayerConnectionsGraph,
@@ -455,9 +456,13 @@ function useProjectSymbolGraph() {
     const selectedFileNeighborhood = selectedSymbolType === "file" && selectedNodeId
       ? getRelatedFileNodeIds(graph.edges, nodesById, selectedNodeId)
       : null;
+    const selectedSymbolNeighborhood = selectedSymbolType !== "file" && selectedNodeId
+      ? getRelatedSymbolNodeIds(graph.edges, nodesById, selectedNodeId, selectedSymbolType)
+      : null;
     const visibleNodes = graph.nodes.filter((node) =>
       expanded.has(node.id)
       && (!selectedFileNeighborhood || selectedFileNeighborhood.has(node.id))
+      && (!selectedSymbolNeighborhood || selectedSymbolNeighborhood.has(node.id))
       && node.type === selectedSymbolType
       && matchesNodeFilters(node, filters, nodeTypeFilters),
     );
