@@ -2014,7 +2014,7 @@ function GraphViewInner() {
             duration: fitOptions.duration,
           },
           measurementStableFrames: stableFrames,
-          containerStableFrames,
+          stableContainerFrames,
         });
 
         if (!viewportFitRun.consume(generation)) return;
