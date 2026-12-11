@@ -424,6 +424,14 @@ function DashboardContent({
           } else if (state.projectAllViewActive || state.projectSymbolViewActive) {
             // Global FILES / CLASSES / FN projections return to the project overview.
             state.setProjectAllViewActive(false, false);
+            // Escape also releases the browser focus ring from the projection control.
+            const focusedElement = document.activeElement;
+            if (
+              focusedElement instanceof HTMLElement &&
+              focusedElement.hasAttribute("data-projection-control")
+            ) {
+              focusedElement.blur();
+            }
           } else if (state.selectedNodeId) {
             if (state.nodeHistory.length > 0) {
               state.goBackNode();
@@ -650,6 +658,7 @@ function DashboardContent({
                 <div className="flex items-center bg-elevated rounded-lg p-0.5">
                   <button
                     type="button"
+                    data-projection-control
                     onClick={() => {
                       setDetailLevel("file");
                     }}
@@ -664,6 +673,7 @@ function DashboardContent({
                   </button>
                   <button
                     type="button"
+                    data-projection-control
                     onClick={() => {
                       setClassDetailView(codeSymbolAvailability.hasClasses);
                     }}
@@ -680,6 +690,7 @@ function DashboardContent({
                 </div>
                 <button
                   type="button"
+                    data-projection-control
                   onClick={handleFunctionsToggle}
                   title={t.detailLevel.fnTitle}
                   disabled={isOverviewPersona || !codeSymbolAvailability.hasFunctions}
@@ -694,6 +705,7 @@ function DashboardContent({
                 {isProjectRoot && (
                   <button
                     type="button"
+                    data-projection-control
                     onClick={() => setProjectAllViewActive(!projectAllViewActive, hasAllElements)}
                     disabled={isOverviewPersona || !hasAllElements}
                     aria-pressed={projectAllViewActive}
