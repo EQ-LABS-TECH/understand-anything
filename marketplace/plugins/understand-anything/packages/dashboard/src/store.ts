@@ -481,7 +481,20 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
             };
           }
         }
-        if (state.detailLevel === "class" && state.projectSymbolViewActive && !state.showFunctionsInClassView) return state;
+        if (state.detailLevel === "class" && state.projectSymbolViewActive && !state.showFunctionsInClassView) {
+          return {
+            detailLevel: "file",
+            projectSymbolViewActive: false,
+            showFunctionsInClassView: false,
+            functionsReturnLayerOverviewId: null,
+            selectedNodeId: null,
+            focusNodeId: null,
+            containerLayoutCache: new Map(),
+            containerSizeMemory: new Map(),
+            expandedContainers: new Set(),
+            pendingFocusContainer: null,
+          };
+        }
         return {
           detailLevel: "class",
           projectSymbolViewActive: true,
