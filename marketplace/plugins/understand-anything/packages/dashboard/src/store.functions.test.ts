@@ -302,6 +302,44 @@ describe("project and layer symbol view transitions", () => {
     });
   });
 
+  it("returns from a file layer detail to the initial overview when Files is clicked again", () => {
+    useDashboardStore.setState({
+      navigationLevel: "layer-detail",
+      activeLayerId: "layer:alpha",
+      detailLevel: "file",
+      projectSymbolViewActive: false,
+      selectedNodeId: "file:alpha",
+      focusNodeId: "file:alpha",
+      codeViewerOpen: true,
+      codeViewerNodeId: "file:alpha",
+      codeViewerExpanded: true,
+      containerLayoutCache: new Map(),
+      containerSizeMemory: new Map(),
+      expandedContainers: new Set(["stale"]),
+      pendingFocusContainer: "stale",
+    });
+
+    useDashboardStore.getState().setDetailLevel("file");
+
+    const state = useDashboardStore.getState();
+    expect(state).toMatchObject({
+      navigationLevel: "overview",
+      activeLayerId: null,
+      detailLevel: "file",
+      projectSymbolViewActive: false,
+      showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
+      selectedNodeId: null,
+      focusNodeId: null,
+      codeViewerOpen: false,
+      codeViewerNodeId: null,
+      codeViewerExpanded: false,
+      pendingFocusContainer: null,
+    });
+    expect(state.filters.layerIds.size).toBe(0);
+    expect(state.expandedContainers.size).toBe(0);
+  });
+
   it("returns from project-wide Files to the initial overview through the Project breadcrumb", () => {
     useDashboardStore.getState().setDetailLevel("file");
 
