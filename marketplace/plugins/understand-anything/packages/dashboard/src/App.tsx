@@ -329,6 +329,10 @@ function DashboardContent({
     [graph, activeLayerId, selectedLayerIds, filters, nodeTypeFilters],
   );
   const [selectedDetailControl, setSelectedDetailControl] = useState<"file" | "class" | "functions" | null>(null);
+  const navigationLevel = useDashboardStore((s) => s.navigationLevel);
+  useEffect(() => {
+    if (navigationLevel === "overview") setSelectedDetailControl(null);
+  }, [navigationLevel]);
   const handleFunctionsToggle = useCallback(() => {
     if (!codeSymbolAvailability.hasFunctions || isOverviewPersona) return;
     setSelectedDetailControl(showFunctionsInClassView ? "class" : "functions");
