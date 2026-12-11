@@ -57,6 +57,7 @@ import {
   expandCodeHierarchyNodeIds,
   getRelatedFileNodeIds,
   getRelatedSymbolNodeIds,
+  getRelatedNodeIds,
   filterClassDetailNodes,
   filterKnowledgeGraph,
   filterLayerConnectionsGraph,
@@ -481,6 +482,10 @@ function useProjectSymbolGraph() {
       (selectedSymbolType === "class" || selectedSymbolType === "function") && selectedNodeId
       ? getRelatedSymbolNodeIds(graph.edges, nodesById, selectedNodeId, selectedSymbolType)
       : null;
+    const selectedAllNeighborhood =
+      selectedSymbolType === "all" && selectedNodeId
+        ? getRelatedNodeIds(graph.edges, nodesById, selectedNodeId)
+        : null;
     const visibleNodes = graph.nodes.filter((node) => {
       const matchesProjection = selectedSymbolType === "all"
         ? node.type === "file" || node.type === "class" || node.type === "function"
@@ -488,6 +493,7 @@ function useProjectSymbolGraph() {
       return expanded.has(node.id)
         && (!selectedFileNeighborhood || selectedFileNeighborhood.has(node.id))
         && (!selectedSymbolNeighborhood || selectedSymbolNeighborhood.has(node.id))
+        && (!selectedAllNeighborhood || selectedAllNeighborhood.has(node.id))
         && matchesProjection
         && matchesNodeFilters(node, filters, nodeTypeFilters);
     });
@@ -495,6 +501,7 @@ function useProjectSymbolGraph() {
     const matchingEdges = graph.edges.filter((edge) =>
       visibleIds.has(edge.source)
       && visibleIds.has(edge.target)
+      && (!selectedAllNeighborhood || edge.source === selectedNodeId || edge.target === selectedNodeId)
       && matchesEdgeFilters(edge, filters),
     );
     const visibleEdges = selectedSymbolType === "all"

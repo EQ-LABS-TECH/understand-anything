@@ -239,6 +239,25 @@ export function getRelatedSymbolNodeIds(
   return related;
 }
 
+/** Return a selected node and every node connected to it by one direct graph edge. */
+export function getRelatedNodeIds(
+  edges: GraphEdge[],
+  nodesById: ReadonlyMap<string, GraphNode>,
+  selectedNodeId: string,
+): Set<string> {
+  if (!nodesById.has(selectedNodeId)) return new Set();
+
+  const related = new Set<string>([selectedNodeId]);
+  for (const edge of edges) {
+    if (edge.source === selectedNodeId && nodesById.has(edge.target)) {
+      related.add(edge.target);
+    } else if (edge.target === selectedNodeId && nodesById.has(edge.source)) {
+      related.add(edge.source);
+    }
+  }
+  return related;
+}
+
 /** Return the selected file and files connected to it by a direct graph edge. */
 export function getRelatedFileNodeIds(
   edges: GraphEdge[],

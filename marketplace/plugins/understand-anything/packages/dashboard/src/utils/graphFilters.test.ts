@@ -5,6 +5,7 @@ import {
   expandCodeHierarchyNodeIds,
   getRelatedFileNodeIds,
   getRelatedSymbolNodeIds,
+  getRelatedNodeIds,
   filterClassDetailNodes,
   getLayerCodeSymbolAvailability,
   filterKnowledgeGraph,
@@ -142,6 +143,30 @@ describe("Overview file neighborhood", () => {
     const byId = new Map(files.map((item) => [item.id, item]));
     const edges = [{ source: "file-a", target: "file-b", type: "imports" }] as GraphEdge[];
     expect([...getRelatedFileNodeIds(edges, byId, "file-a")].sort()).toEqual(["file-a", "file-b"]);
+  });
+});
+
+describe("ALL selected-node neighborhood", () => {
+  it("keeps only the selected node and its direct neighbors, without expanding their neighbors", () => {
+    const nodes = [
+      node("selected", "class"),
+      node("direct-file", "file"),
+      node("direct-function", "function"),
+      node("indirect", "file"),
+    ];
+    const nodesById = new Map(nodes.map((item) => [item.id, item]));
+    const edges = [
+      { source: "selected", target: "direct-file", type: "imports" },
+      { source: "direct-function", target: "selected", type: "calls" },
+      { source: "direct-file", target: "indirect", type: "imports" },
+    ] as GraphEdge[];
+
+    expect([...getRelatedNodeIds(edges, nodesById, "selected")].sort())
+      .toEqual(["direct-file", "direct-function", "selected"]);
+  });
+
+  it("returns no nodes when the selected component does not exist", () => {
+    expect(getRelatedNodeIds([], new Map(), "missing").size).toBe(0);
   });
 });
 
