@@ -213,3 +213,22 @@ export function filterLayerConnectionsGraph(
     ),
   };
 }
+
+
+/** Return the selected file and files connected to it by a direct graph edge. */
+export function getRelatedFileNodeIds(
+  edges: GraphEdge[],
+  nodesById: ReadonlyMap<string, GraphNode>,
+  selectedFileId: string,
+): Set<string> {
+  const selected = nodesById.get(selectedFileId);
+  if (!selected || selected.type !== "file") return new Set();
+
+  const related = new Set<string>([selectedFileId]);
+  for (const edge of edges) {
+    if (edge.source !== selectedFileId && edge.target !== selectedFileId) continue;
+    const neighborId = edge.source === selectedFileId ? edge.target : edge.source;
+    if (nodesById.get(neighborId)?.type === "file") related.add(neighborId);
+  }
+  return related;
+}

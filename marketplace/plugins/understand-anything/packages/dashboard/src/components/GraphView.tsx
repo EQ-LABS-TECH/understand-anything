@@ -55,6 +55,7 @@ import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
 import {
   expandCodeHierarchyNodeIds,
+  getRelatedFileNodeIds,
   filterClassDetailNodes,
   filterKnowledgeGraph,
   filterLayerConnectionsGraph,
@@ -427,7 +428,7 @@ function useProjectSymbolGraph() {
   const diffMode = useDashboardStore((s) => s.diffMode);
   const changedNodeIds = useDashboardStore((s) => s.changedNodeIds);
   const affectedNodeIds = useDashboardStore((s) => s.affectedNodeIds);
-  const navigateToNodeInLayer = useDashboardStore((s) => s.navigateToNodeInLayer);
+  const selectNode = useDashboardStore((s) => s.selectNode);
 
   const built = useMemo(() => {
     if (!graph) return null;
@@ -451,8 +452,12 @@ function useProjectSymbolGraph() {
           showFunctionsInClassView,
           selectedNodeId,
         );
+    const selectedFileNeighborhood = selectedSymbolType === "file" && selectedNodeId
+      ? getRelatedFileNodeIds(graph.edges, nodesById, selectedNodeId)
+      : null;
     const visibleNodes = graph.nodes.filter((node) =>
       expanded.has(node.id)
+      && (!selectedFileNeighborhood || selectedFileNeighborhood.has(node.id))
       && node.type === selectedSymbolType
       && matchesNodeFilters(node, filters, nodeTypeFilters),
     );
@@ -466,7 +471,7 @@ function useProjectSymbolGraph() {
       diffMode,
       changedNodeIds,
       affectedNodeIds,
-      onNodeClick: navigateToNodeInLayer,
+      onNodeClick: selectNode,
     }));
     const flowEdges: Edge[] = visibleEdges.map((edge, index) => ({
       id: `project-symbol-${index}-${edge.source}-${edge.target}`,
@@ -483,7 +488,7 @@ function useProjectSymbolGraph() {
     return { flowNodes, flowEdges, dims, visibleEdges };
   }, [
     graph, filters, nodeTypeFilters, detailLevel, showFunctionsInClassView,
-    selectedNodeId, diffMode, changedNodeIds, affectedNodeIds, navigateToNodeInLayer,
+    selectedNodeId, diffMode, changedNodeIds, affectedNodeIds,
   ]);
 
   const [layout, setLayout] = useState<{ nodes: Node[]; edges: Edge[] }>({ nodes: [], edges: [] });
@@ -2104,7 +2109,7 @@ function GraphViewInner() {
     (_: React.MouseEvent, node: { id: string }) => {
       if (navigationLevel === "overview") {
         if (projectSymbolViewActive) {
-          useDashboardStore.getState().navigateToNodeInLayer(node.id);
+          selectNode(node.id);
         } else {
           drillIntoLayer(node.id);
         }

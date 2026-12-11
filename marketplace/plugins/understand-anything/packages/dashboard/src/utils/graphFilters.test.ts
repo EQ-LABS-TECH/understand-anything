@@ -3,6 +3,7 @@ import type { GraphEdge, GraphNode, KnowledgeGraph } from "@understand-anything/
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
 import {
   expandCodeHierarchyNodeIds,
+  getRelatedFileNodeIds,
   filterClassDetailNodes,
   getLayerCodeSymbolAvailability,
   filterKnowledgeGraph,
@@ -84,6 +85,25 @@ describe("code hierarchy expansion", () => {
   it("recursively expands class methods and nested functions when enabled", () => {
     expect([...expandCodeHierarchyNodeIds(edges as never, byId, new Set([file.id]), true)].sort())
       .toEqual(["file-a", "class-a", "function-method", "function-top", "function-nested"].sort());
+  });
+});
+
+describe("Overview file neighborhood", () => {
+  it("keeps only the selected file and directly related files", () => {
+    const files = [node("file-a", "file"), node("file-b", "file"), node("file-c", "file"), node("class-b", "class")];
+    const byId = new Map(files.map((item) => [item.id, item]));
+    const edges = [
+      { source: "file-a", target: "file-b", type: "imports" },
+      { source: "file-c", target: "file-a", type: "depends_on" },
+      { source: "file-b", target: "class-b", type: "contains" },
+    ] as GraphEdge[];
+    expect([...getRelatedFileNodeIds(edges, byId, "file-a")].sort()).toEqual(["file-a", "file-b", "file-c"]);
+  });
+  it("does not expand related files to their own contents", () => {
+    const files = [node("file-a", "file"), node("file-b", "file"), node("class-b", "class")];
+    const byId = new Map(files.map((item) => [item.id, item]));
+    const edges = [{ source: "file-a", target: "file-b", type: "imports" }] as GraphEdge[];
+    expect([...getRelatedFileNodeIds(edges, byId, "file-a")].sort()).toEqual(["file-a", "file-b"]);
   });
 });
 
