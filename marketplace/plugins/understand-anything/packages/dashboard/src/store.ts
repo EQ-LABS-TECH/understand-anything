@@ -509,6 +509,19 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         };
       }
 
+      if (state.detailLevel === "class" && state.showFunctionsInClassView) {
+        return {
+          detailLevel: "class",
+          showFunctionsInClassView: false,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
       if (state.detailLevel === "class") {
         const returnLayerId = state.functionsReturnLayerOverviewId;
         if (returnLayerId && state.activeLayerId === returnLayerId) {

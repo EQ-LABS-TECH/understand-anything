@@ -262,6 +262,46 @@ describe("project and layer symbol view transitions", () => {
     expect(state.expandedContainers.size).toBe(0);
   });
 
+  it("returns from Functions to Classes without leaving the active layer", () => {
+    useDashboardStore.getState().drillIntoLayer("layer:alpha");
+    useDashboardStore.getState().setClassDetailView(true);
+    useDashboardStore.getState().toggleFunctionsView(true);
+
+    useDashboardStore.getState().setClassDetailView(true);
+
+    const state = useDashboardStore.getState();
+    expect(state).toMatchObject({
+      navigationLevel: "layer-detail",
+      activeLayerId: "layer:alpha",
+      projectSymbolViewActive: false,
+      detailLevel: "class",
+      showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
+      selectedNodeId: null,
+      focusNodeId: null,
+      pendingFocusContainer: null,
+    });
+    expect(state.containerLayoutCache.size).toBe(0);
+    expect(state.containerSizeMemory.size).toBe(0);
+    expect(state.expandedContainers.size).toBe(0);
+  });
+
+  it("returns from Functions to Classes in project-wide exploration", () => {
+    useDashboardStore.getState().setDetailLevel("file");
+    useDashboardStore.getState().setClassDetailView(true);
+    useDashboardStore.getState().toggleFunctionsView(true);
+
+    useDashboardStore.getState().setClassDetailView(true);
+
+    expect(useDashboardStore.getState()).toMatchObject({
+      navigationLevel: "overview",
+      activeLayerId: null,
+      projectSymbolViewActive: true,
+      detailLevel: "class",
+      showFunctionsInClassView: false,
+    });
+  });
+
   it("keeps symbol exploration scoped to an active layer", () => {
     useDashboardStore.getState().drillIntoLayer("layer:alpha");
     useDashboardStore.getState().setClassDetailView(true);
