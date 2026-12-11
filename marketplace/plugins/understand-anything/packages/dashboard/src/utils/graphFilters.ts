@@ -184,15 +184,17 @@ export function expandCodeHierarchyNodeIds(
 }
 
 /**
- * Class and FN are exclusive projections: each view renders only its selected
- * symbol type. File roots remain layout context, not visible graph nodes.
+ * Class detail preserves files and classes, with optional function expansion.
  */
 export function filterClassDetailNodes(
   nodes: GraphNode[],
   showFunctions: boolean,
 ): GraphNode[] {
-  const selectedType = showFunctions ? "function" : "class";
-  return nodes.filter((node) => node.type === selectedType);
+  return nodes.filter((node) =>
+    node.type === "file"
+    || node.type === "class"
+    || (showFunctions && node.type === "function"),
+  );
 }
 
 /**

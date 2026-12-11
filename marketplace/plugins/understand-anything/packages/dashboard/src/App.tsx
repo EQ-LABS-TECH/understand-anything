@@ -328,19 +328,28 @@ function DashboardContent({
     () => getLayerCodeSymbolAvailability(graph, activeLayerId, selectedLayerIds, filters, nodeTypeFilters),
     [graph, activeLayerId, selectedLayerIds, filters, nodeTypeFilters],
   );
-  const [selectedDetailControl, setSelectedDetailControl] = useState<"file" | "class" | "functions" | null>(null);
   const navigationLevel = useDashboardStore((s) => s.navigationLevel);
   const projectSymbolViewActive = useDashboardStore((s) => s.projectSymbolViewActive);
-  useEffect(() => {
-    if (navigationLevel === "overview" && !projectSymbolViewActive) {
-      setSelectedDetailControl(null);
-    }
-  }, [navigationLevel, projectSymbolViewActive]);
+  // The selected control must reflect the actual graph projection, not a
+  // separate component-local state that can remain highlighted after toggling
+  // back to the overview.
+  const selectedDetailControl = projectSymbolViewActive
+    ? showFunctionsInClassView
+      ? "functions"
+      : detailLevel === "class"
+        ? "class"
+        : "file"
+    : navigationLevel === "layer-detail"
+      ? detailLevel === "class"
+        ? showFunctionsInClassView
+          ? "functions"
+          : "class"
+        : "file"
+      : null;
   const handleFunctionsToggle = useCallback(() => {
     if (!codeSymbolAvailability.hasFunctions || isOverviewPersona) return;
-    setSelectedDetailControl(showFunctionsInClassView ? "class" : "functions");
     toggleFunctionsView(codeSymbolAvailability.hasClasses);
-  }, [codeSymbolAvailability, isOverviewPersona, showFunctionsInClassView, toggleFunctionsView]);
+  }, [codeSymbolAvailability, isOverviewPersona, toggleFunctionsView]);
   useEffect(() => {
     if (
       detailLevel === "class"
@@ -626,7 +635,6 @@ function DashboardContent({
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedDetailControl("file");
                       setDetailLevel("file");
                     }}
                     title={t.detailLevel.filesTitle}
@@ -641,7 +649,6 @@ function DashboardContent({
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedDetailControl("class");
                       setClassDetailView(codeSymbolAvailability.hasClasses);
                     }}
                     disabled={isOverviewPersona || !codeSymbolAvailability.hasClasses}
