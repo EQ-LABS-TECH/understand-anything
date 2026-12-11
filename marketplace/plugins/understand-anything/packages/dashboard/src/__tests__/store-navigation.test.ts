@@ -434,6 +434,50 @@ describe("store layer navigation container cache resets", () => {
     expect(state.filters.layerIds.has("layer:a")).toBe(true);
   });
 
+  it("rebuilds file-scope layout when ESC clears a file selected after a symbol", () => {
+    const fileNode = node("file:script", "file");
+    const scriptNode = node("function:script", "function");
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, scriptNode],
+      edges: [{
+        source: fileNode.id,
+        target: scriptNode.id,
+        type: "contains",
+        direction: "forward",
+        weight: 1,
+      }],
+      layers: [{
+        id: "layer:scripts",
+        name: "Scripts",
+        description: "",
+        nodeIds: [fileNode.id],
+      }],
+    };
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().drillIntoLayer("layer:scripts");
+
+    // First click: script. Second click: its file.
+    useDashboardStore.getState().selectNode(scriptNode.id);
+    seedContainerState();
+    useDashboardStore.getState().selectNode(fileNode.id);
+    expectContainerStateCleared();
+
+    // First ESC clears the file projection and must not reuse its layout.
+    seedContainerState();
+    useDashboardStore.getState().selectNode(null);
+
+    const restoredLayer = useDashboardStore.getState();
+    expect(restoredLayer.selectedNodeId).toBeNull();
+    expect(restoredLayer.nodeHistory).toEqual([scriptNode.id]);
+    expectContainerStateCleared();
+
+    // Second ESC returns to the initial project overview.
+    useDashboardStore.getState().navigateToOverview();
+    expect(useDashboardStore.getState().navigationLevel).toBe("overview");
+    expect(useDashboardStore.getState().activeLayerId).toBeNull();
+  });
+
   it("clears container state when navigateToNodeInLayer crosses layers", () => {
     useDashboardStore.getState().setGraph(graph());
     useDashboardStore.getState().navigateToNodeInLayer("a1");
