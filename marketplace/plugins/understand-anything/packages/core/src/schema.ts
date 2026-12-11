@@ -532,6 +532,8 @@ function buildErrors(issues: GraphIssue[], fatal?: string): string[] | undefined
 export interface GraphNormalizationOptions {
   /** Repository-specific rules extend shared classification without changing the taxonomy. */
   repositoryRules?: ArchitectureClassificationRule[];
+  /** Disable derived architectural metadata when validating persisted snapshots. */
+  classifyArchitecture?: boolean;
 }
 
 export function normalizeGraph(data: unknown, options: GraphNormalizationOptions = {}): unknown {
@@ -578,7 +580,7 @@ export function normalizeGraph(data: unknown, options: GraphNormalizationOptions
     });
   }
 
-  if (Array.isArray(result.nodes)) {
+  if (options.classifyArchitecture !== false && Array.isArray(result.nodes)) {
     result.nodes = classifyArchitectureNodes(
       result.nodes as Record<string, unknown>[],
       Array.isArray(result.edges)

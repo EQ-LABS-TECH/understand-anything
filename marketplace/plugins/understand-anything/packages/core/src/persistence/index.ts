@@ -118,7 +118,7 @@ export function loadGraph(
   const data = JSON.parse(readFileSync(filePath, "utf-8"));
 
   if (options?.validate !== false) {
-    const result = validateGraph(data);
+    const result = validateGraph(data, { classifyArchitecture: false });
     if (!result.success) {
       throw new Error(
         `Invalid knowledge graph: ${result.fatal ?? "unknown error"}`,
@@ -195,7 +195,7 @@ export function loadDomainGraph(
   const data = JSON.parse(readFileSync(filePath, "utf-8"));
 
   if (options?.validate !== false) {
-    const result = validateGraph(data);
+    const result = validateGraph(data, { classifyArchitecture: false });
     if (!result.success) {
       throw new Error(
         `Invalid domain graph: ${result.fatal ?? "unknown error"}`,
