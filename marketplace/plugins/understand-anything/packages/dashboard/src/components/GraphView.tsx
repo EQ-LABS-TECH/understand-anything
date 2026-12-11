@@ -624,20 +624,32 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     if (!activeLayer || !matchesLayerFilter(activeLayerId, filters.layerIds)) return null;
 
     const layerNodeIds = new Set(activeLayer.nodeIds);
+    const selectedNode = selectedNodeId ? nodesById.get(selectedNodeId) : undefined;
+    const selectedFileRootId =
+      detailLevel === "file" && selectedNode?.type === "file"
+        ? selectedNodeId
+        : null;
 
-    // Expand layer membership to include sub-file nodes (function/class)
-    // whose parent file is in this layer. Joined via "contains" edges.
-    // File view: file nodes only (architecture-level dependencies).
-    // Class detail: preserve files, add classes, and add functions when enabled.
-    const expandedLayerNodeIds = detailLevel === "file"
-      ? new Set(layerNodeIds)
-      : expandCodeHierarchyNodeIds(
+    // When a file is selected from the project-wide Files projection, scope
+    // the layer detail to that file and its contained code branches instead
+    // of rendering every file in the containing layer.
+    const expandedLayerNodeIds = selectedFileRootId
+      ? expandCodeHierarchyNodeIds(
           graph.edges,
           nodesById,
-          layerNodeIds,
-          showFunctionsInClassView,
-          selectedNodeId,
-        );
+          new Set([selectedFileRootId]),
+          true,
+          selectedFileRootId,
+        )
+      : detailLevel === "file"
+        ? new Set(layerNodeIds)
+        : expandCodeHierarchyNodeIds(
+            graph.edges,
+            nodesById,
+            layerNodeIds,
+            showFunctionsInClassView,
+            selectedNodeId,
+          );
 
     const subFileTypes = new Set(["function", "class"]);
     const allVisibleTypes = STRUCTURAL_VISIBLE_TYPES;
