@@ -687,7 +687,7 @@ function DashboardContent({
                 {isProjectRoot && (
                   <button
                     type="button"
-                    onClick={() => setProjectAllViewActive(true, hasAllElements)}
+                    onClick={() => setProjectAllViewActive(!projectAllViewActive, hasAllElements)}
                     disabled={isOverviewPersona || !hasAllElements}
                     aria-pressed={projectAllViewActive}
                     title="Show all files, classes, and functions"

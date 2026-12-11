@@ -426,7 +426,21 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   projectAllViewActive: false,
   setProjectAllViewActive: (active, hasElements) =>
     set((state) => {
-      if (!active) return { projectAllViewActive: false };
+      if (!active) {
+        return {
+          detailLevel: "file",
+          projectSymbolViewActive: false,
+          projectAllViewActive: false,
+          showFunctionsInClassView: false,
+          functionsReturnLayerOverviewId: null,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
       if (
         state.persona === "non-technical"
         || state.navigationLevel !== "overview"
