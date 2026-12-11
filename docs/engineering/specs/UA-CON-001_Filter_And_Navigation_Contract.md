@@ -8,7 +8,7 @@
 - Categoría de referencia para los ejemplos: `Code` (CODE).
 - Aplicabilidad: todas las categorías disponibles, no únicamente CODE.
 
-Este documento define el resultado observable esperado al habilitar o deshabilitar filtros, entrar en una capa del grafo y retroceder al overview. No describe una implementación concreta ni afirma que los escenarios hayan sido ejecutados.
+Este documento define el resultado observable esperado al habilitar o deshabilitar filtros, seleccionar vistas globales de símbolos, entrar en una capa del grafo y retroceder al overview. No describe una implementación concreta ni afirma que los escenarios hayan sido ejecutados.
 
 ## 1. Objetivo
 
@@ -20,8 +20,12 @@ La especificación utiliza CODE como ejemplo porque permite describir los casos 
 
 | Término | Definición |
 | --- | --- |
-| Overview | Vista general del grafo en la que se representan las capas disponibles mediante sus clústeres. |
+| Overview | Vista general del grafo en la que se representan las capas disponibles mediante sus clústeres; en navegación, identifica la raíz global del proyecto. |
+| Raíz global de navegación | Estado navigationLevel igual a overview y sin una capa activa. No debe confundirse con el modo de persona Overview. |
 | Detalle de capa | Vista que presenta los nodos pertenecientes a una capa seleccionada. |
+| Vista global individual | Proyección de todos los nodos de un único tipo (Files, Classes o FN) en todas las capas del proyecto. |
+| Vista global All | Proyección conjunta de Files, Classes y FN y sus relaciones originales compatibles, disponible solo en la raíz global de navegación. |
+| Vista acumulativa por capa | Proyección dentro de una capa que conserva la composición jerárquica y el contexto acumulativo existente al cambiar entre Files, Classes y FN. |
 | Filtro de categoría | Estado habilitado/deshabilitado de una categoría, por ejemplo CODE. |
 | Nodo compatible | Nodo cuya clasificación pertenece a una categoría habilitada y que satisface los demás filtros activos. |
 | Clúster vacío | Clúster de una capa que no contiene ningún nodo visible bajo la configuración actual. |
@@ -71,6 +75,18 @@ La especificación utiliza CODE como ejemplo porque permite describir los casos 
 3. Repetir una misma secuencia de acciones debe producir el mismo conjunto de nodos, relaciones y clústeres.
 4. Repetir habilitaciones, deshabilitaciones, entradas o retrocesos no debe duplicar nodos, contenedores ni relaciones.
 
+### 3.6. Vistas globales de símbolos y All
+
+1. Las vistas globales individuales Files, Classes y FN están disponibles en la raíz global de navegación según las reglas de disponibilidad del modo de persona definidas en UA-IMP-001.
+2. Cada vista individual representa exclusivamente nodos del tipo seleccionado en todas las capas que satisfagan los filtros vigentes. Classes no incorpora archivos como nodos de contexto y FN no incorpora clases ni archivos como nodos de contexto.
+3. La trazabilidad de clases y funciones hacia su archivo y capa se conserva mediante los metadatos del nodo y la navegación existente; no requiere añadir esos elementos como nodos a las vistas globales individuales.
+4. All es una cuarta proyección global que representa conjuntamente Files, Classes y FN y las relaciones originales entre esos nodos cuando ambos extremos están incluidos y satisfacen los filtros vigentes.
+5. All solo está disponible en la raíz global de navegación (navigationLevel igual a overview y sin capa activa). Debe ocultarse al entrar en cualquier capa y durante toda navegación profunda.
+6. All está disponible en Learn y Deep Dive. En el modo de persona Overview permanece disponible únicamente Files; no se debe confundir el modo de persona Overview con la raíz global de navegación.
+7. Dentro de una capa no existe All. Files, Classes y FN conservan el comportamiento acumulativo definido para esa capa y no amplían el alcance al proyecto completo.
+8. Cambiar entre Files, Classes, FN y All no modifica el grafo fuente, la clasificación, los filtros ni los datos persistidos. Solo cambia la proyección visual.
+9. All reutiliza el grafo fuente y no debe generar nodos o relaciones duplicados ni mantener una segunda copia del grafo.
+10. Las relaciones de All deben respetar los filtros vigentes y no pueden quedar colgantes hacia nodos excluidos.
 ## 4. Escenarios funcionales
 
 Los escenarios siguientes constituyen la cobertura funcional propuesta. CODE es la categoría de referencia; deben repetirse con otras categorías para verificar que el comportamiento no esté acoplado a una categoría concreta.
@@ -134,6 +150,20 @@ Los escenarios siguientes constituyen la cobertura funcional propuesta. CODE es 
 | C9 | CODE OFF → Scripts → CODE ON → Back → Scripts | Scripts muestra todos los nodos compatibles. |
 | C10 | CODE ON → Scripts → CODE OFF → Back → CODE ON → Back | Overview refleja la configuración final y no contiene nodos obsoletos. |
 
+### 4.6. Vistas globales y All
+
+| ID | Estado inicial / acción | Resultado esperado |
+| --- | --- | --- |
+| A1 | Learn, raíz global; abrir Files | Se representan exclusivamente todos los archivos compatibles de todas las capas. |
+| A2 | Learn, raíz global; abrir Classes | Se representan exclusivamente todas las clases compatibles; no se añaden archivos como nodos de contexto. |
+| A3 | Learn, raíz global; abrir FN | Se representan exclusivamente todas las funciones compatibles; no se añaden clases ni archivos como nodos de contexto. |
+| A4 | Learn, raíz global; abrir All | Se representan conjuntamente Files, Classes y FN y sus relaciones originales compatibles. |
+| A5 | Deep Dive, raíz global; alternar Files, Classes, FN y All | Cada vista muestra su proyección definida y no conserva nodos residuales de la vista anterior. |
+| A6 | Entrar en cualquier capa | All deja de estar visible; Files, Classes y FN mantienen el comportamiento acumulativo de la capa. |
+| A7 | Navegar desde una capa a un nodo o detalle profundo | All continúa oculto. |
+| A8 | Retroceder hasta la raíz global | All vuelve a estar disponible en Learn o Deep Dive, si hay contenido compatible. |
+| A9 | Abrir All con filtros de categoría activos | Solo se representan los nodos y relaciones compatibles con la configuración vigente. |
+| A10 | Alternar All repetidamente | No se duplican nodos ni relaciones y el resultado final es determinista. |
 ## 5. Invariantes de aceptación
 
 Las siguientes invariantes deben cumplirse en todos los escenarios y para todas las categorías:
@@ -160,11 +190,14 @@ La validación debe cubrir:
 - La verificación de que los nodos reconstruidos no están duplicados y de que los contenedores incluyen todos sus hijos compatibles.
 - La ejecución de transiciones rápidas para comprobar que los resultados tardíos no sustituyen el estado vigente.
 - La comprobación visual de overview, detalle, estado vacío, retroceso y viewport.
+- La verificación de Files, Classes y FN como proyecciones globales individuales, sin nodos de contexto de otros tipos.
+- La verificación de All en la raíz global y su ausencia en detalle de capa y navegación profunda.
+- La comprobación del comportamiento acumulativo de Files, Classes y FN dentro de las capas.
 
 Esta especificación no registra resultados de ejecución. Cada escenario deberá marcarse como aprobado o fallido únicamente después de ejecutar la prueba correspondiente y conservar su evidencia.
 
 ## 7. Criterio global de aceptación
 
-Para cualquier secuencia válida de habilitación, deshabilitación, entrada en una capa y retroceso, el dashboard debe representar exactamente los nodos, relaciones y clústeres compatibles con los filtros vigentes. El resultado no puede depender del orden de las acciones ni de contenido que haya quedado montado en una vista anterior.
+Para cualquier secuencia válida de habilitación, deshabilitación, selección de vista global, entrada en una capa y retroceso, el dashboard debe representar exactamente los nodos, relaciones y clústeres compatibles con los filtros vigentes. Las vistas globales individuales Files, Classes y FN no son acumulativas entre sí; All reúne los tres tipos únicamente en la raíz global. Dentro de cada capa, Files, Classes y FN mantienen su comportamiento acumulativo. All no aparece fuera de la raíz global. El resultado no puede depender del orden de las acciones ni de contenido que haya quedado montado en una vista anterior.
 
 La implementación se considera conforme cuando todos los escenarios e invariantes aplicables pasan y existe evidencia verificable de su ejecución.
