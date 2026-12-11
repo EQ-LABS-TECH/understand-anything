@@ -71,6 +71,7 @@ import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 import { reportDevDiagnostic } from "../utils/dev-diagnostics";
 import { areNodeMeasurementsStable, areViewportMeasurementsStable } from "../utils/viewport-measurements";
 import { createViewportFitRunController } from "../utils/viewport-fit-run";
+import { shouldRefitAfterSelectionCleared } from "../utils/selection-viewport";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -631,6 +632,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
   const graph = useDashboardStore((s) => s.graph);
   const nodesById = useDashboardStore((s) => s.nodesById);
   const activeLayerId = useDashboardStore((s) => s.activeLayerId);
+  const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const selectNode = useDashboardStore((s) => s.selectNode);
   const persona = useDashboardStore((s) => s.persona);
@@ -1822,6 +1824,52 @@ function GraphViewInner() {
   const pendingFitRef = useRef(false);
   const viewportFitRun = useRef(createViewportFitRunController()).current;
 
+  const [selectionFitRequest, setSelectionFitRequest] = useState(0);
+  const selectionViewportState = {
+    selectedNodeId,
+    navigationLevel,
+    activeLayerId,
+    detailLevel,
+    showFunctionsInClassView,
+    projectSymbolViewActive,
+    layerFilterKey,
+    nodeTypeFilterKey,
+  };
+  const previousSelectionViewportState = useRef(selectionViewportState);
+
+  useEffect(() => {
+    const previous = previousSelectionViewportState.current;
+    previousSelectionViewportState.current = selectionViewportState;
+
+    if (!shouldRefitAfterSelectionCleared(previous, selectionViewportState)) return;
+
+    // Reuse the global fit controller after the selected-node focus is cleared.
+    // Its existing effect waits for Stage 1/2 and stable React Flow measurements.
+    viewportFitRun.request();
+    pendingFitRef.current = true;
+    setSelectionFitRequest((request) => request + 1);
+    reportDevDiagnostic("viewport.fit-requested", {
+      reason: "selection-cleared",
+      navigationLevel,
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      layerFilterKey,
+      nodeTypeFilterKey,
+    });
+  }, [
+    selectedNodeId,
+    navigationLevel,
+    activeLayerId,
+    detailLevel,
+    showFunctionsInClassView,
+    projectSymbolViewActive,
+    layerFilterKey,
+    nodeTypeFilterKey,
+    viewportFitRun,
+  ]);
+
+
 
   useEffect(() => {
     reportDevDiagnostic("viewport.filter-state", {
@@ -2067,6 +2115,7 @@ function GraphViewInner() {
     nodesInitialized,
     layoutStatus,
     stage2Pending,
+    selectionFitRequest,
     detailLevel,
     showFunctionsInClassView,
     tourHighlightedNodeIds,
