@@ -3,6 +3,7 @@ import { validateGraph } from "@understand-anything/core/schema";
 import type { GraphIssue } from "@understand-anything/core/schema";
 import { useDashboardStore } from "./store";
 import { resolveGraphAssetUrl, type GraphSource } from "./utils/graph-source";
+import { getLayerCodeSymbolAvailability } from "./utils/graphFilters";
 import GraphView from "./components/GraphView";
 import DomainGraphView from "./components/DomainGraphView";
 import KnowledgeGraphView from "./components/KnowledgeGraphView";
@@ -303,6 +304,8 @@ function DashboardContent({
   onGraphSourceChange: (source: GraphSource) => void;
 }) {
   const graph = useDashboardStore((s) => s.graph);
+  const activeLayerId = useDashboardStore((s) => s.activeLayerId);
+  const selectedLayerIds = useDashboardStore((s) => s.filters.layerIds);
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const tourActive = useDashboardStore((s) => s.tourActive);
   const persona = useDashboardStore((s) => s.persona);
@@ -317,8 +320,26 @@ function DashboardContent({
   const detailLevel = useDashboardStore((s) => s.detailLevel);
   const isOverviewPersona = persona === "non-technical";
   const setDetailLevel = useDashboardStore((s) => s.setDetailLevel);
+  const setClassDetailView = useDashboardStore((s) => s.setClassDetailView);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
-  const toggleShowFunctionsInClassView = useDashboardStore((s) => s.toggleShowFunctionsInClassView);
+  const toggleFunctionsView = useDashboardStore((s) => s.toggleFunctionsView);
+  const codeSymbolAvailability = useMemo(
+    () => getLayerCodeSymbolAvailability(graph, activeLayerId, selectedLayerIds),
+    [graph, activeLayerId, selectedLayerIds],
+  );
+  const handleFunctionsToggle = useCallback(() => {
+    if (!codeSymbolAvailability.hasFunctions || isOverviewPersona) return;
+    toggleFunctionsView(codeSymbolAvailability.hasClasses);
+  }, [codeSymbolAvailability, isOverviewPersona, toggleFunctionsView]);
+  useEffect(() => {
+    if (
+      detailLevel === "class"
+      && !codeSymbolAvailability.hasClasses
+      && (!codeSymbolAvailability.hasFunctions || !showFunctionsInClassView)
+    ) {
+      setDetailLevel("file");
+    }
+  }, [codeSymbolAvailability, detailLevel, setDetailLevel, showFunctionsInClassView]);
   const [showKeyboardHelp, setShowKeyboardHelp] = useState(false);
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>("info");
   const [showOnboarding, setShowOnboarding] = useState(shouldShowOnboarding);
@@ -606,11 +627,11 @@ function DashboardContent({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setDetailLevel("class")}
-                    disabled={isOverviewPersona}
+                    onClick={() => setClassDetailView(codeSymbolAvailability.hasClasses)}
+                    disabled={isOverviewPersona || !codeSymbolAvailability.hasClasses}
                     title={t.detailLevel.classesTitle}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                      detailLevel === "class"
+                      detailLevel === "class" && codeSymbolAvailability.hasClasses
                         ? "bg-accent/20 text-accent"
                         : "text-text-muted hover:text-text-secondary"
                     }`}
@@ -618,21 +639,19 @@ function DashboardContent({
                     {t.detailLevel.classes}
                   </button>
                 </div>
-                {(detailLevel === "class" || isOverviewPersona) && (
-                  <button
-                    type="button"
-                    onClick={toggleShowFunctionsInClassView}
-                    title={t.detailLevel.fnTitle}
-                    disabled={isOverviewPersona}
-                    className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                      showFunctionsInClassView
-                        ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
-                        : "border-border-medium bg-elevated text-text-muted hover:text-text-secondary"
-                    }`}
-                  >
-                    {t.detailLevel.fn}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleFunctionsToggle}
+                  title={t.detailLevel.fnTitle}
+                  disabled={isOverviewPersona || !codeSymbolAvailability.hasFunctions}
+                  className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                    showFunctionsInClassView
+                      ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
+                      : "border-border-medium bg-elevated text-text-muted hover:text-text-secondary"
+                  }`}
+                >
+                  {t.detailLevel.fn}
+                </button>
               </>
             )}
             <div className="flex items-center gap-1">
@@ -651,16 +670,12 @@ function DashboardContent({
                   key={cat.key}
                   type="button"
                   onClick={() => toggleNodeTypeFilter(cat.key)}
-                  disabled={isOverviewPersona && cat.key === "code"}
-                  aria-disabled={isOverviewPersona && cat.key === "code"}
                   className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors flex items-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40 ${
                     nodeTypeFilters[cat.key] !== false
                       ? "border-border-medium bg-elevated text-text-secondary hover:text-text-primary"
                       : "border-transparent bg-transparent text-text-muted/40 line-through hover:text-text-muted"
                   }`}
-                  title={isOverviewPersona && cat.key === "code"
-                    ? "Code filters are unavailable in Overview persona"
-                    : `${nodeTypeFilters[cat.key] !== false ? "Hide" : "Show"} ${cat.label} nodes`}
+                  title={`${nodeTypeFilters[cat.key] !== false ? "Hide" : "Show"} ${cat.label} nodes`}
                 >
                   <span
                     className="w-2 h-2 rounded-full shrink-0"

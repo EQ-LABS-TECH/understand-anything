@@ -1,3 +1,7 @@
+export type ArchitectureCategory = "code" | "config" | "docs" | "infra" | "data" | "domain" | "knowledge" | "unknown";
+export type ClassificationSource = "explicit" | "inherited" | "semantic" | "repository_rule" | "unknown";
+export type TestContext = "unit" | "integration" | "e2e" | "other" | "unknown";
+
 // Node types (27 total: 5 code + 8 non-code + 3 domain + 5 knowledge + 6 design)
 export type NodeType =
   | "file" | "function" | "class" | "module" | "concept"
@@ -66,6 +70,16 @@ export interface GraphNode {
   domainMeta?: DomainMeta;
   knowledgeMeta?: KnowledgeMeta;
   figmaMeta?: FigmaMeta;
+  /** Responsibility-based architectural classification; populated during graph normalization. */
+  architectureCategory?: ArchitectureCategory;
+  classificationSource?: ClassificationSource;
+  classificationConfidence?: number;
+  classificationReason?: string;
+  classificationRuleId?: string;
+  inheritedFromNodeId?: string;
+  classificationOverride?: boolean;
+  /** Test strategy is independent from architectural category. */
+  testContext?: TestContext;
 }
 
 // GraphEdge with rich relationship modeling

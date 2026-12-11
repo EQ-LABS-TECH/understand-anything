@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasPendingStage2Layouts } from "./stage2-layout";
+import { hasPendingStage2Layouts, isLayoutResultCurrent } from "./stage2-layout";
 
 describe("hasPendingStage2Layouts", () => {
   it("returns false when no current container is expanded", () => {
@@ -22,5 +22,34 @@ describe("hasPendingStage2Layouts", () => {
 
   it("ignores expanded IDs that do not belong to the current topology", () => {
     expect(hasPendingStage2Layouts(["a"], new Set(["stale"]), new Map())).toBe(false);
+  });
+});
+
+describe("isLayoutResultCurrent", () => {
+  it.each(["INFRA", "DOMAIN", "CONFIG"])(
+    "does not accept the previous four-node topology while %s is being cleared",
+    (category) => {
+      const previousBuild: { filter: string | null; nodeCount: number } = {
+        filter: category,
+        nodeCount: 4,
+      };
+      const restoredBuild: { filter: string | null; nodeCount: number } = {
+        filter: null,
+        nodeCount: 380,
+      };
+
+      expect(isLayoutResultCurrent(restoredBuild, previousBuild, 1, 1)).toBe(false);
+      expect(isLayoutResultCurrent(restoredBuild, restoredBuild, 1, 1)).toBe(true);
+    },
+  );
+
+  it("rejects a result from an earlier Stage 1 revision of the same input", () => {
+    const build = { nodeCount: 380 };
+    expect(isLayoutResultCurrent(build, build, 2, 1)).toBe(false);
+    expect(isLayoutResultCurrent(build, build, 2, 2)).toBe(true);
+  });
+
+  it("accepts the empty topology when no structural input exists", () => {
+    expect(isLayoutResultCurrent(null, null, 0, 0)).toBe(true);
   });
 });

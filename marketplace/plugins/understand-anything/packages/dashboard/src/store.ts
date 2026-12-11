@@ -1,11 +1,14 @@
 import { create } from "zustand";
 import { SearchEngine } from "@understand-anything/core/search";
 import type { SearchResult } from "@understand-anything/core/search";
+import { normalizeGraph } from "@understand-anything/core/schema";
 import type { GraphIssue } from "@understand-anything/core/schema";
 import type {
   GraphNode,
   KnowledgeGraph,
   TourStep,
+  ArchitectureCategory,
+  TestContext,
 } from "@understand-anything/core/types";
 import type { ReactFlowInstance } from "@xyflow/react";
 
@@ -40,6 +43,8 @@ export interface FilterState {
   complexities: Set<Complexity>;
   layerIds: Set<string>;
   edgeCategories: Set<EdgeCategory>;
+  architectureCategories: Set<ArchitectureCategory>;
+  testContexts: Set<TestContext>;
 }
 
 export const EDGE_CATEGORY_MAP: Record<EdgeCategory, string[]> = {
@@ -62,30 +67,20 @@ const DEFAULT_FILTERS: FilterState = {
   complexities: new Set<Complexity>(),
   layerIds: new Set<string>(),
   edgeCategories: new Set<EdgeCategory>(),
+  architectureCategories: new Set<ArchitectureCategory>(),
+  testContexts: new Set<TestContext>(),
 };
 
-/** Categories used for node type filter toggles. Single source of truth for NodeCategory. */
-export type NodeCategory = "code" | "config" | "docs" | "infra" | "data" | "domain" | "knowledge";
-
-export const NODE_TYPE_CATEGORY_MAP: Record<NodeType, NodeCategory> = {
-  file: "code", function: "code", class: "code", module: "code", concept: "code",
-  config: "config", document: "docs",
-  service: "infra", resource: "infra", pipeline: "infra",
-  table: "data", endpoint: "data", schema: "data",
-  domain: "domain", flow: "domain", step: "domain",
-  article: "knowledge", entity: "knowledge", topic: "knowledge", claim: "knowledge", source: "knowledge",
-  page: "code", screen: "code", component: "code", componentSet: "code", instance: "code", token: "code",
-};
-
-const NODE_TYPES_BY_CATEGORY = Object.fromEntries(
-  (Object.keys(NODE_TYPE_CATEGORY_MAP) as NodeType[]).reduce((entries, type) => {
-    const category = NODE_TYPE_CATEGORY_MAP[type];
-    const entry = entries.find(([key]) => key === category);
-    if (entry) entry[1].push(type);
-    else entries.push([category, [type]]);
-    return entries;
-  }, [] as [NodeCategory, NodeType[]][]),
-) as Record<NodeCategory, NodeType[]>;
+/** Stable architectural taxonomy shared by all analyzed repositories. */
+export type NodeCategory = ArchitectureCategory;
+export const ALL_ARCHITECTURE_CATEGORIES: NodeCategory[] = [
+  "code", "config", "docs", "infra", "data", "domain", "knowledge",
+];
+/** Includes the unclassified state for filters; it is not a taxonomy category. */
+export const ALL_CLASSIFICATION_FILTER_VALUES: NodeCategory[] = [
+  ...ALL_ARCHITECTURE_CATEGORIES, "unknown",
+];
+export const ALL_TEST_CONTEXTS: TestContext[] = ["unit", "integration", "e2e", "other", "unknown"];
 
 /**
  * Build the (id → node) and (id → layerId) lookup maps that the rest of
@@ -205,7 +200,7 @@ interface DashboardStore {
   pathFinderOpen: boolean;
   reactFlowInstance: ReactFlowInstance | null;
 
-  // Node type category filters
+  // Architectural category filters
   nodeTypeFilters: Record<NodeCategory, boolean>;
   toggleNodeTypeFilter: (category: NodeCategory) => void;
 
@@ -213,8 +208,13 @@ interface DashboardStore {
   // with optional functions and their real containment/call relationships.
   detailLevel: DetailLevel;
   setDetailLevel: (level: DetailLevel) => void;
+  setClassDetailView: (hasClasses: boolean) => void;
   showFunctionsInClassView: boolean;
+  /** Backward-compatible toggle used by existing store consumers. */
   toggleShowFunctionsInClassView: () => void;
+  /** Layer overview to restore when FN is toggled off after expanding its single cluster. */
+  functionsReturnLayerOverviewId: string | null;
+  toggleFunctionsView: (hasClasses: boolean) => void;
 
   setGraph: (graph: KnowledgeGraph) => void;
   selectNode: (nodeId: string | null) => void;
@@ -369,7 +369,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   currentTourStep: 0,
   tourHighlightedNodeIds: [],
 
-  persona: "junior",
+  persona: "non-technical",
 
   diffMode: false,
   changedNodeIds: new Set<string>(),
@@ -378,34 +378,35 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   focusNodeId: null,
   nodeHistory: [],
 
-  filters: { ...DEFAULT_FILTERS, nodeTypes: new Set(DEFAULT_FILTERS.nodeTypes), complexities: new Set(DEFAULT_FILTERS.complexities), layerIds: new Set(DEFAULT_FILTERS.layerIds), edgeCategories: new Set(DEFAULT_FILTERS.edgeCategories) },
+  filters: {
+    ...DEFAULT_FILTERS,
+    nodeTypes: new Set(DEFAULT_FILTERS.nodeTypes),
+    complexities: new Set(DEFAULT_FILTERS.complexities),
+    layerIds: new Set(DEFAULT_FILTERS.layerIds),
+    edgeCategories: new Set(DEFAULT_FILTERS.edgeCategories),
+    architectureCategories: new Set(DEFAULT_FILTERS.architectureCategories),
+    testContexts: new Set(DEFAULT_FILTERS.testContexts),
+  },
   filterPanelOpen: false,
   exportMenuOpen: false,
   pathFinderOpen: false,
   reactFlowInstance: null,
 
-  nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false },
+  nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
 
   toggleNodeTypeFilter: (category) =>
     set((state) => {
-      // Project overview is file-only: category "code" also includes classes
-      // and functions, so it must not be toggleable at the root level.
-      if (state.persona === "non-technical" && category === "code") return state;
-
       const nodeTypeFilters = {
         ...state.nodeTypeFilters,
         [category]: !state.nodeTypeFilters[category],
       };
-      const selectedCategories = (Object.keys(nodeTypeFilters) as NodeCategory[])
-        .filter((item) => nodeTypeFilters[item]);
-      // No category selected means no category restriction: show the full graph.
-      const nodeTypes = new Set<NodeType>(
-        selectedCategories.flatMap((item) => NODE_TYPES_BY_CATEGORY[item]),
+      const architectureCategories = new Set(
+        (Object.keys(nodeTypeFilters) as NodeCategory[]).filter((item) => nodeTypeFilters[item]),
       );
 
       return {
         nodeTypeFilters,
-        filters: { ...state.filters, nodeTypes },
+        filters: { ...state.filters, architectureCategories },
         // Filter changes shift container.nodeIds; cached child positions
         // may reference filtered-out children. Drop the cache so Stage 2
         // recomputes against the current set.
@@ -425,6 +426,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       ) return state;
       return {
         detailLevel: level,
+        // A manual detail-level change leaves the temporary layer overview context.
+        functionsReturnLayerOverviewId: null,
         // Detail level changes which nodes are visible; cached positions stale.
         // Reset fn toggle so it doesn't resurrect when re-entering class view.
         showFunctionsInClassView: false,
@@ -435,6 +438,70 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       };
     }),
 
+  setClassDetailView: (hasClasses) =>
+    set((state) => {
+      if (state.persona === "non-technical" || !hasClasses) return state;
+
+      // A collapsed, single-layer overview must enter that layer before
+      // class nodes can be rendered. Keep the overview context for FN exit.
+      if (state.navigationLevel === "overview" && state.activeLayerId === null) {
+        if (state.filters.layerIds.size !== 1) return state;
+        const [layerId] = state.filters.layerIds;
+        if (!state.graph?.layers.some((layer) => layer.id === layerId)) return state;
+        return {
+          navigationLevel: "layer-detail",
+          activeLayerId: layerId,
+          detailLevel: "class",
+          showFunctionsInClassView: false,
+          functionsReturnLayerOverviewId: layerId,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      if (state.detailLevel === "class") {
+        const returnLayerId = state.functionsReturnLayerOverviewId;
+        if (returnLayerId && state.activeLayerId === returnLayerId) {
+          return {
+            navigationLevel: "overview",
+            activeLayerId: null,
+            detailLevel: "file",
+            showFunctionsInClassView: false,
+            functionsReturnLayerOverviewId: null,
+            selectedNodeId: null,
+            focusNodeId: null,
+            containerLayoutCache: new Map(),
+            containerSizeMemory: new Map(),
+            expandedContainers: new Set(),
+            pendingFocusContainer: null,
+          };
+        }
+
+        return {
+          detailLevel: "file",
+          showFunctionsInClassView: false,
+          functionsReturnLayerOverviewId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      return {
+        detailLevel: "class",
+        showFunctionsInClassView: false,
+        functionsReturnLayerOverviewId: null,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
+    }),
   showFunctionsInClassView: false,
   toggleShowFunctionsInClassView: () =>
     set((state) => {
@@ -447,8 +514,96 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         pendingFocusContainer: null,
       };
     }),
+  functionsReturnLayerOverviewId: null,
+  toggleFunctionsView: (hasClasses) =>
+    set((state) => {
+      if (state.persona === "non-technical") return state;
 
-  setGraph: (graph) => {
+      // A filtered overview with several layer clusters has no unique context
+      // to expand or restore, so FN must leave that view untouched.
+      if (
+        state.navigationLevel === "overview"
+        && state.activeLayerId === null
+        && state.filters.layerIds.size > 1
+      ) return state;
+
+      if (
+        state.functionsReturnLayerOverviewId
+        && state.activeLayerId === state.functionsReturnLayerOverviewId
+        && state.showFunctionsInClassView
+      ) {
+        return {
+          navigationLevel: "overview",
+          activeLayerId: null,
+          detailLevel: "file",
+          showFunctionsInClassView: false,
+          functionsReturnLayerOverviewId: null,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      if (
+        state.navigationLevel === "overview"
+        && state.activeLayerId === null
+        && state.filters.layerIds.size === 1
+        && !state.showFunctionsInClassView
+      ) {
+        const [layerId] = state.filters.layerIds;
+        if (!state.graph?.layers.some((layer) => layer.id === layerId)) return state;
+        return {
+          navigationLevel: "layer-detail",
+          activeLayerId: layerId,
+          detailLevel: "class",
+          showFunctionsInClassView: true,
+          functionsReturnLayerOverviewId: layerId,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      if (state.detailLevel !== "class") {
+        return {
+          detailLevel: "class",
+          showFunctionsInClassView: true,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      if (!hasClasses && state.showFunctionsInClassView) {
+        return {
+          detailLevel: "file",
+          showFunctionsInClassView: false,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      return {
+        showFunctionsInClassView: !state.showFunctionsInClassView,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
+    }),
+
+  setGraph: (incomingGraph) => {
+    // Normalize every graph source at the dashboard boundary, including legacy and published graphs.
+    const graph = normalizeGraph(incomingGraph) as KnowledgeGraph;
     const searchEngine = new SearchEngine(graph.nodes);
     const { searchQuery: query, searchMode, viewMode, domainGraph, activeDomainId } = get();
     const searchResults = !query.trim() || searchMode === "semantic"
@@ -471,6 +626,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       navigationLevel: "overview",
       detailLevel: "file",
       showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
       activeLayerId: null,
       selectedNodeId: null,
       focusNodeId: null,
@@ -676,6 +832,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       selectedNodeId: null,
       detailLevel: "file",
       showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
       focusNodeId: null,
       codeViewerOpen: false,
       codeViewerNodeId: null,
@@ -694,6 +851,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       navigationLevel: "overview",
       detailLevel: "file",
       showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
       activeLayerId: null,
       selectedNodeId: null,
       focusNodeId: null,
@@ -832,15 +990,11 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   setFilters: (newFilters) => set((state) => {
     const filters = { ...state.filters, ...newFilters };
-    let nodeTypeFilters = state.nodeTypeFilters;
-    if (newFilters.nodeTypes) {
-      nodeTypeFilters = Object.fromEntries(
-        (Object.keys(NODE_TYPES_BY_CATEGORY) as NodeCategory[]).map((category) => [
-          category,
-          NODE_TYPES_BY_CATEGORY[category].some((type) => filters.nodeTypes.has(type)),
-        ]),
-      ) as Record<NodeCategory, boolean>;
-    }
+    const nodeTypeFilters = newFilters.architectureCategories
+      ? Object.fromEntries(ALL_CLASSIFICATION_FILTER_VALUES.map((category) => [
+          category, filters.architectureCategories.has(category),
+        ])) as Record<NodeCategory, boolean>
+      : state.nodeTypeFilters;
     return {
       filters,
       nodeTypeFilters,
@@ -858,8 +1012,10 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         complexities: new Set<Complexity>(),
         layerIds: new Set<string>(),
         edgeCategories: new Set<EdgeCategory>(),
+        architectureCategories: new Set<ArchitectureCategory>(),
+        testContexts: new Set<TestContext>(),
       },
-      nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false },
+      nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
       containerLayoutCache: new Map(),
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
@@ -872,7 +1028,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     return filters.nodeTypes.size > 0
       || filters.complexities.size > 0
       || filters.layerIds.size > 0
-      || filters.edgeCategories.size > 0;
+      || filters.edgeCategories.size > 0
+      || filters.architectureCategories.size > 0
+      || filters.testContexts.size > 0;
   },
 
   startTour: () => {

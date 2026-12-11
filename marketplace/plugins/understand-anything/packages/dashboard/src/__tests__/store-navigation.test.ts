@@ -57,7 +57,7 @@ beforeEach(() => {
 });
 
 describe("project overview file-only controls", () => {
-  it("blocks class, function, and code-category controls in Overview persona", () => {
+  it("allows the code category filter while keeping class and function detail controls disabled in Overview persona", () => {
     const store = useDashboardStore.getState();
     store.setPersona("non-technical");
 
@@ -69,8 +69,46 @@ describe("project overview file-only controls", () => {
     expect(state.navigationLevel).toBe("overview");
     expect(state.detailLevel).toBe("file");
     expect(state.showFunctionsInClassView).toBe(false);
-    expect(state.nodeTypeFilters.code).toBe(false);
+    expect(state.nodeTypeFilters.code).toBe(true);
+    expect(state.filters.architectureCategories.has("code")).toBe(true);
     expect(state.filters.nodeTypes.size).toBe(0);
+  });
+
+  it("classifies legacy graphs when they enter the dashboard store", () => {
+    const fileNode: GraphNode = {
+      ...node("file:deploy", "file"),
+      name: "deploy.ts",
+      filePath: "src/infrastructure/deploy.ts",
+    };
+    const functionNode: GraphNode = {
+      ...node("function:deploy", "function"),
+      name: "deployApplication",
+      filePath: "src/infrastructure/deploy.ts",
+    };
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, functionNode],
+      edges: [{
+        source: fileNode.id,
+        target: functionNode.id,
+        type: "contains",
+        direction: "forward",
+        weight: 1,
+      }],
+      layers: [{
+        id: "layer:infra",
+        name: "Infrastructure",
+        description: "",
+        nodeIds: [fileNode.id],
+      }],
+    };
+
+    useDashboardStore.getState().setGraph(fixture);
+
+    const storedNodes = useDashboardStore.getState().graph!.nodes;
+    expect(storedNodes.find((item) => item.id === fileNode.id)?.architectureCategory).toBe("infra");
+    expect(storedNodes.find((item) => item.id === functionNode.id)?.architectureCategory).toBe("infra");
+    expect(storedNodes.find((item) => item.id === functionNode.id)?.inheritedFromNodeId).toBe(fileNode.id);
   });
 
   it("resets class and function detail when returning to project root", () => {
@@ -105,20 +143,24 @@ describe("project overview file-only controls", () => {
     },
   );
 
-  it("preserves Learn and Deep Dive detail when clearing node selection", () => {
-    useDashboardStore.getState().setGraph(graph());
-    useDashboardStore.getState().drillIntoLayer("layer:a");
-    useDashboardStore.getState().setDetailLevel("class");
-    useDashboardStore.getState().toggleShowFunctionsInClassView();
+  it.each(["junior", "experienced"] as const)(
+    "preserves class and function detail when clearing node selection in %s persona",
+    (persona) => {
+      useDashboardStore.getState().setPersona(persona);
+      useDashboardStore.getState().setGraph(graph());
+      useDashboardStore.getState().drillIntoLayer("layer:a");
+      useDashboardStore.getState().setDetailLevel("class");
+      useDashboardStore.getState().toggleShowFunctionsInClassView();
 
-    useDashboardStore.getState().selectNode("a1");
-    useDashboardStore.getState().selectNode(null);
+      useDashboardStore.getState().selectNode("a1");
+      useDashboardStore.getState().selectNode(null);
 
-    const state = useDashboardStore.getState();
-    expect(state.selectedNodeId).toBeNull();
-    expect(state.detailLevel).toBe("class");
-    expect(state.showFunctionsInClassView).toBe(true);
-  });
+      const state = useDashboardStore.getState();
+      expect(state.selectedNodeId).toBeNull();
+      expect(state.detailLevel).toBe("class");
+      expect(state.showFunctionsInClassView).toBe(true);
+    },
+  );
 });
 
 describe("store layer navigation container cache resets", () => {

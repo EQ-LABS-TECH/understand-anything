@@ -79,9 +79,14 @@ describe("persistence", () => {
       expect(existsSync(join(tempDir, ".ua", "knowledge-graph.json"))).toBe(true);
     });
 
-    it("reads back the saved graph correctly", () => {
+    it("reads back the saved graph correctly without deriving classification metadata", () => {
       saveGraph(tempDir, sampleGraph);
-      expect(loadGraph(tempDir)).toEqual(sampleGraph);
+      const loaded = loadGraph(tempDir);
+      expect(loaded).toEqual(sampleGraph);
+      expect(loaded?.nodes[0]).not.toHaveProperty("architectureCategory");
+      expect(loaded?.nodes[0]).not.toHaveProperty("classificationSource");
+      expect(loaded?.nodes[0]).not.toHaveProperty("classificationConfidence");
+      expect(loaded?.nodes[0]).not.toHaveProperty("classificationReason");
     });
 
     it("returns null when no graph exists", () => {

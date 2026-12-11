@@ -4,6 +4,7 @@ import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store"
 import {
   expandCodeHierarchyNodeIds,
   filterClassDetailNodes,
+  getLayerCodeSymbolAvailability,
   filterKnowledgeGraph,
   filterLayerConnectionsGraph,
   matchesEdgeFilters,
@@ -14,16 +15,24 @@ import { filterEdges } from "./filters";
 import type { FilterState, NodeCategory } from "../store";
 
 const categories: Record<NodeCategory, boolean> = {
-  code: true, config: true, docs: true, infra: true, data: true, domain: true, knowledge: true,
+  code: true, config: true, docs: true, infra: true, data: true, domain: true, knowledge: true, unknown: true,
 };
 const filters: FilterState = {
   nodeTypes: new Set(ALL_NODE_TYPES),
   complexities: new Set(ALL_COMPLEXITIES),
   layerIds: new Set(["layer-a"]),
   edgeCategories: new Set(ALL_EDGE_CATEGORIES),
+  architectureCategories: new Set(),
+  testContexts: new Set(),
 };
-const node = (id: string, type: string, complexity = "simple") =>
-  ({ id, type, complexity, name: id } as GraphNode);
+const CATEGORY_BY_TYPE: Record<string, NodeCategory> = {
+  file: "code", function: "code", class: "code", module: "code", concept: "code",
+  config: "config", document: "docs", service: "infra", resource: "infra", pipeline: "infra",
+  table: "data", endpoint: "data", schema: "data", domain: "domain", flow: "domain", step: "domain",
+  article: "knowledge", entity: "knowledge", topic: "knowledge", claim: "knowledge", source: "knowledge",
+};
+const node = (id: string, type: string, complexity = "simple", architectureCategory = CATEGORY_BY_TYPE[type] ?? "unknown") =>
+  ({ id, type, complexity, name: id, architectureCategory } as GraphNode);
 const graph = {
   nodes: [node("a", "file"), node("b", "document"), node("c", "config")],
   edges: [
@@ -107,13 +116,15 @@ describe("graph filtering", () => {
   it("treats empty filter dimensions as Any across the complete graph pipeline", () => {
     const noCategoriesSelected = {
       code: false, config: false, docs: false, infra: false,
-      data: false, domain: false, knowledge: false,
+      data: false, domain: false, knowledge: false, unknown: false,
     };
     const neutralFilters: FilterState = {
       nodeTypes: new Set(),
       complexities: new Set(),
       layerIds: new Set(),
       edgeCategories: new Set(),
+      architectureCategories: new Set(),
+      testContexts: new Set(),
     };
 
     const result = filterKnowledgeGraph(graph, neutralFilters, noCategoriesSelected);
@@ -126,13 +137,15 @@ describe("graph filtering", () => {
   it("treats an empty layer selection as Any when building portal connections", () => {
     const noCategoriesSelected = {
       code: false, config: false, docs: false, infra: false,
-      data: false, domain: false, knowledge: false,
+      data: false, domain: false, knowledge: false, unknown: false,
     };
     const neutralFilters: FilterState = {
       nodeTypes: new Set(),
       complexities: new Set(),
       layerIds: new Set(),
       edgeCategories: new Set(),
+      architectureCategories: new Set(),
+      testContexts: new Set(),
     };
 
     const result = filterLayerConnectionsGraph(graph, neutralFilters, noCategoriesSelected);
@@ -145,7 +158,7 @@ describe("graph filtering", () => {
   it("shows the full graph when no category is selected", () => {
     const noCategoriesSelected = {
       code: false, config: false, docs: false, infra: false,
-      data: false, domain: false, knowledge: false,
+      data: false, domain: false, knowledge: false, unknown: false,
     };
     const result = filterKnowledgeGraph(
       graph,
@@ -179,6 +192,45 @@ describe("graph filtering", () => {
     expect(result.nodes.map((item) => item.id)).toEqual(["code-file", "data-table"]);
   });
 
+
+  it("filters by architecture category independently from technical node type", () => {
+    const mixedGraph = {
+      nodes: [
+        node("platform-test", "file", "simple", "infra"),
+        node("business-test", "file", "simple", "domain"),
+      ],
+      edges: [],
+      layers: [{ id: "layer-a", name: "A", nodeIds: ["platform-test", "business-test"] }],
+    } as unknown as KnowledgeGraph;
+    const infraOnly = {
+      ...categories,
+      code: false, config: false, docs: false, infra: true,
+      data: false, domain: false, knowledge: false, unknown: false,
+    };
+    const result = filterKnowledgeGraph(
+      mixedGraph,
+      { ...filters, nodeTypes: new Set(["file"]), layerIds: new Set(["layer-a"]) },
+      infraOnly,
+    );
+    expect(result.nodes.map((item) => item.id)).toEqual(["platform-test"]);
+  });
+
+  it("filters test context independently from architectural category", () => {
+    const testGraph = {
+      nodes: [
+        { ...node("unit-platform", "file", "simple", "infra"), testContext: "unit" },
+        { ...node("e2e-platform", "file", "simple", "infra"), testContext: "e2e" },
+      ],
+      edges: [],
+      layers: [{ id: "layer-a", name: "A", nodeIds: ["unit-platform", "e2e-platform"] }],
+    } as unknown as KnowledgeGraph;
+    const result = filterKnowledgeGraph(
+      testGraph,
+      { ...filters, nodeTypes: new Set(["file"]), layerIds: new Set(["layer-a"]), testContexts: new Set(["unit"]) },
+      categories,
+    );
+    expect(result.nodes.map((item) => item.id)).toEqual(["unit-platform"]);
+  });
 
   it("filters the overview graph by selected layers and node categories", () => {
     const result = filterKnowledgeGraph(graph, filters, { ...categories, docs: false });
@@ -292,5 +344,133 @@ describe("graph filtering", () => {
       nodeTypes: new Set(["config"]),
     }, categories, false);
     expect(result.nodes.map((item) => item.id)).toEqual(["c"]);
+  });
+});
+
+
+describe("layer code symbol availability", () => {
+  const createLayerGraph = (
+    nodes: Array<{ id: string; type: string }>,
+    edges: Array<{ source: string; target: string; type: string }>,
+  ) => ({
+    nodes,
+    edges,
+    layers: [{ id: "layer:active", name: "Active", nodeIds: ["file:one"] }],
+  }) as unknown as KnowledgeGraph;
+
+  it("reports no available controls when the layer has no classes or functions", () => {
+    const graph = createLayerGraph([node("file:one", "file")], []);
+    expect(getLayerCodeSymbolAvailability(graph, "layer:active")).toEqual({
+      hasClasses: false,
+      hasFunctions: false,
+    });
+  });
+
+  it("reports classes and functions independently", () => {
+    const graph = createLayerGraph(
+      [node("file:one", "file"), node("class:one", "class"), node("function:one", "function")],
+      [
+        { source: "file:one", target: "class:one", type: "contains" },
+        { source: "file:one", target: "function:one", type: "contains" },
+      ],
+    );
+    expect(getLayerCodeSymbolAvailability(graph, "layer:active")).toEqual({
+      hasClasses: true,
+      hasFunctions: true,
+    });
+  });
+
+  it("keeps Functions available when functions exist without classes", () => {
+    const graph = createLayerGraph(
+      [node("file:one", "file"), node("function:one", "function")],
+      [{ source: "file:one", target: "function:one", type: "contains" }],
+    );
+    const nodesById = new Map(graph.nodes.map((item) => [item.id, item]));
+    expect(getLayerCodeSymbolAvailability(graph, "layer:active")).toEqual({
+      hasClasses: false,
+      hasFunctions: true,
+    });
+    expect([
+      ...expandCodeHierarchyNodeIds(
+        graph.edges as never,
+        nodesById,
+        new Set(["file:one"]),
+        true,
+      ),
+    ]).toEqual(["file:one", "function:one"]);
+  });
+
+  it("finds functions through intermediate containment nodes", () => {
+    const graph = createLayerGraph(
+      [node("file:one", "file"), node("module:one", "module"), node("function:one", "function")],
+      [
+        { source: "file:one", target: "module:one", type: "contains" },
+        { source: "module:one", target: "function:one", type: "contains" },
+      ],
+    );
+    const nodesById = new Map(graph.nodes.map((item) => [item.id, item]));
+    expect(getLayerCodeSymbolAvailability(graph, "layer:active").hasFunctions).toBe(true);
+    expect([
+      ...expandCodeHierarchyNodeIds(
+        graph.edges as never,
+        nodesById,
+        new Set(["file:one"]),
+        true,
+      ),
+    ]).toEqual(["file:one", "function:one"]);
+  });
+
+  it("uses only the selected overview layers when no layer is active", () => {
+    const graph = {
+      nodes: [
+        node("file:benchmarks", "file"),
+        node("function:benchmark", "function"),
+        node("file:other", "file"),
+        node("class:other", "class"),
+      ],
+      edges: [
+        { source: "file:benchmarks", target: "function:benchmark", type: "contains" },
+        { source: "file:other", target: "class:other", type: "contains" },
+      ],
+      layers: [
+        { id: "layer:benchmarks", name: "Benchmarks", nodeIds: ["file:benchmarks"] },
+        { id: "layer:other", name: "Other", nodeIds: ["file:other"] },
+      ],
+    } as unknown as KnowledgeGraph;
+
+    expect(
+      getLayerCodeSymbolAvailability(graph, null, new Set(["layer:benchmarks"])),
+    ).toEqual({ hasClasses: false, hasFunctions: true });
+  });
+
+  it("unions symbol availability across selected overview layers", () => {
+    const graph = {
+      nodes: [
+        node("file:one", "file"),
+        node("function:one", "function"),
+        node("file:two", "file"),
+        node("class:two", "class"),
+      ],
+      edges: [
+        { source: "file:one", target: "function:one", type: "contains" },
+        { source: "file:two", target: "class:two", type: "contains" },
+      ],
+      layers: [
+        { id: "layer:one", name: "One", nodeIds: ["file:one"] },
+        { id: "layer:two", name: "Two", nodeIds: ["file:two"] },
+      ],
+    } as unknown as KnowledgeGraph;
+
+    expect(
+      getLayerCodeSymbolAvailability(graph, null, new Set(["layer:one", "layer:two"])),
+    ).toEqual({ hasClasses: true, hasFunctions: true });
+  });
+
+  it("computes availability for the whole graph when no layer or layer filter is active", () => {
+    const graph = createLayerGraph(
+      [node("file:one", "file"), node("class:one", "class")],
+      [],
+    );
+    expect(getLayerCodeSymbolAvailability(graph, null).hasClasses).toBe(true);
   });
 });

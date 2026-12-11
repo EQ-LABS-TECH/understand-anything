@@ -645,6 +645,10 @@ const config: DashboardViteConfig = {
 
 
 
+        server.ws.on("ua:diagnostic", (payload: unknown) => {
+          console.log("[UA diagnostic]", payload);
+        });
+
         server.middlewares.use(createDashboardDataMiddleware(ACCESS_TOKEN));
         server.middlewares.use(createDataEndpointsMiddleware(ACCESS_TOKEN));
       },

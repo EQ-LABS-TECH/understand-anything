@@ -37,6 +37,8 @@ function defaultFilters(overrides: Partial<FilterState> = {}): FilterState {
     complexities: new Set<Complexity>(),
     layerIds: new Set<string>(),
     edgeCategories: new Set<EdgeCategory>(),
+    architectureCategories: new Set(),
+    testContexts: new Set(),
     ...overrides,
   };
 }
@@ -166,6 +168,34 @@ describe("filterNodes", () => {
 
     expect(out.length).toBe(50 * 100);
     expect(elapsedMs).toBeLessThan(50);
+  });
+});
+
+describe("architectural and test context filters", () => {
+  it("filters by architecture category independently of node type", () => {
+    const nodes = [
+      { ...node("platform", "file"), architectureCategory: "infra" as const },
+      { ...node("business", "file"), architectureCategory: "domain" as const },
+    ];
+    const out = filterNodes(
+      nodes,
+      new Map(),
+      defaultFilters({ architectureCategories: new Set(["infra"]) }),
+    );
+    expect(out.map((item) => item.id)).toEqual(["platform"]);
+  });
+
+  it("filters by test context independently of architecture category", () => {
+    const nodes = [
+      { ...node("unit-platform", "file"), architectureCategory: "infra" as const, testContext: "unit" as const },
+      { ...node("e2e-platform", "file"), architectureCategory: "infra" as const, testContext: "e2e" as const },
+    ];
+    const out = filterNodes(
+      nodes,
+      new Map(),
+      defaultFilters({ testContexts: new Set(["unit"]) }),
+    );
+    expect(out.map((item) => item.id)).toEqual(["unit-platform"]);
   });
 });
 

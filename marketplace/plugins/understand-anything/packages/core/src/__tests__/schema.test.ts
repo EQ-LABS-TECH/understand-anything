@@ -63,7 +63,53 @@ describe("schema validation", () => {
     expect(result.success).toBe(true);
     expect(result.data).toBeDefined();
     expect(result.data!.version).toBe("1.0.0");
+    expect(result.data!.nodes[0].architectureCategory).toBe("code");
+    expect(result.data!.nodes[0].classificationSource).toBe("semantic");
     expect(result.issues).toEqual([]);
+  });
+
+  it("normalizes legacy graphs and inherits category through containment", () => {
+    const graph = structuredClone(validGraph);
+    graph.nodes[0].filePath = "infrastructure/platform-check.mjs";
+    graph.nodes[0].name = "platform-check.mjs";
+    graph.edges = [{
+      source: "node-1",
+      target: "function-1",
+      type: "contains",
+      direction: "forward",
+      weight: 1,
+    }];
+    graph.nodes.push({
+      id: "function-1",
+      type: "function",
+      name: "validatePlatform",
+      filePath: "infrastructure/platform-check.mjs",
+      summary: "Validates platform consistency",
+      tags: [],
+      complexity: "simple",
+    });
+
+    const result = validateGraph(graph);
+    expect(result.success).toBe(true);
+    expect(result.data!.nodes.map((node) => node.architectureCategory)).toEqual(["infra", "infra"]);
+    expect(result.data!.nodes[1].classificationSource).toBe("inherited");
+    expect(result.data!.nodes[1].inheritedFromNodeId).toBe("node-1");
+  });
+
+  it("applies repository-specific classification rules through graph validation", () => {
+    const result = validateGraph(validGraph, {
+      repositoryRules: [{
+        id: "local-entrypoint-rule",
+        category: "infra",
+        pathPattern: "^src/index\\.ts$",
+        reason: "This repository uses its entrypoint as an infrastructure bootstrap",
+        confidence: 0.95,
+      }],
+    });
+    expect(result.success).toBe(true);
+    expect(result.data!.nodes[0].architectureCategory).toBe("infra");
+    expect(result.data!.nodes[0].classificationSource).toBe("repository_rule");
+    expect(result.data!.nodes[0].classificationRuleId).toBe("local-entrypoint-rule");
   });
 
   it("rejects graph with missing required fields", () => {
