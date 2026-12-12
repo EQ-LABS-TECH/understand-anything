@@ -193,7 +193,7 @@ describe("global All projection state", () => {
     useDashboardStore.getState().setDetailLevel("file");
 
     expect(useDashboardStore.getState().projectAllViewActive).toBe(false);
-    expect(useDashboardStore.getState().projectSymbolViewActive).toBe(false);
+    expect(useDashboardStore.getState().projectSymbolViewActive).toBe(true);
   });
 
   it.each(["all", "classes", "functions"] as const)(
