@@ -569,27 +569,94 @@ describe("store layer navigation container cache resets", () => {
   });
 });
 
-describe("Escape from layer function detail", () => {
-  it("returns to file detail in the same layer and clears the FN projection", () => {
-    const store = useDashboardStore.getState();
-    store.setPersona("junior");
-    store.setGraph(graph());
-    store.drillIntoLayer("layer:a");
-    store.setDetailLevel("class");
-    store.toggleShowFunctionsInClassView();
+describe("Escape from layer detail projections", () => {
+  it.each(["junior", "experienced"] as const)(
+    "returns from Classes to the overview and clears projection state in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.setClassDetailView(true);
 
-    const functionDetail = useDashboardStore.getState();
-    expect(functionDetail.navigationLevel).toBe("layer-detail");
-    expect(functionDetail.activeLayerId).toBe("layer:a");
-    expect(functionDetail.detailLevel).toBe("class");
-    expect(functionDetail.showFunctionsInClassView).toBe(true);
+      const classes = useDashboardStore.getState();
+      expect(classes.navigationLevel).toBe("layer-detail");
+      expect(classes.detailLevel).toBe("class");
 
-    useDashboardStore.getState().setDetailLevel("file");
+      useDashboardStore.getState().navigateToOverview();
 
-    const state = useDashboardStore.getState();
-    expect(state.navigationLevel).toBe("layer-detail");
-    expect(state.activeLayerId).toBe("layer:a");
-    expect(state.detailLevel).toBe("file");
-    expect(state.showFunctionsInClassView).toBe(false);
-  });
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("overview");
+      expect(state.activeLayerId).toBeNull();
+      expect(state.detailLevel).toBe("file");
+      expect(state.showFunctionsInClassView).toBe(false);
+    },
+  );
+
+  it.each(["junior", "experienced"] as const)(
+    "returns from Files to the overview after Classes in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.setClassDetailView(true);
+      store.setDetailLevel("file");
+
+      useDashboardStore.getState().navigateToOverview();
+
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("overview");
+      expect(state.activeLayerId).toBeNull();
+      expect(state.detailLevel).toBe("file");
+      expect(state.showFunctionsInClassView).toBe(false);
+    },
+  );
+
+  it.each(["junior", "experienced"] as const)(
+    "returns from Files to the overview after FN in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.setClassDetailView(true);
+      store.toggleShowFunctionsInClassView();
+      store.setDetailLevel("file");
+
+      useDashboardStore.getState().navigateToOverview();
+
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("overview");
+      expect(state.activeLayerId).toBeNull();
+      expect(state.detailLevel).toBe("file");
+      expect(state.showFunctionsInClassView).toBe(false);
+    },
+  );
+
+  it.each(["junior", "experienced"] as const)(
+    "returns from FN to Classes without leaving the layer in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.setClassDetailView(true);
+      store.toggleShowFunctionsInClassView();
+
+      const functionDetail = useDashboardStore.getState();
+      expect(functionDetail.navigationLevel).toBe("layer-detail");
+      expect(functionDetail.activeLayerId).toBe("layer:a");
+      expect(functionDetail.detailLevel).toBe("class");
+      expect(functionDetail.showFunctionsInClassView).toBe(true);
+
+      useDashboardStore.getState().toggleShowFunctionsInClassView();
+
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("layer-detail");
+      expect(state.activeLayerId).toBe("layer:a");
+      expect(state.detailLevel).toBe("class");
+      expect(state.showFunctionsInClassView).toBe(false);
+    },
+  );
 });

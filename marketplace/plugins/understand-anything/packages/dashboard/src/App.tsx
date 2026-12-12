@@ -411,6 +411,14 @@ function DashboardContent({
         action: () => {
           // Read from store at invocation time to avoid stale closures
           const state = useDashboardStore.getState();
+          // Projection controls must not retain the browser focus ring after any Escape path.
+          const focusedElement = document.activeElement;
+          if (
+            focusedElement instanceof HTMLElement &&
+            focusedElement.hasAttribute("data-projection-control")
+          ) {
+            focusedElement.blur();
+          }
           if (state.pathFinderOpen) {
             state.togglePathFinder();
           } else if (state.filterPanelOpen) {
@@ -424,14 +432,6 @@ function DashboardContent({
           } else if (state.projectAllViewActive || state.projectSymbolViewActive) {
             // Global FILES / CLASSES / FN projections return to the project overview.
             state.setProjectAllViewActive(false, false);
-            // Escape also releases the browser focus ring from the projection control.
-            const focusedElement = document.activeElement;
-            if (
-              focusedElement instanceof HTMLElement &&
-              focusedElement.hasAttribute("data-projection-control")
-            ) {
-              focusedElement.blur();
-            }
           } else if (state.selectedNodeId) {
             if (state.nodeHistory.length > 0) {
               state.goBackNode();
@@ -442,16 +442,8 @@ function DashboardContent({
             state.navigationLevel === "layer-detail" &&
             state.showFunctionsInClassView
           ) {
-            // Return from FN to the current layer's file detail before leaving the layer.
-            state.setDetailLevel("file");
-            // Release the browser focus ring from the FN control as well.
-            const focusedElement = document.activeElement;
-            if (
-              focusedElement instanceof HTMLElement &&
-              focusedElement.hasAttribute("data-projection-control")
-            ) {
-              focusedElement.blur();
-            }
+            // Escape reverses only the FN projection and preserves the Classes detail level.
+            state.toggleShowFunctionsInClassView();
           } else if (state.navigationLevel === "layer-detail") {
             state.navigateToOverview();
           } else if (state.tourActive) {
