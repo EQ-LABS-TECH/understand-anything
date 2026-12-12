@@ -429,6 +429,9 @@ function DashboardContent({
             state.collapseCodeViewer();
           } else if (state.codeViewerOpen) {
             state.closeCodeViewer();
+          } else if (state.navigationLevel === "layer-detail" && state.projectionHistory.length > 0) {
+            // Undo each FILES / FN / CLASSES projection before leaving the node.
+            state.goBackProjection();
           } else if (state.projectAllViewActive || state.projectSymbolViewActive) {
             // Global FILES / CLASSES / FN projections return to the project overview.
             state.setProjectAllViewActive(false, false);

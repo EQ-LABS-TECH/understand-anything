@@ -38,6 +38,22 @@ export const ALL_EDGE_CATEGORIES: EdgeCategory[] = [...EDGE_CATEGORY_VALUES];
 export type ViewMode = "structural" | "domain" | "knowledge";
 export type DetailLevel = "file" | "class";
 
+interface ProjectionSnapshot {
+  detailLevel: DetailLevel;
+  showFunctionsInClassView: boolean;
+  selectedNodeId: string | null;
+  focusNodeId: string | null;
+}
+
+function captureProjection(state: DashboardStore): ProjectionSnapshot {
+  return {
+    detailLevel: state.detailLevel,
+    showFunctionsInClassView: state.showFunctionsInClassView,
+    selectedNodeId: state.selectedNodeId,
+    focusNodeId: state.focusNodeId,
+  };
+}
+
 export interface FilterState {
   nodeTypes: Set<NodeType>;
   complexities: Set<Complexity>;
@@ -207,6 +223,8 @@ interface DashboardStore {
   // Detail level: "file" shows files; "class" shows files + classes,
   // with optional functions and their real containment/call relationships.
   detailLevel: DetailLevel;
+  projectionHistory: ProjectionSnapshot[];
+  goBackProjection: () => void;
   /** Explicitly distinguishes global symbol exploration from the initial layer overview. */
   projectSymbolViewActive: boolean;
   projectAllViewActive: boolean;
@@ -422,6 +440,23 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     }),
 
   detailLevel: "file",
+  projectionHistory: [],
+  goBackProjection: () =>
+    set((state) => {
+      if (state.navigationLevel !== "layer-detail" || state.projectionHistory.length === 0) return state;
+      const previous = state.projectionHistory[state.projectionHistory.length - 1];
+      return {
+        detailLevel: previous.detailLevel,
+        showFunctionsInClassView: previous.showFunctionsInClassView,
+        selectedNodeId: previous.selectedNodeId,
+        focusNodeId: previous.focusNodeId,
+        projectionHistory: state.projectionHistory.slice(0, -1),
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
+    }),
   projectSymbolViewActive: false,
   projectAllViewActive: false,
   setProjectAllViewActive: (active, hasElements) =>
@@ -433,6 +468,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
           projectAllViewActive: false,
           showFunctionsInClassView: false,
           functionsReturnLayerOverviewId: null,
+          projectionHistory: [],
           selectedNodeId: null,
           focusNodeId: null,
           containerLayoutCache: new Map(),
@@ -506,6 +542,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       }
       return {
         detailLevel: level,
+        ...(state.navigationLevel === "layer-detail" && level !== state.detailLevel
+          ? { projectionHistory: [...state.projectionHistory, captureProjection(state)] }
+          : {}),
         projectSymbolViewActive: activateProjectView,
         projectAllViewActive: false,
         // A manual detail-level change leaves the temporary layer overview context.
@@ -582,6 +621,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       if (state.detailLevel === "class" && state.showFunctionsInClassView) {
         return {
           detailLevel: "class",
+          projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
           showFunctionsInClassView: false,
           selectedNodeId: null,
           focusNodeId: null,
@@ -612,6 +652,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
         return {
           detailLevel: "file",
+          projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
           projectSymbolViewActive: false,
           projectAllViewActive: false,
           showFunctionsInClassView: false,
@@ -625,6 +666,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
       return {
         detailLevel: "class",
+        projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
         showFunctionsInClassView: false,
         functionsReturnLayerOverviewId: null,
         containerLayoutCache: new Map(),
@@ -639,6 +681,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       if (state.persona === "non-technical" || state.detailLevel !== "class") return state;
       return {
         projectAllViewActive: false,
+        projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
         showFunctionsInClassView: !state.showFunctionsInClassView,
         containerLayoutCache: new Map(),
         containerSizeMemory: new Map(),
@@ -762,6 +805,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       if (state.detailLevel !== "class") {
         return {
           detailLevel: "class",
+          projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
           showFunctionsInClassView: true,
           containerLayoutCache: new Map(),
           containerSizeMemory: new Map(),
@@ -773,6 +817,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       if (!hasClasses && state.showFunctionsInClassView) {
         return {
           detailLevel: "file",
+          projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
           showFunctionsInClassView: false,
           containerLayoutCache: new Map(),
           containerSizeMemory: new Map(),
@@ -782,6 +827,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       }
 
       return {
+        projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
         showFunctionsInClassView: !state.showFunctionsInClassView,
         containerLayoutCache: new Map(),
         containerSizeMemory: new Map(),
@@ -808,6 +854,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       graph,
       nodesById,
       nodeIdToLayerId,
+      projectionHistory: [],
       nodeIdToLayerIds,
       searchEngine,
       searchResults,
@@ -963,6 +1010,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         codeViewerNodeId: null,
         codeViewerExpanded: false,
         nodeHistory: newHistory,
+        projectionHistory: [],
         ...layerResetIfChanged(layerNav, activeLayerId),
         ...(detailChanged && layerId === activeLayerId
           ? {
@@ -989,6 +1037,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       set({
         selectedNodeId: nodeId,
         nodeHistory: newHistory,
+        projectionHistory: [],
       });
     }
   },
@@ -1005,6 +1054,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set({
       selectedNodeId: targetId,
       nodeHistory: newHistory,
+      projectionHistory: [],
       projectSymbolViewActive: false,
       projectAllViewActive: false,
       ...layerNav,
@@ -1065,6 +1115,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set({
       navigationLevel: "layer-detail",
       activeLayerId: layerId,
+      projectionHistory: [],
       projectSymbolViewActive: false,
       projectAllViewActive: false,
       selectedNodeId: null,
@@ -1088,6 +1139,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => ({
       navigationLevel: "overview",
       detailLevel: "file",
+      projectionHistory: [],
       projectSymbolViewActive: false,
       projectAllViewActive: false,
       showFunctionsInClassView: false,
@@ -1113,6 +1165,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => ({
       navigationLevel: "overview",
       detailLevel: "file",
+      projectionHistory: [],
       projectSymbolViewActive: false,
       projectAllViewActive: false,
       showFunctionsInClassView: false,

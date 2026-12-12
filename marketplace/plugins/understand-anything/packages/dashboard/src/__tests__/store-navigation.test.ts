@@ -659,4 +659,53 @@ describe("Escape from layer detail projections", () => {
       expect(state.showFunctionsInClassView).toBe(false);
     },
   );
+  it.each(["junior", "experienced"] as const)(
+    "reverses FILES → FN → CLASSES one projection at a time in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.toggleFunctionsView(true);
+      expect(useDashboardStore.getState().showFunctionsInClassView).toBe(true);
+      store.setClassDetailView(true);
+      expect(useDashboardStore.getState().showFunctionsInClassView).toBe(false);
+      expect(useDashboardStore.getState().projectionHistory).toHaveLength(2);
+      useDashboardStore.getState().goBackProjection();
+      expect(useDashboardStore.getState().showFunctionsInClassView).toBe(true);
+      useDashboardStore.getState().goBackProjection();
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("layer-detail");
+      expect(state.activeLayerId).toBe("layer:a");
+      expect(state.detailLevel).toBe("file");
+      expect(state.showFunctionsInClassView).toBe(false);
+      expect(state.projectionHistory).toHaveLength(0);
+    },
+  );
+
+  it.each(["junior", "experienced"] as const)(
+    "restores CLASSES after FILES in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.setClassDetailView(true);
+      store.setDetailLevel("file");
+      useDashboardStore.getState().goBackProjection();
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("layer-detail");
+      expect(state.activeLayerId).toBe("layer:a");
+      expect(state.detailLevel).toBe("class");
+      expect(state.showFunctionsInClassView).toBe(false);
+      expect(state.projectionHistory).toHaveLength(1);
+
+      // A second ESC restores the original FILES projection.
+      useDashboardStore.getState().goBackProjection();
+      const files = useDashboardStore.getState();
+      expect(files.detailLevel).toBe("file");
+      expect(files.showFunctionsInClassView).toBe(false);
+      expect(files.projectionHistory).toHaveLength(0);
+    },
+  );
 });
