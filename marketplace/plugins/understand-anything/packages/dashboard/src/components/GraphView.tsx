@@ -55,6 +55,9 @@ import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
 import {
   expandCodeHierarchyNodeIds,
+  getRelatedFileNodeIds,
+  getRelatedSymbolNodeIds,
+  getRelatedNodeIds,
   filterClassDetailNodes,
   filterKnowledgeGraph,
   filterLayerConnectionsGraph,
@@ -66,8 +69,9 @@ import { hasPendingStage2Layouts, isLayoutResultCurrent } from "../utils/stage2-
 import { createLayoutRunGuard } from "../utils/layout-run";
 import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 import { reportDevDiagnostic } from "../utils/dev-diagnostics";
-import { areNodeMeasurementsStable } from "../utils/viewport-measurements";
+import { areNodeMeasurementsStable, areViewportMeasurementsStable } from "../utils/viewport-measurements";
 import { createViewportFitRunController } from "../utils/viewport-fit-run";
+import { shouldRefitAfterSelectionCleared } from "../utils/selection-viewport";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -413,6 +417,177 @@ function useOverviewGraph() {
   return { ...overview, layoutStatus };
 }
 
+// ── Project-wide symbol exploration ────────────────────────────────────
+
+function useProjectSymbolGraph() {
+  const graph = useDashboardStore((s) => s.graph);
+  const filters = useDashboardStore((s) => s.filters);
+  const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
+  const detailLevel = useDashboardStore((s) => s.detailLevel);
+  const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
+  const projectAllViewActive = useDashboardStore((s) => s.projectAllViewActive);
+  const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
+  const searchResults = useDashboardStore((s) => s.searchResults);
+  const tourHighlightedNodeIds = useDashboardStore((s) => s.tourHighlightedNodeIds);
+  const diffMode = useDashboardStore((s) => s.diffMode);
+  const changedNodeIds = useDashboardStore((s) => s.changedNodeIds);
+  const affectedNodeIds = useDashboardStore((s) => s.affectedNodeIds);
+  const selectNode = useDashboardStore((s) => s.selectNode);
+
+  const built = useMemo(() => {
+    if (!graph) return null;
+    const roots = new Set(
+      graph.layers
+        .filter((layer) => matchesLayerFilter(layer.id, filters.layerIds))
+        .flatMap((layer) => layer.nodeIds),
+    );
+    if (roots.size === 0 && !(projectAllViewActive && filters.layerIds.size === 0)) return null;
+
+    const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
+    const selectedSymbolType = projectAllViewActive
+      ? "all"
+      : detailLevel === "file"
+        ? "file"
+        : showFunctionsInClassView ? "function" : "class";
+    const expanded = selectedSymbolType === "file"
+      ? roots
+      : selectedSymbolType === "all" && filters.layerIds.size === 0
+        ? new Set(graph.nodes.map((node) => node.id))
+        : expandCodeHierarchyNodeIds(
+            graph.edges,
+            nodesById,
+            roots,
+            selectedSymbolType === "all" || showFunctionsInClassView,
+            selectedNodeId,
+          );
+    if (selectedSymbolType === "all" && filters.layerIds.size > 0) {
+      const normalizeFilePath = (filePath: string) =>
+        filePath.replace(/\\/g, "/").replace(/^\.\//, "");
+      const rootFilePaths = new Set(
+        graph.nodes
+          .filter((node) => roots.has(node.id) && node.type === "file" && node.filePath)
+          .map((node) => normalizeFilePath(node.filePath!)),
+      );
+      for (const node of graph.nodes) {
+        if (
+          (node.type === "class" || node.type === "function")
+          && node.filePath
+          && rootFilePaths.has(normalizeFilePath(node.filePath))
+        ) expanded.add(node.id);
+      }
+    }
+    const selectedFileNeighborhood = selectedSymbolType === "file" && selectedNodeId
+      ? getRelatedFileNodeIds(graph.edges, nodesById, selectedNodeId)
+      : null;
+    const selectedSymbolNeighborhood =
+      (selectedSymbolType === "class" || selectedSymbolType === "function") && selectedNodeId
+      ? getRelatedSymbolNodeIds(graph.edges, nodesById, selectedNodeId, selectedSymbolType)
+      : null;
+    const selectedAllNeighborhood =
+      selectedSymbolType === "all" && selectedNodeId
+        ? getRelatedNodeIds(graph.edges, nodesById, selectedNodeId)
+        : null;
+    const visibleNodes = graph.nodes.filter((node) => {
+      const matchesProjection = selectedSymbolType === "all"
+        ? node.type === "file" || node.type === "class" || node.type === "function"
+        : node.type === selectedSymbolType;
+      return expanded.has(node.id)
+        && (!selectedFileNeighborhood || selectedFileNeighborhood.has(node.id))
+        && (!selectedSymbolNeighborhood || selectedSymbolNeighborhood.has(node.id))
+        && (!selectedAllNeighborhood || selectedAllNeighborhood.has(node.id))
+        && matchesProjection
+        && matchesNodeFilters(node, filters, nodeTypeFilters);
+    });
+    const visibleIds = new Set(visibleNodes.map((node) => node.id));
+    const matchingEdges = graph.edges.filter((edge) =>
+      visibleIds.has(edge.source)
+      && visibleIds.has(edge.target)
+      && (!selectedAllNeighborhood || edge.source === selectedNodeId || edge.target === selectedNodeId)
+      && matchesEdgeFilters(edge, filters),
+    );
+    const visibleEdges = selectedSymbolType === "all"
+      ? [...new Map(matchingEdges.map((edge) => [edge.source + "|" + edge.target + "|" + edge.type, edge])).values()]
+      : matchingEdges;
+    const flowNodes = visibleNodes.map((node) => buildCustomFlowNode(node, {
+      diffMode,
+      changedNodeIds,
+      affectedNodeIds,
+      onNodeClick: selectNode,
+    }));
+    const flowEdges: Edge[] = visibleEdges.map((edge, index) => ({
+      id: `project-symbol-${index}-${edge.source}-${edge.target}`,
+      source: edge.source,
+      target: edge.target,
+      label: edge.type,
+      style: { stroke: "var(--color-edge)", strokeWidth: 1.25 },
+      labelStyle: { fill: "var(--color-text-secondary)", fontSize: 9 },
+    }));
+    const dims = new Map(flowNodes.map((node) => [
+      node.id,
+      { width: NODE_WIDTH, height: NODE_HEIGHT },
+    ]));
+    return { flowNodes, flowEdges, dims, visibleEdges };
+  }, [
+    graph, filters, nodeTypeFilters, detailLevel, showFunctionsInClassView,
+    projectAllViewActive, selectedNodeId, diffMode, changedNodeIds, affectedNodeIds,
+  ]);
+
+  const [layout, setLayout] = useState<{ nodes: Node[]; edges: Edge[] }>({ nodes: [], edges: [] });
+  const [committedBuilt, setCommittedBuilt] = useState<typeof built>(null);
+  const layoutStatus: "computing" | "ready" = committedBuilt === built ? "ready" : "computing";
+
+  useEffect(() => {
+    if (!built) {
+      setLayout({ nodes: [], edges: [] });
+      setCommittedBuilt(null);
+      return;
+    }
+    const run = createLayoutRunGuard();
+    const baseNodes = built.flowNodes as unknown as Node[];
+    applyElkLayout(nodesToElkInput(baseNodes, built.flowEdges, built.dims), {
+      strict: import.meta.env.DEV,
+      phase: "project-symbols",
+    }).then(({ positioned, issues }) => {
+      if (!run.isCurrent()) return;
+      if (issues.length > 0) useDashboardStore.getState().appendLayoutIssues(issues);
+      setLayout({
+        nodes: mergeElkPositions(baseNodes, positioned),
+        edges: built.flowEdges,
+      });
+      setCommittedBuilt(built);
+    }).catch((error) => {
+      if (!run.isCurrent()) return;
+      console.error("[project symbol ELK] layout failed:", error);
+      setLayout({ nodes: baseNodes, edges: built.flowEdges });
+      setCommittedBuilt(built);
+    });
+    return () => run.cancel();
+  }, [built]);
+
+  const nodes = useMemo(() => {
+    const searchMap = new Map(searchResults.map((result) => [result.nodeId, result.score]));
+    const tourSet = new Set(tourHighlightedNodeIds);
+    return layout.nodes.map((node) => {
+      const data = node.data as CustomFlowNode["data"];
+      const score = searchMap.get(node.id);
+      const selected = node.id === selectedNodeId;
+      return {
+        ...node,
+        zIndex: selected ? 1000 : 0,
+        data: {
+          ...data,
+          isSelected: selected,
+          isHighlighted: score !== undefined,
+          searchScore: score,
+          isTourHighlighted: tourSet.has(node.id),
+        },
+      };
+    });
+  }, [layout.nodes, searchResults, tourHighlightedNodeIds, selectedNodeId]);
+
+  return { nodes, edges: layout.edges, layoutStatus };
+}
+
 // ── Layer detail level: topology (ELK Stage 1) + visual overlay ─────────
 
 interface LayerDetailTopology {
@@ -495,20 +670,32 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     if (!activeLayer || !matchesLayerFilter(activeLayerId, filters.layerIds)) return null;
 
     const layerNodeIds = new Set(activeLayer.nodeIds);
+    const selectedNode = selectedNodeId ? nodesById.get(selectedNodeId) : undefined;
+    const selectedFileRootId =
+      detailLevel === "file" && selectedNode?.type === "file"
+        ? selectedNodeId
+        : null;
 
-    // Expand layer membership to include sub-file nodes (function/class)
-    // whose parent file is in this layer. Joined via "contains" edges.
-    // File view: file nodes only (architecture-level dependencies).
-    // Class detail: preserve files, add classes, and add functions when enabled.
-    const expandedLayerNodeIds = detailLevel === "file"
-      ? new Set(layerNodeIds)
-      : expandCodeHierarchyNodeIds(
+    // When a file is selected from the project-wide Files projection, scope
+    // the layer detail to that file and its contained code branches instead
+    // of rendering every file in the containing layer.
+    const expandedLayerNodeIds = selectedFileRootId
+      ? expandCodeHierarchyNodeIds(
           graph.edges,
           nodesById,
-          layerNodeIds,
-          showFunctionsInClassView,
-          selectedNodeId,
-        );
+          new Set([selectedFileRootId]),
+          true,
+          selectedFileRootId,
+        )
+      : detailLevel === "file"
+        ? new Set(layerNodeIds)
+        : expandCodeHierarchyNodeIds(
+            graph.edges,
+            nodesById,
+            layerNodeIds,
+            showFunctionsInClassView,
+            selectedNodeId,
+          );
 
     const subFileTypes = new Set(["function", "class"]);
     const allVisibleTypes = STRUCTURAL_VISIBLE_TYPES;
@@ -1566,6 +1753,7 @@ function useLayerDetailGraph() {
 
 function GraphViewInner() {
   const graph = useDashboardStore((s) => s.graph);
+  const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const navigationLevel = useDashboardStore((s) => s.navigationLevel);
   const activeLayerId = useDashboardStore((s) => s.activeLayerId);
   const detailLevel = useDashboardStore((s) => s.detailLevel);
@@ -1588,6 +1776,8 @@ function GraphViewInner() {
   const { preset } = useTheme();
 
   const overviewGraph = useOverviewGraph();
+  const projectSymbolGraph = useProjectSymbolGraph();
+  const projectSymbolViewActive = useDashboardStore((s) => s.projectSymbolViewActive);
   const detailGraph = useLayerDetailGraph();
 
   const {
@@ -1598,7 +1788,9 @@ function GraphViewInner() {
     layoutStatus,
     stage2Pending,
   } = navigationLevel === "overview"
-    ? { ...overviewGraph, nodeToContainer: undefined, containerIds: undefined, stage2Pending: false }
+    ? projectSymbolViewActive
+      ? { ...projectSymbolGraph, nodeToContainer: undefined, containerIds: undefined, stage2Pending: false }
+      : { ...overviewGraph, nodeToContainer: undefined, containerIds: undefined, stage2Pending: false }
     : detailGraph;
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -1632,6 +1824,62 @@ function GraphViewInner() {
   const pendingFitRef = useRef(false);
   const viewportFitRun = useRef(createViewportFitRunController()).current;
 
+  const [selectionFitRequest, setSelectionFitRequest] = useState(0);
+  const previousSelectionViewportState = useRef({
+    selectedNodeId,
+    navigationLevel,
+    activeLayerId,
+    detailLevel,
+    showFunctionsInClassView,
+    projectSymbolViewActive,
+    layerFilterKey,
+    nodeTypeFilterKey,
+  });
+
+  useEffect(() => {
+    const current = {
+      selectedNodeId,
+      navigationLevel,
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      projectSymbolViewActive,
+      layerFilterKey,
+      nodeTypeFilterKey,
+    };
+    const previous = previousSelectionViewportState.current;
+    previousSelectionViewportState.current = current;
+
+    if (!shouldRefitAfterSelectionCleared(previous, current)) return;
+
+    // Reuse the global fit controller after the selected-node focus is cleared.
+    // Its existing effect waits for Stage 1/2 and stable React Flow measurements.
+    viewportFitRun.request();
+    pendingFitRef.current = true;
+    setSelectionFitRequest((request) => request + 1);
+    reportDevDiagnostic("viewport.fit-requested", {
+      reason: "selection-cleared",
+      navigationLevel,
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      layerFilterKey,
+      nodeTypeFilterKey,
+    });
+  }, [
+    selectedNodeId,
+    navigationLevel,
+    activeLayerId,
+    detailLevel,
+    showFunctionsInClassView,
+    projectSymbolViewActive,
+    layerFilterKey,
+    nodeTypeFilterKey,
+    viewportFitRun,
+  ]);
+
+
+
   useEffect(() => {
     reportDevDiagnostic("viewport.filter-state", {
       nodeTypeFilters,
@@ -1652,7 +1900,7 @@ function GraphViewInner() {
       layerFilterKey,
       nodeTypeFilterKey,
     });
-  }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView, layerFilterKey, nodeTypeFilterKey]);
+  }, [navigationLevel, activeLayerId, projectSymbolViewActive, detailLevel, showFunctionsInClassView, layerFilterKey, nodeTypeFilterKey]);
 
   // This is the actual React Flow node set in overview. Detail topology has
   // its own diagnostic and must not be mistaken for the overview node count.
@@ -1737,6 +1985,8 @@ function GraphViewInner() {
     let frame = 0;
     let stableFrames = 0;
     let previousMeasurements: { id: string; width: number; height: number; x: number; y: number }[] | null = null;
+    let previousContainerMeasurement: { width: number; height: number; left: number; top: number } | null = null;
+    let stableContainerFrames = 0;
     let raf = 0;
 
     const waitForStableMeasurements = () => {
@@ -1761,9 +2011,34 @@ function GraphViewInner() {
       }
       previousMeasurements = currentMeasurements;
 
-      if (stableFrames >= 2 && currentMeasurements) {
+      // A responsive layout can resize the React Flow canvas after its nodes
+      // have already settled. Wait for the canvas geometry too, otherwise
+      // fitView may calculate its zoom against a transient viewport size.
+      const containerRect = document.querySelector(".react-flow")?.getBoundingClientRect();
+      const currentContainerMeasurement = containerRect && containerRect.width > 0 && containerRect.height > 0
+        ? {
+            width: Math.round(containerRect.width * 100) / 100,
+            height: Math.round(containerRect.height * 100) / 100,
+            left: Math.round(containerRect.left * 100) / 100,
+            top: Math.round(containerRect.top * 100) / 100,
+          }
+        : null;
+      if (areViewportMeasurementsStable(previousContainerMeasurement, currentContainerMeasurement)) {
+        stableContainerFrames += 1;
+      } else {
+        stableContainerFrames = 0;
+      }
+      previousContainerMeasurement = currentContainerMeasurement;
+
+      if (stableFrames >= 2 && stableContainerFrames >= 2 && currentMeasurements) {
         const fitNodes = nodes.map((node) => ({ id: node.id }));
-        const fitOptions = { nodes: fitNodes, duration: 400, padding: 0.2 };
+        // Let React Flow fit the complete node bounds within its configured
+        // viewport limits. An arbitrary minZoom clips extensive graphs.
+        const fitOptions = {
+          nodes: fitNodes,
+          duration: 400,
+          padding: 0.2,
+        };
         const container = document.querySelector('.react-flow')?.getBoundingClientRect();
         const boundsBefore = getNodesBounds(nodes);
         const viewportBefore = getViewport();
@@ -1791,8 +2066,12 @@ function GraphViewInner() {
           generation, nodeCount: nodes.length, navigationLevel, activeLayerId, nodeTypeFilterKey,
           viewport: viewportBefore, bounds: boundsBefore, nodes: nodeGeometry,
           container: container ? { width: container.width, height: container.height, left: container.left, top: container.top } : null,
-          fitOptions: { padding: fitOptions.padding, duration: fitOptions.duration, maxZoom: 'React Flow default' },
+          fitOptions: {
+            padding: fitOptions.padding,
+            duration: fitOptions.duration,
+          },
           measurementStableFrames: stableFrames,
+          stableContainerFrames,
         });
 
         if (!viewportFitRun.consume(generation)) return;
@@ -1845,12 +2124,14 @@ function GraphViewInner() {
     nodesInitialized,
     layoutStatus,
     stage2Pending,
+    selectionFitRequest,
     detailLevel,
     showFunctionsInClassView,
     tourHighlightedNodeIds,
     fitView,
     navigationLevel,
     activeLayerId,
+    projectSymbolViewActive,
     nodeTypeFilterKey,
     getInternalNode,
     getNodesBounds,
@@ -1935,7 +2216,11 @@ function GraphViewInner() {
   const onNodeClick = useCallback(
     (_: React.MouseEvent, node: { id: string }) => {
       if (navigationLevel === "overview") {
-        drillIntoLayer(node.id);
+        if (projectSymbolViewActive) {
+          selectNode(node.id);
+        } else {
+          drillIntoLayer(node.id);
+        }
       } else if (node.id.startsWith("portal:")) {
         const targetLayerId = node.id.replace("portal:", "");
         drillIntoLayer(targetLayerId);
@@ -1943,7 +2228,7 @@ function GraphViewInner() {
         selectNode(node.id);
       }
     },
-    [navigationLevel, drillIntoLayer, selectNode],
+    [navigationLevel, projectSymbolViewActive, drillIntoLayer, selectNode],
   );
 
   const onPaneClick = useCallback(() => {

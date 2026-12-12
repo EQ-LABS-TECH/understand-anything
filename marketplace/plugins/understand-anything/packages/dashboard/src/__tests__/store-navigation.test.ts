@@ -163,6 +163,75 @@ describe("project overview file-only controls", () => {
   );
 });
 
+describe("global All projection state", () => {
+  it("activates All only at the project root and clears it when entering a layer", () => {
+    useDashboardStore.getState().setPersona("junior");
+    useDashboardStore.getState().setGraph(graph());
+    useDashboardStore.getState().setProjectAllViewActive(true, true);
+
+    expect(useDashboardStore.getState().projectAllViewActive).toBe(true);
+    expect(useDashboardStore.getState().projectSymbolViewActive).toBe(true);
+
+    useDashboardStore.getState().drillIntoLayer("layer:a");
+    expect(useDashboardStore.getState().projectAllViewActive).toBe(false);
+  });
+
+  it("does not activate All in Overview persona or when no compatible nodes exist", () => {
+    useDashboardStore.getState().setGraph(graph());
+    useDashboardStore.getState().setProjectAllViewActive(true, true);
+    expect(useDashboardStore.getState().projectAllViewActive).toBe(false);
+
+    useDashboardStore.getState().setPersona("junior");
+    useDashboardStore.getState().setProjectAllViewActive(true, false);
+    expect(useDashboardStore.getState().projectAllViewActive).toBe(false);
+  });
+
+  it("clears All when selecting the individual Files projection", () => {
+    useDashboardStore.getState().setPersona("junior");
+    useDashboardStore.getState().setGraph(graph());
+    useDashboardStore.getState().setProjectAllViewActive(true, true);
+    useDashboardStore.getState().setDetailLevel("file");
+
+    expect(useDashboardStore.getState().projectAllViewActive).toBe(false);
+    expect(useDashboardStore.getState().projectSymbolViewActive).toBe(false);
+  });
+
+  it.each(["all", "classes", "functions"] as const)(
+    "resets the %s project-wide projection when returning to the initial overview",
+    (projection) => {
+      const store = useDashboardStore.getState();
+      store.setPersona("junior");
+      store.setGraph(graph());
+
+      if (projection === "all") {
+        store.setProjectAllViewActive(true, true);
+      } else if (projection === "classes") {
+        store.setClassDetailView(true);
+      } else {
+        store.toggleFunctionsView(true);
+      }
+
+      const activeProjection = useDashboardStore.getState();
+      expect(activeProjection.projectSymbolViewActive).toBe(true);
+      expect(activeProjection.projectAllViewActive).toBe(projection === "all");
+      expect(activeProjection.showFunctionsInClassView).toBe(projection === "functions");
+
+      useDashboardStore.getState().selectNode("a1");
+      useDashboardStore.getState().setProjectAllViewActive(false, false);
+
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("overview");
+      expect(state.activeLayerId).toBeNull();
+      expect(state.detailLevel).toBe("file");
+      expect(state.projectAllViewActive).toBe(false);
+      expect(state.projectSymbolViewActive).toBe(false);
+      expect(state.showFunctionsInClassView).toBe(false);
+      expect(state.selectedNodeId).toBeNull();
+      expect(state.focusNodeId).toBeNull();
+    },
+  );
+});
+
 describe("store layer navigation container cache resets", () => {
   it("re-runs the current query when switching to exact search mode", () => {
     const fileNode: GraphNode = {
@@ -400,6 +469,55 @@ describe("store layer navigation container cache resets", () => {
     expect(state.filters.layerIds.has("layer:a")).toBe(true);
   });
 
+  it("uses ESC history to restore the previous symbol before clearing the selection", () => {
+    const fileNode = node("file:script", "file");
+    const scriptNode = node("function:script", "function");
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, scriptNode],
+      edges: [{
+        source: fileNode.id,
+        target: scriptNode.id,
+        type: "contains",
+        direction: "forward",
+        weight: 1,
+      }],
+      layers: [{
+        id: "layer:scripts",
+        name: "Scripts",
+        description: "",
+        nodeIds: [fileNode.id],
+      }],
+    };
+    useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().drillIntoLayer("layer:scripts");
+
+    // First click: script. Second click: its file.
+    useDashboardStore.getState().selectNode(scriptNode.id);
+    seedContainerState();
+    useDashboardStore.getState().selectNode(fileNode.id);
+    expectContainerStateCleared();
+    expect(useDashboardStore.getState().nodeHistory).toEqual([scriptNode.id]);
+
+    // First ESC restores the previous symbol and invalidates file-scope layout.
+    seedContainerState();
+    useDashboardStore.getState().goBackNode();
+
+    const restoredSymbol = useDashboardStore.getState();
+    expect(restoredSymbol.selectedNodeId).toBe(scriptNode.id);
+    expect(restoredSymbol.nodeHistory).toEqual([]);
+    expect(restoredSymbol.navigationLevel).toBe("layer-detail");
+    expect(restoredSymbol.activeLayerId).toBe("layer:scripts");
+    expectContainerStateCleared();
+
+    // Second ESC clears the selection but stays in the current layer.
+    useDashboardStore.getState().selectNode(null);
+    const restoredLayer = useDashboardStore.getState();
+    expect(restoredLayer.selectedNodeId).toBeNull();
+    expect(restoredLayer.navigationLevel).toBe("layer-detail");
+    expect(restoredLayer.activeLayerId).toBe("layer:scripts");
+  });
+
   it("clears container state when navigateToNodeInLayer crosses layers", () => {
     useDashboardStore.getState().setGraph(graph());
     useDashboardStore.getState().navigateToNodeInLayer("a1");
@@ -449,4 +567,145 @@ describe("store layer navigation container cache resets", () => {
     expect(useDashboardStore.getState().activeLayerId).toBe("layer:b");
     expectContainerStateCleared();
   });
+});
+
+describe("Escape from layer detail projections", () => {
+  it.each(["junior", "experienced"] as const)(
+    "returns from Classes to the overview and clears projection state in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.setClassDetailView(true);
+
+      const classes = useDashboardStore.getState();
+      expect(classes.navigationLevel).toBe("layer-detail");
+      expect(classes.detailLevel).toBe("class");
+
+      useDashboardStore.getState().navigateToOverview();
+
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("overview");
+      expect(state.activeLayerId).toBeNull();
+      expect(state.detailLevel).toBe("file");
+      expect(state.showFunctionsInClassView).toBe(false);
+    },
+  );
+
+  it.each(["junior", "experienced"] as const)(
+    "returns from Files to the overview after Classes in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.setClassDetailView(true);
+      store.setDetailLevel("file");
+
+      useDashboardStore.getState().navigateToOverview();
+
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("overview");
+      expect(state.activeLayerId).toBeNull();
+      expect(state.detailLevel).toBe("file");
+      expect(state.showFunctionsInClassView).toBe(false);
+    },
+  );
+
+  it.each(["junior", "experienced"] as const)(
+    "returns from Files to the overview after FN in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.setClassDetailView(true);
+      store.toggleShowFunctionsInClassView();
+      store.setDetailLevel("file");
+
+      useDashboardStore.getState().navigateToOverview();
+
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("overview");
+      expect(state.activeLayerId).toBeNull();
+      expect(state.detailLevel).toBe("file");
+      expect(state.showFunctionsInClassView).toBe(false);
+    },
+  );
+
+  it.each(["junior", "experienced"] as const)(
+    "returns from FN to Classes without leaving the layer in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.setClassDetailView(true);
+      store.toggleShowFunctionsInClassView();
+
+      const functionDetail = useDashboardStore.getState();
+      expect(functionDetail.navigationLevel).toBe("layer-detail");
+      expect(functionDetail.activeLayerId).toBe("layer:a");
+      expect(functionDetail.detailLevel).toBe("class");
+      expect(functionDetail.showFunctionsInClassView).toBe(true);
+
+      useDashboardStore.getState().toggleShowFunctionsInClassView();
+
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("layer-detail");
+      expect(state.activeLayerId).toBe("layer:a");
+      expect(state.detailLevel).toBe("class");
+      expect(state.showFunctionsInClassView).toBe(false);
+    },
+  );
+  it.each(["junior", "experienced"] as const)(
+    "reverses FILES → FN → CLASSES one projection at a time in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.toggleFunctionsView(true);
+      expect(useDashboardStore.getState().showFunctionsInClassView).toBe(true);
+      store.setClassDetailView(true);
+      expect(useDashboardStore.getState().showFunctionsInClassView).toBe(false);
+      expect(useDashboardStore.getState().projectionHistory).toHaveLength(2);
+      useDashboardStore.getState().goBackProjection();
+      expect(useDashboardStore.getState().showFunctionsInClassView).toBe(true);
+      useDashboardStore.getState().goBackProjection();
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("layer-detail");
+      expect(state.activeLayerId).toBe("layer:a");
+      expect(state.detailLevel).toBe("file");
+      expect(state.showFunctionsInClassView).toBe(false);
+      expect(state.projectionHistory).toHaveLength(0);
+    },
+  );
+
+  it.each(["junior", "experienced"] as const)(
+    "restores CLASSES after FILES in %s persona",
+    (persona) => {
+      const store = useDashboardStore.getState();
+      store.setPersona(persona);
+      store.setGraph(graph());
+      store.drillIntoLayer("layer:a");
+      store.setClassDetailView(true);
+      store.setDetailLevel("file");
+      useDashboardStore.getState().goBackProjection();
+      const state = useDashboardStore.getState();
+      expect(state.navigationLevel).toBe("layer-detail");
+      expect(state.activeLayerId).toBe("layer:a");
+      expect(state.detailLevel).toBe("class");
+      expect(state.showFunctionsInClassView).toBe(false);
+      expect(state.projectionHistory).toHaveLength(1);
+
+      // A second ESC restores the original FILES projection.
+      useDashboardStore.getState().goBackProjection();
+      const files = useDashboardStore.getState();
+      expect(files.detailLevel).toBe("file");
+      expect(files.showFunctionsInClassView).toBe(false);
+      expect(files.projectionHistory).toHaveLength(0);
+    },
+  );
 });

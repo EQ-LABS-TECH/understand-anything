@@ -83,6 +83,15 @@ export default function SearchBar() {
 
   const handleInputKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === "Escape" && dropdownOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        setDropdownOpen(false);
+        setActiveIndex(-1);
+        inputRef.current?.blur();
+        return;
+      }
+
       if (!dropdownOpen || searchResults.length === 0) {
         if (event.key === "ArrowDown" && searchResults.length > 0) {
           setDropdownOpen(true);
@@ -121,19 +130,6 @@ export default function SearchBar() {
     resultRefs.current.get(result.nodeId)?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, searchResults]);
 
-  // Close dropdown on Escape.
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setDropdownOpen(false);
-        setActiveIndex(-1);
-        inputRef.current?.blur();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
   // Close dropdown after clicking anywhere outside the search component.
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -153,8 +149,8 @@ export default function SearchBar() {
   }, [searchQuery, searchMode, searchResults, dropdownOpen, showDropdown, nodeMap]);
 
   return (
-    <div ref={containerRef} className="relative z-30">
-      <div className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-surface border-b border-border-subtle">
+    <div ref={containerRef} className="relative z-30 flex-1 min-w-0">
+      <div className="flex items-center gap-2 py-2 min-w-0">
         <svg
           className="w-4 h-4 text-text-muted shrink-0"
           fill="none"

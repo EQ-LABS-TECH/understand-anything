@@ -323,10 +323,38 @@ function DashboardContent({
   const setClassDetailView = useDashboardStore((s) => s.setClassDetailView);
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const toggleFunctionsView = useDashboardStore((s) => s.toggleFunctionsView);
+  const filters = useDashboardStore((s) => s.filters);
   const codeSymbolAvailability = useMemo(
-    () => getLayerCodeSymbolAvailability(graph, activeLayerId, selectedLayerIds),
-    [graph, activeLayerId, selectedLayerIds],
+    () => getLayerCodeSymbolAvailability(graph, activeLayerId, selectedLayerIds, filters, nodeTypeFilters),
+    [graph, activeLayerId, selectedLayerIds, filters, nodeTypeFilters],
   );
+  const navigationLevel = useDashboardStore((s) => s.navigationLevel);
+  const projectSymbolViewActive = useDashboardStore((s) => s.projectSymbolViewActive);
+  const projectAllViewActive = useDashboardStore((s) => s.projectAllViewActive);
+  const setProjectAllViewActive = useDashboardStore((s) => s.setProjectAllViewActive);
+  const isProjectRoot = navigationLevel === "overview" && activeLayerId === null;
+  const hasAllElements =
+    codeSymbolAvailability.hasFiles
+    || codeSymbolAvailability.hasClasses
+    || codeSymbolAvailability.hasFunctions;
+  // The selected control must reflect the actual graph projection, not a
+  // separate component-local state that can remain highlighted after toggling
+  // back to the overview.
+  const selectedDetailControl = projectAllViewActive
+    ? "all"
+    : projectSymbolViewActive
+      ? showFunctionsInClassView
+      ? "functions"
+      : detailLevel === "class"
+        ? "class"
+        : "file"
+    : navigationLevel === "layer-detail"
+      ? detailLevel === "class"
+        ? showFunctionsInClassView
+          ? "functions"
+          : "class"
+        : "file"
+      : null;
   const handleFunctionsToggle = useCallback(() => {
     if (!codeSymbolAvailability.hasFunctions || isOverviewPersona) return;
     toggleFunctionsView(codeSymbolAvailability.hasClasses);
@@ -383,6 +411,14 @@ function DashboardContent({
         action: () => {
           // Read from store at invocation time to avoid stale closures
           const state = useDashboardStore.getState();
+          // Projection controls must not retain the browser focus ring after any Escape path.
+          const focusedElement = document.activeElement;
+          if (
+            focusedElement instanceof HTMLElement &&
+            focusedElement.hasAttribute("data-projection-control")
+          ) {
+            focusedElement.blur();
+          }
           if (state.pathFinderOpen) {
             state.togglePathFinder();
           } else if (state.filterPanelOpen) {
@@ -393,8 +429,24 @@ function DashboardContent({
             state.collapseCodeViewer();
           } else if (state.codeViewerOpen) {
             state.closeCodeViewer();
+          } else if (state.navigationLevel === "layer-detail" && state.projectionHistory.length > 0) {
+            // Undo each FILES / FN / CLASSES projection before leaving the node.
+            state.goBackProjection();
+          } else if (state.projectAllViewActive || state.projectSymbolViewActive) {
+            // Global FILES / CLASSES / FN projections return to the project overview.
+            state.setProjectAllViewActive(false, false);
           } else if (state.selectedNodeId) {
-            state.selectNode(null);
+            if (state.nodeHistory.length > 0) {
+              state.goBackNode();
+            } else {
+              state.selectNode(null);
+            }
+          } else if (
+            state.navigationLevel === "layer-detail" &&
+            state.showFunctionsInClassView
+          ) {
+            // Escape reverses only the FN projection and preserves the Classes detail level.
+            state.toggleShowFunctionsInClassView();
           } else if (state.navigationLevel === "layer-detail") {
             state.navigateToOverview();
           } else if (state.tourActive) {
@@ -615,10 +667,13 @@ function DashboardContent({
                 <div className="flex items-center bg-elevated rounded-lg p-0.5">
                   <button
                     type="button"
-                    onClick={() => setDetailLevel("file")}
+                    data-projection-control
+                    onClick={() => {
+                      setDetailLevel("file");
+                    }}
                     title={t.detailLevel.filesTitle}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                      detailLevel === "file"
+                      selectedDetailControl === "file"
                         ? "bg-accent/20 text-accent"
                         : "text-text-muted hover:text-text-secondary"
                     }`}
@@ -627,11 +682,14 @@ function DashboardContent({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setClassDetailView(codeSymbolAvailability.hasClasses)}
+                    data-projection-control
+                    onClick={() => {
+                      setClassDetailView(codeSymbolAvailability.hasClasses);
+                    }}
                     disabled={isOverviewPersona || !codeSymbolAvailability.hasClasses}
                     title={t.detailLevel.classesTitle}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                      detailLevel === "class" && codeSymbolAvailability.hasClasses
+                      selectedDetailControl === "class" && codeSymbolAvailability.hasClasses
                         ? "bg-accent/20 text-accent"
                         : "text-text-muted hover:text-text-secondary"
                     }`}
@@ -641,17 +699,35 @@ function DashboardContent({
                 </div>
                 <button
                   type="button"
+                    data-projection-control
                   onClick={handleFunctionsToggle}
                   title={t.detailLevel.fnTitle}
                   disabled={isOverviewPersona || !codeSymbolAvailability.hasFunctions}
                   className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                    showFunctionsInClassView
+                    selectedDetailControl === "functions"
                       ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
                       : "border-border-medium bg-elevated text-text-muted hover:text-text-secondary"
                   }`}
                 >
                   {t.detailLevel.fn}
                 </button>
+                {isProjectRoot && (
+                  <button
+                    type="button"
+                    data-projection-control
+                    onClick={() => setProjectAllViewActive(!projectAllViewActive, hasAllElements)}
+                    disabled={isOverviewPersona || !hasAllElements}
+                    aria-pressed={projectAllViewActive}
+                    title="Show all files, classes, and functions"
+                    className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                      selectedDetailControl === "all"
+                        ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
+                        : "border-border-medium bg-elevated text-text-muted hover:text-text-secondary"
+                    }`}
+                  >
+                    All
+                  </button>
+                )}
               </>
             )}
             <div className="flex items-center gap-1">
@@ -692,29 +768,7 @@ function DashboardContent({
         </div>
 
         {/* Right — fixed actions */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          <FilterPanel />
-          <ExportMenu />
-          <button
-            onClick={togglePathFinder}
-            className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-sm bg-elevated text-text-secondary hover:text-text-primary transition-colors"
-            title={t.pathFinder.title}
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-              />
-            </svg>
-            <span className="hidden md:inline">{t.common.path}</span>
-          </button>
+        <div className="flex items-center shrink-0">
           <ThemePicker />
           <button
             onClick={() => setShowKeyboardHelp(true)}
@@ -738,8 +792,24 @@ function DashboardContent({
         </div>
       </header>
 
-      {/* Search */}
-      <SearchBar />
+      {/* Search and graph actions */}
+      <div className="flex items-center gap-2 px-3 sm:px-4 bg-surface border-b border-border-subtle min-w-0">
+        <SearchBar />
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <FilterPanel />
+          <ExportMenu />
+          <button
+            onClick={togglePathFinder}
+            className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-sm bg-elevated text-text-secondary hover:text-text-primary transition-colors"
+            title={t.pathFinder.title}
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            <span className="hidden md:inline">{t.common.path}</span>
+          </button>
+        </div>
+      </div>
 
       {/* Graph freshness warning banner */}
       {!loadError && <StalenessBanner freshness={graphFreshness} />}

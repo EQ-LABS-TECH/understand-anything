@@ -82,6 +82,7 @@ export function filterKnowledgeGraph(
 }
 
 export interface LayerCodeSymbolAvailability {
+  hasFiles: boolean;
   hasClasses: boolean;
   hasFunctions: boolean;
 }
@@ -94,53 +95,41 @@ export function getLayerCodeSymbolAvailability(
   graph: KnowledgeGraph | null,
   layerId: string | null,
   selectedLayerIds?: ReadonlySet<string>,
+  activeFilters?: FilterState,
+  categoryFilters?: Record<NodeCategory, boolean>,
 ): LayerCodeSymbolAvailability {
-  if (!graph) return { hasClasses: false, hasFunctions: false };
+  if (!graph) return { hasFiles: false, hasClasses: false, hasFunctions: false };
 
-  const selectedLayers = layerId
-    ? graph.layers.filter((layer) => layer.id === layerId)
-    : selectedLayerIds && selectedLayerIds.size > 0
-      ? graph.layers.filter((layer) => selectedLayerIds.has(layer.id))
-      : null;
+  const hasLayerScope = layerId !== null || (selectedLayerIds !== undefined && selectedLayerIds.size > 0);
+  const eligibleByFilter = (node: GraphNode) =>
+    !activeFilters || !categoryFilters || matchesNodeFilters(node, activeFilters, categoryFilters);
 
-  if (!selectedLayers) {
+  // In an unscoped project overview, availability is project-wide. Do not
+  // require containment edges: legacy/partial graphs may still expose symbols.
+  if (!hasLayerScope) {
+    const eligible = graph.nodes.filter(eligibleByFilter);
     return {
-      hasClasses: graph.nodes.some((node) => node.type === "class"),
-      hasFunctions: graph.nodes.some((node) => node.type === "function"),
+      hasFiles: eligible.some((node) => node.type === "file"),
+      hasClasses: eligible.some((node) => node.type === "class"),
+      hasFunctions: eligible.some((node) => node.type === "function"),
     };
   }
 
-  const roots = selectedLayers.flatMap((layer) => layer.nodeIds);
-  if (roots.length === 0) return { hasClasses: false, hasFunctions: false };
+  const selectedLayers = layerId
+    ? graph.layers.filter((layer) => layer.id === layerId)
+    : graph.layers.filter((layer) => selectedLayerIds?.has(layer.id));
+  const roots = new Set(selectedLayers.flatMap((layer) => layer.nodeIds));
+  if (roots.size === 0) return { hasFiles: false, hasClasses: false, hasFunctions: false };
 
   const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
-  const childrenByParent = new Map<string, string[]>();
-  for (const edge of graph.edges) {
-    if (edge.type !== "contains") continue;
-    const children = childrenByParent.get(edge.source) ?? [];
-    children.push(edge.target);
-    childrenByParent.set(edge.source, children);
-  }
-
-  const visited = new Set(roots);
-  const queue = [...roots];
-  let hasClasses = roots.some((id) => nodesById.get(id)?.type === "class");
-  let hasFunctions = roots.some((id) => nodesById.get(id)?.type === "function");
-  for (let index = 0; index < queue.length; index++) {
-    for (const childId of childrenByParent.get(queue[index]) ?? []) {
-      if (visited.has(childId)) continue;
-      visited.add(childId);
-      const child = nodesById.get(childId);
-      if (!child) continue;
-      if (child.type === "class") hasClasses = true;
-      if (child.type === "function") hasFunctions = true;
-      queue.push(childId);
-    }
-  }
-
-  return { hasClasses, hasFunctions };
+  const expanded = expandCodeHierarchyNodeIds(graph.edges, nodesById, roots, true);
+  const eligible = graph.nodes.filter((node) => expanded.has(node.id) && eligibleByFilter(node));
+  return {
+    hasFiles: eligible.some((node) => node.type === "file"),
+    hasClasses: eligible.some((node) => node.type === "class"),
+    hasFunctions: eligible.some((node) => node.type === "function"),
+  };
 }
-
 /**
  * Expand the code hierarchy from layer roots using real "contains" edges.
  * Files remain roots; classes are included at class detail, and functions
@@ -228,4 +217,61 @@ export function filterLayerConnectionsGraph(
       matchesLayerFilter(layer.id, filters.layerIds),
     ),
   };
+}
+
+
+/** Return the selected symbol and same-type symbols connected by a direct graph edge. */
+export function getRelatedSymbolNodeIds(
+  edges: GraphEdge[],
+  nodesById: ReadonlyMap<string, GraphNode>,
+  selectedNodeId: string,
+  symbolType: "class" | "function",
+): Set<string> {
+  const selected = nodesById.get(selectedNodeId);
+  if (!selected || selected.type !== symbolType) return new Set();
+
+  const related = new Set<string>([selectedNodeId]);
+  for (const edge of edges) {
+    if (edge.source !== selectedNodeId && edge.target !== selectedNodeId) continue;
+    const neighborId = edge.source === selectedNodeId ? edge.target : edge.source;
+    if (nodesById.get(neighborId)?.type === symbolType) related.add(neighborId);
+  }
+  return related;
+}
+
+/** Return a selected node and every node connected to it by one direct graph edge. */
+export function getRelatedNodeIds(
+  edges: GraphEdge[],
+  nodesById: ReadonlyMap<string, GraphNode>,
+  selectedNodeId: string,
+): Set<string> {
+  if (!nodesById.has(selectedNodeId)) return new Set();
+
+  const related = new Set<string>([selectedNodeId]);
+  for (const edge of edges) {
+    if (edge.source === selectedNodeId && nodesById.has(edge.target)) {
+      related.add(edge.target);
+    } else if (edge.target === selectedNodeId && nodesById.has(edge.source)) {
+      related.add(edge.source);
+    }
+  }
+  return related;
+}
+
+/** Return the selected file and files connected to it by a direct graph edge. */
+export function getRelatedFileNodeIds(
+  edges: GraphEdge[],
+  nodesById: ReadonlyMap<string, GraphNode>,
+  selectedFileId: string,
+): Set<string> {
+  const selected = nodesById.get(selectedFileId);
+  if (!selected || selected.type !== "file") return new Set();
+
+  const related = new Set<string>([selectedFileId]);
+  for (const edge of edges) {
+    if (edge.source !== selectedFileId && edge.target !== selectedFileId) continue;
+    const neighborId = edge.source === selectedFileId ? edge.target : edge.source;
+    if (nodesById.get(neighborId)?.type === "file") related.add(neighborId);
+  }
+  return related;
 }

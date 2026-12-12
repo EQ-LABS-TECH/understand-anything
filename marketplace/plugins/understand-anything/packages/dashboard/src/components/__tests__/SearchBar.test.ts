@@ -106,4 +106,19 @@ describe("search results navigation", () => {
     expect(selectedNodeFitView).toContain("zoom: 1.2");
     expect(selectedNodeFitView).not.toContain("fitView({");
   });
+
+  it("consumes Escape in the search input only when the dropdown is open", () => {
+    expect(searchBarSource).toContain('if (event.key === "Escape" && dropdownOpen)');
+    expect(searchBarSource).toContain("event.stopPropagation()");
+    expect(searchBarSource).toContain("setDropdownOpen(false)");
+    expect(searchBarSource).not.toContain('document.addEventListener("keydown", handleKeyDown)');
+  });
+
+  it("fits extensive graphs without an arbitrary minimum zoom and waits for the canvas to stabilize", () => {
+    expect(graphViewSource).toContain("areNodeMeasurementsStable(previousMeasurements, currentMeasurements)");
+    expect(graphViewSource).toContain("areViewportMeasurementsStable(previousContainerMeasurement, currentContainerMeasurement)");
+    expect(graphViewSource).toContain("stableContainerFrames >= 2");
+    expect(graphViewSource).not.toContain("minZoom: 0.05");
+    expect(graphViewSource).not.toContain("maxZoom: 1.1");
+  });
 });

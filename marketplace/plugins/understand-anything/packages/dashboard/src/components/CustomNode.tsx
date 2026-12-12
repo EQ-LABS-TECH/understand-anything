@@ -115,7 +115,15 @@ function CustomNodeComponent({
   return (
     <div
       className={`relative rounded-lg border ${extraClass} min-w-[180px] max-w-[220px] overflow-hidden transition-[box-shadow,outline,opacity,filter,background-color,border-color] duration-200 cursor-pointer shadow-lg`}
-      style={{ backgroundColor: "var(--color-elevated)", borderColor: "var(--color-border-medium)" }}
+      style={{
+        backgroundColor: data.isSelected
+          ? "color-mix(in srgb, var(--color-accent) 12%, var(--color-elevated))"
+          : "var(--color-elevated)",
+        borderColor: data.isSelected ? "var(--color-accent)" : "var(--color-border-medium)",
+        boxShadow: data.isSelected
+          ? "0 0 0 2px color-mix(in srgb, var(--color-accent) 28%, transparent), 0 0 22px color-mix(in srgb, var(--color-accent) 24%, transparent)"
+          : undefined,
+      }}
       onClick={() => data.onNodeClick?.(id)}
     >
       {/* Left color bar */}

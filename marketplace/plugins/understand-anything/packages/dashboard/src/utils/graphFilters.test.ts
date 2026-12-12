@@ -3,6 +3,9 @@ import type { GraphEdge, GraphNode, KnowledgeGraph } from "@understand-anything/
 import { ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES } from "../store";
 import {
   expandCodeHierarchyNodeIds,
+  getRelatedFileNodeIds,
+  getRelatedSymbolNodeIds,
+  getRelatedNodeIds,
   filterClassDetailNodes,
   getLayerCodeSymbolAvailability,
   filterKnowledgeGraph,
@@ -87,6 +90,86 @@ describe("code hierarchy expansion", () => {
   });
 });
 
+describe("project-wide symbol neighborhood", () => {
+  it.each(["class", "function"] as const)(
+    "keeps only the selected %s and directly connected symbols of the same type",
+    (symbolType) => {
+      const nodes = [
+        node("selected", symbolType),
+        node("related-a", symbolType),
+        node("related-b", symbolType),
+        node("unrelated", symbolType),
+        node("other-type", symbolType === "class" ? "function" : "class"),
+      ];
+      const byId = new Map(nodes.map((item) => [item.id, item]));
+      const edges = [
+        { source: "selected", target: "related-a", type: "calls" },
+        { source: "related-b", target: "selected", type: "depends_on" },
+        { source: "related-a", target: "unrelated", type: "calls" },
+        { source: "selected", target: "other-type", type: "contains" },
+      ] as GraphEdge[];
+
+      expect([...getRelatedSymbolNodeIds(edges, byId, "selected", symbolType)].sort())
+        .toEqual(["related-a", "related-b", "selected"]);
+    },
+  );
+
+  it("does not expand a selected symbol to its connected symbol's neighbors", () => {
+    const nodes = [node("selected", "class"), node("related", "class"), node("second-degree", "class")];
+    const byId = new Map(nodes.map((item) => [item.id, item]));
+    const edges = [
+      { source: "selected", target: "related", type: "calls" },
+      { source: "related", target: "second-degree", type: "calls" },
+    ] as GraphEdge[];
+
+    expect([...getRelatedSymbolNodeIds(edges, byId, "selected", "class")].sort())
+      .toEqual(["related", "selected"]);
+  });
+});
+
+describe("Overview file neighborhood", () => {
+  it("keeps only the selected file and directly related files", () => {
+    const files = [node("file-a", "file"), node("file-b", "file"), node("file-c", "file"), node("class-b", "class")];
+    const byId = new Map(files.map((item) => [item.id, item]));
+    const edges = [
+      { source: "file-a", target: "file-b", type: "imports" },
+      { source: "file-c", target: "file-a", type: "depends_on" },
+      { source: "file-b", target: "class-b", type: "contains" },
+    ] as GraphEdge[];
+    expect([...getRelatedFileNodeIds(edges, byId, "file-a")].sort()).toEqual(["file-a", "file-b", "file-c"]);
+  });
+  it("does not expand related files to their own contents", () => {
+    const files = [node("file-a", "file"), node("file-b", "file"), node("class-b", "class")];
+    const byId = new Map(files.map((item) => [item.id, item]));
+    const edges = [{ source: "file-a", target: "file-b", type: "imports" }] as GraphEdge[];
+    expect([...getRelatedFileNodeIds(edges, byId, "file-a")].sort()).toEqual(["file-a", "file-b"]);
+  });
+});
+
+describe("ALL selected-node neighborhood", () => {
+  it("keeps only the selected node and its direct neighbors, without expanding their neighbors", () => {
+    const nodes = [
+      node("selected", "class"),
+      node("direct-file", "file"),
+      node("direct-function", "function"),
+      node("indirect", "file"),
+    ];
+    const nodesById = new Map(nodes.map((item) => [item.id, item]));
+    const edges = [
+      { source: "selected", target: "direct-file", type: "imports" },
+      { source: "direct-function", target: "selected", type: "calls" },
+      { source: "direct-file", target: "indirect", type: "imports" },
+    ] as GraphEdge[];
+
+    expect([...getRelatedNodeIds(edges, nodesById, "selected")].sort())
+      .toEqual(["direct-file", "direct-function", "selected"]);
+  });
+
+  it("returns no nodes when the selected component does not exist", () => {
+    expect(getRelatedNodeIds([], new Map(), "missing").size).toBe(0);
+  });
+});
+
 describe("class detail node selection", () => {
   const detailNodes = [
     node("file-a", "file"),
@@ -95,12 +178,12 @@ describe("class detail node selection", () => {
     node("service-a", "service"),
   ];
 
-  it("shows files and classes when function expansion is disabled", () => {
+  it("shows files and classes when the Classes view is selected", () => {
     expect(filterClassDetailNodes(detailNodes, false).map((item) => item.id))
       .toEqual(["file-a", "class-a"]);
   });
 
-  it("shows files, classes, and functions when function expansion is enabled", () => {
+  it("shows files, classes, and functions when the FN view is selected", () => {
     expect(filterClassDetailNodes(detailNodes, true).map((item) => item.id))
       .toEqual(["file-a", "class-a", "function-a"]);
   });
@@ -361,6 +444,7 @@ describe("layer code symbol availability", () => {
   it("reports no available controls when the layer has no classes or functions", () => {
     const graph = createLayerGraph([node("file:one", "file")], []);
     expect(getLayerCodeSymbolAvailability(graph, "layer:active")).toEqual({
+      hasFiles: true,
       hasClasses: false,
       hasFunctions: false,
     });
@@ -375,6 +459,7 @@ describe("layer code symbol availability", () => {
       ],
     );
     expect(getLayerCodeSymbolAvailability(graph, "layer:active")).toEqual({
+      hasFiles: true,
       hasClasses: true,
       hasFunctions: true,
     });
@@ -387,6 +472,7 @@ describe("layer code symbol availability", () => {
     );
     const nodesById = new Map(graph.nodes.map((item) => [item.id, item]));
     expect(getLayerCodeSymbolAvailability(graph, "layer:active")).toEqual({
+      hasFiles: true,
       hasClasses: false,
       hasFunctions: true,
     });
@@ -440,7 +526,7 @@ describe("layer code symbol availability", () => {
 
     expect(
       getLayerCodeSymbolAvailability(graph, null, new Set(["layer:benchmarks"])),
-    ).toEqual({ hasClasses: false, hasFunctions: true });
+    ).toEqual({ hasFiles: true, hasClasses: false, hasFunctions: true });
   });
 
   it("unions symbol availability across selected overview layers", () => {
@@ -463,7 +549,7 @@ describe("layer code symbol availability", () => {
 
     expect(
       getLayerCodeSymbolAvailability(graph, null, new Set(["layer:one", "layer:two"])),
-    ).toEqual({ hasClasses: true, hasFunctions: true });
+    ).toEqual({ hasFiles: true, hasClasses: true, hasFunctions: true });
   });
 
   it("computes availability for the whole graph when no layer or layer filter is active", () => {

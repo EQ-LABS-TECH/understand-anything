@@ -38,6 +38,22 @@ export const ALL_EDGE_CATEGORIES: EdgeCategory[] = [...EDGE_CATEGORY_VALUES];
 export type ViewMode = "structural" | "domain" | "knowledge";
 export type DetailLevel = "file" | "class";
 
+interface ProjectionSnapshot {
+  detailLevel: DetailLevel;
+  showFunctionsInClassView: boolean;
+  selectedNodeId: string | null;
+  focusNodeId: string | null;
+}
+
+function captureProjection(state: DashboardStore): ProjectionSnapshot {
+  return {
+    detailLevel: state.detailLevel,
+    showFunctionsInClassView: state.showFunctionsInClassView,
+    selectedNodeId: state.selectedNodeId,
+    focusNodeId: state.focusNodeId,
+  };
+}
+
 export interface FilterState {
   nodeTypes: Set<NodeType>;
   complexities: Set<Complexity>;
@@ -207,6 +223,12 @@ interface DashboardStore {
   // Detail level: "file" shows files; "class" shows files + classes,
   // with optional functions and their real containment/call relationships.
   detailLevel: DetailLevel;
+  projectionHistory: ProjectionSnapshot[];
+  goBackProjection: () => void;
+  /** Explicitly distinguishes global symbol exploration from the initial layer overview. */
+  projectSymbolViewActive: boolean;
+  projectAllViewActive: boolean;
+  setProjectAllViewActive: (active: boolean, hasElements: boolean) => void;
   setDetailLevel: (level: DetailLevel) => void;
   setClassDetailView: (hasClasses: boolean) => void;
   showFunctionsInClassView: boolean;
@@ -418,14 +440,113 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     }),
 
   detailLevel: "file",
+  projectionHistory: [],
+  goBackProjection: () =>
+    set((state) => {
+      if (state.navigationLevel !== "layer-detail" || state.projectionHistory.length === 0) return state;
+      const previous = state.projectionHistory[state.projectionHistory.length - 1];
+      return {
+        detailLevel: previous.detailLevel,
+        showFunctionsInClassView: previous.showFunctionsInClassView,
+        selectedNodeId: previous.selectedNodeId,
+        focusNodeId: previous.focusNodeId,
+        projectionHistory: state.projectionHistory.slice(0, -1),
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
+    }),
+  projectSymbolViewActive: false,
+  projectAllViewActive: false,
+  setProjectAllViewActive: (active, hasElements) =>
+    set((state) => {
+      if (!active) {
+        return {
+          detailLevel: "file",
+          projectSymbolViewActive: false,
+          projectAllViewActive: false,
+          showFunctionsInClassView: false,
+          functionsReturnLayerOverviewId: null,
+          projectionHistory: [],
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+      if (
+        state.persona === "non-technical"
+        || state.navigationLevel !== "overview"
+        || state.activeLayerId !== null
+        || !hasElements
+      ) return state;
+      if (state.projectAllViewActive) return state;
+      return {
+        detailLevel: "file",
+        projectSymbolViewActive: true,
+        projectAllViewActive: true,
+        showFunctionsInClassView: false,
+        functionsReturnLayerOverviewId: null,
+        selectedNodeId: null,
+        focusNodeId: null,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
+    }),
   setDetailLevel: (level) =>
     set((state) => {
+      if (state.persona === "non-technical" && level === "class") return state;
+      const activateProjectView = state.navigationLevel === "overview" && state.activeLayerId === null;
       if (
-        (state.persona === "non-technical" && level === "class") ||
-        state.detailLevel === level
-      ) return state;
+        level === "file" &&
+        state.detailLevel === "file" &&
+        state.navigationLevel === "layer-detail"
+      ) {
+        return {
+          navigationLevel: "overview",
+          activeLayerId: null,
+          projectSymbolViewActive: false,
+          projectAllViewActive: false,
+          showFunctionsInClassView: false,
+          functionsReturnLayerOverviewId: null,
+          selectedNodeId: null,
+          focusNodeId: null,
+          codeViewerOpen: false,
+          codeViewerNodeId: null,
+          codeViewerExpanded: false,
+          filters: { ...state.filters, layerIds: new Set() },
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+      if (state.detailLevel === level && !activateProjectView) return state;
+      if (state.detailLevel === level && activateProjectView && state.projectSymbolViewActive) {
+        return {
+          projectSymbolViewActive: false,
+          projectAllViewActive: false,
+          selectedNodeId: null,
+          focusNodeId: null,
+          functionsReturnLayerOverviewId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
       return {
         detailLevel: level,
+        ...(state.navigationLevel === "layer-detail" && level !== state.detailLevel
+          ? { projectionHistory: [...state.projectionHistory, captureProjection(state)] }
+          : {}),
+        projectSymbolViewActive: activateProjectView,
+        projectAllViewActive: false,
         // A manual detail-level change leaves the temporary layer overview context.
         functionsReturnLayerOverviewId: null,
         // Detail level changes which nodes are visible; cached positions stale.
@@ -442,18 +563,66 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => {
       if (state.persona === "non-technical" || !hasClasses) return state;
 
-      // A collapsed, single-layer overview must enter that layer before
-      // class nodes can be rendered. Keep the overview context for FN exit.
       if (state.navigationLevel === "overview" && state.activeLayerId === null) {
-        if (state.filters.layerIds.size !== 1) return state;
-        const [layerId] = state.filters.layerIds;
-        if (!state.graph?.layers.some((layer) => layer.id === layerId)) return state;
+        // Preserve the original single-layer overview drill-in behavior unless
+        // the user has explicitly entered project-wide symbol exploration.
+        if (!state.projectSymbolViewActive) {
+          if (state.filters.layerIds.size > 1) return state;
+          if (state.filters.layerIds.size === 1) {
+            const [layerId] = state.filters.layerIds;
+            if (!state.graph?.layers.some((layer) => layer.id === layerId)) return state;
+            return {
+              navigationLevel: "layer-detail",
+              activeLayerId: layerId,
+              detailLevel: "class",
+              projectSymbolViewActive: false,
+              projectAllViewActive: false,
+              showFunctionsInClassView: false,
+              functionsReturnLayerOverviewId: layerId,
+              selectedNodeId: null,
+              focusNodeId: null,
+              containerLayoutCache: new Map(),
+              containerSizeMemory: new Map(),
+              expandedContainers: new Set(),
+              pendingFocusContainer: null,
+            };
+          }
+        }
+        if (state.detailLevel === "class" && state.projectSymbolViewActive && !state.showFunctionsInClassView) {
+          return {
+            detailLevel: "file",
+            projectSymbolViewActive: false,
+            projectAllViewActive: false,
+            showFunctionsInClassView: false,
+            functionsReturnLayerOverviewId: null,
+            selectedNodeId: null,
+            focusNodeId: null,
+            containerLayoutCache: new Map(),
+            containerSizeMemory: new Map(),
+            expandedContainers: new Set(),
+            pendingFocusContainer: null,
+          };
+        }
         return {
-          navigationLevel: "layer-detail",
-          activeLayerId: layerId,
           detailLevel: "class",
+          projectSymbolViewActive: true,
+          projectAllViewActive: false,
           showFunctionsInClassView: false,
-          functionsReturnLayerOverviewId: layerId,
+          functionsReturnLayerOverviewId: null,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
+
+      if (state.detailLevel === "class" && state.showFunctionsInClassView) {
+        return {
+          detailLevel: "class",
+          projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
+          showFunctionsInClassView: false,
           selectedNodeId: null,
           focusNodeId: null,
           containerLayoutCache: new Map(),
@@ -483,6 +652,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
         return {
           detailLevel: "file",
+          projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
+          projectSymbolViewActive: false,
+          projectAllViewActive: false,
           showFunctionsInClassView: false,
           functionsReturnLayerOverviewId: null,
           containerLayoutCache: new Map(),
@@ -494,6 +666,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
       return {
         detailLevel: "class",
+        projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
         showFunctionsInClassView: false,
         functionsReturnLayerOverviewId: null,
         containerLayoutCache: new Map(),
@@ -507,6 +680,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => {
       if (state.persona === "non-technical" || state.detailLevel !== "class") return state;
       return {
+        projectAllViewActive: false,
+        projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
         showFunctionsInClassView: !state.showFunctionsInClassView,
         containerLayoutCache: new Map(),
         containerSizeMemory: new Map(),
@@ -519,13 +694,68 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => {
       if (state.persona === "non-technical") return state;
 
-      // A filtered overview with several layer clusters has no unique context
-      // to expand or restore, so FN must leave that view untouched.
-      if (
-        state.navigationLevel === "overview"
-        && state.activeLayerId === null
-        && state.filters.layerIds.size > 1
-      ) return state;
+      if (state.navigationLevel === "overview" && state.activeLayerId === null) {
+        // Multiple selected layers have no unique legacy drill-in target.
+        if (!state.projectSymbolViewActive && state.filters.layerIds.size > 1) return state;
+
+        // Keep the original collapsed single-layer FN expansion and restore path.
+        if (
+          !state.projectSymbolViewActive
+          && state.filters.layerIds.size === 1
+          && !state.showFunctionsInClassView
+        ) {
+          const [layerId] = state.filters.layerIds;
+          if (!state.graph?.layers.some((layer) => layer.id === layerId)) return state;
+          return {
+            navigationLevel: "layer-detail",
+            activeLayerId: layerId,
+            detailLevel: "class",
+            projectSymbolViewActive: false,
+            projectAllViewActive: false,
+            showFunctionsInClassView: true,
+            functionsReturnLayerOverviewId: layerId,
+            selectedNodeId: null,
+            focusNodeId: null,
+            containerLayoutCache: new Map(),
+            containerSizeMemory: new Map(),
+            expandedContainers: new Set(),
+            pendingFocusContainer: null,
+          };
+        }
+
+        // The second FN click in project-wide exploration restores the initial overview.
+        if (state.projectSymbolViewActive && state.showFunctionsInClassView) {
+          return {
+            detailLevel: "file",
+            projectSymbolViewActive: false,
+            projectAllViewActive: false,
+            showFunctionsInClassView: false,
+            functionsReturnLayerOverviewId: null,
+            selectedNodeId: null,
+            focusNodeId: null,
+            containerLayoutCache: new Map(),
+            containerSizeMemory: new Map(),
+            expandedContainers: new Set(),
+            pendingFocusContainer: null,
+          };
+        }
+
+        // With no layer selected (or after explicitly selecting Files/Classes),
+        // FN is a project-wide projection.
+        return {
+          detailLevel: "class",
+          projectSymbolViewActive: true,
+          projectAllViewActive: false,
+          showFunctionsInClassView: true,
+          functionsReturnLayerOverviewId: null,
+          selectedNodeId: null,
+          focusNodeId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
 
       if (
         state.functionsReturnLayerOverviewId
@@ -536,6 +766,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
           navigationLevel: "overview",
           activeLayerId: null,
           detailLevel: "file",
+          projectSymbolViewActive: false,
+          projectAllViewActive: false,
           showFunctionsInClassView: false,
           functionsReturnLayerOverviewId: null,
           selectedNodeId: null,
@@ -573,6 +805,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       if (state.detailLevel !== "class") {
         return {
           detailLevel: "class",
+          projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
           showFunctionsInClassView: true,
           containerLayoutCache: new Map(),
           containerSizeMemory: new Map(),
@@ -584,6 +817,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       if (!hasClasses && state.showFunctionsInClassView) {
         return {
           detailLevel: "file",
+          projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
           showFunctionsInClassView: false,
           containerLayoutCache: new Map(),
           containerSizeMemory: new Map(),
@@ -593,6 +827,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       }
 
       return {
+        projectionHistory: state.navigationLevel === "layer-detail" ? [...state.projectionHistory, captureProjection(state)] : state.projectionHistory,
         showFunctionsInClassView: !state.showFunctionsInClassView,
         containerLayoutCache: new Map(),
         containerSizeMemory: new Map(),
@@ -619,12 +854,15 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       graph,
       nodesById,
       nodeIdToLayerId,
+      projectionHistory: [],
       nodeIdToLayerIds,
       searchEngine,
       searchResults,
       filters: { ...get().filters, layerIds: new Set() },
       navigationLevel: "overview",
       detailLevel: "file",
+      projectSymbolViewActive: false,
+      projectAllViewActive: false,
       showFunctionsInClassView: false,
       functionsReturnLayerOverviewId: null,
       activeLayerId: null,
@@ -643,15 +881,31 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   selectNode: (nodeId) => {
-    const { selectedNodeId, nodeHistory } = get();
+    const { selectedNodeId, nodeHistory, nodesById } = get();
+    const previousNode = selectedNodeId ? nodesById.get(selectedNodeId) : undefined;
+    const nextNode = nodeId ? nodesById.get(nodeId) : undefined;
+    const changesFileScope = previousNode?.type === "file" || nextNode?.type === "file";
+    const fileScopeReset = changesFileScope
+      ? {
+          // A selected file changes the structural graph rendered inside its
+          // layer. Never reuse Stage 2 child positions or container dimensions
+          // across that projection boundary (including when ESC clears it).
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set<string>(),
+          pendingFocusContainer: null,
+        }
+      : {};
+
     if (nodeId && selectedNodeId && nodeId !== selectedNodeId) {
       // Push current node to history before navigating away
       set({
         selectedNodeId: nodeId,
         nodeHistory: [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY),
+        ...fileScopeReset,
       });
     } else {
-      set({ selectedNodeId: nodeId });
+      set({ selectedNodeId: nodeId, ...fileScopeReset });
     }
   },
 
@@ -745,6 +999,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       };
       set({
         ...layerNav,
+        projectSymbolViewActive: false,
+        projectAllViewActive: false,
         selectedNodeId: nodeId,
         focusNodeId: null,
         detailLevel: nextDetailLevel,
@@ -754,6 +1010,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         codeViewerNodeId: null,
         codeViewerExpanded: false,
         nodeHistory: newHistory,
+        projectionHistory: [],
         ...layerResetIfChanged(layerNav, activeLayerId),
         ...(detailChanged && layerId === activeLayerId
           ? {
@@ -780,6 +1037,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       set({
         selectedNodeId: nodeId,
         nodeHistory: newHistory,
+        projectionHistory: [],
       });
     }
   },
@@ -796,31 +1054,59 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set({
       selectedNodeId: targetId,
       nodeHistory: newHistory,
+      projectionHistory: [],
+      projectSymbolViewActive: false,
+      projectAllViewActive: false,
       ...layerNav,
       ...layerResetIfChanged(layerNav, activeLayerId),
     });
   },
 
   goBackNode: () => {
-    const { nodeHistory, graph, nodeIdToLayerId, activeLayerId } = get();
+    const {
+      nodeHistory,
+      graph,
+      nodeIdToLayerId,
+      activeLayerId,
+      selectedNodeId,
+      nodesById,
+    } = get();
     if (nodeHistory.length === 0 || !graph) return;
+
     const prevNodeId = nodeHistory[nodeHistory.length - 1];
     const newHistory = nodeHistory.slice(0, -1);
-    const layerId = nodeIdToLayerId.get(prevNodeId) ?? null;    if (layerId) {
+    const previousNode = nodesById.get(prevNodeId);
+    const currentNode = selectedNodeId ? nodesById.get(selectedNodeId) : undefined;
+    const changesFileScope = previousNode?.type === "file" || currentNode?.type === "file";
+    const fileScopeReset = changesFileScope
+      ? {
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set<string>(),
+          pendingFocusContainer: null,
+        }
+      : {};
+    const layerId = nodeIdToLayerId.get(prevNodeId) ?? null;
+
+    if (layerId) {
       const layerNav = {
         navigationLevel: "layer-detail" as const,
         activeLayerId: layerId,
       };
       set({
         ...layerNav,
+        projectSymbolViewActive: false,
+        projectAllViewActive: false,
         selectedNodeId: prevNodeId,
         nodeHistory: newHistory,
         ...layerResetIfChanged(layerNav, activeLayerId),
+        ...fileScopeReset,
       });
     } else {
       set({
         selectedNodeId: prevNodeId,
         nodeHistory: newHistory,
+        ...fileScopeReset,
       });
     }
   },
@@ -829,6 +1115,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set({
       navigationLevel: "layer-detail",
       activeLayerId: layerId,
+      projectionHistory: [],
+      projectSymbolViewActive: false,
+      projectAllViewActive: false,
       selectedNodeId: null,
       detailLevel: "file",
       showFunctionsInClassView: false,
@@ -850,6 +1139,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => ({
       navigationLevel: "overview",
       detailLevel: "file",
+      projectionHistory: [],
+      projectSymbolViewActive: false,
+      projectAllViewActive: false,
       showFunctionsInClassView: false,
       functionsReturnLayerOverviewId: null,
       activeLayerId: null,
@@ -873,6 +1165,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set((state) => ({
       navigationLevel: "overview",
       detailLevel: "file",
+      projectionHistory: [],
+      projectSymbolViewActive: false,
+      projectAllViewActive: false,
       showFunctionsInClassView: false,
       activeLayerId: null,
       selectedNodeId: null,
@@ -940,7 +1235,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set({
       persona,
       ...(persona === "non-technical"
-        ? { detailLevel: "file" as const, showFunctionsInClassView: false }
+        ? { detailLevel: "file" as const, showFunctionsInClassView: false, projectAllViewActive: false }
         : {}),
       // Persona changes filter node types, which shifts container.nodeIds.
       containerLayoutCache: new Map(),
