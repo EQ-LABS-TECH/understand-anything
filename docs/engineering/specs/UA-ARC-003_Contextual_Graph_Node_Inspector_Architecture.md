@@ -221,7 +221,7 @@ El inspector consume GraphNode, GraphEdge y el grafo activo desde el store. No m
 | Fase | Estado | Evidencia |
 | --- | --- | --- |
 | Diseño y contrato | En curso | Este documento. |
-| Fase 1 — Interacción fiable | En curso | Controles semánticos en contenido y relaciones; selección contextual de capas desde el overview implementada; validación pendiente. |
+| Fase 1 — Interacción fiable | En curso | Selección contextual de capas y navegación del inspector de capas implementadas; agregación y casos unitarios añadidos; ejecución de pruebas pendiente. |
 | Fase 2 — Identidad y detalles técnicos | Pendiente | — |
 | Fase 3 — Relaciones completas | Pendiente | — |
 | Fase 4 — Descomposición y paridad | Pendiente | — |

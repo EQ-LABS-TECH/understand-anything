@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 import type { NodeType, EdgeType, KnowledgeGraph, GraphNode } from "@understand-anything/core/types";
+import { buildLayerInspectorData } from "../utils/layerInspector";
 
 // Badge color classes keyed by NodeType — must be kept in sync with core NodeType union.
 const typeBadgeColors: Record<NodeType, string> = {
@@ -302,38 +303,126 @@ export default function NodeInfo() {
     return { id, name: n?.name ?? layer?.name ?? id };
   });
 
-  if (!node && selectedLayer) {
-    const layerNodes = selectedLayer.nodeIds
-      .map((id) => activeGraph?.nodes.find((candidate) => candidate.id === id))
-      .filter((candidate): candidate is GraphNode => candidate !== undefined);
-    const typeCounts = layerNodes.reduce<Record<string, number>>((counts, candidate) => {
-      counts[candidate.type] = (counts[candidate.type] ?? 0) + 1;
-      return counts;
-    }, {});
+  if (!node && selectedLayer && activeGraph) {
+    const { nodes: layerNodes, typeCounts, relationships } = buildLayerInspectorData(selectedLayer, activeGraph);
+    const internalRelationships = relationships.filter((item) => item.scope === "internal");
+    const externalRelationships = relationships.filter((item) => item.scope === "external");
 
     return (
       <div className="h-full w-full overflow-auto p-5 animate-fade-slide-in">
-        <div className="mb-3">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded text-accent border border-accent/30 bg-accent/10">
             Layer
           </span>
+          <span className="text-[10px] uppercase tracking-wider text-text-muted">Overview</span>
         </div>
-        <h2 className="text-lg font-heading text-text-primary mb-2">{selectedLayer.name}</h2>
-        <p className="text-sm text-text-secondary mb-4 leading-relaxed">{selectedLayer.description}</p>
-        <div className="text-xs text-text-muted mb-3">
-          {layerNodes.length} nodes
-        </div>
-        {Object.keys(typeCounts).length > 0 && (
-          <div>
-            <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider mb-2">Node types</h3>
-            <div className="flex flex-wrap gap-1.5">
-              {Object.entries(typeCounts).sort(([a], [b]) => a.localeCompare(b)).map(([type, count]) => (
-                <span key={type} className="text-[11px] glass text-text-secondary px-2.5 py-1 rounded-full">
-                  {type}: {count}
-                </span>
-              ))}
+
+        <h2 className="text-xl font-heading text-text-primary mb-2">{selectedLayer.name}</h2>
+        {selectedLayer.description && (
+          <p className="text-sm text-text-secondary mb-4 leading-relaxed">{selectedLayer.description}</p>
+        )}
+
+        {layerNodes.length > 0 && (
+          <>
+            <div className="grid grid-cols-2 gap-2 mb-5">
+              <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
+                <div className="text-2xl font-semibold text-text-primary tabular-nums">{layerNodes.length}</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">Nodes</div>
+              </div>
+              <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
+                <div className="text-2xl font-semibold text-text-primary tabular-nums">{typeCounts.length}</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">Node types</div>
+              </div>
             </div>
-          </div>
+
+            <section className="mb-5">
+              <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider mb-3">Composition</h3>
+              <div className="space-y-3">
+                {typeCounts.map(({ type, count, percentage }) => (
+                  <div key={type}>
+                    <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
+                      <span className="text-text-secondary">{type}</span>
+                      <span className="text-text-muted tabular-nums">{count} · {Math.round(percentage)}%</span>
+                    </div>
+                    <div
+                      className="h-1.5 rounded-full bg-elevated overflow-hidden"
+                      role="meter"
+                      aria-label={`${type} composition`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={percentage}
+                    >
+                      <div className="h-full rounded-full bg-accent" style={{ width: `${percentage}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="mb-5">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider">Contents</h3>
+                <span className="text-[10px] text-text-muted">{layerNodes.length}</span>
+              </div>
+              <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
+                {layerNodes.map((layerNode) => {
+                  const childTypeBadge = typeBadgeColors[layerNode.type] ?? typeBadgeColors.file;
+                  return (
+                    <button
+                      key={layerNode.id}
+                      type="button"
+                      aria-label={`Open ${layerNode.type} ${layerNode.name}`}
+                      onClick={() => navigateToNode(layerNode.id)}
+                      className="w-full flex items-center gap-2 text-left rounded-lg border border-border-subtle bg-elevated/60 px-2.5 py-2 hover:border-accent/40 hover:bg-accent/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors"
+                    >
+                      <span className={`shrink-0 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${childTypeBadge}`}>
+                        {layerNode.type}
+                      </span>
+                      <span className="min-w-0 flex-1 text-[11px] text-text-primary truncate">{layerNode.name}</span>
+                      <span className="text-[10px] text-text-muted">→</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </>
+        )}
+
+        {(internalRelationships.length > 0 || externalRelationships.length > 0) && (
+          <section>
+            <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider mb-2">
+              Relationships <span className="text-text-muted font-normal">({relationships.length})</span>
+            </h3>
+            {[
+              { title: "Internal", items: internalRelationships },
+              { title: "External", items: externalRelationships },
+            ].filter((group) => group.items.length > 0).map((group) => (
+              <div key={group.title} className="mb-3">
+                <h4 className="text-[10px] uppercase tracking-wider text-text-muted mb-1.5">{group.title}</h4>
+                <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+                  {group.items.map(({ edge, node: relatedNode, direction }) => {
+                    const relation = edge.type.replace(/_/g, " ");
+                    const arrow = direction === "outgoing" ? "→" : "←";
+                    return (
+                      <button
+                        key={`${edge.source}:${edge.type}:${edge.target}`}
+                        type="button"
+                        aria-label={`${direction} ${relation}: ${relatedNode.name}`}
+                        title={edge.description ?? relation}
+                        onClick={() => navigateToNode(relatedNode.id)}
+                        className="w-full flex items-center gap-2 text-left rounded-lg border border-border-subtle bg-elevated/60 px-2.5 py-2 hover:border-accent/40 hover:bg-accent/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors"
+                      >
+                        <span className="text-accent font-mono text-xs">{arrow}</span>
+                        <span className="text-[10px] text-text-muted shrink-0">{relation}</span>
+                        <span className="min-w-0 flex-1 text-[11px] text-text-primary truncate">{relatedNode.name}</span>
+                        {edge.description && <span className="sr-only">{edge.description}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </section>
         )}
       </div>
     );
