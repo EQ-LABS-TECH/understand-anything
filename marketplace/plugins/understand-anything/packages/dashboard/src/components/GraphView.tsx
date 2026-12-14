@@ -44,7 +44,6 @@ import {
   mergeElkPositions,
 } from "../utils/layout";
 import { applyElkLayout } from "../utils/elk-layout";
-import { createFileHierarchyLayout } from "../utils/file-hierarchy-layout";
 import type { ElkChild, ElkEdge, ElkInput } from "../utils/elk-layout";
 import {
   aggregateContainerEdges,
@@ -280,7 +279,7 @@ function SelectedNodeFitView() {
           duration: 500,
           padding: 0.3,
           maxZoom: 1.2,
-          minZoom: 0.01,
+          minZoom: 0.4,
         });
         fittedPositionRef.current = `${selectedNodeId}:${positionKey}`;
       }
@@ -1211,10 +1210,6 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           width: NODE_WIDTH,
           height: NODE_HEIGHT,
         }));
-        const fileHierarchyLayout = createFileHierarchyLayout(
-          stage2Children.map((child) => child.id),
-          graph?.nodes ?? [],
-        );
         const stage2Edges: ElkEdge[] = childEdges.map((e, i) => ({
           id: `${containerId}-e${i}`,
           sources: [e.source],
@@ -1227,22 +1222,10 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           edges: stage2Edges,
         };
         try {
-          const { positioned, issues } = fileHierarchyLayout
-            ? {
-                positioned: {
-                  ...stage2Input,
-                  children: stage2Children.map((child) => ({
-                    ...child,
-                    x: fileHierarchyLayout.positions.get(child.id)?.x ?? 0,
-                    y: fileHierarchyLayout.positions.get(child.id)?.y ?? 0,
-                  })),
-                },
-                issues: [],
-              }
-            : await applyElkLayout(stage2Input, {
-                strict: import.meta.env.DEV,
-                phase: "layer-detail-stage2",
-              });
+          const { positioned, issues } = await applyElkLayout(stage2Input, {
+            strict: import.meta.env.DEV,
+            phase: "layer-detail-stage2",
+          });
           const positionedChildIds = new Set(
             (positioned.children ?? []).map((child) => child.id),
           );

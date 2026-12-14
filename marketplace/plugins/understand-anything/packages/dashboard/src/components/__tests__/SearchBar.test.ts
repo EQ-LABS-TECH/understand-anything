@@ -105,7 +105,7 @@ describe("search results navigation", () => {
     expect(selectedNodeFitView).toContain("getSelectionFitNodeIds(");
     expect(selectedNodeFitView).toContain("fitView({");
     expect(selectedNodeFitView).toContain("nodes: targetNodeIds.map((id) => ({ id }))");
-    expect(selectedNodeFitView).toContain("minZoom: 0.01");
+    expect(selectedNodeFitView).toContain("minZoom: 0.4");
     expect(selectedNodeFitView).not.toContain("setCenter(");
   });
 
