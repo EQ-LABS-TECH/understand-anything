@@ -496,9 +496,11 @@ export default function NodeInfo() {
               const childTypeBadge = typeBadgeColors[child.type as NodeType] ?? typeBadgeColors.file;
               const childComplexity = complexityBadgeColors[child.complexity] ?? complexityBadgeColors.simple;
               return (
-                <div
+                <button
                   key={child.id}
-                  className="text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle cursor-pointer hover:border-gold/40 hover:bg-gold/5 transition-colors"
+                  type="button"
+                  aria-label={`Open ${child.type} ${child.name}`}
+                  className="block w-full text-left text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle hover:border-gold/40 hover:bg-gold/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold transition-colors"
                   onClick={() => navigateToNode(child.id)}
                 >
                   <div className="flex items-center gap-2">
@@ -515,7 +517,7 @@ export default function NodeInfo() {
                       {child.summary}
                     </p>
                   )}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -537,19 +539,23 @@ export default function NodeInfo() {
               const arrow = isSource ? "\u2192" : "\u2190";
 
               return (
-                <div
+                <button
                   key={i}
-                  className="text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle flex items-center gap-2 cursor-pointer hover:border-gold/40 hover:bg-gold/5 transition-colors"
-                  onClick={() => {
-                    navigateToNode(otherId);
-                  }}
+                  type="button"
+                  aria-label={`Open connection: ${dirLabel} ${otherNode?.name ?? otherId}`}
+                  title={edge.description ?? dirLabel}
+                  className="w-full text-left text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle flex items-center gap-2 hover:border-gold/40 hover:bg-gold/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold transition-colors"
+                  onClick={() => navigateToNode(otherId)}
                 >
                   <span className="text-gold font-mono">{arrow}</span>
                   <span className="text-text-muted">{dirLabel}</span>
                   <span className="text-text-primary truncate">
                     {otherNode?.name ?? otherId}
                   </span>
-                </div>
+                  {edge.description && (
+                    <span className="sr-only">{edge.description}</span>
+                  )}
+                </button>
               );
             })}
           </div>
