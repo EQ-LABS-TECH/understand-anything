@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldRefitAfterSelectionCleared } from "./selection-viewport";
+import { getSelectionFitNodeIds, shouldRefitAfterSelectionCleared } from "./selection-viewport";
 import type { SelectionViewportState } from "./selection-viewport";
 
 const state = (overrides: Partial<SelectionViewportState> = {}): SelectionViewportState => ({
@@ -76,5 +76,49 @@ describe("shouldRefitAfterSelectionCleared", () => {
         state({ selectedNodeId: null }),
       ),
     ).toBe(false);
+  });
+});
+
+describe("getSelectionFitNodeIds", () => {
+  const edges = [
+    { source: "file:src/index.ts", target: "function:main" },
+    { source: "class:App", target: "file:src/index.ts" },
+    { source: "file:src/other.ts", target: "file:src/index.ts" },
+    { source: "file:unrelated.ts", target: "function:other" },
+  ];
+
+  it("includes a selected file and all directly connected nodes", () => {
+    expect(getSelectionFitNodeIds("file:src/index.ts", "file", edges)).toEqual([
+      "file:src/index.ts",
+      "function:main",
+      "class:App",
+      "file:src/other.ts",
+    ]);
+  });
+
+  it("excludes connected nodes that are not currently visible", () => {
+    expect(
+      getSelectionFitNodeIds(
+        "file:src/index.ts",
+        "file",
+        edges,
+        new Set(["file:src/index.ts", "function:main"]),
+      ),
+    ).toEqual(["file:src/index.ts", "function:main"]);
+  });
+
+  it("keeps a file selection focused when it has no connections", () => {
+    expect(getSelectionFitNodeIds("file:isolated.ts", "file", edges)).toEqual([
+      "file:isolated.ts",
+    ]);
+  });
+
+  it("keeps class and function selections focused on the selected node", () => {
+    expect(getSelectionFitNodeIds("class:App", "class", edges)).toEqual(["class:App"]);
+    expect(getSelectionFitNodeIds("function:main", "function", edges)).toEqual(["function:main"]);
+  });
+
+  it("returns no targets when there is no selection", () => {
+    expect(getSelectionFitNodeIds(null, "file", edges)).toEqual([]);
   });
 });

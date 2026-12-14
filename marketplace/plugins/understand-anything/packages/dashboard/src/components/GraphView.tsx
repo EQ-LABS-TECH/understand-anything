@@ -3,6 +3,7 @@ import {
   ReactFlow,
   ReactFlowProvider,
   useNodes,
+  useEdges,
   useNodesInitialized,
   useNodesState,
   useEdgesState,
@@ -71,7 +72,7 @@ import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 import { reportDevDiagnostic } from "../utils/dev-diagnostics";
 import { areNodeMeasurementsStable, areViewportMeasurementsStable } from "../utils/viewport-measurements";
 import { createViewportFitRunController } from "../utils/viewport-fit-run";
-import { shouldRefitAfterSelectionCleared } from "../utils/selection-viewport";
+import { getSelectionFitNodeIds, shouldRefitAfterSelectionCleared } from "../utils/selection-viewport";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -206,11 +207,12 @@ function TourFitView() {
   return null;
 }
 
-/** Centers the viewport on the selected node after its layout settles. */
+/** Fits a selected file together with its visible direct neighbors. */
 function SelectedNodeFitView() {
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
-  const { getInternalNode, setCenter } = useReactFlow();
+  const { getInternalNode, fitView } = useReactFlow();
   const nodes = useNodes();
+  const edges = useEdges();
   const fittedPositionRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -219,32 +221,46 @@ function SelectedNodeFitView() {
       return;
     }
 
+    const selectedNode = nodes.find((node) => node.id === selectedNodeId);
+    const selectedNodeType =
+      selectedNode?.type === "custom"
+        ? (selectedNode.data as CustomFlowNode["data"]).nodeType
+        : undefined;
+    const visibleNodeIds = new Set(nodes.map((node) => node.id));
+    const targetNodeIds = getSelectionFitNodeIds(
+      selectedNodeId,
+      selectedNodeType,
+      edges,
+      visibleNodeIds,
+    );
+
     let cancelled = false;
     let rafId = 0;
     let frame = 0;
     let stableFrames = 0;
     let previousPosition = "";
-    let debugFocusLookupLogged = false;
 
     const tick = () => {
       if (cancelled || ++frame > 240) return;
-      const internal = getInternalNode(selectedNodeId);
-      if (!debugFocusLookupLogged && (internal || frame === 1)) {
-        debugFocusLookupLogged = true;
-        
-      }
-      const width = internal?.measured?.width ?? 0;
-      const height = internal?.measured?.height ?? 0;
-      const absolute = internal?.internals?.positionAbsolute;
 
-      if (!internal || !width || !height || !absolute) {
-        rafId = requestAnimationFrame(tick);
-        return;
+      const positionParts: string[] = [];
+      for (const nodeId of targetNodeIds) {
+        const internal = getInternalNode(nodeId);
+        const width = internal?.measured?.width ?? 0;
+        const height = internal?.measured?.height ?? 0;
+        const absolute = internal?.internals?.positionAbsolute;
+
+        if (!internal || !width || !height || !absolute) {
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+
+        positionParts.push(`${nodeId}:${absolute.x}:${absolute.y}:${width}:${height}`);
       }
 
-      // Child nodes are positioned by Stage 2 inside their parent container.
-      // Wait for their absolute position to stop changing before focusing.
-      const positionKey = `${absolute.x}:${absolute.y}:${width}:${height}`;
+      // Stage 2 can reposition child nodes asynchronously. Wait until the
+      // selected file and every visible neighbor have stable measurements.
+      const positionKey = positionParts.join("|");
       if (positionKey === previousPosition) {
         stableFrames += 1;
       } else {
@@ -258,11 +274,13 @@ function SelectedNodeFitView() {
       }
 
       if (fittedPositionRef.current !== `${selectedNodeId}:${positionKey}`) {
-        setCenter(absolute.x + width / 2, absolute.y + height / 2, {
-          zoom: 1.2,
+        fitView({
+          nodes: targetNodeIds.map((id) => ({ id })),
           duration: 500,
+          padding: 0.3,
+          maxZoom: 1.2,
+          minZoom: 0.4,
         });
-        
         fittedPositionRef.current = `${selectedNodeId}:${positionKey}`;
       }
     };
@@ -272,7 +290,7 @@ function SelectedNodeFitView() {
       cancelled = true;
       cancelAnimationFrame(rafId);
     };
-  }, [selectedNodeId, nodes, getInternalNode, setCenter]);
+  }, [selectedNodeId, nodes, edges, getInternalNode, fitView]);
 
   return null;
 }
