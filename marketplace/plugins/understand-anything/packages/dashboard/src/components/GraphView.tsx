@@ -174,7 +174,7 @@ function TourFitView() {
           duration: 500,
           padding: 0.3,
           maxZoom: 1.2,
-          minZoom: 0.01,
+          minZoom: 0.4,
         });
         fittedKeyRef.current = targetKey;
         fallbackKeyRef.current = "";
@@ -279,7 +279,7 @@ function SelectedNodeFitView() {
           duration: 500,
           padding: 0.3,
           maxZoom: 1.2,
-          minZoom: 0.4,
+          minZoom: 0.01,
         });
         fittedPositionRef.current = `${selectedNodeId}:${positionKey}`;
       }
