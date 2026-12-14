@@ -317,9 +317,11 @@ export default function NodeInfo() {
   const childEdges = connections.filter(
     (e) => e.type === "contains" && e.source === node.id,
   );
-  const otherConnections = connections.filter(
-    (e) => !(e.type === "contains" && e.source === node.id),
-  );
+  const otherConnections = connections.filter((edge) => {
+    if (edge.type === "contains" && edge.source === node.id) return false;
+    const otherId = edge.source === node.id ? edge.target : edge.source;
+    return activeGraph?.nodes.some((candidate) => candidate.id === otherId) ?? false;
+  });
 
   // Resolve child nodes
   const childNodes = childEdges
@@ -503,7 +505,7 @@ export default function NodeInfo() {
                   className="block w-full text-left text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle hover:border-gold/40 hover:bg-gold/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold transition-colors"
                   onClick={() => navigateToNode(child.id)}
                 >
-                  <div className="flex items-center gap-2">
+                  <span className="flex items-center gap-2">
                     <span className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${childTypeBadge}`}>
                       {child.type}
                     </span>
@@ -511,11 +513,11 @@ export default function NodeInfo() {
                     <span className={`text-[9px] ml-auto ${childComplexity} px-1 py-0.5 rounded`}>
                       {child.complexity}
                     </span>
-                  </div>
+                  </span>
                   {child.summary && (
-                    <p className="text-[11px] text-text-muted mt-1 line-clamp-1 pl-1">
+                    <span className="block text-[11px] text-text-muted mt-1 line-clamp-1 pl-1">
                       {child.summary}
-                    </p>
+                    </span>
                   )}
                 </button>
               );
