@@ -1,7 +1,7 @@
 ---
 id: UA-ARC-003
 title: Arquitectura del inspector contextual de nodos del grafo
-version: 0.1.0
+version: 0.2.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-14
@@ -195,6 +195,11 @@ El inspector consume GraphNode, GraphEdge y el grafo activo desde el store. No m
 | I14 | Focus y Open Code | Las acciones existentes operan sobre el nodo seleccionado. |
 | I15 | Relaciones huérfanas | No se muestran destinos inexistentes ni se producen errores. |
 | I16 | Clic en una capa desde el overview (por ejemplo, `scripts`) | En un solo clic se abre la capa y INFO muestra su descripción, cantidad de nodos y tipos presentes. |
+| I17 | Capa con varios tipos de nodo | INFO muestra el total de nodos y la distribución por tipo con cantidades y proporciones correctas. |
+| I18 | Capa con referencias a nodos inexistentes | Los contadores se calculan solo con nodos resueltos y no se producen errores. |
+| I19 | Capa sin nodos resueltos | INFO muestra identidad y descripción; omite métricas y secciones sin datos. |
+| I20 | Seleccionar un elemento de Contents de una capa | Navega al nodo seleccionado y presenta su inspector contextual. |
+| I21 | Relaciones entre capas | Solo se muestran relaciones respaldadas por aristas reales cuyos extremos se resuelven en el grafo activo. |
 
 ## 10. Criterios de aceptación
 
@@ -207,6 +212,9 @@ El inspector consume GraphNode, GraphEdge y el grafo activo desde el store. No m
 7. Focus, Open Code e historial mantienen su comportamiento.
 8. El inspector no altera el grafo, el layout, las posiciones ni las relaciones.
 9. La implementación pasa las pruebas y validaciones pertinentes y cuenta con comprobación visual documentada.
+10. El inspector de capa presenta una jerarquía visual diferenciada, métricas legibles y distribución por tipo; los porcentajes usan como denominador el total de nodos resueltos.
+11. Contents y Relationships permiten navegar sin introducir una selección paralela ni duplicar relaciones estructurales.
+12. Los datos incompletos, nodos huérfanos y capas vacías no producen errores ni métricas engañosas.
 
 ## 11. Estado de implementación
 
@@ -218,3 +226,43 @@ El inspector consume GraphNode, GraphEdge y el grafo activo desde el store. No m
 | Fase 3 — Relaciones completas | Pendiente | — |
 | Fase 4 — Descomposición y paridad | Pendiente | — |
 | Fase 5 — Validación | Pendiente | — |
+
+## 12. Contrato visual del inspector de capas
+
+El inspector de una capa tiene una composición propia porque una capa es un elemento de `KnowledgeGraph.layers`, no un `GraphNode`. Debe conservar la identidad y descripción de la capa y convertir sus datos agregados en información visual legible y navegable.
+
+### 12.1. Jerarquía visual
+
+1. **Contexto:** etiqueta `LAYER` y nivel de navegación actual.
+2. **Identidad:** nombre de la capa como encabezado principal y descripción debajo.
+3. **Métricas:** total de nodos resueltos y cantidad de tipos distintos presentes.
+4. **Composición:** distribución por tipo de nodo, mostrando etiqueta, cantidad y proporción.
+5. **Contents:** lista de nodos que pertenecen a la capa, con tipo y nombre; cada elemento permite navegar al nodo.
+6. **Relationships:** relaciones entre nodos de esta capa y nodos externos, agrupadas por dirección o tipo cuando aporte claridad.
+
+### 12.2. Reglas de cálculo
+
+- Resolver `selectedLayer.nodeIds` contra `activeGraph.nodes`; no contar referencias que no resuelven.
+- El total mostrado es la cantidad de nodos resueltos, no el tamaño de `nodeIds` sin validar.
+- La cantidad de tipos distintos es el número de tipos con al menos un nodo resuelto.
+- La proporción de cada tipo es `count / resolvedNodeCount * 100`. Si el total es cero, no calcular porcentajes.
+- La suma de cantidades por tipo debe coincidir con el total de nodos resueltos.
+- No etiquetar el total como `Source files`: las capas pueden contener funciones, clases y otros tipos. Usar `Nodes` o su traducción.
+- La complejidad agregada solo puede mostrarse si se calcula a partir de `GraphNode.complexity` de los nodos resueltos y se documenta su regla de agregación. No usar una métrica no definida por el contrato.
+- Las relaciones de capa se obtienen de `activeGraph.edges`; incluir únicamente aristas con al menos un extremo perteneciente a la capa y ambos extremos resueltos. Distinguir relaciones internas de externas para evitar presentarlas como dependencias externas.
+- No crear relaciones entre capas por proximidad visual ni por pertenencia inferida.
+
+### 12.3. Comportamiento visual e interacción
+
+- La distribución por tipo se presenta como barras proporcionales o una visualización equivalente, acompañada siempre por cantidades y etiquetas; el color no es el único canal de distinción.
+- Contents y Relationships son listas navegables con controles semánticos, foco visible y activación por teclado.
+- Las listas extensas se desplazan dentro del panel.
+- Las secciones sin resultados se omiten; no se muestran barras de cero, porcentajes indefinidos ni placeholders.
+- Seleccionar un elemento de Contents o Relationships actualiza la selección usando el store existente.
+- El diseño debe respetar los tokens visuales y el comportamiento responsive del dashboard, sin alterar el grafo ni su layout.
+
+### 12.4. Estado de capa vacía o incompleta
+
+- Si la capa existe pero ninguno de sus IDs resuelve, mostrar nombre y descripción, y omitir métricas, composición, Contents y Relationships.
+- Si algunos IDs no resuelven, calcular todos los agregados solo con los nodos válidos y no mostrar referencias huérfanas.
+- Si la capa no existe en el grafo activo, mostrar el estado vacío existente; nunca conservar la ficha de una capa de otro grafo.
