@@ -48,9 +48,10 @@ La exploración de un grafo requiere que el panel responda al nodo seleccionado,
 
 1. La selección del grafo es la fuente de estado autoritativa.
 2. Al seleccionar un nodo, INFO resuelve ese ID dentro del grafo activo y actualiza todo su contenido.
-3. Si no hay nodo seleccionado o el ID no existe en el grafo activo, INFO muestra el estado vacío existente.
-4. Cambiar de modo o de grafo debe resolver la selección contra el grafo correspondiente; no se deben mostrar datos residuales de otro grafo.
-5. Navegar desde INFO a otro nodo utiliza las acciones existentes del store y mantiene la historia de navegación.
+3. Al hacer clic en una capa desde la pantalla inicial, la navegación entra en esa capa y INFO muestra inmediatamente su nombre, descripción, cantidad de nodos y distribución por tipo. La capa se resuelve desde `KnowledgeGraph.layers`; no se trata como un `GraphNode`.
+4. Si no hay nodo seleccionado o el ID no existe en el grafo activo, INFO muestra el estado vacío existente.
+5. Cambiar de modo o de grafo debe resolver la selección contra el grafo correspondiente; no se deben mostrar datos residuales de otro grafo.
+6. Navegar desde INFO a otro nodo utiliza las acciones existentes del store y mantiene la historia de navegación.
 
 ### 4.2. Estructura del inspector
 
@@ -193,6 +194,7 @@ El inspector consume GraphNode, GraphEdge y el grafo activo desde el store. No m
 | I13 | Cambio de grafo activo | INFO resuelve el ID en el grafo activo y no conserva datos residuales. |
 | I14 | Focus y Open Code | Las acciones existentes operan sobre el nodo seleccionado. |
 | I15 | Relaciones huérfanas | No se muestran destinos inexistentes ni se producen errores. |
+| I16 | Clic en una capa desde el overview (por ejemplo, `scripts`) | En un solo clic se abre la capa y INFO muestra su descripción, cantidad de nodos y tipos presentes. |
 
 ## 10. Criterios de aceptación
 
@@ -211,7 +213,7 @@ El inspector consume GraphNode, GraphEdge y el grafo activo desde el store. No m
 | Fase | Estado | Evidencia |
 | --- | --- | --- |
 | Diseño y contrato | En curso | Este documento. |
-| Fase 1 — Interacción fiable | En curso | Primera conversión de contenido y relaciones a botones semánticos; validación pendiente. |
+| Fase 1 — Interacción fiable | En curso | Controles semánticos en contenido y relaciones; selección contextual de capas desde el overview implementada; validación pendiente. |
 | Fase 2 — Identidad y detalles técnicos | Pendiente | — |
 | Fase 3 — Relaciones completas | Pendiente | — |
 | Fase 4 — Descomposición y paridad | Pendiente | — |

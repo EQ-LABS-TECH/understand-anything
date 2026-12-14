@@ -293,12 +293,51 @@ export default function NodeInfo() {
 
   const activeGraph = viewMode === "domain" && domainGraph ? domainGraph : graph;
   const node = activeGraph?.nodes.find((n) => n.id === selectedNodeId) ?? null;
+  const selectedLayer = activeGraph?.layers.find((layer) => layer.id === selectedNodeId) ?? null;
 
   // Resolve history node names for the breadcrumb trail
   const historyNodes = nodeHistory.map((id) => {
     const n = activeGraph?.nodes.find((gn) => gn.id === id);
-    return { id, name: n?.name ?? id };
+    const layer = activeGraph?.layers.find((candidate) => candidate.id === id);
+    return { id, name: n?.name ?? layer?.name ?? id };
   });
+
+  if (!node && selectedLayer) {
+    const layerNodes = selectedLayer.nodeIds
+      .map((id) => activeGraph?.nodes.find((candidate) => candidate.id === id))
+      .filter((candidate): candidate is GraphNode => candidate !== undefined);
+    const typeCounts = layerNodes.reduce<Record<string, number>>((counts, candidate) => {
+      counts[candidate.type] = (counts[candidate.type] ?? 0) + 1;
+      return counts;
+    }, {});
+
+    return (
+      <div className="h-full w-full overflow-auto p-5 animate-fade-slide-in">
+        <div className="mb-3">
+          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded text-accent border border-accent/30 bg-accent/10">
+            Layer
+          </span>
+        </div>
+        <h2 className="text-lg font-heading text-text-primary mb-2">{selectedLayer.name}</h2>
+        <p className="text-sm text-text-secondary mb-4 leading-relaxed">{selectedLayer.description}</p>
+        <div className="text-xs text-text-muted mb-3">
+          {layerNodes.length} nodes
+        </div>
+        {Object.keys(typeCounts).length > 0 && (
+          <div>
+            <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider mb-2">Node types</h3>
+            <div className="flex flex-wrap gap-1.5">
+              {Object.entries(typeCounts).sort(([a], [b]) => a.localeCompare(b)).map(([type, count]) => (
+                <span key={type} className="text-[11px] glass text-text-secondary px-2.5 py-1 rounded-full">
+                  {type}: {count}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   if (!node) {
     return (

@@ -2238,6 +2238,8 @@ function GraphViewInner() {
           selectNode(node.id);
         } else {
           drillIntoLayer(node.id);
+          // Keep the clicked layer selected so INFO can inspect it immediately.
+          selectNode(node.id);
         }
       } else if (node.id.startsWith("portal:")) {
         const targetLayerId = node.id.replace("portal:", "");
