@@ -46,7 +46,8 @@ function ContainerNodeComponent({ data, width, height }: NodeProps<ContainerFlow
       style={{
         width,
         height,
-        background: "var(--color-accent-overlay-bg)",
+        // Expanded containers must not visually cover edges between their children.
+        background: data.isExpanded ? "transparent" : "var(--color-accent-overlay-bg)",
         border: `${borderWidth}px solid ${borderColor}`,
         position: "relative",
       }}
