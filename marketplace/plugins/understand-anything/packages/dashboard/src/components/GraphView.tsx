@@ -82,6 +82,36 @@ const nodeTypes = {
 };
 
 /**
+ * Apply the shared selected-connection treatment without changing topology.
+ * A selection outside the rendered subgraph represents its navigation context,
+ * so all regular connections in that subgraph remain emphasized.
+ */
+function applyConnectionLineStyles(edges: Edge[], selectedNodeId: string | null): Edge[] {
+  if (!selectedNodeId) return edges;
+
+  const selectedNodeIsInGraph = edges.some(
+    (edge) => edge.source === selectedNodeId || edge.target === selectedNodeId,
+  );
+  const emphasizeAll = !selectedNodeIsInGraph;
+
+  return edges.map((edge) => {
+    // Preserve the dedicated styling of portal connector lines.
+    if ((edge.style as Record<string, unknown>)?.strokeDasharray) return edge;
+    const isSelectedEdge = emphasizeAll
+      || edge.source === selectedNodeId
+      || edge.target === selectedNodeId;
+
+    return {
+      ...edge,
+      animated: isSelectedEdge,
+      style: isSelectedEdge
+        ? { ...edge.style, stroke: "var(--color-accent)", strokeWidth: 2.5 }
+        : { ...edge.style, stroke: "var(--color-edge-dim)", strokeWidth: 1 },
+    };
+  });
+}
+
+/**
  * Node types rendered in the structural drill-in (layer-detail) canvas.
  *
  * Mirrors every NON-knowledge core NodeType: 5 code + 8 non-code + 3 domain
@@ -458,6 +488,7 @@ function useOverviewGraph() {
   const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const nodeIdToLayerId = useDashboardStore((s) => s.nodeIdToLayerId);
   const searchResults = useDashboardStore((s) => s.searchResults);
+  const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const filteredGraph = useMemo(
     () => graph ? filterKnowledgeGraph(graph, filters, nodeTypeFilters) : null,
@@ -525,7 +556,7 @@ function useOverviewGraph() {
 
     // Aggregate edges between layers
     const aggregated = aggregateLayerEdges(filteredGraph);
-    const flowEdges: Edge[] = aggregated.map((agg, i) => ({
+    const flowEdges: Edge[] = applyConnectionLineStyles(aggregated.map((agg, i) => ({
       id: `le-${i}`,
       source: agg.sourceLayerId,
       target: agg.targetLayerId,
@@ -535,7 +566,7 @@ function useOverviewGraph() {
         strokeWidth: Math.min(1 + Math.log2(agg.count + 1), 5),
       },
       labelStyle: { fill: "var(--color-text-secondary)", fontSize: 11, fontWeight: 600 },
-    }));
+    })), selectedNodeId);
 
     const dims = new Map<string, { width: number; height: number }>();
     for (const n of clusterNodes) {
@@ -543,7 +574,7 @@ function useOverviewGraph() {
     }
 
     return { clusterNodes, flowEdges, dims };
-  }, [filteredGraph, filteredNodesById, nodeIdToLayerId, searchResults, drillIntoLayer]);
+  }, [filteredGraph, filteredNodesById, nodeIdToLayerId, searchResults, selectedNodeId, drillIntoLayer]);
 
   const [overview, setOverview] = useState<{ nodes: Node[]; edges: Edge[] }>({
     nodes: [],
@@ -687,14 +718,14 @@ function useProjectSymbolGraph() {
       affectedNodeIds,
       onNodeClick: selectNode,
     }));
-    const flowEdges: Edge[] = visibleEdges.map((edge, index) => ({
+    const flowEdges: Edge[] = applyConnectionLineStyles(visibleEdges.map((edge, index) => ({
       id: `project-symbol-${index}-${edge.source}-${edge.target}`,
       source: edge.source,
       target: edge.target,
       label: edge.type,
       style: { stroke: "var(--color-edge)", strokeWidth: 1.25 },
       labelStyle: { fill: "var(--color-text-secondary)", fontSize: 9 },
-    }));
+    })), selectedNodeId);
     const dims = new Map(flowNodes.map((node) => [
       node.id,
       { width: NODE_WIDTH, height: NODE_HEIGHT },
