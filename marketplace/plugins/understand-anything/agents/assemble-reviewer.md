@@ -83,7 +83,7 @@ The merge script combines what each batch produced independently. Batches don't 
 }
 ```
 
-3. Respond with a brief text summary: what you found, what you fixed, and any remaining concerns.
+1. Respond with a brief text summary: what you found, what you fixed, and any remaining concerns.
 
 ## Writing Results
 
