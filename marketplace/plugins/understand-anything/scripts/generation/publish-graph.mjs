@@ -90,6 +90,7 @@ const diffOverlay = {
   baseCommitSha: previousGeneration?.manifest.commitSha ?? null,
   commitSha: manifest.commitSha,
   generatedAt: completedAt,
+  changedFiles,
   changedNodeIds,
   affectedNodeIds: [...affectedNodeIds].sort(),
 };
@@ -101,13 +102,6 @@ writeFileSync(
   serializedOverlay,
   "utf8",
 );
-process.stdout.write(JSON.stringify({
-  diff: {
-    baseCommitSha: diffOverlay.baseCommitSha,
-    changedNodeCount: diffOverlay.changedNodeIds.length,
-    affectedNodeCount: diffOverlay.affectedNodeIds.length,
-  },
-}, null, 2) + "\n");
 const retention = Number.parseInt(process.env.UA_GENERATION_RETENTION ?? "50", 10);
 const warnings = [];
 let removed = [];
@@ -117,4 +111,14 @@ try {
   warnings.push(`Generation published, but retention cleanup failed: ${error.message}`);
   process.stderr.write(`Warning: ${warnings[warnings.length - 1]}\n`);
 }
-process.stdout.write(JSON.stringify({ manifest, removedGenerations: removed, warnings }, null, 2) + "\n");
+process.stdout.write(JSON.stringify({
+  manifest,
+  diff: {
+    baseCommitSha: diffOverlay.baseCommitSha,
+    changedFileCount: diffOverlay.changedFiles.length,
+    changedNodeCount: diffOverlay.changedNodeIds.length,
+    affectedNodeCount: diffOverlay.affectedNodeIds.length,
+  },
+  removedGenerations: removed,
+  warnings,
+}, null, 2) + "\n");
