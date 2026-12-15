@@ -776,6 +776,19 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         && filteredNodeIds.has(e.target)
         && matchesEdgeFilters(e, filters),
     );
+    reportDevDiagnostic("topology.filtered-edges", {
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      graphEdgeCount: graph.edges.length,
+      filteredNodeCount: filteredGraphNodes.length,
+      filteredEdgeCount: filteredGraphEdges.length,
+      filteredEdges: filteredGraphEdges.slice(0, 40).map((edge) => ({
+        source: edge.source,
+        target: edge.target,
+        type: edge.type,
+      })),
+    });
 
     // Focus mode: 1-hop neighborhood within the layer
     if (focusNodeId && filteredNodeIds.has(focusNodeId)) {
@@ -1739,6 +1752,35 @@ function useLayerDetailGraph() {
         labelStyle: { fill: "var(--color-text-secondary)", fontSize: 10 },
       });
     }
+    const renderedNodeIds = new Set([
+      ...topo.nodes.map((node) => node.id),
+      ...expandedChildNodes.map((node) => node.id),
+    ]);
+    const visibleFilteredEdges = topo.filteredEdges.filter(
+      (edge) => renderedNodeIds.has(edge.source) && renderedNodeIds.has(edge.target),
+    );
+    reportDevDiagnostic("topology.layer-detail.expanded-edges", {
+      activeLayerId: topo.source?.activeLayerId ?? null,
+      stage1EdgeCount: topo.edges.length,
+      filteredEdgeCount: topo.filteredEdges.length,
+      visibleFilteredEdgeCount: visibleFilteredEdges.length,
+      expandedEdgeCount: out.length,
+      renderedNodeCount: renderedNodeIds.size,
+      renderedNodeIds: [...renderedNodeIds],
+      filteredEdges: topo.filteredEdges.slice(0, 40).map((edge) => ({
+        source: edge.source,
+        target: edge.target,
+        type: edge.type,
+        sourceContainer: topo.nodeToContainer.get(edge.source) ?? null,
+        targetContainer: topo.nodeToContainer.get(edge.target) ?? null,
+        bothEndpointsVisible: renderedNodeIds.has(edge.source) && renderedNodeIds.has(edge.target),
+      })),
+      expandedEdges: out.slice(0, 40).map((edge) => ({
+        source: String(edge.source),
+        target: String(edge.target),
+        id: edge.id,
+      })),
+    });
     return out;
   }, [
     topo.edges,
@@ -1754,20 +1796,32 @@ function useLayerDetailGraph() {
     // Compose: Stage 1 / inflated edges, plus portal edges (Stage 1 sources
     // them off container atoms — re-sourcing on expand is deferred).
     const base = [...expandedEdges, ...topo.portalEdges];
-    if (!selectedNodeId) return base;
+    const result = !selectedNodeId
+      ? base
+      : base.map((edge) => {
+          const isSelectedEdge = edge.source === selectedNodeId || edge.target === selectedNodeId;
+          // Don't restyle diff-impacted or portal edges
+          if ((edge.style as Record<string, unknown>)?.strokeDasharray) return edge;
 
-    // Apply selection-based edge styling on top of topology edges
-    return base.map((edge) => {
-      const isSelectedEdge = edge.source === selectedNodeId || edge.target === selectedNodeId;
-      // Don't restyle diff-impacted or portal edges
-      if ((edge.style as Record<string, unknown>)?.strokeDasharray) return edge;
-
-      if (isSelectedEdge) {
-        return { ...edge, animated: true, style: { stroke: "var(--color-accent)", strokeWidth: 2.5 }, labelStyle: { fill: "var(--color-accent)", fontSize: 11, fontWeight: 600 } };
-      }
-      // Fade unrelated edges
-      return { ...edge, animated: false, style: { stroke: "var(--color-edge-dim)", strokeWidth: 1 }, labelStyle: { fill: "var(--color-text-muted)", fontSize: 10 } };
+          if (isSelectedEdge) {
+            return { ...edge, animated: true, style: { stroke: "var(--color-accent)", strokeWidth: 2.5 }, labelStyle: { fill: "var(--color-accent)", fontSize: 11, fontWeight: 600 } };
+          }
+          // Fade unrelated edges
+          return { ...edge, animated: false, style: { stroke: "var(--color-edge-dim)", strokeWidth: 1 }, labelStyle: { fill: "var(--color-text-muted)", fontSize: 10 } };
+        });
+    reportDevDiagnostic("topology.layer-detail.composed-edges", {
+      expandedEdgeCount: expandedEdges.length,
+      portalEdgeCount: topo.portalEdges.length,
+      composedEdgeCount: result.length,
+      selectedNodeId,
+      edges: result.slice(0, 40).map((edge) => ({
+        id: edge.id,
+        source: String(edge.source),
+        target: String(edge.target),
+        type: edge.label ?? null,
+      })),
     });
+    return result;
   }, [expandedEdges, topo.portalEdges, selectedNodeId]);
 
   // Expose container topology so the parent component can initialize and
@@ -1847,6 +1901,36 @@ function GraphViewInner() {
   useEffect(() => {
     setEdges(initialEdges);
   }, [initialEdges, setEdges]);
+
+  useEffect(() => {
+    if (navigationLevel !== "layer-detail") return;
+    const visibleNodeIds = new Set(nodes.map((node) => node.id));
+    const edgesWithMissingEndpoints = edges.filter(
+      (edge) => !visibleNodeIds.has(String(edge.source)) || !visibleNodeIds.has(String(edge.target)),
+    );
+    reportDevDiagnostic("topology.layer-detail.react-flow-edges", {
+      navigationLevel,
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      nodeCount: nodes.length,
+      edgeCount: edges.length,
+      edgeIds: edges.map((edge) => edge.id),
+      edges: edges.slice(0, 40).map((edge) => ({
+        id: edge.id,
+        source: String(edge.source),
+        target: String(edge.target),
+        type: edge.label ?? null,
+      })),
+      edgesWithMissingEndpoints: edgesWithMissingEndpoints.map((edge) => ({
+        id: edge.id,
+        source: String(edge.source),
+        target: String(edge.target),
+        sourceExists: visibleNodeIds.has(String(edge.source)),
+        targetExists: visibleNodeIds.has(String(edge.target)),
+      })),
+    });
+  }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView, nodes, edges]);
 
   // Expand every container when a layer-detail topology is first available.
   // useLayoutEffect applies the state before paint, avoiding an initial frame
