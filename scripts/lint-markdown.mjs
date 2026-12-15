@@ -51,6 +51,7 @@ for (const file of files) {
 if (batch.length > 0) batches.push(batch);
 
 let failed = false;
+const groupSummaries = [];
 
 for (const [index, args] of batches.entries()) {
   const lint = spawnSync(
@@ -59,20 +60,23 @@ for (const [index, args] of batches.entries()) {
     { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 },
   );
 
-  if (lint.stdout) process.stdout.write(lint.stdout);
-  if (lint.stderr) process.stderr.write(lint.stderr);
-
   if (lint.error || lint.status !== 0) {
+    if (lint.stdout) process.stdout.write(lint.stdout);
+    if (lint.stderr) process.stderr.write(lint.stderr);
     console.error(
       lint.error?.message ??
-        `Markdownlint encontró errores en el lote ${index + 1}/${batches.length}.`,
+        `Markdownlint encontró errores en el grupo ${index + 1}/${batches.length}.`,
     );
+    groupSummaries.push(`Grupo ${index + 1}: ERROR`);
     failed = true;
+  } else {
+    groupSummaries.push(`Grupo ${index + 1}: ${args.length} archivos OK`);
   }
 }
 
-if (failed) process.exit(1);
-
+const errorCount = failed ? "con errores" : "0 errores";
 console.log(
-  `Markdownlint: ${files.length} archivos validados en ${batches.length} lotes, 0 errores.`,
+  `Markdownlint: ${groupSummaries.join(" | ")}; ${files.length} archivos validados, ${errorCount}.`,
 );
+
+if (failed) process.exit(1);
