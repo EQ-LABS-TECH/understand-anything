@@ -1752,15 +1752,11 @@ function useLayerDetailGraph() {
         labelStyle: { fill: "var(--color-text-secondary)", fontSize: 10 },
       });
     }
-    const renderedNodeIds = new Set([
-      ...topo.nodes.map((node) => node.id),
-      ...expandedChildNodes.map((node) => node.id),
-    ]);
     const visibleFilteredEdges = topo.filteredEdges.filter(
       (edge) => renderedNodeIds.has(edge.source) && renderedNodeIds.has(edge.target),
     );
     reportDevDiagnostic("topology.layer-detail.expanded-edges", {
-      activeLayerId,
+      activeLayerId: useDashboardStore.getState().activeLayerId,
       stage1EdgeCount: topo.edges.length,
       filteredEdgeCount: topo.filteredEdges.length,
       visibleFilteredEdgeCount: visibleFilteredEdges.length,
