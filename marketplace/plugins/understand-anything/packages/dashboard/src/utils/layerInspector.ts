@@ -6,6 +6,12 @@ export interface LayerTypeCount {
   percentage: number;
 }
 
+export interface LayerContentCounts {
+  files: number;
+  classes: number;
+  functions: number;
+}
+
 export interface LayerInspectorRelationship {
   edge: GraphEdge;
   node: GraphNode;
@@ -16,6 +22,7 @@ export interface LayerInspectorRelationship {
 export interface LayerInspectorData {
   nodes: GraphNode[];
   typeCounts: LayerTypeCount[];
+  contentCounts: LayerContentCounts;
   relationships: LayerInspectorRelationship[];
 }
 
@@ -47,6 +54,33 @@ export function buildLayerInspectorData(
       percentage: total === 0 ? 0 : (count / total) * 100,
     }));
 
+  // A layer commonly contains file nodes only. Include their nested definitions
+  // by following "contains" edges so the summary reflects the code inside them.
+  const containedNodes = new Map<string, GraphNode>();
+  const pendingIds = nodes.map((node) => node.id);
+  const visitedIds = new Set(pendingIds);
+
+  while (pendingIds.length > 0) {
+    const parentId = pendingIds.pop()!;
+    for (const edge of graph.edges) {
+      if (edge.type !== "contains" || edge.source !== parentId || visitedIds.has(edge.target)) {
+        continue;
+      }
+      const child = nodesById.get(edge.target);
+      if (!child) continue;
+      visitedIds.add(child.id);
+      containedNodes.set(child.id, child);
+      pendingIds.push(child.id);
+    }
+  }
+
+  const allLayerContentNodes = [...nodes, ...containedNodes.values()];
+  const contentCounts: LayerContentCounts = {
+    files: nodes.filter((node) => node.type === "file").length,
+    classes: allLayerContentNodes.filter((node) => node.type === "class").length,
+    functions: allLayerContentNodes.filter((node) => node.type === "function").length,
+  };
+
   const relationships = graph.edges.flatMap((edge) => {
     const source = nodesById.get(edge.source);
     const target = nodesById.get(edge.target);
@@ -64,5 +98,5 @@ export function buildLayerInspectorData(
     }];
   });
 
-  return { nodes, typeCounts, relationships };
+  return { nodes, typeCounts, contentCounts, relationships };
 }
