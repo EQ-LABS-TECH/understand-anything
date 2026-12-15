@@ -121,6 +121,161 @@ export const STRUCTURAL_VISIBLE_TYPES = new Set<string>([
  * then we wait. A 2s fallback timer covers the case where a highlighted
  * id is filtered out and never materialises.
  */
+/**
+ * Temporary DOM-level diagnostics for layer-detail edge rendering.
+ * Captures the rendered SVG paths and node stacking/geometry without
+ * changing React Flow state or presentation.
+ */
+function LayerDetailDomDiagnostics() {
+  const navigationLevel = useDashboardStore((s) => s.navigationLevel);
+  const activeLayerId = useDashboardStore((s) => s.activeLayerId);
+  const detailLevel = useDashboardStore((s) => s.detailLevel);
+  const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
+  const nodes = useNodes();
+  const edges = useEdges();
+  const { getInternalNode } = useReactFlow();
+
+  useEffect(() => {
+    if (navigationLevel !== "layer-detail") return;
+
+    let firstFrame = 0;
+    let secondFrame = 0;
+    let cancelled = false;
+
+    const capture = () => {
+      if (cancelled) return;
+      const flow = document.querySelector(".react-flow");
+      const edgeLayer = flow?.querySelector(".react-flow__edges");
+      const nodeLayer = flow?.querySelector(".react-flow__nodes");
+      const styleOf = (element: Element | null) => {
+        if (!element) return null;
+        const style = window.getComputedStyle(element);
+        const bounds = element.getBoundingClientRect();
+        return {
+          className: element.getAttribute("class"),
+          zIndex: style.zIndex,
+          position: style.position,
+          transform: style.transform,
+          opacity: style.opacity,
+          visibility: style.visibility,
+          display: style.display,
+          backgroundColor: style.backgroundColor,
+          bounds: {
+            x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height,
+          },
+        };
+      };
+
+      const renderedEdges = Array.from(
+        flow?.querySelectorAll<SVGPathElement>(".react-flow__edge path") ?? [],
+      ).map((path, index) => {
+        const style = window.getComputedStyle(path);
+        const edgeElement = path.closest(".react-flow__edge");
+        let svgBounds: { x: number; y: number; width: number; height: number } | null = null;
+        try {
+          const bounds = path.getBBox();
+          svgBounds = {
+            x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height,
+          };
+        } catch {
+          // SVG geometry may be unavailable before the browser completes layout.
+        }
+        return {
+          index,
+          edgeId: edgeElement?.getAttribute("data-id") ?? null,
+          path: path.getAttribute("d"),
+          strokeAttribute: path.getAttribute("stroke"),
+          stroke: style.stroke,
+          strokeWidth: style.strokeWidth,
+          opacity: style.opacity,
+          visibility: style.visibility,
+          display: style.display,
+          svgBounds,
+          screenBounds: styleOf(path),
+        };
+      });
+
+      const renderedNodes = Array.from(
+        flow?.querySelectorAll<HTMLElement>(".react-flow__node") ?? [],
+      ).map((element) => {
+        const style = window.getComputedStyle(element);
+        const bounds = element.getBoundingClientRect();
+        return {
+          id: element.getAttribute("data-id"),
+          className: element.className,
+          zIndex: style.zIndex,
+          transform: style.transform,
+          opacity: style.opacity,
+          visibility: style.visibility,
+          display: style.display,
+          backgroundColor: style.backgroundColor,
+          bounds: {
+            x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height,
+          },
+        };
+      });
+
+      reportDevDiagnostic("topology.layer-detail.dom-render", {
+        navigationLevel,
+        activeLayerId,
+        detailLevel,
+        showFunctionsInClassView,
+        reactFlowNodeCount: nodes.length,
+        reactFlowEdgeCount: edges.length,
+        nodes: nodes.map((node) => {
+          const internal = getInternalNode(node.id);
+          return {
+            id: node.id,
+            type: node.type ?? null,
+            parentId: node.parentId ?? null,
+            zIndex: node.zIndex ?? null,
+            position: node.position,
+            positionAbsolute: internal?.internals?.positionAbsolute ?? null,
+            width: internal?.measured?.width ?? node.width ?? null,
+            height: internal?.measured?.height ?? node.height ?? null,
+          };
+        }),
+        edges: edges.map((edge) => ({
+          id: edge.id,
+          source: edge.source,
+          target: edge.target,
+          type: edge.type ?? "default",
+          hidden: edge.hidden ?? false,
+          style: edge.style ?? null,
+        })),
+        layers: {
+          edgeLayer: styleOf(edgeLayer),
+          nodeLayer: styleOf(nodeLayer),
+        },
+        renderedEdgeCount: renderedEdges.length,
+        renderedEdges: renderedEdges.slice(0, 40),
+        renderedNodeCount: renderedNodes.length,
+        renderedNodes: renderedNodes.slice(0, 40),
+      });
+    };
+
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(capture);
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [
+    navigationLevel,
+    activeLayerId,
+    detailLevel,
+    showFunctionsInClassView,
+    nodes,
+    edges,
+    getInternalNode,
+  ]);
+
+  return null;
+}
+
 function TourFitView() {
   const tourHighlightedNodeIds = useDashboardStore((s) => s.tourHighlightedNodeIds);
   const setTourFitPending = useDashboardStore((s) => s.setTourFitPending);
