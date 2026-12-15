@@ -130,7 +130,7 @@ describe("graph generation pipeline", () => {
 
     writeFileSync(
       join(projectRoot, "src", "index.ts"),
-      'import { greet } from "./greet";\\nexport function main(): string { return greet("changed"); }\\n',
+      'import { greet } from "./greet";\nexport function main(): string { return greet("changed"); }\n',
       "utf8",
     );
     runGit(["add", "src/index.ts"]);
