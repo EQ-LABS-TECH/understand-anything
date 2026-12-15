@@ -101,10 +101,8 @@ function CustomNodeComponent({
     extraClass += " diff-faded";
   }
 
-  // Keep unrelated nodes legible while clearly emphasizing direct neighbors.
-  if (data.isSelectionFaded) {
-    extraClass += " opacity-80 pointer-events-auto";
-  } else if (data.isNeighbor) {
+  // Preserve full node visibility; emphasize direct neighbors instead of fading the graph.
+  if (data.isNeighbor) {
     extraClass += " ring-2 ring-accent/80";
   }
 
