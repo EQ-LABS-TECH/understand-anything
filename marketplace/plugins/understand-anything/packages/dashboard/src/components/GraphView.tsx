@@ -2562,6 +2562,7 @@ function GraphViewInner() {
         />
         <TourFitView />
         <SelectedNodeFitView />
+        <LayerDetailDomDiagnostics />
       </ReactFlow>
       {layoutStatus === "ready" && nodes.length === 0 && !tourFitPending && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
