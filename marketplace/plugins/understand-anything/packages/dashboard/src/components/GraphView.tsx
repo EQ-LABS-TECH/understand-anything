@@ -660,26 +660,10 @@ function useProjectSymbolGraph() {
       selectedSymbolType === "all" && selectedNodeId
         ? getRelatedNodeIds(graph.edges, nodesById, selectedNodeId)
         : null;
-    // In FN view, retain the endpoints of existing edges connected to
-    // expanded functions so their relationships can be rendered by React Flow.
-    // This changes only the displayed neighborhood; the source graph is untouched.
-    const functionConnectionNodeIds = selectedSymbolType === "function"
-      ? new Set(
-          graph.edges
-            .filter((edge) => expanded.has(edge.source) && expanded.has(edge.target))
-            .filter((edge) =>
-              nodesById.get(edge.source)?.type === "function"
-              || nodesById.get(edge.target)?.type === "function",
-            )
-            .flatMap((edge) => [edge.source, edge.target]),
-        )
-      : null;
     const visibleNodes = graph.nodes.filter((node) => {
       const matchesProjection = selectedSymbolType === "all"
         ? node.type === "file" || node.type === "class" || node.type === "function"
-        : selectedSymbolType === "function"
-          ? node.type === "function" || Boolean(functionConnectionNodeIds?.has(node.id))
-          : node.type === selectedSymbolType;
+        : node.type === selectedSymbolType;
       return expanded.has(node.id)
         && (!selectedFileNeighborhood || selectedFileNeighborhood.has(node.id))
         && (!selectedSymbolNeighborhood || selectedSymbolNeighborhood.has(node.id))
