@@ -1,0 +1,12 @@
+{
+  "config": {
+    "default": false,
+    "MD004": {
+      "style": "dash"
+    },
+    "MD029": {
+      "style": "ordered"
+    },
+    "MD034": true
+  }
+}

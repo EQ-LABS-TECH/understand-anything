@@ -39,6 +39,8 @@ jobs:
         run: pnpm run test:demo-data
       - name: Lint
         run: pnpm lint
+      - name: Lint Markdown
+        run: pnpm lint:md
       - name: Build core
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/core build
