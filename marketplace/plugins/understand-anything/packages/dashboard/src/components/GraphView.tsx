@@ -1760,7 +1760,7 @@ function useLayerDetailGraph() {
       (edge) => renderedNodeIds.has(edge.source) && renderedNodeIds.has(edge.target),
     );
     reportDevDiagnostic("topology.layer-detail.expanded-edges", {
-      activeLayerId: topo.source?.activeLayerId ?? null,
+      activeLayerId,
       stage1EdgeCount: topo.edges.length,
       filteredEdgeCount: topo.filteredEdges.length,
       visibleFilteredEdgeCount: visibleFilteredEdges.length,
