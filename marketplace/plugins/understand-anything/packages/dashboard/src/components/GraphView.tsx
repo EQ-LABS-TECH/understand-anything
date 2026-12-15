@@ -1947,7 +1947,13 @@ function useLayerDetailGraph() {
     // Compose: Stage 1 / inflated edges, plus portal edges (Stage 1 sources
     // them off container atoms — re-sourcing on expand is deferred).
     const base = [...expandedEdges, ...topo.portalEdges];
-    const result = !selectedNodeId
+    // A layer selection is a navigation context, not a symbol selection.
+    // Only apply selected-edge emphasis when the selected ID is an endpoint
+    // in this detail graph; otherwise keep all detail relationships visible.
+    const selectedNodeIsInDetail = selectedNodeId
+      ? base.some((edge) => edge.source === selectedNodeId || edge.target === selectedNodeId)
+      : false;
+    const result = !selectedNodeIsInDetail
       ? base
       : base.map((edge) => {
           const isSelectedEdge = edge.source === selectedNodeId || edge.target === selectedNodeId;
@@ -1957,7 +1963,7 @@ function useLayerDetailGraph() {
           if (isSelectedEdge) {
             return { ...edge, animated: true, style: { stroke: "var(--color-accent)", strokeWidth: 2.5 }, labelStyle: { fill: "var(--color-accent)", fontSize: 11, fontWeight: 600 } };
           }
-          // Fade unrelated edges
+          // Fade unrelated edges only when a symbol in this detail graph is selected.
           return { ...edge, animated: false, style: { stroke: "var(--color-edge-dim)", strokeWidth: 1 }, labelStyle: { fill: "var(--color-text-muted)", fontSize: 10 } };
         });
     reportDevDiagnostic("topology.layer-detail.composed-edges", {
