@@ -70,7 +70,7 @@ const changedFiles = previousGeneration
       previousGeneration.manifest.commitSha,
       manifest.commitSha,
       "--",
-    ], { cwd: projectRoot, encoding: "utf8" }).split(/\\r?\\n/).filter(Boolean).sort()
+    ], { cwd: projectRoot, encoding: "utf8" }).split(/\r?\n/).filter(Boolean).sort()
   : [];
 const changedFileSet = new Set(changedFiles);
 const changedNodeIds = graph.nodes
