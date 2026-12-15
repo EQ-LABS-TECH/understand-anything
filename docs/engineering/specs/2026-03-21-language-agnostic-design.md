@@ -218,8 +218,8 @@ Project-scanner prompt gets a combined section listing all detected languages wi
 
 #### Integration Tests
 
-5. **Multi-language project** — Mixed TS + Python fixture, verify graph contains nodes from both languages
-6. **Prompt injection** — Correct language `.md` injected based on detected language
+1. **Multi-language project** — Mixed TS + Python fixture, verify graph contains nodes from both languages
+2. **Prompt injection** — Correct language `.md` injected based on detected language
 
 #### Migration Tests
 
