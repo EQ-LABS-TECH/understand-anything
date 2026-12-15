@@ -326,15 +326,15 @@ export default function NodeInfo() {
           <>
             <div className="grid grid-cols-3 gap-2 mb-5">
               <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
-                <div className="text-2xl font-semibold text-text-primary tabular-nums">{contentCounts.files}</div>
+                <div className="text-2xl font-semibold text-node-file tabular-nums">{contentCounts.files}</div>
                 <div className="text-[10px] uppercase tracking-wider text-text-muted">Files</div>
               </div>
               <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
-                <div className="text-2xl font-semibold text-text-primary tabular-nums">{contentCounts.classes}</div>
+                <div className="text-2xl font-semibold text-node-class tabular-nums">{contentCounts.classes}</div>
                 <div className="text-[10px] uppercase tracking-wider text-text-muted">Classes</div>
               </div>
               <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
-                <div className="text-2xl font-semibold text-text-primary tabular-nums">{contentCounts.functions}</div>
+                <div className="text-2xl font-semibold text-node-function tabular-nums">{contentCounts.functions}</div>
                 <div className="text-[10px] uppercase tracking-wider text-text-muted">Functions</div>
               </div>
             </div>
