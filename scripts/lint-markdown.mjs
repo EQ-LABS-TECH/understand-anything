@@ -76,7 +76,7 @@ for (const [index, args] of batches.entries()) {
 
 const errorCount = failed ? "con errores" : "0 errores";
 console.log(
-  `Markdownlint: ${groupSummaries.join(" | ")}; ${files.length} archivos validados, ${errorCount}.`,
+  `Markdownlint:\n${groupSummaries.join(" |\n")};\n${files.length} archivos validados, ${errorCount}.`,
 );
 
 if (failed) process.exit(1);
