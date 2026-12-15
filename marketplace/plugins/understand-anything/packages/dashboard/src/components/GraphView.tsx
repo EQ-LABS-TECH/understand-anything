@@ -727,7 +727,7 @@ function useProjectSymbolGraph() {
       label: edge.type,
       style: { stroke: "var(--color-edge)", strokeWidth: 1.25 },
       labelStyle: { fill: "var(--color-text-secondary)", fontSize: 9 },
-    })), selectedNodeId, selectedSymbolType === "file" || selectedSymbolType === "function");
+    })), selectedNodeId, selectedSymbolType === "file" || selectedSymbolType === "function" || selectedSymbolType === "all");
     const dims = new Map(flowNodes.map((node) => [
       node.id,
       { width: NODE_WIDTH, height: NODE_HEIGHT },
