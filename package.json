@@ -32,7 +32,7 @@
         "benchmark:large-repo": "node scripts/benchmark-large-repo.mjs",
         "dev:dashboard": "pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/dashboard dev",
         "lint": "eslint scripts benchmarks infrastructure eslint.config.mjs vitest.config.ts",
-        "lint:md": "pnpm dlx markdownlint-cli2@0.24.2 \"**/*.md\" \".github/**/*.md\" \"#node_modules\""
+        "lint:md": "node scripts/lint-markdown.mjs"
     },
     "devDependencies": {
         "@eslint/js": "^9.0.0",
