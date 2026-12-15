@@ -1413,7 +1413,7 @@ git commit -m "feat(agents): add knowledge-scanner, format-detector, article-ana
 
 - [ ] **Step 1: Create obsidian.md format guide**
 
-Research Obsidian's official docs (https://help.obsidian.md/) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/obsidian.md`:
+Research Obsidian's official docs ([https://help.obsidian.md/](https://help.obsidian.md/)) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/obsidian.md`:
 
 The guide must cover:
 - Detection: `.obsidian/` directory exists
@@ -1428,7 +1428,7 @@ The guide must cover:
 
 - [ ] **Step 2: Create logseq.md format guide**
 
-Research Logseq docs (https://docs.logseq.com/) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/logseq.md`:
+Research Logseq docs ([https://docs.logseq.com/](https://docs.logseq.com/)) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/logseq.md`:
 
 Cover:
 - Detection: `logseq/` + `pages/` directories
@@ -1441,7 +1441,7 @@ Cover:
 
 - [ ] **Step 3: Create dendron.md format guide**
 
-Research Dendron wiki (https://wiki.dendron.so/) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/dendron.md`:
+Research Dendron wiki ([https://wiki.dendron.so/](https://wiki.dendron.so/)) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/dendron.md`:
 
 Cover:
 - Detection: `.dendron.yml` or `*.schema.yml` files
@@ -1453,7 +1453,7 @@ Cover:
 
 - [ ] **Step 4: Create foam.md format guide**
 
-Research Foam docs (https://foambubble.github.io/foam/) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/foam.md`:
+Research Foam docs ([https://foambubble.github.io/foam/](https://foambubble.github.io/foam/)) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/foam.md`:
 
 Cover:
 - Detection: `.foam/` directory or `.vscode/foam.json`
@@ -1464,7 +1464,7 @@ Cover:
 
 - [ ] **Step 5: Create karpathy.md format guide**
 
-Research Karpathy's gist (https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/karpathy.md`:
+Research Karpathy's gist ([https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)) and create `{PLUGIN_ROOT}/skills/understand-knowledge/formats/karpathy.md`:
 
 Cover:
 - Detection: `raw/` + `wiki/` directories + `index.md`
