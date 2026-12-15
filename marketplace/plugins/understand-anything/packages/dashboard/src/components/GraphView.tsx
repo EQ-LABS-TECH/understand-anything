@@ -1727,11 +1727,11 @@ function useLayerDetailGraph() {
     ]);
     for (const e of topo.filteredEdges) {
       if (!renderedNodeIds.has(e.source) || !renderedNodeIds.has(e.target)) continue;
-      const key = `visible|${e.source}|${e.target}|${e.type}`;
+      const key = `${e.source}|${e.target}|${e.type}`;
       if (seen.has(key)) continue;
       seen.add(key);
       out.push({
-        id: key,
+        id: `visible|${key}`,
         source: e.source,
         target: e.target,
         label: e.type,
