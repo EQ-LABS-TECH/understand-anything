@@ -15,7 +15,7 @@ const files = result.stdout
   .filter((file) => !file.split(/[\\/]/).includes("node_modules"));
 
 if (files.length === 0) {
-  console.log("No hay archivos Markdown versionados para validar.");
+  console.log("Markdownlint: 0 archivos validados, 0 errores.");
   process.exit(0);
 }
 
@@ -25,21 +25,17 @@ if (!pnpmCli) {
   process.exit(1);
 }
 
-const batchSize = 20;
-for (let start = 0; start < files.length; start += batchSize) {
-  const batch = files.slice(start, start + batchSize);
-  console.log(`\nMarkdownlint: archivos ${start + 1}-${start + batch.length} de ${files.length}`);
+const lint = spawnSync(
+  process.execPath,
+  [pnpmCli, "dlx", "markdownlint-cli2@0.24.2", ...files.map((file) => `:${file}`)],
+  { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 },
+);
 
-  const lint = spawnSync(
-    process.execPath,
-    [pnpmCli, "dlx", "markdownlint-cli2@0.24.2", ...batch.map((file) => `:${file}`)],
-    { stdio: "inherit" },
-  );
-
-  if (lint.error || lint.status !== 0) {
-    console.error(lint.error?.message ?? `Markdownlint falló en el lote ${start + 1}-${start + batch.length}.`);
-    process.exit(lint.status ?? 1);
-  }
+if (lint.error || lint.status !== 0) {
+  if (lint.stdout) process.stdout.write(lint.stdout);
+  if (lint.stderr) process.stderr.write(lint.stderr);
+  console.error(lint.error?.message ?? "Markdownlint encontró errores.");
+  process.exit(lint.status ?? 1);
 }
 
-console.log(`\nMarkdownlint completado: ${files.length} archivos validados.`);
+console.log(`Markdownlint: ${files.length} archivos validados, 0 errores.`);
