@@ -103,7 +103,7 @@ function CustomNodeComponent({
 
   // Selection-based dimming (when another node is selected, fade unrelated nodes)
   if (data.isSelectionFaded) {
-    extraClass += " opacity-20 pointer-events-auto";
+    extraClass += " opacity-50 pointer-events-auto";
   } else if (data.isNeighbor) {
     extraClass += " ring-1 ring-accent-dim/50";
   }
