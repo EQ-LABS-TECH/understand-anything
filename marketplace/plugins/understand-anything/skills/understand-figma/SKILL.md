@@ -10,7 +10,7 @@ Analyzes a Figma file and produces an interactive design knowledge graph in the 
 
 ## Prerequisites
 
-- **`FIGMA_TOKEN`** environment variable — a Figma personal access token (create one at https://www.figma.com/settings). If it is missing, STOP and tell the user:
+- **`FIGMA_TOKEN`** environment variable — a Figma personal access token (create one in [Figma settings](https://www.figma.com/settings)). If it is missing, STOP and tell the user:
   > Set a Figma token first: create one at figma.com/settings, then `export FIGMA_TOKEN=<token>`.
 - Node ≥ 22, pnpm ≥ 10.
 
