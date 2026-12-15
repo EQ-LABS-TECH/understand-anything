@@ -1717,12 +1717,17 @@ function useLayerDetailGraph() {
         });
       }
     }
-    // Add intra-container edges for each expanded container so the user
-    // can see the wiring between sibling files inside an expanded folder.
-    for (const e of topo.intraContainer) {
-      const cid = topo.nodeToContainer.get(e.source);
-      if (!cid || !expandedContainers.has(cid)) continue;
-      const key = `intra|${e.source}|${e.target}|${e.type}`;
+    // Render original graph edges whenever both endpoints are currently
+    // visible. Do not rely only on intraContainer classification: in FN
+    // detail, projected symbols can be assigned to different atoms while
+    // their actual relationship is still valid and must remain visible.
+    const renderedNodeIds = new Set([
+      ...topo.nodes.map((node) => node.id),
+      ...expandedChildNodes.map((node) => node.id),
+    ]);
+    for (const e of topo.filteredEdges) {
+      if (!renderedNodeIds.has(e.source) || !renderedNodeIds.has(e.target)) continue;
+      const key = `visible|${e.source}|${e.target}|${e.type}`;
       if (seen.has(key)) continue;
       seen.add(key);
       out.push({
@@ -1741,6 +1746,8 @@ function useLayerDetailGraph() {
     topo.intraContainer,
     topo.nodeToContainer,
     expandedContainers,
+    topo.nodes,
+    expandedChildNodes,
   ]);
 
   const edges = useMemo(() => {
