@@ -304,7 +304,7 @@ export default function NodeInfo() {
   });
 
   if (!node && selectedLayer && activeGraph) {
-    const { nodes: layerNodes, typeCounts, relationships } = buildLayerInspectorData(selectedLayer, activeGraph);
+    const { nodes: layerNodes, contentCounts, relationships } = buildLayerInspectorData(selectedLayer, activeGraph);
     const internalRelationships = relationships.filter((item) => item.scope === "internal");
     const externalRelationships = relationships.filter((item) => item.scope === "external");
 
@@ -324,40 +324,20 @@ export default function NodeInfo() {
 
         {layerNodes.length > 0 && (
           <>
-            <div className="grid grid-cols-2 gap-2 mb-5">
+            <div className="grid grid-cols-3 gap-2 mb-5">
               <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
-                <div className="text-2xl font-semibold text-text-primary tabular-nums">{layerNodes.length}</div>
-                <div className="text-[10px] uppercase tracking-wider text-text-muted">Nodes</div>
+                <div className="text-2xl font-semibold text-text-primary tabular-nums">{contentCounts.files}</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">Files</div>
               </div>
               <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
-                <div className="text-2xl font-semibold text-text-primary tabular-nums">{typeCounts.length}</div>
-                <div className="text-[10px] uppercase tracking-wider text-text-muted">Node types</div>
+                <div className="text-2xl font-semibold text-text-primary tabular-nums">{contentCounts.classes}</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">Classes</div>
+              </div>
+              <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
+                <div className="text-2xl font-semibold text-text-primary tabular-nums">{contentCounts.functions}</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">Functions</div>
               </div>
             </div>
-
-            <section className="mb-5">
-              <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider mb-3">Composition</h3>
-              <div className="space-y-3">
-                {typeCounts.map(({ type, count, percentage }) => (
-                  <div key={type}>
-                    <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
-                      <span className="text-text-secondary">{type}</span>
-                      <span className="text-text-muted tabular-nums">{count} · {Math.round(percentage)}%</span>
-                    </div>
-                    <div
-                      className="h-1.5 rounded-full bg-elevated overflow-hidden"
-                      role="meter"
-                      aria-label={`${type} composition`}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={percentage}
-                    >
-                      <div className="h-full rounded-full bg-accent" style={{ width: `${percentage}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
 
             <section className="mb-5">
               <div className="flex items-center justify-between mb-2">
