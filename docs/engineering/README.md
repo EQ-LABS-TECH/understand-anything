@@ -94,4 +94,7 @@ Los manifiestos de migración, listas de verificación de ramas y registros de c
 ## Documentos identificados
 
 - [UA-ARC-001 — Arquitectura de generación y publicación del grafo de repositorios](specs/UA-ARC-001_Repository_Graph_Generation_Architecture.md)
-- [UA-ARC-002 — Arquitectura del explorador de diferencias y navegación relacional](specs/UA-ARC-002_Diff_Explorer_Architecture.md)
+- [UA-ARC-002 — Contrato de clasificación arquitectónica portable para grafos de repositorios](specs/UA-ARC-002_Architectural_Classification_Contract.md)
+- [UA-ARC-003 — Arquitectura del inspector contextual de nodos del grafo](specs/UA-ARC-003_Contextual_Graph_Node_Inspector_Architecture.md)
+- [UA-ARC-004 — Arquitectura del explorador de diferencias y navegación relacional](specs/UA-ARC-004_Diff_Explorer_Architecture.md)
+- [UA-CON-001 — Contrato de filtros y navegación del grafo](specs/UA-CON-001_Filter_And_Navigation_Contract.md)

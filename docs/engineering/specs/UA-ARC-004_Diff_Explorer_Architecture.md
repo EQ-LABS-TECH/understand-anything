@@ -1,5 +1,5 @@
 ---
-id: UA-ARC-002
+id: UA-ARC-004
 title: Arquitectura del explorador de diferencias y navegación relacional
 version: 0.1.0
 status: accepted
