@@ -1954,7 +1954,17 @@ function useLayerDetailGraph() {
       ? base.some((edge) => edge.source === selectedNodeId || edge.target === selectedNodeId)
       : false;
     const result = !selectedNodeIsInDetail
-      ? base
+      ? base.map((edge) => {
+          // Keep portal/diff edge styling intact; animate every regular
+          // relationship when the selected ID is only a layer context.
+          if ((edge.style as Record<string, unknown>)?.strokeDasharray) return edge;
+          return {
+            ...edge,
+            animated: true,
+            style: { stroke: "var(--color-accent)", strokeWidth: 2.5 },
+            labelStyle: { fill: "var(--color-accent)", fontSize: 11, fontWeight: 600 },
+          };
+        })
       : base.map((edge) => {
           const isSelectedEdge = edge.source === selectedNodeId || edge.target === selectedNodeId;
           // Don't restyle diff-impacted or portal edges
