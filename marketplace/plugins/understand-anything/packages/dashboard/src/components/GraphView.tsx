@@ -95,8 +95,6 @@ function applyConnectionLineStyles(edges: Edge[], selectedNodeId: string | null)
   const emphasizeAll = !selectedNodeIsInGraph;
 
   return edges.map((edge) => {
-    // Preserve the dedicated styling of portal connector lines.
-    if ((edge.style as Record<string, unknown>)?.strokeDasharray) return edge;
     const isSelectedEdge = emphasizeAll
       || edge.source === selectedNodeId
       || edge.target === selectedNodeId;
@@ -1962,35 +1960,9 @@ function useLayerDetailGraph() {
     // Compose: Stage 1 / inflated edges, plus portal edges (Stage 1 sources
     // them off container atoms — re-sourcing on expand is deferred).
     const base = [...expandedEdges, ...topo.portalEdges];
-    // A layer selection is a navigation context, not a symbol selection.
-    // Only apply selected-edge emphasis when the selected ID is an endpoint
-    // in this detail graph; otherwise keep all detail relationships visible.
-    const selectedNodeIsInDetail = selectedNodeId
-      ? base.some((edge) => edge.source === selectedNodeId || edge.target === selectedNodeId)
-      : false;
-    const result = !selectedNodeIsInDetail
-      ? base.map((edge) => {
-          // Keep portal/diff edge styling intact; animate every regular
-          // relationship when the selected ID is only a layer context.
-          if ((edge.style as Record<string, unknown>)?.strokeDasharray) return edge;
-          return {
-            ...edge,
-            animated: true,
-            style: { stroke: "var(--color-accent)", strokeWidth: 2.5 },
-            labelStyle: { fill: "var(--color-accent)", fontSize: 11, fontWeight: 600 },
-          };
-        })
-      : base.map((edge) => {
-          const isSelectedEdge = edge.source === selectedNodeId || edge.target === selectedNodeId;
-          // Don't restyle diff-impacted or portal edges
-          if ((edge.style as Record<string, unknown>)?.strokeDasharray) return edge;
-
-          if (isSelectedEdge) {
-            return { ...edge, animated: true, style: { stroke: "var(--color-accent)", strokeWidth: 2.5 }, labelStyle: { fill: "var(--color-accent)", fontSize: 11, fontWeight: 600 } };
-          }
-          // Fade unrelated edges only when a symbol in this detail graph is selected.
-          return { ...edge, animated: false, style: { stroke: "var(--color-edge-dim)", strokeWidth: 1 }, labelStyle: { fill: "var(--color-text-muted)", fontSize: 10 } };
-        });
+    // Apply the same connection-line treatment used by the other graph views.
+    // Existing edge attributes (including dashed portal/diff patterns) are preserved.
+    const result = applyConnectionLineStyles(base, selectedNodeId);
     reportDevDiagnostic("topology.layer-detail.composed-edges", {
       expandedEdgeCount: expandedEdges.length,
       portalEdgeCount: topo.portalEdges.length,
