@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve, basename, dirname, join } from "node:path";
 import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { publishGeneration, pruneGenerations, loadLatestGeneration, compareGenerations } from "@understand-anything/core";
+import { publishGeneration, pruneGenerations, loadLatestGeneration } from "@understand-anything/core";
 
 function git(args, cwd) {
   try {
@@ -63,12 +63,20 @@ const manifest = publishGeneration(projectRoot, graph, {
 });
 
 
-const generationDiff = previousGeneration
-  ? compareGenerations(projectRoot, previousGeneration.manifest.generationId, manifest.generationId)
-  : null;
-const changedNodeIds = generationDiff
-  ? [...generationDiff.nodes.added, ...generationDiff.nodes.changed].sort()
+const changedFiles = previousGeneration
+  ? execFileSync("git", [
+      "diff",
+      "--name-only",
+      previousGeneration.manifest.commitSha,
+      manifest.commitSha,
+      "--",
+    ], { cwd: projectRoot, encoding: "utf8" }).split(/\\r?\\n/).filter(Boolean).sort()
   : [];
+const changedFileSet = new Set(changedFiles);
+const changedNodeIds = graph.nodes
+  .filter((node) => typeof node.filePath === "string" && changedFileSet.has(node.filePath))
+  .map((node) => node.id)
+  .sort();
 const changedSet = new Set(changedNodeIds);
 const currentNodeIds = new Set(graph.nodes.map((node) => node.id));
 const affectedNodeIds = new Set();
