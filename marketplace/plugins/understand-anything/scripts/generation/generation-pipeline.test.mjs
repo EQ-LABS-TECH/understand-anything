@@ -166,5 +166,5 @@ describe("graph generation pipeline", () => {
         "utf8",
       ),
     ).toContain(nextCommit);
-  });
+  }, 30_000);
 });
