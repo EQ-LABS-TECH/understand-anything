@@ -574,7 +574,7 @@ The component should keep all existing functionality (custom nodes, search highl
 ```bash
 pnpm dev:dashboard
 ```
-Open http://localhost:5173 — graph should display nodes in a hierarchical layout following edge direction, not in a flat grid.
+Open [http://localhost:5173](http://localhost:5173) — graph should display nodes in a hierarchical layout following edge direction, not in a flat grid.
 
 **Step 5: Commit**
 
