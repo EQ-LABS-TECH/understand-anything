@@ -147,7 +147,7 @@ function LayerDetailDomDiagnostics() {
       const flow = document.querySelector(".react-flow");
       const edgeLayer = flow?.querySelector(".react-flow__edges");
       const nodeLayer = flow?.querySelector(".react-flow__nodes");
-      const styleOf = (element: Element | null) => {
+      const styleOf = (element: Element | null | undefined) => {
         if (!element) return null;
         const style = window.getComputedStyle(element);
         const bounds = element.getBoundingClientRect();
