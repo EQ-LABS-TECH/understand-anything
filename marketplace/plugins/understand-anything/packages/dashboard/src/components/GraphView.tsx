@@ -86,13 +86,17 @@ const nodeTypes = {
  * A selection outside the rendered subgraph represents its navigation context,
  * so all regular connections in that subgraph remain emphasized.
  */
-function applyConnectionLineStyles(edges: Edge[], selectedNodeId: string | null): Edge[] {
-  if (!selectedNodeId) return edges;
+function applyConnectionLineStyles(
+  edges: Edge[],
+  selectedNodeId: string | null,
+  emphasizeAllWhenUnselected = false,
+): Edge[] {
+  if (!selectedNodeId && !emphasizeAllWhenUnselected) return edges;
 
-  const selectedNodeIsInGraph = edges.some(
+  const selectedNodeIsInGraph = selectedNodeId !== null && edges.some(
     (edge) => edge.source === selectedNodeId || edge.target === selectedNodeId,
   );
-  const emphasizeAll = !selectedNodeIsInGraph;
+  const emphasizeAll = !selectedNodeId || !selectedNodeIsInGraph;
 
   return edges.map((edge) => {
     const isSelectedEdge = emphasizeAll
@@ -1962,7 +1966,7 @@ function useLayerDetailGraph() {
     const base = [...expandedEdges, ...topo.portalEdges];
     // Apply the same connection-line treatment used by the other graph views.
     // Existing edge attributes (including dashed portal/diff patterns) are preserved.
-    const result = applyConnectionLineStyles(base, selectedNodeId);
+    const result = applyConnectionLineStyles(base, selectedNodeId, true);
     reportDevDiagnostic("topology.layer-detail.composed-edges", {
       expandedEdgeCount: expandedEdges.length,
       portalEdgeCount: topo.portalEdges.length,
