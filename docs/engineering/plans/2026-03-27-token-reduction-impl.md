@@ -135,9 +135,9 @@ Pass these parameters in the dispatch prompt:
 
 ---
 
-4. Read `$PROJECT_ROOT/.understand-anything/intermediate/review.json`.
+1. Read `$PROJECT_ROOT/.understand-anything/intermediate/review.json`.
 
-5. **If `issues` array is non-empty:**
+2. **If `issues` array is non-empty:**
    - Review the `issues` list
    - Apply automated fixes where possible:
      - Remove edges with dangling references
@@ -146,7 +146,7 @@ Pass these parameters in the dispatch prompt:
    - Re-run the final graph validation after automated fixes
    - If critical issues remain after one fix attempt, save the graph anyway but include the warnings in the final report and mark dashboard auto-launch as skipped
 
-6. **If `issues` array is empty:** Proceed to Phase 7.
+3. **If `issues` array is empty:** Proceed to Phase 7.
 ```
 
 ### Step 3: Verify the edit
