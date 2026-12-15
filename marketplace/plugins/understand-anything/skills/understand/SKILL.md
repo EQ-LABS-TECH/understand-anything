@@ -157,11 +157,11 @@ Determine whether to run a full analysis or incremental update.
    ```
    This keeps the legacy `.understand-anything/` directory when it already exists (existing projects keep working with no migration) and uses the new `.ua/` otherwise. Because each phase may run in a fresh shell, treat `$UA_DIR` — like `$PROJECT_ROOT` — as a value you carry forward and substitute; re-resolve it with the line above if a later command block needs it in a new shell.
 
-2. Get the current git commit hash:
+1. Get the current git commit hash:
    ```bash
    git rev-parse HEAD
    ```
-3. Create the intermediate and temp output directories:
+2. Create the intermediate and temp output directories:
    ```bash
    mkdir -p "$UA_DIR/intermediate"
    mkdir -p "$UA_DIR/tmp"
@@ -201,16 +201,16 @@ Determine whether to run a full analysis or incremental update.
     - These patterns take highest priority — they are applied on top of default patterns and `.understandignore` rules. Use `!` prefix to force-include files that would otherwise be excluded.
     - Incremental preparation re-scans the current inventory, so newly supplied exclusions take effect immediately and remove any previously analyzed files they now cover.
 
-4. **Check for subdomain knowledge graphs to merge:**
+1. **Check for subdomain knowledge graphs to merge:**
    List all `*knowledge-graph*.json` files in `$UA_DIR/` **excluding** `knowledge-graph.json` itself (e.g. `frontend-knowledge-graph.json`, `backend-knowledge-graph.json`). If any subdomain graphs exist, run the merge script bundled with this skill (located next to this SKILL.md file — use the skill directory path, not the project root):
    ```bash
    python "<SKILL_DIR>/merge-subdomain-graphs.py" "$PROJECT_ROOT"
    ```
    The script discovers subdomain graphs, loads the existing `knowledge-graph.json` as a base (if present), and merges everything into `knowledge-graph.json` (deduplicating nodes and edges). Report the merge summary to the user, then continue with the merged graph.
 
-5. Check if `$UA_DIR/knowledge-graph.json` exists. If it does, read it.
-6. Check if `$UA_DIR/meta.json` exists. If it does, read its `gitCommitHash` and store it as `$LAST_COMMIT_HASH`.
-7. **Decision logic:**
+2. Check if `$UA_DIR/knowledge-graph.json` exists. If it does, read it.
+3. Check if `$UA_DIR/meta.json` exists. If it does, read its `gitCommitHash` and store it as `$LAST_COMMIT_HASH`.
+4. **Decision logic:**
 
    | Condition | Action |
    |---|---|
@@ -256,7 +256,7 @@ Determine whether to run a full analysis or incremental update.
 
    `filesToReanalyze` contains only current, non-ignored files with structural changes. Deletions, newly ignored files, cosmetic changes, and generated artifacts are never passed to file-analyzer.
 
-8. **Collect project context for subagent injection:**
+1. **Collect project context for subagent injection:**
    - Read `README.md` (or `README.rst`, `readme.md`) from `$PROJECT_ROOT` if it exists. Store as `$README_CONTENT` (first 3000 characters).
    - Read the primary package manifest (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `pom.xml`) if it exists. Store as `$MANIFEST_CONTENT`.
    - Capture the top-level directory tree:
@@ -603,8 +603,8 @@ The dashboard groups the files of a layer into boxes. When folders give no usefu
 > [list of {source, target, type} — both ends in the same layer]
 > ```
 
-3. Read `$UA_DIR/intermediate/container-labels.json`. For each entry, find the layer with the same `layerId` and set `layer.containerLabels` to its `labels` array. Drop labels whose `nodeIds` are not in the merged node set. Drop labels with an empty name or fewer than two remaining `nodeIds`.
-4. If the file is missing or is not valid JSON, continue without labels. The dashboard then keeps its default "Cluster X" names. This step must never stop the analysis.
+1. Read `$UA_DIR/intermediate/container-labels.json`. For each entry, find the layer with the same `layerId` and set `layer.containerLabels` to its `labels` array. Drop labels whose `nodeIds` are not in the merged node set. Drop labels with an empty name or fewer than two remaining `nodeIds`.
+2. If the file is missing or is not valid JSON, continue without labels. The dashboard then keeps its default "Cluster X" names. This step must never stop the analysis.
 
 `containerLabels` is optional. Each label is `{ "name": string, "nodeIds": string[] }`. The dashboard matches a label to a derived box by member overlap, not by ID, so a label still applies when a few files move.
 
@@ -721,7 +721,7 @@ Report to the user: `[Phase 5/7] Writing code lessons...`
 
 Retry a failed batch once (see Error Handling). If any batch still fails, the whole lesson attempt counts as failed — see step 4.
 
-3. **Normalize** the batch output(s) into a **staged** document at `$UA_DIR/intermediate/code-lessons.normalized.json`. Do NOT write `$UA_DIR/code-lessons.json` here — publication happens only after the graph/tour this run describes is actually saved (see **Lesson publication** under the incremental save gate below, and Phase 7 step 1 for full runs). Apply these steps **in order**:
+1. **Normalize** the batch output(s) into a **staged** document at `$UA_DIR/intermediate/code-lessons.normalized.json`. Do NOT write `$UA_DIR/code-lessons.json` here — publication happens only after the graph/tour this run describes is actually saved (see **Lesson publication** under the incremental save gate below, and Phase 7 step 1 for full runs). Apply these steps **in order**:
    1. **Unwrap envelope:** Accept both `{ "files": {...} }` and a bare files object at the top level of each batch document.
    2. **Merge batches:** Combine all `code-lessons.detailed.<N>.json` documents (and the single-batch `code-lessons.json`) into one files object. Batches cover disjoint file sets; if the same key nonetheless appears twice, keep the first occurrence and record a `$PHASE_WARNINGS` entry.
    3. **Drop unknown files:** Remove entries whose key does not exactly match a file-level node's `filePath` (relative, forward slashes).
@@ -731,7 +731,7 @@ Retry a failed batch once (see Error Handling). If any batch still fails, the wh
    7. **Fallback overview:** If `overview` is missing or empty, substitute the matching node's `summary`.
    8. **Stamp metadata:** Ensure `version: 1` and `generatedAt` (current ISO 8601 timestamp) are present.
 
-4. **On failure:** if any batch failed after its one retry, skip lessons entirely — delete every scratch file this attempt produced (including per-batch outputs), leave no staged document, record the failure in `$PHASE_WARNINGS`, and continue. At publication time the previously served `$UA_DIR/code-lessons.json` is removed in that case, so stale lessons never sit beside a rebuilt tour (see **Lesson publication** below). The dashboard degrades gracefully when the file is absent.
+2. **On failure:** if any batch failed after its one retry, skip lessons entirely — delete every scratch file this attempt produced (including per-batch outputs), leave no staged document, record the failure in `$PHASE_WARNINGS`, and continue. At publication time the previously served `$UA_DIR/code-lessons.json` is removed in that case, so stale lessons never sit beside a rebuilt tour (see **Lesson publication** below). The dashboard degrades gracefully when the file is absent.
 
 ### Incremental deterministic save gate
 
@@ -910,9 +910,9 @@ Pass these parameters in the dispatch prompt:
 
 ---
 
-4. Read `$UA_DIR/intermediate/review.json`.
+1. Read `$UA_DIR/intermediate/review.json`.
 
-5. **If `issues` array is non-empty:**
+2. **If `issues` array is non-empty:**
    - Review the `issues` list
    - Apply automated fixes where possible:
      - Remove edges with dangling references
@@ -921,7 +921,7 @@ Pass these parameters in the dispatch prompt:
    - Re-run the final graph validation after automated fixes
    - If critical issues remain after one fix attempt, save the graph anyway but include the warnings in the final report and mark dashboard auto-launch as skipped
 
-6. **If `issues` array is empty:** Proceed to Phase 7.
+3. **If `issues` array is empty:** Proceed to Phase 7.
 
 ---
 
@@ -972,7 +972,7 @@ node "$PLUGIN_ROOT/scripts/generation/publish-graph.mjs"
 
 If publication fails, stop Phase 7 and report the error. The local graph file may exist, but the previous `latest.json` remains authoritative and `meta.json` must not be advanced.
 
-3. Write metadata to `$UA_DIR/meta.json` (only after step 2 succeeded):
+1. Write metadata to `$UA_DIR/meta.json` (only after step 2 succeeded):
    ```json
    {
      "lastAnalyzedAt": "<ISO 8601 timestamp>",
@@ -982,7 +982,7 @@ If publication fails, stop Phase 7 and report the error. The local graph file ma
    }
    ```
 
-4. Clean up intermediate files, **preserving `scan-result.json`** so future incremental runs can skip Phase 1 SCAN (see issue #293). We `mv` scratch dirs into a timestamped `.trash-*` instead of `rm -rf`ing them directly — this avoids tripping destructive-action gates on hardened hosts (e.g. freshness-window checks) that flag deleting directories created moments earlier (see issue #301). The delayed-purge step in Phase 0 reclaims the space once the trash is older than 7 days.
+2. Clean up intermediate files, **preserving `scan-result.json`** so future incremental runs can skip Phase 1 SCAN (see issue #293). We `mv` scratch dirs into a timestamped `.trash-*` instead of `rm -rf`ing them directly — this avoids tripping destructive-action gates on hardened hosts (e.g. freshness-window checks) that flag deleting directories created moments earlier (see issue #301). The delayed-purge step in Phase 0 reclaims the space once the trash is older than 7 days.
    ```bash
    # Preserve scan-result.json — Phase 1's deterministic file inventory.
    # Future incremental runs (Phase 2 compute-batches.mjs --changed-files=…)
@@ -998,7 +998,7 @@ If publication fails, stop Phase 7 and report the error. The local graph file ma
    mv "$UA_DIR/tmp" "$TRASH/" 2>/dev/null || true
    ```
 
-5. Report a summary to the user containing:
+3. Report a summary to the user containing:
    - Project name and description
    - Files analyzed / total files (with breakdown by fileCategory: code, config, docs, infra, data, script, markup)
    - Nodes created (broken down by type: file, function, class, config, document, service, table, endpoint, pipeline, schema, resource)
@@ -1009,7 +1009,7 @@ If publication fails, stop Phase 7 and report the error. The local graph file ma
    - Any warnings from the reviewer
    - Path to the output file: `$UA_DIR/knowledge-graph.json`
 
-6. Only automatically launch the dashboard by invoking the `/understand-dashboard` skill if final graph validation passed after normalization/review fixes.
+4. Only automatically launch the dashboard by invoking the `/understand-dashboard` skill if final graph validation passed after normalization/review fixes.
    If final validation did not pass, report that the graph was saved with warnings and dashboard launch was skipped.
 
 ---
