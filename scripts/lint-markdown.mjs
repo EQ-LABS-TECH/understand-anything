@@ -25,17 +25,54 @@ if (!pnpmCli) {
   process.exit(1);
 }
 
-const lint = spawnSync(
-  process.execPath,
-  [pnpmCli, "dlx", "markdownlint-cli2@0.24.2", ...files.map((file) => `:${file}`)],
-  { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 },
-);
+// Keep each Windows command line comfortably below the 8,191-character limit.
+const maxCommandLength = 6_000;
+const baseArgs = [pnpmCli, "dlx", "markdownlint-cli2@0.24.2"];
+const baseLength = baseArgs.reduce((total, arg) => total + arg.length + 4, 0);
+const batches = [];
+let batch = [];
+let batchLength = baseLength;
 
-if (lint.error || lint.status !== 0) {
-  if (lint.stdout) process.stdout.write(lint.stdout);
-  if (lint.stderr) process.stderr.write(lint.stderr);
-  console.error(lint.error?.message ?? "Markdownlint encontró errores.");
-  process.exit(lint.status ?? 1);
+for (const file of files) {
+  const lintArg = `:${file}`;
+  // Account conservatively for Windows argument quoting and escaping.
+  const argLength = lintArg.length * 2 + 4;
+
+  if (batch.length > 0 && batchLength + argLength > maxCommandLength) {
+    batches.push(batch);
+    batch = [];
+    batchLength = baseLength;
+  }
+
+  batch.push(lintArg);
+  batchLength += argLength;
 }
 
-console.log(`Markdownlint: ${files.length} archivos validados, 0 errores.`);
+if (batch.length > 0) batches.push(batch);
+
+let failed = false;
+
+for (const [index, args] of batches.entries()) {
+  const lint = spawnSync(
+    process.execPath,
+    [...baseArgs, ...args],
+    { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 },
+  );
+
+  if (lint.stdout) process.stdout.write(lint.stdout);
+  if (lint.stderr) process.stderr.write(lint.stderr);
+
+  if (lint.error || lint.status !== 0) {
+    console.error(
+      lint.error?.message ??
+        `Markdownlint encontró errores en el lote ${index + 1}/${batches.length}.`,
+    );
+    failed = true;
+  }
+}
+
+if (failed) process.exit(1);
+
+console.log(
+  `Markdownlint: ${files.length} archivos validados en ${batches.length} lotes, 0 errores.`,
+);
