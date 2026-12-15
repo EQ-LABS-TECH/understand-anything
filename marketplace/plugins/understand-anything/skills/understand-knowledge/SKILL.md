@@ -10,7 +10,7 @@ Analyzes a Karpathy-pattern LLM wiki — a three-layer knowledge base with raw s
 
 ## What It Detects
 
-The **Karpathy LLM wiki pattern** (see https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f):
+The **Karpathy LLM wiki pattern** (see the [Karpathy LLM wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)):
 - **Raw sources** — immutable source documents (articles, papers, data files)
 - **Wiki** — LLM-generated markdown files with wikilinks (`[[target]]` syntax)
 - **Schema** — CLAUDE.md, AGENTS.md, or similar configuration file
