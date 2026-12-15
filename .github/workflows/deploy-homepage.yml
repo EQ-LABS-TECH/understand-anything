@@ -97,6 +97,10 @@ jobs:
           fi
 
           cp "${GRAPH_FILE}" marketplace/plugins/understand-anything/packages/dashboard/public/knowledge-graph.json
+          DIFF_FILE="graph-storage/diff-overlay.json"
+          test -s "${DIFF_FILE}"
+          jq -e --arg sha "${SOURCE_SHA}" '.commitSha == $sha and (.changedNodeIds | type == "array") and (.affectedNodeIds | type == "array")' "${DIFF_FILE}" >/dev/null
+          cp "${DIFF_FILE}" marketplace/plugins/understand-anything/packages/dashboard/public/diff-overlay.json
           echo "VITE_SOURCE_REPOSITORY=https://github.com/${GITHUB_REPOSITORY}" >> "${GITHUB_ENV}"
           echo "VITE_SOURCE_COMMIT=${SOURCE_SHA}" >> "${GITHUB_ENV}"
           echo "Resolved and staged graph generation ${GENERATION_ID} for ${SOURCE_SHA}."
@@ -106,7 +110,6 @@ jobs:
         env:
           VITE_DOMAIN_GRAPH_URL: ${{ vars.DEMO_DOMAIN_GRAPH_URL }}
           VITE_META_URL: ${{ vars.DEMO_META_URL }}
-          VITE_DIFF_OVERLAY_URL: ${{ vars.DEMO_DIFF_OVERLAY_URL }}
           VITE_CONFIG_URL: ${{ vars.DEMO_CONFIG_URL }}
           VITE_STALENESS_URL: ${{ vars.DEMO_STALENESS_URL }}
       - name: Prepare optional demo data

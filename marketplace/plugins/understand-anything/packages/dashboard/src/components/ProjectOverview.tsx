@@ -61,7 +61,7 @@ export default function ProjectOverview({ accessToken }: { accessToken: string }
       <h2 className="font-heading text-2xl text-text-primary mb-1">{project.name}</h2>
       <p className="text-sm text-text-secondary leading-relaxed mb-6">{project.description}</p>
 
-      {/* Stats grid */}
+      {/* Graph summary */}
       <div className="grid grid-cols-2 gap-3 mb-6">
         <div className="bg-elevated rounded-lg p-3 border border-border-subtle">
           <div className="text-2xl font-mono font-medium text-accent">{nodes.length}</div>
@@ -76,8 +76,16 @@ export default function ProjectOverview({ accessToken }: { accessToken: string }
           <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">{t.projectOverview.layers}</div>
         </div>
         <div className="bg-elevated rounded-lg p-3 border border-border-subtle">
-          <div className="text-2xl font-mono font-medium text-accent">{Object.keys(typeCounts).length}</div>
-          <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">{t.projectOverview.types}</div>
+          <div className="text-2xl font-mono font-medium text-node-file">{typeCounts.file ?? 0}</div>
+          <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">Files</div>
+        </div>
+        <div className="bg-elevated rounded-lg p-3 border border-border-subtle">
+          <div className="text-2xl font-mono font-medium text-node-class">{typeCounts.class ?? 0}</div>
+          <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">Classes</div>
+        </div>
+        <div className="bg-elevated rounded-lg p-3 border border-border-subtle">
+          <div className="text-2xl font-mono font-medium text-node-function">{typeCounts.function ?? 0}</div>
+          <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">Functions</div>
         </div>
       </div>
 

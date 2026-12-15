@@ -126,6 +126,9 @@ jobs:
           if [ -d storage/generations ]; then
             cp -a storage/generations/. "source/${{ steps.source.outputs.ua_dir }}/generations/"
           fi
+          if [ -s storage/latest.json ]; then
+            cp storage/latest.json "source/${{ steps.source.outputs.ua_dir }}/latest.json"
+          fi
 
       - name: Publish immutable generation and update latest
         working-directory: understand-anything/marketplace/plugins/understand-anything
@@ -164,6 +167,7 @@ jobs:
           mkdir -p storage/generations
           cp -a "source/${{ steps.source.outputs.ua_dir }}/generations/." storage/generations/
           cp "source/${{ steps.source.outputs.ua_dir }}/latest.json" storage/latest.json
+          cp "source/${{ steps.source.outputs.ua_dir }}/diff-overlay.json" storage/diff-overlay.json
           cd storage
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

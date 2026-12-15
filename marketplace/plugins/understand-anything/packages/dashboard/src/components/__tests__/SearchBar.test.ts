@@ -94,7 +94,7 @@ describe("search results navigation", () => {
     expect(detailGraph).toContain("const selectedZIndex = isSelected ? 1000 : 0");
   });
 
-  it("centers the selected node using its absolute position after layout settles", () => {
+  it("fits the selected file and its visible symbols after layout settles", () => {
     const selectedNodeFitView = graphViewSource.slice(
       graphViewSource.indexOf("function SelectedNodeFitView"),
       graphViewSource.indexOf("// ── Overview"),
@@ -102,9 +102,11 @@ describe("search results navigation", () => {
 
     expect(selectedNodeFitView).toContain("internals?.positionAbsolute");
     expect(selectedNodeFitView).toContain("stableFrames < 2");
-    expect(selectedNodeFitView).toContain("setCenter(absolute.x + width / 2, absolute.y + height / 2");
-    expect(selectedNodeFitView).toContain("zoom: 1.2");
-    expect(selectedNodeFitView).not.toContain("fitView({");
+    expect(selectedNodeFitView).toContain("getSelectionFitNodeIds(");
+    expect(selectedNodeFitView).toContain("fitView({");
+    expect(selectedNodeFitView).toContain("nodes: targetNodeIds.map((id) => ({ id }))");
+    expect(selectedNodeFitView).toContain("minZoom: 0.01");
+    expect(selectedNodeFitView).not.toContain("setCenter(");
   });
 
   it("consumes Escape in the search input only when the dropdown is open", () => {

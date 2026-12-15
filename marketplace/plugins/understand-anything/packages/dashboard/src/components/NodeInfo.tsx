@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 import type { NodeType, EdgeType, KnowledgeGraph, GraphNode } from "@understand-anything/core/types";
+import { buildLayerInspectorData } from "../utils/layerInspector";
 
 // Badge color classes keyed by NodeType — must be kept in sync with core NodeType union.
 const typeBadgeColors: Record<NodeType, string> = {
@@ -293,12 +294,119 @@ export default function NodeInfo() {
 
   const activeGraph = viewMode === "domain" && domainGraph ? domainGraph : graph;
   const node = activeGraph?.nodes.find((n) => n.id === selectedNodeId) ?? null;
+  const selectedLayer = activeGraph?.layers.find((layer) => layer.id === selectedNodeId) ?? null;
 
   // Resolve history node names for the breadcrumb trail
   const historyNodes = nodeHistory.map((id) => {
     const n = activeGraph?.nodes.find((gn) => gn.id === id);
-    return { id, name: n?.name ?? id };
+    const layer = activeGraph?.layers.find((candidate) => candidate.id === id);
+    return { id, name: n?.name ?? layer?.name ?? id };
   });
+
+  if (!node && selectedLayer && activeGraph) {
+    const { nodes: layerNodes, contentCounts, relationships } = buildLayerInspectorData(selectedLayer, activeGraph);
+    const internalRelationships = relationships.filter((item) => item.scope === "internal");
+    const externalRelationships = relationships.filter((item) => item.scope === "external");
+
+    return (
+      <div className="h-full w-full overflow-auto p-5 animate-fade-slide-in">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded text-accent border border-accent/30 bg-accent/10">
+            Layer
+          </span>
+          <span className="text-[10px] uppercase tracking-wider text-text-muted">Overview</span>
+        </div>
+
+        <h2 className="text-xl font-heading text-text-primary mb-2">{selectedLayer.name}</h2>
+        {selectedLayer.description && (
+          <p className="text-sm text-text-secondary mb-4 leading-relaxed">{selectedLayer.description}</p>
+        )}
+
+        {layerNodes.length > 0 && (
+          <>
+            <div className="grid grid-cols-3 gap-2 mb-5">
+              <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
+                <div className="text-2xl font-semibold text-node-file tabular-nums">{contentCounts.files}</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">Files</div>
+              </div>
+              <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
+                <div className="text-2xl font-semibold text-node-class tabular-nums">{contentCounts.classes}</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">Classes</div>
+              </div>
+              <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
+                <div className="text-2xl font-semibold text-node-function tabular-nums">{contentCounts.functions}</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">Functions</div>
+              </div>
+            </div>
+
+            <section className="mb-5">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider">Contents</h3>
+                <span className="text-[10px] text-text-muted">{layerNodes.length}</span>
+              </div>
+              <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
+                {layerNodes.map((layerNode) => {
+                  const childTypeBadge = typeBadgeColors[layerNode.type] ?? typeBadgeColors.file;
+                  return (
+                    <button
+                      key={layerNode.id}
+                      type="button"
+                      aria-label={`Open ${layerNode.type} ${layerNode.name}`}
+                      onClick={() => navigateToNode(layerNode.id)}
+                      className="w-full flex items-center gap-2 text-left rounded-lg border border-border-subtle bg-elevated/60 px-2.5 py-2 hover:border-accent/40 hover:bg-accent/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors"
+                    >
+                      <span className={`shrink-0 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${childTypeBadge}`}>
+                        {layerNode.type}
+                      </span>
+                      <span className="min-w-0 flex-1 text-[11px] text-text-primary truncate">{layerNode.name}</span>
+                      <span className="text-[10px] text-text-muted">→</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </>
+        )}
+
+        {(internalRelationships.length > 0 || externalRelationships.length > 0) && (
+          <section>
+            <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider mb-2">
+              Relationships <span className="text-text-muted font-normal">({relationships.length})</span>
+            </h3>
+            {[
+              { title: "Internal", items: internalRelationships },
+              { title: "External", items: externalRelationships },
+            ].filter((group) => group.items.length > 0).map((group) => (
+              <div key={group.title} className="mb-3">
+                <h4 className="text-[10px] uppercase tracking-wider text-text-muted mb-1.5">{group.title}</h4>
+                <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+                  {group.items.map(({ edge, node: relatedNode, direction }) => {
+                    const relation = edge.type.replace(/_/g, " ");
+                    const arrow = direction === "outgoing" ? "→" : "←";
+                    return (
+                      <button
+                        key={`${edge.source}:${edge.type}:${edge.target}`}
+                        type="button"
+                        aria-label={`${direction} ${relation}: ${relatedNode.name}`}
+                        title={edge.description ?? relation}
+                        onClick={() => navigateToNode(relatedNode.id)}
+                        className="w-full flex items-center gap-2 text-left rounded-lg border border-border-subtle bg-elevated/60 px-2.5 py-2 hover:border-accent/40 hover:bg-accent/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors"
+                      >
+                        <span className="text-accent font-mono text-xs">{arrow}</span>
+                        <span className="text-[10px] text-text-muted shrink-0">{relation}</span>
+                        <span className="min-w-0 flex-1 text-[11px] text-text-primary truncate">{relatedNode.name}</span>
+                        {edge.description && <span className="sr-only">{edge.description}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
+      </div>
+    );
+  }
 
   if (!node) {
     return (
@@ -317,9 +425,11 @@ export default function NodeInfo() {
   const childEdges = connections.filter(
     (e) => e.type === "contains" && e.source === node.id,
   );
-  const otherConnections = connections.filter(
-    (e) => !(e.type === "contains" && e.source === node.id),
-  );
+  const otherConnections = connections.filter((edge) => {
+    if (edge.type === "contains" && edge.source === node.id) return false;
+    const otherId = edge.source === node.id ? edge.target : edge.source;
+    return activeGraph?.nodes.some((candidate) => candidate.id === otherId) ?? false;
+  });
 
   // Resolve child nodes
   const childNodes = childEdges
@@ -496,12 +606,14 @@ export default function NodeInfo() {
               const childTypeBadge = typeBadgeColors[child.type as NodeType] ?? typeBadgeColors.file;
               const childComplexity = complexityBadgeColors[child.complexity] ?? complexityBadgeColors.simple;
               return (
-                <div
+                <button
                   key={child.id}
-                  className="text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle cursor-pointer hover:border-gold/40 hover:bg-gold/5 transition-colors"
+                  type="button"
+                  aria-label={`Open ${child.type} ${child.name}`}
+                  className="block w-full text-left text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle hover:border-gold/40 hover:bg-gold/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold transition-colors"
                   onClick={() => navigateToNode(child.id)}
                 >
-                  <div className="flex items-center gap-2">
+                  <span className="flex items-center gap-2">
                     <span className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${childTypeBadge}`}>
                       {child.type}
                     </span>
@@ -509,13 +621,13 @@ export default function NodeInfo() {
                     <span className={`text-[9px] ml-auto ${childComplexity} px-1 py-0.5 rounded`}>
                       {child.complexity}
                     </span>
-                  </div>
+                  </span>
                   {child.summary && (
-                    <p className="text-[11px] text-text-muted mt-1 line-clamp-1 pl-1">
+                    <span className="block text-[11px] text-text-muted mt-1 line-clamp-1 pl-1">
                       {child.summary}
-                    </p>
+                    </span>
                   )}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -537,19 +649,23 @@ export default function NodeInfo() {
               const arrow = isSource ? "\u2192" : "\u2190";
 
               return (
-                <div
+                <button
                   key={i}
-                  className="text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle flex items-center gap-2 cursor-pointer hover:border-gold/40 hover:bg-gold/5 transition-colors"
-                  onClick={() => {
-                    navigateToNode(otherId);
-                  }}
+                  type="button"
+                  aria-label={`Open connection: ${dirLabel} ${otherNode?.name ?? otherId}`}
+                  title={edge.description ?? dirLabel}
+                  className="w-full text-left text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle flex items-center gap-2 hover:border-gold/40 hover:bg-gold/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold transition-colors"
+                  onClick={() => navigateToNode(otherId)}
                 >
                   <span className="text-gold font-mono">{arrow}</span>
                   <span className="text-text-muted">{dirLabel}</span>
                   <span className="text-text-primary truncate">
                     {otherNode?.name ?? otherId}
                   </span>
-                </div>
+                  {edge.description && (
+                    <span className="sr-only">{edge.description}</span>
+                  )}
+                </button>
               );
             })}
           </div>

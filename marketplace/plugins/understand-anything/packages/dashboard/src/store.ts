@@ -526,6 +526,20 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
           pendingFocusContainer: null,
         };
       }
+      // ALL → FILES narrows the global projection without leaving project-wide exploration.
+      if (state.projectAllViewActive && level === "file") {
+        return {
+          projectSymbolViewActive: true,
+          projectAllViewActive: false,
+          selectedNodeId: null,
+          focusNodeId: null,
+          functionsReturnLayerOverviewId: null,
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        };
+      }
       if (state.detailLevel === level && !activateProjectView) return state;
       if (state.detailLevel === level && activateProjectView && state.projectSymbolViewActive) {
         return {

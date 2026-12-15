@@ -192,6 +192,34 @@ describe("project and layer symbol view transitions", () => {
     });
   });
 
+  it("narrows ALL to global Files and keeps the Files toggle back to overview", () => {
+    useDashboardStore.getState().setProjectAllViewActive(true, true);
+
+    expect(useDashboardStore.getState()).toMatchObject({
+      projectSymbolViewActive: true,
+      projectAllViewActive: true,
+      detailLevel: "file",
+    });
+
+    useDashboardStore.getState().setDetailLevel("file");
+
+    expect(useDashboardStore.getState()).toMatchObject({
+      navigationLevel: "overview",
+      projectSymbolViewActive: true,
+      projectAllViewActive: false,
+      detailLevel: "file",
+    });
+
+    useDashboardStore.getState().setDetailLevel("file");
+
+    expect(useDashboardStore.getState()).toMatchObject({
+      navigationLevel: "overview",
+      projectSymbolViewActive: false,
+      projectAllViewActive: false,
+      detailLevel: "file",
+    });
+  });
+
   it("toggles ALL back to the initial overview on the second click", () => {
     useDashboardStore.setState({
       selectedNodeId: "class:alpha",

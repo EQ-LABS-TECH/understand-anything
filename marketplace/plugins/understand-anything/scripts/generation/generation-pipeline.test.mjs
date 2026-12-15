@@ -121,5 +121,50 @@ describe("graph generation pipeline", () => {
     expect(manifest.startedAt).toBe("2026-12-06T00:00:00.000Z");
     expect(manifest.trigger).toBe("manual");
     expect(manifest.status).toBe("success");
-  });
+
+    const firstOverlayPath = join(projectRoot, ".ua", "diff-overlay.json");
+    const firstOverlay = JSON.parse(readFileSync(firstOverlayPath, "utf8"));
+    expect(firstOverlay.baseCommitSha).toBeNull();
+    expect(firstOverlay.commitSha).toBe(commitSha);
+    expect(firstOverlay.changedNodeIds).toEqual([]);
+
+    writeFileSync(
+      join(projectRoot, "src", "index.ts"),
+      'import { greet } from "./greet";\nexport function main(): string { return greet("changed"); }\n',
+      "utf8",
+    );
+    runGit(["add", "src/index.ts"]);
+    runGit(["commit", "-m", "change source for diff test"]);
+    const nextCommit = runGit(["rev-parse", "HEAD"]);
+    generateGraph(nextCommit);
+    execFileSync(process.execPath, [publisherPath], {
+      cwd: pluginRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      env: {
+        ...process.env,
+        GITHUB_REPOSITORY: "",
+        GITHUB_EVENT_NAME: "manual",
+        UA_REPOSITORY_ID: "",
+        UA_PROJECT_ROOT: projectRoot,
+        UA_GRAPH_PATH: ".ua/knowledge-graph.json",
+        UA_SOURCE_REF: "main",
+        UA_SOURCE_SHA: nextCommit,
+        UA_ANALYSIS_MODE: "full",
+        UA_ANALYSIS_STARTED_AT: "2026-12-06T00:00:00.000Z",
+      },
+    });
+
+    const secondOverlay = JSON.parse(readFileSync(firstOverlayPath, "utf8"));
+    expect(secondOverlay.baseCommitSha).toBe(commitSha);
+    expect(secondOverlay.commitSha).toBe(nextCommit);
+    expect(secondOverlay.changedFiles).toContain("src/index.ts");
+    expect(secondOverlay.changedNodeIds.length).toBeGreaterThan(0);
+    expect(
+      readFileSync(
+        join(projectRoot, ".ua", "generations", JSON.parse(readFileSync(join(projectRoot, ".ua", "latest.json"), "utf8")).generationId, "diff-overlay.json"),
+        "utf8",
+      ),
+    ).toContain(nextCommit);
+  }, 30_000);
 });

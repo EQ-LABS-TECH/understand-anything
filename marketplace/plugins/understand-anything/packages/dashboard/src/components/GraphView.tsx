@@ -3,6 +3,7 @@ import {
   ReactFlow,
   ReactFlowProvider,
   useNodes,
+  useEdges,
   useNodesInitialized,
   useNodesState,
   useEdgesState,
@@ -71,7 +72,7 @@ import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 import { reportDevDiagnostic } from "../utils/dev-diagnostics";
 import { areNodeMeasurementsStable, areViewportMeasurementsStable } from "../utils/viewport-measurements";
 import { createViewportFitRunController } from "../utils/viewport-fit-run";
-import { shouldRefitAfterSelectionCleared } from "../utils/selection-viewport";
+import { getSelectionFitNodeIds, shouldRefitAfterSelectionCleared } from "../utils/selection-viewport";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -79,6 +80,38 @@ const nodeTypes = {
   portal: PortalNode,
   container: ContainerNode,
 };
+
+/**
+ * Apply the shared selected-connection treatment without changing topology.
+ * A selection outside the rendered subgraph represents its navigation context,
+ * so all regular connections in that subgraph remain emphasized.
+ */
+function applyConnectionLineStyles(
+  edges: Edge[],
+  selectedNodeId: string | null,
+  emphasizeAllWhenUnselected = false,
+): Edge[] {
+  if (!selectedNodeId && !emphasizeAllWhenUnselected) return edges;
+
+  const selectedNodeIsInGraph = selectedNodeId !== null && edges.some(
+    (edge) => edge.source === selectedNodeId || edge.target === selectedNodeId,
+  );
+  const emphasizeAll = !selectedNodeId || !selectedNodeIsInGraph;
+
+  return edges.map((edge) => {
+    const isSelectedEdge = emphasizeAll
+      || edge.source === selectedNodeId
+      || edge.target === selectedNodeId;
+
+    return {
+      ...edge,
+      animated: isSelectedEdge,
+      style: isSelectedEdge
+        ? { ...edge.style, stroke: "var(--color-accent)", strokeWidth: 2.5 }
+        : { ...edge.style, stroke: "var(--color-edge-dim)", strokeWidth: 1 },
+    };
+  });
+}
 
 /**
  * Node types rendered in the structural drill-in (layer-detail) canvas.
@@ -120,6 +153,161 @@ export const STRUCTURAL_VISIBLE_TYPES = new Set<string>([
  * then we wait. A 2s fallback timer covers the case where a highlighted
  * id is filtered out and never materialises.
  */
+/**
+ * Temporary DOM-level diagnostics for layer-detail edge rendering.
+ * Captures the rendered SVG paths and node stacking/geometry without
+ * changing React Flow state or presentation.
+ */
+function LayerDetailDomDiagnostics() {
+  const navigationLevel = useDashboardStore((s) => s.navigationLevel);
+  const activeLayerId = useDashboardStore((s) => s.activeLayerId);
+  const detailLevel = useDashboardStore((s) => s.detailLevel);
+  const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
+  const nodes = useNodes();
+  const edges = useEdges();
+  const { getInternalNode } = useReactFlow();
+
+  useEffect(() => {
+    if (navigationLevel !== "layer-detail") return;
+
+    let firstFrame = 0;
+    let secondFrame = 0;
+    let cancelled = false;
+
+    const capture = () => {
+      if (cancelled) return;
+      const flow = document.querySelector(".react-flow");
+      const edgeLayer = flow?.querySelector(".react-flow__edges");
+      const nodeLayer = flow?.querySelector(".react-flow__nodes");
+      const styleOf = (element: Element | null | undefined) => {
+        if (!element) return null;
+        const style = window.getComputedStyle(element);
+        const bounds = element.getBoundingClientRect();
+        return {
+          className: element.getAttribute("class"),
+          zIndex: style.zIndex,
+          position: style.position,
+          transform: style.transform,
+          opacity: style.opacity,
+          visibility: style.visibility,
+          display: style.display,
+          backgroundColor: style.backgroundColor,
+          bounds: {
+            x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height,
+          },
+        };
+      };
+
+      const renderedEdges = Array.from(
+        flow?.querySelectorAll<SVGPathElement>(".react-flow__edge path") ?? [],
+      ).map((path, index) => {
+        const style = window.getComputedStyle(path);
+        const edgeElement = path.closest(".react-flow__edge");
+        let svgBounds: { x: number; y: number; width: number; height: number } | null = null;
+        try {
+          const bounds = path.getBBox();
+          svgBounds = {
+            x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height,
+          };
+        } catch {
+          // SVG geometry may be unavailable before the browser completes layout.
+        }
+        return {
+          index,
+          edgeId: edgeElement?.getAttribute("data-id") ?? null,
+          path: path.getAttribute("d"),
+          strokeAttribute: path.getAttribute("stroke"),
+          stroke: style.stroke,
+          strokeWidth: style.strokeWidth,
+          opacity: style.opacity,
+          visibility: style.visibility,
+          display: style.display,
+          svgBounds,
+          screenBounds: styleOf(path),
+        };
+      });
+
+      const renderedNodes = Array.from(
+        flow?.querySelectorAll<HTMLElement>(".react-flow__node") ?? [],
+      ).map((element) => {
+        const style = window.getComputedStyle(element);
+        const bounds = element.getBoundingClientRect();
+        return {
+          id: element.getAttribute("data-id"),
+          className: element.className,
+          zIndex: style.zIndex,
+          transform: style.transform,
+          opacity: style.opacity,
+          visibility: style.visibility,
+          display: style.display,
+          backgroundColor: style.backgroundColor,
+          bounds: {
+            x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height,
+          },
+        };
+      });
+
+      reportDevDiagnostic("topology.layer-detail.dom-render", {
+        navigationLevel,
+        activeLayerId,
+        detailLevel,
+        showFunctionsInClassView,
+        reactFlowNodeCount: nodes.length,
+        reactFlowEdgeCount: edges.length,
+        nodes: nodes.map((node) => {
+          const internal = getInternalNode(node.id);
+          return {
+            id: node.id,
+            type: node.type ?? null,
+            parentId: node.parentId ?? null,
+            zIndex: node.zIndex ?? null,
+            position: node.position,
+            positionAbsolute: internal?.internals?.positionAbsolute ?? null,
+            width: internal?.measured?.width ?? node.width ?? null,
+            height: internal?.measured?.height ?? node.height ?? null,
+          };
+        }),
+        edges: edges.map((edge) => ({
+          id: edge.id,
+          source: edge.source,
+          target: edge.target,
+          type: edge.type ?? "default",
+          hidden: edge.hidden ?? false,
+          style: edge.style ?? null,
+        })),
+        layers: {
+          edgeLayer: styleOf(edgeLayer),
+          nodeLayer: styleOf(nodeLayer),
+        },
+        renderedEdgeCount: renderedEdges.length,
+        renderedEdges: renderedEdges.slice(0, 40),
+        renderedNodeCount: renderedNodes.length,
+        renderedNodes: renderedNodes.slice(0, 40),
+      });
+    };
+
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(capture);
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [
+    navigationLevel,
+    activeLayerId,
+    detailLevel,
+    showFunctionsInClassView,
+    nodes,
+    edges,
+    getInternalNode,
+  ]);
+
+  return null;
+}
+
 function TourFitView() {
   const tourHighlightedNodeIds = useDashboardStore((s) => s.tourHighlightedNodeIds);
   const setTourFitPending = useDashboardStore((s) => s.setTourFitPending);
@@ -206,11 +394,12 @@ function TourFitView() {
   return null;
 }
 
-/** Centers the viewport on the selected node after its layout settles. */
+/** Fits a selected file together with its visible direct neighbors. */
 function SelectedNodeFitView() {
   const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
-  const { getInternalNode, setCenter } = useReactFlow();
+  const { getInternalNode, fitView } = useReactFlow();
   const nodes = useNodes();
+  const edges = useEdges();
   const fittedPositionRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -219,32 +408,46 @@ function SelectedNodeFitView() {
       return;
     }
 
+    const selectedNode = nodes.find((node) => node.id === selectedNodeId);
+    const selectedNodeType =
+      selectedNode?.type === "custom"
+        ? (selectedNode.data as CustomFlowNode["data"]).nodeType
+        : undefined;
+    const visibleNodeIds = new Set(nodes.map((node) => node.id));
+    const targetNodeIds = getSelectionFitNodeIds(
+      selectedNodeId,
+      selectedNodeType,
+      edges,
+      visibleNodeIds,
+    );
+
     let cancelled = false;
     let rafId = 0;
     let frame = 0;
     let stableFrames = 0;
     let previousPosition = "";
-    let debugFocusLookupLogged = false;
 
     const tick = () => {
       if (cancelled || ++frame > 240) return;
-      const internal = getInternalNode(selectedNodeId);
-      if (!debugFocusLookupLogged && (internal || frame === 1)) {
-        debugFocusLookupLogged = true;
-        
-      }
-      const width = internal?.measured?.width ?? 0;
-      const height = internal?.measured?.height ?? 0;
-      const absolute = internal?.internals?.positionAbsolute;
 
-      if (!internal || !width || !height || !absolute) {
-        rafId = requestAnimationFrame(tick);
-        return;
+      const positionParts: string[] = [];
+      for (const nodeId of targetNodeIds) {
+        const internal = getInternalNode(nodeId);
+        const width = internal?.measured?.width ?? 0;
+        const height = internal?.measured?.height ?? 0;
+        const absolute = internal?.internals?.positionAbsolute;
+
+        if (!internal || !width || !height || !absolute) {
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+
+        positionParts.push(`${nodeId}:${absolute.x}:${absolute.y}:${width}:${height}`);
       }
 
-      // Child nodes are positioned by Stage 2 inside their parent container.
-      // Wait for their absolute position to stop changing before focusing.
-      const positionKey = `${absolute.x}:${absolute.y}:${width}:${height}`;
+      // Stage 2 can reposition child nodes asynchronously. Wait until the
+      // selected file and every visible neighbor have stable measurements.
+      const positionKey = positionParts.join("|");
       if (positionKey === previousPosition) {
         stableFrames += 1;
       } else {
@@ -258,11 +461,13 @@ function SelectedNodeFitView() {
       }
 
       if (fittedPositionRef.current !== `${selectedNodeId}:${positionKey}`) {
-        setCenter(absolute.x + width / 2, absolute.y + height / 2, {
-          zoom: 1.2,
+        fitView({
+          nodes: targetNodeIds.map((id) => ({ id })),
           duration: 500,
+          padding: 0.3,
+          maxZoom: 1.2,
+          minZoom: 0.01,
         });
-        
         fittedPositionRef.current = `${selectedNodeId}:${positionKey}`;
       }
     };
@@ -272,7 +477,7 @@ function SelectedNodeFitView() {
       cancelled = true;
       cancelAnimationFrame(rafId);
     };
-  }, [selectedNodeId, nodes, getInternalNode, setCenter]);
+  }, [selectedNodeId, nodes, edges, getInternalNode, fitView]);
 
   return null;
 }
@@ -285,6 +490,7 @@ function useOverviewGraph() {
   const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const nodeIdToLayerId = useDashboardStore((s) => s.nodeIdToLayerId);
   const searchResults = useDashboardStore((s) => s.searchResults);
+  const selectedNodeId = useDashboardStore((s) => s.selectedNodeId);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const filteredGraph = useMemo(
     () => graph ? filterKnowledgeGraph(graph, filters, nodeTypeFilters) : null,
@@ -352,7 +558,7 @@ function useOverviewGraph() {
 
     // Aggregate edges between layers
     const aggregated = aggregateLayerEdges(filteredGraph);
-    const flowEdges: Edge[] = aggregated.map((agg, i) => ({
+    const flowEdges: Edge[] = applyConnectionLineStyles(aggregated.map((agg, i) => ({
       id: `le-${i}`,
       source: agg.sourceLayerId,
       target: agg.targetLayerId,
@@ -362,7 +568,7 @@ function useOverviewGraph() {
         strokeWidth: Math.min(1 + Math.log2(agg.count + 1), 5),
       },
       labelStyle: { fill: "var(--color-text-secondary)", fontSize: 11, fontWeight: 600 },
-    }));
+    })), selectedNodeId);
 
     const dims = new Map<string, { width: number; height: number }>();
     for (const n of clusterNodes) {
@@ -370,7 +576,7 @@ function useOverviewGraph() {
     }
 
     return { clusterNodes, flowEdges, dims };
-  }, [filteredGraph, filteredNodesById, nodeIdToLayerId, searchResults, drillIntoLayer]);
+  }, [filteredGraph, filteredNodesById, nodeIdToLayerId, searchResults, selectedNodeId, drillIntoLayer]);
 
   const [overview, setOverview] = useState<{ nodes: Node[]; edges: Edge[] }>({
     nodes: [],
@@ -514,14 +720,14 @@ function useProjectSymbolGraph() {
       affectedNodeIds,
       onNodeClick: selectNode,
     }));
-    const flowEdges: Edge[] = visibleEdges.map((edge, index) => ({
+    const flowEdges: Edge[] = applyConnectionLineStyles(visibleEdges.map((edge, index) => ({
       id: `project-symbol-${index}-${edge.source}-${edge.target}`,
       source: edge.source,
       target: edge.target,
       label: edge.type,
       style: { stroke: "var(--color-edge)", strokeWidth: 1.25 },
       labelStyle: { fill: "var(--color-text-secondary)", fontSize: 9 },
-    }));
+    })), selectedNodeId, selectedSymbolType === "file" || selectedSymbolType === "function" || selectedSymbolType === "all");
     const dims = new Map(flowNodes.map((node) => [
       node.id,
       { width: NODE_WIDTH, height: NODE_HEIGHT },
@@ -742,6 +948,19 @@ function useLayerDetailTopology(): LayerDetailTopology & {
         && filteredNodeIds.has(e.target)
         && matchesEdgeFilters(e, filters),
     );
+    reportDevDiagnostic("topology.filtered-edges", {
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      graphEdgeCount: graph.edges.length,
+      filteredNodeCount: filteredGraphNodes.length,
+      filteredEdgeCount: filteredGraphEdges.length,
+      filteredEdges: filteredGraphEdges.slice(0, 40).map((edge) => ({
+        source: edge.source,
+        target: edge.target,
+        type: edge.type,
+      })),
+    });
 
     // Focus mode: 1-hop neighborhood within the layer
     if (focusNodeId && filteredNodeIds.has(focusNodeId)) {
@@ -1683,16 +1902,21 @@ function useLayerDetailGraph() {
         });
       }
     }
-    // Add intra-container edges for each expanded container so the user
-    // can see the wiring between sibling files inside an expanded folder.
-    for (const e of topo.intraContainer) {
-      const cid = topo.nodeToContainer.get(e.source);
-      if (!cid || !expandedContainers.has(cid)) continue;
-      const key = `intra|${e.source}|${e.target}|${e.type}`;
+    // Render original graph edges whenever both endpoints are currently
+    // visible. Do not rely only on intraContainer classification: in FN
+    // detail, projected symbols can be assigned to different atoms while
+    // their actual relationship is still valid and must remain visible.
+    const renderedNodeIds = new Set([
+      ...topo.nodes.map((node) => node.id),
+      ...expandedChildNodes.map((node) => node.id),
+    ]);
+    for (const e of topo.filteredEdges) {
+      if (!renderedNodeIds.has(e.source) || !renderedNodeIds.has(e.target)) continue;
+      const key = `${e.source}|${e.target}|${e.type}`;
       if (seen.has(key)) continue;
       seen.add(key);
       out.push({
-        id: key,
+        id: `visible|${key}`,
         source: e.source,
         target: e.target,
         label: e.type,
@@ -1700,6 +1924,31 @@ function useLayerDetailGraph() {
         labelStyle: { fill: "var(--color-text-secondary)", fontSize: 10 },
       });
     }
+    const visibleFilteredEdges = topo.filteredEdges.filter(
+      (edge) => renderedNodeIds.has(edge.source) && renderedNodeIds.has(edge.target),
+    );
+    reportDevDiagnostic("topology.layer-detail.expanded-edges", {
+      activeLayerId: useDashboardStore.getState().activeLayerId,
+      stage1EdgeCount: topo.edges.length,
+      filteredEdgeCount: topo.filteredEdges.length,
+      visibleFilteredEdgeCount: visibleFilteredEdges.length,
+      expandedEdgeCount: out.length,
+      renderedNodeCount: renderedNodeIds.size,
+      renderedNodeIds: [...renderedNodeIds],
+      filteredEdges: topo.filteredEdges.slice(0, 40).map((edge) => ({
+        source: edge.source,
+        target: edge.target,
+        type: edge.type,
+        sourceContainer: topo.nodeToContainer.get(edge.source) ?? null,
+        targetContainer: topo.nodeToContainer.get(edge.target) ?? null,
+        bothEndpointsVisible: renderedNodeIds.has(edge.source) && renderedNodeIds.has(edge.target),
+      })),
+      expandedEdges: out.slice(0, 40).map((edge) => ({
+        source: String(edge.source),
+        target: String(edge.target),
+        id: edge.id,
+      })),
+    });
     return out;
   }, [
     topo.edges,
@@ -1707,26 +1956,30 @@ function useLayerDetailGraph() {
     topo.intraContainer,
     topo.nodeToContainer,
     expandedContainers,
+    topo.nodes,
+    expandedChildNodes,
   ]);
 
   const edges = useMemo(() => {
     // Compose: Stage 1 / inflated edges, plus portal edges (Stage 1 sources
     // them off container atoms — re-sourcing on expand is deferred).
     const base = [...expandedEdges, ...topo.portalEdges];
-    if (!selectedNodeId) return base;
-
-    // Apply selection-based edge styling on top of topology edges
-    return base.map((edge) => {
-      const isSelectedEdge = edge.source === selectedNodeId || edge.target === selectedNodeId;
-      // Don't restyle diff-impacted or portal edges
-      if ((edge.style as Record<string, unknown>)?.strokeDasharray) return edge;
-
-      if (isSelectedEdge) {
-        return { ...edge, animated: true, style: { stroke: "var(--color-accent)", strokeWidth: 2.5 }, labelStyle: { fill: "var(--color-accent)", fontSize: 11, fontWeight: 600 } };
-      }
-      // Fade unrelated edges
-      return { ...edge, animated: false, style: { stroke: "var(--color-edge-dim)", strokeWidth: 1 }, labelStyle: { fill: "var(--color-text-muted)", fontSize: 10 } };
+    // Apply the same connection-line treatment used by the other graph views.
+    // Existing edge attributes (including dashed portal/diff patterns) are preserved.
+    const result = applyConnectionLineStyles(base, selectedNodeId, true);
+    reportDevDiagnostic("topology.layer-detail.composed-edges", {
+      expandedEdgeCount: expandedEdges.length,
+      portalEdgeCount: topo.portalEdges.length,
+      composedEdgeCount: result.length,
+      selectedNodeId,
+      edges: result.slice(0, 40).map((edge) => ({
+        id: edge.id,
+        source: String(edge.source),
+        target: String(edge.target),
+        type: edge.label ?? null,
+      })),
     });
+    return result;
   }, [expandedEdges, topo.portalEdges, selectedNodeId]);
 
   // Expose container topology so the parent component can initialize and
@@ -1806,6 +2059,36 @@ function GraphViewInner() {
   useEffect(() => {
     setEdges(initialEdges);
   }, [initialEdges, setEdges]);
+
+  useEffect(() => {
+    if (navigationLevel !== "layer-detail") return;
+    const visibleNodeIds = new Set(nodes.map((node) => node.id));
+    const edgesWithMissingEndpoints = edges.filter(
+      (edge) => !visibleNodeIds.has(String(edge.source)) || !visibleNodeIds.has(String(edge.target)),
+    );
+    reportDevDiagnostic("topology.layer-detail.react-flow-edges", {
+      navigationLevel,
+      activeLayerId,
+      detailLevel,
+      showFunctionsInClassView,
+      nodeCount: nodes.length,
+      edgeCount: edges.length,
+      edgeIds: edges.map((edge) => edge.id),
+      edges: edges.slice(0, 40).map((edge) => ({
+        id: edge.id,
+        source: String(edge.source),
+        target: String(edge.target),
+        type: edge.label ?? null,
+      })),
+      edgesWithMissingEndpoints: edgesWithMissingEndpoints.map((edge) => ({
+        id: edge.id,
+        source: String(edge.source),
+        target: String(edge.target),
+        sourceExists: visibleNodeIds.has(String(edge.source)),
+        targetExists: visibleNodeIds.has(String(edge.target)),
+      })),
+    });
+  }, [navigationLevel, activeLayerId, detailLevel, showFunctionsInClassView, nodes, edges]);
 
   // Expand every container when a layer-detail topology is first available.
   // useLayoutEffect applies the state before paint, avoiding an initial frame
@@ -2220,6 +2503,8 @@ function GraphViewInner() {
           selectNode(node.id);
         } else {
           drillIntoLayer(node.id);
+          // Keep the clicked layer selected so INFO can inspect it immediately.
+          selectNode(node.id);
         }
       } else if (node.id.startsWith("portal:")) {
         const targetLayerId = node.id.replace("portal:", "");
@@ -2284,6 +2569,7 @@ function GraphViewInner() {
         />
         <TourFitView />
         <SelectedNodeFitView />
+        <LayerDetailDomDiagnostics />
       </ReactFlow>
       {layoutStatus === "ready" && nodes.length === 0 && !tourFitPending && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

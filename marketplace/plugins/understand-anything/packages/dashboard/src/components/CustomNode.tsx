@@ -101,11 +101,9 @@ function CustomNodeComponent({
     extraClass += " diff-faded";
   }
 
-  // Selection-based dimming (when another node is selected, fade unrelated nodes)
-  if (data.isSelectionFaded) {
-    extraClass += " opacity-20 pointer-events-auto";
-  } else if (data.isNeighbor) {
-    extraClass += " ring-1 ring-accent-dim/50";
+  // Preserve full node visibility; emphasize direct neighbors instead of fading the graph.
+  if (data.isNeighbor) {
+    extraClass += " ring-2 ring-accent/80";
   }
 
   const name = data.label ?? "unnamed";

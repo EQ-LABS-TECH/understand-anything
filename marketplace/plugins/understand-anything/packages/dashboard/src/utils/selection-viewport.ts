@@ -28,3 +28,34 @@ export function shouldRefitAfterSelectionCleared(
     && previous.layerFilterKey === current.layerFilterKey
     && previous.nodeTypeFilterKey === current.nodeTypeFilterKey;
 }
+
+export interface SelectionViewportEdge {
+  source: string;
+  target: string;
+}
+
+/**
+ * A selected file is framed together with its directly connected visible
+ * nodes. Other node types retain the single-node focus behavior.
+ */
+export function getSelectionFitNodeIds(
+  selectedNodeId: string | null,
+  selectedNodeType: string | undefined,
+  edges: readonly SelectionViewportEdge[],
+  visibleNodeIds?: ReadonlySet<string>,
+): string[] {
+  if (!selectedNodeId) return [];
+
+  const related = new Set<string>([selectedNodeId]);
+  if (selectedNodeType !== "file") return [...related];
+
+  for (const edge of edges) {
+    if (edge.source === selectedNodeId && (!visibleNodeIds || visibleNodeIds.has(edge.target))) {
+      related.add(edge.target);
+    } else if (edge.target === selectedNodeId && (!visibleNodeIds || visibleNodeIds.has(edge.source))) {
+      related.add(edge.source);
+    }
+  }
+
+  return [...related];
+}
