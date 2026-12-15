@@ -230,24 +230,24 @@ interface AnalyzerPlugin {
 8. Dashboard: Code viewer with Monaco Editor
 
 ### Phase 2: Intelligence
-9. Natural language search across graph nodes
-10. Skill: `/understand-chat` — terminal Q&A
-11. Dashboard: Chat panel with context-aware Q&A
-12. Staleness detection + incremental updates
-13. Layer auto-detection (group nodes into logical layers)
+1. Natural language search across graph nodes
+2. Skill: `/understand-chat` — terminal Q&A
+3. Dashboard: Chat panel with context-aware Q&A
+4. Staleness detection + incremental updates
+5. Layer auto-detection (group nodes into logical layers)
 
 ### Phase 3: Learn Mode
-14. Tour generation — guided project walkthrough
-15. Contextual explanations — click-to-explain
-16. Language-specific lessons in context of the user's code
-17. Persona modes (non-technical / junior / experienced)
+1. Tour generation — guided project walkthrough
+2. Contextual explanations — click-to-explain
+3. Language-specific lessons in context of the user's code
+4. Persona modes (non-technical / junior / experienced)
 
 ### Phase 4: Advanced
-18. Skill: `/understand-diff` — PR/diff analysis
-19. Skill: `/understand-explain` — deep-dive on specific files
-20. Skill: `/understand-onboard` — onboarding guide generation
-21. Community plugin system
-22. Embedding-based semantic search (optional enhancement)
+1. Skill: `/understand-diff` — PR/diff analysis
+2. Skill: `/understand-explain` — deep-dive on specific files
+3. Skill: `/understand-onboard` — onboarding guide generation
+4. Community plugin system
+5. Embedding-based semantic search (optional enhancement)
 
 ---
 
