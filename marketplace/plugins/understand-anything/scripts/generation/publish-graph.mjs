@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
-import { resolve, basename } from "node:path";
+import { resolve, basename, dirname, join } from "node:path";
+import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { publishGeneration, pruneGenerations } from "@understand-anything/core";
+import { publishGeneration, pruneGenerations, loadLatestGeneration, compareGenerations } from "@understand-anything/core";
 
 function git(args, cwd) {
   try {
@@ -36,6 +37,7 @@ function repositoryIdentity(projectRoot) {
 const projectRoot = resolve(process.env.UA_PROJECT_ROOT ?? process.env.GITHUB_WORKSPACE ?? process.cwd());
 const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowledge-graph.json");
 const graph = JSON.parse(await readFile(graphPath, "utf8"));
+const previousGeneration = loadLatestGeneration(projectRoot);
 const completedAt = new Date().toISOString();
 const trigger = process.env.GITHUB_EVENT_NAME ?? "manual";
 if (!["push", "workflow_dispatch", "schedule", "manual"].includes(trigger)) {
@@ -60,6 +62,44 @@ const manifest = publishGeneration(projectRoot, graph, {
   completedAt,
 });
 
+
+const generationDiff = previousGeneration
+  ? compareGenerations(projectRoot, previousGeneration.manifest.generationId, manifest.generationId)
+  : null;
+const changedNodeIds = generationDiff
+  ? [...generationDiff.nodes.added, ...generationDiff.nodes.changed].sort()
+  : [];
+const changedSet = new Set(changedNodeIds);
+const currentNodeIds = new Set(graph.nodes.map((node) => node.id));
+const affectedNodeIds = new Set();
+for (const edge of graph.edges) {
+  if (changedSet.has(edge.source) && currentNodeIds.has(edge.target)) affectedNodeIds.add(edge.target);
+  if (changedSet.has(edge.target) && currentNodeIds.has(edge.source)) affectedNodeIds.add(edge.source);
+}
+for (const id of changedSet) affectedNodeIds.delete(id);
+const diffOverlay = {
+  version: "1.0.0",
+  baseCommitSha: previousGeneration?.manifest.commitSha ?? null,
+  commitSha: manifest.commitSha,
+  generatedAt: completedAt,
+  changedNodeIds,
+  affectedNodeIds: [...affectedNodeIds].sort(),
+};
+const uaDirectory = dirname(graphPath);
+const serializedOverlay = JSON.stringify(diffOverlay, null, 2) + "\n";
+writeFileSync(join(uaDirectory, "diff-overlay.json"), serializedOverlay, "utf8");
+writeFileSync(
+  join(uaDirectory, "generations", manifest.generationId, "diff-overlay.json"),
+  serializedOverlay,
+  "utf8",
+);
+process.stdout.write(JSON.stringify({
+  diff: {
+    baseCommitSha: diffOverlay.baseCommitSha,
+    changedNodeCount: diffOverlay.changedNodeIds.length,
+    affectedNodeCount: diffOverlay.affectedNodeIds.length,
+  },
+}, null, 2) + "\n");
 const retention = Number.parseInt(process.env.UA_GENERATION_RETENTION ?? "50", 10);
 const warnings = [];
 let removed = [];
