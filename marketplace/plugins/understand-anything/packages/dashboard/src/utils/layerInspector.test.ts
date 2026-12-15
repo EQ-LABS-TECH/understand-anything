@@ -53,10 +53,37 @@ describe("buildLayerInspectorData", () => {
     expect(result.typeCounts.reduce((sum, item) => sum + item.count, 0)).toBe(2);
   });
 
-  it("returns no type percentages for an empty or unresolved layer", () => {
+  it("counts files in the layer and nested classes/functions in their files", () => {
+    const result = buildLayerInspectorData(
+      { ...layer, nodeIds: ["file-a", "file-b"] },
+      graph(
+        [
+          node("file-a", "file"),
+          node("file-b", "file"),
+          node("class-a", "class"),
+          node("method-a", "function"),
+          node("function-a", "function"),
+          node("nested-class", "class"),
+          node("outside-class", "class"),
+        ],
+        [
+          { source: "file-a", target: "class-a", type: "contains", direction: "forward", weight: 1 },
+          { source: "class-a", target: "method-a", type: "contains", direction: "forward", weight: 1 },
+          { source: "file-a", target: "function-a", type: "contains", direction: "forward", weight: 1 },
+          { source: "file-b", target: "nested-class", type: "contains", direction: "forward", weight: 1 },
+          { source: "outside-class", target: "method-a", type: "contains", direction: "forward", weight: 1 },
+        ],
+      ),
+    );
+
+    expect(result.contentCounts).toEqual({ files: 2, classes: 2, functions: 2 });
+  });
+
+  it("returns zero content counts for an empty or unresolved layer", () => {
     const result = buildLayerInspectorData(layer, graph([]));
     expect(result.nodes).toEqual([]);
     expect(result.typeCounts).toEqual([]);
+    expect(result.contentCounts).toEqual({ files: 0, classes: 0, functions: 0 });
     expect(result.relationships).toEqual([]);
   });
 
