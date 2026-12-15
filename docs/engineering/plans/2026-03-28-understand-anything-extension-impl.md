@@ -265,7 +265,7 @@ export const EdgeTypeSchema = z.enum([
 ]);
 ```
 
-2. Update `NODE_TYPE_ALIASES` (line 13-22) — add new aliases:
+1. Update `NODE_TYPE_ALIASES` (line 13-22) — add new aliases:
 ```typescript
 export const NODE_TYPE_ALIASES: Record<string, string> = {
   func: "function", fn: "function", method: "function",
@@ -283,7 +283,7 @@ export const NODE_TYPE_ALIASES: Record<string, string> = {
 };
 ```
 
-3. Update `EDGE_TYPE_ALIASES` (line 25-39) — add new aliases:
+2. Update `EDGE_TYPE_ALIASES` (line 25-39) — add new aliases:
 ```typescript
 // Add these entries:
   describes: "documents",
@@ -299,7 +299,7 @@ export const NODE_TYPE_ALIASES: Record<string, string> = {
   defines: "defines_schema",
 ```
 
-4. Update `GraphNodeSchema` (line 267-277) — extend type enum:
+3. Update `GraphNodeSchema` (line 267-277) — extend type enum:
 ```typescript
 export const GraphNodeSchema = z.object({
   id: z.string(),
