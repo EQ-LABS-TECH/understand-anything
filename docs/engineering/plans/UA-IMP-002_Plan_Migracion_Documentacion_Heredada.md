@@ -67,6 +67,7 @@ La clasificación no se deduce únicamente del nombre, idioma o directorio. Debe
 - Se restauraron los nueve README heredados al contenido previo a su modificación accidental. Después se revisaron las ocho traducciones de `READMEs/`, se consolidó el contenido útil en el README principal en español y se retiraron las copias traducidas obsoletas.
 - Se migraron los registros de evidencia incremental a `UA-VAL-001` y `UA-CON-002`, y se retiraron los originales en inglés.
 - Se migraron el diagnóstico de distribución y el manifiesto de cierre a `UA-ARC-005` y `UA-IMP-003`, respectivamente; se retiraron las rutas heredadas de `docs/implementacion/`.
+- Se consolidaron los diseños y planes fechados de `docs/engineering/` en `UA-IMP-004` y en los documentos UA de arquitectura, contratos, operación y validación; se retiraron 39 archivos históricos del árbol de trabajo sin reescribir el historial Git.
 
 Estos cambios no equivalen a la migración completa.
 
