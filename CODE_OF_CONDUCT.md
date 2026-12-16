@@ -23,8 +23,8 @@ Este código se aplica a todos los espacios vinculados al proyecto: incidencias,
 
 ## Informar una infracción
 
-Si observas una conducta contraria a este código, informa a los mantenedores mediante un canal privado disponible en el repositorio o utiliza el mecanismo de denuncia privada de GitHub: https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam.
+Si observas una conducta contraria a este código, informa a los mantenedores mediante un canal privado disponible en el repositorio o utiliza el mecanismo de denuncia privada de GitHub: [documentación de GitHub para denunciar abuso o spam](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
 
 Los mantenedores revisarán los informes y determinarán las medidas apropiadas. Los reportes se tratarán con confidencialidad en la medida de lo posible.
 
-Este documento se inspira en los principios del Contributor Covenant: https://www.contributor-covenant.org/, sin reproducirlo literalmente.
+Este documento se inspira en los principios del Contributor Covenant: [Contributor Covenant](https://www.contributor-covenant.org/), sin reproducirlo literalmente.

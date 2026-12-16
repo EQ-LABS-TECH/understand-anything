@@ -4,7 +4,7 @@ Gracias por ayudar a proteger Understand Anything mediante la divulgación respo
 
 ## Canal de reporte
 
-Utiliza el mecanismo de reporte privado de vulnerabilidades de GitHub para este repositorio: https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability.
+Utiliza el mecanismo de reporte privado de vulnerabilidades de GitHub para este repositorio: [guía de GitHub para reportar vulnerabilidades de forma privada](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability).
 
 Si el reporte privado no está disponible, abre una incidencia ordinaria con el título security: descripción breve, sin incluir detalles de explotación. Los mantenedores indicarán un canal privado para continuar.
 

@@ -99,7 +99,7 @@ source_type = "local"
 
 Reinicia ChatGPT Desktop, abre Plugins e instala Understand Anything desde el marketplace configurado.
 
-**Instalación en un workspace:** una persona administradora puede importar el marketplace desde Admin → Plugins → Add → Import marketplace. Utiliza como origen https://github.com/EQ-LABS-TECH/understand-anything y como ruta . (directorio que contiene .agents/plugins/marketplace.json).
+**Instalación en un workspace:** una persona administradora puede importar el marketplace desde Admin → Plugins → Add → Import marketplace. Utiliza como origen el [repositorio de GitHub](https://github.com/EQ-LABS-TECH/understand-anything) y como ruta . (directorio que contiene .agents/plugins/marketplace.json).
 
 Este formato expone Skills portables. Los hooks y subagentes específicos de otras plataformas no forman parte del formato portable de ChatGPT.
 
