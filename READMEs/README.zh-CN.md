@@ -224,7 +224,8 @@ Cursor 从 `~/.cursor/plugins/local/` 加载本地插件。将此仓库中 仓�
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything
+copilot plugin marketplace add EQ-LABS-TECH/understand-anything
+copilot plugin install understand-anything@understand-anything
 ```
 
 ### Kiro CLI / IDE
@@ -273,7 +274,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | 产品 | 环境 | 状态 | 安装方式 |
 |---|---|---|---|
 | Copilot | VS Code | 支持 | 从仓库根目录安装 |
-| Copilot | Copilot CLI | 支持 | Plugin install |
+| Copilot | Copilot CLI | 支持 | Plugin install | Marketplace: `understand-anything@understand-anything` 
 
 #### 其他支持的平台
 
