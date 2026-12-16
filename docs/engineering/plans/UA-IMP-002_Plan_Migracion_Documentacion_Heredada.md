@@ -22,7 +22,7 @@ La inspección del árbol remoto después de la primera migración identificó 1
 
 | Área | Archivos | Tratamiento |
 | --- | ---: | --- |
-| Raíz del repositorio | 5 | Revisar como documentación de gobierno y entrada del proyecto; conservar nombres reservados de plataforma cuando corresponda. |
+| Raíz y plantillas de GitHub | 5 | Documentación de gobierno y entrada del proyecto, traducida y alineada. |
 | `READMEs/` | 0 | Las ocho traducciones heredadas se revisaron y retiraron después de consolidar el contenido útil en el README propio en español. |
 | `docs/` fuera de ingeniería | 4 | Procedimiento de benchmark y evidencias UA de validación. |
 | `docs/engineering/` | 22 | Norma, planes UA y especificaciones UA vigentes; 39 planes/especificaciones fechados se retiraron tras consolidar su contenido útil. |
