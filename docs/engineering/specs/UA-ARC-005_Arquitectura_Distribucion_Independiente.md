@@ -1,7 +1,7 @@
 ---
 id: UA-ARC-005
 title: Arquitectura de distribución independiente
-version: 1.1.0
+version: 1.2.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-04
@@ -393,7 +393,7 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 ### 9.14 ChatGPT y Grok Build como plataformas objetivo
 
 - Se incorpora un manifiesto portátil Agent Plugins en `marketplace/plugins/understand-anything/plugin.json`, junto a la implementación compartida. El formato estándar descubre las Skills del directorio `skills/` sin duplicarlas.
-- Se incorpora el marketplace local del repositorio en `.agents/plugins/marketplace.json`; la ruta del plugin es relativa a la raíz seleccionada del marketplace (`.`). En clientes de escritorio, el marketplace local se configura en `~/.codex/config.toml` con `source_type = "local"` y una ruta absoluta a la raíz del repositorio. Para importación administrada desde GitHub, el administrador selecciona el repositorio y establece Path = `.`.
+- Se incorpora el marketplace local del repositorio en `.agents/plugins/marketplace.json`; su `source.path` apunta a `./marketplace/plugins/understand-anything`, relativo a la raíz del repositorio. ChatGPT Desktop descubre el marketplace del repositorio; para Codex CLI se registra con `codex plugin marketplace add <owner/repo> [--ref ...]` o con `codex plugin marketplace add .` desde la copia local. `.codex/config.toml` controla la habilitación del plugin por repositorio, no define el catálogo del marketplace. Para importación administrada desde GitHub, el administrador selecciona el repositorio y establece Path = `.`.
 - El paquete portable usa el manifiesto raíz `plugin.json` y descubre las Skills desde `skills/`. El plugin de Understand Anything no incluye `mcp.json`, hooks ni subagentes; su servidor MCP se distribuye como paquete npm separado. Agent Plugins permite MCP opcional, pero no se declara en este paquete.
 - ChatGPT Desktop admite marketplaces de repositorio en `.agents/plugins/marketplace.json` y el formato heredado `.claude-plugin/marketplace.json`; el marketplace personal se declara en `~/.agents/plugins/marketplace.json`. Codex CLI registra marketplaces con `codex plugin marketplace add` y abre el navegador con `/plugins`.
 - ChatGPT Work requiere que el plugin esté instalado y habilitado en el workspace. Las tareas cloud no ejecutan hooks de ciclo de vida del plugin; Work sincronizado admite únicamente hooks MCP definidos por administradores.

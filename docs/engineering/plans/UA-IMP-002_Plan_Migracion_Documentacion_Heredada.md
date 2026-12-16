@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-002
 title: Plan de auditoría y migración de documentación heredada
-version: 0.4.0
+version: 0.5.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
