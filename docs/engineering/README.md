@@ -121,6 +121,8 @@ Los manifiestos de migración, listas de verificación de ramas y registros de c
 - [UA-ARC-008 — Arquitectura de análisis de bases de conocimiento](specs/UA-ARC-008_Arquitectura_Bases_Conocimiento.md)
 - [UA-ARC-009 — Arquitectura de visualización, layout y temas](specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md)
 - [UA-ARC-010 — Arquitectura de procesamiento semántico por lotes](specs/UA-ARC-010_Arquitectura_Procesamiento_Semantico_Lotes.md)
+- [UA-ARC-011 — Arquitectura de integración con Figma](specs/UA-ARC-011_Arquitectura_Integracion_Figma.md)
+- [UA-CON-004 — Contrato de resultados de análisis no soportados](specs/UA-CON-004_Contrato_Resultados_Analisis_No_Soportados.md)
 - [UA-CON-003 — Contrato de exclusión de archivos del análisis](specs/UA-CON-003_Contrato_Exclusion_Archivos.md)
 - [UA-CON-001 — Contrato de filtros y navegación del grafo](specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md)
 - [UA-CON-002 — Contrato de protección de símbolos en análisis incremental](specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md)

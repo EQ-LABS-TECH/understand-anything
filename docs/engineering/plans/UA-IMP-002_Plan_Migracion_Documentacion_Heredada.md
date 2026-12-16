@@ -72,7 +72,7 @@ Estos cambios no equivalen a la migración completa.
 
 ## 6. Pendientes de auditoría
 
-- [ ] Revisar y adaptar los planes históricos restantes de `docs/engineering/`; se han consolidado los diseños de lenguajes, dominio, conocimiento, exclusión, visualización y procesamiento por lotes en `UA-ARC-006` a `UA-ARC-010` y `UA-CON-003`.
+- [ ] Revisar y adaptar los planes históricos restantes de `docs/engineering/`; se han consolidado los diseños de lenguajes, dominio, conocimiento, exclusión, visualización, lotes, Figma y resultados no soportados en `UA-ARC-006` a `UA-ARC-011` y `UA-CON-003` a `UA-CON-004`.
 - [x] Evaluar `docs/implementacion/`; migrar el contrato de distribución a `UA-ARC-005` y el manifiesto de cierre a `UA-IMP-003`.
 - [x] Migrar los documentos de auditoría incremental a `UA-VAL-001` y `UA-CON-002`; conservar el informe de auditoría como registro histórico y el contrato como referencia vigente.
 - [x] Migrar la guía de benchmark a `UA-RUN-001` y la muestra histórica a `UA-VAL-002`, conservando métricas, digests y limitaciones.
