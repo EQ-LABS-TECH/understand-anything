@@ -227,7 +227,8 @@ VS Codeで **Chat: Install Plugin from Source** を実行し、このリポジ�
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything
+copilot plugin marketplace add EQ-LABS-TECH/understand-anything
+copilot plugin install understand-anything@understand-anything
 ```
 
 ### Kiro CLI / IDE
@@ -276,7 +277,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | 製品 | 環境 | ステータス | インストール方法 |
 |---|---|---|---|
 | Copilot | VS Code | サポート | リポジトリのルートからインストール |
-| Copilot | Copilot CLI | サポート | Plugin install |
+| Copilot | Copilot CLI | サポート | Plugin install | Marketplace: `understand-anything@understand-anything` 
 
 #### その他の対応プラットフォーム
 
