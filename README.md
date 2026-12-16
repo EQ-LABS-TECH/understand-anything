@@ -156,6 +156,15 @@ La instalación para Terminal UI proporciona Skills; no instala el paquete compl
 
 Registra el marketplace del repositorio e instala el plugin:
 
+Para probar los cambios de la rama de trabajo:
+
+~~~powershell
+copilot plugin marketplace add EQ-LABS-TECH/understand-anything#feat/diff-explorer-filters
+copilot plugin install understand-anything@understand-anything
+~~~
+
+Después de integrar esos cambios en main, el origen puede registrarse sin el sufijo de rama:
+
 ~~~powershell
 copilot plugin marketplace add EQ-LABS-TECH/understand-anything
 copilot plugin install understand-anything@understand-anything
