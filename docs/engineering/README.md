@@ -99,6 +99,10 @@ Los planes registran el contexto de implementación existente en el momento de s
 
 Los manifiestos de migración, listas de verificación de ramas y registros de cierre que identifican un repositorio fuente o un destino de integración específico son registros operativos, no especificaciones de ingeniería portables. Deben mantenerse fuera de este directorio y no deben utilizarse como requisitos previos al integrar el proyecto en otro repositorio.
 
+## Procedimientos operativos
+
+- [UA-RUN-001 — Procedimiento de benchmark para monorepositorios grandes](../benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md)
+
 ## Planes de implementación identificados
 
 - [UA-IMP-001 — Plan de implementación de la exploración global de símbolos](plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md)

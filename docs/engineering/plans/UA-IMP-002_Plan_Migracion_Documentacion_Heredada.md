@@ -75,7 +75,7 @@ Estos cambios no equivalen a la migración completa.
 - [ ] Revisar y adaptar los planes históricos de implementación y especificaciones de `docs/engineering/` (incluido el contenido y las referencias de `UA-IMP-001`).
 - [x] Evaluar `docs/implementacion/`; migrar el contrato de distribución a `UA-ARC-005` y el manifiesto de cierre a `UA-IMP-003`.
 - [x] Migrar los documentos de auditoría incremental a `UA-VAL-001` y `UA-CON-002`; conservar el informe de auditoría como registro histórico y el contrato como referencia vigente.
-- [ ] Revisar los benchmarks y preservar los datos reproducibles que sigan siendo útiles.
+- [x] Migrar la guía de benchmark a `UA-RUN-001` y la muestra histórica a `UA-VAL-002`, conservando métricas, digests y limitaciones.
 - [x] Adaptar el README principal al proyecto EQ-LABS-TECH y traducir las políticas de contribución, conducta y seguridad; revisar la plantilla de PR.
 - [ ] Revisar la documentación editorial de `homepage/`.
 - [ ] Auditar los 12 agentes, las Skills y sus instrucciones de ejecución.
