@@ -63,16 +63,27 @@ La configuración incluye presetId, accentId y headingFont. Los cinco presets in
 
 theme-engine aplica los colores base, los colores de acento, los valores derivados, el atributo data-theme y la fuente de encabezados mediante propiedades CSS. Los cambios se reflejan sin recargar el dashboard.
 
-## 6. Persistencia y alcance
+## 6. Modos de persona
+
+El dashboard expone tres modos mediante PersonaSelector y el estado persona del store:
+
+- **Vista general (non-technical):** reduce el detalle estructural y desactiva operaciones de exploración de clases/funciones que no corresponden a esta vista.
+- **Aprendizaje (junior):** prioriza LearnPanel y los recorridos guiados, manteniendo el inspector contextual.
+- **Análisis profundo (experienced):** prioriza la exploración técnica, el inspector contextual y el visor de código.
+
+El cambio de persona es estado de presentación. No modifica el grafo persistido. Cuando el filtro de persona altera los nodos visibles, las cachés de layout dependientes de la topología deben invalidarse.
+
+## 7. Persistencia y alcance
 
 Las preferencias de tema del navegador se guardan localmente y no modifican meta.json ni el grafo. meta.json puede proporcionar un tema inicial para el proyecto, pero no debe sobrescribir una preferencia explícita guardada por la persona usuaria.
 
 Las posiciones de layout y las cachés de cálculo son estado de presentación. No constituyen cambios semánticos del grafo.
 
-## 7. Fuentes de implementación y pruebas
+## 8. Fuentes de implementación y pruebas
 
 - Reparación ELK: packages/dashboard/src/utils/elk-layout.ts.
 - Vigencia de resultados asíncronos: packages/dashboard/src/utils/layout-run.ts y stage2-layout.ts.
+- Selector de persona: packages/dashboard/src/components/PersonaSelector.tsx y packages/dashboard/src/store.ts.
 - Presets: packages/dashboard/src/themes/presets.ts.
 - Persistencia de tema: packages/dashboard/src/themes/ThemeContext.tsx.
 - Aplicación de tokens: packages/dashboard/src/themes/theme-engine.ts.

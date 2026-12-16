@@ -13,7 +13,7 @@ El proyecto combina análisis estático con modelos de lenguaje. Se distribuye c
 - **Grafo estructural:** explora archivos, funciones, clases, módulos, dependencias y relaciones.
 - **Conocimiento de dominio:** representa dominios, flujos y pasos de procesos de negocio.
 - **Bases de conocimiento:** analiza colecciones de Markdown, wikis y notas para descubrir entidades y relaciones.
-- **Búsqueda y navegación:** localiza nodos por nombre o significado y recorre sus conexiones.
+- **Búsqueda y navegación:** localiza nodos por texto y relaciones; la búsqueda semántica está disponible cuando se proporcionan embeddings.
 - **Recorridos guiados:** genera explicaciones ordenadas para comprender la arquitectura.
 - **Análisis de diferencias:** identifica elementos modificados y áreas afectadas por cambios.
 - **Explicaciones y onboarding:** ofrece explicaciones de componentes y guías para nuevos integrantes.
