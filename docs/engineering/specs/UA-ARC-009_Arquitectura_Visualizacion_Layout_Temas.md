@@ -67,9 +67,9 @@ theme-engine aplica los colores base, los colores de acento, los valores derivad
 
 El dashboard expone tres modos mediante PersonaSelector y el estado persona del store:
 
-- **Vista general (non-technical):** reduce el detalle estructural y desactiva operaciones de exploración de clases/funciones que no corresponden a esta vista.
-- **Aprendizaje (junior):** prioriza LearnPanel y los recorridos guiados, manteniendo el inspector contextual.
-- **Análisis profundo (experienced):** prioriza la exploración técnica, el inspector contextual y el visor de código.
+- **Vista general (non-technical):** fuerza el nivel de detalle a archivo, desactiva la vista de funciones dentro de clases y cierra la vista global de símbolos. No modifica los nodos del grafo persistido.
+- **Aprendizaje (junior):** activa el modo de aprendizaje y muestra LearnPanel en la barra lateral. Si hay un nodo seleccionado, NodeInfo sigue apareciendo y LearnPanel se muestra debajo; sin nodo seleccionado, LearnPanel sustituye ProjectOverview.
+- **Análisis profundo (experienced):** conserva la navegación técnica estándar. No activa LearnPanel por sí mismo; NodeInfo aparece cuando hay un nodo seleccionado y ProjectOverview cuando no hay selección.
 
 El cambio de persona es estado de presentación. No modifica el grafo persistido. Cuando el filtro de persona altera los nodos visibles, las cachés de layout dependientes de la topología deben invalidarse.
 
