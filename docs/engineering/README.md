@@ -101,7 +101,7 @@ Los manifiestos de migración, listas de verificación de ramas y registros de c
 
 ## Planes de implementación identificados
 
-- [UA-IMP-001 — Plan de implementación de la exploración global de símbolos](plans/UA-IMP-001_Global_Symbol_Exploration_Implementation_Plan.md)
+- [UA-IMP-001 — Plan de implementación de la exploración global de símbolos](plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md)
 - [UA-IMP-002 — Plan de auditoría y migración de documentación heredada](plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md)
 - [UA-IMP-003 — Plan de cierre y migración a TP-MONOREPO](plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md)
 

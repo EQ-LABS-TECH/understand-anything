@@ -72,7 +72,7 @@ Estos cambios no equivalen a la migración completa.
 
 ## 6. Pendientes de auditoría
 
-- [ ] Revisar y adaptar los planes históricos de implementación y especificaciones de `docs/engineering/`.
+- [ ] Revisar y adaptar los planes históricos de implementación y especificaciones de `docs/engineering/` (incluido el contenido y las referencias de `UA-IMP-001`).
 - [x] Evaluar `docs/implementacion/`; migrar el contrato de distribución a `UA-ARC-005` y el manifiesto de cierre a `UA-IMP-003`.
 - [x] Migrar los documentos de auditoría incremental a `UA-VAL-001` y `UA-CON-002`; conservar el informe de auditoría como registro histórico y el contrato como referencia vigente.
 - [ ] Revisar los benchmarks y preservar los datos reproducibles que sigan siendo útiles.
