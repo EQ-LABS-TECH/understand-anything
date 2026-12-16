@@ -14,5 +14,8 @@
     "architecture",
     "onboarding",
     "dashboard"
-  ]
+  ],
+  "network": {
+    "hosts": ["api.figma.com"]
+  }
 }

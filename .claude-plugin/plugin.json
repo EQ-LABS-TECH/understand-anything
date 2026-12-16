@@ -16,5 +16,21 @@
     "dashboard"
   ],
   "skills": "./marketplace/plugins/understand-anything/skills/",
-  "agents": "./marketplace/plugins/understand-anything/agents/"
+  "agents": [
+    "./marketplace/plugins/understand-anything/agents/architecture-analyzer.md",
+    "./marketplace/plugins/understand-anything/agents/article-analyzer.md",
+    "./marketplace/plugins/understand-anything/agents/assemble-reviewer.md",
+    "./marketplace/plugins/understand-anything/agents/code-lesson-writer.md",
+    "./marketplace/plugins/understand-anything/agents/container-namer.md",
+    "./marketplace/plugins/understand-anything/agents/design-analyzer.md",
+    "./marketplace/plugins/understand-anything/agents/domain-analyzer.md",
+    "./marketplace/plugins/understand-anything/agents/file-analyzer.md",
+    "./marketplace/plugins/understand-anything/agents/graph-reviewer.md",
+    "./marketplace/plugins/understand-anything/agents/knowledge-graph-guide.md",
+    "./marketplace/plugins/understand-anything/agents/project-scanner.md",
+    "./marketplace/plugins/understand-anything/agents/tour-builder.md"
+  ],
+  "network": {
+    "hosts": ["api.figma.com"]
+  }
 }
