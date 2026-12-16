@@ -261,23 +261,86 @@ En Windows PowerShell:
 
 El instalador conserva por defecto los enlaces globales compartidos por varias plataformas. Para eliminarlos intencionalmente se requiere configurar UA_FORCE_UNINSTALL_SHARED=1.
 
-## Matriz de plataformas y estado de verificación
+### Platform Compatibility
 
-La existencia de un destino en los instaladores demuestra que el repositorio declara ese destino; no demuestra por sí sola una instalación funcional en cada versión de cada producto.
+La tabla refleja los destinos declarados por `install.sh` y `install.ps1`; no demuestra por sí sola una instalación funcional en cada versión de cada producto.
 
-| Proveedor | Plataforma / entorno | Estado de evidencia |
+- Supported `<platform>` values: `gemini`, `grok`, `codex`, `opencode`, `pi`, `openclaw`, `antigravity`, `vibe`, `vscode`, `hermes`, `cline`, `kimi`, `trae`, `trae-cn`, `nanobot`, `kiro`, `devin`.
+
+Para instalar una plataforma desde la raíz del repositorio:
+
+~~~bash
+./install.sh <platform>
+~~~
+
+En Windows PowerShell:
+
+~~~powershell
+.\install.ps1 <platform>
+~~~
+
+El instalador remoto está disponible en [install.sh](https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.sh) y [install.ps1](https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/install.ps1).
+
+| Plataforma | Comando | Destino / modalidad |
 | --- | --- | --- |
-| OpenAI | ChatGPT Desktop / Work | Formato portable y rutas documentadas; validación de instalación pendiente. |
-| OpenAI | Codex CLI | Destino global declarado; validación específica pendiente. |
-| Google | Gemini CLI | Ruta global ~/.agents/skills/ admitida oficialmente; validación específica pendiente. |
-| Google | Antigravity App, CLI e IDE | Ruta global ~/.gemini/config/skills/ documentada oficialmente; validación específica pendiente. |
-| xAI | Grok Build — Agents Window | Manifiesto .cursor-plugin/plugin.json reconocido; validación específica pendiente. |
-| xAI | Grok Build — Terminal UI | Destino global ~/.agents/skills/ documentado; validación específica pendiente. |
-| Anthropic | Claude Code | Instalación CLI confirmada. |
-| Microsoft | Copilot CLI | Instalación desde marketplace confirmada en feat/diff-explorer-filters. |
-| Microsoft | VS Code Copilot | Instalación desde origen y formato de manifiesto documentados; validación específica pendiente. |
-| Devin | Plugin y Skills | Plugin válido; subagentes limitados a sesiones locales CLI/Desktop. |
-| Otros | Cursor, OpenCode, OpenClaw, Pi, Vibe, Hermes, Cline, KIMI, Trae, Trae CN, Nanobot y Kiro | Destinos declarados; verificación específica pendiente. |
+| Gemini CLI | `install.sh gemini` | `~/.agents/skills/` |
+| Grok Build — Terminal UI | `install.sh grok` | `~/.agents/skills/` |
+| Codex CLI | `install.sh codex` | `~/.agents/skills/` |
+| OpenCode | `install.sh opencode` | `~/.agents/skills/` |
+| Pi | `install.sh pi` | `~/.agents/skills/` |
+| OpenClaw | `install.sh openclaw` | `~/.openclaw/skills/` |
+| Antigravity | `install.sh antigravity` | `~/.gemini/config/skills/` |
+| Vibe | `install.sh vibe` | `~/.vibe/skills/` |
+| VS Code Copilot | `install.sh vscode` | `~/.copilot/skills/` |
+| Hermes | `install.sh hermes` | `~/.hermes/skills/` |
+| Cline | `install.sh cline` | `~/.cline/skills/` |
+| KIMI | `install.sh kimi` | `~/.kimi-code/skills/` |
+| Trae | `install.sh trae` | `~/.trae/skills/` |
+| Trae CN | `install.sh trae-cn` | `~/.trae-cn/skills/` |
+| Nanobot | `install.sh nanobot` | `~/.nanobot/workspace/skills/` |
+| Kiro | `install.sh kiro` | `~/.kiro/skills/` y agente Kiro |
+| Devin (solo Skills) | `install.sh devin` | `~/.agents/skills/` |
+
+El instalador conserva por defecto los enlaces globales compartidos por varias plataformas. Para eliminarlos intencionalmente se requiere configurar `UA_FORCE_UNINSTALL_SHARED=1`.
+
+### Platform Compatibility by Provider
+
+La disponibilidad depende del producto y del entorno. La presencia de una fila indica el mecanismo de integración documentado, no una validación funcional automática.
+
+#### OpenAI
+
+| Producto | Entorno | Integración |
+| --- | --- | --- |
+| ChatGPT | Desktop | Marketplace de repositorio y Agent Plugin portable; validación funcional pendiente. |
+| ChatGPT | Work | Importación administrada del marketplace; validación funcional pendiente. |
+| OpenAI | Codex CLI | Plugin marketplace y Agent Skills; validación específica pendiente. |
+
+#### Google
+
+| Producto | Entorno | Integración |
+| --- | --- | --- |
+| Gemini | Gemini CLI | Agent Skills globales. |
+| Gemini | Antigravity (IDE) | Agent Skills en el directorio global de Antigravity. |
+
+#### xAI
+
+| Producto | Entorno | Integración |
+| --- | --- | --- |
+| Grok Build — Agents Window | Editor de escritorio | Plugin local con manifiesto `.cursor-plugin`. |
+| Grok Build — Terminal UI | Terminal | Agent Skills globales. |
+
+#### Anthropic
+
+| Producto | Entorno | Integración |
+| --- | --- | --- |
+| Claude | Claude Code | Plugin nativo desde marketplace. |
+
+#### Microsoft
+
+| Producto | Entorno | Integración |
+| --- | --- | --- |
+| GitHub Copilot | Copilot CLI | Plugin desde marketplace. |
+| GitHub Copilot | VS Code | Plugin desde origen y Agent Skills personales. |
 
 El registro detallado, con evidencia y límites de cada plataforma, se mantiene en [UA-VAL-003](docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md). La matriz debe actualizarse únicamente con evidencia reproducible. No se debe cambiar un estado pendiente a validado por la sola existencia de una ruta, manifiesto o entrada en la tabla del instalador.
 
