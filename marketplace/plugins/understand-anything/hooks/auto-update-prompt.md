@@ -1,127 +1,135 @@
-# Auto-Update Knowledge Graph (Internal — Hook-Triggered)
+# Actualización automática del grafo de conocimiento (hook interno)
 
-Incrementally update the knowledge graph after a commit. Do not ask the user for confirmation.
+Actualiza incrementalmente el grafo de conocimiento después de un commit. No solicites confirmación a la persona usuaria.
 
-**Cost rule:** deletion-only, ignored-only, generated-artifact-only, and cosmetic-only updates dispatch no LLM agent. Local structural updates dispatch file-analyzer only for the current files that actually changed structurally. Whole-graph architecture/tour agents run only when the prepared plan requests them.
+**Regla de coste:** las actualizaciones que solo contienen eliminaciones, archivos ignorados, artefactos generados o cambios cosméticos no despachan agentes LLM. Las actualizaciones estructurales locales despachan file-analyzer únicamente para los archivos actuales que realmente cambiaron de estructura. Los agentes de arquitectura y tour para todo el grafo solo se ejecutan cuando el plan preparado los solicita.
 
-## Phase 0 — Pre-flight and deterministic preparation
+## Fase 0: preparación y reconciliación determinista
 
-1. Set `PROJECT_ROOT` to the current working directory. Resolve the data directory once:
+1. Establece PROJECT_ROOT como el directorio de trabajo actual. Resuelve el directorio de datos una sola vez:
 
-   ```bash
+   ~~~bash
    UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .understand-anything || echo .ua)"
-   ```
+   ~~~
 
-2. Require `$UA_DIR/knowledge-graph.json` and `$UA_DIR/meta.json`. If either is missing, report that `/understand` must create a baseline and **STOP**.
-3. Read `gitCommitHash` from meta as `$LAST_COMMIT_HASH`; get `$HEAD_COMMIT` with `git rev-parse HEAD`. If they match, report that the graph is current and **STOP**.
-4. Resolve `$PLUGIN_ROOT` from `$CLAUDE_PLUGIN_ROOT`, then `$DEVIN_PLUGIN_ROOT`, then the parent of the `hooks/` directory containing this prompt file (the path the hook told you to read — this covers Devin plugin installs, whose agent shell has no plugin-root variable), then `$HOME/.understand-anything-plugin`, validating that it contains `skills/understand/prepare-incremental.mjs`. If it cannot be found, report the error and **STOP** without changing metadata.
-5. Ensure core is built, then run the bundled helper with parameterized arguments:
+2. Exige que existan UA_DIR/knowledge-graph.json y UA_DIR/meta.json. Si falta alguno, informa que /understand debe crear una línea base y DETENTE.
+3. Lee gitCommitHash de meta.json como LAST_COMMIT_HASH y obtiene HEAD_COMMIT mediante git rev-parse HEAD. Si coinciden, informa que el grafo está actualizado y DETENTE.
+4. Resuelve PLUGIN_ROOT en este orden: CLAUDE_PLUGIN_ROOT, DEVIN_PLUGIN_ROOT, directorio padre de hooks/ que contiene este archivo (la ruta indicada por el hook; cubre instalaciones Devin sin variable de raíz), y HOME/.understand-anything-plugin. Comprueba que contiene skills/understand/prepare-incremental.mjs. Si no se encuentra, informa el error y DETENTE sin cambiar metadatos.
+5. Asegura que Core esté compilado y ejecuta el helper incluido con argumentos parametrizados:
 
-   ```bash
+   ~~~bash
    node "$PLUGIN_ROOT/skills/understand/prepare-incremental.mjs" \
      "$PROJECT_ROOT" \
      "$LAST_COMMIT_HASH"
-   ```
+   ~~~
 
-   The helper is authoritative for `git diff --name-status -z`, renames, spaces, POSIX normalization, the current scan/ignore rules, structural fingerprints, generated artifacts, and selective import-map refresh. Do not recreate or post-filter its decisions.
-6. Read `$UA_DIR/intermediate/incremental-plan.json`.
+   El helper es la fuente de verdad para git diff --name-status -z, renombrados, espacios, normalización POSIX, reglas actuales de exploración/exclusión, fingerprints estructurales, artefactos generados y actualización selectiva del mapa de imports. No reconstruyas ni filtres sus decisiones.
+6. Lee UA_DIR/intermediate/incremental-plan.json.
 
-   | Action | Required behavior |
+   | Acción | Comportamiento requerido |
    |---|---|
-   | `SKIP` | Run the finalizer below. It advances scan/fingerprint/meta for safe cosmetic or irrelevant changes and intentionally advances nothing for generated-only commits. Report zero tokens spent and **STOP**. |
-   | `PARTIAL_UPDATE` | Continue with targeted analysis. |
-   | `ARCHITECTURE_UPDATE` | Continue with targeted analysis, then rerun architecture and tour. |
-   | `FULL_UPDATE` | Immediately invoke `/understand --full`; do not patch the incremental baseline. |
+   | SKIP | Ejecuta el finalizador. Avanza scan/fingerprints/meta para cambios cosméticos o irrelevantes seguros y no avanza nada para commits que solo cambian artefactos generados. Informa cero tokens consumidos y DETENTE. |
+   | PARTIAL_UPDATE | Continúa con análisis dirigido. |
+   | ARCHITECTURE_UPDATE | Continúa con análisis dirigido y después vuelve a ejecutar arquitectura y tour. |
+   | FULL_UPDATE | Invoca inmediatamente /understand --full; no parches la línea base incremental. |
 
-7. **Resolve the stored output language.** Read `$UA_DIR/config.json`; if it has an `outputLanguage` field, construct `$LANGUAGE_DIRECTIVE` from it using the exact template in `/understand`'s language configuration step (the "Language directive template"). This hook has no user interaction, so the stored preference is the only source — never re-detect. If `config.json` is missing or has no `outputLanguage`, leave `$LANGUAGE_DIRECTIVE` unset and omit it from the lesson dispatch in Phase 3 (the writer treats the directive as optional).
+7. **Resuelve el idioma de salida guardado.** Lee UA_DIR/config.json. Si contiene outputLanguage, construye LANGUAGE_DIRECTIVE con la plantilla exacta del paso de configuración de idioma de /understand. Este hook no interactúa con el usuario; la preferencia guardada es la única fuente. Nunca vuelvas a detectar el idioma. Si config.json no existe o no contiene outputLanguage, deja LANGUAGE_DIRECTIVE sin definir y omítela del despacho de lecciones.
 
-   SKIP finalizer:
+Finalizador para SKIP:
 
-   ```bash
-   node "$PLUGIN_ROOT/skills/understand/finalize-incremental.mjs" "$PROJECT_ROOT"
-   ```
+~~~bash
+node "$PLUGIN_ROOT/skills/understand/finalize-incremental.mjs" "$PROJECT_ROOT"
+~~~
 
-## Phase 1 — Targeted file analysis
+## Fase 1: análisis dirigido de archivos
 
-Read `filesToReanalyze` from the plan. It never contains deleted, ignored, cosmetic, or generated-artifact paths.
+Lee filesToReanalyze del plan. Nunca incluye rutas eliminadas, ignoradas, cosméticas o de artefactos generados.
 
-- If the list is empty, dispatch no agent and create no new batch file. Continue directly to merge; `batch-existing.json` already contains the pruned graph. This covers deletion-only updates at zero token cost.
-- Otherwise compute only changed batches:
+- Si la lista está vacía, no despaches agentes ni crees archivos de lotes. Continúa directamente con la fusión; batch-existing.json ya contiene el grafo depurado. Este es el flujo de eliminaciones sin coste de tokens.
+- Si hay archivos, calcula solo los lotes modificados:
 
-  ```bash
+  ~~~bash
   node "$PLUGIN_ROOT/skills/understand/compute-batches.mjs" "$PROJECT_ROOT" \
     --changed-files="$UA_DIR/intermediate/changed-files.json"
-  ```
+  ~~~
 
-  Dispatch file-analyzer for those batches only, using `agents/file-analyzer.md` and the batch prompt contract from the `/understand` skill. Include `previousSymbols` for each batch's files from `incremental-symbol-baseline.json`: old symbol IDs, names, types, paths, line ranges, and class containment. Existing symbols that still exist must survive significance filtering. Preserve each original batch index in its output filename. Retry a failed dispatch once; if it still fails, **STOP** without running the finalizer or advancing the baseline.
+  Despacha file-analyzer solo para esos lotes, usando agents/file-analyzer.md y el contrato de prompt por lote de la Skill /understand. Incluye previousSymbols para los archivos de cada lote desde incremental-symbol-baseline.json: IDs antiguos, nombres, tipos, rutas, rangos de líneas y contención de clases. Los símbolos existentes que sigan presentes deben superar el filtro de relevancia. Conserva el índice original de cada lote en el nombre de salida. Reintenta una vez un despacho fallido; si vuelve a fallar, DETENTE sin ejecutar el finalizador ni avanzar la línea base.
 
-## Phase 2 — Merge
+## Fase 2: fusión
 
-Run the deterministic merge in both empty and non-empty analyzer cases:
+Ejecuta la fusión determinista tanto si hubo análisis como si la lista estaba vacía:
 
-```bash
+~~~bash
 python "$PLUGIN_ROOT/skills/understand/merge-batch-graphs.py" "$PROJECT_ROOT"
-```
+~~~
 
-It combines `batch-existing.json` with fresh batches and recovers imports from the refreshed `scan-result.json`, including `config:`, `schema:`, `service:`, and other valid whole-file nodes. Require both a successful exit and `$UA_DIR/intermediate/assembled-graph.json`; failed candidates remain on disk for diagnosis.
+Combina batch-existing.json con los lotes nuevos y recupera imports desde scan-result.json actualizado, incluidos config:, schema:, service: y otros nodos válidos de archivo completo. Exige una salida exitosa y la existencia de assembled-graph.json. Los candidatos fallidos permanecen en disco para diagnóstico.
 
-Merge runs `validate-incremental-symbols.mjs`, comparing the preserved old symbols with the candidate and base/current source. Read `incremental-symbol-report.json` for per-file counts, missing IDs/names, and still-present/deleted/unknown classifications. A same-size node set can still have missing symbols. Confirmed deletions are allowed; still-present or unknown omissions block publication.
+La fusión ejecuta validate-incremental-symbols.mjs, que compara los símbolos anteriores preservados con el candidato y el código fuente base/actual. Lee incremental-symbol-report.json para obtener recuentos por archivo, IDs/nombres ausentes y clasificaciones still-present/deleted/unknown. Un conjunto de nodos con el mismo tamaño todavía puede haber perdido símbolos. Las eliminaciones confirmadas se permiten; las omisiones still-present o unknown bloquean la publicación.
 
-Merge also preserves normalized dangling edge candidates from fresh batches in `incremental-edge-candidates.json` before discarding unresolved endpoints. Every successful validation reconciles both endpoint IDs, including first-pass updates without a retry and repairs where omitted symbols return. This evidence excludes `batch-existing.json` and is cleared by fresh preparation.
+La fusión también conserva candidatos de aristas normalizados con extremos pendientes de resolución en incremental-edge-candidates.json antes de descartarlos. Cada validación exitosa reconcilia ambos IDs de extremo, incluso en actualizaciones de primera pasada sin reintento y reparaciones donde reaparecen símbolos omitidos. Esta evidencia excluye batch-existing.json y se limpia en una preparación nueva.
 
-Current endpoint descriptors take precedence over baseline aliases when IDs are reused. Repair defers incoming edges outside the retained batch until their original HEAD identities are matched, preventing a reused ID from attaching an old current-analysis reference to a different symbol.
+Los descriptores actuales de extremos tienen prioridad sobre los alias de la línea base cuando se reutilizan IDs. Durante la reparación, las aristas entrantes se difieren fuera del lote retenido hasta que las identidades originales HEAD se relacionan con los nodos de reemplazo. Así se evita que un ID reutilizado conecte una referencia antigua con otro símbolo.
 
-If the report has `unresolvedFiles`, prepare one targeted symbol retry:
+Si el informe contiene unresolvedFiles, prepara un único reintento dirigido:
 
-```bash
+~~~bash
 node "$PLUGIN_ROOT/skills/understand/prepare-symbol-retry.mjs" "$PROJECT_ROOT"
-```
+~~~
 
-Dispatch only `batches[]` from `incremental-symbol-retry.json`, with the usual file-analyzer prompt and its supplied `files`, `batchIndex`, `batchImportData`, `neighborMap`, `previousSymbols`, and `missingSymbols`. Reanalyze those files completely. The helper preserves other merged results in `batch-0.json`, removes affected nodes and outgoing edges, and clears old numeric shards before repair. Current inbound edges from other files remain candidates until merge reconciles their replacement targets and drops dangling references. Rerun merge after this one repair. Never paste old nodes or semantic edges back into the candidate. The attempt is recorded for the base/head commits, even across repeated prepare calls.
+Despacha únicamente batches[] de incremental-symbol-retry.json, con files, batchIndex, batchImportData, neighborMap, previousSymbols y missingSymbols. Utiliza el prompt habitual de file-analyzer y vuelve a analizar completamente cada archivo afectado. El helper conserva los demás resultados fusionados en batch-0.json, elimina los nodos y aristas salientes afectados y limpia fragmentos numéricos anteriores. Las aristas entrantes actuales de otros archivos permanecen como candidatas hasta que la fusión reconcilie sus destinos de reemplazo y descarte referencias colgantes. Vuelve a ejecutar la fusión después de esta reparación única. Nunca pegues nodos o aristas semánticas antiguas en el candidato. El intento queda registrado para los commits base/head, incluso si se repite prepare.
 
-If the helper, repair dispatch, or second merge fails, **STOP** with diagnostics and leave `knowledge-graph.json`, `fingerprints.json`, and `meta.json` unchanged. Other merge failures without eligible unresolved files also stop immediately.
+Si falla el helper, el despacho de reparación o la segunda fusión, DETENTE con los diagnósticos y deja knowledge-graph.json, fingerprints.json y meta.json sin cambios. Los demás fallos de fusión sin archivos no resueltos elegibles también detienen el proceso.
 
-Languages without a deterministic structural parser (including `.sh`, `.ps1`, and `.bat`) cannot have missing symbols automatically confirmed as deleted. Callables without explicit class containment also require source verification when their IDs/names are unchanged, regardless of whether class nodes were emitted; unverified identities block publication. These cases remain `unknown` and require manual investigation or parser support. Do not use supplemental LLM inspection or regex guesses to waive the gate.
+Los lenguajes sin parser estructural determinista (incluidos .sh, .ps1 y .bat) no pueden confirmar automáticamente símbolos eliminados. Los callables sin contención explícita de clase también requieren verificación de identidad de código fuente cuando sus IDs/nombres no cambian, independientemente de que se hayan emitido nodos de clase. Estos casos permanecen unknown y requieren investigación manual o soporte del parser. No utilices inspección LLM suplementaria ni expresiones regulares para omitir esta puerta de validación.
 
-Do not dispatch assemble-reviewer or graph-reviewer for automatic updates.
+No despaches assemble-reviewer ni graph-reviewer para actualizaciones automáticas.
 
-## Phase 3 — Conditional architecture and tour
+## Fase 3: arquitectura y tour condicionales
 
-- For `PARTIAL_UPDATE`, dispatch neither agent. The finalizer preserves existing layer assignments and tour prose, removes dangling references/empty layers, and assigns new nodes deterministically by directory depth, graph connectivity, then prior layer order.
-- For `ARCHITECTURE_UPDATE`, dispatch architecture-analyzer on the full merged node/edge set, including previous layers for naming stability, and write `$UA_DIR/intermediate/layers.json`. Then dispatch tour-builder and write `$UA_DIR/intermediate/tour.json`. Then normalize the tour deterministically — run `node "$PLUGIN_ROOT/skills/understand/normalize-tour.mjs" "$PROJECT_ROOT"` and use the resulting `$UA_DIR/intermediate/tour.normalized.json` for the lesson dispatch (the finalizer applies the same normalization at save time; hand-written conversion disagrees with it). Before dispatching the lesson writer, delete any stale lesson scratch files left by an interrupted earlier run — `$UA_DIR/intermediate/code-lessons.json`, `code-lessons.detailed.<N>.json`, and `code-lessons.normalized.json` (never touch the served `$UA_DIR/code-lessons.json`). Then dispatch `code-lesson-writer` following the SKILL.md §Code Lessons contract (rebuilt tour, detailed files in bounded batches, language directive) and write the batch outputs, normalized into `$UA_DIR/intermediate/code-lessons.normalized.json` per the SKILL.md Phase 5 rules. Append `$LANGUAGE_DIRECTIVE` to each dispatch prompt when Phase 0 resolved one — without it, a project stored with a non-English `outputLanguage` would get its lessons regenerated in English beside the non-English graph and tour. Lessons are best-effort here: retry a failed batch once, and if any batch still fails leave no staged document, record the warning, and continue — publication (Phase 4) then removes the stale served sidecar instead of leaving lessons for the previous tour.
+- Para PARTIAL_UPDATE, no despaches ninguno de los dos agentes. El finalizador conserva asignaciones de capas y narrativa del tour, elimina referencias colgantes/capas vacías y asigna nodos nuevos de forma determinista por profundidad de directorio, conectividad del grafo y orden previo de capas.
+- Para ARCHITECTURE_UPDATE, despacha architecture-analyzer sobre el conjunto completo de nodos/aristas fusionados e incluye las capas anteriores para mantener nombres estables. Escribe UA_DIR/intermediate/layers.json. Después despacha tour-builder y escribe UA_DIR/intermediate/tour.json. Normaliza el tour de forma determinista ejecutando:
 
-Retry either required agent once. If it still fails, **STOP** without advancing the baseline.
+  ~~~bash
+  node "$PLUGIN_ROOT/skills/understand/normalize-tour.mjs" "$PROJECT_ROOT"
+  ~~~
 
-## Phase 4 — Atomic save and baseline patch
+  Utiliza tour.normalized.json para el despacho de lecciones. Antes de despachar code-lesson-writer, elimina archivos temporales de lecciones obsoletos de una ejecución interrumpida: code-lessons.json, code-lessons.detailed.<N>.json y code-lessons.normalized.json dentro de intermediate. Nunca toques el archivo servido UA_DIR/code-lessons.json.
 
-Run:
+  Despacha code-lesson-writer según el contrato de la sección Code Lessons de SKILL.md: tour reconstruido, archivos detallados en lotes acotados y directiva de idioma. Añade LANGUAGE_DIRECTIVE a cada prompt cuando se haya resuelto en la fase 0; de lo contrario, un proyecto con outputLanguage no inglés podría generar lecciones en inglés junto a un grafo y tour en otro idioma. Las lecciones son best-effort: reintenta una vez cada lote fallido. Si vuelve a fallar, no dejes documento staged, registra la advertencia y continúa. La publicación de la fase 4 eliminará el sidecar servido obsoleto en lugar de conservar lecciones del tour anterior.
 
-```bash
+Reintenta una vez cada agente requerido. Si vuelve a fallar, DETENTE sin avanzar la línea base.
+
+## Fase 4: guardado atómico y actualización de la línea base
+
+Ejecuta:
+
+~~~bash
 node "$PLUGIN_ROOT/skills/understand/finalize-incremental.mjs" "$PROJECT_ROOT"
-```
+~~~
 
-The finalizer performs deterministic graph/layer/tour validation and independently reruns the shared symbol check on the exact graph before writing. It atomically saves `knowledge-graph.json`, patches changed fingerprints while preserving untouched entries, removes deleted fingerprints, and only then writes `meta.json`. A graph-save failure must never advance the fingerprint or commit baseline. If symbol loss is first detected here, follow the same one-retry procedure, rerun merge and any required architecture/tour phases, then finalize; an already-used or unsuccessful repair must stop with the old graph and baselines intact.
+El finalizador valida determinísticamente el grafo, capas y tour, y vuelve a ejecutar de forma independiente la comprobación de símbolos sobre el grafo exacto que se guardará. Guarda knowledge-graph.json de forma atómica, actualiza los fingerprints modificados conservando los demás, elimina los fingerprints borrados y solo entonces escribe meta.json. Un fallo al guardar el grafo nunca debe avanzar la línea base de fingerprints o commit. Si aquí se detecta pérdida de símbolos, sigue el mismo procedimiento de un reintento, vuelve a ejecutar la fusión y las fases de arquitectura/tour necesarias, y finaliza de nuevo. Si la reparación ya se utilizó o sigue sin resolverse, DETENTE con el grafo y las líneas base anteriores intactos.
 
-After the finalizer exits successfully, publish lessons with the same rules as **Lesson publication** in SKILL.md's incremental save gate — only lessons staged by the current invocation: atomically move `$UA_DIR/intermediate/code-lessons.normalized.json` over `$UA_DIR/code-lessons.json` when this run staged it; when lessons were attempted but skipped or failed, delete a served `$UA_DIR/code-lessons.json` instead; when the finalizer failed, touch nothing so the previous graph and lessons stay consistent. `PARTIAL_UPDATE` never attempts lessons, but incremental updates can still delete or newly ignore files from the graph while their source-derived lessons survive — so for every action except `SKIP` (and `PARTIAL_UPDATE` in particular), after the finalizer succeeds and the publication rules above have been applied, run:
+Después de que el finalizador termine correctamente, publica las lecciones con las reglas de Lesson publication de la Skill /understand: solo lecciones staged por esta invocación. Mueve atómicamente code-lessons.normalized.json sobre code-lessons.json si esta ejecución lo generó; si se intentaron lecciones y se omitieron o fallaron, elimina el sidecar servido para evitar contenido obsoleto; si el finalizador falló, no toques nada. PARTIAL_UPDATE no genera lecciones, pero puede eliminar o ignorar archivos mientras sobreviven lecciones derivadas de su código. Por eso, para toda acción excepto SKIP, ejecuta después del guardado exitoso:
 
-```bash
+~~~bash
 node "$PLUGIN_ROOT/skills/understand/prune-code-lessons.mjs" "$PROJECT_ROOT"
-```
+~~~
 
-The helper removes only entries whose file path has no node in the saved graph and leaves every surviving lesson's content untouched (the file is rewritten as normalized 2-space JSON). If the prune itself fails, report the warning and continue — the saved graph is already final and the idempotent helper can prune the orphans again on the next run; never roll the graph back for it.
+El helper elimina solo entradas cuya ruta ya no tiene un nodo en el grafo guardado y conserva el contenido de las lecciones restantes. Si falla, informa la advertencia y continúa: el grafo ya es definitivo y el helper es idempotente.
 
-Report:
+Informa:
 
-- action taken;
-- files structurally analyzed;
-- deleted/ignored/cosmetic/generated counts from the plan;
-- whether architecture/tour ran;
-- output path.
+- acción ejecutada;
+- archivos analizados estructuralmente;
+- recuentos de eliminados/ignorados/cosméticos/generados del plan;
+- si se ejecutaron arquitectura y tour;
+- ruta de salida.
 
-## Error handling
+## Gestión de errores
 
-- Never fall back to a hand-written regex fingerprint script or an extension-only changed-file filter.
-- Never pass a deleted or ignored path to file-analyzer.
-- Never update `meta.json` after a failed graph/agent phase.
-- Never update `meta.json` for a generated-artifact-only commit.
-- Surface every warning or failure; a subsequent run can safely retry because the helper reconstructs the previous inventory from scan results, graph node `filePath` values, and fingerprints.
+- Nunca sustituyas el helper por fingerprints mediante expresiones regulares ni por filtros de archivos basados solo en extensiones.
+- Nunca envíes rutas eliminadas o ignoradas a file-analyzer.
+- Nunca actualices meta.json después de una fase fallida de agente o de guardado del grafo.
+- Nunca actualices meta.json para un commit que solo contiene artefactos generados.
+- Expón todas las advertencias y fallos. Una ejecución posterior puede reintentarse con seguridad porque el helper reconstruye el inventario anterior desde scan results, filePath de nodos y fingerprints.

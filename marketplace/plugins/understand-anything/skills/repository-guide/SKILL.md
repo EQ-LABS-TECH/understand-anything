@@ -21,7 +21,7 @@ El instalador conserva compatibilidad con checkouts antiguos bajo `source/market
 
 Hay dos directorios `.claude-plugin/` con responsabilidades diferentes:
 
-- `.claude-plugin/marketplace.json`: catálogo del marketplace publicado desde la raíz. La entrada del plugin usa `git-subdir` para obtener `marketplace/plugins/understand-anything/`.
+- `.claude-plugin/marketplace.json`: catálogo del marketplace publicado desde la raíz. La entrada del plugin utiliza `source: "marketplace/plugins/understand-anything"`, una ruta relativa al repositorio admitida por Copilot CLI y Claude Code.
 - `.claude-plugin/plugin.json`: manifiesto de compatibilidad para instalar la raíz del repositorio como origen local. Sus rutas `skills` y `agents` apuntan a los recursos compartidos del directorio del plugin.
 - `marketplace/plugins/understand-anything/.claude-plugin/plugin.json`: manifiesto del plugin distribuible que instala el marketplace. Este directorio es la raíz real del plugin y contiene sus Skills, agentes, hooks, scripts y paquetes.
 
@@ -99,4 +99,4 @@ claude plugin validate marketplace/plugins/understand-anything
 
 ## Documentación normativa
 
-Antes de modificar arquitectura, contratos o distribución, revisar los documentos vigentes bajo `docs/`. En particular, `docs/implementacion/distribution-independence.md` registra la estructura actual, los contratos de distribución, las decisiones adoptadas y las validaciones pendientes. Las secciones que identifican expresamente estructuras antiguas son contexto histórico, no instrucciones operativas actuales.
+Antes de modificar arquitectura, contratos o distribución, revisar los documentos vigentes bajo `docs/`. En particular, `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` registra la arquitectura y los contratos de distribución; `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md` registra el plan de cierre y migración. Las secciones que identifican expresamente estructuras antiguas son contexto histórico, no instrucciones operativas actuales.
