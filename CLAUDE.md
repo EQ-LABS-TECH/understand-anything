@@ -1,111 +1,97 @@
-# Understand Anything
+# Understand Anything — instrucciones del repositorio
 
-## Project Overview
-An open-source tool combining LLM intelligence + static analysis to produce interactive dashboards for understanding codebases.
+## Estructura y workspaces
 
-## Prerequisites
-- Node.js >= 22 (developed on v24)
-- pnpm >= 10 (pinned via `packageManager` field in root `package.json`)
+La raíz Git es la raíz del proyecto. No existe un directorio `source/` anidado.
 
-## Architecture
-- **Monorepo** with pnpm workspaces
-- **understand-anything-plugin/** — Claude Code plugin containing all source code:
-  - **packages/core** — Shared analysis engine (types, persistence, tree-sitter, search, schema, tours, plugins)
-  - **packages/dashboard** — React + TypeScript web dashboard (React Flow, Zustand, TailwindCSS v4)
-  - **packages/mcp** — Stdio MCP server (`bin/understand-anything-mcp.mjs`) exposing graph status/search/explain/diff/onboard/dashboard tools to MCP clients (e.g. Devin via `.devin/config.json`)
-  - **src/** — Skill TypeScript source for `/understand-chat`, `/understand-diff`, `/understand-explain`, `/understand-onboard`
-  - **skills/** — Skill definitions (`/understand`, `/understand-dashboard`, etc.)
-  - **agents/** — Agent definitions (project-scanner, file-analyzer, architecture-analyzer, tour-builder, code-lesson-writer, graph-reviewer)
+- Workspace principal: raíz del repositorio; incluye `homepage/` y las herramientas de validación del repositorio.
+- Workspace del plugin: `marketplace/plugins/understand-anything/`; contiene la implementación compartida y los paquetes de `packages/*`.
+- Workflows activos: `.github/workflows/`.
+- Documentación de ingeniería y operación: `docs/`.
+- Instaladores: `install.sh` e `install.ps1`.
 
-## Dashboard
-- Dark luxury theme: deep blacks (#0a0a0a), gold/amber accents (#d4a574), DM Serif Display typography
-- Graph-first layout: 75% graph + 360px right sidebar
-- No ChatPanel or Monaco Editor
-- Sidebar tabs: `Info` (ProjectOverview default → NodeInfo when node selected → LearnPanel in Learn persona, composing) and `Files` (FileExplorer tree built from the structural graph)
-- Code viewer: prism-react-renderer source viewer that slides up from the bottom on file node click; an expand button promotes it into a full-screen modal. Source content is fetched from the dev server's `/file-content.json` endpoint, gated by access token + a graph-derived path allowlist
-- Code lessons: `/understand` Phase 5 dispatches the `code-lesson-writer` agent to write `.ua/code-lessons.json` — per-file learning explanations aligned with the tour (detailed sections for tour-covered files, overview-only for the rest). The dev server and `bin/viewer.mjs` serve it from `/code-lessons.json` (same token gate); the code viewer renders it as a right-hand lesson panel where clicking a section highlights its line range. Optional file — absent means no panel. Line ranges may drift on `PARTIAL_UPDATE` until the next tour rerun
-- Schema validation on graph load with error banner
+El instalador conserva compatibilidad con checkouts antiguos bajo `source/marketplace/plugins/understand-anything`. Esa ruta heredada no describe el árbol actual.
 
-## Agent Pipeline
-- Agents write intermediate results to the data directory's `intermediate/` subdirectory on disk (not returned to context) — `.ua/intermediate/`, or `.understand-anything/intermediate/` when that legacy directory is present
-- Agent model field is omitted from frontmatter so each platform falls back to its configured default — `inherit` was a Claude Code-only keyword that opencode (and similar tools) treated as a literal model id and rejected with `ProviderModelNotFoundError` (see #167)
-- `/understand` auto-triggers `/understand-dashboard` after completion
-- Intermediate files cleaned up after graph assembly
+## Manifiestos de Claude Code
 
-## Key Commands
-- `pnpm install` — Install all dependencies
-- `pnpm --filter @understand-anything/core build` — Build the core package
-- `pnpm --filter @understand-anything/core test` — Run core tests
-- `pnpm --filter @understand-anything/skill build` — Build the plugin package
-- `pnpm test` — Run all tests (skill tests live at repo-root `tests/skill/`, picked up by root `vitest.config.ts`)
-- `pnpm --filter @understand-anything/dashboard build` — Build the dashboard
-- `pnpm dev:dashboard` — Start dashboard dev server
-- `pnpm lint` — Run ESLint across the project
+Hay dos directorios `.claude-plugin/` con responsabilidades diferentes:
 
-## Conventions
-- TypeScript strict mode everywhere
-- Vitest for testing
-- ESM modules (`"type": "module"`)
-- Knowledge graph JSON lives in the analyzed project's data directory: `.ua/` for new projects, or the legacy `.understand-anything/` directory when it already exists (if `.understand-anything/` is present it is used for both reads and writes; otherwise `.ua/`). All bundled scripts and core code self-resolve this rule.
-- Core uses subpath exports (`./search`, `./types`, `./schema`) to avoid pulling Node.js modules into browser
+- `.claude-plugin/marketplace.json`: catálogo del marketplace publicado desde la raíz. La entrada del plugin usa `git-subdir` para obtener `marketplace/plugins/understand-anything/`.
+- `.claude-plugin/plugin.json`: manifiesto de compatibilidad para instalar la raíz del repositorio como origen local. Sus rutas `skills` y `agents` apuntan a los recursos compartidos del directorio del plugin.
+- `marketplace/plugins/understand-anything/.claude-plugin/plugin.json`: manifiesto del plugin distribuible que instala el marketplace. Este directorio es la raíz real del plugin y contiene sus Skills, agentes, hooks, scripts y paquetes.
 
-## Gotchas
-- **tree-sitter**: Uses `web-tree-sitter` (WASM) instead of native `tree-sitter` — native bindings fail on darwin/arm64 + Node 24
-- **Dashboard imports**: Dashboard must only import from core's browser-safe subpath exports (`./search`, `./types`, `./schema`), never the main entry point which pulls in Node.js modules
+No son manifiestos intercambiables. No eliminar ni mover uno por considerarlo duplicado. El manifiesto raíz expone los componentes que declara; el manifiesto anidado identifica el bundle distribuible completo.
 
-## Scripts
-- `scripts/generate-large-graph.mjs` — Generates a fake knowledge graph for performance testing (e.g. large-graph layout). Writes to the project data directory's `knowledge-graph.json` (`.ua/knowledge-graph.json`, or `.understand-anything/` when that legacy directory is present). Usage: `node scripts/generate-large-graph.mjs [nodeCount]` (default: 3000 nodes). Not part of the production pipeline.
+Otros formatos de plataforma tienen sus propios manifiestos:
 
-## Devin Integration
-- **Generation**: Devin loads `understand-anything-plugin/` through its Claude-plugin compatibility. It reads `.claude-plugin/plugin.json` and `hooks/hooks.json`, sets `CLAUDE_PLUGIN_ROOT` for hook commands, and loads `agents/` as `understand-anything:<name>` subagents. There is deliberately no `.devin-plugin/plugin.json`, because a native manifest would take precedence over the Claude one.
-- **Hooks**: the PostToolUse matcher `^(Bash|exec)$` covers Claude's `Bash` tool and Devin's `exec` tool. Both hook scripts emit `hookSpecificOutput` JSON, which is the only form Devin injects into context, and they fall back to resolving paths from their own location.
-- **Skills**: Devin's agent shell has no plugin-root variable, so the plugin-root resolution blocks in `skills/understand*/SKILL.md` also try `$DEVIN_PLUGIN_ROOT` and two levels above `<SKILL_DIR>`. Keep those candidates when you edit the blocks.
-- **Consumption**: the `packages/mcp` MCP server (see its README) serves the status/search/explain/diff/onboard/dashboard tools. Don't duplicate those as skills.
+- `marketplace/plugins/understand-anything/plugin.json`: formato portátil Agent Plugins.
+- `.cursor-plugin/plugin.json`, `.copilot-plugin/plugin.json` y `.github/plugin/plugin.json`: integración con sus plataformas respectivas.
+- `.agents/plugins/marketplace.json`: catálogo local para clientes compatibles con Agent Plugins.
+- `marketplace/plugins/understand-anything/.devin-plugin/plugin.json`: manifiesto nativo de Devin.
 
-## Viewer Package
-`packages/viewer` serves a committed graph without Claude Code, via `npx <release-asset-url>`. Update it when (a) the dashboard UI changes — the tarball embeds the built `dist/` — or (b) the `vite.config.ts` dev-server middleware changes, which `bin/viewer.mjs` deliberately mirrors. On every release, repack (`pack:release` script) and re-upload the tarball to the GitHub release as `understand-anything-viewer.tgz` — exactly that name, the READMEs' `releases/latest/download/` URL depends on it.
+## Componentes del plugin
 
-## Versioning
-When pushing to remote, bump the version in **all seven** of these files (keep them in sync):
-- `understand-anything-plugin/package.json` → `"version"` field
-- `understand-anything-plugin/.claude-plugin/plugin.json` → `"version"` field
-- `understand-anything-plugin/packages/viewer/package.json` → `"version"` field
-- `understand-anything-plugin/packages/mcp/package.json` → `"version"` field
-- `.claude-plugin/plugin.json` → `"version"` field
-- `.cursor-plugin/plugin.json` → `"version"` field
-- `.copilot-plugin/plugin.json` → `"version"` field
+La implementación compartida vive en `marketplace/plugins/understand-anything/`:
 
-Note: `.claude-plugin/marketplace.json` does **not** carry a version — the `plugins[]` entry only supports `name` and `source`, and adding other fields causes marketplace schema validation failures.
+- `skills/`: definiciones de Skills y sus recursos.
+- `agents/`: definiciones de agentes.
+- `hooks/`: hooks del plugin.
+- `src/`: código fuente de la biblioteca Skill.
+- `packages/core/`: motor de análisis, modelo del grafo, persistencia, búsqueda y esquemas.
+- `packages/dashboard/`: aplicación web de visualización.
+- `packages/mcp/`: servidor MCP.
+- `packages/viewer/`: servidor y distribución autónoma del dashboard.
+- `packages/tree-sitter-dart-wasm/` y `packages/tree-sitter-swift-wasm/`: gramáticas WASM.
+- `scripts/` y `tests/`: automatización y pruebas del plugin.
 
-## Testing Local Plugin Changes
+El paquete npm `@understand-anything/skill` es una biblioteca runtime. No equivale al bundle de Skills y agentes instalado por los manifiestos de plataforma.
 
-Claude Code caches installed plugins at `~/.claude/plugins/cache/understand-anything/understand-anything/<version>/`. Symlinks don't work because Claude's Search/Glob tools can't follow them. To test local changes:
+## Comandos de desarrollo y validación
 
-1. **Build the packages:**
-   ```bash
-   pnpm --filter @understand-anything/core build
-   pnpm --filter @understand-anything/skill build
-   ```
+El repositorio tiene dos workspaces pnpm independientes y lockfiles propios.
 
-2. **Find the installed version** (must match what the marketplace currently serves):
-   ```bash
-   ls ~/.claude/plugins/cache/understand-anything/understand-anything/
-   ```
+Desde la raíz:
 
-3. **Copy your local plugin into the cache**, replacing `<VERSION>` with the version from step 2:
-   ```bash
-   rm -rf ~/.claude/plugins/cache/understand-anything/understand-anything/<VERSION>
-   cp -R ./understand-anything-plugin ~/.claude/plugins/cache/understand-anything/understand-anything/<VERSION>
-   ```
-
-4. **Start a fresh Claude Code session** (existing sessions cache the old prompts in context).
-
-5. **Run `/understand --full`** in the target project to verify.
-
-**Re-sync after further changes:**
-```bash
-pnpm --filter @understand-anything/core build && \
-cp -R ./understand-anything-plugin/* ~/.claude/plugins/cache/understand-anything/understand-anything/<VERSION>/
+```powershell
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm lint:md
+pnpm test
+pnpm build
 ```
 
-**To revert to upstream:** Uninstall and reinstall the plugin from the marketplace — it repopulates the cache from the upstream repo.
+Para el workspace del plugin:
+
+```powershell
+pnpm --dir marketplace/plugins/understand-anything install --frozen-lockfile
+pnpm --dir marketplace/plugins/understand-anything validate
+```
+
+El comando `validate` del workspace del plugin ejecuta sus builds y pruebas. La validación raíz no sustituye esa suite. Ejecutar ambas cuando el cambio afecte a código, recursos o distribución del plugin.
+
+Si está disponible Claude Code CLI, validar los manifiestos y el catálogo:
+
+```powershell
+claude plugin validate .
+claude plugin validate marketplace/plugins/understand-anything
+```
+
+## Contratos de implementación
+
+- Node.js requerido por los paquetes: `>=22`.
+- pnpm está fijado por `packageManager` en cada workspace; no actualizarlo de forma independiente en un solo workspace.
+- El código usa ESM y TypeScript estricto donde corresponde; Vitest es el runner de pruebas.
+- Dashboard solo debe importar los subpath exports browser-safe de Core (`./search`, `./types`, `./schema`), no el entry point Node.
+- Los paquetes npm mantienen versiones independientes. Los manifiestos de plataformas que representan el mismo plugin deben conservar metadatos y versión compatibles.
+- Las dependencias `workspace:*` se mantienen en los manifiestos fuente cuando forman parte del contrato pnpm; validar su conversión en los tarballs antes de publicar.
+- El grafo del repositorio analizado se almacena en `.ua/`. Si el proyecto consumidor ya contiene `.understand-anything/`, se conserva esa ubicación heredada para lectura y escritura.
+
+## Integraciones
+
+- **Devin:** el bundle nativo se encuentra en `marketplace/plugins/understand-anything/.devin-plugin/`; sus hooks y agentes pertenecen a la raíz del plugin distribuible.
+- **MCP:** expone operaciones de estado, búsqueda, explicación, diff, onboarding y dashboard. Viewer se resuelve como dependencia instalada; los fallbacks al workspace son exclusivos del desarrollo.
+- **Viewer:** sirve un grafo existente sin requerir Claude Code. Los artefactos compilados del Dashboard se incorporan a su distribución.
+
+## Documentación normativa
+
+Antes de modificar arquitectura, contratos o distribución, revisar los documentos vigentes bajo `docs/`. En particular, `docs/implementacion/distribution-independence.md` registra la estructura actual, los contratos de distribución, las decisiones adoptadas y las validaciones pendientes. Las secciones que identifican expresamente estructuras antiguas son contexto histórico, no instrucciones operativas actuales.

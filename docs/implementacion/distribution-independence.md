@@ -1,10 +1,10 @@
 # Diagnóstico y contrato de distribución independiente
 
 - Fecha de creación: 2026-12-04
-- Última actualización: 2026-12-07
+- Última actualización: 2026-12-15
 - Repositorio: `EQ-LABS-TECH/understand-anything`
 - Rama de referencia original: `feat/distribution-independence`
-- Rama de trabajo actual de la corrección: `fix/mcp-remote-dashboard-history-newline`
+- Rama de trabajo de esta actualización: `feat/diff-explorer-filters`
 - Commit de inicio de esta revisión: `bdbd635a64bd815cfa74488a6e825553e2c01fa3`
 - Alcance: auditoría de empaquetado, instalación y desacoplamiento del monorepo.
 
@@ -497,3 +497,18 @@ Esta sección prevalece sobre las notas de validación pendientes de las subsecc
 | Matriz de compatibilidad | Pendiente | Registrar resultados funcionales por lenguaje, sistema operativo, plataforma e integración, incluidas limitaciones explícitas. |
 
 **Límite de alcance:** no se debe marcar como completada la independencia de distribución, ni aprobar los criterios AC-01 a AC-10, a partir de `pnpm validate`. La validación local demuestra el build y las suites del plugin; no demuestra empaquetado, instalación externa, publicación, licencias ni compatibilidad integral.
+
+
+### 9.22 Contrato de los dos puntos de entrada de Claude Code
+
+El repositorio contiene dos directorios `.claude-plugin/` porque ofrece dos formas distintas de descubrir e instalar los recursos de Claude Code. No son dos copias equivalentes del mismo plugin.
+
+1. **Marketplace del repositorio — `.claude-plugin/marketplace.json`:** declara el catálogo publicado desde la raíz del repositorio. Su entrada utiliza `git-subdir` y dirige la instalación al directorio `marketplace/plugins/understand-anything`.
+2. **Plugin de compatibilidad en la raíz — `.claude-plugin/plugin.json`:** permite instalar la raíz del repositorio como plugin desde un origen local, flujo utilizado por `Chat: Install Plugin from Source`. Sus campos `skills` y `agents` apuntan explícitamente a los recursos compartidos dentro de `marketplace/plugins/understand-anything/`. Este manifiesto expone esos componentes; no sustituye al bundle completo distribuido desde el marketplace.
+3. **Plugin distribuible — `marketplace/plugins/understand-anything/.claude-plugin/plugin.json`:** es el manifiesto del plugin real que consume la entrada `git-subdir`. Su raíz contiene las Skills, agentes, hooks, scripts y demás recursos propios del plugin; las rutas convencionales se resuelven desde ese directorio.
+
+La implementación compartida permanece en `marketplace/plugins/understand-anything/`. Los manifiestos son puntos de entrada de plataforma y no deben duplicar los recursos ni sus implementaciones.
+
+**Regla de mantenimiento:** conservar ambos niveles mientras se soporten tanto la instalación desde el marketplace remoto como la instalación local desde la raíz. Mantener alineados los metadatos comunes y la versión del plugin; las rutas de componentes deben seguir siendo relativas a la raíz de cada manifiesto. Si se elimina el manifiesto raíz, primero debe retirarse o sustituirse el flujo `Chat: Install Plugin from Source` y validarse la alternativa. No eliminar ni mover ninguno de los dos directorios como una limpieza de duplicados.
+
+**Validación requerida:** ejecutar `claude plugin validate .` para revisar el marketplace y el manifiesto de la raíz, y `claude plugin validate marketplace/plugins/understand-anything` para revisar el plugin distribuible. Después, probar la instalación local y la instalación desde el marketplace en entornos limpios. La validación estática de JSON no demuestra por sí sola que ambas instalaciones carguen todos los componentes esperados.
