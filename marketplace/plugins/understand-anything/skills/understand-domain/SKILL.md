@@ -110,8 +110,8 @@ Ignora UA_DIR (.ua/ o .understand-anything/) en las salidas: contiene artefactos
 
 Ejecuta el diff de commits solo si GRAPH_COMMIT_RAW se resolvió correctamente. Si faltan metadatos o Git no está disponible, informa que la comprobación es de mejor esfuerzo y continúa.
 
-3. Si el grafo existe y la comprobación termina, continúa en la fase 3.
-4. Si no existe, continúa en la fase 2. Con --full, omite la comprobación previa y ejecuta una exploración nueva.
+1. Si el grafo existe y la comprobación termina, continúa en la fase 3.
+2. Si no existe, continúa en la fase 2. Con --full, omite la comprobación previa y ejecuta una exploración nueva.
 
 ### Fase 2: exploración ligera
 
