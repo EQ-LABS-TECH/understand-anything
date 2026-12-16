@@ -1,5 +1,5 @@
 ---
-id: UA-ARC-002
+id: UA-CON-006
 title: Contrato de clasificación arquitectónica portable para grafos de repositorios
 version: 0.1.0
 status: proposed

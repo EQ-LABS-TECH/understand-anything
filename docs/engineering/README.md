@@ -112,7 +112,6 @@ Los manifiestos de migración, listas de verificación de ramas y registros de c
 ## Documentos identificados
 
 - [UA-ARC-001 — Arquitectura de generación y publicación del grafo de repositorios](specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md)
-- [UA-ARC-002 — Contrato de clasificación arquitectónica portable para grafos de repositorios](specs/UA-ARC-002_Contrato_Clasificacion_Arquitectonica_Portable.md)
 - [UA-ARC-003 — Arquitectura del inspector contextual de nodos del grafo](specs/UA-ARC-003_Arquitectura_Inspector_Contextual_Nodos.md)
 - [UA-ARC-004 — Arquitectura del explorador de diferencias y navegación relacional](specs/UA-ARC-004_Arquitectura_Explorador_Diferencias_Navegacion_Relacional.md)
 - [UA-ARC-005 — Arquitectura de distribución independiente](specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md)
@@ -128,6 +127,7 @@ Los manifiestos de migración, listas de verificación de ramas y registros de c
 - [UA-CON-003 — Contrato de exclusión de archivos del análisis](specs/UA-CON-003_Contrato_Exclusion_Archivos.md)
 - [UA-CON-004 — Contrato de resultados de análisis no soportados](specs/UA-CON-004_Contrato_Resultados_Analisis_No_Soportados.md)
 - [UA-CON-005 — Contrato del esquema del grafo de conocimiento](specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md)
+- [UA-CON-006 — Contrato de clasificación arquitectónica portable para grafos de repositorios](specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md)
 - [UA-VAL-001 — Informe de auditoría de evidencia de código fuente](../validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md)
 - [UA-VAL-002 — Informe de benchmark de Understand Anything en PR 587](../validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md)
 - [UA-VAL-003 — Registro de compatibilidad de plataformas de IA](../validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md)

@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-004
 title: Registro de migración de diseños y planes heredados
-version: 1.0.0
+version: 1.1.0
 status: accepted
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -59,17 +59,17 @@ La migración conserva decisiones, contratos y procedimientos que siguen siendo 
 
 Las propuestas históricas de generación automática de embeddings no se presentan como implementadas. `UA-ARC-012` documenta el motor que consume vectores ya proporcionados. Del mismo modo, los estados de validación de plataformas se mantienen diferenciados en el README y no se deducen de los planes de instalación.
 
-## 5. Documentación UA vigente relacionada
+## 6. Documentación UA vigente relacionada
 
 - `UA-STD-001`: norma documental y de migración.
-- `UA-ARC-001` a `UA-ARC-012`: arquitectura vigente y capacidades del producto.
-- `UA-CON-001` a `UA-CON-005`: contratos de navegación, símbolos, exclusiones, resultados no soportados y esquema del grafo.
+- `UA-ARC-001` y `UA-ARC-003` a `UA-ARC-012`: arquitectura vigente y capacidades del producto.
+- `UA-CON-001` a `UA-CON-006`: contratos de navegación, símbolos, exclusiones, resultados no soportados, esquema del grafo y clasificación arquitectónica portable.
 - `UA-IMP-001`: plan de implementación de exploración global de símbolos.
 - `UA-IMP-002`: auditoría y migración documental.
 - `UA-IMP-003`: cierre y migración prevista a TP-MONOREPO.
 - `UA-RUN-001`: procedimiento de benchmark.
 - `UA-VAL-001` y `UA-VAL-002`: evidencias de auditoría y benchmark.
 
-## 6. Trazabilidad
+## 7. Trazabilidad
 
 Los archivos retirados pueden recuperarse desde el historial Git anterior a este cambio. No se reescribió el historial ni se alteraron commits anteriores. La eliminación del árbol de trabajo no equivale a purgar los objetos del repositorio.

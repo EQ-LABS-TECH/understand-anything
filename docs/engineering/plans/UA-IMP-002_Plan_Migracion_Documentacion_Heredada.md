@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-002
 title: Plan de auditoría y migración de documentación heredada
-version: 0.1.0
+version: 0.2.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -18,14 +18,14 @@ Este plan es un registro de trabajo. No declara completada la migración ni conv
 
 ## 2. Alcance inicial
 
-La inspección del árbol remoto después de la primera migración identificó 112 archivos Markdown (`.md`, `.mdx` y `.mdc`) distribuidos así:
+La inspección del árbol remoto después de la primera migración identificó 113 archivos Markdown (`.md`, `.mdx` y `.mdc`) distribuidos así:
 
 | Área | Archivos | Tratamiento |
 | --- | ---: | --- |
 | Raíz y plantillas de GitHub | 5 | Documentación de gobierno y entrada del proyecto, traducida y alineada. |
 | `READMEs/` | 0 | Ocho traducciones heredadas retiradas del árbol actual y recuperables desde el historial Git. La comparación semántica final con el README propio sigue pendiente; no se considera cerrada su evaluación de valor residual. |
 | `docs/` fuera de ingeniería | 5 | Procedimiento de benchmark y evidencias UA de validación. |
-| `docs/engineering/` | 22 | Norma, planes UA y especificaciones UA vigentes; 39 planes/especificaciones fechados se retiraron tras consolidar su contenido útil. |
+| `docs/engineering/` | 23 | Norma, planes UA y especificaciones UA vigentes; 39 planes/especificaciones fechados se retiraron tras consolidar su contenido útil. |
 | `homepage/` | 1 | README técnico del sitio, revisado y en español. |
 | `marketplace/plugins/understand-anything/` | 79 | Documentación portable, 12 agentes, 10 Skills, 24 guías de lenguaje, 10 guías de framework, hook, paquetes y 7 recursos de localización Markdown. |
 
@@ -87,12 +87,13 @@ Estos cambios no equivalen a la migración completa.
 - [x] Traducir las 24 guías de lenguajes y las 10 guías de frameworks.
 - [x] Traducir y revisar los 8 README/guías técnicas de paquetes y el hook automático.
 - [x] Identificar y conservar los 14 recursos de localización (7 Markdown y 7 TypeScript) en sus idiomas de destino.
-- [x] Actualizar el inventario a 112 archivos Markdown y alinear los índices de ingeniería, validación y README.
-- [x] Revisar estáticamente los enlaces relativos y las URL externas en los 112 archivos Markdown; no quedan enlaces internos rotos ni URL sin formato Markdown en el inventario revisado.
+- [x] Actualizar el inventario a 113 archivos Markdown y alinear los índices de ingeniería, validación y README.
+- [ ] Revisar estáticamente los enlaces relativos y las URL externas en los 113 archivos Markdown, incluido `UA-CON-005`; registrar y corregir cualquier referencia rota o URL sin formato Markdown.
 - [ ] Comparar el contenido completo de los ocho README traducidos heredados con el README propio en español y registrar si existe contenido único que deba migrarse.
 - [ ] Completar la revisión semántica de todos los documentos heredados y confirmar cada decisión de conservación, migración o retiro.
 - [ ] Ejecutar markdownlint y las validaciones locales de nomenclatura, metadatos y consistencia documental.
-- [x] Retirar únicamente los documentos heredados sin valor operativo independiente tras consolidar su contenido útil.
+- [x] Retirar los planes de ingeniería históricos cuya secuencia y estructura dejaron de ser aplicables, tras consolidar su contenido útil.
+- [ ] Resolver la disposición final de los README traducidos heredados después de completar la comparación semántica.
 
 - [x] Incorporar UA-VAL-003 como registro de compatibilidad de plataformas de IA y vincularlo desde README y el índice de validación.
 
