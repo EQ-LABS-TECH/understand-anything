@@ -81,8 +81,8 @@ Convenciones de ID:
 | Flujo de datos | reads_from, writes_to, transforms, validates |
 | Dependencias | depends_on, tested_by, configures |
 | Semánticas | related, similar_to |
-| Infraestructura | deploys, serves, provisions, triggers |
-| Esquema y datos | migrates, documents, routes, defines_schema |
+| Infraestructura y esquema | deploys, serves, provisions, triggers, migrates, documents, routes, defines_schema |
+
 | Dominio | contains_flow, flow_step, cross_domain |
 | Conocimiento | cites, contradicts, builds_on, exemplifies, categorized_under, authored_by |
 | Diseño | instance_of, variant_of, uses_token |
