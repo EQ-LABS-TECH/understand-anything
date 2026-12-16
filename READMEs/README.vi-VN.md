@@ -233,7 +233,8 @@ Trong VS Code, chạy **Chat: Install Plugin from Source** và chọn thư mục
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything
+copilot plugin marketplace add EQ-LABS-TECH/understand-anything
+copilot plugin install understand-anything@understand-anything
 ```
 
 ### Kiro CLI / IDE
@@ -282,7 +283,7 @@ Sau khi cài đặt:
 | Sản phẩm | Môi trường | Trạng thái | Cách cài đặt |
 |---|---|---|---|
 | Copilot | VS Code | Hỗ trợ | Cài đặt từ thư mục gốc của kho lưu trữ |
-| Copilot | Copilot CLI | Hỗ trợ | Plugin install |
+| Copilot | Copilot CLI | Hỗ trợ | Plugin install | Marketplace: `understand-anything@understand-anything` 
 
 #### Các nền tảng được hỗ trợ khác
 
