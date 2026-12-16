@@ -1,46 +1,43 @@
-# PHP Language Prompt Snippet
+# Fragmento de contexto del lenguaje PHP
 
-## Key Concepts
+## Conceptos clave
 
-- **Namespaces**: Organize code and prevent naming collisions using backslash-delimited paths
-- **Traits**: Horizontal code reuse mechanism for sharing methods across unrelated classes
-- **Type Declarations**: Parameter, return, and property types (scalar, union, intersection types)
-- **Attributes (PHP 8+)**: Native metadata annotations replacing docblock-based configuration
-- **Enums (PHP 8.1+)**: First-class enumeration types with methods and interface implementation
-- **Fibers**: Lightweight cooperative concurrency primitives for non-blocking I/O
-- **Closures/Anonymous Functions**: First-class functions with explicit `use` for variable capture
-- **Magic Methods**: Special methods like `__construct`, `__get`, `__set`, `__call` for object behavior
-- **Dependency Injection**: Constructor injection managed by PSR-11 compatible containers
-- **Middleware**: Request/response pipeline pattern central to modern PHP frameworks
+- **Namespaces:** organizan el código y evitan colisiones de nombres mediante rutas separadas por barra invertida.
+- **Traits:** mecanismo de reutilización horizontal para compartir métodos entre clases no relacionadas.
+- **Declaraciones de tipos:** tipos de parámetros, retorno y propiedades; escalares, uniones e intersecciones.
+- **Attributes (PHP 8+):** anotaciones nativas de metadatos que sustituyen configuraciones basadas en docblocks.
+- **Enums (PHP 8.1+):** enumeraciones de primera clase con métodos e implementación de interfaces.
+- **Fibers:** primitivas ligeras de concurrencia cooperativa para E/S no bloqueante.
+- **Closures y funciones anónimas:** funciones de primera clase con use explícito para capturar variables.
+- **Magic methods:** métodos especiales como __construct, __get, __set y __call que definen el comportamiento de objetos.
+- **Inyección de dependencias:** inyección por constructor administrada por contenedores compatibles con PSR-11.
+- **Middleware:** patrón de canalización de petición/respuesta central en frameworks PHP modernos.
 
-## Import Patterns
+## Patrones de importación
 
-- `use Namespace\ClassName` — import a class by its fully qualified name
-- `use Namespace\ClassName as Alias` — import with an alias to avoid conflicts
-- `namespace App\Http\Controllers` — declare the current file's namespace
-- `use function Namespace\functionName` — import a namespaced function
+- use Namespace\ClassName: importa una clase mediante su nombre completo.
+- use Namespace\ClassName as Alias: importa una clase con alias para evitar conflictos.
+- namespace App\Http\Controllers: declara el namespace del archivo actual.
+- use function Namespace\functionName: importa una función con namespace.
 
-## File Patterns
+## Patrones de archivos
 
-- `composer.json` — dependency management and PSR-4 autoloading configuration
-- `index.php` — web application entry point (front controller)
-- `artisan` — Laravel CLI entry point for commands and migrations
-- `routes/` — route definition files (web.php, api.php in Laravel)
-- PSR-4 autoloading maps namespace prefixes to directory paths
+- composer.json: gestión de dependencias y configuración de autoload PSR-4.
+- index.php: punto de entrada web o front controller.
+- artisan: punto de entrada CLI de Laravel para comandos y migraciones.
+- routes/: archivos de definición de rutas, como web.php y api.php en Laravel.
+- PSR-4: mapea prefijos de namespace a rutas de directorios.
 
-## Common Frameworks
+## Frameworks habituales
 
-- **Laravel** — Full-featured framework with Eloquent ORM, Blade templates, and queues
-- **Symfony** — Component-based framework powering many PHP projects and libraries
-- **WordPress** — CMS platform with hook-based plugin architecture
-- **Slim** — Micro-framework for APIs and small applications
-- **CodeIgniter** — Lightweight MVC framework with minimal configuration
+- **Laravel:** framework completo con ORM Eloquent, plantillas Blade y colas.
+- **Symfony:** framework basado en componentes que impulsa muchos proyectos y bibliotecas PHP.
+- **WordPress:** plataforma CMS con arquitectura de plugins basada en hooks.
+- **Slim:** microframework para APIs y aplicaciones pequeñas.
+- **CodeIgniter:** framework MVC ligero con configuración mínima.
 
-## Example Language Notes
+## Estilo de notas de lenguaje
 
-> Uses PHP 8 attributes `#[Route('/api/users')]` for declarative route mapping on
-> controller methods. Attributes replace the older docblock annotation pattern,
-> providing native language support for metadata that tools can reflect upon.
+> Utiliza el atributo PHP 8 #[Route('/api/users')] para declarar el mapeo de rutas en métodos de controladores. Los atributos sustituyen el patrón anterior de anotaciones docblock y proporcionan metadatos nativos que las herramientas pueden inspeccionar.
 >
-> PSR-4 autoloading in `composer.json` maps `App\` to `src/`, so the class
-> `App\Http\Controllers\UserController` loads from `src/Http/Controllers/UserController.php`.
+> El autoload PSR-4 de composer.json mapea App\ a src/, de modo que App\Http\Controllers\UserController se carga desde src/Http/Controllers/UserController.php.
