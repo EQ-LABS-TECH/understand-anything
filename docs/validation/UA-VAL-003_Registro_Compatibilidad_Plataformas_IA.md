@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.2.0
+version: 1.3.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -44,8 +44,8 @@ Conservar los resultados de la primera pasada de compatibilidad de Understand An
 | Otros | Hermes | Destino declarado por el instalador. | Pendiente de verificación específica. |
 | Otros | Cline | Destino declarado por el instalador. | Pendiente de verificación específica. |
 | Otros | KIMI | Destino declarado por el instalador; admite la configuración específica KIMI_CODE_HOME. | Pendiente de verificación específica. |
-| Otros | Trae — edición internacional | Destino trae declarado por los instaladores. | Pendiente de verificación específica. |
-| Otros | Trae CN — edición China | Destino trae-cn declarado por los instaladores. Es una variante de instalación del producto Trae, no un proveedor distinto. | Pendiente de verificación específica. |
+| Otros | Trae (ID `trae`) | Destino global `~/.trae/skills/` declarado por los instaladores; la comunidad oficial documenta la ubicación global `.trae/skills`. | Pendiente de verificación específica. |
+| Otros | Trae CN (ID `trae-cn`) | Destino global `~/.trae-cn/skills/` declarado por los instaladores. Es una variante de instalación del mismo producto Trae, no un proveedor distinto. | Pendiente de verificación específica. |
 | Otros | Nanobot | Destino declarado por el instalador; la ruta efectiva depende de la configuración del entorno/workspace. | Pendiente de verificación específica. |
 | Otros | Kiro | Destino declarado por el instalador. | Pendiente de verificación específica. |
 

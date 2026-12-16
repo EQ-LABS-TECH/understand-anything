@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-002
 title: Plan de auditoría y migración de documentación heredada
-version: 1.0.0
+version: 1.1.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -106,7 +106,7 @@ El inventario actual conserva siete recursos Markdown de localización en otros 
 - [x] Ejecutar un barrido automatizado de idioma sobre los 113 archivos; las únicas piezas en otros idiomas son los siete recursos de localización, que son activos funcionales.
 - [x] Verificar las fuentes oficiales de plataformas registradas en `UA-VAL-003` y actualizar las referencias OpenClaw y Hermes a sus rutas canónicas.
 - [x] Verificar los enlaces de distribución de Viewer: no hay GitHub Releases publicados; el README ahora marca el tarball como planificado y no disponible.
-- [ ] Confirmar manualmente las URL de GitHub Pages y Figma que el verificador externo no pudo consultar; no se clasifican como rotas sin esa comprobación.
+- [ ] Confirmar manualmente las URL de GitHub Pages, Figma y los endpoints del registro npm que el verificador externo no pudo consultar; no se clasifican como rotas sin esa comprobación.
 - [x] Comparar las secciones, referencias y comandos de los ocho README traducidos heredados con el README propio en español; migrar el procedimiento útil del Viewer y descartar enlaces promocionales heredados sin vigencia confirmada.
 - [ ] Corregir `.agents/plugins/marketplace.json` con `policy.installation`, `policy.authentication` y `category`, y validar la instalación desde ChatGPT Desktop y Codex CLI.
 - [x] Reconciliar las 59 rutas Markdown heredadas y confirmar la disposición individual o agrupada de cada una en `UA-IMP-004`; no quedan rutas heredadas sin decisión.

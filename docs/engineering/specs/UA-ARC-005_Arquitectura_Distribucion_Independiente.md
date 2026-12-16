@@ -1,7 +1,7 @@
 ---
 id: UA-ARC-005
 title: Arquitectura de distribución independiente
-version: 1.5.0
+version: 1.6.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-04
@@ -416,10 +416,10 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 - Esta clasificación es documental: no cambia IDs, rutas, manifiestos ni comportamiento de los instaladores.
 
 
-### 9.16 Trae IDE: destinos internacional y China
+### 9.16 Trae IDE: destinos de instalación
 
-- Se conserva `trae` con destino global `~/.trae/skills` para la edición internacional de Trae IDE.
-- Se añade `trae-cn` con destino global `~/.trae-cn/skills` para la edición de China, según la documentación oficial de Trae CN.
+- El ID de instalador `trae` apunta al destino global `~/.trae/skills` para la distribución internacional del producto Trae.
+- El ID de instalador `trae-cn` apunta al destino global `~/.trae-cn/skills` para Trae CN, según la documentación de Skills de TRAE.
 - Ambos destinos usan el mismo formato Agent Skills y la misma implementación compartida; el identificador separado evita asumir que ambas distribuciones comparten el directorio global.
 - La documentación internacional consultada describe el formato y el soporte de Skills, pero no publica una ruta global en texto accesible. Por ello, `~/.trae/skills` se mantiene como destino existente de compatibilidad, sin presentarlo como ruta global confirmada por la documentación oficial internacional.
 
@@ -476,7 +476,7 @@ Se incorpora `pnpm release:stage` como flujo manual de release. Ejecuta `pnpm re
 - Devin tiene manifiesto nativo en `marketplace/plugins/understand-anything/.devin-plugin/plugin.json`, con nombre y versión alineados al plugin compartido. El plugin registra hooks de ciclo de vida en `hooks.json` en la raíz (formato Devin, sin wrapper `hooks`) y conserva los agentes en `agents/`; los scripts referencian el directorio del plugin mediante `CLAUDE_PLUGIN_ROOT`. La instalación global documentada es `devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything`; el instalador genérico conserva `devin` como modalidad de Skills globales en `~/.agents/skills`; el plugin nativo es la modalidad completa.
 - El plugin se carga en sesiones locales de CLI/Desktop y en sesiones cloud. Los subagentes personalizados solo se cargan en CLI/Desktop; las sesiones cloud ejecutan hooks de comando, pero omiten hooks de prompt y el evento `SessionEnd`.
 - Devin descubre Skills de proyecto en `.agents/skills/<skill-name>/SKILL.md`; la distribución global mediante plugin añade namespace y permite distribuir hooks/agentes del bundle.
-- Trae CN usa `~/.trae-cn/skills/` para Skills globales y `.trae/skills/` para Skills de proyecto, según [documentación oficial de Trae CN](https://docs.trae.cn/ide_skills). Trae internacional usa `~/.trae/skills/` global y `.trae/skills/` de proyecto; se conserva el ID `trae` separado de `trae-cn`, conforme a la [comunidad oficial de Trae](https://forum.trae.cn/t/topic/2395).
+- Trae con ID de instalador `trae` usa `~/.trae/skills/` global y `.trae/skills/` de proyecto. Trae CN con ID `trae-cn` usa `~/.trae-cn/skills/` global y `.trae/skills/` de proyecto, según la [documentación de Skills de TRAE](https://docs.trae.cn/ide_skills) y la [comunidad oficial de Trae](https://forum.trae.cn/t/topic/2395). Son dos destinos de instalación del mismo producto, no proveedores de IA distintos.
 - Ambos instaladores admiten `UA_SKILLS_DIR` para dirigir la instalación/desinstalación de la plataforma seleccionada a una raíz explícita. El usuario debe mantener el mismo valor en ambos comandos.
 - Kimi respeta `KIMI_CODE_HOME` y usa su subdirectorio `skills/`; sin variable, conserva `~/.kimi-code/skills/`.
 - OpenClaw y Nanobot mantienen sus destinos predeterminados. Para OpenClaw, un override debe estar ya declarado como raíz de Skills cargada por el producto; para Nanobot, debe ser el subdirectorio `skills/` del workspace efectivo. El instalador no modifica configuración ajena ni intenta inferir un workspace ambiguo.

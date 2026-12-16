@@ -178,7 +178,7 @@ La instalación desde marketplace se verificó en la rama feat/diff-explorer-fil
 
 ### Visual Studio Code con GitHub Copilot
 
-Ejecuta Chat: Install Plugin from Source y selecciona la raíz del repositorio. VS Code reconoce el manifiesto compatible ubicado en .claude-plugin/plugin.json.
+Habilita `chat.plugins.enabled` en `true`. Abre el editor de personalizaciones con `Chat: Open Customizations`, entra en Plugins y usa `+` → Install from Source; selecciona la raíz del repositorio. También puedes ejecutar `Chat: Install Plugin from Source`. VS Code reconoce el formato Claude en `.claude-plugin/plugin.json` y descubre automáticamente los plugins instalados mediante Copilot CLI en `~/.copilot/installed-plugins/`. La instalación en la interfaz de VS Code todavía no se ha validado en este repositorio.
 
 Para instalar las Skills personales disponibles en distintos proyectos:
 
@@ -241,7 +241,7 @@ Los identificadores declarados actualmente por los instaladores son:
 
 Para destinos personalizados, configura UA_SKILLS_DIR antes de instalar y utiliza el mismo valor al desinstalar. KIMI también admite KIMI_CODE_HOME. OpenClaw y Nanobot pueden requerir que se configure el directorio de Skills correspondiente al workspace o directorio de estado utilizado.
 
-**Trae:** el identificador trae corresponde al destino de la edición internacional; trae-cn corresponde al destino de la edición China. Son dos destinos de instalación del mismo producto, no dos proveedores distintos.
+**Trae:** los IDs de instalador son `trae` y `trae-cn`; apuntan a destinos de Skills distintos para las distribuciones internacional y CN del mismo producto. No son proveedores de IA distintos.
 
 ### Actualizar y desinstalar Skills
 
