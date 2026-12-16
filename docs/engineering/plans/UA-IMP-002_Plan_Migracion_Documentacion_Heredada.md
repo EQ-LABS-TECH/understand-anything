@@ -23,7 +23,7 @@ La inspección del árbol remoto de la rama de trabajo identificó 146 archivos 
 | Área | Archivos | Tratamiento |
 | --- | ---: | --- |
 | Raíz del repositorio | 5 | Revisar como documentación de gobierno y entrada del proyecto; conservar nombres reservados de plataforma cuando corresponda. |
-| `READMEs/` | 8 | Referencias heredadas en otros idiomas; evaluar valor y duplicidad respecto de la documentación propia en español. |
+| `READMEs/` | 8 | Ocho traducciones heredadas del README principal; revisadas y retiradas después de consolidar el contenido útil en el README propio en español. |
 | `docs/` fuera de ingeniería | 6 | Revisar evidencias, benchmarks y registros específicos; migrar lo vigente y conservar datos necesarios. |
 | `docs/engineering/` | 47 | Revisar planes y especificaciones históricas, conservar decisiones vigentes y reclasificar o retirar lo obsoleto. |
 | `homepage/` | 1 | Revisar el contenido editorial y su alineación con el producto actual. |
@@ -64,7 +64,7 @@ La clasificación no se deduce únicamente del nombre, idioma o directorio. Debe
 - Se actualizaron los enlaces del índice de ingeniería para referenciar la norma.
 - Se normalizaron a nombres en español los archivos de `UA-ARC-001` a `UA-ARC-004` y `UA-CON-001`; se añadió metadato documental a `UA-CON-001`.
 - Se tradujeron al español el README del plugin y los cinco índices/guías principales de `marketplace/plugins/understand-anything/docs/`.
-- Se restauraron los nueve README heredados al contenido previo a su modificación accidental. Permanecen como referencias pendientes de evaluación, no como normativa.
+- Se restauraron los nueve README heredados al contenido previo a su modificación accidental. Después se revisaron las ocho traducciones de `READMEs/`, se consolidó el contenido útil en el README principal en español y se retiraron las copias traducidas obsoletas.
 
 Estos cambios no equivalen a la migración completa.
 
@@ -74,7 +74,7 @@ Estos cambios no equivalen a la migración completa.
 - [ ] Evaluar `docs/implementacion/` y separar registros específicos de repositorio de los contratos portables.
 - [ ] Migrar o retirar los documentos de auditoría incremental según su vigencia y evidencia.
 - [ ] Revisar los benchmarks y preservar los datos reproducibles que sigan siendo útiles.
-- [ ] Revisar el README principal, las políticas de contribución, conducta y seguridad, y la plantilla de PR.
+- [x] Adaptar el README principal al proyecto EQ-LABS-TECH y traducir las políticas de contribución, conducta y seguridad; revisar la plantilla de PR.
 - [ ] Revisar la documentación editorial de `homepage/`.
 - [ ] Auditar los 12 agentes, las Skills y sus instrucciones de ejecución.
 - [ ] Auditar las guías de lenguajes y frameworks que acompañan a las Skills.
