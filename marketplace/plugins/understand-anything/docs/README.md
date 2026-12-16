@@ -13,7 +13,7 @@ Esta documentación forma parte del plugin distribuible. Debe seguir siendo util
 ## Reglas de portabilidad
 
 - El directorio que contiene este archivo representa `{PLUGIN_ROOT}`.
-- Resuelve las rutas de esta documentación con respecto a `{PLUGIN_ROOT}), salvo que un comando cambie explícitamente de directorio.
+- Resuelve las rutas de esta documentación con respecto a `{PLUGIN_ROOT}`, salvo que un comando cambie explícitamente de directorio.
 - No presupongas que el plugin está ubicado en un marketplace, monorepo, organización o repositorio específico.
 - No utilices archivos externos a `{PLUGIN_ROOT}` como requisitos para instalar, configurar, utilizar o desarrollar el plugin.
 - Mantén las políticas globales del repositorio, la gobernanza de versiones, la infraestructura de despliegue, los benchmarks y el historial del proyecto en la documentación del repositorio contenedor.

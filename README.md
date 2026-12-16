@@ -257,8 +257,8 @@ La existencia de un destino en los instaladores demuestra que el repositorio dec
 | OpenAI | ChatGPT Desktop / Work | Formato portable y rutas documentadas; validación de instalación pendiente. |
 | OpenAI | Codex CLI | Destino global declarado; validación específica pendiente. |
 | Google | Gemini CLI | Ruta global ~/.agents/skills/ admitida oficialmente; validación específica pendiente. |
-| Google | Antigravity IDE | Ruta global ~/.gemini/config/skills/ documentada oficialmente; validación específica pendiente. |
-| xAI | Grok Build — Agents Window | Manifiesto compatible con Cursor documentado; validación específica pendiente. |
+| Google | Antigravity App, CLI e IDE | Ruta global ~/.gemini/config/skills/ documentada oficialmente; validación específica pendiente. |
+| xAI | Grok Build — Agents Window | Manifiesto .cursor-plugin/plugin.json reconocido; validación específica pendiente. |
 | xAI | Grok Build — Terminal UI | Destino global ~/.agents/skills/ documentado; validación específica pendiente. |
 | Anthropic | Claude Code | Instalación CLI confirmada. |
 | Microsoft | Copilot CLI | Instalación desde marketplace confirmada en feat/diff-explorer-filters. |
@@ -266,7 +266,7 @@ La existencia de un destino en los instaladores demuestra que el repositorio dec
 | Devin | Plugin y Skills | Plugin válido; subagentes limitados a sesiones locales CLI/Desktop. |
 | Otros | Cursor, OpenCode, OpenClaw, Pi, Vibe, Hermes, Cline, KIMI, Trae, Trae CN, Nanobot y Kiro | Destinos declarados; verificación específica pendiente. |
 
-La matriz debe actualizarse únicamente con evidencia reproducible. No se debe cambiar un estado pendiente a validado por la sola existencia de una ruta, manifiesto o entrada en la tabla del instalador.
+El registro detallado, con evidencia y límites de cada plataforma, se mantiene en [UA-VAL-003](docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md). La matriz debe actualizarse únicamente con evidencia reproducible. No se debe cambiar un estado pendiente a validado por la sola existencia de una ruta, manifiesto o entrada en la tabla del instalador.
 
 ## Compartir el grafo
 
