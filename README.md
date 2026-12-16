@@ -85,23 +85,25 @@ Instala el plugin desde el marketplace:
 /plugin install understand-anything --marketplace EQ-LABS-TECH/understand-anything
 ~~~
 
-### ChatGPT Desktop y Work
+### ChatGPT Desktop, Work y Codex
 
-El plugin portable se declara en marketplace/plugins/understand-anything/plugin.json y el marketplace local del repositorio se encuentra en .agents/plugins/marketplace.json.
+El plugin utiliza el formato Agent Plugins: el manifiesto portable está en `marketplace/plugins/understand-anything/plugin.json` y las Skills se descubren desde `skills/`. Esta distribución incluye Skills; no incluye `mcp.json`, hooks ni subagentes. El servidor MCP se distribuye por separado como paquete.
 
-**Instalación local de escritorio:** agrega el marketplace local a ~/.codex/config.toml. La ruta debe ser absoluta y apuntar a la raíz del repositorio:
+**ChatGPT Desktop:** el marketplace del repositorio está declarado en `.agents/plugins/marketplace.json`. Abre este repositorio en ChatGPT Desktop, reinicia la aplicación y, en Plugins Directory, selecciona el origen **Understand Anything** para instalar el plugin. No registres el catálogo mediante una sección `[marketplaces]` en `~/.codex/config.toml`: la fuente del marketplace se define en el archivo JSON.
 
-~~~toml
-[marketplaces.understand_anything]
-source = "/ruta/absoluta/understand-anything"
-source_type = "local"
+**ChatGPT Work:** una persona administradora del workspace puede importar el marketplace desde **Admin → Plugins → Add → Import marketplace**, usando el repositorio de GitHub y la raíz del repositorio como ruta. La instalación debe quedar habilitada en el workspace; no presupongas que una sesión cloud puede acceder a archivos locales o a una instalación que solo existe en el equipo. Los hooks de plugin no se ejecutan en tareas cloud de ChatGPT; Work sincronizado admite únicamente hooks MCP definidos por administradores.
+
+**Codex CLI:** para probar la rama actual, registra el marketplace y abre el navegador de plugins:
+
+~~~bash
+codex plugin marketplace add EQ-LABS-TECH/understand-anything --ref feat/diff-explorer-filters
+codex
+/plugins
 ~~~
 
-Reinicia ChatGPT Desktop, abre Plugins e instala Understand Anything desde el marketplace configurado.
+Después de integrar los cambios en `main`, registra el repositorio sin `--ref` o usa `--ref main`. Para una copia local, ejecuta `codex plugin marketplace add .` desde la raíz del repositorio.
 
-**Instalación en un workspace:** una persona administradora puede importar el marketplace desde Admin → Plugins → Add → Import marketplace. Utiliza como origen el [repositorio de GitHub](https://github.com/EQ-LABS-TECH/understand-anything) y como ruta . (directorio que contiene .agents/plugins/marketplace.json).
-
-Este formato expone Skills portables. Los hooks y subagentes específicos de otras plataformas no forman parte del formato portable de ChatGPT.
+El formato Agent Plugins también permite distribuir MCP, pero este plugin no declara un servidor MCP en su manifiesto portable. El paquete MCP de Understand Anything se instala por separado. La extensión IDE de Codex admite Skills independientes, pero no plugins.
 
 ### Codex CLI
 
@@ -195,7 +197,7 @@ devin auth login
 devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything
 ~~~
 
-Los subagentes están disponibles en sesiones locales de CLI/Desktop; no se debe asumir que están disponibles en sesiones cloud.
+El plugin puede cargarse en sesiones locales de CLI/Desktop y en sesiones cloud. Los subagentes personalizados del plugin solo están disponibles en CLI/Desktop; las sesiones cloud ejecutan hooks de comando, pero omiten hooks de prompt y el evento `SessionEnd`.
 
 - **Solo Skills:** ejecuta el instalador con el destino Devin:
 

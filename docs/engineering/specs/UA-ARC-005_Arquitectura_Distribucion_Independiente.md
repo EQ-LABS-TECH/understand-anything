@@ -1,7 +1,7 @@
 ---
 id: UA-ARC-005
 title: Arquitectura de distribución independiente
-version: 1.0.0
+version: 1.1.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-04
@@ -394,7 +394,10 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 
 - Se incorpora un manifiesto portátil Agent Plugins en `marketplace/plugins/understand-anything/plugin.json`, junto a la implementación compartida. El formato estándar descubre las Skills del directorio `skills/` sin duplicarlas.
 - Se incorpora el marketplace local del repositorio en `.agents/plugins/marketplace.json`; la ruta del plugin es relativa a la raíz seleccionada del marketplace (`.`). En clientes de escritorio, el marketplace local se configura en `~/.codex/config.toml` con `source_type = "local"` y una ruta absoluta a la raíz del repositorio. Para importación administrada desde GitHub, el administrador selecciona el repositorio y establece Path = `.`.
-- El alcance de ChatGPT es el paquete portátil de Skills. Hooks y subagentes específicos no forman parte de ese formato. MCP se distribuye por separado como paquete npm y no forma parte del plugin portátil de ChatGPT.
+- El paquete portable usa el manifiesto raíz `plugin.json` y descubre las Skills desde `skills/`. El plugin de Understand Anything no incluye `mcp.json`, hooks ni subagentes; su servidor MCP se distribuye como paquete npm separado. Agent Plugins permite MCP opcional, pero no se declara en este paquete.
+- ChatGPT Desktop admite marketplaces de repositorio en `.agents/plugins/marketplace.json` y el formato heredado `.claude-plugin/marketplace.json`; el marketplace personal se declara en `~/.agents/plugins/marketplace.json`. Codex CLI registra marketplaces con `codex plugin marketplace add` y abre el navegador con `/plugins`.
+- ChatGPT Work requiere que el plugin esté instalado y habilitado en el workspace. Las tareas cloud no ejecutan hooks de ciclo de vida del plugin; Work sincronizado admite únicamente hooks MCP definidos por administradores.
+- Codex CLI admite plugins; la extensión IDE de Codex admite Skills independientes, pero no plugins.
 - Grok Build Agents Window admite el formato `.cursor-plugin/plugin.json`; se documenta la misma instalación local por copia de la raíz del repositorio que Cursor, en `~/.cursor/plugins/local/understand-anything/`.
 - Grok Build Terminal UI reconoce Skills globales en `~/.agents/skills/`; se incorpora el identificador `grok` a ambos instaladores para instalar las Skills sin afirmar que esa vía instala el plugin completo.
 - Grok Build Terminal UI también documenta compatibilidad con plugins Claude Code, pero no se cambia el instalador para registrar marketplaces o instalar plugins completos sin un flujo explícito y validado.
@@ -470,6 +473,7 @@ Se incorpora `pnpm release:stage` como flujo manual de release. Ejecuta `pnpm re
 ### 9.20 Cierre de Devin, Trae y rutas configurables
 
 - Devin tiene manifiesto nativo en `marketplace/plugins/understand-anything/.devin-plugin/plugin.json`, con nombre y versión alineados al plugin compartido. El plugin registra hooks de ciclo de vida en `hooks.json` en la raíz (formato Devin, sin wrapper `hooks`) y conserva los agentes en `agents/`; los scripts referencian el directorio del plugin mediante `CLAUDE_PLUGIN_ROOT`. La instalación global documentada es `devin plugins install EQ-LABS-TECH/understand-anything#marketplace/plugins/understand-anything`; el instalador genérico conserva `devin` como modalidad de Skills globales en `~/.agents/skills`; el plugin nativo es la modalidad completa.
+- El plugin se carga en sesiones locales de CLI/Desktop y en sesiones cloud. Los subagentes personalizados solo se cargan en CLI/Desktop; las sesiones cloud ejecutan hooks de comando, pero omiten hooks de prompt y el evento `SessionEnd`.
 - Devin descubre Skills de proyecto en `.agents/skills/<skill-name>/SKILL.md`; la distribución global mediante plugin añade namespace y permite distribuir hooks/agentes del bundle.
 - Trae CN usa `~/.trae-cn/skills/` para Skills globales y `.trae/skills/` para Skills de proyecto, según [documentación oficial de Trae CN](https://docs.trae.cn/ide_skills). Trae internacional usa `~/.trae/skills/` global y `.trae/skills/` de proyecto; se conserva el ID `trae` separado de `trae-cn`, conforme a la [comunidad oficial de Trae](https://forum.trae.cn/t/topic/2395).
 - Ambos instaladores admiten `UA_SKILLS_DIR` para dirigir la instalación/desinstalación de la plataforma seleccionada a una raíz explícita. El usuario debe mantener el mismo valor en ambos comandos.

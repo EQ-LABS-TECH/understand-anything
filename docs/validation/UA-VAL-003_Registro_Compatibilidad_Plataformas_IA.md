@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.0.0
+version: 1.1.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -26,16 +26,16 @@ Conservar los resultados de la primera pasada de compatibilidad de Understand An
 
 | Proveedor | Plataforma / entorno | Resultado de la primera pasada | Estado |
 | --- | --- | --- | --- |
-| OpenAI | ChatGPT Desktop / Work | El paquete Agent Plugins y las Skills portables son coherentes. La documentación distingue las capacidades que el formato de ChatGPT no recibe, como hooks y subagentes específicos de otros hosts. | Documentado; instalación funcional pendiente. |
-| OpenAI | Codex CLI | El destino global ~/.agents/skills/ está declarado para instalar las Skills. | Pendiente de prueba específica. |
-| Google | Gemini CLI | La ruta global ~/.agents/skills/ está admitida oficialmente. | Documentado; prueba de instalación pendiente. |
-| Google | Antigravity App, CLI e IDE | ~/.gemini/config/skills/ es una ruta global válida para las superficies indicadas por la documentación oficial. | Documentado; prueba de instalación pendiente. |
-| xAI | Grok Build — Agents Window | El manifiesto .cursor-plugin/plugin.json es reconocido. La integración de escritorio se mantiene separada de la instalación de Skills del TUI. | Documentado; prueba de instalación pendiente. |
-| xAI | Grok Build — Terminal UI | El TUI admite Skills en ~/.agents/skills/. | Documentado; prueba de instalación pendiente. |
+| OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. ChatGPT admite plugins en web, escritorio y móvil; Work utiliza la instalación del workspace y sus tareas cloud tienen límites para hooks. | Documentado; instalación funcional pendiente. |
+| OpenAI | Codex CLI | ~/.agents/skills/ es la ubicación global de Skills. Codex CLI dispone de navegador de plugins y admite marketplaces locales y remotos. | Documentado; prueba de instalación pendiente. |
+| Google | Gemini CLI | La documentación reconoce ~/.gemini/skills/ y la ubicación interoperable ~/.agents/skills/ como destinos globales. | Documentado; prueba de instalación pendiente. |
+| Google | Antigravity App, CLI e IDE | ~/.gemini/config/skills/ es una ubicación global compartida por App, CLI e IDE; también reconoce ~/.agents/skills/ como ubicación interoperable. | Documentado; prueba de instalación pendiente. |
+| xAI | Grok Build — Agents Window | Reconoce el manifiesto .cursor-plugin/plugin.json y descubre Skills desde .agents/skills/ y .cursor/skills/, incluidas las ubicaciones globales. | Documentado; prueba de instalación pendiente. |
+| xAI | Grok Build — Terminal UI | Descubre Skills globales en ~/.agents/skills/ y ~/.grok/skills/, además de Skills del proyecto y de plugins habilitados. | Documentado; prueba de instalación pendiente. |
 | Anthropic | Claude Code | La instalación y validación CLI fueron confirmadas por la persona responsable del proyecto, sin advertencias. | Validado en CLI. |
 | Microsoft | GitHub Copilot CLI | Marketplace registrado, plugin descubierto e instalación desde understand-anything@understand-anything completada. plugin list --json mostró marketplace understand-anything, versión 2.9.8 y estado habilitado. skill list --json reconoció 10 Skills del plugin. | Parcial: instalación y descubrimiento validados; invocación funcional pendiente por cuota mensual agotada. |
-| Microsoft | Visual Studio Code con GitHub Copilot | Los formatos y ubicaciones de manifiestos documentados son compatibles con el mecanismo de instalación desde origen. | Documentado; instalación funcional pendiente. |
-| Devin | Plugin nativo y Skills portables | El plugin es válido. Los subagentes están disponibles en sesiones locales CLI/Desktop; no deben asumirse disponibles en sesiones cloud. La instalación portable de Skills es una modalidad separada. | Documentado; prueba de instalación y capacidades pendiente. |
+| Microsoft | Visual Studio Code con GitHub Copilot | Admite instalación desde marketplace o repositorio, reconoce formatos Agent Plugins y Claude, y descubre plugins instalados mediante Copilot CLI. El soporte de plugins debe habilitarse con chat.plugins.enabled. | Documentado; instalación funcional pendiente. |
+| Devin | Plugin nativo y Skills portables | El plugin se carga en CLI, Desktop y cloud. Los subagentes personalizados solo se cargan en CLI/Desktop; las sesiones cloud ejecutan hooks de comando, pero omiten hooks de prompt y SessionEnd. Las Skills portables son una modalidad separada. | Documentado; prueba de instalación y capacidades pendiente. |
 | Otros | Cursor | El manifiesto/destino correspondiente está declarado. | Pendiente de verificación específica. |
 | Otros | OpenCode | Destino declarado por el instalador. | Pendiente de verificación específica. |
 | Otros | OpenClaw | Destino declarado por el instalador. | Pendiente de verificación específica. |
@@ -64,17 +64,49 @@ La invocación funcional de /understand no pudo completarse: Copilot informó qu
 
 La prueba corresponde a la rama feat/diff-explorer-filters. No implica que el marketplace de main ya contenga esos cambios.
 
-## 5. Evidencia documental de la primera pasada
+## 5. Evidencia documental y fuentes oficiales
 
-Las referencias consultadas durante la primera pasada se identificaron por proveedor:
+Fuentes oficiales consultadas el **2026-12-16**. Los enlaces sustentan compatibilidad documental; no sustituyen pruebas funcionales de instalación o ejecución.
 
-- OpenAI Developers: Agent Plugins, Skills portables, ChatGPT Work y Codex.
-- GitHub Docs: Gemini CLI, Copilot CLI y Visual Studio Code con Copilot.
-- Google Antigravity Docs: rutas globales para App, CLI e IDE.
-- SpaceXSI Docs: Grok Build, Agents Window y TUI.
-- Devin Docs: instalación del plugin y disponibilidad de subagentes en sesiones locales.
+### OpenAI
 
-Los nombres de estas fuentes se conservan como referencias de la revisión inicial. Antes de convertir una compatibilidad documental en evidencia normativa permanente, añade el enlace oficial exacto y la fecha de consulta.
+- [Construir Skills para ChatGPT y Codex](https://developers.openai.com/codex/skills): formato, descubrimiento y ubicaciones de Skills, incluida `~/.agents/skills/`.
+- [Plugins de ChatGPT y Codex](https://developers.openai.com/codex/plugins): superficies compatibles, instalación y límites por cliente.
+- [Empaquetar plugins](https://developers.openai.com/plugins/build/plugins): Agent Plugins, manifiestos, marketplaces locales y distribución.
+- [Skills en plugins](https://developers.openai.com/plugins/concepts/skills): contrato entre Skills y servidores MCP.
+- [Plugins en ChatGPT](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt): disponibilidad en Chat, Work y Codex.
+
+### Google
+
+- [Agent Skills de Gemini CLI](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/using-agent-skills.md): ubicaciones globales y de workspace.
+- [Skills de Antigravity](https://antigravity.google/docs/skills/): rutas globales y compatibilidad entre superficies.
+- [Descubrimiento de personalizaciones de Antigravity](https://antigravity.google/docs/customization-discovery/): rutas de Skills, agentes y plugins para App y CLI.
+
+### xAI — Grok Build
+
+- [Plugins para Agents Window](https://docs.grok.com/build/agents-window/reference/plugins): manifiestos Agent Plugins y `.cursor-plugin/plugin.json`.
+- [Skills de Agents Window](https://docs.grok.com/build/agents-window/skills): rutas de proyecto y globales.
+- [Skills, plugins y marketplaces de Terminal UI](https://docs.grok.com/build/features/skills-plugins-marketplaces): rutas, configuración y descubrimiento del TUI.
+
+### Anthropic — Claude Code
+
+- [Descripción general de plugins](https://code.claude.com/docs/en/plugins/overview): manifiesto, componentes, marketplaces y superficies.
+- [Skills de Claude Code](https://code.claude.com/docs/en/skills): formato, descubrimiento y capacidades específicas del host.
+
+### Microsoft — GitHub Copilot
+
+- [Buscar e instalar plugins en Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing): marketplaces e instalación.
+- [Referencia de plugins de Copilot CLI](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference): comandos, manifiestos y ubicaciones.
+- [Plugins para GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/plugins): compatibilidad y gestión.
+- [Plugins de agentes en VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins): instalación desde marketplace o repositorio y formatos compatibles.
+
+### Cognition — Devin
+
+- [Devin CLI](https://docs.devin.ai/cli): superficies local y cloud.
+- [Plugins de Devin CLI](https://docs.devin.ai/cli/extensibility/plugins/overview): formatos, instalación, subagentes y límites de hooks en cloud.
+- [Skills de Devin CLI](https://docs.devin.ai/cli/extensibility/skills/overview): formato y ubicaciones globales y de proyecto.
+
+Las plataformas clasificadas como pendientes en la matriz todavía requieren fuentes oficiales específicas y pruebas de instalación. No se extrapola compatibilidad desde el estándar Agent Skills a funciones que dependen de cada host.
 
 ## 6. Alcance de los instaladores
 
