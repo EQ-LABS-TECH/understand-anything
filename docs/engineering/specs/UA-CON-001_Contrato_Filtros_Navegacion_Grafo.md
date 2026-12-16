@@ -1,4 +1,14 @@
-# UA-CON-001_Filter_And_Navigation_Contract
+---
+id: UA-CON-001
+title: Contrato de filtros y navegación del grafo
+version: 0.1.0
+status: proposed
+owner: Mantenedores de Understand Anything
+created: 2026-12-10
+updated: 2026-12-16
+---
+
+# Contrato de filtros y navegación del grafo
 
 ## Estado
 
