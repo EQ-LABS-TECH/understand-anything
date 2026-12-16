@@ -1,70 +1,71 @@
 ---
 name: understand-chat
-description: Use when you need to ask questions about a codebase or understand code using a knowledge graph
-argument-hint: "[query]"
+description: Utiliza esta Skill para consultar un repositorio o comprender código mediante su grafo de conocimiento.
+argument-hint: "[consulta]"
 ---
 
 # /understand-chat
 
-Answer questions about this codebase using the knowledge graph in the project's data directory (`.ua/knowledge-graph.json`, or the legacy `.understand-anything/knowledge-graph.json` when that directory is present).
+Responde preguntas sobre este repositorio utilizando el grafo de conocimiento ubicado en el directorio de datos del proyecto (.ua/knowledge-graph.json o el archivo heredado .understand-anything/knowledge-graph.json cuando ese directorio exista).
 
-## Graph Structure Reference
+## Referencia de la estructura del grafo
 
-The knowledge graph JSON has this structure:
-- `project` — {name, description, languages, frameworks, analyzedAt, gitCommitHash}
-- `nodes[]` — each has {id, type, name, filePath?, summary, tags[], complexity, languageNotes?}
-  - Code node types: file, function, class, module, concept
-  - Non-code node types: config, document, service, table, endpoint, pipeline, schema, resource
-  - Domain/knowledge node types: domain, flow, step, article, entity, topic, claim, source
-  - IDs use the node type as prefix, e.g. `file:path`, `function:path:name`, `config:path`, `article:path`
-- `edges[]` — each has {source, target, type, direction, weight}
-  - Key types: imports, contains, calls, depends_on, configures, documents, deploys, triggers, contains_flow, flow_step, related, cites
-- `layers[]` — each has {id, name, description, nodeIds[]}
-- `tour[]` — each has {order, title, description, nodeIds[]}
+El JSON del grafo tiene esta estructura:
 
-## How to Read Efficiently
+- project: {name, description, languages, frameworks, analyzedAt, gitCommitHash}.
+- nodes[]: cada nodo tiene {id, type, name, filePath?, summary, tags[], complexity, languageNotes?}.
+  - Tipos de nodos de código: file, function, class, module, concept.
+  - Tipos de nodos no-code: config, document, service, table, endpoint, pipeline, schema, resource.
+  - Tipos de dominio/conocimiento: domain, flow, step, article, entity, topic, claim, source.
+  - Los IDs utilizan el tipo como prefijo, por ejemplo file:path, function:path:name, config:path y article:path.
+- edges[]: cada arista tiene {source, target, type, direction, weight}.
+  - Tipos principales: imports, contains, calls, depends_on, configures, documents, deploys, triggers, contains_flow, flow_step, related y cites.
+- layers[]: cada capa tiene {id, name, description, nodeIds[]}.
+- tour[]: cada recorrido tiene {order, title, description, nodeIds[]}.
 
-1. Use Grep to search within the JSON for relevant entries BEFORE reading the full file
-2. Only read sections you need — don't dump the entire graph into context
-3. Node names and summaries are the most useful fields for understanding
-4. Edges tell you how components connect — follow imports and calls for dependency chains
+## Cómo leer eficientemente
 
-## Instructions
+1. Utiliza Grep para buscar entradas relevantes en el JSON ANTES de leer el archivo completo.
+2. Lee solo las secciones necesarias; no vuelques todo el grafo en el contexto.
+3. Los nombres y resúmenes de nodos son los campos más útiles para comprender el código.
+4. Las aristas muestran cómo se conectan los componentes; sigue imports y calls para recorrer dependencias.
 
-1. **Resolve the data directory `$UA_DIR`.** Run `UA_DIR=$([ -d .understand-anything ] && echo .understand-anything || echo .ua)` — this is the legacy `.understand-anything/` when it already exists, otherwise the new `.ua/`. Check that `$UA_DIR/knowledge-graph.json` exists in the current project root. If not, tell the user to run `/understand` first.
+## Instrucciones
 
-2. **Check graph freshness before using graph-derived context**:
-   - Read `project.gitCommitHash` from the graph metadata as `GRAPH_COMMIT_RAW`. Resolve it as a commit before using it in any Git diff, then compare it with `git rev-parse HEAD` and inspect project-scoped committed and working-tree changes from the project root:
-     ```bash
+1. **Resuelve el directorio de datos $UA_DIR.** Ejecuta UA_DIR=$([ -d .understand-anything ] && echo .understand-anything || echo .ua). Selecciona el directorio heredado .understand-anything/ cuando ya exista; en caso contrario, utiliza .ua/. Comprueba que $UA_DIR/knowledge-graph.json existe en la raíz del proyecto actual. Si no existe, indica que primero debe ejecutarse /understand.
+
+2. **Comprueba la vigencia del grafo antes de utilizar contexto derivado de él:**
+   - Lee project.gitCommitHash de los metadatos del grafo como GRAPH_COMMIT_RAW. Resuélvelo como commit antes de utilizarlo en cualquier diff de Git. Compara el commit resuelto con git rev-parse HEAD e inspecciona los cambios confirmados y del árbol de trabajo limitados al proyecto:
+     ~~~bash
      GRAPH_COMMIT=$(git rev-parse --verify --end-of-options "${GRAPH_COMMIT_RAW}^{commit}" 2>/dev/null)
      git rev-parse HEAD
      git diff --name-only "$GRAPH_COMMIT" HEAD -- .
      git diff --cached --name-only -- .
      git diff --name-only -- .
      git ls-files --others --exclude-standard -- .
-     ```
-   - The `-- .` pathspec is required: commits that only touch a sibling monorepo project must not make this graph stale. A hash mismatch alone is not stale when the project diff is empty.
-   - Ignore the selected data directory (`.ua/` or legacy `.understand-anything/`) in every command's output because it contains generated graph artifacts, not project source drift.
-   - If the committed diff or any working-tree command reports project files, warn before answering that graph-derived context may omit those changes. Suggest: Run `/understand` to refresh the graph.
-   - Run the commit diff only when `GRAPH_COMMIT_RAW` resolves successfully. If the graph commit or Git metadata is missing, invalid, or unavailable, give a brief best-effort warning and continue instead of blocking.
+     ~~~
+   - El pathspec -- . es obligatorio: commits que solo modifican un proyecto hermano del monorepo no deben marcar este grafo como obsoleto. Una diferencia de hashes no implica obsolescencia si el diff del proyecto está vacío.
+   - Ignora el directorio de datos seleccionado (.ua/ o .understand-anything/) en todas las salidas, porque contiene artefactos generados y no cambios del código fuente.
+   - Si el diff confirmado o cualquier comando del árbol de trabajo informa archivos del proyecto, advierte antes de responder que el contexto del grafo puede omitir esos cambios. Sugiere ejecutar /understand para actualizarlo.
+   - Ejecuta el diff de commits solo si GRAPH_COMMIT_RAW se resuelve correctamente. Si faltan el commit del grafo o los metadatos Git, son inválidos o no están disponibles, informa brevemente que la comprobación es de mejor esfuerzo y continúa sin bloquear.
 
-3. **Read project metadata only** — use Grep or Read with a line limit to extract just the `"project"` section from the top of the file for context (name, description, languages, frameworks).
+3. **Lee solo los metadatos del proyecto:** utiliza Grep o Read con un límite de líneas para extraer la sección project al principio del archivo (nombre, descripción, lenguajes y frameworks).
 
-4. **Search for relevant nodes** — use Grep to search the knowledge graph file for the user's query keywords: "$ARGUMENTS"
-   - Search `"name"` fields: `grep -i "query_keyword"` in the graph file
-   - Search `"summary"` fields for semantic matches
-   - Search `"tags"` arrays for topic matches
-   - Note the `id` values of all matching nodes
+4. **Busca nodos relevantes:** utiliza Grep para buscar palabras clave de la consulta: "$ARGUMENTS".
+   - Busca coincidencias en los campos name.
+   - Busca coincidencias semánticas en summary.
+   - Busca temas en los arrays tags.
+   - Anota los valores id de todos los nodos coincidentes.
 
-5. **Find connected edges** — for each matched node ID, Grep for that ID in the `edges` section to find:
-   - What it imports or depends on (downstream)
-   - What calls or imports it (upstream)
-   - This gives you the 1-hop subgraph around the query
+5. **Encuentra las aristas conectadas:** para cada ID de nodo coincidente, busca ese ID en la sección edges para identificar:
+   - Qué importa o de qué depende (dependencias salientes).
+   - Qué lo llama o importa (dependencias entrantes).
+   - Esto proporciona el subgrafo de un salto alrededor de la consulta.
 
-6. **Read layer context** — Grep for `"layers"` to understand which architectural layers the matched nodes belong to.
+6. **Lee el contexto de capas:** busca layers para comprender a qué capas arquitectónicas pertenecen los nodos encontrados.
 
-7. **Answer the query** using only the relevant subgraph:
-   - Reference specific files, functions, and relationships from the graph
-   - Explain which layer(s) are relevant and why
-   - Be concise but thorough — link concepts to actual code locations
-   - If the query doesn't match any nodes, say so and suggest related terms from the graph
+7. **Responde la consulta** utilizando únicamente el subgrafo relevante:
+   - Referencia archivos, funciones y relaciones concretos del grafo.
+   - Explica qué capas intervienen y por qué.
+   - Sé conciso pero suficiente; vincula los conceptos con ubicaciones reales del código.
+   - Si la consulta no coincide con ningún nodo, indícalo y sugiere términos relacionados que sí existan en el grafo.
