@@ -92,17 +92,18 @@ Los scripts de Node importan `@understand-anything/core`. Utiliza el paquete npm
 
 ~~~bash
 CORE_ENTRY="$PLUGIN_ROOT/node_modules/@understand-anything/core/dist/index.js"
+cd "$PLUGIN_ROOT"
 if [ ! -f "$CORE_ENTRY" ]; then
-  npm install --prefix "$PLUGIN_ROOT" --omit=dev --no-package-lock --no-audit --no-fund
+  npm install --omit=dev --no-package-lock --no-audit --no-fund
 fi
-npm ls --prefix "$PLUGIN_ROOT" --omit=dev @understand-anything/core
+npm ls --omit=dev @understand-anything/core
 if [ ! -f "$CORE_ENTRY" ]; then
   echo "Error: no se pudo instalar @understand-anything/core desde npm."
   exit 1
 fi
 ~~~
 
-La dependencia `@understand-anything/core@^0.1.0` debe estar publicada en npm para que esta instalación funcione. Si no está disponible, detente e informa el error; no sustituyas el paquete publicado por una compilación local.
+La dependencia `@understand-anything/core@^0.1.0 has been published to npm` debe estar publicada para que esta instalación funcione. Si no está disponible, detente e informa el error; no sustituyas el paquete publicado por una compilación local.
 
 ### 0.5 Resolver idioma de salida
 
