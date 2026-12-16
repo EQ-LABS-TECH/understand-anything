@@ -1,46 +1,43 @@
-# C# Language Prompt Snippet
+# Fragmento de contexto del lenguaje C#
 
-## Key Concepts
+## Conceptos clave
 
-- **LINQ Queries**: Language-integrated queries using method syntax (`.Where().Select()`) or query syntax
-- **Async/Await with Task**: Asynchronous programming model returning `Task<T>` for non-blocking I/O
-- **Generics and Constraints**: Type parameters with `where T : class, IDisposable` constraint clauses
-- **Properties (get/set)**: First-class property syntax with backing fields, auto-properties, and init-only
-- **Delegates and Events**: Type-safe function pointers; events provide publisher-subscriber pattern
-- **Attributes**: Metadata annotations (`[HttpGet]`, `[Authorize]`) for declarative configuration
-- **Nullable Reference Types**: Compiler-enforced null safety with `?` annotations (C# 8+)
-- **Pattern Matching**: `is`, `switch` expressions with type, property, and relational patterns
-- **Records and Init-Only Setters**: Immutable reference types with value equality semantics (C# 9+)
-- **Dependency Injection (Built-in)**: First-class DI container in ASP.NET Core (`IServiceCollection`)
+- **Consultas LINQ:** consultas integradas en el lenguaje mediante sintaxis de métodos (.Where().Select()) o sintaxis de consulta.
+- **Async/await con Task:** modelo de programación asíncrona que devuelve Task<T> para operaciones de E/S no bloqueantes.
+- **Genéricos y restricciones:** parámetros de tipo con cláusulas where T : class, IDisposable.
+- **Propiedades (get/set):** sintaxis de propiedades con campos de respaldo, propiedades automáticas e inicialización restringida.
+- **Delegados y eventos:** referencias a funciones con seguridad de tipos; los eventos implementan el patrón publicador-suscriptor.
+- **Atributos:** anotaciones de metadatos ([HttpGet], [Authorize]) para configuración declarativa.
+- **Tipos de referencia anulables:** seguridad frente a null verificada por el compilador mediante anotaciones ? (C# 8+).
+- **Pattern matching:** expresiones is y switch con patrones de tipo, propiedad y relación.
+- **Records y setters init-only:** tipos de referencia inmutables con semántica de igualdad por valor (C# 9+).
+- **Inyección de dependencias integrada:** contenedor DI de ASP.NET Core mediante IServiceCollection.
 
-## Import Patterns
+## Patrones de importación
 
-- `using System.Collections.Generic` — import a namespace for unqualified type access
-- `using static System.Math` — import static members for direct method access
-- `global using` — file-scoped usings applied to the entire project (C# 10)
-- `using Alias = Namespace.Type` — type alias for disambiguation
+- using System.Collections.Generic: importa un namespace para acceder a sus tipos sin calificar.
+- using static System.Math: importa miembros estáticos para invocarlos directamente.
+- global using: aplica directivas using a todo el proyecto (C# 10).
+- using Alias = Namespace.Type: crea un alias de tipo para desambiguar.
 
-## File Patterns
+## Patrones de archivos
 
-- `*.csproj` — MSBuild project file defining targets, packages, and build properties
-- `*.sln` — Visual Studio solution file grouping multiple projects
-- `Program.cs` — application entry point (top-level statements in .NET 6+)
-- `Startup.cs` — service and middleware configuration (older ASP.NET Core pattern)
-- `appsettings.json` — hierarchical application configuration
+- *.csproj: archivo de proyecto MSBuild con objetivos, paquetes y propiedades de compilación.
+- *.sln: solución de Visual Studio que agrupa varios proyectos.
+- Program.cs: punto de entrada de la aplicación (sentencias de nivel superior en .NET 6+).
+- Startup.cs: configuración de servicios y middleware (patrón anterior de ASP.NET Core).
+- appsettings.json: configuración jerárquica de la aplicación.
 
-## Common Frameworks
+## Frameworks habituales
 
-- **ASP.NET Core** — Cross-platform web framework for APIs, MVC, and Razor Pages
-- **Entity Framework** — ORM with LINQ-to-SQL, migrations, and change tracking
-- **Blazor** — Component-based UI framework using C# instead of JavaScript
-- **MAUI** — Cross-platform native UI for mobile and desktop applications
-- **xUnit** — Modern testing framework with theories, facts, and dependency injection
+- **ASP.NET Core:** framework web multiplataforma para APIs, MVC y Razor Pages.
+- **Entity Framework:** ORM con LINQ-to-SQL, migraciones y seguimiento de cambios.
+- **Blazor:** framework de interfaz por componentes que utiliza C# en lugar de JavaScript.
+- **MAUI:** interfaz nativa multiplataforma para dispositivos móviles y escritorio.
+- **xUnit:** framework moderno de pruebas con theories, facts e inyección de dependencias.
 
-## Example Language Notes
+## Estilo de notas de lenguaje
 
-> Uses LINQ method syntax `.Where().Select()` to compose a query pipeline over the
-> collection. LINQ operations are lazily evaluated — the query only executes when
-> results are enumerated, allowing efficient composition without intermediate allocations.
+> Utiliza la sintaxis de métodos LINQ .Where().Select() para componer una canalización de consultas sobre una colección. Las operaciones LINQ se evalúan de forma diferida: la consulta se ejecuta al enumerar los resultados, lo que permite componer operaciones sin asignaciones intermedias.
 >
-> The built-in DI container in ASP.NET Core registers services in `Program.cs` and
-> resolves them via constructor injection, following the composition root pattern.
+> El contenedor DI integrado de ASP.NET Core registra servicios en Program.cs y los resuelve mediante inyección por constructor, siguiendo el patrón de raíz de composición.

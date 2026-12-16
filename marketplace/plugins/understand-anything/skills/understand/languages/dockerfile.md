@@ -1,34 +1,36 @@
-# Dockerfile Language Prompt Snippet
+# Fragmento de contexto del lenguaje Dockerfile
 
-## Key Concepts
+## Conceptos clave
 
-- **Multi-Stage Builds**: Multiple `FROM` statements to separate build and runtime stages, reducing image size
-- **Layer Caching**: Each instruction creates a layer; order instructions from least to most frequently changing for cache efficiency
-- **Base Images**: `FROM image:tag` selects the starting image; prefer slim/alpine variants for smaller images
-- **COPY vs ADD**: `COPY` for local files (preferred), `ADD` for URLs and tar extraction
-- **Build Arguments**: `ARG` for build-time variables, `ENV` for runtime environment variables
-- **Health Checks**: `HEALTHCHECK` instruction for container orchestrator readiness probes
-- **Entry Point vs CMD**: `ENTRYPOINT` sets the executable, `CMD` provides default arguments
-- **User Permissions**: `USER` instruction to run as non-root for security
-- **Ignore Patterns**: `.dockerignore` excludes files from the build context (like `.gitignore`)
+- **Compilaciones multietapa:** varias instrucciones FROM separan las etapas de compilación y ejecución y reducen el tamaño de la imagen.
+- **Caché de capas:** cada instrucción crea una capa; ordena las instrucciones desde las que cambian menos hasta las que cambian con mayor frecuencia para aprovechar la caché.
+- **Imágenes base:** FROM image:tag selecciona la imagen inicial; prefiere variantes slim o alpine cuando sean adecuadas.
+- **COPY frente a ADD:** COPY incorpora archivos locales y es la opción preferida; ADD admite URLs y extracción de archivos tar.
+- **Argumentos de compilación:** ARG define variables de compilación y ENV variables de entorno en ejecución.
+- **Comprobaciones de salud:** HEALTHCHECK define verificaciones de disponibilidad del contenedor.
+- **ENTRYPOINT frente a CMD:** ENTRYPOINT establece el ejecutable y CMD proporciona argumentos predeterminados.
+- **Permisos de usuario:** USER permite ejecutar el proceso como usuario no privilegiado.
+- **Patrones de exclusión:** .dockerignore excluye archivos del contexto de compilación, de forma similar a .gitignore.
 
-## Notable File Patterns
+## Patrones de archivos
 
-- `Dockerfile` — Primary container image definition (at project root)
-- `Dockerfile.dev` / `Dockerfile.prod` — Environment-specific Dockerfiles
-- `docker-compose.yml` — Multi-container application orchestration
-- `docker-compose.override.yml` — Local development overrides
-- `.dockerignore` — Build context exclusion patterns
+- Dockerfile: definición principal de la imagen de contenedor, normalmente en la raíz del proyecto.
+- Dockerfile.dev / Dockerfile.prod: Dockerfiles específicos por entorno.
+- docker-compose.yml: orquestación de aplicaciones con varios contenedores.
+- docker-compose.override.yml: ajustes locales de desarrollo.
+- .dockerignore: patrones de exclusión del contexto de compilación.
 
-## Edge Patterns
+## Patrones de relaciones
 
-- Dockerfile `deploys` the application entry point it packages (COPY/CMD target)
-- docker-compose `depends_on` Dockerfile(s) it references for building
-- Dockerfile `depends_on` package manifests (package.json, requirements.txt) it copies for dependency installation
-- docker-compose services create `related` edges between co-deployed components
+- Dockerfile despliega el punto de entrada de la aplicación que empaqueta mediante COPY y CMD.
+- docker-compose depende de los Dockerfiles que referencia para construir sus servicios.
+- Dockerfile depende de manifiestos de paquetes (package.json, requirements.txt) que copia para instalar dependencias.
+- Los servicios de docker-compose se relacionan entre sí cuando se despliegan conjuntamente.
 
-## Summary Style
+## Estilo de resumen
 
-> "Multi-stage Docker build producing a minimal Node.js production image with N build stages."
-> "Docker Compose configuration orchestrating N services with shared networking and persistent volumes."
-> "Development Dockerfile with hot-reload support and mounted source volumes."
+> "Compilación Docker multietapa que produce una imagen mínima de Node.js para producción."
+>
+> "Configuración de Docker Compose que orquesta varios servicios con redes compartidas y volúmenes persistentes."
+>
+> "Dockerfile de desarrollo con recarga en caliente y volúmenes de código fuente montados."
