@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.3.0
+version: 1.3.1
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -61,6 +61,18 @@ La prueba se realizó con GitHub Copilot CLI 1.0.127 y Understand Anything 2.9.8
 6. copilot skill list --json mostró las 10 Skills del plugin habilitadas.
 
 La invocación funcional de /understand no pudo completarse: Copilot informó que la cuota mensual del plan Free estaba agotada. Por tanto, la instalación desde marketplace está validada, pero no la ejecución de la Skill.
+
+La actualización posterior quedó comprobada desde la instalación existente, sin desinstalar el plugin ni limpiar cachés:
+
+1. `copilot plugin marketplace update understand-anything` terminó con `Marketplace "understand-anything" updated successfully`.
+2. `copilot plugin update understand-anything@understand-anything` terminó con `Plugin "understand-anything@understand-anything" updated successfully (v2.9.8; version unchanged)`.
+3. Se comparó el SHA256 del `skills/understand/SKILL.md` del repositorio y del archivo instalado. Ambos devolvieron `99F88C26133DBB17926318F659BA922673954C733C62A597172AF268D386421F`.
+4. `copilot plugin list --json` confirmó `enabled: true`, `marketplace: understand-anything` y `version: 2.9.8`.
+5. `copilot skill list --json` reconoció las 10 Skills del plugin y las mostró habilitadas.
+6. Al iniciar la sesión, Copilot informó `MCP Servers reloaded: 2 servers connected` y reconoció `/understand-anything:repository-guide`.
+7. La invocación de `/understand` quedó bloqueada por `You have exceeded your monthly quota`. También apareció el aviso de que se agotaron las solicitudes mensuales de Copilot Free. El mensaje `No Copilot instructions found for this repository` es independiente de la instalación del plugin; no se ejecutó `/init` porque no es necesario para resolver la cuota ni validar la instalación.
+
+Conclusión: actualización, integridad del archivo, descubrimiento de las 10 Skills y conexión de los 2 servidores MCP comprobados. La ejecución funcional de `/understand` permanece pendiente hasta disponer de cuota. No se identifica un fallo de instalación.
 
 La prueba corresponde a la rama feat/diff-explorer-filters. No implica que el marketplace de main ya contenga esos cambios.
 
