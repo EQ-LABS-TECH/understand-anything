@@ -88,7 +88,21 @@ Si PLUGIN_ROOT no se encuentra, informa las rutas comprobadas y DETENTE. No inve
 
 ### 0.4 Preparar Core
 
-Los scripts de Node importan @understand-anything/core. Utiliza el paquete npm compilado de la versión del plugin. Si falta, instala las dependencias de runtime según el mecanismo de distribución del plugin. No asumas que se necesita compilar el workspace en una instalación publicada.
+Los scripts de Node importan `@understand-anything/core`. Utiliza el paquete npm compilado y compatible con la versión del plugin. Comprueba primero el artefacto instalado; si falta, instala las dependencias de runtime declaradas por el paquete desde npm. No compiles el workspace en una instalación publicada.
+
+~~~bash
+CORE_ENTRY="$PLUGIN_ROOT/node_modules/@understand-anything/core/dist/index.js"
+if [ ! -f "$CORE_ENTRY" ]; then
+  npm install --prefix "$PLUGIN_ROOT" --omit=dev --no-package-lock --no-audit --no-fund
+fi
+npm ls --prefix "$PLUGIN_ROOT" --omit=dev @understand-anything/core
+if [ ! -f "$CORE_ENTRY" ]; then
+  echo "Error: no se pudo instalar @understand-anything/core desde npm."
+  exit 1
+fi
+~~~
+
+La dependencia `@understand-anything/core@^0.1.0` debe estar publicada en npm para que esta instalación funcione. Si no está disponible, detente e informa el error; no sustituyas el paquete publicado por una compilación local.
 
 ### 0.5 Resolver idioma de salida
 
