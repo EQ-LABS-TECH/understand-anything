@@ -207,7 +207,7 @@ El plugin puede cargarse en sesiones locales de CLI/Desktop y en sesiones cloud.
 ./install.sh devin
 ~~~
 
-Esta modalidad instala Skills portables en ~/.agents/skills/. No instala los hooks ni los subagentes del plugin nativo. También puedes usar el instalador de una línea anterior con la plataforma `devin`.
+Esta modalidad instala Skills portables en ~/.agents/skills/. No instala los hooks ni los subagentes del plugin nativo. También puedes usar the one-line installer above with the `devin` platform.
 
 ### Cursor, OpenCode, OpenClaw, Pi, Vibe, Hermes, Cline, KIMI, Trae, Nanobot y Kiro
 
