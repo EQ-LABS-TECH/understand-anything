@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.1.0
+version: 1.2.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -26,8 +26,8 @@ Conservar los resultados de la primera pasada de compatibilidad de Understand An
 
 | Proveedor | Plataforma / entorno | Resultado de la primera pasada | Estado |
 | --- | --- | --- | --- |
-| OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. ChatGPT admite plugins en web, escritorio y móvil; Work utiliza la instalación del workspace y sus tareas cloud tienen límites para hooks. | Documentado; instalación funcional pendiente. |
-| OpenAI | Codex CLI | ~/.agents/skills/ es la ubicación global de Skills. Codex CLI dispone de navegador de plugins y admite marketplaces locales y remotos. | Documentado; prueba de instalación pendiente. |
+| OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. El catálogo local `.agents/plugins/marketplace.json` omite `policy.installation`, `policy.authentication` y `category`, campos exigidos por la especificación vigente; ChatGPT Desktop y Work no se consideran instalables hasta corregirlo. | Documentado; manifiesto del marketplace incompleto y prueba funcional pendiente. |
+| OpenAI | Codex CLI | ~/.agents/skills/ es la ubicación global de Skills. Codex CLI dispone de navegador de plugins y admite marketplaces locales y remotos; la entrada actual del marketplace de este repositorio omite campos obligatorios de política y categoría. | Documentado; completar manifiesto y probar instalación. |
 | Google | Gemini CLI | La documentación reconoce ~/.gemini/skills/ y la ubicación interoperable ~/.agents/skills/ como destinos globales. | Documentado; prueba de instalación pendiente. |
 | Google | Antigravity App, CLI e IDE | ~/.gemini/config/skills/ es una ubicación global compartida por App, CLI e IDE; también reconoce ~/.agents/skills/ como ubicación interoperable. | Documentado; prueba de instalación pendiente. |
 | xAI | Grok Build — Agents Window | Reconoce el manifiesto .cursor-plugin/plugin.json y descubre Skills desde .agents/skills/ y .cursor/skills/, incluidas las ubicaciones globales. | Documentado; prueba de instalación pendiente. |

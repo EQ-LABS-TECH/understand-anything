@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-002
 title: Plan de auditoría y migración de documentación heredada
-version: 0.6.0
+version: 0.7.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -90,6 +90,7 @@ Estos cambios no equivalen a la migración completa.
 - [x] Actualizar el inventario a 113 archivos Markdown y alinear los índices de ingeniería, validación y README.
 - [ ] Revisar estáticamente los enlaces relativos y las URL externas en los 113 archivos Markdown, incluido `UA-CON-005`; registrar y corregir cualquier referencia rota o URL sin formato Markdown.
 - [x] Comparar las secciones, referencias y comandos de los ocho README traducidos heredados con el README propio en español; migrar el procedimiento útil del Viewer y descartar enlaces promocionales heredados sin vigencia confirmada.
+- [ ] Corregir `.agents/plugins/marketplace.json` con `policy.installation`, `policy.authentication` y `category`, y validar la instalación desde ChatGPT Desktop y Codex CLI.
 - [ ] Completar la revisión semántica de todos los documentos heredados restantes y confirmar cada decisión de conservación, migración o retiro.
 - [ ] Ejecutar markdownlint y las validaciones locales de nomenclatura, metadatos y consistencia documental.
 - [x] Retirar los planes de ingeniería históricos cuya secuencia y estructura dejaron de ser aplicables, tras consolidar su contenido útil.

@@ -89,11 +89,13 @@ Instala el plugin desde el marketplace:
 
 El plugin utiliza el formato Agent Plugins: el manifiesto portable está en `marketplace/plugins/understand-anything/plugin.json` y las Skills se descubren desde `skills/`. Esta distribución incluye Skills; no incluye `mcp.json`, hooks ni subagentes. El servidor MCP se distribuye por separado como paquete.
 
-**ChatGPT Desktop:** el marketplace del repositorio está declarado en `.agents/plugins/marketplace.json`. Abre este repositorio en ChatGPT Desktop, reinicia la aplicación y, en Plugins Directory, selecciona el origen **Understand Anything** para instalar el plugin. No registres el catálogo mediante una sección `[marketplaces]` en `~/.codex/config.toml`: la fuente del marketplace se define en el archivo JSON.
+**Estado del marketplace local:** el repositorio declara el catálogo en `.agents/plugins/marketplace.json`, pero la entrada actual no incluye `policy.installation`, `policy.authentication` ni `category`, campos exigidos por la especificación vigente de OpenAI. Por tanto, la instalación de este catálogo en ChatGPT Desktop, Work y Codex CLI queda pendiente de corregir ese manifiesto y validarlo. No se debe confundir esta carencia del catálogo con el manifiesto portable `plugin.json` o con las Skills.
 
-**ChatGPT Work:** una persona administradora del workspace puede importar el marketplace desde **Admin → Plugins → Add → Import marketplace**, usando el repositorio de GitHub y la raíz del repositorio como ruta. La instalación debe quedar habilitada en el workspace; no presupongas que una sesión cloud puede acceder a archivos locales o a una instalación que solo existe en el equipo. Los hooks de plugin no se ejecutan en tareas cloud de ChatGPT; Work sincronizado admite únicamente hooks MCP definidos por administradores.
+**ChatGPT Desktop:** cuando el catálogo cumpla el esquema, abre el repositorio en ChatGPT Desktop, reinicia la aplicación y, en Plugins Directory, selecciona el origen **Understand Anything**. El cliente descubre marketplaces de repositorio en `.agents/plugins/marketplace.json`; no registres el catálogo mediante una sección `[marketplaces]` en `~/.codex/config.toml`.
 
-**Codex CLI:** para probar la rama actual, registra el marketplace y abre el navegador de plugins:
+**ChatGPT Work:** una persona administradora del workspace puede importar el marketplace desde **Admin → Plugins → Add → Import marketplace**, usando el repositorio de GitHub y la raíz del repositorio como ruta. La instalación debe quedar habilitada en el workspace; una sesión cloud no obtiene acceso a archivos locales ni a una instalación que solo existe en el equipo. Los hooks de plugin no se ejecutan en tareas cloud de ChatGPT; Work sincronizado admite únicamente hooks MCP definidos por administradores.
+
+**Codex CLI:** una vez corregido el catálogo, registra el marketplace y abre el navegador de plugins:
 
 ~~~bash
 codex plugin marketplace add EQ-LABS-TECH/understand-anything --ref feat/diff-explorer-filters
