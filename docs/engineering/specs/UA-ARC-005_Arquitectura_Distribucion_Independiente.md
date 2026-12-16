@@ -1,7 +1,7 @@
 ---
 id: UA-ARC-005
 title: Arquitectura de distribución independiente
-version: 1.6.0
+version: 1.7.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-04
@@ -421,7 +421,7 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 - El ID de instalador `trae` apunta al destino global `~/.trae/skills` para la distribución internacional del producto Trae.
 - El ID de instalador `trae-cn` apunta al destino global `~/.trae-cn/skills` para Trae CN, según la documentación de Skills de TRAE.
 - Ambos destinos usan el mismo formato Agent Skills y la misma implementación compartida; el identificador separado evita asumir que ambas distribuciones comparten el directorio global.
-- La documentación internacional consultada describe el formato y el soporte de Skills, pero no publica una ruta global en texto accesible. Por ello, `~/.trae/skills` se mantiene como destino existente de compatibilidad, sin presentarlo como ruta global confirmada por la documentación oficial internacional.
+- La documentación principal de TRAE describe el formato y el soporte de Skills, pero no muestra la ruta global en esa página. La comunidad oficial de TRAE sí publica `.trae/skills` para la distribución internacional y `.trae-cn/skills` para la distribución CN. Los instaladores conservan esos destinos; la validación funcional de ambos sigue pendiente.
 
 
 ### 9.17 Rutas globales y directorios configurables: auditoría
