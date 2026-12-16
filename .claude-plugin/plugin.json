@@ -31,6 +31,9 @@
     "./marketplace/plugins/understand-anything/agents/tour-builder.md"
   ],
   "network": {
-    "hosts": ["api.figma.com"]
-  }
+    "hosts": [
+      "api.figma.com"
+    ]
+  },
+  "icon": "./marketplace/plugins/understand-anything/assets/icon.svg"
 }

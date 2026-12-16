@@ -16,6 +16,9 @@
     "dashboard"
   ],
   "network": {
-    "hosts": ["api.figma.com"]
-  }
+    "hosts": [
+      "api.figma.com"
+    ]
+  },
+  "icon": "./assets/icon.svg"
 }

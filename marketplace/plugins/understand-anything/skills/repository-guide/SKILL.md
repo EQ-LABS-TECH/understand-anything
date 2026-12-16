@@ -1,3 +1,8 @@
+---
+name: repository-guide
+description: Repository architecture, workspace layout, Claude plugin entry points, development commands, validation, and implementation contracts for Understand Anything.
+---
+
 # Understand Anything — instrucciones del repositorio
 
 ## Estructura y workspaces
