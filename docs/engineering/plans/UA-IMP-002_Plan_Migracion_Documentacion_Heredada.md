@@ -87,7 +87,9 @@ Estos cambios no equivalen a la migración completa.
 - [ ] Ejecutar validaciones de Markdown, enlaces internos, nomenclatura, metadatos y consistencia documental.
 - [x] Retirar únicamente los documentos heredados sin valor operativo independiente tras consolidar su contenido útil.
 
-- [x] Incorporar UA-VAL-003 como registro de compatibilidad de plataformas de IA y vincularlo desde README y el índice de validación.\n\n## 7. Criterio de cierre
+- [x] Incorporar UA-VAL-003 como registro de compatibilidad de plataformas de IA y vincularlo desde README y el índice de validación.
+
+## 7. Criterio de cierre
 
 La migración solo se considera terminada cuando todos los archivos del inventario tienen una decisión documentada, todo conocimiento vigente está migrado a documentos UA en español, los índices y referencias son correctos, los recursos de localización necesarios están identificados y las validaciones documentales han finalizado sin errores conocidos.
 
