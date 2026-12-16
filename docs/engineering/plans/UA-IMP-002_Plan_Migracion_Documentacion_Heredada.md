@@ -80,7 +80,7 @@ Estos cambios no equivalen a la migración completa.
 - [ ] Revisar la documentación editorial de `homepage/`.
 - [ ] Auditar los 12 agentes, las Skills y sus instrucciones de ejecución.
 - [ ] Auditar las guías de lenguajes y frameworks que acompañan a las Skills.
-- [ ] Revisar los README técnicos de paquetes y las instrucciones de hooks.
+- [ ] Revisar los README técnicos de paquetes y las instrucciones de hooks (paquete MCP migrado; pendientes Core, Dashboard, Viewer, gramáticas y hook).
 - [ ] Identificar y conservar los recursos de localización funcionales.
 - [ ] Actualizar el inventario y todos los índices.
 - [ ] Ejecutar validaciones de Markdown, enlaces internos, nomenclatura, metadatos y consistencia documental.

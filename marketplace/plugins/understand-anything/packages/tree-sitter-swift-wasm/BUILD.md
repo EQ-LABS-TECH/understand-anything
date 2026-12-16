@@ -1,48 +1,35 @@
-# tree-sitter-swift WASM (vendored)
+# WebAssembly de tree-sitter-swift (incluido en el repositorio)
 
-This directory ships a pre-built `tree-sitter-swift.wasm` because the published
-`tree-sitter-swift@0.7.1` npm package ships native `.node` prebuilds and C
-sources, but no WASM artifact.
+Este directorio distribuye un archivo tree-sitter-swift.wasm precompilado porque el paquete npm tree-sitter-swift@0.7.1 publica binarios nativos .node y código C, pero no un artefacto WASM.
 
-## Why vendored
+## Motivo de incluir el binario
 
-The core analyzer loads grammars through `web-tree-sitter@0.26.x`, which expects
-modern `dylink.0` WASM modules. Vendoring the Swift grammar keeps runtime
-loading consistent with the Dart grammar package in this workspace and avoids a
-runtime dependency on a third-party bundle of many unrelated grammars.
+El analizador Core carga gramáticas mediante web-tree-sitter@0.26.x, que espera módulos WASM modernos con dylink.0. Incluir la gramática Swift mantiene coherente la carga en tiempo de ejecución con el paquete de gramática Dart del workspace y evita depender de un bundle externo que incluya muchas gramáticas no relacionadas.
 
-## How to rebuild
+## Reconstrucción
 
-```bash
+~~~bash
 git clone https://github.com/alex-pinkus/tree-sitter-swift.git /tmp/tree-sitter-swift
 cd /tmp/tree-sitter-swift
 git checkout d42e9bb24646c4dbf1f5ec476a35b96d817da448
 npx -y tree-sitter-cli@0.26.9 build --wasm --output tree-sitter-swift.wasm .
-cp tree-sitter-swift.wasm \
-   /path/to/understand-anything/source/marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/
-```
+cp tree-sitter-swift.wasm {PLUGIN_ROOT}/packages/tree-sitter-swift-wasm/
+~~~
 
-Verify the resulting wasm:
+Verifica el binario resultante:
 
-```bash
+~~~bash
 node -e "const b=require('fs').readFileSync('tree-sitter-swift.wasm'); console.log(b.toString('latin1').includes('dylink.0'))"
-# Expect: true
-```
+# Resultado esperado: true
+~~~
 
-## Provenance
+## Procedencia
 
-- Grammar source: `alex-pinkus/tree-sitter-swift` at commit
-  `d42e9bb24646c4dbf1f5ec476a35b96d817da448`, recorded in
-  `.swift-grammar-pin`.
-- Current artifact source: extracted from
-  `@plurnk/plurnk-mimetypes-text-swift@0.2.3`, which vendors a compatible
-  `tree-sitter-swift.wasm` for this grammar revision.
-- The checked-in artifact was verified to load with this repository's
-  `web-tree-sitter@0.26.x` runtime and to contain the `dylink.0` custom section.
-- License: MIT, inherited from `tree-sitter-swift`.
+- Fuente de la gramática: alex-pinkus/tree-sitter-swift en el commit d42e9bb24646c4dbf1f5ec476a35b96d817da448, registrado en .swift-grammar-pin.
+- Fuente del artefacto actual: extraído de @plurnk/plurnk-mimetypes-text-swift@0.2.3, que incluye un tree-sitter-swift.wasm compatible con esta revisión de la gramática.
+- El artefacto versionado se verificó con el runtime web-tree-sitter@0.26.x de este repositorio y contiene la sección personalizada dylink.0.
+- Licencia: MIT, heredada de tree-sitter-swift.
 
-## When to remove this package
+## Cuándo retirar este paquete
 
-If `tree-sitter-swift` publishes a refreshed npm package with a compatible
-`tree-sitter-swift.wasm`, this workspace package can be deleted and
-`@understand-anything/core` can depend directly on the upstream grammar package.
+Si tree-sitter-swift publica un paquete npm actualizado con un tree-sitter-swift.wasm compatible, este paquete del workspace puede eliminarse y @understand-anything/core podrá depender directamente del paquete de gramática upstream.

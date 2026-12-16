@@ -1,9 +1,9 @@
 # @understand-anything/tree-sitter-dart-wasm
 
-This package distributes the prebuilt Tree-sitter Dart grammar WebAssembly binary consumed internally by `@understand-anything/core`.
+Este paquete distribuye el binario WebAssembly precompilado de la gramática Tree-sitter para Dart, consumido internamente por @understand-anything/core.
 
-It is a runtime implementation dependency, not a standalone parser API. Install Core rather than importing this package directly.
+Es una dependencia de implementación en tiempo de ejecución, no una API de parser independiente. Instala Core en lugar de importar este paquete directamente.
 
-The binary is resolved by Core from the installed package. No source checkout or build toolchain is required at runtime.
+Core resuelve el binario desde el paquete instalado. No se necesita un checkout del código fuente ni una cadena de compilación durante la ejecución.
 
-See [LICENSE](./LICENSE) for the distributed license text and the [Understand Anything repository](https://github.com/EQ-LABS-TECH/understand-anything) for provenance and compatibility details.
+Consulta [LICENSE](./LICENSE) para conocer el texto de licencia distribuido y la [documentación de procedencia y compatibilidad](../../../../docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md).
