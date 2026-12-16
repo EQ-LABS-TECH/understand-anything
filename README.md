@@ -290,7 +290,7 @@ For personal skills (available across all projects), run the `install.sh` above 
 
 Devin support comes in two parts: a **plugin** that generates graphs, and an optional **MCP server** for querying them and opening dashboards.
 
-**Plugin (recommended).** You get the namespaced `/understand-anything:*` skills, the post-commit auto-update hooks, and the analysis subagents. Devin CLI discovers the native `.devin-plugin/plugin.json` manifest in the selected plugin directory. The bundle registers lifecycle hooks through the plugin-root `hooks.json` and provides subagents through `agents/`:
+**Plugin (recommended).** You get the namespaced `/understand-anything:*` skills, the post-commit auto-update hooks, and the analysis subagents. Devin CLI discovers the native `.devin-plugin/plugin.json` manifest in the selected plugin directory. The bundle registers lifecycle hooks through the plugin-root `hooks.json` and provides subagents through `agents/`. Subagents are available in local CLI/Desktop sessions, not in cloud sessions; this README does not claim cloud-session support for them:
 
 ```bash
 devin auth login   # plugin management requires sign-in

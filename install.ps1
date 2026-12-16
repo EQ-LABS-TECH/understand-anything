@@ -77,12 +77,16 @@ function Resolve-Platform([string]$Id) {
     return $Platforms[$Id]
 }
 
-function Resolve-SkillsTarget([string]$Id, [string]$DefaultTarget) {
-    if ($env:UA_SKILLS_DIR) { return $env:UA_SKILLS_DIR }
+function Resolve-DefaultSkillsTarget([string]$Id, [string]$DefaultTarget) {
     if ($Id -eq 'kimi' -and $env:KIMI_CODE_HOME) {
         return (Join-Path $env:KIMI_CODE_HOME 'skills')
     }
     return $DefaultTarget
+}
+
+function Resolve-SkillsTarget([string]$Id, [string]$DefaultTarget) {
+    if ($env:UA_SKILLS_DIR) { return $env:UA_SKILLS_DIR }
+    return (Resolve-DefaultSkillsTarget $Id $DefaultTarget)
 }
 
 function Read-PlatformChoice {
@@ -260,7 +264,7 @@ function Test-SharedSkillsTarget([string]$Target) {
         $targetFull = (Resolve-Path -LiteralPath $Target -ErrorAction Stop).ProviderPath
         $matchCount = 0
         foreach ($id in $Platforms.Keys) {
-            $candidate = Resolve-SkillsTarget $id $Platforms[$id].Target
+            $candidate = Resolve-DefaultSkillsTarget $id $Platforms[$id].Target
             if (Test-Path -LiteralPath $candidate) {
                 $candidateFull = (Resolve-Path -LiteralPath $candidate -ErrorAction Stop).ProviderPath
                 if ($candidateFull.Equals($targetFull, [System.StringComparison]::OrdinalIgnoreCase)) { $matchCount++ }
