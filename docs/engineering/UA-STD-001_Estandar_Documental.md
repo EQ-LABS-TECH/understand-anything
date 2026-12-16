@@ -42,6 +42,8 @@ Donde:
 - `Titulo_Descriptivo` es un título breve en español, con palabras separadas por guion bajo y sin fechas antepuestas.
 - La extensión es `.md`, salvo que el formato técnico requiera otra extensión.
 
+Los archivos de entrada y gobierno exigidos por plataformas o convenciones del ecosistema conservan sus nombres reservados, por ejemplo `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` y `.github/PULL_REQUEST_TEMPLATE.md`. Esta excepción afecta al nombre, no al idioma: su contenido propio debe estar en español y cumplir los demás criterios de esta norma.
+
 El título del archivo y el campo `title` del encabezado deben describir el mismo documento en español. El campo `id` debe coincidir con el identificador del nombre de archivo.
 
 Los consecutivos existentes y aprobados se conservan. No se renumeran documentos por razones cosméticas ni se reutilizan identificadores retirados. Antes de asignar uno nuevo se inspeccionan los documentos existentes del mismo tipo.

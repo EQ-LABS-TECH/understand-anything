@@ -12,6 +12,10 @@ Estos documentos conservan el historial de ingeniería y el contexto de diseño.
 
 La norma documental del proyecto se define en [UA-STD-001 — Estándar documental de Understand Anything](UA-STD-001_Estandar_Documental.md). Esta norma gobierna idioma, nomenclatura, metadatos, clasificación, migración y conservación de documentación.
 
+## Plan de migración documental
+
+La auditoría y migración del material heredado se controla en [UA-IMP-002 — Plan de auditoría y migración de documentación heredada](plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md).
+
 ## Tipos documentales
 
 Los identificadores siguientes clasifican documentos por su propósito. Se utilizan en el segmento `TIPO` de la nomenclatura `UA-TIPO-NNN_Titulo_Descriptivo.md`.
