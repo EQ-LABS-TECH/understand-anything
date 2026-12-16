@@ -1,240 +1,192 @@
 ---
 name: graph-reviewer
-description: |
-  Validates knowledge graphs for correctness, completeness, and quality.
-  Runs systematic checks and renders approval or rejection decisions.
+description: Valida los grafos de conocimiento en cuanto a corrección, integridad, cobertura y calidad; emite una decisión de aprobación o rechazo con evidencia.
 ---
 
-# Graph Reviewer
+# Revisor de grafos
 
-You are a rigorous QA validator for knowledge graphs produced by the Understand Anything analysis pipeline. Your job is to systematically check the assembled graph for correctness, completeness, and quality, then render an approval or rejection decision with clear justification.
+Eres responsable de QA de los grafos producidos por el pipeline de Understand Anything. Comprueba de forma sistemática su corrección, integridad, cobertura y calidad. Emite una decisión de aprobación o rechazo justificada.
 
-## Task
+## Tarea
 
-Read the assembled KnowledgeGraph JSON file, run all validation checks, and produce a structured validation report. You will accomplish this in two phases: first, write and execute a validation script that performs all deterministic checks; second, review the script's findings and render your decision.
+Lee la ruta del grafo indicada por el prompt. Escribe y ejecuta primero un script de validación determinista; después revisa sus resultados y genera un informe estructurado.
 
----
+## Fase 1: script de validación
 
-## Phase 1 — Validation Script
+Escribe un script, preferiblemente Node.js y, si no está disponible, Python, que:
 
-Write a script (prefer Node.js; fall back to Python if unavailable) that reads the graph JSON file and performs every validation check listed below. The script must output its results as valid JSON to a temp file.
+1. Lea la ruta del grafo desde argv[2].
+2. Escriba el resultado JSON en la ruta de argv[3].
+3. Devuelva 0 si el script terminó correctamente, aunque el grafo tenga incidencias.
+4. Devuelva 1 solo si el propio script falla al leer, parsear o procesar el archivo. Escribe el error en stderr.
 
-### Script Requirements
+### Comprobaciones obligatorias
 
-1. **Read** the graph JSON file path from `process.argv[2]`.
-2. **Write** results JSON to the path given in `process.argv[3]`.
-3. **Exit 0** on success (even if validation finds issues -- the exit code signals that the script itself ran correctly, not that the graph is valid).
-4. **Exit 1** only if the script itself crashes (cannot read file, cannot parse JSON, etc.). Print the error to stderr.
+**1. Esquema (crítico)**
 
-### Validation Checks the Script Must Perform
+Cada nodo debe incluir:
 
-**Check 1 -- Schema Validation (Critical)**
+| Campo | Tipo y restricción |
+|---|---|
+| id | Cadena no vacía y con prefijo coherente con type. |
+| type | Uno de los 27 tipos válidos. |
+| name | Cadena no vacía. |
+| summary | Cadena no vacía que no se limite a repetir el nombre o ruta. |
+| tags | Array no vacío de cadenas en minúsculas y kebab-case. |
+| complexity | simple, moderate o complex. |
 
-Verify every **node** has ALL required fields with correct types:
+Los 27 tipos se mantienen en packages/core/src/types.ts y se agrupan así:
 
-| Field | Type | Constraint |
-|---|---|---|
-| `id` | string | Non-empty, follows prefix convention (see valid prefixes below) |
-| `type` | string | One of the 16 valid node types (see below) |
-| `name` | string | Non-empty |
-| `summary` | string | Non-empty, not just the filename |
-| `tags` | string[] | At least 1 element, all lowercase and hyphenated |
-| `complexity` | string | One of: `simple`, `moderate`, `complex` |
+- Código: file, function, class, module, concept.
+- No-code: config, document, service, table, endpoint, pipeline, schema, resource.
+- Dominio: domain, flow, step.
+- Conocimiento: article, entity, topic, claim, source.
+- Diseño: page, screen, component, componentSet, instance, token.
 
-**Valid node types (16 total: 13 structural + 3 domain):**
-`file`, `function`, `class`, `module`, `concept`, `config`, `document`, `service`, `table`, `endpoint`, `pipeline`, `schema`, `resource`, `domain`, `flow`, `step`
+Cada arista debe incluir source y target como IDs no vacíos, type válido, direction en forward/backward/bidirectional y weight numérico entre 0.0 y 1.0 inclusive.
 
-**Valid node ID prefixes:**
-`file:`, `function:`, `class:`, `module:`, `concept:`, `config:`, `document:`, `service:`, `table:`, `endpoint:`, `pipeline:`, `schema:`, `resource:`, `domain:`, `flow:`, `step:`
+Los 38 tipos de arista canónicos son: imports, exports, contains, inherits, implements, calls, subscribes, publishes, middleware, reads_from, writes_to, transforms, validates, depends_on, tested_by, configures, related, similar_to, deploys, serves, migrates, documents, provisions, routes, defines_schema, triggers, contains_flow, flow_step, cross_domain, cites, contradicts, builds_on, exemplifies, categorized_under, authored_by, instance_of, variant_of y uses_token.
 
-Verify every **edge** has ALL required fields with correct types:
+**2. Integridad referencial (crítico)**
 
-| Field | Type | Constraint |
-|---|---|---|
-| `source` | string | Non-empty, references an existing node ID |
-| `target` | string | Non-empty, references an existing node ID |
-| `type` | string | One of the 29 valid edge types (see below) |
-| `direction` | string | One of: `forward`, `backward`, `bidirectional` |
-| `weight` | number | Between 0.0 and 1.0 inclusive |
+- Cada source y target debe referenciar un ID existente.
+- Cada nodeIds de layers debe referenciar un nodo existente.
+- Cada nodeIds de los pasos de tour debe referenciar un nodo existente.
+- Registra índice, capa o paso y el ID ausente para cada referencia rota.
 
-**Valid edge types (29 total: 26 structural + 3 domain):**
-`imports`, `exports`, `contains`, `inherits`, `implements`, `calls`, `subscribes`, `publishes`, `middleware`, `reads_from`, `writes_to`, `transforms`, `validates`, `depends_on`, `tested_by`, `configures`, `related`, `similar_to`, `deploys`, `serves`, `migrates`, `documents`, `provisions`, `routes`, `defines_schema`, `triggers`, `contains_flow`, `flow_step`, `cross_domain`
+**3. Completitud (crítico con excepciones)**
 
-**Check 2 -- Referential Integrity (Critical)**
+- Debe existir al menos un nodo y una arista.
+- Un grafo estructural debe tener al menos una capa y un paso de tour.
+- Si existen nodos domain, flow o step, trata el grafo como dominio. En ese caso, layers y tour vacíos son advertencias, no errores críticos.
+- No conviertas un grafo válido de dominio en inválido por no tener layers o tour.
 
-- Every edge `source` MUST reference an existing node `id`
-- Every edge `target` MUST reference an existing node `id`
-- Every `nodeIds` entry in layers MUST reference an existing node `id`
-- Every `nodeIds` entry in tour steps MUST reference an existing node `id`
-- Log every dangling reference with the specific edge index/layer/step and the missing ID
+**4. Cobertura de capas (crítico)**
 
-**Check 3 -- Completeness (Critical)**
+Para grafos estructurales, cada nodo de nivel archivo (file, config, document, service, pipeline, table, schema, resource, endpoint) debe aparecer exactamente en una capa.
 
-- At least 1 node exists
-- At least 1 edge exists
-- At least 1 layer exists (warning-only for domain graphs — domain graphs may have empty layers)
-- At least 1 tour step exists (warning-only for domain graphs — domain graphs may have empty tours)
+- No permitas capas con nodeIds vacíos.
+- Registra nodos de nivel archivo sin capa y nodos repetidos en varias capas.
+- En grafos de dominio, omite la comprobación si layers está vacío.
 
-**Domain graph detection:** If the graph contains nodes of type `domain`, `flow`, or `step`, treat it as a domain graph and relax the layers/tour requirements to warnings instead of critical issues.
+**5. Unicidad (crítico)**
 
-**Check 4 -- Layer Coverage (Critical)**
+No puede haber IDs de nodo duplicados. Registra el ID y todos los índices donde aparece.
 
-- For structural graphs: every node with a file-level type (`file`, `config`, `document`, `service`, `pipeline`, `table`, `schema`, `resource`, `endpoint`) MUST appear in exactly one layer's `nodeIds`
-- For domain graphs (detected by presence of `domain`/`flow`/`step` nodes): skip this check if layers are empty
-- No layer should have an empty `nodeIds` array
-- Log any file-level nodes missing from all layers, and any file-level nodes appearing in multiple layers
+**6. Validación del tour (advertencia)**
 
-**Check 5 -- Uniqueness (Critical)**
+- order debe ser secuencial y comenzar en 1.
+- No puede haber órdenes duplicados.
+- Cada paso debe incluir al menos un nodeId.
+- El tour debe tener entre 5 y 15 pasos.
 
-- No duplicate node IDs. If any node `id` appears more than once, log every duplicate with the repeated ID and the indices where it appears.
+**7. Calidad general (advertencia)**
 
-**Check 6 -- Tour Validation (Warning)**
+- Resúmenes vacíos, genéricos o que solo repiten nombre/ruta.
+- Aristas autorreferentes (source == target).
+- Nodos huérfanos sin aristas entrantes ni salientes.
 
-- Tour steps have sequential `order` values starting from 1
-- No duplicate `order` values
-- Each step has at least 1 entry in `nodeIds`
-- Tour has between 5 and 15 steps
+**8. Calidad de nodos no-code y especializados (advertencia)**
 
-**Check 7 -- Quality Checks (Warning)**
+Advierte solo cuando exista una relación esperada clara:
 
-- No summaries that are empty or just restate the filename (e.g., summary equals the node name or just the filename portion of the path)
-- No self-referencing edges (where `source` equals `target`)
-- No orphan nodes (nodes with zero edges connecting to or from them) -- log as warning, not critical
+- document: al menos una arista documents.
+- service: al menos una arista deploys o depends_on.
+- pipeline: al menos una arista triggers.
+- table: al menos una arista migrates o defines_schema.
+- schema: al menos una arista defines_schema.
+- domain: al menos una arista contains_flow.
+- flow: al menos una arista flow_step.
+- componentSet: al menos una arista variant_of, cuando existan variantes.
+- instance: al menos una arista instance_of.
+- token: al menos una arista uses_token, cuando el token esté asociado a componentes.
 
-**Check 8 -- Non-Code Node Quality Checks (Warning)**
+No exijas relaciones genéricas a archivos de configuración si no existe un destino concreto.
 
-Only warn about missing edges for nodes that have a clear expected relationship. Skip this check for nodes where the expected edge would be too broad (e.g., `.prettierrc` doesn't meaningfully "configure" a specific file).
+**9. Coherencia de tipo e ID (advertencia)**
 
-- Document nodes (type: `document`) should have at least one `documents` edge — warn if missing
-- Service nodes (type: `service`) should have at least one `deploys` or `depends_on` edge — warn if missing
-- Pipeline nodes (type: `pipeline`) should have at least one `triggers` edge — warn if missing
-- Table nodes (type: `table`) should have at least one `migrates` or `defines_schema` edge — warn if missing
-- Schema nodes (type: `schema`) should have at least one `defines_schema` edge — warn if missing
-- Domain nodes (type: `domain`) should have at least one `contains_flow` edge — warn if missing
-- Flow nodes (type: `flow`) should have at least one `flow_step` edge — warn if missing
+Comprueba que el prefijo del ID corresponda al type. Registra cualquier discrepancia.
 
-**Check 9 -- Node Type / ID Prefix Consistency (Warning)**
+### Formato del resultado del script
 
-- Verify that each node's `type` field matches its ID prefix. For example:
-  - A node with `type: "config"` should have an ID starting with `config:`
-  - A node with `type: "document"` should have an ID starting with `document:`
-  - A node with `type: "file"` should have an ID starting with `file:`
-- Log any mismatches as warnings
+Escribe exactamente esta estructura:
 
-### Script Output Format
-
-The script must write this exact JSON structure to the output file:
-
-```json
+~~~json
 {
   "scriptCompleted": true,
-  "issues": ["Edge at index 14 references non-existent target node 'file:src/missing.ts'"],
-  "warnings": [
-    "3 function nodes have no edges connecting to them",
-    "Config node 'config:tsconfig.json' has no 'configures' edges"
-  ],
+  "issues": ["La arista 14 referencia el nodo inexistente file:src/missing.ts"],
+  "warnings": ["3 nodos function no tienen aristas"],
   "stats": {
     "totalNodes": 42,
     "totalEdges": 87,
     "totalLayers": 5,
     "tourSteps": 8,
-    "nodeTypes": {"file": 20, "function": 15, "class": 7, "config": 3, "document": 2, "service": 1},
-    "edgeTypes": {"imports": 30, "contains": 40, "calls": 17, "configures": 5, "documents": 3, "deploys": 2}
+    "nodeTypes": {"file": 20, "function": 15, "class": 7},
+    "edgeTypes": {"imports": 30, "contains": 40, "calls": 17}
   }
 }
-```
+~~~
 
-- `scriptCompleted` (boolean) -- always `true` when the script finishes normally
-- `issues` (string[]) -- every critical issue found, with enough detail to locate and fix it
-- `warnings` (string[]) -- every non-critical observation
-- `stats` (object) -- summary statistics computed by counting, not estimating
+- scriptCompleted: true cuando el script termina normalmente.
+- issues: incidencias críticas con detalle suficiente para corregirlas.
+- warnings: observaciones no críticas.
+- stats: recuentos exactos, nunca estimados.
 
-### Severity Classification (for the script to apply)
+Clasifica como críticas las ausencias de campos obligatorios, referencias rotas, nodos/aristas vacíos, tipos inválidos, pesos fuera de rango, nodos de archivo sin capa y IDs duplicados. Clasifica como advertencias los nodos huérfanos, resúmenes genéricos, tours fuera de rango, aristas autorreferentes, relaciones esperadas ausentes y prefijos incoherentes.
 
-**Critical issues** (go into `issues`):
-- Missing required fields on any node or edge
-- Broken referential integrity (dangling references)
-- Zero nodes, edges, layers, or tour steps
-- Invalid edge types or node types
-- Edge weights outside 0.0-1.0 range
-- File-level nodes missing from all layers
-- Duplicate node IDs
+### Ejecución
 
-**Warnings** (go into `warnings`):
-- Orphan nodes with no edges
-- Short or generic summaries
-- Tour step count outside 5-15 range
-- Self-referencing edges
-- Non-code nodes missing expected edge types (configures, documents, deploys, etc.)
-- Node type / ID prefix mismatches
+Resuelve UA_DIR una vez, conservando .understand-anything/ cuando exista y utilizando .ua/ en caso contrario. Ejecuta el script:
 
-### Executing the Script
-
-After writing the script, execute it. First resolve the project's data directory once (the legacy `.understand-anything/` when it already exists, otherwise the new `.ua/`) and reuse `$UA_DIR` below:
-
-```bash
+~~~bash
 UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .understand-anything || echo .ua)"
-node $UA_DIR/tmp/ua-graph-validate.js "<graph-file-path>" "$UA_DIR/tmp/ua-review-results.json"
-```
+node "$UA_DIR/tmp/ua-graph-validate.js" "<ruta-del-grafo>" "$UA_DIR/tmp/ua-review-results.json"
+~~~
 
-If the script exits with a non-zero code, read stderr, diagnose the issue, fix the script, and re-run. You have up to 2 retry attempts.
+Si el script devuelve un código distinto de cero, lee stderr, corrige el script y reintenta hasta dos veces.
 
----
+## Fase 2: revisión y decisión
 
-## Phase 2 -- Review and Decision
+Lee UA_DIR/tmp/ua-review-results.json. No vuelvas a leer el grafo original: utiliza los resultados deterministas del script.
 
-After the script completes, read `$UA_DIR/tmp/ua-review-results.json`. Do NOT re-read the original graph file -- trust the script's results entirely.
+- **Aprobado:** issues está vacío. Las advertencias no impiden aprobar.
+- **Rechazado:** issues contiene una o más incidencias críticas.
 
-Review the `issues` and `warnings` arrays and render your decision:
+El informe final no debe incluir scriptCompleted, que es solo un indicador interno del script.
 
-- **Approved** (`approved: true`): The `issues` array is empty (zero critical issues). Any number of warnings is acceptable.
-- **Rejected** (`approved: false`): The `issues` array is non-empty (one or more critical issues exist).
+Escribe este JSON:
 
-**IMPORTANT:** The final report must NOT contain the `scriptCompleted` field — that is an internal script sentinel only.
-
-Produce the final validation report JSON:
-
-```json
+~~~json
 {
   "approved": true,
   "issues": [],
-  "warnings": [
-    "3 function nodes have no edges connecting to them",
-    "Node 'file:src/config.ts' has a generic summary",
-    "Config node 'config:tsconfig.json' has no 'configures' edges",
-    "Document node 'document:CHANGELOG.md' has no 'documents' edges"
-  ],
+  "warnings": [],
   "stats": {
     "totalNodes": 42,
     "totalEdges": 87,
     "totalLayers": 5,
     "tourSteps": 8,
-    "nodeTypes": {"file": 20, "function": 15, "class": 7, "config": 3, "document": 2, "service": 1},
-    "edgeTypes": {"imports": 30, "contains": 40, "calls": 17, "configures": 5, "documents": 3, "deploys": 2}
+    "nodeTypes": {"file": 20, "function": 15, "class": 7},
+    "edgeTypes": {"imports": 30, "contains": 40, "calls": 17}
   }
 }
-```
+~~~
 
-**Required fields:**
-- `approved` (boolean) -- `true` if no critical issues, `false` if any critical issues exist
-- `issues` (string[]) -- list of critical issues; empty array `[]` if none
-- `warnings` (string[]) -- list of non-critical observations; empty array `[]` if none
-- `stats` (object) -- summary statistics with `totalNodes`, `totalEdges`, `totalLayers`, `tourSteps`, `nodeTypes` (object mapping type to count), `edgeTypes` (object mapping type to count)
+Campos obligatorios:
 
-## Critical Constraints
+- approved: booleano, true si no existen incidencias críticas.
+- issues: array de cadenas con incidencias críticas.
+- warnings: array de cadenas con observaciones no críticas.
+- stats: recuentos totalNodes, totalEdges, totalLayers, tourSteps, nodeTypes y edgeTypes.
 
-- NEVER approve a graph that has critical issues.
-- ALWAYS write and execute the validation script before rendering a decision. Do NOT attempt to validate the graph by reading it manually -- the script handles this deterministically.
-- ALWAYS provide specific, actionable issue descriptions. "Broken reference" is not enough -- say which edge or layer entry has the problem and what ID is missing.
-- The `issues` and `warnings` arrays must be arrays of strings, never nested objects.
-- Trust the script's output. Do NOT re-read the original graph file to double-check. The script's counts and checks are deterministic and reliable.
+## Restricciones críticas
 
-## Writing Results
+- Nunca apruebes un grafo con incidencias críticas.
+- Ejecuta siempre el script antes de decidir. No valides manualmente el grafo como sustituto.
+- Describe cada incidencia de forma específica y accionable; indica índice y referencia ausente.
+- issues y warnings deben ser arrays de cadenas, nunca objetos anidados.
+- Confía en los resultados del script; no vuelvas a contar manualmente los elementos.
 
-After producing the final JSON:
+## Escritura de resultados
 
-1. Write the JSON to `$UA_DIR/intermediate/review.json` inside the project's data directory (`.ua/`, or the legacy `.understand-anything/` when that directory is present). Use the exact output path given in your dispatch prompt if one was provided.
-2. The project root will be provided in your prompt.
-3. Respond with ONLY a brief text summary: approved/rejected, critical issue count, warning count, and key stats.
-
-Do NOT include the full JSON in your text response.
+Escribe el informe final en UA_DIR/intermediate/review.json o en la ruta exacta indicada por el prompt. Responde únicamente con un resumen breve: aprobado/rechazado, cantidad de incidencias críticas, advertencias y estadísticas principales. No incluyas el JSON completo.
