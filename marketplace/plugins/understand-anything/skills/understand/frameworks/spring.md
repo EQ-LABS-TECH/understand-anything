@@ -1,59 +1,57 @@
-# Spring Boot Framework Addendum
+# Anexo del framework Spring Boot
 
-> Injected into file-analyzer and architecture-analyzer prompts when Spring Boot is detected.
-> Do NOT use as a standalone prompt — always appended to the base prompt template.
+> Se incorpora a los prompts file-analyzer y architecture-analyzer cuando se detecta Spring Boot.
+> No debe utilizarse como prompt independiente: siempre se añade a la plantilla base.
 
-## Spring Boot Project Structure
+## Estructura de proyectos Spring Boot
 
-When analyzing a Spring Boot project, apply these additional conventions on top of the base analysis rules.
+Al analizar un proyecto Spring Boot, aplica estas convenciones además de las reglas de análisis generales.
 
-### Canonical File Roles
+### Roles canónicos de archivos
 
-| File / Pattern | Role | Tags |
+| Archivo / patrón | Función | Tags |
 |---|---|---|
-| `*Application.java`, `*Application.kt` | Application entry point — `@SpringBootApplication` class with `main()` method | `entry-point`, `config` |
-| `*Controller.java`, `*RestController.java` | REST controllers — handle HTTP requests, delegate to services | `api-handler` |
-| `*Service.java` | Service interfaces — define business operation contracts | `service` |
-| `*ServiceImpl.java` | Service implementations — contain business logic | `service` |
-| `*Repository.java` | Spring Data repositories — data access interfaces extending JpaRepository/CrudRepository | `data-model` |
-| `*Entity.java` | JPA entities — map to database tables via `@Entity` annotation | `data-model` |
-| `*DTO.java`, `*Request.java`, `*Response.java` | Data transfer objects — request/response payloads | `type-definition` |
-| `*Config.java`, `*Configuration.java` | Configuration classes — `@Configuration` beans, security config, web config | `config` |
-| `*Filter.java` | Servlet filters — intercept requests before they reach controllers | `middleware` |
-| `*Interceptor.java` | Handler interceptors — pre/post processing around controller methods | `middleware` |
-| `*Advice.java`, `*ExceptionHandler.java` | Controller advice — global exception handling and response wrapping | `middleware` |
-| `*Mapper.java` | Object mappers — convert between entities and DTOs (MapStruct, ModelMapper) | `utility` |
-| `application.yml`, `application.properties` | Application configuration — profiles, datasource, server settings | `config` |
-| `*Test.java`, `*Tests.java`, `*IT.java` | Unit tests, integration tests | `test` |
+| *Application.java, *Application.kt | Punto de entrada con clase @SpringBootApplication y método main() | entry-point, config |
+| *Controller.java, *RestController.java | Controllers REST que gestionan HTTP y delegan en servicios | api-handler |
+| *Service.java | Interfaces de servicio que definen contratos de operaciones de negocio | service |
+| *ServiceImpl.java | Implementaciones de servicio con lógica de negocio | service |
+| *Repository.java | Repositorios Spring Data que extienden JpaRepository o CrudRepository | data-model |
+| *Entity.java | Entidades JPA asociadas a tablas mediante @Entity | data-model |
+| *DTO.java, *Request.java, *Response.java | Objetos de transferencia para payloads de petición/respuesta | type-definition |
+| *Config.java, *Configuration.java | Clases de configuración con beans @Configuration, seguridad y web | config |
+| *Filter.java | Filtros Servlet que interceptan peticiones antes de los controllers | middleware |
+| *Interceptor.java | Interceptores que procesan antes/después de métodos de controller | middleware |
+| *Advice.java, *ExceptionHandler.java | Advice global para gestión de excepciones y respuestas | middleware |
+| *Mapper.java | Mapeadores entre entidades y DTOs, por ejemplo MapStruct o ModelMapper | utility |
+| application.yml, application.properties | Configuración de perfiles, datasource y servidor | config |
+| *Test.java, *Tests.java, *IT.java | Pruebas unitarias y de integración | test |
 
-### Edge Patterns to Look For
+### Patrones de relaciones
 
-**@Autowired injection** — When a class injects a dependency via `@Autowired`, constructor injection, or `@Inject`, create `depends_on` edges from the consumer to the injected bean. Constructor injection is preferred and most common in modern Spring.
+**Inyección @Autowired:** cuando una clase inyecta una dependencia mediante @Autowired, constructor injection o @Inject, crea relaciones depends_on desde el consumidor hacia el bean inyectado. La inyección por constructor es preferida en Spring moderno.
 
-**Controller-Service-Repository chain** — The canonical call chain is `@RestController` -> `@Service` -> `@Repository`. Create `depends_on` edges along this chain to show the layered architecture.
+**Cadena Controller-Service-Repository:** la cadena canónica es @RestController → @Service → @Repository. Crea relaciones depends_on a lo largo de ella para mostrar la arquitectura por capas.
 
-**@Entity relationships** — When entities define `@OneToMany`, `@ManyToOne`, `@OneToOne`, or `@ManyToMany` annotations, create `depends_on` edges between entity classes with descriptions indicating the relationship type and direction.
+**Relaciones @Entity:** cuando las entidades definen @OneToMany, @ManyToOne, @OneToOne o @ManyToMany, crea relaciones depends_on entre clases e indica tipo y dirección.
 
-**@Configuration bean definitions** — When a `@Configuration` class defines `@Bean` methods, create `configures` edges from the configuration class to the types it produces. These beans become available for injection throughout the application.
+**Definiciones de beans @Configuration:** cuando una clase @Configuration define métodos @Bean, crea relaciones configures desde la configuración hacia los tipos que produce. Esos beans pueden inyectarse en la aplicación.
 
-### Architectural Layers for Spring Boot
+### Capas arquitectónicas de Spring Boot
 
-Assign nodes to these layers when detected:
-
-| Layer ID | Layer Name | What Goes Here |
+| ID de capa | Nombre | Contenido |
 |---|---|---|
-| `layer:api` | API Layer | `*Controller.java`, REST endpoints, API documentation |
-| `layer:service` | Service Layer | `*Service.java`, `*ServiceImpl.java`, business logic |
-| `layer:data` | Data Layer | `*Repository.java`, `*Entity.java`, JPA mappings, database migrations |
-| `layer:types` | Types Layer | `*DTO.java`, `*Request.java`, `*Response.java`, shared value objects |
-| `layer:config` | Config Layer | `*Configuration.java`, `application.yml`, security config, `*Application.java` |
-| `layer:middleware` | Middleware Layer | `*Filter.java`, `*Interceptor.java`, `*Advice.java`, security filters |
-| `layer:test` | Test Layer | `*Test.java`, `*Tests.java`, `*IT.java`, test configuration |
+| layer:api | API | *Controller.java, endpoints REST y documentación API |
+| layer:service | Servicios | *Service.java, *ServiceImpl.java y lógica de negocio |
+| layer:data | Datos | *Repository.java, *Entity.java, mapeos JPA y migraciones |
+| layer:types | Tipos | *DTO.java, *Request.java, *Response.java y value objects |
+| layer:config | Configuración | *Configuration.java, application.yml, seguridad y *Application.java |
+| layer:middleware | Middleware | *Filter.java, *Interceptor.java, *Advice.java y filtros de seguridad |
+| layer:test | Pruebas | *Test.java, *Tests.java, *IT.java y configuración de pruebas |
 
-### Notable Patterns to Capture in languageLesson
+### Patrones relevantes para languageLesson
 
-- **Dependency injection via constructor injection**: Spring favors constructor injection over field injection (`@Autowired` on fields) — it makes dependencies explicit, supports immutability, and simplifies testing
-- **Layered architecture (Controller -> Service -> Repository)**: Spring Boot applications follow a strict layered pattern where controllers handle HTTP, services contain business logic, and repositories manage persistence
-- **Spring Security filter chain**: Security is implemented as a chain of servlet filters — `SecurityFilterChain` beans configure authentication, authorization, CORS, and CSRF protection
-- **JPA entity lifecycle**: Entities transition through states (transient, managed, detached, removed) — understanding this lifecycle is essential for tracing data flow through the persistence layer
-- **AOP for cross-cutting concerns**: `@Aspect` classes with `@Before`, `@After`, and `@Around` advice inject behavior at join points — used for logging, transactions (`@Transactional`), and caching (`@Cacheable`)
+- **Inyección por constructor:** Spring favorece inyección por constructor frente a @Autowired en campos; hace explícitas las dependencias, permite inmutabilidad y simplifica pruebas.
+- **Arquitectura por capas:** los controllers gestionan HTTP, los services contienen lógica de negocio y los repositories gestionan persistencia.
+- **Cadena de filtros Spring Security:** la seguridad se implementa mediante filtros Servlet; beans SecurityFilterChain configuran autenticación, autorización, CORS y CSRF.
+- **Ciclo de vida de entidades JPA:** las entidades transitan por estados transient, managed, detached y removed; es esencial para seguir el flujo de datos.
+- **AOP para aspectos transversales:** clases @Aspect con @Before, @After y @Around inyectan comportamiento en join points, por ejemplo logging, transacciones (@Transactional) y caché (@Cacheable).
