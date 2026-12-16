@@ -266,7 +266,8 @@ Para disponer de habilidades personales en todos los proyectos, ejecuta el `inst
 ### Copilot CLI
 
 ```bash
-copilot plugin install EQ-LABS-TECH/understand-anything
+copilot plugin marketplace add EQ-LABS-TECH/understand-anything
+copilot plugin install understand-anything@understand-anything
 ```
 
 ### Kiro CLI / IDE
@@ -312,7 +313,7 @@ Antigravity se agrupa bajo Google/Gemini. Conserva un identificador de instalaci
 | Producto | Entorno | Estado | Método de instalación |
 |----------|---------|--------|-----------------------|
 | Copilot | VS Code | ✅ Soportado | Instalar desde la raíz del repositorio |
-| Copilot | Copilot CLI | ✅ Soportado | Instalación de plugin |
+| Copilot | Copilot CLI | ✅ Soportado | Instalación de plugin | Marketplace: `understand-anything@understand-anything` 
 
 #### Otras plataformas compatibles
 | Producto / Plataforma | Entorno | Estado | Método de instalación |
