@@ -12,7 +12,7 @@ if (result.error || result.status !== 0) {
 const files = result.stdout
   .split("\0")
   .filter(Boolean)
-  .filter((file) => !file.split(/[\\/]/).includes("node_modules"));
+  .filter((file) => !file.split(/[\\\\/]/).includes("node_modules"));
 
 if (files.length === 0) {
   console.log("Markdownlint: 0 archivos validados, 0 errores.");
@@ -50,8 +50,11 @@ for (const file of files) {
 
 if (batch.length > 0) batches.push(batch);
 
+const diagnosticPattern = /^(.+?):\d+(?::\d+)? (?:error|warning) \S+/;
+const groupResults = [];
+const filesWithErrors = new Set();
+let totalIncidences = 0;
 let failed = false;
-const groupSummaries = [];
 
 for (const [index, args] of batches.entries()) {
   const lint = spawnSync(
@@ -60,23 +63,65 @@ for (const [index, args] of batches.entries()) {
     { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 },
   );
 
-  if (lint.error || lint.status !== 0) {
-    if (lint.stdout) process.stdout.write(lint.stdout);
-    if (lint.stderr) process.stderr.write(lint.stderr);
-    console.error(
-      lint.error?.message ??
-        `Markdownlint encontró errores en el grupo ${index + 1}/${batches.length}.`,
-    );
-    groupSummaries.push(`Grupo ${index + 1}: ERROR`);
-    failed = true;
-  } else {
-    groupSummaries.push(`Grupo ${index + 1}: ${args.length} archivos OK`);
+  const output = [lint.stdout, lint.stderr].filter(Boolean).join("\n");
+  const diagnosticsByFile = new Map();
+
+  for (const line of output.split(/\r?\n/)) {
+    const match = line.match(diagnosticPattern);
+    if (!match) continue;
+
+    const file = match[1];
+    if (!diagnosticsByFile.has(file)) diagnosticsByFile.set(file, []);
+    diagnosticsByFile.get(file).push(line);
+  }
+
+  const incidenceCount = [...diagnosticsByFile.values()]
+    .reduce((total, diagnostics) => total + diagnostics.length, 0);
+  const groupFailed = Boolean(lint.error) || lint.status !== 0;
+
+  for (const file of diagnosticsByFile.keys()) filesWithErrors.add(file);
+  totalIncidences += incidenceCount;
+  failed ||= groupFailed;
+
+  groupResults.push({
+    number: index + 1,
+    fileCount: args.length,
+    diagnosticsByFile,
+    incidenceCount,
+    failed: groupFailed,
+    executionError: lint.error?.message,
+    unparsedOutput: groupFailed && incidenceCount === 0 ? output.trim() : "",
+  });
+}
+
+for (const group of groupResults) {
+  console.log(`Grupo ${group.number}/${batches.length}:`);
+  console.log(`  Archivos analizados: ${group.fileCount}`);
+  console.log(`  Archivos con incidencias: ${group.diagnosticsByFile.size}`);
+  console.log(`  Incidencias: ${group.incidenceCount}`);
+  console.log(`  Estado: ${group.failed ? "ERROR" : "OK"}`);
+
+  if (group.executionError) {
+    console.error(`  Error de ejecución: ${group.executionError}`);
+  }
+
+  if (group.diagnosticsByFile.size > 0) {
+    console.log("  Detalle por archivo:");
+    for (const [file, diagnostics] of group.diagnosticsByFile) {
+      console.log(`    ${file}`);
+      for (const diagnostic of diagnostics) console.log(`      ${diagnostic}`);
+    }
+  } else if (group.unparsedOutput) {
+    console.error("  Salida del validador:");
+    console.error(group.unparsedOutput);
   }
 }
 
-const errorCount = failed ? "con errores" : "0 errores";
-console.log(
-  `Markdownlint:\n${groupSummaries.join(" |\n")};\n${files.length} archivos validados, ${errorCount}.`,
-);
+console.log("TOTAL:");
+console.log(`  Archivos validados: ${files.length}`);
+console.log(`  Archivos con incidencias: ${filesWithErrors.size}`);
+console.log(`  Incidencias: ${totalIncidences}`);
+console.log(`  Archivos sin incidencias: ${files.length - filesWithErrors.size}`);
+console.log(`  Estado: ${failed ? "ERROR" : "OK"}`);
 
 if (failed) process.exit(1);
