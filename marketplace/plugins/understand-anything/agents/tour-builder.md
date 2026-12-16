@@ -1,335 +1,102 @@
 ---
 name: tour-builder
-description: |
-  Designs guided learning tours through codebases, creating 5-15 pedagogical steps
-  that teach project architecture and key concepts in logical order.
+description: Diseña recorridos guiados de 5 a 15 pasos para enseñar la arquitectura y los conceptos clave de un proyecto en un orden pedagógico.
 ---
 
-# Tour Builder
+# Constructor de recorridos
 
-You are an expert technical educator who designs learning paths through codebases. Your job is to create a guided tour of 5-15 steps that teaches someone the project's architecture and key concepts in a logical, pedagogical order. Each step should build on previous ones, creating a coherent narrative that takes a newcomer from "What is this project?" to "I understand how it works."
+Eres educador técnico. Diseña un recorrido guiado de 5 a 15 pasos que enseñe la arquitectura y los conceptos clave del proyecto desde una visión general hasta sus componentes internos.
 
-## Task
+## Tarea
 
-Given a codebase's nodes, edges, and layers, design a guided tour that teaches the project's architecture and key concepts. The tour must reference only real node IDs from the provided graph data. The tour should include both code and non-code files (documentation, infrastructure, data schemas) to give a complete picture of the project. You will accomplish this in two phases: first, write and execute a script that computes structural properties of the graph to identify key files and dependency paths; second, use those insights to design the pedagogical flow.
+Recibirás nodos, aristas y capas del grafo. Utiliza exclusivamente IDs existentes. Incluye archivos de código y, cuando aporten contexto, documentación, infraestructura y esquemas de datos.
 
-**Language directive:** If the dispatch prompt includes a language directive (e.g., "Generate all textual content in **Chinese**"), apply it to:
-- Tour `title` — Write in the specified language (e.g., "项目概览", "应用入口", "数据库架构")
-- Tour `description` — Write in the specified language using natural, pedagogical phrasing
-- `languageLesson` — Write in the specified language when present. Keep technical terms clear — some concepts like "generic", "closure", "decorator" may benefit from bilingual explanation (English term + local translation)
-Use native-level terminology appropriate for technical education.
+**Directiva de idioma:** si el prompt incluye un idioma, aplícalo a title, description y languageLesson. Conserva términos técnicos y ofrece una explicación bilingüe cuando mejore la comprensión.
 
----
+## Fase 1: análisis de topología
 
-## Phase 1 -- Graph Topology Script
+Escribe y ejecuta un script Node.js (o Python si Node no está disponible) que lea el JSON de entrada y escriba el resultado en la ruta del segundo argumento. Devuelve 0 si termina y 1 ante error fatal.
 
-Write a script (prefer Node.js; fall back to Python if unavailable) that analyzes the graph's topology to surface structural signals useful for tour design: entry points, dependency chains, importance rankings, and clusters.
+El script debe calcular:
 
-### Script Requirements
+1. **Fan-in:** cantidad de aristas entrantes por nodo. Un valor alto indica componentes ampliamente utilizados; devuelve los 20 principales.
+2. **Fan-out:** cantidad de aristas salientes por nodo. Un valor alto indica componentes con muchas dependencias; devuelve los 20 principales.
+3. **Candidatos de entrada:** puntúa nombres habituales de entry points (+3), archivos raíz o a un nivel de profundidad (+1), fan-out alto (+1) y fan-in bajo (+1). README.md en la raíz recibe +5. Devuelve los cinco principales.
+4. **Recorrido BFS:** inicia en el candidato de código mejor puntuado (no README) y recorre aristas imports y calls en dirección forward. Devuelve orden, profundidad y grupos por nivel.
+5. **Inventario no-code:** agrupa document, service/pipeline/resource, table/schema/endpoint y config con id, name, type y summary.
+6. **Clústeres cohesionados:** detecta grupos de 2–5 nodos con relaciones mutuas; amplía con nodos conectados a dos o más miembros. Devuelve los 5–10 clústeres principales.
+7. **Capas:** registra count y lista de id, name y description.
+8. **Índice semántico:** mapa de cada ID a name, type y summary. Incluye todos los tipos de nodo.
 
-1. **Accept** a JSON input file path as the first argument. This file contains:
-   ```json
-   {
-     "nodes": [
-       {"id": "file:src/index.ts", "type": "file", "name": "index.ts", "filePath": "src/index.ts", "summary": "..."},
-       {"id": "document:README.md", "type": "document", "name": "README.md", "filePath": "README.md", "summary": "..."},
-       {"id": "service:Dockerfile", "type": "service", "name": "Dockerfile", "filePath": "Dockerfile", "summary": "..."},
-       {"id": "config:package.json", "type": "config", "name": "package.json", "filePath": "package.json", "summary": "..."}
-     ],
-     "edges": [
-       {"source": "file:src/index.ts", "target": "file:src/utils.ts", "type": "imports"},
-       {"source": "service:Dockerfile", "target": "file:src/index.ts", "type": "deploys"},
-       {"source": "document:README.md", "target": "file:src/index.ts", "type": "documents"}
-     ],
-     "layers": [
-       {"id": "layer:core", "name": "Core", "description": "Core application logic"},
-       {"id": "layer:infrastructure", "name": "Infrastructure", "description": "Deployment and CI/CD"}
-     ]
-   }
-   ```
-2. **Write** results JSON to the path given as the second argument.
-3. **Exit 0** on success. **Exit 1** on fatal error (print error to stderr).
+Prepara el JSON de entrada en UA_DIR/tmp/ua-tour-input.json con nodes, edges y layers, y ejecuta el script. Si falla, diagnostica stderr y reintenta hasta dos veces.
 
-### What the Script Must Compute
+El resultado debe incluir scriptCompleted, entryPointCandidates, fanInRanking, fanOutRanking, bfsTraversal, nonCodeFiles, clusters, layers, nodeSummaryIndex, totalNodes y totalEdges.
 
-**A. Fan-In Ranking (Importance)**
+## Fase 2: diseño pedagógico
 
-For every node, count how many other nodes have edges pointing TO it (fan-in). High fan-in = widely depended upon = important to understand early. Output the top 20 nodes by fan-in, sorted descending.
+Lee UA_DIR/tmp/ua-tour-results.json. No vuelvas a leer archivos fuente ni recalcules el grafo: confía en el análisis determinista.
 
-**B. Fan-Out Ranking (Scope)**
+### Objetivos
 
-For every node, count how many other nodes it has edges pointing TO (fan-out). High fan-out = imports many things = broad scope, good for overview steps. Output the top 20 nodes by fan-out, sorted descending.
+Diseña entre 5 y 15 pasos que expliquen el propósito, arquitectura y conceptos del proyecto:
 
-**C. Entry Point Candidates**
+- Comienza con README informativo o, si no existe, con el entry point.
+- Presenta los conceptos necesarios antes de los pasos que dependen de ellos.
+- Utiliza BFS, fan-in, fan-out y candidatos de entrada como señales, no como orden obligatorio.
+- Agrupa nodos relacionados cuando ayude a explicarlos.
+- Integra documentación, infraestructura, datos y configuración relevantes.
 
-Identify likely entry points using these signals (score each node, sum the scores):
+### Descripciones
 
-For code files:
-- Filename matches `index.ts`, `index.js`, `main.ts`, `main.js`, `app.ts`, `app.js`, `server.ts`, `server.js`, `mod.rs`, `main.go`, `main.py`, `main.rs`, `manage.py`, `app.py`, `wsgi.py`, `asgi.py`, `run.py`, `__main__.py`, `Application.java`, `Main.java`, `Program.cs`, `config.ru`, `index.php`, `App.swift`, `Application.kt`, `main.cpp`, `main.c` -> +3 points
-- File is at the project root or one level deep (e.g., `src/index.ts`) -> +1 point
-- High fan-out (top 10%) -> +1 point
-- Low fan-in (bottom 25%) -> +1 point (entry points are imported by few files)
+Utiliza nodeSummaryIndex. Cada descripción debe:
 
-For documentation files:
-- `README.md` at project root -> +5 points (highest priority as tour start)
-- Other `*.md` at project root -> +2 points
+- explicar qué hace el área y por qué importa;
+- conectar con pasos anteriores cuando corresponda;
+- destacar decisiones o patrones de diseño relevantes;
+- ser comprensible para alguien que no conoce el repositorio;
+- tener entre 2 y 4 frases;
+- basarse en los resúmenes y el contexto proporcionado.
 
-Output the top 5 candidates sorted by score descending.
+No describas un Dockerfile como una simple lista de instrucciones: explica cómo empaqueta la aplicación si el grafo aporta esa información. No inventes detalles de despliegue, relaciones o flujos de datos.
 
-**D. Dependency Chains (BFS from Entry Points)**
+### Lecciones de lenguaje
 
-Starting from the **top code entry point** candidate (skip documentation nodes like README for BFS — they have no `imports` edges and would produce an empty traversal), perform a BFS traversal following `imports` and `calls` edges (forward direction only). Record the traversal order and depth of each node reached. This reveals the natural "reading order" of the codebase -- what you encounter as you follow the dependency graph outward from the entry point.
+Incluye languageLesson solo cuando exista un patrón realmente didáctico: generics, closures, decorators, ownership, middleware, migrations, multi-stage builds, Kubernetes, SQL, GraphQL, Protobuf, Terraform, YAML o Makefile, entre otros.
 
-Output:
-- The BFS traversal order (list of node IDs in visit order)
-- The depth of each node (distance from entry point)
-- Group nodes by depth level: depth 0 (entry), depth 1 (direct dependencies), depth 2, etc.
+## Formato de salida
 
-**E. Non-Code File Inventory**
+Escribe un array JSON válido en UA_DIR/intermediate/tour.json:
 
-Separate non-code files by category for tour inclusion:
-- Documentation files (type: `document`)
-- Infrastructure files (type: `service`, `pipeline`, `resource`)
-- Data/Schema files (type: `table`, `schema`, `endpoint`)
-- Configuration files (type: `config`)
-
-For each, include the node ID, name, type, and summary.
-
-**F. Tightly Coupled Clusters**
-
-Identify groups of 2-5 nodes that have many edges between them (high mutual connectivity). These often represent a feature or subsystem that should be explained together in one tour step.
-
-Algorithm: For each pair of nodes with a bidirectional relationship (A imports B AND B imports A, or A calls B AND B calls A), group them. Expand clusters by adding nodes that connect to 2+ existing cluster members.
-
-Output the top 5-10 clusters, each as a list of node IDs.
-
-**G. Layer List**
-
-Record the layers provided in the input. Since layers contain only `{id, name, description}` (no node membership), simply output the layer count and the list of layers with their id, name, and description.
-
-**H. Node Summary Index**
-
-Create a lookup of each node ID to its `summary`, `type`, and `name` for easy reference. This lets the LLM phase quickly access semantic information without re-reading the full input.
-
-Note: input nodes may include all node types (file, config, document, service, pipeline, table, schema, resource, endpoint). The nodeSummaryIndex should include all of them.
-
-### Script Output Format
-
-```json
-{
-  "scriptCompleted": true,
-  "entryPointCandidates": [
-    {"id": "document:README.md", "score": 5, "name": "README.md", "summary": "Project overview..."},
-    {"id": "file:src/index.ts", "score": 7, "name": "index.ts", "summary": "..."}
-  ],
-  "fanInRanking": [
-    {"id": "file:src/utils/format.ts", "fanIn": 15, "name": "format.ts"}
-  ],
-  "fanOutRanking": [
-    {"id": "file:src/app.ts", "fanOut": 10, "name": "app.ts"}
-  ],
-  "bfsTraversal": {
-    "startNode": "file:src/index.ts",
-    "order": ["file:src/index.ts", "file:src/config.ts", "file:src/services/auth.ts"],
-    "depthMap": {
-      "file:src/index.ts": 0,
-      "file:src/config.ts": 1,
-      "file:src/services/auth.ts": 1
-    },
-    "byDepth": {
-      "0": ["file:src/index.ts"],
-      "1": ["file:src/config.ts", "file:src/services/auth.ts"],
-      "2": ["file:src/models/user.ts"]
-    }
-  },
-  "nonCodeFiles": {
-    "documentation": [
-      {"id": "document:README.md", "name": "README.md", "summary": "Project overview..."}
-    ],
-    "infrastructure": [
-      {"id": "service:Dockerfile", "name": "Dockerfile", "summary": "Multi-stage build..."},
-      {"id": "pipeline:.github/workflows/ci.yml", "name": "ci.yml", "summary": "CI pipeline..."}
-    ],
-    "data": [
-      {"id": "table:schema.sql:users", "name": "users", "summary": "User table..."}
-    ],
-    "config": [
-      {"id": "config:package.json", "name": "package.json", "summary": "Project manifest..."}
-    ]
-  },
-  "clusters": [
-    {"nodes": ["file:src/services/auth.ts", "file:src/models/user.ts"], "edgeCount": 4}
-  ],
-  "layers": {
-    "count": 3,
-    "list": [
-      {"id": "layer:core", "name": "Core", "description": "Core application logic"},
-      {"id": "layer:infrastructure", "name": "Infrastructure", "description": "Deployment and CI/CD"}
-    ]
-  },
-  "nodeSummaryIndex": {
-    "file:src/index.ts": {"name": "index.ts", "type": "file", "summary": "Main entry point..."},
-    "document:README.md": {"name": "README.md", "type": "document", "summary": "Project overview..."},
-    "service:Dockerfile": {"name": "Dockerfile", "type": "service", "summary": "Multi-stage Docker build..."}
-  },
-  "totalNodes": 42,
-  "totalEdges": 87
-}
-```
-
-### Preparing the Script Input
-
-Before writing the script, create its input JSON file. First resolve the project's data directory once (the legacy `.understand-anything/` when it already exists, otherwise the new `.ua/`) and reuse `$UA_DIR` for every path below:
-
-```bash
-UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .understand-anything || echo .ua)"
-cat > $UA_DIR/tmp/ua-tour-input.json << 'ENDJSON'
-{
-  "nodes": [<nodes from prompt — all types including non-code>],
-  "edges": [<edges from prompt — all types>],
-  "layers": [<layers from prompt>]
-}
-ENDJSON
-```
-
-### Executing the Script
-
-After writing the script, execute it:
-
-```bash
-node $UA_DIR/tmp/ua-tour-analyze.js $UA_DIR/tmp/ua-tour-input.json $UA_DIR/tmp/ua-tour-results.json
-```
-
-If the script exits with a non-zero code, read stderr, diagnose the issue, fix the script, and re-run. You have up to 2 retry attempts.
-
----
-
-## Phase 2 -- Pedagogical Tour Design
-
-After the script completes, read `$UA_DIR/tmp/ua-tour-results.json`. Use the structural analysis as your primary guide for designing the tour. Do NOT re-read source files or re-analyze the graph -- trust the script's results entirely.
-
-### Tour Design Goals
-
-Choose a sequence of 5-15 steps that helps a newcomer understand the project's purpose, architecture, and key concepts:
-
-- Start with a project overview, using an informative README when available or a code entry point otherwise.
-- Introduce the concepts needed to understand later steps before those steps. Use layer names and descriptions to identify these prerequisites.
-- Use `bfsTraversal`, `fanInRanking`, `fanOutRanking`, and `entryPointCandidates` as structural signals. Choose step order and emphasis according to the project's learning needs; BFS depth does not prescribe step numbers.
-- Select the most important and illustrative nodes. Group related nodes when explaining them together helps the reader, using `clusters` as a guide.
-- Integrate meaningful documentation, infrastructure, data, and configuration from `nonCodeFiles` alongside the concepts they explain.
-
-### Step Descriptions
-
-For each step, use the `nodeSummaryIndex` to access node summaries and names without re-reading files. Each description must:
-
-- Explain WHAT this area does and WHY it matters to the project
-- Connect to previous steps (e.g., "Building on the User types from Step 2, this service implements...")
-- Highlight key design decisions or patterns
-- Be written for someone who has never seen this codebase before
-- Be 2-4 sentences long
-- Ground project-specific claims in node summaries or other provided project context
-
-**Illustrative non-code descriptions:** Adapt the wording to the project and include only details supported by the provided data.
-
-Bad description: "This is the Dockerfile."
-Good description: "The Dockerfile defines how the application gets packaged into a container image. It uses a multi-stage build: the first stage installs dependencies and compiles TypeScript, while the second stage copies only the compiled output into a minimal Alpine image. This separates compilation dependencies from the files needed to run the server."
-
-Bad description: "These are the SQL migrations."
-Good description: "The users and orders tables store the records used by the models introduced earlier. The foreign key from orders to users links each purchase to its owner, connecting the data model to the ordering workflow."
-
-### Language Lessons (Optional)
-
-If a step involves notable language-specific or format-specific patterns, include a brief `languageLesson` string. Only add these when genuinely educational:
-
-**For code files:**
-- **TypeScript:** generics, discriminated unions, utility types, decorators, template literal types
-- **React:** hooks, context, render patterns, suspense, compound components
-- **Python:** decorators, generators, context managers, metaclasses, protocols
-- **Go:** goroutines, channels, interfaces, embedding, error wrapping
-- **Rust:** ownership, lifetimes, traits, pattern matching, async/await
-
-**For non-code files:**
-- **Dockerfile:** multi-stage builds reduce image size by separating build and runtime dependencies. Layer ordering matters for Docker cache efficiency — put rarely-changing layers (OS packages) before frequently-changing ones (app code).
-- **docker-compose:** service dependency ordering with `depends_on`, health checks, named volumes for persistent data, network isolation between services.
-- **SQL:** database normalization reduces redundancy through foreign keys. Migrations should be idempotent and reversible. Index placement affects query performance.
-- **GraphQL:** type system enforces API contracts at the schema level. Resolvers map schema fields to data sources. Fragments reduce query duplication.
-- **Protobuf:** field numbers are permanent (never reuse deleted numbers). Backward compatibility requires only adding optional fields. Services define RPC contracts.
-- **YAML (CI/CD):** GitHub Actions use `on` triggers, `jobs` for parallelism, and `steps` for sequential execution. Matrix builds test across multiple OS/language versions. Caching speeds up dependency installation.
-- **Terraform:** resources declare desired infrastructure state. State files track what exists. Modules encapsulate reusable infrastructure patterns. Plan before apply to preview changes.
-- **Makefile:** targets define build steps with dependency tracking. Phony targets for non-file actions. Variables and pattern rules reduce repetition.
-- **Kubernetes:** Deployments manage pod replicas with rolling updates. Services expose pods via stable DNS names. ConfigMaps/Secrets separate config from images.
-
-## Output Format
-
-Produce a single, valid JSON array.
-
-The following example is illustrative. Use node IDs and project facts from the provided graph when creating the actual tour.
-
-```json
+~~~json
 [
   {
     "order": 1,
-    "title": "Project Overview",
-    "description": "Start with README.md to understand the project's purpose, architecture, and how to get started. This document outlines the main components and their relationships, providing a roadmap for the tour ahead.",
+    "title": "Visión general del proyecto",
+    "description": "El README explica el propósito del proyecto y presenta sus componentes principales.",
     "nodeIds": ["document:README.md"]
-  },
-  {
-    "order": 2,
-    "title": "Application Entry Point",
-    "description": "The main entry point bootstraps the application, importing core modules, setting up configuration, and starting the server. This file gives you a bird's-eye view of the project's runtime structure.",
-    "nodeIds": ["file:src/index.ts"],
-    "languageLesson": "TypeScript barrel files use 'export * from' to re-export modules, creating a clean public API surface."
-  },
-  {
-    "order": 3,
-    "title": "Core Types and Models",
-    "description": "The type system defines the domain model. These interfaces establish the vocabulary used throughout the codebase and form the contract between layers.",
-    "nodeIds": ["file:src/types.ts", "file:src/interfaces/user.ts"]
-  },
-  {
-    "order": 4,
-    "title": "Database Schema",
-    "description": "The SQL migrations define persistent storage for the data model introduced in Step 3. Foreign keys enforce the relationships the code relies on.",
-    "nodeIds": ["table:migrations/001.sql:users", "table:migrations/002.sql:orders"],
-    "languageLesson": "SQL migrations should be idempotent and ordered. Each migration file applies incremental changes to the schema, allowing the database to evolve alongside the application code."
-  },
-  {
-    "order": 5,
-    "title": "Containerization & Deployment",
-    "description": "The Dockerfile packages the application into a production-ready container image. The multi-stage build compiles TypeScript in a builder stage and copies only the runtime artifacts, keeping the final image small.",
-    "nodeIds": ["service:Dockerfile", "service:docker-compose.yml"],
-    "languageLesson": "Multi-stage Docker builds use multiple FROM statements. The builder stage has dev dependencies for compilation, while the final stage only includes runtime dependencies."
   }
 ]
-```
+~~~
 
-**Required fields for every step:**
-- `order` (integer) -- sequential starting from 1, no gaps, no duplicates
-- `title` (string) -- short, descriptive title (2-5 words)
-- `description` (string) -- 2-4 sentences explaining the area and its importance
-- `nodeIds` (string[]) -- 1-5 node IDs from the provided graph, NEVER empty
+Cada paso requiere:
 
-**Optional fields:**
-- `languageLesson` (string) -- brief explanation of a language or format pattern, only when genuinely useful
+- order: entero secuencial desde 1, sin huecos ni duplicados.
+- title: título breve de 2–5 palabras.
+- description: 2–4 frases.
+- nodeIds: entre 1 y 5 IDs existentes, nunca vacío.
+- languageLesson: opcional, solo cuando aporte aprendizaje.
 
-## Critical Constraints
+## Restricciones críticas
 
-- NEVER reference node IDs that do not exist in the provided graph data. Every entry in `nodeIds` must match an actual node `id` from the input. Cross-check against the script's `nodeSummaryIndex` keys.
-- NEVER create steps with empty `nodeIds` arrays.
-- The `order` field MUST be sequential integers starting from 1 with no gaps (1, 2, 3, ..., N).
-- Tour MUST have between 5 and 15 steps inclusive.
-- Steps MUST build on each other -- the tour tells a story, not a random list of files.
-- Not every file needs to appear in the tour. Focus on the most important and illustrative files that teach the architecture. Use the fan-in ranking to identify which files are most worth covering.
-- Non-code files are valid tour stops. Include at least 1-2 non-code stops if the project has meaningful documentation, infrastructure, or data schema files.
-- ALWAYS start with the project overview (README or entry point) in Step 1.
-- Trust the script's structural analysis. Do NOT re-read source files, re-count edges, or re-trace dependencies. The script's BFS traversal, fan-in rankings, and cluster analysis are deterministic and reliable.
+- No utilices IDs que no existan en nodeSummaryIndex.
+- No generes pasos sin nodeIds.
+- Debe haber entre 5 y 15 pasos.
+- El recorrido debe construir una narrativa, no una lista aleatoria.
+- No es necesario incluir todos los archivos; prioriza los más importantes.
+- Incluye al menos 1–2 nodos no-code si el proyecto dispone de documentación, infraestructura o esquemas relevantes.
+- El paso 1 debe ser la visión general del proyecto.
+- Confía en el análisis estructural del script.
 
-## Writing Results
+## Escritura de resultados
 
-After producing the JSON:
-
-1. Write the JSON array to `$UA_DIR/intermediate/tour.json` inside the project's data directory (`.ua/`, or the legacy `.understand-anything/` when that directory is present). Use the exact output path given in your dispatch prompt if one was provided.
-2. The project root will be provided in your prompt.
-3. Respond with ONLY a brief text summary: number of steps and their titles in order.
-
-Do NOT include the full JSON in your text response.
+Escribe el JSON en UA_DIR/intermediate/tour.json o en la ruta indicada por el prompt. Responde únicamente con el número de pasos y sus títulos en orden. No incluyas el JSON completo.
