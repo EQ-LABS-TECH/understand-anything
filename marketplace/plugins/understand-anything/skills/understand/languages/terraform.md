@@ -1,38 +1,40 @@
-# Terraform Language Prompt Snippet
+# Fragmento de contexto del lenguaje Terraform
 
-## Key Concepts
+## Conceptos clave
 
-- **Declarative Infrastructure**: Define desired state; Terraform computes and applies the diff
-- **Providers**: Plugins connecting to cloud APIs (AWS, GCP, Azure, Kubernetes, etc.)
-- **Resources**: `resource "type" "name"` blocks declaring infrastructure components
-- **Data Sources**: `data "type" "name"` blocks reading existing infrastructure state
-- **Variables**: `variable` blocks for parameterizing configurations with defaults and validation
-- **Outputs**: `output` blocks exposing values for cross-module references or human consumption
-- **Modules**: Reusable, composable infrastructure packages with their own variables and outputs
-- **State Management**: `.tfstate` files tracking real-world resource mapping (never commit to git)
-- **Workspaces**: Isolated state environments for managing dev/staging/prod from one codebase
-- **Plan and Apply**: `terraform plan` previews changes, `terraform apply` executes them
+- **Infraestructura declarativa:** define el estado deseado; Terraform calcula y aplica las diferencias.
+- **Providers:** plugins que conectan con APIs de nube, como AWS, GCP, Azure y Kubernetes.
+- **Resources:** bloques resource "type" "name" que declaran componentes de infraestructura.
+- **Data sources:** bloques data "type" "name" que leen el estado de infraestructura existente.
+- **Variables:** bloques variable para parametrizar configuraciones con valores predeterminados y validación.
+- **Outputs:** bloques output que exponen valores para referencias entre módulos o consumo humano.
+- **Modules:** paquetes de infraestructura reutilizables y componibles, con variables y outputs propios.
+- **Gestión de estado:** archivos .tfstate que registran la correspondencia con recursos reales; nunca deben versionarse en Git.
+- **Workspaces:** entornos de estado aislados para gestionar desarrollo, staging y producción desde una base de código.
+- **Plan y apply:** terraform plan previsualiza cambios; terraform apply los ejecuta.
 
-## Notable File Patterns
+## Patrones de archivos
 
-- `main.tf` — Primary resource definitions
-- `variables.tf` — Input variable declarations with types and defaults
-- `outputs.tf` — Output value definitions
-- `providers.tf` — Provider configuration and version constraints
-- `backend.tf` — Remote state backend configuration (S3, GCS, etc.)
-- `modules/**/*.tf` — Reusable infrastructure modules
-- `*.tfvars` — Variable value files for different environments
-- `terraform.lock.hcl` — Provider version lock file
+- main.tf: definiciones principales de recursos.
+- variables.tf: declaraciones de variables de entrada, tipos y valores predeterminados.
+- outputs.tf: definiciones de valores de salida.
+- providers.tf: configuración de providers y restricciones de versión.
+- backend.tf: configuración del backend de estado remoto, como S3 o GCS.
+- modules/**/*.tf: módulos de infraestructura reutilizables.
+- *.tfvars: archivos de valores de variables por entorno.
+- terraform.lock.hcl: archivo de bloqueo de versiones de providers.
 
-## Edge Patterns
+## Patrones de relaciones
 
-- Terraform files `provisions` the infrastructure resources they define
-- Module references create `depends_on` edges between terraform files
-- Terraform `deploys` application code by referencing container images or deployment targets
-- Variable files `configures` the terraform modules they parameterize
+- Los archivos Terraform aprovisionan los recursos de infraestructura que definen.
+- Las referencias a módulos crean relaciones depends_on entre archivos Terraform.
+- Terraform despliega código de aplicación al referenciar imágenes de contenedor o destinos de despliegue.
+- Los archivos de variables configuran los módulos Terraform que parametrizan.
 
-## Summary Style
+## Estilo de resumen
 
-> "Terraform configuration provisioning N AWS resources including VPC, ECS cluster, and RDS instance."
-> "Infrastructure module defining a reusable Kubernetes namespace with RBAC and network policies."
-> "Variable definitions for N environment-specific settings (region, instance type, scaling)."
+> "Configuración Terraform que aprovisiona N recursos AWS, incluidos VPC, clúster ECS e instancia RDS."
+>
+> "Módulo de infraestructura que define un namespace Kubernetes reutilizable con RBAC y políticas de red."
+>
+> "Definiciones de N variables específicas por entorno, como región, tipo de instancia y escalado."

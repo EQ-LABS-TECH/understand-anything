@@ -1,46 +1,43 @@
-# TypeScript Language Prompt Snippet
+# Fragmento de contexto del lenguaje TypeScript
 
-## Key Concepts
+## Conceptos clave
 
-- **Generics**: Parameterized types (`<T>`) enabling reusable, type-safe abstractions
-- **Type Guards**: Runtime checks that narrow types within conditional blocks (`is`, `in`, `typeof`, `instanceof`)
-- **Discriminated Unions**: Union types with a shared literal field used for exhaustive narrowing
-- **Utility Types**: Built-in mapped types like `Partial<T>`, `Pick<T, K>`, `Omit<T, K>`, `Record<K, V>`
-- **Interfaces vs Types**: Interfaces support declaration merging; type aliases support unions and mapped types
-- **Enums**: Numeric and string enums for named constant sets; prefer `as const` objects when possible
-- **Mapped Types**: Transform existing types property-by-property using `[K in keyof T]` syntax
-- **Conditional Types**: `T extends U ? X : Y` for type-level branching logic
-- **Template Literal Types**: String manipulation at the type level using backtick syntax
-- **Declaration Merging**: Interfaces with the same name merge their members automatically
-- **Module Augmentation**: Extending third-party module types via `declare module` blocks
+- **Genéricos:** tipos parametrizados (<T>) que permiten abstracciones reutilizables y seguras.
+- **Type guards:** comprobaciones en ejecución que refinan tipos dentro de bloques condicionales (is, in, typeof, instanceof).
+- **Uniones discriminadas:** tipos union con un campo literal compartido para refinamiento exhaustivo.
+- **Utility types:** tipos mapeados integrados como Partial<T>, Pick<T, K>, Omit<T, K> y Record<K, V>.
+- **Interfaces y type aliases:** las interfaces admiten declaration merging; los alias de tipo admiten unions y mapped types.
+- **Enums:** enumeraciones numéricas y de cadena para conjuntos de constantes; cuando sea adecuado, prefiere objetos as const.
+- **Mapped types:** transforman tipos existentes propiedad por propiedad mediante [K in keyof T].
+- **Conditional types:** T extends U ? X : Y para ramificación a nivel de tipos.
+- **Template literal types:** manipulación de cadenas a nivel de tipos mediante sintaxis de backticks.
+- **Declaration merging:** las interfaces con el mismo nombre combinan automáticamente sus miembros.
+- **Module augmentation:** amplía tipos de módulos de terceros mediante bloques declare module.
 
-## Import Patterns
+## Patrones de importación
 
-- `import { X } from 'module'` — named import (most common)
-- `import type { X } from 'module'` — type-only import (erased at runtime)
-- `import * as X from 'module'` — namespace import
-- `import X from 'module'` — default import
+- import { X } from 'module': importación con nombre, la más habitual.
+- import type { X } from 'module': importación exclusiva de tipos, eliminada en ejecución.
+- import * as X from 'module': importación de namespace.
+- import X from 'module': importación predeterminada.
 
-## File Patterns
+## Patrones de archivos
 
-- `index.ts` — barrel file re-exporting public API from a directory
-- `*.d.ts` — type declaration files (ambient declarations, no runtime code)
-- `tsconfig.json` — TypeScript compiler configuration and project references
-- `*.tsx` — TypeScript files containing JSX (React components)
+- index.ts: archivo barrel que reexporta la API pública de un directorio.
+- *.d.ts: archivos de declaración de tipos, sin código de ejecución.
+- tsconfig.json: configuración del compilador TypeScript y referencias entre proyectos.
+- *.tsx: archivos TypeScript que contienen JSX, por ejemplo componentes React.
 
-## Common Frameworks
+## Frameworks habituales
 
-- **React** — UI component library with hooks and JSX
-- **Angular** — Full-featured framework with decorators and dependency injection
-- **Next.js** — React meta-framework with SSR, SSG, and API routes
-- **NestJS** — Server-side framework inspired by Angular (decorators, modules, DI)
-- **Express (with TS)** — Minimal HTTP framework with typed request/response handlers
+- **React:** biblioteca de componentes de interfaz con hooks y JSX.
+- **Angular:** framework completo con decoradores e inyección de dependencias.
+- **Next.js:** metaframework React con SSR, SSG y rutas de API.
+- **NestJS:** framework de servidor inspirado en Angular, con decoradores, módulos y DI.
+- **Express con TypeScript:** framework HTTP mínimo con handlers tipados de petición/respuesta.
 
-## Example Language Notes
+## Estilo de notas de lenguaje
 
-> Uses generic type parameter `T extends BaseEntity` to ensure type safety across
-> repository methods. The constraint guarantees all entities share a common `id` field
-> while allowing specific entity types to flow through the data layer without casting.
+> Utiliza el parámetro genérico T extends BaseEntity para garantizar seguridad de tipos en los métodos del repositorio. La restricción garantiza que todas las entidades compartan un campo id y permite que los tipos concretos atraviesen la capa de datos sin casts.
 >
-> Barrel files (`index.ts`) re-export symbols so consumers import from the directory
-> rather than reaching into internal module paths — maintaining encapsulation.
+> Los archivos barrel index.ts reexportan símbolos para que los consumidores importen desde el directorio y no accedan a rutas internas de módulos, manteniendo la encapsulación.
