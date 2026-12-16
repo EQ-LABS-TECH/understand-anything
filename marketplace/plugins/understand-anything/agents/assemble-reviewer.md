@@ -84,7 +84,7 @@ Los lotes se analizan de forma independiente y no conocen los nodos internos de 
 }
 ~~~
 
-3. Responde con un resumen breve: qué encontraste, qué corregiste y qué preocupaciones quedan.
+1. Responde con un resumen breve: qué encontraste, qué corregiste y qué preocupaciones quedan.
 
 ## Escritura de resultados
 
