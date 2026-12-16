@@ -23,7 +23,7 @@ La inspección del árbol remoto después de la primera migración identificó 1
 | Área | Archivos | Tratamiento |
 | --- | ---: | --- |
 | Raíz y plantillas de GitHub | 5 | Documentación de gobierno y entrada del proyecto, traducida y alineada. |
-| `READMEs/` | 0 | Las ocho traducciones heredadas se revisaron y retiraron después de consolidar el contenido útil en el README propio en español. |
+| `READMEs/` | 0 | Ocho traducciones heredadas retiradas del árbol actual y recuperables desde el historial Git. La comparación semántica final con el README propio sigue pendiente; no se considera cerrada su evaluación de valor residual. |
 | `docs/` fuera de ingeniería | 5 | Procedimiento de benchmark y evidencias UA de validación. |
 | `docs/engineering/` | 22 | Norma, planes UA y especificaciones UA vigentes; 39 planes/especificaciones fechados se retiraron tras consolidar su contenido útil. |
 | `homepage/` | 1 | README técnico del sitio, revisado y en español. |
@@ -64,10 +64,11 @@ La clasificación no se deduce únicamente del nombre, idioma o directorio. Debe
 - Se actualizaron los enlaces del índice de ingeniería para referenciar la norma.
 - Se normalizaron a nombres en español los archivos de `UA-ARC-001` a `UA-ARC-004` y `UA-CON-001`; se añadió metadato documental a `UA-CON-001`.
 - Se tradujeron al español el README del plugin y los cinco índices/guías principales de `marketplace/plugins/understand-anything/docs/`.
-- Se restauraron los nueve README heredados al contenido previo a su modificación accidental. Después se revisaron las ocho traducciones de `READMEs/`, se consolidó el contenido útil en el README principal en español y se retiraron las copias traducidas obsoletas.
+- Se restauraron los nueve README heredados al contenido previo a la modificación accidental. El README raíz se adaptó al proyecto y se redactó en español. Las ocho traducciones se retiraron del árbol actual y siguen recuperables en Git; su comparación semántica completa con el README propio permanece pendiente, por lo que todavía no se declara que carezcan de valor residual.
 - Se migraron los registros de evidencia incremental a `UA-VAL-001` y `UA-CON-002`, y se retiraron los originales en inglés.
 - Se migraron el diagnóstico de distribución y el manifiesto de cierre a `UA-ARC-005` y `UA-IMP-003`, respectivamente; se retiraron las rutas heredadas de `docs/implementacion/`.
 - Se consolidaron los diseños y planes fechados de `docs/engineering/` en `UA-IMP-004` y en los documentos UA de arquitectura, contratos, operación y validación; se retiraron 39 archivos históricos del árbol de trabajo sin reescribir el historial Git.
+- Se evaluó el plan fundacional de fase 1 y se migró el contrato vigente del grafo a `UA-CON-005`, contrastándolo con `types.ts` y `schema.ts` de Core. Las instrucciones de scaffolding de la estructura antigua se mantienen como referencia histórica.
 
 - Se creó `UA-VAL-003` con la matriz de compatibilidad de plataformas de IA, los resultados comprobados de Claude Code y Copilot CLI, las limitaciones de Devin y las verificaciones pendientes. Se vinculó desde README y los índices de validación e ingeniería.
 
@@ -82,7 +83,7 @@ Estos cambios no equivalen a la migración completa.
 - [x] Adaptar el README principal al proyecto EQ-LABS-TECH y traducir las políticas de contribución, conducta y seguridad; revisar la plantilla de PR.
 - [x] Revisar la documentación editorial de `homepage/`.
 - [x] Realizar la traducción inicial de los 12 agentes y las 10 Skills, incluida la orquestación principal.
-- [ ] Completar la revisión final de idioma y metadatos de los 12 agentes y las 10 Skills; se detectó una descripción en inglés en \`skills/repository-guide/SKILL.md\` y se corrigió en esta iteración.
+- [ ] Completar la revisión final de idioma y metadatos de los 12 agentes y las 10 Skills; se detectó una descripción en inglés en `skills/repository-guide/SKILL.md` y se corrigió en esta iteración.
 - [x] Traducir las 24 guías de lenguajes y las 10 guías de frameworks.
 - [x] Traducir y revisar los 8 README/guías técnicas de paquetes y el hook automático.
 - [x] Identificar y conservar los 14 recursos de localización (7 Markdown y 7 TypeScript) en sus idiomas de destino.
