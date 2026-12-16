@@ -104,7 +104,7 @@ Inicia el dashboard de Understand Anything para visualizar el grafo de conocimie
    - Si aparece la línea, omite los pasos 5 y 6 y continúa en el paso 7.
    - Si el proceso termina sin imprimirla (no existe el artefacto de release para esa versión o no hay red), utiliza los pasos 5 y 6 como alternativa.
 
-5. **Solo como alternativa de desarrollo:** si la versión fijada del Viewer todavía no está publicada o no hay acceso a la red, compila desde el workspace del plugin:
+5. **Development fallback only (alternativa de desarrollo):** si la versión fijada del Viewer todavía no está publicada o no hay acceso a la red, compila desde el workspace del plugin:
 
    ~~~bash
    : "${PLUGIN_ROOT:?Ejecuta primero el paso 3 para definir PLUGIN_ROOT}"
