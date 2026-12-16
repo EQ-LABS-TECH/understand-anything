@@ -12,7 +12,7 @@ updated: 2026-12-16
 
 ## 1. Propósito
 
-Conservar los resultados de la primera pasada de compatibilidad de Understand Anything con hosts de IA. Distingue compatibilidad documental, instalación comprobada y ejecución funcional. La presencia de un manifiesto o destino en un instalador no demuestra por sí sola que una plataforma funcione correctamente.
+Conservar los resultados de la primera pasada de compatibilidad de Understand Anything con hosts de IA. Distingue compatibilidad documental, integridad del manifiesto, instalación comprobada y ejecución funcional. La presencia de un manifiesto o destino en un instalador no demuestra por sí sola que una plataforma funcione correctamente.
 
 ## 2. Criterios de estado
 
@@ -26,8 +26,8 @@ Conservar los resultados de la primera pasada de compatibilidad de Understand An
 
 | Proveedor | Plataforma / entorno | Resultado de la primera pasada | Estado |
 | --- | --- | --- | --- |
-| OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. El catálogo local `.agents/plugins/marketplace.json` omite `policy.installation`, `policy.authentication` y `category`, campos exigidos por la especificación vigente; ChatGPT Desktop y Work no se consideran instalables hasta corregirlo. | Documentado; manifiesto del marketplace incompleto y prueba funcional pendiente. |
-| OpenAI | Codex CLI | ~/.agents/skills/ es la ubicación global de Skills. Codex CLI dispone de navegador de plugins y admite marketplaces locales y remotos; la entrada actual del marketplace de este repositorio omite campos obligatorios de política y categoría. | Documentado; completar manifiesto y probar instalación. |
+| OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. El catálogo `.agents/plugins/marketplace.json` declara `policy.installation`, `policy.authentication: ON_INSTALL` y `category`. La importación y habilitación en Desktop/Work no se han probado. | Manifiesto corregido; validación funcional pendiente. |
+| OpenAI | Codex CLI | ~/.agents/skills/ es la ubicación global de Skills. Codex CLI dispone de navegador de plugins y admite marketplaces locales y remotos. El catálogo del repositorio declara `policy.installation`, `policy.authentication: ON_INSTALL` y `category`; falta comprobar el registro e instalación desde esta rama. | Manifiesto corregido; validación funcional pendiente. |
 | Google | Gemini CLI | La documentación reconoce ~/.gemini/skills/ y la ubicación interoperable ~/.agents/skills/ como destinos globales. | Documentado; prueba de instalación pendiente. |
 | Google | Antigravity App, CLI e IDE | ~/.gemini/config/skills/ es una ubicación global compartida por App, CLI e IDE; también reconoce ~/.agents/skills/ como ubicación interoperable. | Documentado; prueba de instalación pendiente. |
 | xAI | Grok Build — Agents Window | Reconoce el manifiesto .cursor-plugin/plugin.json y descubre Skills desde .agents/skills/ y .cursor/skills/, incluidas las ubicaciones globales. | Documentado; prueba de instalación pendiente. |
