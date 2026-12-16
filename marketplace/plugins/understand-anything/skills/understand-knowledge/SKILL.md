@@ -37,7 +37,7 @@ python3 "<SKILL_DIR>/parse-knowledge-base.py" "<TARGET_DIR>"
 
 Si termina con error, informa que el directorio no parece una wiki de patrón Karpathy y explica qué estructura se esperaba. Si tiene éxito, el script escribe scan-manifest.json en UA_DIR/intermediate/.
 
-3. Lee el manifiesto y comunica:
+1. Lee el manifiesto y comunica:
    - cantidad de artículos, fuentes, temas y wikilinks;
    - cantidad de enlaces no resueltos;
    - categorías detectadas en index.md.
@@ -107,8 +107,8 @@ if [ -n "$TARGET_DIR" ] && [ -d "$UA_DIR/intermediate" ]; then
 fi
 ~~~
 
-7. Comunica artículos, entidades, temas, afirmaciones, fuentes, aristas, capas y pasos de tour.
-8. Invoca /understand-dashboard <TARGET_DIR> para abrir el grafo.
+1. Comunica artículos, entidades, temas, afirmaciones, fuentes, aristas, capas y pasos de tour.
+2. Invoca /understand-dashboard <TARGET_DIR> para abrir el grafo.
 
 ## Notas
 
