@@ -1,45 +1,42 @@
-# Java Language Prompt Snippet
+# Fragmento de contexto del lenguaje Java
 
-## Key Concepts
+## Conceptos clave
 
-- **Generics (with Erasure)**: Parameterized types erased at runtime; compile-time safety only
-- **Annotations**: Metadata markers (`@Override`, `@Autowired`) processed at compile or runtime
-- **Interfaces and Abstract Classes**: Contracts with default methods (Java 8+) and partial implementations
-- **Streams API**: Functional-style pipeline operations on collections (filter, map, reduce)
-- **Lambdas**: Concise anonymous function syntax for functional interfaces
-- **Sealed Classes**: Restricted class hierarchies with explicit permitted subclasses (Java 17+)
-- **Records**: Immutable data carriers with auto-generated accessors, equals, hashCode (Java 16+)
-- **Dependency Injection**: IoC pattern central to Spring; constructor, field, or method injection
-- **Checked vs Unchecked Exceptions**: Checked must be declared or caught; unchecked extend RuntimeException
-- **Optional**: Container for nullable values encouraging explicit handling over null checks
+- **Genéricos con borrado de tipos:** los tipos parametrizados se borran en tiempo de ejecución; la seguridad se comprueba en compilación.
+- **Anotaciones:** marcadores de metadatos como @Override y @Autowired procesados en compilación o ejecución.
+- **Interfaces y clases abstractas:** contratos con métodos predeterminados (Java 8+) e implementaciones parciales.
+- **Streams API:** operaciones funcionales sobre colecciones, como filter, map y reduce.
+- **Lambdas:** sintaxis concisa de funciones anónimas para interfaces funcionales.
+- **Sealed classes:** jerarquías restringidas mediante subclases permitidas explícitamente (Java 17+).
+- **Records:** portadores de datos inmutables con accessors, equals y hashCode generados automáticamente (Java 16+).
+- **Inyección de dependencias:** patrón IoC central en Spring, mediante inyección por constructor, campo o método.
+- **Excepciones checked y unchecked:** las checked deben declararse o capturarse; las unchecked extienden RuntimeException.
+- **Optional:** contenedor de valores anulables que promueve un tratamiento explícito en lugar de comprobaciones directas de null.
 
-## Import Patterns
+## Patrones de importación
 
-- `import package.Class` — import a specific class
-- `import package.*` — wildcard import of all classes in a package
-- `import static package.Class.method` — static import for direct method/constant access
+- import package.Class: importa una clase concreta.
+- import package.*: importa las clases de un paquete mediante wildcard.
+- import static package.Class.method: importa métodos o constantes estáticos para invocarlos directamente.
 
-## File Patterns
+## Patrones de archivos
 
-- `src/main/java/` — source root following Maven/Gradle standard layout
-- `src/test/java/` — test source root with matching package structure
-- `pom.xml` — Maven project configuration and dependency management
-- `build.gradle` — Gradle build script (Groovy or Kotlin DSL)
-- `Application.java` — Spring Boot entry point with `@SpringBootApplication`
+- src/main/java/: raíz de fuentes según la estructura estándar de Maven/Gradle.
+- src/test/java/: raíz de pruebas con la estructura de paquetes correspondiente.
+- pom.xml: configuración de proyecto y dependencias de Maven.
+- build.gradle: script de compilación Gradle con DSL Groovy o Kotlin.
+- Application.java: punto de entrada de Spring Boot con @SpringBootApplication.
 
-## Common Frameworks
+## Frameworks habituales
 
-- **Spring Boot** — Opinionated framework for production-ready Spring applications
-- **Jakarta EE** — Enterprise Java standards (formerly Java EE) for server-side development
-- **Quarkus** — Cloud-native framework optimized for GraalVM and containers
-- **Micronaut** — Compile-time DI framework for microservices and serverless
-- **Hibernate** — ORM framework implementing JPA specification
+- **Spring Boot:** framework opinado para aplicaciones Spring listas para producción.
+- **Jakarta EE:** estándares empresariales de Java, anteriormente Java EE, para desarrollo de servidor.
+- **Quarkus:** framework cloud-native optimizado para GraalVM y contenedores.
+- **Micronaut:** framework de inyección de dependencias en compilación para microservicios y serverless.
+- **Hibernate:** ORM que implementa la especificación JPA.
 
-## Example Language Notes
+## Estilo de notas de lenguaje
 
-> Uses `@Autowired` annotation for constructor injection, following Spring IoC container
-> pattern. Constructor injection is preferred over field injection because it makes
-> dependencies explicit and enables immutability.
+> Utiliza @Autowired para inyección por constructor siguiendo el contenedor IoC de Spring. Se prefiere la inyección por constructor a la inyección por campo porque hace explícitas las dependencias y permite inmutabilidad.
 >
-> The Maven standard directory layout (`src/main/java`, `src/test/java`) is a strong
-> convention — most build tools and IDEs expect this structure by default.
+> La estructura estándar de Maven (src/main/java y src/test/java) es una convención fuerte que la mayoría de herramientas de compilación e IDEs esperan por defecto.

@@ -1,34 +1,36 @@
-# HTML Language Prompt Snippet
+# Fragmento de contexto del lenguaje HTML
 
-## Key Concepts
+## Conceptos clave
 
-- **Semantic Elements**: `<main>`, `<nav>`, `<header>`, `<footer>`, `<article>`, `<section>` for meaningful structure
-- **Document Structure**: `<!DOCTYPE html>`, `<html>`, `<head>`, `<body>` forming the page skeleton
-- **Forms**: `<form>`, `<input>`, `<select>`, `<textarea>` for user data collection with validation attributes
-- **Accessibility**: `aria-*` attributes, `role`, `alt` text, and semantic markup for screen readers
-- **Meta Tags**: `<meta>` for viewport, charset, description, Open Graph, and SEO metadata
-- **Script and Style Loading**: `<script>`, `<link>`, `<style>` for JavaScript and CSS inclusion
-- **Data Attributes**: `data-*` custom attributes for storing element-specific data
-- **Template Syntax**: Framework-specific templating (`{{ }}` for Jinja/Django, `<%= %>` for ERB)
-- **Web Components**: `<template>`, `<slot>`, Custom Elements for encapsulated reusable components
+- **Elementos semánticos:** main, nav, header, footer, article y section para estructurar el contenido con significado.
+- **Estructura del documento:** DOCTYPE html, html, head y body forman el esqueleto de la página.
+- **Formularios:** form, input, select y textarea recogen datos con atributos de validación.
+- **Accesibilidad:** atributos aria-*, role, texto alt y marcado semántico para lectores de pantalla.
+- **Meta tags:** meta para viewport, charset, descripción, Open Graph y metadatos SEO.
+- **Carga de scripts y estilos:** script, link y style incorporan JavaScript y CSS.
+- **Atributos de datos:** atributos data-* para almacenar datos específicos de cada elemento.
+- **Sintaxis de plantillas:** sintaxis propia del framework, como {{ }} para Jinja/Django y <%= %> para ERB.
+- **Web Components:** template, slot y Custom Elements para componentes reutilizables encapsulados.
 
-## Notable File Patterns
+## Patrones de archivos
 
-- `index.html` — Application entry point or SPA shell
-- `*.html` / `*.htm` — Static HTML pages
-- `templates/**/*.html` — Server-side template files (Django, Jinja2, Go templates)
-- `public/index.html` — SPA root document (React, Vue)
-- `*.ejs` / `*.hbs` / `*.pug` — Templating engine files
+- index.html: punto de entrada de la aplicación o shell de una SPA.
+- *.html y *.htm: páginas HTML estáticas.
+- templates/**/*.html: plantillas de servidor para Django, Jinja2 o Go.
+- public/index.html: documento raíz de una SPA con React o Vue.
+- *.ejs, *.hbs y *.pug: archivos de motores de plantillas.
 
-## Edge Patterns
+## Patrones de relaciones
 
-- HTML files `depends_on` JavaScript and CSS files they include via `<script>` and `<link>` tags
-- Template HTML files `depends_on` the server-side code that renders them
-- HTML entry points are `deploys` targets for build systems and web servers
-- HTML files `related` to the components or routes they render
+- Los archivos HTML dependen de los archivos JavaScript y CSS que incorporan mediante script y link.
+- Las plantillas HTML dependen del código de servidor que las renderiza.
+- Los puntos de entrada HTML son destinos de despliegue para sistemas de compilación y servidores web.
+- Los archivos HTML se relacionan con los componentes o rutas que representan.
 
-## Summary Style
+## Estilo de resumen
 
-> "Single-page application shell with viewport meta, CSS reset, and React root mount point."
-> "Server-rendered template with navigation, content area, and footer using Django template inheritance."
-> "Static landing page with responsive layout, form, and third-party script integrations."
+> "Shell de una aplicación de página única con metadatos viewport, reset CSS y punto de montaje de React."
+>
+> "Plantilla renderizada en servidor con navegación, área de contenido y pie de página mediante herencia de plantillas Django."
+>
+> "Página de aterrizaje estática con diseño adaptable, formulario e integraciones de scripts de terceros."
