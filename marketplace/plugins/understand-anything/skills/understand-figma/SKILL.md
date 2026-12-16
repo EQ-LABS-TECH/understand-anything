@@ -26,7 +26,7 @@ Analiza un archivo de Figma y produce un grafo de conocimiento de diseño en el 
 cd "$PLUGIN_ROOT" && pnpm install --frozen-lockfile && pnpm --filter @understand-anything/core build
 ~~~
 
-5. Crea UA_DIR/intermediate.
+1. Crea UA_DIR/intermediate.
 
 ## Fase 1: obtener y analizar datos (determinista)
 
@@ -72,5 +72,5 @@ INTER="$UA_DIR/intermediate"
 find "$INTER" -mindepth 1 -maxdepth 1 -not -name 'scan-manifest.json' -exec rm -rf {} +
 ~~~
 
-2. Informa nombre del proyecto, recuentos por tipo de nodo, aristas, capas, pasos del tour y ruta UA_DIR/knowledge-graph.json.
-3. Invoca /understand-dashboard para abrir el resultado.
+1. Informa nombre del proyecto, recuentos por tipo de nodo, aristas, capas, pasos del tour y ruta UA_DIR/knowledge-graph.json.
+2. Invoca /understand-dashboard para abrir el resultado.
