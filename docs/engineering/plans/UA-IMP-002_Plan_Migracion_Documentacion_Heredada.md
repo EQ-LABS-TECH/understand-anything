@@ -69,7 +69,7 @@ La clasificación no se deduce únicamente del nombre, idioma o directorio. Debe
 - Se migraron el diagnóstico de distribución y el manifiesto de cierre a `UA-ARC-005` y `UA-IMP-003`, respectivamente; se retiraron las rutas heredadas de `docs/implementacion/`.
 - Se consolidaron los diseños y planes fechados de `docs/engineering/` en `UA-IMP-004` y en los documentos UA de arquitectura, contratos, operación y validación; se retiraron 39 archivos históricos del árbol de trabajo sin reescribir el historial Git.
 
-Estos cambios no equivalen a la migración completa.
+- Se creó `UA-VAL-003` con la matriz de compatibilidad de plataformas de IA, los resultados comprobados de Claude Code y Copilot CLI, las limitaciones de Devin y las verificaciones pendientes. Se vinculó desde README y los índices de validación e ingeniería.\n\nEstos cambios no equivalen a la migración completa.
 
 ## 6. Pendientes de auditoría
 
@@ -83,8 +83,8 @@ Estos cambios no equivalen a la migración completa.
 - [x] Traducir las 24 guías de lenguajes y las 10 guías de frameworks.
 - [x] Traducir y revisar los 8 README/guías técnicas de paquetes y el hook automático.
 - [x] Identificar y conservar los 14 recursos de localización (7 Markdown y 7 TypeScript) en sus idiomas de destino.
-- [ ] Actualizar el inventario y todos los índices.
-- [ ] Ejecutar validaciones de Markdown, enlaces internos, nomenclatura, metadatos y consistencia documental.
+- [x] Actualizar el inventario a 112 archivos Markdown y alinear los índices de ingeniería, validación y README.
+- [x] Revisar estáticamente los enlaces relativos y las URL externas en los 112 archivos Markdown; no quedan enlaces internos rotos ni URL sin formato Markdown en el inventario revisado.\n- [ ] Ejecutar markdownlint y las validaciones locales de nomenclatura, metadatos y consistencia documental.
 - [x] Retirar únicamente los documentos heredados sin valor operativo independiente tras consolidar su contenido útil.
 
 - [x] Incorporar UA-VAL-003 como registro de compatibilidad de plataformas de IA y vincularlo desde README y el índice de validación.
