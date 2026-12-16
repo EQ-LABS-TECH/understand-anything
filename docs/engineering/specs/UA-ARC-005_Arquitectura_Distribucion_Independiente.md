@@ -1,7 +1,7 @@
 ---
 id: UA-ARC-005
 title: Arquitectura de distribución independiente
-version: 1.4.0
+version: 1.5.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-04
@@ -387,6 +387,7 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 - No se deben igualar versiones automáticamente: cada paquete tiene ciclo de publicación propio.
 - El protocolo `workspace:*` genera dependencias exactas al empaquetar; por ello, cada publicación de Skill o MCP debe consumir versiones de Core/WASM que ya estén publicadas y disponibles en el registry configurado.
 - Antes de publicar, se debe confirmar que las versiones declaradas por los tarballs dependientes coinciden con artefactos existentes y compatibles. La política de compatibilidad se versiona por relación de dependencia; npmjs es el registry adoptado. La publicación permanece deshabilitada hasta configurar Trusted Publishing y aprobar un release.
+- A 2026-12-16 el repositorio no tiene GitHub Releases publicados (la API de releases devuelve una lista vacía y el endpoint de latest devuelve 404). El tarball de Viewer es un canal previsto, no disponible; su enlace de descarga no debe presentarse como operativo hasta publicar el asset.
 
 
 
@@ -427,12 +428,12 @@ Los manifiestos actuales establecen esta cadena de dependencias de publicación:
 
 - **Cline:** la ruta global `~/.cline/skills/` está documentada; coincide con los destinos de Bash y PowerShell. La documentación también reconoce `.cline/skills/` como ubicación de proyecto. Referencia: [Cline Skills](https://docs.cline.bot/customization/skills).
 - **Kiro:** `~/.kiro/skills/` está documentada para el alcance global y coincide con ambos instaladores. Referencia: [Kiro Skills](https://kiro.dev/docs/skills/).
-- **OpenClaw:** `~/.openclaw/skills/` es la biblioteca global administrada en el state directory predeterminado; además, carga `<workspace>/skills`, `<workspace>/.agents/skills`, `~/.agents/skills` y `skills.load.extraDirs`. Para un destino personalizado, `UA_SKILLS_DIR` debe apuntar a una raíz declarada en `skills.load.extraDirs`; al enlazar Skills fuera de esa raíz, configurar también `skills.load.allowSymlinkTargets` con el destino real del plugin. Referencias: [OpenClaw Skills](https://docs.openclaw.ai/tools/skills), [Skills config](https://docs.openclaw.ai/skills-config).
+- **OpenClaw:** `~/.openclaw/skills/` es la biblioteca global administrada en el state directory predeterminado; además, carga `<workspace>/skills`, `<workspace>/.agents/skills`, `~/.agents/skills` y `skills.load.extraDirs`. Para un destino personalizado, `UA_SKILLS_DIR` debe apuntar a una raíz declarada en `skills.load.extraDirs`; al enlazar Skills fuera de esa raíz, configurar también `skills.load.allowSymlinkTargets` con el destino real del plugin. Referencia: [OpenClaw Skills](https://docs.openclaw.ai/tools/skills).
 - **Nanobot:** `~/.nanobot/workspace/skills/` corresponde al workspace predeterminado. `--workspace` y `--config` permiten seleccionar otra instancia; el instalador no interpreta arbitrariamente todos los perfiles/configs. Para una instancia personalizada, establecer `UA_SKILLS_DIR` en `<workspace-configurado>/skills`. Referencias: [Nanobot Concepts](https://github.com/HKUDS/nanobot/blob/main/docs/concepts.md), [Nanobot CLI](https://github.com/HKUDS/nanobot/blob/main/docs/cli-reference.md).
 - **Kimi Code CLI:** `~/.kimi-code/skills/` es el destino global predeterminado. El instalador ahora respeta `KIMI_CODE_HOME` y enlaza en `$KIMI_CODE_HOME/skills/` cuando está definido. La ubicación genérica `~/.agents/skills/` sigue siendo independiente y compartida con otras herramientas. Referencias: [Kimi Code Skills](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills), [Data locations](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/data-locations.html).
 - **Codex:** `~/.agents/skills/` está documentada como ubicación de usuario y coincide con el destino del instalador. Referencia: [ChatGPT Skills](https://learn.chatgpt.com/docs/build-skills).
 - **Devin:** Devin CLI admite Skills globales en `~/.agents/skills/<name>/SKILL.md` y también en `~/.config/devin/skills/`; en Windows, la ruta específica de configuración global es `%APPDATA%\devin\skills\`. Para distribuir el bundle completo, incluidos hooks y subagentes, se utiliza el plugin nativo `.devin-plugin/plugin.json` y `devin plugins install`. Referencias: [Devin Skills](https://docs.devin.ai/cli/extensibility/skills/overview), [Devin CLI plugins](https://docs.devin.ai/cli/extensibility/plugins/overview), [Hooks](https://docs.devin.ai/cli/extensibility/hooks/overview).
-- **Hermes:** `~/.hermes/skills/` está documentada como ubicación principal global y coincide con el destino del instalador. Referencia: [Hermes Skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills).
+- **Hermes:** `~/.hermes/skills/` está documentada como ubicación principal global y coincide con el destino del instalador. Referencia: [Hermes Skills](https://hermesagent.com/docs/user-guide/features/skills).
 
 **Criterio operativo:** las rutas predeterminadas se mantienen para instalaciones simples y compatibles. Ambos instaladores admiten `UA_SKILLS_DIR` como override explícito para el destino de la plataforma seleccionada; Kimi además resuelve automáticamente `KIMI_CODE_HOME`. Para OpenClaw, el override debe coincidir con una raíz que el producto ya cargue (`skills.load.extraDirs`, workspace, state dir, etc.); para Nanobot debe apuntar al `skills/` del workspace efectivo. El override debe repetirse al desinstalar, porque no se guarda configuración del usuario. No se afirma autodetección de configuraciones personalizadas.
 

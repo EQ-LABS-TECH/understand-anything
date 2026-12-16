@@ -10,7 +10,7 @@ Cuando se publique la primera versión npm:
 npx --yes understand-anything-viewer /ruta/al/proyecto/analizado
 ~~~
 
-El paquete está configurado para publicarse de forma independiente en el registro público npm. El tarball versionado de GitHub Release se mantiene como alternativa para entornos aislados o instalaciones administradas manualmente:
+El paquete está configurado para publicarse de forma independiente en el registro público npm. El tarball de GitHub Release se mantiene como canal alternativo planificado. **A 2026-12-16 el repositorio no tiene releases publicados**, por lo que la URL siguiente aún no está disponible y no debe utilizarse hasta que exista un release con ese asset:
 
 ~~~bash
 npx https://github.com/EQ-LABS-TECH/understand-anything/releases/latest/download/understand-anything-viewer.tgz /ruta/al/proyecto/analizado
