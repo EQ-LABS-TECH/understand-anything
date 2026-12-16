@@ -92,7 +92,6 @@ Los scripts de Node importan `@understand-anything/core`. Utiliza el paquete npm
 
 ~~~bash
 CORE_ENTRY="$PLUGIN_ROOT/node_modules/@understand-anything/core/dist/index.js"
-cd "$PLUGIN_ROOT"
 if [ ! -f "$CORE_ENTRY" ]; then
   (cd "$PLUGIN_ROOT" && npm install --omit=dev --no-package-lock --no-audit --no-fund)
 fi
