@@ -1,59 +1,57 @@
-# Gin (Go) Framework Addendum
+# Anexo del framework Gin (Go)
 
-> Injected into file-analyzer and architecture-analyzer prompts when Gin is detected.
-> Do NOT use as a standalone prompt — always appended to the base prompt template.
+> Se incorpora a los prompts file-analyzer y architecture-analyzer cuando se detecta Gin.
+> No debe utilizarse como prompt independiente: siempre se añade a la plantilla base.
 
-## Gin Project Structure
+## Estructura de proyectos Gin
 
-When analyzing a Gin project, apply these additional conventions on top of the base analysis rules.
+Al analizar un proyecto Gin, aplica estas convenciones además de las reglas de análisis generales.
 
-### Canonical File Roles
+### Roles canónicos de archivos
 
-| File / Pattern | Role | Tags |
+| Archivo / patrón | Función | Tags |
 |---|---|---|
-| `main.go` | Application entry point — initializes the Gin engine, registers routes, starts the server | `entry-point`, `config` |
-| `cmd/*.go`, `cmd/**/*.go` | CLI entry points — multiple binaries in a multi-command project | `entry-point`, `config` |
-| `handlers/*.go`, `handler/*.go` | HTTP handlers — process requests with `gin.Context` | `api-handler` |
-| `controllers/*.go`, `controller/*.go` | Controllers — alternative naming for HTTP handlers | `api-handler` |
-| `routes/*.go`, `router/*.go` | Route definitions — register endpoints and route groups | `routing`, `config` |
-| `models/*.go`, `model/*.go` | Data models — struct definitions mapped to database tables | `data-model` |
-| `middleware/*.go` | Middleware functions — authentication, logging, CORS, rate limiting | `middleware` |
-| `services/*.go`, `service/*.go` | Business logic — domain operations decoupled from HTTP layer | `service` |
-| `repository/*.go`, `repo/*.go` | Data access layer — database queries and persistence logic | `data-model`, `service` |
-| `config/*.go`, `config.go` | Application configuration — environment loading, struct-based config | `config` |
-| `dto/*.go` | Data transfer objects — request and response structs | `type-definition` |
-| `utils/*.go`, `pkg/*.go` | Shared utility packages | `utility` |
-| `*_test.go` | Unit and integration tests | `test` |
+| main.go | Punto de entrada que inicializa Gin, registra rutas e inicia el servidor | entry-point, config |
+| cmd/*.go, cmd/**/*.go | Puntos de entrada CLI para varios binarios | entry-point, config |
+| handlers/*.go, handler/*.go | Handlers HTTP que procesan peticiones mediante gin.Context | api-handler |
+| controllers/*.go, controller/*.go | Controllers, nombre alternativo para handlers HTTP | api-handler |
+| routes/*.go, router/*.go | Definiciones de rutas y grupos de rutas | routing, config |
+| models/*.go, model/*.go | Modelos de datos definidos como structs | data-model |
+| middleware/*.go | Middleware de autenticación, logging, CORS y rate limiting | middleware |
+| services/*.go, service/*.go | Lógica de negocio desacoplada de HTTP | service |
+| repository/*.go, repo/*.go | Acceso a datos, consultas y persistencia | data-model, service |
+| config/*.go, config.go | Configuración, carga de entorno y structs | config |
+| dto/*.go | Objetos de transferencia de datos para peticiones y respuestas | type-definition |
+| utils/*.go, pkg/*.go | Paquetes de utilidades compartidas | utility |
+| *_test.go | Pruebas unitarias y de integración | test |
 
-### Edge Patterns to Look For
+### Patrones de relaciones
 
-**Route group registration** — When `r.Group("/api")` creates a route group and registers handlers, create `configures` edges from the route definition file to each handler. Route groups organize endpoints by prefix and shared middleware.
+**Registro de grupos de rutas:** cuando r.Group("/api") crea un grupo y registra handlers, crea relaciones configures desde el archivo de rutas hacia cada handler. Los grupos organizan endpoints por prefijo y middleware compartido.
 
-**Handler-to-service calls** — When a handler function calls a service method, create `depends_on` edges from the handler to the service. This represents the separation between HTTP handling and business logic.
+**Llamadas de handler a service:** cuando un handler llama a un método de servicio, crea relaciones depends_on desde el handler hacia el servicio.
 
-**Service-to-repository calls** — When a service calls a repository method for data access, create `depends_on` edges from the service to the repository. This represents the data access abstraction.
+**Llamadas de service a repository:** cuando un servicio llama a un método del repositorio, crea relaciones depends_on desde el servicio hacia el repositorio y representa la abstracción de acceso a datos.
 
-**Middleware chaining** — When `r.Use(middleware)` or a route group applies middleware, create middleware edges from the router or group to the middleware function. Middleware executes in registration order.
+**Cadena de middleware:** cuando r.Use(middleware) o un grupo aplica middleware, crea relaciones middleware desde el router o grupo hacia la función middleware. El orden de registro determina el orden de ejecución.
 
-### Architectural Layers for Gin
+### Capas arquitectónicas de Gin
 
-Assign nodes to these layers when detected:
-
-| Layer ID | Layer Name | What Goes Here |
+| ID de capa | Nombre | Contenido |
 |---|---|---|
-| `layer:api` | API Layer | `handlers/`, `controllers/`, HTTP handler functions |
-| `layer:data` | Data Layer | `models/`, `repository/`, database access, migrations |
-| `layer:service` | Service Layer | `services/`, business logic |
-| `layer:middleware` | Middleware Layer | `middleware/`, authentication, logging, rate limiting |
-| `layer:config` | Config Layer | `main.go`, `routes/`, `config/`, environment setup |
-| `layer:utility` | Utility Layer | `utils/`, `pkg/`, shared helper packages |
-| `layer:test` | Test Layer | `*_test.go`, test fixtures, test helpers |
+| layer:api | API | handlers/, controllers/ y funciones HTTP |
+| layer:data | Datos | models/, repository/, acceso a base de datos y migraciones |
+| layer:service | Servicios | services/ y lógica de negocio |
+| layer:middleware | Middleware | middleware/, autenticación, logging y rate limiting |
+| layer:config | Configuración | main.go, routes/, config/ y configuración de entorno |
+| layer:utility | Utilidades | utils/, pkg/ y helpers compartidos |
+| layer:test | Pruebas | *_test.go, fixtures y helpers de prueba |
 
-### Notable Patterns to Capture in languageLesson
+### Patrones relevantes para languageLesson
 
-- **Handler functions with gin.Context**: Every Gin handler receives a `*gin.Context` parameter — it provides request parsing (`c.Bind`, `c.Param`, `c.Query`), response writing (`c.JSON`, `c.HTML`), and control flow (`c.Abort`, `c.Next`)
-- **Middleware chain with c.Next()**: Middleware calls `c.Next()` to pass control to the next handler in the chain — code before `c.Next()` runs pre-handler, code after runs post-handler
-- **Route grouping for modular APIs**: `r.Group("/v1")` creates modular sub-routers that can have their own middleware stack — enables versioning and access control at the group level
-- **Dependency injection via constructors (no framework DI)**: Go has no DI framework — dependencies are passed as constructor parameters (e.g., `NewUserHandler(userService)`) and stored as struct fields
-- **Interface-driven design for testability**: Services and repositories are defined as interfaces — handlers depend on the interface, enabling mock implementations in tests
-- **Error handling with gin.Error**: Gin collects errors via `c.Error(err)` — middleware can inspect `c.Errors` after handler execution to implement centralized error logging and response formatting
+- **Handlers con gin.Context:** cada handler recibe *gin.Context, que proporciona parseo de peticiones (c.Bind, c.Param, c.Query), escritura de respuestas (c.JSON, c.HTML) y control de flujo (c.Abort, c.Next).
+- **Cadena middleware con c.Next():** middleware llama a c.Next() para transferir el control; el código anterior se ejecuta antes del handler y el posterior después.
+- **Grupos de rutas para APIs modulares:** r.Group("/v1") crea subrouters con su propio middleware y facilita versionado y control de acceso.
+- **Inyección de dependencias mediante constructores:** Go no tiene un framework DI integrado; las dependencias se pasan como parámetros a constructores, por ejemplo NewUserHandler(userService), y se almacenan en campos de structs.
+- **Diseño basado en interfaces:** servicios y repositorios se definen como interfaces; los handlers dependen de ellas y las pruebas pueden utilizar mocks.
+- **Gestión de errores con gin.Error:** Gin acumula errores mediante c.Error(err); el middleware puede inspeccionar c.Errors después de ejecutar el handler para centralizar logs y formato de respuesta.

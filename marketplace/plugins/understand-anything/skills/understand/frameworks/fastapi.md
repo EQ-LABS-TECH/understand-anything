@@ -1,58 +1,58 @@
-# FastAPI Framework Addendum
+# Anexo del framework FastAPI
 
-> Injected into file-analyzer and architecture-analyzer prompts when FastAPI is detected.
-> Do NOT use as a standalone prompt — always appended to the base prompt template.
+> Se incorpora a los prompts file-analyzer y architecture-analyzer cuando se detecta FastAPI.
+> No debe utilizarse como prompt independiente: siempre se añade a la plantilla base.
 
-## FastAPI Project Structure
+## Estructura de proyectos FastAPI
 
-When analyzing a FastAPI project, apply these additional conventions on top of the base analysis rules.
+Al analizar un proyecto FastAPI, aplica estas convenciones además de las reglas de análisis generales.
 
-### Canonical File Roles
+### Roles canónicos de archivos
 
-| File / Pattern | Role | Tags |
+| Archivo / patrón | Función | Tags |
 |---|---|---|
-| `main.py`, `app.py` | Application factory — creates and configures the `FastAPI()` instance | `entry-point`, `config` |
-| `*/routers/*.py`, `*/api/*.py` | `APIRouter` modules — group related endpoints by domain | `api-handler`, `routing` |
-| `*/schemas.py`, `*/schemas/*.py` | Pydantic request/response models | `type-definition`, `serialization` |
-| `*/models.py`, `*/models/*.py` | SQLAlchemy ORM models or other DB models | `data-model` |
-| `*/dependencies.py`, `*/deps.py` | `Depends()` provider functions — shared logic injected into routes | `service`, `middleware` |
-| `*/crud.py`, `*/repository.py` | Database access layer — CRUD operations | `data-model`, `service` |
-| `*/database.py`, `*/db.py` | DB engine, session factory, connection management | `config`, `data-model` |
-| `*/config.py`, `*/settings.py` | `pydantic-settings` / `BaseSettings` config classes | `config` |
-| `*/middleware.py` | Starlette middleware classes | `middleware` |
-| `*/exceptions.py` | Custom exception classes and exception handlers | `utility` |
-| `*/security.py`, `*/auth.py` | Auth utilities — JWT decoding, password hashing, OAuth helpers | `service`, `middleware` |
-| `*/tasks.py` | Background tasks or Celery task definitions | `service`, `event-handler` |
-| `*/tests/*.py`, `test_*.py` | pytest test files | `test` |
-| `conftest.py` | pytest fixtures and test configuration | `test`, `config` |
+| main.py, app.py | Factory de aplicación que crea y configura la instancia FastAPI() | entry-point, config |
+| */routers/*.py, */api/*.py | Módulos APIRouter que agrupan endpoints por dominio | api-handler, routing |
+| */schemas.py, */schemas/*.py | Modelos Pydantic de petición/respuesta | type-definition, serialization |
+| */models.py, */models/*.py | Modelos ORM SQLAlchemy u otros modelos de base de datos | data-model |
+| */dependencies.py, */deps.py | Funciones proveedoras Depends() e inyección de lógica compartida | service, middleware |
+| */crud.py, */repository.py | Capa de acceso a datos y operaciones CRUD | data-model, service |
+| */database.py, */db.py | Motor, factoría de sesiones y gestión de conexiones | config, data-model |
+| */config.py, */settings.py | Clases de configuración pydantic-settings o BaseSettings | config |
+| */middleware.py | Clases middleware de Starlette | middleware |
+| */exceptions.py | Excepciones personalizadas y handlers | utility |
+| */security.py, */auth.py | Utilidades de autenticación: JWT, hash de contraseñas y OAuth | service, middleware |
+| */tasks.py | Tareas en segundo plano o definiciones Celery | service, event-handler |
+| */tests/*.py, test_*.py | Archivos de pruebas pytest | test |
+| conftest.py | Fixtures y configuración pytest | test, config |
 
-### Edge Patterns to Look For
+### Patrones de relaciones
 
-**Router inclusion chain** — When `app.include_router(some_router, prefix="/api")` appears in `main.py` or a router aggregator, create `imports` + `depends_on` edges from the main app file to each router module. This builds the URL hierarchy graph.
+**Cadena de inclusión de routers:** cuando app.include_router(some_router, prefix="/api") aparece en main.py o un agregador de routers, crea relaciones imports y depends_on desde la aplicación principal hacia cada router. Así se construye el grafo de URLs.
 
-**Dependency injection tree** — When a route function or another `Depends()` provider imports and calls `Depends(some_function)`, create `depends_on` edges from the caller to the dependency provider. Trace these chains — they often span multiple files (e.g., route → auth dependency → DB session dependency).
+**Árbol de inyección de dependencias:** cuando una ruta u otro proveedor Depends() declara Depends(some_function), crea relaciones depends_on desde el llamador hacia el proveedor. Sigue las cadenas entre archivos, por ejemplo ruta → dependencia de autenticación → dependencia de sesión DB.
 
-**Pydantic model inheritance** — When a schema class inherits from another (e.g., `class UserCreate(UserBase)`), create `inherits` edges between the schema class nodes.
+**Herencia de modelos Pydantic:** cuando un schema hereda de otro, por ejemplo UserCreate(UserBase), crea relaciones inherits entre los nodos de clases schema.
 
-**ORM model relationships** — When SQLAlchemy models use `relationship()`, `ForeignKey`, create `depends_on` edges between the model classes.
+**Relaciones ORM:** cuando los modelos SQLAlchemy utilizan relationship() o ForeignKey, crea relaciones depends_on entre las clases de modelo.
 
-**CRUD-to-model binding** — When a `crud.py` function takes a model type as an argument or directly references a model class, create `depends_on` edges from the CRUD file to the model file.
+**Vinculación CRUD-modelo:** cuando una función crud.py recibe un tipo de modelo o referencia directamente su clase, crea relaciones depends_on desde el archivo CRUD hacia el archivo del modelo.
 
-### Architectural Layers for FastAPI
+### Capas arquitectónicas de FastAPI
 
-| Layer ID | Layer Name | What Goes Here |
+| ID de capa | Nombre | Contenido |
 |---|---|---|
-| `layer:api` | API Layer | Router files, endpoint functions with `@router.get/post/...` decorators |
-| `layer:types` | Types Layer | Pydantic schema files, request/response models |
-| `layer:service` | Service Layer | `dependencies.py`, `crud.py`, business logic modules |
-| `layer:data` | Data Layer | ORM models, `database.py`, migrations |
-| `layer:config` | Config Layer | `main.py` / `app.py` factory, `settings.py`, `config.py` |
-| `layer:middleware` | Middleware Layer | `middleware.py`, `security.py`, `auth.py`, exception handlers |
-| `layer:test` | Test Layer | `tests/`, `conftest.py` |
+| layer:api | API | Routers y endpoints con decoradores @router.get/post/... |
+| layer:types | Tipos | Archivos de esquemas Pydantic y modelos de petición/respuesta |
+| layer:service | Servicios | dependencies.py, crud.py y lógica de negocio |
+| layer:data | Datos | Modelos ORM, database.py y migraciones |
+| layer:config | Configuración | Factories main.py/app.py, settings.py y config.py |
+| layer:middleware | Middleware | middleware.py, security.py, auth.py y handlers de excepción |
+| layer:test | Pruebas | tests/ y conftest.py |
 
-### Notable Patterns to Capture in languageLesson
+### Patrones relevantes para languageLesson
 
-- **Dependency injection as composition**: FastAPI's `Depends()` is a first-class DI system — a route can declare any number of dependencies, each of which can have their own dependencies, forming a tree resolved at request time
-- **Pydantic for validation**: Request bodies, query params, and path params are automatically validated by Pydantic — invalid input raises `422 Unprocessable Entity` before your code runs
-- **Async endpoints**: `async def` routes run in the event loop; `def` routes run in a threadpool — mixing them incorrectly can cause performance issues
-- **Path operation order**: FastAPI matches routes in declaration order; a catch-all route before a specific one will shadow it
+- **Inyección de dependencias como composición:** Depends() es un sistema DI de primera clase; una ruta puede declarar varias dependencias y cada una puede declarar otras, formando un árbol resuelto en cada petición.
+- **Pydantic para validación:** los cuerpos, query params y path params se validan automáticamente; una entrada inválida genera 422 Unprocessable Entity antes de ejecutar el código de la ruta.
+- **Endpoints asíncronos:** las rutas async def se ejecutan en el event loop; las rutas def se ejecutan en un threadpool. Mezclarlas incorrectamente puede afectar el rendimiento.
+- **Orden de operaciones de ruta:** FastAPI compara rutas en orden de declaración; una ruta catch-all anterior puede ocultar una ruta específica.

@@ -1,57 +1,55 @@
-# Express Framework Addendum
+# Anexo del framework Express
 
-> Injected into file-analyzer and architecture-analyzer prompts when Express is detected.
-> Do NOT use as a standalone prompt — always appended to the base prompt template.
+> Se incorpora a los prompts file-analyzer y architecture-analyzer cuando se detecta Express.
+> No debe utilizarse como prompt independiente: siempre se añade a la plantilla base.
 
-## Express Project Structure
+## Estructura de proyectos Express
 
-When analyzing an Express project, apply these additional conventions on top of the base analysis rules.
+Al analizar un proyecto Express, aplica estas convenciones además de las reglas de análisis generales.
 
-### Canonical File Roles
+### Roles canónicos de archivos
 
-| File / Pattern | Role | Tags |
+| Archivo / patrón | Función | Tags |
 |---|---|---|
-| `app.js`, `app.ts` | Application entry point — creates Express app, mounts middleware and routes | `entry-point`, `config` |
-| `server.js`, `server.ts`, `index.js`, `index.ts` | Server bootstrap — starts HTTP listener, may import app | `entry-point`, `config` |
-| `routes/*.js`, `routes/*.ts` | Route definitions — map HTTP methods and paths to handlers | `api-handler`, `routing` |
-| `controllers/*.js`, `controllers/*.ts` | Request handlers — process requests, orchestrate services, return responses | `api-handler`, `service` |
-| `models/*.js`, `models/*.ts` | Data models — Mongoose schemas, Sequelize models, or plain data definitions | `data-model` |
-| `middleware/*.js`, `middleware/*.ts` | Middleware functions — authentication, logging, validation, error handling | `middleware` |
-| `services/*.js`, `services/*.ts` | Business logic — domain operations decoupled from HTTP layer | `service` |
-| `db/*.js`, `db/*.ts`, `database/*.js` | Database connection and configuration | `data-model`, `config` |
-| `config/*.js`, `config/*.ts` | Application configuration — environment variables, feature flags | `config` |
-| `validators/*.js`, `validators/*.ts` | Request validation schemas (Joi, Zod, express-validator) | `validation`, `utility` |
-| `utils/*.js`, `utils/*.ts` | Shared utility functions | `utility` |
-| `tests/*.js`, `test/*.js`, `__tests__/*.js` | Unit and integration tests | `test` |
+| app.js, app.ts | Punto de entrada de aplicación: crea Express, monta middleware y rutas | entry-point, config |
+| server.js, server.ts, index.js, index.ts | Inicialización del servidor HTTP; puede importar app | entry-point, config |
+| routes/*.js, routes/*.ts | Definiciones de rutas que vinculan métodos HTTP y paths con handlers | api-handler, routing |
+| controllers/*.js, controllers/*.ts | Handlers que procesan peticiones, coordinan servicios y devuelven respuestas | api-handler, service |
+| models/*.js, models/*.ts | Modelos de datos: esquemas Mongoose, modelos Sequelize o definiciones simples | data-model |
+| middleware/*.js, middleware/*.ts | Funciones middleware de autenticación, logging, validación y errores | middleware |
+| services/*.js, services/*.ts | Lógica de negocio desacoplada de la capa HTTP | service |
+| db/*.js, db/*.ts, database/*.js | Conexión y configuración de base de datos | data-model, config |
+| config/*.js, config/*.ts | Configuración de aplicación, variables de entorno y feature flags | config |
+| validators/*.js, validators/*.ts | Esquemas de validación de peticiones, por ejemplo Joi, Zod o express-validator | validation, utility |
+| utils/*.js, utils/*.ts | Funciones utilitarias compartidas | utility |
+| tests/*.js, test/*.js, __tests__/*.js | Pruebas unitarias y de integración | test |
 
-### Edge Patterns to Look For
+### Patrones de relaciones
 
-**Route mounting** — When `app.use('/api/users', usersRouter)` mounts a router, create `depends_on` edges from the main app to the router module. These edges represent the HTTP routing tree.
+**Montaje de rutas:** cuando app.use('/api/users', usersRouter) monta un router, crea relaciones depends_on desde la aplicación principal hacia el módulo router. Representan el árbol de enrutamiento HTTP.
 
-**Middleware chain** — When `app.use(cors())`, `app.use(authMiddleware)`, or `router.use(validate)` registers middleware, create middleware edges from the app or router to the middleware function. Order matters — middleware executes in registration order.
+**Cadena de middleware:** cuando app.use(cors()), app.use(authMiddleware) o router.use(validate) registra middleware, crea relaciones middleware desde la aplicación o router hacia la función correspondiente. El orden de registro determina el orden de ejecución.
 
-**Controller-to-service calls** — When a controller imports and calls a service function, create `depends_on` edges from the controller to the service. This represents the separation between HTTP handling and business logic.
+**Llamadas de controller a service:** cuando un controller importa e invoca una función de servicio, crea relaciones depends_on desde el controller hacia el servicio. Representa la separación entre HTTP y lógica de negocio.
 
-**Model relationships** — When models reference each other (Mongoose `ref`, Sequelize associations), create `depends_on` edges between model files with descriptions indicating the relationship type.
+**Relaciones entre modelos:** cuando los modelos se referencian mediante ref de Mongoose o asociaciones Sequelize, crea relaciones depends_on entre archivos de modelo y describe el tipo de relación.
 
-### Architectural Layers for Express
+### Capas arquitectónicas de Express
 
-Assign nodes to these layers when detected:
-
-| Layer ID | Layer Name | What Goes Here |
+| ID de capa | Nombre | Contenido |
 |---|---|---|
-| `layer:api` | API Layer | `routes/`, `controllers/`, request validators |
-| `layer:data` | Data Layer | `models/`, `db/`, migration files, seeders |
-| `layer:service` | Service Layer | `services/`, business logic modules |
-| `layer:middleware` | Middleware Layer | `middleware/`, error handlers, authentication, logging |
-| `layer:config` | Config Layer | `app.js`, `config/`, environment setup, `server.js` |
-| `layer:utility` | Utility Layer | `utils/`, `helpers/`, shared pure functions |
-| `layer:test` | Test Layer | `tests/`, `__tests__/`, `*.test.js`, `*.spec.js` |
+| layer:api | API | routes/, controllers/ y validadores de peticiones |
+| layer:data | Datos | models/, db/, migraciones y seeders |
+| layer:service | Servicios | services/ y módulos de lógica de negocio |
+| layer:middleware | Middleware | middleware/, handlers de error, autenticación y logging |
+| layer:config | Configuración | app.js, config/, entorno y server.js |
+| layer:utility | Utilidades | utils/, helpers/ y funciones puras compartidas |
+| layer:test | Pruebas | tests/, __tests__/, *.test.js y *.spec.js |
 
-### Notable Patterns to Capture in languageLesson
+### Patrones relevantes para languageLesson
 
-- **Middleware chain (req, res, next)**: Express processes requests through a pipeline of middleware functions — each receives the request, response, and a `next()` callback to pass control forward
-- **Error-handling middleware (4 params)**: Middleware with signature `(err, req, res, next)` catches errors — must be registered after all routes to act as a global error handler
-- **Router modularity**: `express.Router()` creates modular, mountable route handlers that can be composed into the main app at different path prefixes
-- **MVC pattern**: Express apps commonly separate concerns into Models (data), Views (response formatting), and Controllers (request handling)
-- **Body parsing and validation**: Request body parsing (`express.json()`, `express.urlencoded()`) and validation (Joi, Zod, express-validator) are middleware concerns applied before route handlers
+- **Cadena middleware (req, res, next):** Express procesa peticiones mediante una canalización; cada middleware recibe request, response y next() para transferir el control.
+- **Middleware de errores con cuatro parámetros:** la firma (err, req, res, next) captura errores y debe registrarse después de las rutas para actuar como handler global.
+- **Modularidad de Router:** express.Router() crea handlers modulares que se montan en la aplicación principal con distintos prefijos.
+- **Patrón MVC:** las aplicaciones suelen separar Models (datos), Views (formato de respuesta) y Controllers (peticiones).
+- **Parseo y validación del body:** express.json(), express.urlencoded() y validadores como Joi, Zod o express-validator se aplican como middleware antes de las rutas.

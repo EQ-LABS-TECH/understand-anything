@@ -1,53 +1,53 @@
-# Flask Framework Addendum
+# Anexo del framework Flask
 
-> Injected into file-analyzer and architecture-analyzer prompts when Flask is detected.
-> Do NOT use as a standalone prompt — always appended to the base prompt template.
+> Se incorpora a los prompts file-analyzer y architecture-analyzer cuando se detecta Flask.
+> No debe utilizarse como prompt independiente: siempre se añade a la plantilla base.
 
-## Flask Project Structure
+## Estructura de proyectos Flask
 
-When analyzing a Flask project, apply these additional conventions on top of the base analysis rules.
+Al analizar un proyecto Flask, aplica estas convenciones además de las reglas de análisis generales.
 
-### Canonical File Roles
+### Roles canónicos de archivos
 
-| File / Pattern | Role | Tags |
+| Archivo / patrón | Función | Tags |
 |---|---|---|
-| `app.py`, `__init__.py` (in app package) | Application factory (`create_app()`) or direct `Flask(__name__)` instance | `entry-point`, `config` |
-| `run.py`, `wsgi.py` | Production/dev server entry point | `entry-point`, `config` |
-| `*/views.py`, `*/routes.py` | Route handler functions with `@app.route` or `@blueprint.route` | `api-handler`, `routing` |
-| `*/blueprints/*.py`, `*/api/*.py` | Blueprint modules — group routes by feature | `api-handler`, `routing` |
-| `*/models.py` | SQLAlchemy models or other ORM models | `data-model` |
-| `*/forms.py` | WTForms form classes | `validation`, `ui` |
-| `*/schemas.py` | Marshmallow serialization schemas | `serialization`, `type-definition` |
-| `*/config.py` | Config classes (`DevelopmentConfig`, `ProductionConfig`) | `config` |
-| `*/extensions.py` | Flask extension initialization (`db = SQLAlchemy()`, `login_manager = LoginManager()`) | `config`, `singleton` |
-| `*/decorators.py` | Custom route decorators (auth guards, rate limiting) | `middleware`, `utility` |
-| `*/utils.py`, `*/helpers.py` | Shared utility functions | `utility` |
-| `*/templates/**/*.html` | Jinja2 templates | `ui` |
-| `*/static/` | CSS, JS, and asset files | `assets` |
-| `*/tests/*.py`, `test_*.py` | pytest or unittest test files | `test` |
+| app.py, __init__.py en un paquete app | Factory create_app() o instancia directa Flask(__name__) | entry-point, config |
+| run.py, wsgi.py | Punto de entrada del servidor de desarrollo o producción | entry-point, config |
+| */views.py, */routes.py | Handlers de ruta con @app.route o @blueprint.route | api-handler, routing |
+| */blueprints/*.py, */api/*.py | Módulos Blueprint que agrupan rutas por funcionalidad | api-handler, routing |
+| */models.py | Modelos SQLAlchemy u otros modelos ORM | data-model |
+| */forms.py | Clases de formulario WTForms | validation, ui |
+| */schemas.py | Esquemas de serialización Marshmallow | serialization, type-definition |
+| */config.py | Clases de configuración, como DevelopmentConfig y ProductionConfig | config |
+| */extensions.py | Inicialización de extensiones Flask, como SQLAlchemy y LoginManager | config, singleton |
+| */decorators.py | Decoradores de ruta personalizados para autenticación y rate limiting | middleware, utility |
+| */utils.py, */helpers.py | Funciones utilitarias compartidas | utility |
+| */templates/**/*.html | Plantillas Jinja2 | ui |
+| */static/ | Archivos CSS, JS y recursos | assets |
+| */tests/*.py, test_*.py | Pruebas pytest o unittest | test |
 
-### Edge Patterns to Look For
+### Patrones de relaciones
 
-**Blueprint registration** — When `app.register_blueprint(bp, url_prefix='/api')` appears in the application factory, create `depends_on` edges from the app factory to each blueprint module.
+**Registro de blueprints:** cuando app.register_blueprint(bp, url_prefix='/api') aparece en la factory, crea relaciones depends_on desde la factory hacia cada módulo Blueprint.
 
-**Extension coupling** — When a view imports from `extensions.py` (e.g., `from .extensions import db, login_manager`), create `imports` edges to show which views depend on which extensions.
+**Acoplamiento de extensiones:** cuando una vista importa extensiones, por ejemplo db o login_manager desde extensions.py, crea relaciones imports para mostrar qué vistas dependen de cada extensión.
 
-**Before/after request hooks** — When `@app.before_request` or `@blueprint.before_request` decorates a function, create `middleware` edges from those functions to the app/blueprint they attach to.
+**Hooks before/after request:** cuando @app.before_request o @blueprint.before_request decora una función, crea relaciones middleware desde esa función hacia la app o blueprint a la que se conecta.
 
-### Architectural Layers for Flask
+### Capas arquitectónicas de Flask
 
-| Layer ID | Layer Name | What Goes Here |
+| ID de capa | Nombre | Contenido |
 |---|---|---|
-| `layer:api` | API Layer | Blueprint route files, view functions |
-| `layer:data` | Data Layer | `models.py`, database migration files |
-| `layer:service` | Service Layer | Business logic modules, `schemas.py`, service classes |
-| `layer:ui` | UI Layer | `templates/`, `forms.py`, `static/` |
-| `layer:config` | Config Layer | `app.py` factory, `config.py`, `extensions.py` |
-| `layer:middleware` | Middleware Layer | `decorators.py`, before/after request hooks |
-| `layer:test` | Test Layer | Test files, `conftest.py` |
+| layer:api | API | Archivos de rutas Blueprint y funciones de vista |
+| layer:data | Datos | models.py y migraciones de base de datos |
+| layer:service | Servicios | Módulos de negocio, schemas.py y clases de servicio |
+| layer:ui | Interfaz | templates/, forms.py y static/ |
+| layer:config | Configuración | Factory app.py, config.py y extensions.py |
+| layer:middleware | Middleware | decorators.py y hooks before/after request |
+| layer:test | Pruebas | Archivos de prueba y conftest.py |
 
-### Notable Patterns to Capture in languageLesson
+### Patrones relevantes para languageLesson
 
-- **Application factory pattern**: `create_app()` functions allow multiple app instances (e.g., for testing) and delay extension initialization — avoids circular imports
-- **Blueprint modularity**: Blueprints group related routes, templates, and static files; they are registered on the app with a URL prefix, making them independently testable
-- **Flask extension protocol**: Extensions follow `init_app(app)` for lazy initialization — the extension object is created globally but bound to an app instance later
+- **Patrón application factory:** create_app() permite varias instancias de aplicación, por ejemplo para pruebas, y retrasa la inicialización de extensiones para evitar imports circulares.
+- **Modularidad de Blueprint:** los Blueprints agrupan rutas, plantillas y recursos estáticos relacionados; se registran con un prefijo URL y pueden probarse de forma independiente.
+- **Protocolo de extensiones Flask:** las extensiones suelen utilizar init_app(app) para inicialización diferida; el objeto se crea globalmente y se vincula después a una instancia de aplicación.
