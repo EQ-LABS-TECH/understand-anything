@@ -1,0 +1,62 @@
+---
+id: UA-IMP-004
+title: Registro de migración de diseños y planes heredados
+version: 1.0.0
+status: accepted
+owner: Mantenedores de Understand Anything
+created: 2026-12-16
+updated: 2026-12-16
+---
+
+# Registro de migración de diseños y planes heredados
+
+## 1. Propósito
+
+Registrar la evaluación y disposición de los planes de implementación y especificaciones heredados de la etapa inicial del proyecto. Su contenido útil se consolidó en documentos UA vigentes en español; los planes operativos antiguos se retiraron del árbol de trabajo cuando sus rutas, estructura y secuencias dejaron de describir la implementación actual.
+
+Los archivos originales permanecen recuperables en el historial Git. Este registro no afirma que cada tarea propuesta en aquellos planes se haya implementado; la presencia de una tarea en un plan histórico nunca constituye evidencia de implementación o validación.
+
+## 2. Criterios de disposición
+
+- Se conserva el conocimiento arquitectónico que sigue describiendo capacidades o contratos presentes en el código actual.
+- Se actualizan rutas, nombres de paquetes, artefactos y procedimientos a la estructura distribuible vigente.
+- Se separan las capacidades implementadas de las propuestas históricas o de las que no tienen evidencia actual.
+- Se retiran los planes paso a paso cuya secuencia ya se ejecutó o cuya estructura de repositorio quedó obsoleta.
+- La trazabilidad de los planes retirados se conserva en Git; no se mantienen copias en inglés como documentación normativa.
+
+## 3. Documentos consolidados y destino
+
+| Tema de origen | Documentos heredados evaluados | Destino del conocimiento útil | Disposición |
+| --- | --- | --- | --- |
+| Diseño fundacional y fases 1–4 | `2026-03-14-understand-anything-design.md`; `2026-03-14-phase1-implementation.md`; `2026-03-14-phase2-implementation.md`; `2026-03-14-phase3-implementation.md`; `2026-03-14-phase4-implementation.md` | `UA-ARC-001`, `UA-ARC-006`, `UA-ARC-009`, `UA-ARC-010`, README y documentación portable del plugin. | Retirados: describían el antiguo workspace `packages/*` en la raíz y tareas de creación ya superadas. Los modos de persona y búsqueda semántica se documentan por separado en `UA-ARC-009` y `UA-ARC-012`. |
+| Sitio web y homepage | `2026-03-15-homepage-design.md`; `2026-03-15-homepage-implementation.md`; `2026-03-29-homepage-update-design.md`; `2026-03-29-homepage-update-impl.md` | `homepage/README.md`, README principal y workflow de publicación actual. | Retirados: los pasos históricos de scaffolding y actualización no son instrucciones operativas vigentes. |
+| Instalación multiplataforma | `2026-03-18-multi-platform-simple-design.md`; `2026-03-18-multi-platform-simple-implementation.md` | `UA-ARC-005`, README principal y contratos/manifiestos actuales del plugin. | Retirados: el diseño simple fue reemplazado por los destinos de instalación y formatos de plugin actuales. |
+| Lenguajes y extractores | `2026-03-21-language-agnostic-design.md`; `2026-03-21-language-agnostic-plan.md`; `2026-04-15-language-extractors-impl.md`; `2026-06-03-language-auto-detection-design.md`; `2026-06-03-language-auto-detection.md` | `UA-ARC-006`. | Retirados tras consolidar el registro de lenguajes, frameworks, idioma de salida y límites de cobertura. |
+| Robustez del dashboard, temas y layout | `2026-03-25-dashboard-robustness-plan.md`; `2026-03-25-dashboard-robustness-impl.md`; `2026-03-26-theme-system-design.md`; `2026-03-26-theme-system-implementation.md`; `2026-05-03-graph-layout-scaling-design.md`; `2026-05-03-graph-layout-scaling.md` | `UA-ARC-009`. | Retirados tras consolidar layout por etapas, vigencia de resultados asíncronos, reparación ELK, preferencias de tema y modos de persona. |
+| Reducción de tokens, extensión y lotes | `2026-03-27-token-reduction-design.md`; `2026-03-27-token-reduction-impl.md`; `2026-03-28-understand-anything-extension-design.md`; `2026-03-28-understand-anything-extension-impl.md`; `2026-05-24-semantic-batching-and-output-chunking-design.md`; `2026-05-24-semantic-batching-and-output-chunking-impl.md` | `UA-ARC-006`, `UA-ARC-010` y `UA-CON-003`. | Retirados tras consolidar registro de formatos, exclusiones, agrupación y fusión de lotes. |
+| Conocimiento de dominio | `2026-04-01-business-domain-knowledge-design.md`; `2026-04-01-business-domain-knowledge-impl.md` | `UA-ARC-007`. | Retirados tras consolidar el modelo domain/flow/step y su pipeline. |
+| Bases de conocimiento | `2026-04-09-understand-knowledge-design.md`; `2026-04-09-understand-knowledge.md` | `UA-ARC-008`. | Retirados tras consolidar el modelo article/entity/topic/claim/source y el pipeline Markdown. |
+| Exclusión de archivos | `2026-04-10-understandignore-design.md`; `2026-04-10-understandignore-impl.md` | `UA-CON-003`. | Retirados tras consolidar precedencia, sintaxis y generación de sugerencias. |
+| Integración con Figma | `2026-06-24-understand-figma-foundation-design.md`; `2026-06-24-understand-figma-foundation.md`; `2026-06-24-understand-figma-foundation-design.ko.md` | `UA-ARC-011`. | Retirados tras consolidar autenticación, modelo design, pipeline y visualización. La traducción coreana era duplicada y no aportaba una decisión distinta. |
+| Resultados de benchmark no soportados | `2026-07-17-benchmark-unsupported-outcomes-design.md`; `2026-07-17-benchmark-unsupported-outcomes.md` | `UA-CON-004`, `UA-RUN-001` y `UA-VAL-002`. | Retirados tras consolidar la distinción entre no soportado, omitido, correcto y fallido, además de la guía y la muestra de benchmark. |
+
+## 4. Límites de lo migrado
+
+La migración conserva decisiones, contratos y procedimientos que siguen siendo útiles. No conserva literalmente los bloques de código de los planes históricos ni sus instrucciones dirigidas a agentes del repositorio de origen. Los ejemplos que describían rutas `packages/core`, `packages/skill` o `packages/dashboard` en la raíz fueron reemplazados por las rutas actuales bajo `marketplace/plugins/understand-anything/`.
+
+Las propuestas históricas de generación automática de embeddings no se presentan como implementadas. `UA-ARC-012` documenta el motor que consume vectores ya proporcionados. Del mismo modo, los estados de validación de plataformas se mantienen diferenciados en el README y no se deducen de los planes de instalación.
+
+## 5. Documentación UA vigente relacionada
+
+- `UA-STD-001`: norma documental y de migración.
+- `UA-ARC-001` a `UA-ARC-012`: arquitectura vigente y capacidades del producto.
+- `UA-CON-001` a `UA-CON-004`: contratos de navegación, símbolos, exclusiones y resultados no soportados.
+- `UA-IMP-001`: plan de implementación de exploración global de símbolos.
+- `UA-IMP-002`: auditoría y migración documental.
+- `UA-IMP-003`: cierre y migración prevista a TP-MONOREPO.
+- `UA-RUN-001`: procedimiento de benchmark.
+- `UA-VAL-001` y `UA-VAL-002`: evidencias de auditoría y benchmark.
+
+## 6. Trazabilidad
+
+Los archivos retirados pueden recuperarse desde el historial Git anterior a este cambio. No se reescribió el historial ni se alteraron commits anteriores. La eliminación del árbol de trabajo no equivale a purgar los objetos del repositorio.
