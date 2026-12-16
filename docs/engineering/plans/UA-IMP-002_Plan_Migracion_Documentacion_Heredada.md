@@ -66,13 +66,14 @@ La clasificación no se deduce únicamente del nombre, idioma o directorio. Debe
 - Se tradujeron al español el README del plugin y los cinco índices/guías principales de `marketplace/plugins/understand-anything/docs/`.
 - Se restauraron los nueve README heredados al contenido previo a su modificación accidental. Después se revisaron las ocho traducciones de `READMEs/`, se consolidó el contenido útil en el README principal en español y se retiraron las copias traducidas obsoletas.
 - Se migraron los registros de evidencia incremental a `UA-VAL-001` y `UA-CON-002`, y se retiraron los originales en inglés.
+- Se migraron el diagnóstico de distribución y el manifiesto de cierre a `UA-ARC-005` y `UA-IMP-003`, respectivamente; se retiraron las rutas heredadas de `docs/implementacion/`.
 
 Estos cambios no equivalen a la migración completa.
 
 ## 6. Pendientes de auditoría
 
 - [ ] Revisar y adaptar los planes históricos de implementación y especificaciones de `docs/engineering/`.
-- [ ] Evaluar `docs/implementacion/` y separar registros específicos de repositorio de los contratos portables.
+- [x] Evaluar `docs/implementacion/`; migrar el contrato de distribución a `UA-ARC-005` y el manifiesto de cierre a `UA-IMP-003`.
 - [x] Migrar los documentos de auditoría incremental a `UA-VAL-001` y `UA-CON-002`; conservar el informe de auditoría como registro histórico y el contrato como referencia vigente.
 - [ ] Revisar los benchmarks y preservar los datos reproducibles que sigan siendo útiles.
 - [x] Adaptar el README principal al proyecto EQ-LABS-TECH y traducir las políticas de contribución, conducta y seguridad; revisar la plantilla de PR.

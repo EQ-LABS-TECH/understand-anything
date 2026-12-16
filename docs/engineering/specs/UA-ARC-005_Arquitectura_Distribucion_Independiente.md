@@ -1,12 +1,20 @@
-# Diagnóstico y contrato de distribución independiente
+---
+id: UA-ARC-005
+title: Arquitectura de distribución independiente
+version: 1.0.0
+status: in-progress
+owner: Mantenedores de Understand Anything
+created: 2026-12-04
+updated: 2026-12-16
+review_due: 2027-03-16
+---
 
-- Fecha de creación: 2026-12-04
-- Última actualización: 2026-12-15
-- Repositorio: `EQ-LABS-TECH/understand-anything`
-- Rama de referencia original: `feat/distribution-independence`
-- Rama de trabajo de esta actualización: `feat/diff-explorer-filters`
-- Commit de inicio de esta revisión: `bdbd635a64bd815cfa74488a6e825553e2c01fa3`
-- Alcance: auditoría de empaquetado, instalación y desacoplamiento del monorepo.
+# Arquitectura de distribución independiente
+
+**Alcance:** arquitectura de empaquetado, instalación y desacoplamiento del workspace de desarrollo.
+**Estado:** decisiones de distribución documentadas; validaciones de empaquetado e instalación externa pendientes.
+
+Las referencias a ramas, commits, fechas y bloqueos de las secciones de diagnóstico son trazabilidad histórica. No deben utilizarse como instrucciones actuales sin contrastarlas con los manifiestos, scripts y evidencias vigentes.
 
 ## Estructura del repositorio tras la migración a la raíz (2026-12-05)
 

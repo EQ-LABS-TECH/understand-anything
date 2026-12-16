@@ -1,11 +1,18 @@
-# Manifiesto de cierre — Understand Anything
+---
+id: UA-IMP-003
+title: Plan de cierre y migración a TP-MONOREPO
+version: 1.0.0
+status: in-progress
+owner: Mantenedores de Understand Anything
+created: 2026-12-05
+updated: 2026-12-16
+review_due: 2027-03-16
+---
 
-- **Estado:** vigente; plan de cierre obligatorio.
-- **Fecha de emisión:** 2026-12-05.
-- **Repositorio:** `EQ-LABS-TECH/understand-anything`.
-- **Rama de trabajo:** `feat/distribution-independence`.
-- **Destino final:** `TP-MONOREPO`.
-- **Carácter:** documento normativo de ejecución, aceptación y cierre.
+# Plan de cierre y migración a TP-MONOREPO
+
+**Destino de integración previsto:** TP-MONOREPO.
+**Carácter:** plan de implementación, aceptación y cierre. La línea base registrada el 2026-12-07 es histórica y debe contrastarse con la rama y la evidencia actuales antes de ejecutar o cerrar tareas.
 
 ## 1. Propósito
 

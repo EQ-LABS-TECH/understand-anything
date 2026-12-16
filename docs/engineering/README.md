@@ -99,12 +99,19 @@ Los planes registran el contexto de implementación existente en el momento de s
 
 Los manifiestos de migración, listas de verificación de ramas y registros de cierre que identifican un repositorio fuente o un destino de integración específico son registros operativos, no especificaciones de ingeniería portables. Deben mantenerse fuera de este directorio y no deben utilizarse como requisitos previos al integrar el proyecto en otro repositorio.
 
+## Planes de implementación identificados
+
+- [UA-IMP-001 — Plan de implementación de la exploración global de símbolos](plans/UA-IMP-001_Global_Symbol_Exploration_Implementation_Plan.md)
+- [UA-IMP-002 — Plan de auditoría y migración de documentación heredada](plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md)
+- [UA-IMP-003 — Plan de cierre y migración a TP-MONOREPO](plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md)
+
 ## Documentos identificados
 
 - [UA-ARC-001 — Arquitectura de generación y publicación del grafo de repositorios](specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md)
 - [UA-ARC-002 — Contrato de clasificación arquitectónica portable para grafos de repositorios](specs/UA-ARC-002_Contrato_Clasificacion_Arquitectonica_Portable.md)
 - [UA-ARC-003 — Arquitectura del inspector contextual de nodos del grafo](specs/UA-ARC-003_Arquitectura_Inspector_Contextual_Nodos.md)
 - [UA-ARC-004 — Arquitectura del explorador de diferencias y navegación relacional](specs/UA-ARC-004_Arquitectura_Explorador_Diferencias_Navegacion_Relacional.md)
+- [UA-ARC-005 — Arquitectura de distribución independiente](specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md)
 - [UA-CON-001 — Contrato de filtros y navegación del grafo](specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md)
 - [UA-CON-002 — Contrato de protección de símbolos en análisis incremental](specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md)
 - [UA-VAL-001 — Informe de auditoría de evidencia de código fuente](../validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md)
