@@ -1,34 +1,36 @@
-# Markdown Language Prompt Snippet
+# Fragmento de contexto del lenguaje Markdown
 
-## Key Concepts
+## Conceptos clave
 
-- **Heading Hierarchy**: `#` through `######` for document structure, with h1 as the title
-- **Front Matter**: YAML metadata between `---` delimiters at the top of the file
-- **Fenced Code Blocks**: Triple backticks with optional language identifier for syntax highlighting
-- **Reference-Style Links**: `[text][ref]` with `[ref]: url` definitions, useful for repeated URLs
-- **Tables**: Pipe-delimited columns with alignment markers (`:---`, `:---:`, `---:`)
-- **Admonitions**: Blockquote-based callouts (`> **Note:**`, `> **Warning:**`) for emphasis
-- **Task Lists**: `- [ ]` and `- [x]` for checklists in issue trackers and READMEs
-- **HTML Embedding**: Raw HTML allowed inline for features Markdown does not support natively
+- **Jerarquía de encabezados:** de # a ###### para estructurar el documento; h1 suele representar el título.
+- **Front matter:** metadatos YAML entre delimitadores --- al principio del archivo.
+- **Bloques de código cercados:** tres acentos graves y un identificador de lenguaje opcional para resaltar sintaxis.
+- **Enlaces por referencia:** [texto][ref] con definiciones [ref]: url, útil para reutilizar URLs.
+- **Tablas:** columnas separadas por barras verticales y marcadores de alineación (:---, :---:, ---:).
+- **Admoniciones:** llamadas de atención basadas en blockquotes, por ejemplo > **Nota:** o > **Advertencia:**.
+- **Listas de tareas:** - [ ] y - [x] para listas de comprobación en issues y README.
+- **HTML embebido:** se admite HTML sin procesar para funciones que Markdown no ofrece de forma nativa.
 
-## Notable File Patterns
+## Patrones de archivos
 
-- `README.md` — Project overview and entry point for new contributors (high-value)
-- `CONTRIBUTING.md` — Contribution guidelines, code style, PR process
-- `CHANGELOG.md` — Version history following Keep a Changelog or similar format
-- `docs/**/*.md` — Documentation directory with guides, API references, tutorials
-- `*.md` in source directories — Co-located documentation for modules or packages
-- `ADR-*.md` or `adr/*.md` — Architecture Decision Records
+- README.md: visión general del proyecto y punto de entrada para nuevas personas colaboradoras.
+- CONTRIBUTING.md: directrices de contribución, estilo de código y proceso de revisión.
+- CHANGELOG.md: historial de versiones, por ejemplo con el formato Keep a Changelog.
+- docs/**/*.md: directorio de documentación con guías, referencias de API y tutoriales.
+- *.md en directorios de código: documentación junto al módulo o paquete correspondiente.
+- UA-ADR-*.md o adr/*.md: registros de decisiones de arquitectura.
 
-## Edge Patterns
+## Patrones de relaciones
 
-- Markdown files `documents` the code components they describe or reference
-- Links to other `.md` files create `related` edges between documentation nodes
-- Code block references mentioning file paths may imply `documents` edges to those files
-- README files in subdirectories typically `documents` the module at that path
+- Los archivos Markdown documentan los componentes de código que describen o referencian.
+- Los enlaces a otros archivos .md crean relaciones related entre documentos.
+- Las referencias a rutas dentro de bloques de código pueden implicar relaciones documents con esos archivos.
+- Los README de subdirectorios suelen documentar el módulo correspondiente a esa ruta.
 
-## Summary Style
+## Estilo de resumen
 
-> "Project overview documentation with N sections covering installation, usage, and API reference."
-> "Architecture Decision Record documenting the choice of [technology] for [purpose]."
-> "Contributing guide with code style rules, testing requirements, and pull request process."
+> "Documentación general del proyecto con N secciones sobre instalación, uso y referencia de API."
+>
+> "Registro de decisión de arquitectura que documenta la elección de una tecnología para un propósito concreto."
+>
+> "Guía de contribución con reglas de estilo, requisitos de pruebas y proceso de solicitudes de cambios."
