@@ -1,35 +1,37 @@
-# Shell Language Prompt Snippet
+# Fragmento de contexto del lenguaje Shell
 
-## Key Concepts
+## Conceptos clave
 
-- **Shebang Line**: `#!/bin/bash` or `#!/usr/bin/env bash` specifying the interpreter
-- **Variables**: `VAR=value` assignment, `$VAR` or `${VAR}` expansion, no spaces around `=`
-- **Functions**: `function name()` or `name()` for reusable command groups
-- **Conditionals**: `if [[ condition ]]; then ... fi` with `[[ ]]` for extended tests
-- **Loops**: `for item in list`, `while condition`, `until condition` iteration patterns
-- **Pipes and Redirection**: `|` for chaining commands, `>` / `>>` / `2>&1` for output redirection
-- **Exit Codes**: `$?` captures last command status; `set -e` exits on any failure
-- **Strict Mode**: `set -euo pipefail` for robust error handling (exit on error, undefined vars, pipe failures)
-- **Command Substitution**: `$(command)` captures command output as a string
-- **Here Documents**: `<<EOF ... EOF` for multi-line string input to commands
+- **Shebang:** línea #!/bin/bash o #!/usr/bin/env bash que especifica el intérprete.
+- **Variables:** asignación VAR=value y expansión $VAR o ${VAR}; no se permiten espacios alrededor de =.
+- **Funciones:** function name() o name() para agrupar comandos reutilizables.
+- **Condicionales:** if [[ condition ]]; then ... fi; [[ ]] permite pruebas extendidas.
+- **Bucles:** patrones de iteración for item in list, while condition y until condition.
+- **Pipes y redirección:** | encadena comandos; >, >> y 2>&1 redirigen salidas.
+- **Códigos de salida:** $? captura el estado del último comando; set -e termina ante un fallo.
+- **Modo estricto:** set -euo pipefail mejora el tratamiento de errores: falla ante error, variable indefinida o error en una tubería.
+- **Sustitución de comandos:** $(command) captura la salida de un comando como cadena.
+- **Here documents:** <<EOF ... EOF proporciona entrada de texto multilínea a un comando.
 
-## Notable File Patterns
+## Patrones de archivos
 
-- `*.sh` / `*.bash` — Shell script files
-- `scripts/*.sh` — Project automation scripts (build, deploy, setup)
-- `entrypoint.sh` — Docker container entry point script
-- `install.sh` / `setup.sh` — Environment setup scripts
-- `.bashrc` / `.bash_profile` / `.zshrc` — Shell configuration files
+- *.sh y *.bash: scripts Shell.
+- scripts/*.sh: automatización del proyecto, como build, deploy y setup.
+- entrypoint.sh: script de entrada de un contenedor Docker.
+- install.sh y setup.sh: scripts de configuración del entorno.
+- .bashrc, .bash_profile y .zshrc: archivos de configuración de shell.
 
-## Edge Patterns
+## Patrones de relaciones
 
-- Shell scripts `triggers` other scripts or build processes they invoke
-- Entry point scripts `deploys` the application they start
-- Setup scripts `configures` the development environment
-- Build scripts `depends_on` the source files they compile or package
+- Los scripts Shell activan otros scripts o procesos de compilación que invocan.
+- Los scripts de entrada despliegan la aplicación que inician.
+- Los scripts de configuración preparan el entorno de desarrollo.
+- Los scripts de compilación dependen de los archivos fuente que compilan o empaquetan.
 
-## Summary Style
+## Estilo de resumen
 
-> "Build automation script compiling TypeScript, running tests, and packaging the release artifact."
-> "Docker entry point script handling signal forwarding and graceful shutdown."
-> "Environment setup script installing dependencies and configuring development tools."
+> "Script de automatización que compila TypeScript, ejecuta pruebas y empaqueta el artefacto de release."
+>
+> "Script de entrada Docker que gestiona el reenvío de señales y el apagado ordenado."
+>
+> "Script de configuración que instala dependencias y prepara herramientas de desarrollo."
