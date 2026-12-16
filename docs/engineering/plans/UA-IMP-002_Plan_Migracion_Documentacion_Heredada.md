@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-002
 title: Plan de auditoría y migración de documentación heredada
-version: 0.7.0
+version: 0.8.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -74,6 +74,18 @@ La clasificación no se deduce únicamente del nombre, idioma o directorio. Debe
 
 Estos cambios no equivalen a la migración completa.
 
+## 7. Reconciliación del inventario histórico
+
+La comparación de árboles Git entre la línea base `4e3bc9cc0704b4bf59ee2c22c3a2a7f0138a592b` y la rama actual identificó:
+
+- 145 archivos Markdown en la línea base.
+- 113 archivos Markdown en el árbol actual.
+- 59 rutas Markdown heredadas retiradas y 27 rutas añadidas o renombradas.
+- Las 59 rutas retiradas se distribuyen en 39 planes/especificaciones fechados, 12 documentos UA/de implementación/incrementales/benchmark y ocho traducciones heredadas del README.
+- Las 59 rutas tienen una disposición registrada en `UA-IMP-004`: migración a un documento UA vigente, conservación como recurso funcional o descarte explícito por obsolescencia/duplicación.
+
+El inventario actual conserva siete recursos Markdown de localización en otros idiomas porque son contenido funcional de las Skills; no son documentación normativa del repositorio.
+
 ## 6. Pendientes de auditoría
 
 - [x] Auditar los planes y diseños históricos de `docs/engineering/`, consolidar su conocimiento vigente en documentos UA y retirar las instrucciones obsoletas. La trazabilidad y disposición constan en `UA-IMP-004`.
@@ -88,7 +100,10 @@ Estos cambios no equivalen a la migración completa.
 - [x] Traducir y revisar los 8 README/guías técnicas de paquetes y el hook automático.
 - [x] Identificar y conservar los 14 recursos de localización (7 Markdown y 7 TypeScript) en sus idiomas de destino.
 - [x] Actualizar el inventario a 113 archivos Markdown y alinear los índices de ingeniería, validación y README.
-- [ ] Revisar estáticamente los enlaces relativos y las URL externas en los 113 archivos Markdown, incluido `UA-CON-005`; registrar y corregir cualquier referencia rota o URL sin formato Markdown.
+- [x] Comprobar los enlaces relativos de los 113 archivos Markdown; no se encontraron destinos internos inexistentes.
+- [x] Comprobar que el identificador del frontmatter coincide con el nombre de archivo en los 29 documentos UA; no se encontraron discrepancias.
+- [x] Ejecutar un barrido automatizado de idioma sobre los 113 archivos; las únicas piezas en otros idiomas son los siete recursos de localización, que son activos funcionales.
+- [ ] Revisar vigencia, redirecciones y validez de todas las URL externas; la evidencia oficial de plataformas se registró en `UA-VAL-003`.
 - [x] Comparar las secciones, referencias y comandos de los ocho README traducidos heredados con el README propio en español; migrar el procedimiento útil del Viewer y descartar enlaces promocionales heredados sin vigencia confirmada.
 - [ ] Corregir `.agents/plugins/marketplace.json` con `policy.installation`, `policy.authentication` y `category`, y validar la instalación desde ChatGPT Desktop y Codex CLI.
 - [ ] Completar la revisión semántica de todos los documentos heredados restantes y confirmar cada decisión de conservación, migración o retiro.
