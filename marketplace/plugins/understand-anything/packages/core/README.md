@@ -16,7 +16,7 @@ Las gramáticas Tree-sitter de Dart y Swift se instalan como dependencias de eje
 
 Utiliza las exportaciones declaradas en package.json. Las importaciones profundas desde dist/ no forman parte de la API pública compatible.
 
-Consulta la [arquitectura de distribución independiente](../../../../../docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md).
+Consulta los [contratos de distribución y compatibilidad](../../docs/contracts/README.md) del plugin.
 
 ## Historial y publicación de generaciones
 

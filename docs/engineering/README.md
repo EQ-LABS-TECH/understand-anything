@@ -127,4 +127,4 @@ Los manifiestos de migración, listas de verificación de ramas y registros de c
 - [UA-CON-003 — Contrato de exclusión de archivos del análisis](specs/UA-CON-003_Contrato_Exclusion_Archivos.md)
 - [UA-CON-001 — Contrato de filtros y navegación del grafo](specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md)
 - [UA-CON-002 — Contrato de protección de símbolos en análisis incremental](specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md)
-- [UA-VAL-001 — Informe de auditoría de evidencia de código fuente](../validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md)
+- [UA-VAL-001 — Informe de auditoría de evidencia de código fuente](../validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md)\n- [UA-VAL-002 — Informe de benchmark de Understand Anything en PR 587](../validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md)\n- [UA-VAL-003 — Registro de compatibilidad de plataformas de IA](../validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md)
