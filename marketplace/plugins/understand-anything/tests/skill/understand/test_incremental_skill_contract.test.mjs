@@ -4,59 +4,36 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const skill = readFileSync(
-  resolve(__dirname, '../../../skills/understand/SKILL.md'),
-  'utf-8',
-);
-const hook = readFileSync(
-  resolve(__dirname, '../../../hooks/auto-update-prompt.md'),
-  'utf-8',
-);
-const analyzer = readFileSync(
-  resolve(__dirname, '../../../agents/file-analyzer.md'), 'utf-8',
-);
+const skill = readFileSync(resolve(__dirname, '../../../skills/understand/SKILL.md'), 'utf-8');
+const hook = readFileSync(resolve(__dirname, '../../../hooks/auto-update-prompt.md'), 'utf-8');
+const analyzer = readFileSync(resolve(__dirname, '../../../agents/file-analyzer.md'), 'utf-8');
 
 describe('incremental execution contract', () => {
-  it.each([skill, hook])('routes inventory and baseline updates through bundled helpers', content => {
-    expect(content).toContain('prepare-incremental.mjs');
-    expect(content).toContain('finalize-incremental.mjs');
-    expect(content).toContain('filesToReanalyze');
-    expect(content).toContain('batch-existing.json');
-    expect(content).toContain('generated-artifact-only');
+  it.each([skill, hook])('uses the deterministic incremental helpers and plan', content => {
+    for (const token of ['prepare-incremental.mjs', 'finalize-incremental.mjs', 'filesToReanalyze', 'batch-existing.json', 'incremental-plan.json', 'PARTIAL_UPDATE', 'ARCHITECTURE_UPDATE', 'FULL_UPDATE']) expect(content).toContain(token);
+    expect(content).toMatch(/artefactos generados[\s\S]{0,260}(?:no avances|no actualices)[\s\S]{0,120}meta\.json/i);
   });
-
-  it('skips whole-graph LLM phases for ordinary partial updates', () => {
-    expect(skill).toContain('Both incremental actions skip assemble-reviewer');
-    expect(skill).toContain('For `PARTIAL_UPDATE`, dispatch no architecture agent');
-    expect(skill).toContain('For `PARTIAL_UPDATE`, dispatch no tour agent');
-    expect(skill).toContain('Without `--review`');
-    expect(skill).toContain('Do not run Phase 6');
+  it('keeps partial updates directed and escalates architecture only when requested', () => {
+    expect(skill).toMatch(/PARTIAL_UPDATE[\s\S]{0,260}(?:No despaches|no ejecutes)[\s\S]{0,120}(?:arquitectura|architecture)[\s\S]{0,120}(?:tour|recorrido)/i);
+    expect(skill).toMatch(/ARCHITECTURE_UPDATE[\s\S]{0,240}(?:architecture-analyzer|arquitectura)[\s\S]{0,180}(?:tour-builder|tour)/i);
+    expect(skill).toMatch(/ambas acciones incrementales[\s\S]{0,180}assemble-reviewer/i);
+    expect(hook).toMatch(/PARTIAL_UPDATE[\s\S]{0,220}(?:no despaches|no despacha)[\s\S]{0,120}(?:agentes|architecture-analyzer)/i);
   });
-
-  it('keeps explicit review and architecture escalation behavior', () => {
-    expect(skill).toContain('The user-facing `--review` option is still honored');
-    expect(skill).toContain('where `rerunArchitecture === true`');
-    expect(skill).toContain('where `rerunTour === true`');
-    expect(skill).toContain('`FULL_UPDATE`');
-    expect(skill).toContain('With explicit `--review`');
-    expect(skill).toContain('jump to the `--review` graph-reviewer path in Phase 6');
+  it('preserves explicit graph review without making it part of automatic updates', () => {
+    expect(skill).toContain('--review');
+    expect(skill).toMatch(/invocación manual[\s\S]{0,220}graph-reviewer/i);
+    expect(hook).toMatch(/No despaches assemble-reviewer ni graph-reviewer para actualizaciones automáticas/i);
   });
-
-  it.each([skill, hook])('requires deterministic symbol checking and one targeted repair', content => {
-    expect(content).toContain('incremental-symbol-baseline.json');
-    expect(content).toContain('validate-incremental-symbols.mjs');
-    expect(content).toContain('incremental-symbol-report.json');
-    expect(content).toContain('prepare-symbol-retry.mjs');
-    expect(content).toContain('incremental-symbol-retry.json');
-    expect(content).toContain('previousSymbols');
-    expect(content).toContain('missingSymbols');
-    expect(content).toContain('independently reruns the shared symbol');
+  it.each([skill, hook])('requires deterministic symbol validation and a bounded repair', content => {
+    for (const token of ['incremental-symbol-baseline.json', 'validate-incremental-symbols.mjs', 'incremental-symbol-report.json', 'prepare-symbol-retry.mjs', 'incremental-symbol-retry.json', 'previousSymbols', 'missingSymbols']) expect(content).toContain(token);
+    expect(content).toMatch(/(?:independiente|independientemente)[\s\S]{0,100}comprobación[\s\S]{0,100}símbolos/i);
+    expect(content).toMatch(/(?:un único reintento|una reparación|como máximo una reparación) dirigida/i);
   });
-
-  it('keeps significance filtering for new symbols but requires accounting for old methods', () => {
-    expect(analyzer).toContain('New symbols continue to use the filter above');
+  it('accounts for every previous symbol, including nested class methods', () => {
+    expect(analyzer).toContain('previousSymbols');
     expect(analyzer).toContain('classes[].methods');
-    expect(analyzer).toContain('check the complete `previousSymbols` checklist');
-    expect(analyzer).toContain('explicitly report an error with its ID/name');
+    expect(analyzer).toMatch(/inventario explícito[\s\S]{0,180}previousSymbols/i);
+    expect(analyzer).toMatch(/ID y nombre[\s\S]{0,160}(?:eliminado|silenciosamente)/i);
+    expect(analyzer).toMatch(/símbolos nuevos[\s\S]{0,100}filtro de significancia/i);
   });
 });

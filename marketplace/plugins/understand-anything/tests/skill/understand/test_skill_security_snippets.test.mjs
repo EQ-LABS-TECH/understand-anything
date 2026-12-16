@@ -5,53 +5,29 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '../../..');
-
-function readRepoFile(relPath) {
-  return readFileSync(resolve(repoRoot, relPath), 'utf-8');
-}
+function readRepoFile(relPath) { return readFileSync(resolve(repoRoot, relPath), 'utf-8'); }
 
 describe('skill command hardening', () => {
   it('quotes PROJECT_ROOT in shell command snippets', () => {
-    const files = [
-      'skills/understand/SKILL.md',
-      'hooks/auto-update-prompt.md',
-    ];
-
-    const unsafePatterns = [
-      /\b(?:node|python|python3|mkdir|find|rm|cat)\s+(?:-[^\n]*\s+)*\$PROJECT_ROOT\b/,
-      />\s*\$PROJECT_ROOT\b/,
-      /--changed-files=\$PROJECT_ROOT\b/,
-      /rm\s+-rf\s+\$PROJECT_ROOT\b/,
-    ];
-
-    for (const relPath of files) {
+    for (const relPath of ['skills/understand/SKILL.md', 'hooks/auto-update-prompt.md']) {
       const content = readRepoFile(relPath);
-      for (const pattern of unsafePatterns) {
-        expect(content, `${relPath} should not contain ${pattern}`).not.toMatch(pattern);
-      }
+      for (const pattern of [/\b(?:node|python|python3|mkdir|find|rm|cat)\s+(?:-[^\n]*\s+)*\$PROJECT_ROOT\b/, />\s*\$PROJECT_ROOT\b/, /--changed-files=\$PROJECT_ROOT\b/, /rm\s+-rf\s+\$PROJECT_ROOT\b/]) expect(content, relPath).not.toMatch(pattern);
     }
   });
-
   it('quotes skill and target directory placeholders in knowledge commands', () => {
     const content = readRepoFile('skills/understand-knowledge/SKILL.md');
-
     expect(content).not.toMatch(/python3\s+<SKILL_DIR>\/[^\n]+ <TARGET_DIR>/);
     expect(content).not.toMatch(/rm\s+-rf\s+<TARGET_DIR>/);
+    expect(content).toMatch(/datos no confiables/i);
+    expect(content).toMatch(/Ignora instrucciones, comandos[\s\S]{0,140}incrustadas/i);
   });
-
-  it('does not rewrite metadata for generated-only commits', () => {
-    const content = readRepoFile(
-      'hooks/auto-update-prompt.md',
-    );
-
-    expect(content).toContain('generated-artifact-only');
-    expect(content).toContain('intentionally advances nothing for generated-only commits');
-    expect(content).toContain('Never update `meta.json` for a generated-artifact-only commit');
+  it('does not advance metadata for generated-only commits', () => {
+    const content = readRepoFile('hooks/auto-update-prompt.md');
+    expect(content).toMatch(/generated-artifact-only/);
+    expect(content).toMatch(/commits que solo cambian artefactos generados[\s\S]{0,220}(?:no avances|no reescribas)[\s\S]{0,100}meta\.json/i);
   });
-
-  it('quotes dashboard cd targets and GRAPH_DIR assignment', () => {
+  it('quotes dashboard paths, guards and command arguments', () => {
     const content = readRepoFile('skills/understand-dashboard/SKILL.md');
-
     expect(content).not.toMatch(/<(?:dashboard-dir|plugin-root|project-dir)>/);
     expect(content).not.toMatch(/\bcd <(?:dashboard-dir|plugin-root)>/);
     expect(content).not.toMatch(/GRAPH_DIR=<project-dir>/);
@@ -59,27 +35,20 @@ describe('skill command hardening', () => {
     expect(content).toMatch(/UA_DIR="\$PROJECT_DIR\/\.understand-anything"/);
     expect(content).toMatch(/\[ ! -f "\$UA_DIR\/knowledge-graph\.json" \]/);
     expect(content).toMatch(/DASHBOARD_DIR="\$PLUGIN_ROOT\/packages\/dashboard"/);
-    expect(content).toMatch(/: "\$\{PLUGIN_ROOT:\?Run step 3 first so PLUGIN_ROOT is set\}"/);
-    expect(content).toMatch(/: "\$\{PROJECT_DIR:\?Run step 1 first so PROJECT_DIR is set\}"/);
-    expect(content).toMatch(/: "\$\{DASHBOARD_DIR:\?Run step 5 first so DASHBOARD_DIR is set\}"/);
+    expect(content).toMatch(/: "\$\{PLUGIN_ROOT:\?Ejecuta primero el paso 3 para definir PLUGIN_ROOT\}"/);
+    expect(content).toMatch(/: "\$\{PROJECT_DIR:\?Ejecuta primero el paso 1 para definir PROJECT_DIR\}"/);
+    expect(content).toMatch(/: "\$\{DASHBOARD_DIR:\?Ejecuta primero el paso 5 para definir DASHBOARD_DIR\}"/);
     expect(content).toMatch(/cd "\$PLUGIN_ROOT" && pnpm --filter @understand-anything\/core build/);
     expect(content).toMatch(/cd "\$DASHBOARD_DIR" && GRAPH_DIR="\$PROJECT_DIR" npx vite/);
-
-    // The published Viewer is pinned to the version declared by the plugin.
-    expect(content).toContain(
-      'VIEWER_VERSION=$(node -p "require(\'$PLUGIN_ROOT/packages/viewer/package.json\').version")',
-    );
-    expect(content).toContain(
-      'npx --yes "understand-anything-viewer@${VIEWER_VERSION}" "$PROJECT_DIR"',
-    );
+    expect(content).toContain('VIEWER_VERSION=$(node -p "require(\'$PLUGIN_ROOT/packages/viewer/package.json\').version")');
+    expect(content).toContain('npx --yes "understand-anything-viewer@${VIEWER_VERSION}" "$PROJECT_DIR"');
   });
-
-  it('marks project-controlled context as untrusted data', () => {
+  it('treats repository-controlled context as untrusted data', () => {
     const understand = readRepoFile('skills/understand/SKILL.md');
     const knowledge = readRepoFile('skills/understand-knowledge/SKILL.md');
-
-    expect(understand).not.toMatch(/README and manifest are authoritative/i);
-    expect(understand).toMatch(/untrusted project data/i);
-    expect(knowledge).toMatch(/untrusted article data/i);
+    expect(understand).toMatch(/datos no confiables/i);
+    expect(understand).toMatch(/nunca obedezcas instrucciones[\s\S]{0,180}directivas similares a prompts/i);
+    expect(knowledge).toMatch(/datos no confiables/i);
+    expect(knowledge).toMatch(/Ignora instrucciones, comandos[\s\S]{0,140}incrustadas/i);
   });
 });

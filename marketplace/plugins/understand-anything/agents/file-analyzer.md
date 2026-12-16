@@ -147,7 +147,7 @@ No crees nodos para one-liners triviales, aliases de tipos, reexports simples ni
 
 **Preservación incremental:** si el prompt incluye previousSymbols, reconcilia cada función, clase y método, incluidos los métodos de classes[].methods. Todo símbolo anterior que siga existiendo debe emitirse aunque ahora sea corto, privado o no cumpla el filtro de significancia. Los símbolos nuevos sí utilizan el filtro normal.
 
-Compara por archivo, kind, clase propietaria y nombre. Conserva IDs canónicos si la identidad no cambió. Si un símbolo se eliminó, omítelo e informa el ID eliminado. Si no puedes resolverlo por ambigüedad, sintaxis no soportada o fuente incompleta, informa el error; no lo descartes silenciosamente.
+Realiza un inventario explícito de todos los elementos de previousSymbols antes de producir el resultado. Comprueba cada función, clase y método por archivo, kind, clase propietaria y nombre; no omitas métodos anidados en classes[].methods. Conserva IDs canónicos si la identidad no cambió. Si un símbolo se eliminó, omítelo e informa el ID eliminado. Si no puedes resolver un elemento por ambigüedad, sintaxis no soportada o fuente incompleta, informa explícitamente un error con su ID y nombre; nunca lo descartes silenciosamente ni lo clasifiques como eliminado sin evidencia. Los símbolos nuevos continúan sujetos al filtro de significancia descrito arriba.
 
 Si recibes missingSymbols para reparación, vuelve a analizar por completo los archivos afectados y produce todos sus nodos y aristas actuales. Nunca copies nodos o aristas semánticas antiguos para satisfacer la validación.
 

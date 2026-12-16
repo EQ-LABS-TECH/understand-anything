@@ -23,12 +23,12 @@ Actualiza incrementalmente el grafo de conocimiento después de un commit. No so
      "$LAST_COMMIT_HASH"
    ~~~
 
-   El helper es la fuente de verdad para git diff --name-status -z, renombrados, espacios, normalización POSIX, reglas actuales de exploración/exclusión, fingerprints estructurales, artefactos generados y actualización selectiva del mapa de imports. No reconstruyas ni filtres sus decisiones.
+   El helper es la fuente de verdad para git diff --name-status -z, renombrados, espacios, normalización POSIX, reglas actuales de exploración/exclusión, fingerprints estructurales, artefactos generados y actualización selectiva del mapa de imports. No reconstruyas ni filtres sus decisiones. Un commit compuesto únicamente por artefactos generados es un caso generated-artifact-only: no reescribas metadatos ni avances la línea base.
 6. Lee UA_DIR/intermediate/incremental-plan.json.
 
    | Acción | Comportamiento requerido |
    |---|---|
-   | SKIP | Ejecuta el finalizador. Avanza scan/fingerprints/meta para cambios cosméticos o irrelevantes seguros y no avanza nada para commits que solo cambian artefactos generados. Informa cero tokens consumidos y DETENTE. |
+   | SKIP | Ejecuta el finalizador. Avanza scan/fingerprints/meta para cambios cosméticos o irrelevantes seguros. Si el commit solo cambia artefactos generados, no avances el commit de referencia, scan-result.json, fingerprints ni meta.json. Informa cero tokens consumidos y DETENTE. |
    | PARTIAL_UPDATE | Continúa con análisis dirigido. |
    | ARCHITECTURE_UPDATE | Continúa con análisis dirigido y después vuelve a ejecutar arquitectura y tour. |
    | FULL_UPDATE | Invoca inmediatamente /understand --full; no parches la línea base incremental. |
@@ -108,7 +108,7 @@ Ejecuta:
 node "$PLUGIN_ROOT/skills/understand/finalize-incremental.mjs" "$PROJECT_ROOT"
 ~~~
 
-El finalizador valida determinísticamente el grafo, capas y tour, y vuelve a ejecutar de forma independiente la comprobación de símbolos sobre el grafo exacto que se guardará. Guarda knowledge-graph.json de forma atómica, actualiza los fingerprints modificados conservando los demás, elimina los fingerprints borrados y solo entonces escribe meta.json. Un fallo al guardar el grafo nunca debe avanzar la línea base de fingerprints o commit. Si aquí se detecta pérdida de símbolos, sigue el mismo procedimiento de un reintento, vuelve a ejecutar la fusión y las fases de arquitectura/tour necesarias, y finaliza de nuevo. Si la reparación ya se utilizó o sigue sin resolverse, DETENTE con el grafo y las líneas base anteriores intactos.
+El finalizador valida determinísticamente el grafo, capas y tour, y vuelve a ejecutar de forma independiente la comprobación compartida de símbolos sobre el grafo exacto que se guardará. Guarda knowledge-graph.json de forma atómica, actualiza los fingerprints modificados conservando los demás, elimina los fingerprints borrados y solo entonces escribe meta.json. Un fallo al guardar el grafo nunca debe avanzar la línea base de fingerprints o commit. Si aquí se detecta pérdida de símbolos, sigue el mismo procedimiento de un reintento, vuelve a ejecutar la fusión y las fases de arquitectura/tour necesarias, y finaliza de nuevo. Si la reparación ya se utilizó o sigue sin resolverse, DETENTE con el grafo y las líneas base anteriores intactos.
 
 Después de que el finalizador termine correctamente, publica las lecciones con las reglas de Lesson publication de la Skill /understand: solo lecciones staged por esta invocación. Mueve atómicamente code-lessons.normalized.json sobre code-lessons.json si esta ejecución lo generó; si se intentaron lecciones y se omitieron o fallaron, elimina el sidecar servido para evitar contenido obsoleto; si el finalizador falló, no toques nada. PARTIAL_UPDATE no genera lecciones, pero puede eliminar o ignorar archivos mientras sobreviven lecciones derivadas de su código. Por eso, para toda acción excepto SKIP, ejecuta después del guardado exitoso:
 
