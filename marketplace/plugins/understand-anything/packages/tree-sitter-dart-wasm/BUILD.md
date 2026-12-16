@@ -4,9 +4,9 @@ Este directorio distribuye un archivo tree-sitter-dart.wasm precompilado porque 
 
 ## Motivo de incluir el binario
 
-El tarball publicado de tree-sitter-dart@1.0.0 (2023-02-24) sí contiene tree-sitter-dart.wasm, pero fue compilado con una versión antigua de tree-sitter CLI, anterior a dylink.0. web-tree-sitter@0.26.x, utilizado por este proyecto, espera el nombre moderno de la sección personalizada dylink.0 y rechaza el formato anterior; el fallo aparece en getDylinkMetadata.
+El tarball publicado de `tree-sitter-dart@1.0.0` (2023-02-24) sí contiene tree-sitter-dart.wasm, pero fue compilado con una versión antigua de tree-sitter CLI, anterior a dylink.0. `web-tree-sitter@0.26.x`, utilizado por este proyecto, espera el nombre moderno de la sección personalizada dylink.0 y rechaza el formato anterior; el fallo aparece en getDylinkMetadata.
 
-Reconstruir el mismo grammar.js upstream con tree-sitter-cli@0.26.x produce un binario WASM dylink.0 que se carga correctamente.
+Reconstruir el mismo grammar.js upstream con `tree-sitter-cli@0.26.x` produce un binario WASM dylink.0 que se carga correctamente.
 
 ## Reconstrucción
 
