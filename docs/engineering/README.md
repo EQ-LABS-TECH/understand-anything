@@ -3,14 +3,18 @@
 Este directorio contiene los planes de ingeniería y las especificaciones técnicas mantenidas para Understand Anything.
 
 - `plans/`: planes de implementación y ejecución.
-- `specs/`: especificaciones técnicas y de producto que definen el comportamiento y el diseño previstos. Los documentos identificados siguen la nomenclatura `UA-TIPO-NNN_Titulo_En_Title_Case.md`.
+- `specs/`: especificaciones técnicas y de producto que definen el comportamiento y el diseño previstos. Los documentos identificados siguen la nomenclatura `UA-TIPO-NNN_Titulo_Descriptivo.md`.
 - `templates/`: plantillas reutilizables para configurar automatizaciones e integrar el proyecto en otros repositorios.
 
 Estos documentos conservan el historial de ingeniería y el contexto de diseño. No sustituyen la implementación vigente, los contratos de los paquetes ni la documentación operativa normativa de las demás secciones de `docs/`.
 
+## Estándar documental
+
+La norma documental del proyecto se define en [UA-STD-001 — Estándar documental de Understand Anything](UA-STD-001_Estandar_Documental.md). Esta norma gobierna idioma, nomenclatura, metadatos, clasificación, migración y conservación de documentación.
+
 ## Tipos documentales
 
-Los identificadores siguientes clasifican documentos por su propósito. Se utilizan en el segmento `TIPO` de la nomenclatura `UA-TIPO-NNN_Titulo_En_Title_Case.md`.
+Los identificadores siguientes clasifican documentos por su propósito. Se utilizan en el segmento `TIPO` de la nomenclatura `UA-TIPO-NNN_Titulo_Descriptivo.md`.
 
 | Identificador | Tipo | Uso |
 | --- | --- | --- |
