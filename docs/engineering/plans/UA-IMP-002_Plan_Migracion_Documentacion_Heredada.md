@@ -81,12 +81,15 @@ Estos cambios no equivalen a la migración completa.
 - [x] Migrar la guía de benchmark a `UA-RUN-001` y la muestra histórica a `UA-VAL-002`, conservando métricas, digests y limitaciones.
 - [x] Adaptar el README principal al proyecto EQ-LABS-TECH y traducir las políticas de contribución, conducta y seguridad; revisar la plantilla de PR.
 - [x] Revisar la documentación editorial de `homepage/`.
-- [x] Traducir y revisar los 12 agentes y las 10 Skills, incluida la orquestación principal.
+- [x] Realizar la traducción inicial de los 12 agentes y las 10 Skills, incluida la orquestación principal.
+- [ ] Completar la revisión final de idioma y metadatos de los 12 agentes y las 10 Skills; se detectó una descripción en inglés en \`skills/repository-guide/SKILL.md\` y se corrigió en esta iteración.
 - [x] Traducir las 24 guías de lenguajes y las 10 guías de frameworks.
 - [x] Traducir y revisar los 8 README/guías técnicas de paquetes y el hook automático.
 - [x] Identificar y conservar los 14 recursos de localización (7 Markdown y 7 TypeScript) en sus idiomas de destino.
 - [x] Actualizar el inventario a 112 archivos Markdown y alinear los índices de ingeniería, validación y README.
 - [x] Revisar estáticamente los enlaces relativos y las URL externas en los 112 archivos Markdown; no quedan enlaces internos rotos ni URL sin formato Markdown en el inventario revisado.
+- [ ] Comparar el contenido completo de los ocho README traducidos heredados con el README propio en español y registrar si existe contenido único que deba migrarse.
+- [ ] Completar la revisión semántica de todos los documentos heredados y confirmar cada decisión de conservación, migración o retiro.
 - [ ] Ejecutar markdownlint y las validaciones locales de nomenclatura, metadatos y consistencia documental.
 - [x] Retirar únicamente los documentos heredados sin valor operativo independiente tras consolidar su contenido útil.
 

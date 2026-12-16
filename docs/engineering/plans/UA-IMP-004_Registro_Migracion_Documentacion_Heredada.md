@@ -29,6 +29,7 @@ Los archivos originales permanecen recuperables en el historial Git. Este regist
 | Tema de origen | Documentos heredados evaluados | Destino del conocimiento útil | Disposición |
 | --- | --- | --- | --- |
 | Diseño fundacional y fases 1–4 | `2026-03-14-understand-anything-design.md`; `2026-03-14-phase1-implementation.md`; `2026-03-14-phase2-implementation.md`; `2026-03-14-phase3-implementation.md`; `2026-03-14-phase4-implementation.md` | `UA-ARC-001`, `UA-ARC-006`, `UA-ARC-009`, `UA-ARC-010`, README y documentación portable del plugin. | Retirados: describían el antiguo workspace `packages/*` en la raíz y tareas de creación ya superadas. Los modos de persona y búsqueda semántica se documentan por separado en `UA-ARC-009` y `UA-ARC-012`. |
+| README principal y traducciones heredadas | \`README.md\` en inglés y las ocho traducciones de \`READMEs/\`. | README principal propio en español; \`UA-VAL-003\` y documentación portable del plugin para instalación y compatibilidad. | El README propio ya contiene secciones equivalentes de inicio, plataformas, uso, arquitectura y contribución. Las traducciones se retiraron del árbol y siguen recuperables en Git. La comparación semántica completa de sus contenidos y de las secciones promocionales heredadas queda pendiente antes de declarar que carecen de valor residual. |
 | Sitio web y homepage | `2026-03-15-homepage-design.md`; `2026-03-15-homepage-implementation.md`; `2026-03-29-homepage-update-design.md`; `2026-03-29-homepage-update-impl.md` | `homepage/README.md`, README principal y workflow de publicación actual. | Retirados: los pasos históricos de scaffolding y actualización no son instrucciones operativas vigentes. |
 | Instalación multiplataforma | `2026-03-18-multi-platform-simple-design.md`; `2026-03-18-multi-platform-simple-implementation.md` | `UA-ARC-005`, README principal y contratos/manifiestos actuales del plugin. | Retirados: el diseño simple fue reemplazado por los destinos de instalación y formatos de plugin actuales. |
 | Lenguajes y extractores | `2026-03-21-language-agnostic-design.md`; `2026-03-21-language-agnostic-plan.md`; `2026-04-15-language-extractors-impl.md`; `2026-06-03-language-auto-detection-design.md`; `2026-06-03-language-auto-detection.md` | `UA-ARC-006`. | Retirados tras consolidar el registro de lenguajes, frameworks, idioma de salida y límites de cobertura. |
@@ -40,7 +41,19 @@ Los archivos originales permanecen recuperables en el historial Git. Este regist
 | Integración con Figma | `2026-06-24-understand-figma-foundation-design.md`; `2026-06-24-understand-figma-foundation.md`; `2026-06-24-understand-figma-foundation-design.ko.md` | `UA-ARC-011`. | Retirados tras consolidar autenticación, modelo design, pipeline y visualización. La traducción coreana era duplicada y no aportaba una decisión distinta. |
 | Resultados de benchmark no soportados | `2026-07-17-benchmark-unsupported-outcomes-design.md`; `2026-07-17-benchmark-unsupported-outcomes.md` | `UA-CON-004`, `UA-RUN-001` y `UA-VAL-002`. | Retirados tras consolidar la distinción entre no soportado, omitido, correcto y fallido, además de la guía y la muestra de benchmark. |
 
-## 4. Límites de lo migrado
+## 4. Evaluación específica del plan de fase 1
+
+El archivo \`2026-03-14-phase1-implementation.md\` tenía 2.470 líneas y describía diez tareas para construir el MVP original. La evaluación distingue el conocimiento reutilizable de las instrucciones que ya no corresponden al repositorio:
+
+- **Modelo del grafo:** el plan inicial definía cinco tipos de nodo y un conjunto reducido de relaciones. El contrato vigente amplió el modelo a 27 tipos de nodo y 38 tipos de relación. La estructura actual, sus campos y sus restricciones quedan descritos en \`UA-CON-005\`, a partir de \`packages/core/src/types.ts\` y \`packages/core/src/schema.ts\`.
+- **Persistencia:** la idea de separar el grafo de los datos de análisis permanece; las ubicaciones actuales son \`.ua/\` y, por compatibilidad, \`.understand-anything/\`. El comportamiento vigente se documenta en \`UA-ARC-001\` y en la documentación de operación del plugin.
+- **Análisis estructural y semántico:** la combinación de extracción estructural y análisis con modelos de lenguaje sigue siendo un principio del producto. El registro actual de lenguajes y frameworks, así como sus límites, se describe en \`UA-ARC-006\`.
+- **Dashboard:** la responsabilidad de visualizar y navegar el grafo permanece, pero el scaffolding y las rutas de los componentes del plan inicial no son instrucciones vigentes. La arquitectura actual se describe en \`UA-ARC-009\` y en la documentación portable del plugin.
+- **Scaffolding y comandos:** los pasos que crean \`packages/core\`, \`packages/skill\` y \`packages/dashboard\` en la raíz, junto con los comandos de instalación y commits del plan, se consideran históricos y no deben repetirse.
+
+No se afirma que cada tarea del plan inicial se haya implementado. La implementación actual y sus pruebas son la evidencia; el plan original se conserva en el historial Git.
+
+## 5. Límites de lo migrado
 
 La migración conserva decisiones, contratos y procedimientos que siguen siendo útiles. No conserva literalmente los bloques de código de los planes históricos ni sus instrucciones dirigidas a agentes del repositorio de origen. Los ejemplos que describían rutas `packages/core`, `packages/skill` o `packages/dashboard` en la raíz fueron reemplazados por las rutas actuales bajo `marketplace/plugins/understand-anything/`.
 
