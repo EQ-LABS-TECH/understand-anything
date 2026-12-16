@@ -65,6 +65,7 @@ La clasificación no se deduce únicamente del nombre, idioma o directorio. Debe
 - Se normalizaron a nombres en español los archivos de `UA-ARC-001` a `UA-ARC-004` y `UA-CON-001`; se añadió metadato documental a `UA-CON-001`.
 - Se tradujeron al español el README del plugin y los cinco índices/guías principales de `marketplace/plugins/understand-anything/docs/`.
 - Se restauraron los nueve README heredados al contenido previo a su modificación accidental. Después se revisaron las ocho traducciones de `READMEs/`, se consolidó el contenido útil en el README principal en español y se retiraron las copias traducidas obsoletas.
+- Se migraron los registros de evidencia incremental a `UA-VAL-001` y `UA-CON-002`, y se retiraron los originales en inglés.
 
 Estos cambios no equivalen a la migración completa.
 
@@ -72,7 +73,7 @@ Estos cambios no equivalen a la migración completa.
 
 - [ ] Revisar y adaptar los planes históricos de implementación y especificaciones de `docs/engineering/`.
 - [ ] Evaluar `docs/implementacion/` y separar registros específicos de repositorio de los contratos portables.
-- [ ] Migrar o retirar los documentos de auditoría incremental según su vigencia y evidencia.
+- [x] Migrar los documentos de auditoría incremental a `UA-VAL-001` y `UA-CON-002`; conservar el informe de auditoría como registro histórico y el contrato como referencia vigente.
 - [ ] Revisar los benchmarks y preservar los datos reproducibles que sigan siendo útiles.
 - [x] Adaptar el README principal al proyecto EQ-LABS-TECH y traducir las políticas de contribución, conducta y seguridad; revisar la plantilla de PR.
 - [ ] Revisar la documentación editorial de `homepage/`.

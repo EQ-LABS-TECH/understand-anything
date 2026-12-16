@@ -106,3 +106,5 @@ Los manifiestos de migración, listas de verificación de ramas y registros de c
 - [UA-ARC-003 — Arquitectura del inspector contextual de nodos del grafo](specs/UA-ARC-003_Arquitectura_Inspector_Contextual_Nodos.md)
 - [UA-ARC-004 — Arquitectura del explorador de diferencias y navegación relacional](specs/UA-ARC-004_Arquitectura_Explorador_Diferencias_Navegacion_Relacional.md)
 - [UA-CON-001 — Contrato de filtros y navegación del grafo](specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md)
+- [UA-CON-002 — Contrato de protección de símbolos en análisis incremental](specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md)
+- [UA-VAL-001 — Informe de auditoría de evidencia de código fuente](../validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md)
