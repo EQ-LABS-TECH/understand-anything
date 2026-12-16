@@ -18,13 +18,13 @@ Este plan es un registro de trabajo. No declara completada la migración ni conv
 
 ## 2. Alcance inicial
 
-La inspección del árbol remoto después de la primera migración identificó 111 archivos Markdown (`.md`, `.mdx` y `.mdc`) distribuidos así:
+La inspección del árbol remoto después de la primera migración identificó 112 archivos Markdown (`.md`, `.mdx` y `.mdc`) distribuidos así:
 
 | Área | Archivos | Tratamiento |
 | --- | ---: | --- |
 | Raíz y plantillas de GitHub | 5 | Documentación de gobierno y entrada del proyecto, traducida y alineada. |
 | `READMEs/` | 0 | Las ocho traducciones heredadas se revisaron y retiraron después de consolidar el contenido útil en el README propio en español. |
-| `docs/` fuera de ingeniería | 4 | Procedimiento de benchmark y evidencias UA de validación. |
+| `docs/` fuera de ingeniería | 5 | Procedimiento de benchmark y evidencias UA de validación. |
 | `docs/engineering/` | 22 | Norma, planes UA y especificaciones UA vigentes; 39 planes/especificaciones fechados se retiraron tras consolidar su contenido útil. |
 | `homepage/` | 1 | README técnico del sitio, revisado y en español. |
 | `marketplace/plugins/understand-anything/` | 79 | Documentación portable, 12 agentes, 10 Skills, 24 guías de lenguaje, 10 guías de framework, hook, paquetes y 7 recursos de localización Markdown. |
