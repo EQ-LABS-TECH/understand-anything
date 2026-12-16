@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-002
 title: Plan de auditoría y migración de documentación heredada
-version: 0.2.0
+version: 0.3.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -23,7 +23,7 @@ La inspección del árbol remoto después de la primera migración identificó 1
 | Área | Archivos | Tratamiento |
 | --- | ---: | --- |
 | Raíz y plantillas de GitHub | 5 | Documentación de gobierno y entrada del proyecto, traducida y alineada. |
-| `READMEs/` | 0 | Ocho traducciones heredadas retiradas del árbol actual y recuperables desde el historial Git. La comparación semántica final con el README propio sigue pendiente; no se considera cerrada su evaluación de valor residual. |
+| `READMEs/` | 0 | Las ocho traducciones heredadas se compararon por secciones, referencias y comandos. El contenido útil del Viewer se migró a su README de paquete y las instrucciones vigentes al README raíz en español; no se identificó contenido funcional exclusivo. Las traducciones quedaron retiradas del árbol y recuperables desde el historial Git. |
 | `docs/` fuera de ingeniería | 5 | Procedimiento de benchmark y evidencias UA de validación. |
 | `docs/engineering/` | 23 | Norma, planes UA y especificaciones UA vigentes; 39 planes/especificaciones fechados se retiraron tras consolidar su contenido útil. |
 | `homepage/` | 1 | README técnico del sitio, revisado y en español. |
@@ -64,7 +64,7 @@ La clasificación no se deduce únicamente del nombre, idioma o directorio. Debe
 - Se actualizaron los enlaces del índice de ingeniería para referenciar la norma.
 - Se normalizaron a nombres en español los archivos de `UA-ARC-001` a `UA-ARC-004` y `UA-CON-001`; se añadió metadato documental a `UA-CON-001`.
 - Se tradujeron al español el README del plugin y los cinco índices/guías principales de `marketplace/plugins/understand-anything/docs/`.
-- Se restauraron los nueve README heredados al contenido previo a la modificación accidental. El README raíz se adaptó al proyecto y se redactó en español. Las ocho traducciones se retiraron del árbol actual y siguen recuperables en Git; su comparación semántica completa con el README propio permanece pendiente, por lo que todavía no se declara que carezcan de valor residual.
+- Se restauraron los nueve README heredados al contenido previo a la modificación accidental. El README raíz se adaptó al proyecto y se redactó en español. Se migraron al README propio las instrucciones vigentes de actualización incremental y Git LFS, y al README del Viewer el procedimiento de visualización autónoma. Las ocho traducciones se compararon por secciones, referencias y comandos; no aportaban capacidades funcionales exclusivas y se retiraron del árbol. Los originales permanecen recuperables en Git.
 - Se migraron los registros de evidencia incremental a `UA-VAL-001` y `UA-CON-002`, y se retiraron los originales en inglés.
 - Se migraron el diagnóstico de distribución y el manifiesto de cierre a `UA-ARC-005` y `UA-IMP-003`, respectivamente; se retiraron las rutas heredadas de `docs/implementacion/`.
 - Se consolidaron los diseños y planes fechados de `docs/engineering/` en `UA-IMP-004` y en los documentos UA de arquitectura, contratos, operación y validación; se retiraron 39 archivos históricos del árbol de trabajo sin reescribir el historial Git.
@@ -89,11 +89,11 @@ Estos cambios no equivalen a la migración completa.
 - [x] Identificar y conservar los 14 recursos de localización (7 Markdown y 7 TypeScript) en sus idiomas de destino.
 - [x] Actualizar el inventario a 113 archivos Markdown y alinear los índices de ingeniería, validación y README.
 - [ ] Revisar estáticamente los enlaces relativos y las URL externas en los 113 archivos Markdown, incluido `UA-CON-005`; registrar y corregir cualquier referencia rota o URL sin formato Markdown.
-- [ ] Comparar el contenido completo de los ocho README traducidos heredados con el README propio en español y registrar si existe contenido único que deba migrarse.
-- [ ] Completar la revisión semántica de todos los documentos heredados y confirmar cada decisión de conservación, migración o retiro.
+- [x] Comparar las secciones, referencias y comandos de los ocho README traducidos heredados con el README propio en español; migrar el procedimiento útil del Viewer y descartar enlaces promocionales heredados sin vigencia confirmada.
+- [ ] Completar la revisión semántica de todos los documentos heredados restantes y confirmar cada decisión de conservación, migración o retiro.
 - [ ] Ejecutar markdownlint y las validaciones locales de nomenclatura, metadatos y consistencia documental.
 - [x] Retirar los planes de ingeniería históricos cuya secuencia y estructura dejaron de ser aplicables, tras consolidar su contenido útil.
-- [ ] Resolver la disposición final de los README traducidos heredados después de completar la comparación semántica.
+- [x] Resolver la disposición de los README traducidos heredados: no se identificó contenido funcional exclusivo y se retiraron del árbol actual; los originales permanecen en el historial Git.
 
 - [x] Incorporar UA-VAL-003 como registro de compatibilidad de plataformas de IA y vincularlo desde README y el índice de validación.
 

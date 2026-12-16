@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-004
 title: Registro de migración de diseños y planes heredados
-version: 1.1.0
+version: 1.2.0
 status: accepted
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -29,7 +29,7 @@ Los archivos originales permanecen recuperables en el historial Git. Este regist
 | Tema de origen | Documentos heredados evaluados | Destino del conocimiento útil | Disposición |
 | --- | --- | --- | --- |
 | Diseño fundacional y fases 1–4 | `2026-03-14-understand-anything-design.md`; `2026-03-14-phase1-implementation.md`; `2026-03-14-phase2-implementation.md`; `2026-03-14-phase3-implementation.md`; `2026-03-14-phase4-implementation.md` | `UA-CON-005`, `UA-ARC-001`, `UA-ARC-006`, `UA-ARC-009`, `UA-ARC-010`, README y documentación portable del plugin. | Retirados como planes operativos: describían el antiguo workspace `packages/*` en la raíz y tareas de scaffolding ya superadas. El modelo inicial del grafo se contrastó con Core y se actualizó en `UA-CON-005`; los modos de persona y búsqueda semántica se documentan por separado en `UA-ARC-009` y `UA-ARC-012`. |
-| README principal y traducciones heredadas | `README.md` en inglés y las ocho traducciones de `READMEs/`. | README principal propio en español; `UA-VAL-003` y documentación portable del plugin para instalación y compatibilidad. | El README propio ya contiene secciones equivalentes de inicio, plataformas, uso, arquitectura y contribución. Las traducciones se retiraron del árbol y siguen recuperables en Git. La comparación semántica completa de sus contenidos y de las secciones promocionales heredadas queda pendiente antes de declarar que carecen de valor residual. |
+| README principal y traducciones heredadas | `README.md` en inglés y las ocho traducciones de `READMEs/`. | README principal propio en español; `CONTRIBUTING.md`, `UA-VAL-003` y `marketplace/plugins/understand-anything/packages/viewer/README.md`. | Se conservaron y actualizaron el inicio rápido, la matriz de plataformas, la arquitectura y las instrucciones de contribución. El procedimiento del Viewer, la actualización incremental y Git LFS se migraron a los documentos vigentes. Las ocho traducciones se compararon por secciones, referencias y comandos; no se identificó contenido funcional exclusivo. Se retiraron los enlaces promocionales a dominios heredados y no se mantuvieron el vídeo comunitario ni el gráfico Star History por ser contenido promocional de terceros sin vigencia confirmada. La atribución legal original permanece en `LICENSE`. |
 | Sitio web y homepage | `2026-03-15-homepage-design.md`; `2026-03-15-homepage-implementation.md`; `2026-03-29-homepage-update-design.md`; `2026-03-29-homepage-update-impl.md` | `homepage/README.md`, README principal y workflow de publicación actual. | Retirados: los pasos históricos de scaffolding y actualización no son instrucciones operativas vigentes. |
 | Instalación multiplataforma | `2026-03-18-multi-platform-simple-design.md`; `2026-03-18-multi-platform-simple-implementation.md` | `UA-ARC-005`, README principal y contratos/manifiestos actuales del plugin. | Retirados: el diseño simple fue reemplazado por los destinos de instalación y formatos de plugin actuales. |
 | Lenguajes y extractores | `2026-03-21-language-agnostic-design.md`; `2026-03-21-language-agnostic-plan.md`; `2026-04-15-language-extractors-impl.md`; `2026-06-03-language-auto-detection-design.md`; `2026-06-03-language-auto-detection.md` | `UA-ARC-006`. | Retirados tras consolidar el registro de lenguajes, frameworks, idioma de salida y límites de cobertura. |

@@ -288,7 +288,27 @@ Como referencia, suelen excluirse los datos temporales:
 .ua/diff-overlay.json
 ~~~
 
-Para grafos grandes, evalúa Git LFS según las políticas del repositorio.
+Para mantener el grafo actualizado después de cada commit, ejecuta `/understand --auto-update`. Si prefieres control manual, vuelve a ejecutar `/understand` antes de compartir o publicar el proyecto.
+
+Para grafos grandes, evalúa Git LFS según las políticas del repositorio:
+
+~~~bash
+git lfs install
+git lfs track ".ua/*.json"
+git add .gitattributes .ua/
+~~~
+
+### Abrir el dashboard sin un host de IA
+
+Cuando se publique el paquete npm del Viewer, podrás abrir un grafo generado sin Claude Code, un modelo de lenguaje ni una clave de API:
+
+~~~bash
+npx --yes understand-anything-viewer /ruta/al/proyecto/analizado
+~~~
+
+Viewer requiere Node.js 18 o superior. Sirve el dashboard en modo de solo lectura desde el equipo local, enlazado a `127.0.0.1` y protegido mediante un token de acceso. El proyecto debe contener `.ua/knowledge-graph.json` o el archivo heredado `.understand-anything/knowledge-graph.json`. Los datos no salen del equipo.
+
+Consulta el [README del Viewer](marketplace/plugins/understand-anything/packages/viewer/README.md) para conocer las opciones de distribución y ejecución.
 
 ## Arquitectura técnica
 
@@ -301,7 +321,9 @@ Understand Anything combina:
 - **MCP:** expone capacidades de consulta e integración para clientes compatibles.
 - **Plugin y Skills:** conectan las capacidades con los hosts de agentes.
 
-Los límites y contratos del plugin distribuible se describen en marketplace/plugins/understand-anything/docs/.
+El plugin distribuye agentes especializados para explorar proyectos, analizar archivos, clasificar responsabilidades arquitectónicas, agrupar componentes, construir recorridos y lecciones, revisar grafos, extraer conocimiento de dominio, analizar Figma y ayudar a consultar los resultados. Sus definiciones versionadas se encuentran en `marketplace/plugins/understand-anything/agents/`.
+
+Los límites y contratos del plugin distribuible se describen en [su documentación](marketplace/plugins/understand-anything/docs/).
 
 ## Contribuir
 
