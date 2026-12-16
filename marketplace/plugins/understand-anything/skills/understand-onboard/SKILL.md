@@ -52,17 +52,17 @@ Ignora el directorio de datos seleccionado (.ua/ o .understand-anything/) en las
 
 Ejecuta el diff de commits solo si GRAPH_COMMIT_RAW se resuelve correctamente. Si faltan metadatos o Git no está disponible, informa que la comprobación es de mejor esfuerzo y continúa.
 
-3. **Lee los metadatos del proyecto:** extrae la sección project (nombre, descripción, lenguajes y frameworks).
+1. **Lee los metadatos del proyecto:** extrae la sección project (nombre, descripción, lenguajes y frameworks).
 
-4. **Lee las capas:** obtiene el array layers. Define la arquitectura y estructura la guía.
+2. **Lee las capas:** obtiene el array layers. Define la arquitectura y estructura la guía.
 
-5. **Lee el tour:** obtiene los pasos de recorrido guiado. Utilízalos como ruta de aprendizaje recomendada.
+3. **Lee el tour:** obtiene los pasos de recorrido guiado. Utilízalos como ruta de aprendizaje recomendada.
 
-6. **Lee solo nodos estructurales de nivel archivo:** busca tipos file, config, document, service, pipeline, table, schema, resource y endpoint. Omite funciones y clases para mantener una guía de alto nivel. Extrae name, filePath, summary y complexity.
+4. **Lee solo nodos estructurales de nivel archivo:** busca tipos file, config, document, service, pipeline, table, schema, resource y endpoint. Omite funciones y clases para mantener una guía de alto nivel. Extrae name, filePath, summary y complexity.
 
-7. **Identifica focos de complejidad:** selecciona los nodos de nivel archivo con los valores complexity más altos. Son áreas que las personas nuevas deben abordar con cuidado.
+5. **Identifica focos de complejidad:** selecciona los nodos de nivel archivo con los valores complexity más altos. Son áreas que las personas nuevas deben abordar con cuidado.
 
-8. **Genera la guía** con estas secciones:
+6. **Genera la guía** con estas secciones:
    - **Visión general:** nombre, lenguajes, frameworks y descripción.
    - **Capas de arquitectura:** nombre, descripción y archivos clave.
    - **Conceptos clave:** patrones y decisiones de diseño importantes.
@@ -70,6 +70,6 @@ Ejecuta el diff de commits solo si GRAPH_COMMIT_RAW se resuelve correctamente. S
    - **Mapa de archivos:** función de cada archivo clave, organizado por capa.
    - **Focos de complejidad:** áreas que requieren especial cuidado.
 
-9. Formatea el resultado como Markdown.
-10. Ofrece guardar la guía en docs/UA_ONBOARDING.md del proyecto.
-11. Sugiere que la persona usuaria la integre al repositorio para compartirla con el equipo.
+7. Formatea el resultado como Markdown.
+8. Ofrece guardar la guía en docs/UA_ONBOARDING.md del proyecto.
+9. Sugiere que la persona usuaria la integre al repositorio para compartirla con el equipo.
