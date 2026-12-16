@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-004
 title: Registro de migración de diseños y planes heredados
-version: 1.6.0
+version: 1.7.0
 status: accepted
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -55,6 +55,11 @@ El archivo `2026-03-14-phase1-implementation.md` tenía 2.470 líneas y describ�
 - **Análisis estructural y semántico:** la combinación de extracción estructural y análisis con modelos de lenguaje sigue siendo un principio del producto. El registro actual de lenguajes y frameworks, así como sus límites, se describe en `UA-ARC-006`.
 - **Dashboard:** la responsabilidad de visualizar y navegar el grafo permanece, pero el scaffolding y las rutas de los componentes del plan inicial no son instrucciones vigentes. La arquitectura actual se describe en `UA-ARC-009` y en la documentación portable del plugin.
 - **Scaffolding y comandos:** los pasos que crean `packages/core`, `packages/skill` y `packages/dashboard` en la raíz, junto con los comandos de instalación y commits del plan, se consideran históricos y no deben repetirse.
+
+- **Navegación:** los filtros, las vistas globales Files/Classes/FN/All y la navegación de capas se consolidaron en `UA-CON-001`; el inspector contextual se especifica en `UA-ARC-003`.
+- **Diferencias:** el contrato del Diff Explorer se conserva en `UA-ARC-004`, pero su navegación relacional específica sigue pendiente de implementación y no se declara como capacidad cerrada.
+- **Chat del dashboard:** el Dashboard Chat Panel descrito en fase 2 no se trasladó como capacidad vigente; el árbol actual no contiene un componente `ChatPanel`. La Skill `understand-chat` es una interfaz distinta y no prueba la existencia de ese panel.
+- **Layout:** la propuesta histórica de Dagre fue sustituida por ELK; la documentación vigente está en `UA-ARC-009`.
 
 No se afirma que cada tarea del plan inicial se haya implementado. La implementación actual y sus pruebas son la evidencia; el plan original se conserva en el historial Git.
 

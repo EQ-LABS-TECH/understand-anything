@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-002
 title: Plan de auditoría y migración de documentación heredada
-version: 0.8.0
+version: 0.9.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -67,14 +67,15 @@ La clasificación no se deduce únicamente del nombre, idioma o directorio. Debe
 - Se restauraron los nueve README heredados al contenido previo a la modificación accidental. El README raíz se adaptó al proyecto y se redactó en español. Se migraron al README propio las instrucciones vigentes de actualización incremental y Git LFS, y al README del Viewer el procedimiento de visualización autónoma. Las ocho traducciones se compararon por secciones, referencias y comandos; no aportaban capacidades funcionales exclusivas y se retiraron del árbol. Los originales permanecen recuperables en Git.
 - Se migraron los registros de evidencia incremental a `UA-VAL-001` y `UA-CON-002`, y se retiraron los originales en inglés.
 - Se migraron el diagnóstico de distribución y el manifiesto de cierre a `UA-ARC-005` y `UA-IMP-003`, respectivamente; se retiraron las rutas heredadas de `docs/implementacion/`.
-- Se consolidaron los diseños y planes fechados de `docs/engineering/` en `UA-IMP-004` y en los documentos UA de arquitectura, contratos, operación y validación; se retiraron 39 archivos históricos del árbol de trabajo sin reescribir el historial Git.
+- Se consolidaron los 39 planes y especificaciones fechados de `docs/engineering/` en `UA-IMP-004` y en los documentos UA de arquitectura, contratos, operación y validación; se retiraron del árbol actual sin reescribir el historial Git.
+- Se reconciliaron las 59 rutas Markdown retiradas frente a la línea base, incluyendo 12 documentos UA/de implementación/incrementales/benchmark y ocho traducciones heredadas del README.
 - Se evaluó el plan fundacional de fase 1 y se migró el contrato vigente del grafo a `UA-CON-005`, contrastándolo con `types.ts` y `schema.ts` de Core. Las instrucciones de scaffolding de la estructura antigua se mantienen como referencia histórica.
 
 - Se creó `UA-VAL-003` con la matriz de compatibilidad de plataformas de IA, los resultados comprobados de Claude Code y Copilot CLI, las limitaciones de Devin y las verificaciones pendientes. Se vinculó desde README y los índices de validación e ingeniería.
 
-Estos cambios no equivalen a la migración completa.
+La migración de contenido y estructura de los documentos heredados está consolidada. El cierre documental permanece pendiente de la revisión de URL externas, la validación local con markdownlint y la resolución separada del manifiesto de marketplace de OpenAI.
 
-## 7. Reconciliación del inventario histórico
+## 6. Reconciliación del inventario histórico
 
 La comparación de árboles Git entre la línea base `4e3bc9cc0704b4bf59ee2c22c3a2a7f0138a592b` y la rama actual identificó:
 
@@ -86,7 +87,7 @@ La comparación de árboles Git entre la línea base `4e3bc9cc0704b4bf59ee2c22c3
 
 El inventario actual conserva siete recursos Markdown de localización en otros idiomas porque son contenido funcional de las Skills; no son documentación normativa del repositorio.
 
-## 6. Pendientes de auditoría
+## 7. Pendientes de auditoría
 
 - [x] Auditar los planes y diseños históricos de `docs/engineering/`, consolidar su conocimiento vigente en documentos UA y retirar las instrucciones obsoletas. La trazabilidad y disposición constan en `UA-IMP-004`.
 - [x] Evaluar `docs/implementacion/`; migrar el contrato de distribución a `UA-ARC-005` y el manifiesto de cierre a `UA-IMP-003`.
@@ -95,25 +96,26 @@ El inventario actual conserva siete recursos Markdown de localización en otros 
 - [x] Adaptar el README principal al proyecto EQ-LABS-TECH y traducir las políticas de contribución, conducta y seguridad; revisar la plantilla de PR.
 - [x] Revisar la documentación editorial de `homepage/`.
 - [x] Realizar la traducción inicial de los 12 agentes y las 10 Skills, incluida la orquestación principal.
-- [ ] Completar la revisión final de idioma y metadatos de los 12 agentes y las 10 Skills; se detectó una descripción en inglés en `skills/repository-guide/SKILL.md` y se corrigió en esta iteración.
+- [x] Revisar el idioma y los metadatos de los 12 agentes y las 10 Skills; se corrigió la descripción en inglés de `skills/repository-guide/SKILL.md` y el barrido completo no detectó otra prosa inglesa fuera de los recursos de localización.
 - [x] Traducir las 24 guías de lenguajes y las 10 guías de frameworks.
 - [x] Traducir y revisar los 8 README/guías técnicas de paquetes y el hook automático.
 - [x] Identificar y conservar los 14 recursos de localización (7 Markdown y 7 TypeScript) en sus idiomas de destino.
 - [x] Actualizar el inventario a 113 archivos Markdown y alinear los índices de ingeniería, validación y README.
 - [x] Comprobar los enlaces relativos de los 113 archivos Markdown; no se encontraron destinos internos inexistentes.
-- [x] Comprobar que el identificador del frontmatter coincide con el nombre de archivo en los 29 documentos UA; no se encontraron discrepancias.
+- [x] Comprobar que el identificador del frontmatter coincide con el nombre de archivo en los 26 documentos UA; no se encontraron discrepancias.
 - [x] Ejecutar un barrido automatizado de idioma sobre los 113 archivos; las únicas piezas en otros idiomas son los siete recursos de localización, que son activos funcionales.
 - [ ] Revisar vigencia, redirecciones y validez de todas las URL externas; la evidencia oficial de plataformas se registró en `UA-VAL-003`.
 - [x] Comparar las secciones, referencias y comandos de los ocho README traducidos heredados con el README propio en español; migrar el procedimiento útil del Viewer y descartar enlaces promocionales heredados sin vigencia confirmada.
 - [ ] Corregir `.agents/plugins/marketplace.json` con `policy.installation`, `policy.authentication` y `category`, y validar la instalación desde ChatGPT Desktop y Codex CLI.
-- [ ] Completar la revisión semántica de todos los documentos heredados restantes y confirmar cada decisión de conservación, migración o retiro.
-- [ ] Ejecutar markdownlint y las validaciones locales de nomenclatura, metadatos y consistencia documental.
+- [x] Reconciliar las 59 rutas Markdown heredadas y confirmar la disposición individual o agrupada de cada una en `UA-IMP-004`; no quedan rutas heredadas sin decisión.
+- [x] Verificar nomenclatura UA y correspondencia entre identificador y nombre de archivo en los 26 documentos UA.
+- [ ] Ejecutar `pnpm lint:md` y las validaciones locales de consistencia documental.
 - [x] Retirar los planes de ingeniería históricos cuya secuencia y estructura dejaron de ser aplicables, tras consolidar su contenido útil.
 - [x] Resolver la disposición de los README traducidos heredados: no se identificó contenido funcional exclusivo y se retiraron del árbol actual; los originales permanecen en el historial Git.
 
 - [x] Incorporar UA-VAL-003 como registro de compatibilidad de plataformas de IA y vincularlo desde README y el índice de validación.
 
-## 7. Criterio de cierre
+## 8. Criterio de cierre
 
 La migración solo se considera terminada cuando todos los archivos del inventario tienen una decisión documentada, todo conocimiento vigente está migrado a documentos UA en español, los índices y referencias son correctos, los recursos de localización necesarios están identificados y las validaciones documentales han finalizado sin errores conocidos.
 
