@@ -94,7 +94,7 @@ Utiliza mensajes breves y descriptivos, preferiblemente con estos prefijos:
 - Para cambios en instaladores, valida los sistemas operativos y destinos afectados; las pruebas estáticas no sustituyen una instalación real.
 - Para cambios documentales, valida Markdown, nomenclatura, metadatos y enlaces.
 
-El benchmark de repositorios grandes está descrito en docs/benchmarks/large-monorepo.md. Utilízalo cuando el cambio requiera evidencia de escala, duración o memoria que no pueda obtenerse con fixtures de CI.
+El benchmark de repositorios grandes está descrito en docs/benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md. Utilízalo cuando el cambio requiera evidencia de escala, duración o memoria que no pueda obtenerse con fixtures de CI.
 
 ## Estilo de código
 
