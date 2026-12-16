@@ -225,8 +225,7 @@ Cursor загружает локальные плагины из `~/.cursor/plug
 ### Copilot CLI
 
 ```bash
-copilot plugin marketplace add EQ-LABS-TECH/understand-anything
-copilot plugin install understand-anything@understand-anything
+copilot plugin install EQ-LABS-TECH/understand-anything
 ```
 
 ### Kiro CLI / IDE
@@ -275,7 +274,7 @@ curl -fsSL https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/ma
 | Продукт | Среда | Статус | Способ установки |
 |---|---|---|---|
 | Copilot | VS Code | Поддерживается | Установка из корня репозитория |
-| Copilot | Copilot CLI | Поддерживается | Plugin install | Marketplace: `understand-anything@understand-anything` 
+| Copilot | Copilot CLI | Поддерживается | Plugin install |
 
 #### Другие поддерживаемые платформы
 

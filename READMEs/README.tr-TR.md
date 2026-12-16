@@ -225,8 +225,7 @@ Tüm projelerde kullanılabilen kişisel skill'ler için yukarıdaki `install.sh
 ### Copilot CLI
 
 ```bash
-copilot plugin marketplace add EQ-LABS-TECH/understand-anything
-copilot plugin install understand-anything@understand-anything
+copilot plugin install EQ-LABS-TECH/understand-anything
 ```
 
 ### Kiro CLI / IDE
@@ -275,7 +274,7 @@ Tüm projelerde kullanmak için kişisel beceri olarak kurmak istersen yukarıda
 | Ürün | Ortam | Durum | Kurulum Yöntemi |
 |---|---|---|---|
 | Copilot | VS Code | Destekleniyor | Depo kökünden yükle |
-| Copilot | Copilot CLI | Destekleniyor | Plugin install | Marketplace: `understand-anything@understand-anything` 
+| Copilot | Copilot CLI | Destekleniyor | Plugin install |
 
 #### Diğer desteklenen platformlar
 
