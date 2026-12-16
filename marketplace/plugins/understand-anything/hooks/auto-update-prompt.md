@@ -23,7 +23,7 @@ Actualiza incrementalmente el grafo de conocimiento después de un commit. No so
      "$LAST_COMMIT_HASH"
    ~~~
 
-   El helper es la fuente de verdad para git diff --name-status -z, renombrados, espacios, normalización POSIX, reglas actuales de exploración/exclusión, fingerprints estructurales, artefactos generados y actualización selectiva del mapa de imports. No reconstruyas ni filtres sus decisiones. Un commit compuesto únicamente por artefactos generados es un caso generated-artifact-only: no reescribas metadatos ni avances la línea base. Los commits que solo cambian artefactos generados no reescriben meta.json ni avanzan la línea base.
+   El helper es la fuente de verdad para git diff --name-status -z, renombrados, espacios, normalización POSIX, reglas actuales de exploración/exclusión, fingerprints estructurales, artefactos generados y actualización selectiva del mapa de imports. No reconstruyas ni filtres sus decisiones. Un commit compuesto únicamente por artefactos generados es un caso generated-artifact-only: no reescribas metadatos ni avances la línea base. Los commits que solo cambian artefactos generados: no reescribas meta.json ni avances la línea base.
 6. Lee UA_DIR/intermediate/incremental-plan.json.
 
    | Acción | Comportamiento requerido |
@@ -71,7 +71,7 @@ La fusión también conserva candidatos de aristas normalizados con extremos pen
 
 Los descriptores actuales de extremos tienen prioridad sobre los alias de la línea base cuando se reutilizan IDs. Durante la reparación, las aristas entrantes se difieren fuera del lote retenido hasta que las identidades originales HEAD se relacionan con los nodos de reemplazo. Así se evita que un ID reutilizado conecte una referencia antigua con otro símbolo.
 
-Si el informe contiene unresolvedFiles, permite como máximo un único reintento de reparación dirigida por ejecución y prepara el reintento:
+Si el informe contiene unresolvedFiles, permite como máximo un único reintento de reparación dirigida por ejecución. Una reparación dirigida como máximo por ejecución y prepara el reintento:
 
 ~~~bash
 node "$PLUGIN_ROOT/skills/understand/prepare-symbol-retry.mjs" "$PROJECT_ROOT"
