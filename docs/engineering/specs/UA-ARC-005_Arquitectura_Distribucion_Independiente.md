@@ -1,7 +1,7 @@
 ---
 id: UA-ARC-005
 title: Arquitectura de distribución independiente
-version: 1.2.0
+version: 1.3.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-04

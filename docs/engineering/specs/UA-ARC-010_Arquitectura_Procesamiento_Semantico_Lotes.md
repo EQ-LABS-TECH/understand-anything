@@ -1,7 +1,7 @@
 ---
 id: UA-ARC-010
 title: Arquitectura de procesamiento semántico por lotes
-version: 1.0.0
+version: 1.1.0
 status: accepted
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -75,6 +75,16 @@ El benchmark determinista puede ejecutar el cálculo de lotes fuera del director
 - Una advertencia por archivo no debe abortar el proceso completo si puede aislarse.
 - Los errores de integridad del grafo deben quedar visibles y bloquear la publicación cuando corresponda.
 - Los resultados parciales no deben reemplazar el grafo publicado hasta completar la validación final.
+
+### 8.1. Revisión opcional del grafo
+
+La Skill `understand` ejecuta siempre la validación determinista integrada. La opción `--review` añade el despacho del agente `graph-reviewer`; sin esa opción, no se ejecuta ese agente. La revisión semántica de ensamblado mediante `assemble-reviewer` es una fase distinta y no debe confundirse con el revisor opcional.
+
+### 8.2. Control del contexto
+
+`batchImportData` es la fuente autoritativa para las aristas `imports`; el agente no debe volver a resolver esas rutas leyendo el código. `neighborMap` aporta contexto de símbolos y relaciones que cruzan límites de lote, sin convertir candidatos ambiguos en identidades confirmadas.
+
+Los tamaños de lote, umbrales de división, concurrencia y estimaciones de ahorro de tokens son parámetros internos dependientes de la versión y del repositorio. Las estimaciones históricas medidas sobre una muestra concreta no constituyen garantías de rendimiento para otros proyectos.
 
 ## 9. Fuentes de implementación y pruebas
 

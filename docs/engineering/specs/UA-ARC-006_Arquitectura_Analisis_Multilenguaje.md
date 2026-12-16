@@ -1,7 +1,7 @@
 ---
 id: UA-ARC-006
 title: Arquitectura de análisis multilenguaje
-version: 1.0.0
+version: 1.1.0
 status: accepted
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -49,6 +49,10 @@ La detección de framework complementa la detección de lenguaje; no la sustituy
 
 ## 5. Análisis estructural y degradación
 
+El despacho estructural se separa del registro de lenguaje. `PluginRegistry` selecciona extractores específicos desde `packages/core/src/plugins/extractors/` y parsers deterministas para formatos no-code desde `packages/core/src/plugins/parsers/`. El registro de lenguaje aporta la configuración y el contexto; no implica que exista un extractor completo.
+
+La implementación vigente contiene extractores específicos para TypeScript, Python, Go, Rust, Java, Ruby, PHP, C++, C#, Dart, Kotlin, Scala y Swift. Los parsers no-code cubren, entre otros, Dockerfile, ENV, GraphQL, JSON, Makefile, Markdown, Protobuf, shell, SQL, Terraform, TOML y YAML. Las listas ejecutables se mantienen en los índices de cada directorio y no deben duplicarse como catálogos cerrados en este documento.
+
 Tree-sitter se utiliza cuando la configuración del lenguaje declara una gramática compatible. La propiedad treeSitter es opcional; por tanto, disponer de LanguageConfig no implica disponer de parser estructural.
 
 Cuando no existe una configuración o parser estructural aplicable, el flujo puede conservar el análisis semántico y la representación del archivo, pero debe indicar la limitación correspondiente. La ausencia de parser no debe presentarse como análisis estructural completo.
@@ -94,6 +98,8 @@ No se debe ampliar la lista de cobertura por la sola existencia de una gramátic
 ## 9. Fuentes de implementación y pruebas
 
 - Configuraciones y registros: packages/core/src/languages/.
+- Despacho de extractores: packages/core/src/plugins/registry.ts y packages/core/src/plugins/extractors/.
+- Parsers no-code: packages/core/src/plugins/parsers/.
 - Lecciones de lenguaje: packages/core/src/analyzer/language-lesson.ts.
 - Resolución de idioma de salida: skills/understand/SKILL.md.
 - Pruebas de registro: packages/core/src/__tests__/language-registry.test.ts.

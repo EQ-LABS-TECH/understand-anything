@@ -1,7 +1,7 @@
 ---
 id: UA-CON-005
 title: Contrato del esquema del grafo de conocimiento
-version: 0.1.0
+version: 0.2.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -104,7 +104,7 @@ Los nodos pueden incorporar metadatos de clasificación:
 - `classificationOverride`: indica una anulación explícita.
 - `testContext`: `unit`, `integration`, `e2e`, `other` o `unknown`.
 
-La categoría arquitectónica y el contexto de pruebas son dimensiones independientes.
+La categoría arquitectónica y el contexto de pruebas son dimensiones independientes. La semántica, precedencia y herencia de estos campos se especifica en [UA-CON-006 — Contrato de clasificación arquitectónica portable](UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md).
 
 ## 6. Relaciones
 
