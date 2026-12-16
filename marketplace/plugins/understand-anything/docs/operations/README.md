@@ -1,32 +1,32 @@
-# Operations
+# Operación
 
-## Analyze a project
+## Analizar un proyecto
 
-Use the skill entry points shipped under `skills/` to run analysis and related capabilities. Invocation prefixes and available commands depend on the host platform; follow the host's discovery behavior and the skill instructions installed with the plugin.
+Utiliza los puntos de entrada de Skills distribuidos en `skills/` para ejecutar análisis y capacidades relacionadas. Los prefijos de invocación y comandos disponibles dependen de la plataforma anfitriona; sigue el mecanismo de descubrimiento del host y las instrucciones de la Skill instalada.
 
-## Generated data
+## Datos generados
 
-Analysis data is stored in the target project:
+Los datos del análisis se almacenan en el proyecto de destino:
 
-- Default: `.ua/`.
-- Legacy compatibility: `.understand-anything/`, when that directory already exists.
+- Predeterminado: `.ua/`.
+- Compatibilidad heredada: `.understand-anything/`, cuando ese directorio ya existe.
 
-The generated graph and related project artifacts are not part of the plugin installation. Apply the target project's own version-control and data-retention policies to them.
+El grafo generado y los artefactos relacionados con el proyecto no forman parte de la instalación del plugin. Aplica las políticas de control de versiones y retención de datos del proyecto de destino.
 
-## Incremental analysis
+## Análisis incremental
 
-The analysis workflow supports incremental updates. Use the skill's documented command options for full or scoped analysis; do not assume that every host exposes identical invocation syntax.
+El flujo de análisis admite actualizaciones incrementales. Utiliza las opciones de comando documentadas por la Skill para ejecutar análisis completos o acotados; no presupongas que todos los hosts exponen una sintaxis de invocación idéntica.
 
-## Dashboard and integrations
+## Dashboard e integraciones
 
-Dashboard, viewer, and MCP capabilities are supplied by the packages and skills included in the installed version. Their exact availability depends on the package and host integration shipped with that version.
+Las capacidades de dashboard, viewer y MCP se proporcionan mediante los paquetes y Skills incluidos en la versión instalada. Su disponibilidad exacta depende del paquete y de la integración con el host distribuidos en esa versión.
 
-## Troubleshooting
+## Diagnóstico
 
-1. Confirm that the host has discovered the intended plugin installation.
-2. Confirm that the relevant skill or capability is available in that host.
-3. Check the host's runtime requirements and the plugin's declared Node.js requirement.
-4. Confirm that the target project is writable and that its data directory is available.
-5. Inspect host logs and the plugin's own diagnostics before changing generated data.
+1. Confirma que el host haya descubierto la instalación de plugin prevista.
+2. Confirma que la Skill o capacidad correspondiente esté disponible en ese host.
+3. Comprueba los requisitos de ejecución del host y el requisito de Node.js declarado por el plugin.
+4. Confirma que el proyecto de destino permita escritura y que su directorio de datos esté disponible.
+5. Inspecciona los registros del host y los diagnósticos del plugin antes de modificar los datos generados.
 
-Do not delete project data or plugin caches as a first troubleshooting step. Preserve the generated graph when diagnosing analysis or dashboard failures.
+No elimines datos del proyecto ni cachés del plugin como primera medida de diagnóstico. Conserva el grafo generado mientras investigas fallos de análisis o del dashboard.

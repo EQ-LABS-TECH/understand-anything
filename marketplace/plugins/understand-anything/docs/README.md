@@ -1,24 +1,24 @@
-# Understand Anything plugin documentation
+# Documentación del plugin Understand Anything
 
-This documentation is part of the distributable plugin. It must remain usable when the plugin is copied, installed, vendored, or integrated into a different repository.
+Esta documentación forma parte del plugin distribuible. Debe seguir siendo utilizable cuando el plugin se copie, instale, incluya como dependencia o integre en otro repositorio.
 
-## Documentation map
+## Índice documental
 
-- [Architecture](architecture/README.md): plugin composition, runtime boundaries, and data ownership.
-- [Contracts](contracts/README.md): manifests, package interfaces, skills, hooks, and compatibility expectations.
-- [Installation](installation/README.md): plugin-root identification and host installation entry points.
-- [Operations](operations/README.md): normal use, generated project data, updates, and troubleshooting.
-- [Development](development/README.md): prerequisites, workspace commands, tests, and contribution workflow.
+- [Arquitectura](architecture/README.md): composición del plugin, límites de ejecución y propiedad de los datos.
+- [Contratos](contracts/README.md): manifiestos, interfaces de paquetes, Skills, hooks y compatibilidad.
+- [Instalación](installation/README.md): identificación de la raíz del plugin y puntos de entrada por host.
+- [Operación](operations/README.md): uso habitual, datos generados, actualizaciones y diagnóstico.
+- [Desarrollo](development/README.md): requisitos previos, comandos del workspace, pruebas y contribución.
 
-## Portability rules
+## Reglas de portabilidad
 
-- Treat the directory containing this file as `{PLUGIN_ROOT}`.
-- Resolve all paths in this documentation relative to `{PLUGIN_ROOT}`, unless a command explicitly changes directory.
-- Do not assume the plugin is located under a particular marketplace, monorepo, organization, or repository.
-- Do not use files outside `{PLUGIN_ROOT}` as prerequisites for installing, configuring, using, or developing the plugin.
-- Keep repository-wide policies, release governance, deployment infrastructure, benchmarks, and project history in the containing project's documentation.
-- Keep this documentation aligned with the manifests, package scripts, skills, hooks, and source code shipped in this directory.
+- El directorio que contiene este archivo representa `{PLUGIN_ROOT}`.
+- Resuelve las rutas de esta documentación con respecto a `{PLUGIN_ROOT}), salvo que un comando cambie explícitamente de directorio.
+- No presupongas que el plugin está ubicado en un marketplace, monorepo, organización o repositorio específico.
+- No utilices archivos externos a `{PLUGIN_ROOT}` como requisitos para instalar, configurar, utilizar o desarrollar el plugin.
+- Mantén las políticas globales del repositorio, la gobernanza de versiones, la infraestructura de despliegue, los benchmarks y el historial del proyecto en la documentación del repositorio contenedor.
+- Mantén estas páginas alineadas con los manifiestos, scripts de paquetes, Skills, hooks y código distribuido.
 
-## Source of truth
+## Fuente de verdad
 
-Implementation and manifests are authoritative for actual behavior. If this documentation conflicts with the shipped files, follow the implementation and update the relevant page in the same change.
+La implementación y los manifiestos determinan el comportamiento real. Si esta documentación contradice los archivos distribuidos, prevalecen estos últimos y la página correspondiente debe actualizarse en el mismo cambio.

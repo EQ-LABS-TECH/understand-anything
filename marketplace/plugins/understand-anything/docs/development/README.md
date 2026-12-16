@@ -1,25 +1,25 @@
-# Development
+# Desarrollo
 
-Run development commands from `{PLUGIN_ROOT}), the directory containing this documentation's parent-level `package.json`.
+Ejecuta los comandos de desarrollo desde `{PLUGIN_ROOT}`, el directorio que contiene el `package.json` situado en la raíz del plugin.
 
-## Prerequisites
+## Requisitos previos
 
-The current workspace declares:
+El workspace declara actualmente:
 
 - Node.js `>=22`.
-- pnpm `10.6.2` (see the `packageManager` field in `package.json`).
+- pnpm `10.6.2` (consulta el campo `packageManager` de `package.json`).
 
-Use the versions declared by the checked-out manifests rather than relying on globally installed, unpinned tools.
+Utiliza las versiones declaradas en los manifiestos versionados; no dependas de herramientas globales sin versión fijada.
 
-## Install dependencies
+## Instalación de dependencias
 
 ```bash
 pnpm install
 ```
 
-## Workspace commands
+## Comandos del workspace
 
-The root package scripts define these supported aggregate commands:
+Los scripts del paquete raíz definen estos comandos agregados:
 
 ```bash
 pnpm run build
@@ -27,19 +27,19 @@ pnpm test
 pnpm run validate
 ```
 
-- `build` builds workspace packages and compiles the plugin TypeScript entry point.
-- `test` runs package tests and the plugin-level Vitest suite.
-- `validate` runs the aggregate build and test workflow.
+- `build` compila los paquetes del workspace y el punto de entrada TypeScript del plugin.
+- `test` ejecuta las pruebas de los paquetes y la suite Vitest del plugin.
+- `validate` ejecuta el flujo agregado de compilación y pruebas.
 
-For package-specific commands, inspect that package's `package.json`; do not assume every package exposes the same scripts.
+Para comandos específicos de un paquete, consulta su propio `package.json`; no presupongas que todos los paquetes exponen los mismos scripts.
 
-## Tests and changes
+## Pruebas y cambios
 
-- Keep plugin-specific tests under `tests/` or alongside the package they verify, according to the existing package convention.
-- Update tests when changing manifests, package exports, skills, hooks, or host integrations.
-- Validate relative paths from the plugin root so the plugin remains relocatable.
-- Do not add dependencies on files, scripts, or configuration that exist only in the containing repository.
+- Mantén las pruebas específicas del plugin en `tests/` o junto al paquete que verifican, de acuerdo con la convención existente.
+- Actualiza las pruebas cuando cambies manifiestos, exportaciones, Skills, hooks o integraciones con hosts.
+- Valida las rutas relativas desde la raíz del plugin para conservar su capacidad de reubicación.
+- No añadas dependencias de archivos, scripts o configuraciones que solo existan en el repositorio contenedor.
 
-## Scope boundary
+## Límite de alcance
 
-This page covers development of the distributable plugin. Repository-wide CI, benchmark harnesses, website deployment, release governance, and project-level migration records belong to the containing project's documentation.
+Esta página cubre el desarrollo del plugin distribuible. La CI global del repositorio, los harnesses de benchmark, el despliegue del sitio web, la gobernanza de versiones y los registros de migración del proyecto pertenecen a la documentación del repositorio contenedor.

@@ -1,36 +1,36 @@
-# Architecture
+# Arquitectura
 
-This page documents the plugin as a portable unit. It describes boundaries rather than prescribing the structure of the repository that hosts it.
+Esta página documenta el plugin como una unidad portable. Describe sus límites sin imponer una estructura al repositorio que lo aloja.
 
-## Plugin composition
+## Composición del plugin
 
-The plugin root contains the distributable manifests and the resources consumed by supported agent hosts. Its current source layout includes:
+La raíz del plugin contiene los manifiestos distribuibles y los recursos consumidos por los hosts de agentes compatibles. La estructura actual incluye:
 
-- `agents/`: agent definitions.
-- `hooks/` and `hooks.json`: lifecycle hook implementation and registration.
-- `skills/`: user-facing skill definitions and their supporting knowledge.
-- `src/`: plugin-level source.
-- `packages/`: independently scoped implementation packages.
-- `scripts/`: plugin-scoped development and release helpers.
-- `tests/`: plugin-scoped automated tests.
-- Host manifests such as `.claude-plugin/`, `.cursor-plugin/`, `.copilot-plugin/`, and `.devin-plugin/`, where present.
+- `agents/`: definiciones de agentes.
+- `hooks/` y `hooks.json`: implementación y registro de hooks del ciclo de vida.
+- `skills/`: definiciones de Skills orientadas al usuario y sus recursos de conocimiento.
+- `src/`: código fuente propio del plugin.
+- `packages/`: paquetes de implementación con límites independientes.
+- `scripts/`: utilidades de desarrollo y publicación del plugin.
+- `tests/`: pruebas automatizadas del plugin.
+- Manifiestos de host como `.claude-plugin/`, `.cursor-plugin/`, `.copilot-plugin/` y `.devin-plugin/`, cuando estén presentes.
 
-The exact inventory is defined by the checked-out plugin tree, not by this list.
+El inventario exacto lo determina el árbol del plugin de la versión consultada, no esta lista.
 
-## Runtime boundaries
+## Límites de ejecución
 
-The plugin provides agent-facing capabilities and delegates reusable implementation to its packages. Host-specific manifests and integration metadata describe how a platform discovers those capabilities. Do not assume that every host supports every resource type.
+El plugin expone capacidades para agentes y delega la implementación reutilizable en sus paquetes. Los manifiestos y metadatos específicos de cada host describen cómo una plataforma descubre esas capacidades. No presupongas que todos los hosts admiten todos los tipos de recursos.
 
-## Project data ownership
+## Propiedad de los datos del proyecto
 
-Analysis output belongs to the project being analyzed, not to the installed plugin directory. The default data directory is `.ua/`; projects that already use the legacy `.understand-anything/` directory continue to use it.
+Los resultados del análisis pertenecen al proyecto analizado, no al directorio de instalación del plugin. El directorio de datos predeterminado es `.ua/`; los proyectos que ya utilizan el directorio heredado `.understand-anything/` continúan utilizándolo.
 
-Do not place generated project graphs, caches, credentials, or user configuration inside the distributable plugin source.
+No almacenes grafos generados, cachés, credenciales ni configuración del usuario dentro del código distribuible del plugin.
 
-## Dependency direction
+## Dirección de dependencias
 
-Keep host integration at the plugin boundary. Reusable analysis and visualization behavior belongs in the relevant package; skills and agents should consume supported package/runtime interfaces rather than duplicate implementation.
+Mantén la integración con los hosts en el límite del plugin. El comportamiento reutilizable de análisis y visualización pertenece al paquete correspondiente; las Skills y los agentes deben consumir interfaces de paquetes compatibles en lugar de duplicar su implementación.
 
-## Portability requirement
+## Requisito de portabilidad
 
-All paths, examples, and integration assumptions must work when `{PLUGIN_ROOT}` is placed in an arbitrary host repository or installed through a supported platform. Repository-wide CI, website deployment, and release governance are outside this plugin architecture.
+Todas las rutas, ejemplos y supuestos de integración deben funcionar cuando `{PLUGIN_ROOT}` se ubique en cualquier repositorio anfitrión o se instale mediante una plataforma compatible. La CI global del repositorio, el despliegue del sitio web y la gobernanza de versiones quedan fuera de la arquitectura del plugin.
