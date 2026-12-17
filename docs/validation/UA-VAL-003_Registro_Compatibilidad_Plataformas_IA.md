@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.3.3
+version: 1.3.4
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -27,7 +27,7 @@ Conservar los resultados de la primera pasada de compatibilidad de Understand An
 | Proveedor | Plataforma / entorno | Resultado de la primera pasada | Estado |
 | --- | --- | --- | --- |
 | OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. El catálogo `.agents/plugins/marketplace.json` declara `policy.installation`, `policy.authentication: ON_INSTALL` y `category`. El usuario confirmó que utiliza el plan Free; no se pudo verificar el acceso a Work en su cuenta. | No verificable por limitación de acceso del plan; no clasificar como incompatibilidad del plugin. |
-| OpenAI | Codex CLI | Codex CLI 0.178.0 instalado en Windows. Se registró el marketplace `EQ-LABS-TECH/understand-anything` en la rama `feat/diff-explorer-filters`; tras corregir la ruta del plugin a `./marketplace/plugins/understand-anything`, Codex actualizó el marketplace sin errores y descubrió `understand-anything@understand-anything` v2.9.8. La instalación terminó correctamente y `plugin list --json` confirmó `installed: true` y `enabled: true`. Se comprobaron las 10 Skills del plugin en la caché instalada. El plugin no contiene `mcp.json` ni se encontró configuración MCP propia; los servidores mostrados por `codex mcp list` pertenecen al entorno Codex y no se atribuyen al plugin. | Parcial: marketplace, descubrimiento, instalación y Skills validados; invocación funcional de una Skill pendiente. |
+| OpenAI | Codex CLI | Codex CLI 0.178.0 instalado en Windows. Se registró el marketplace `EQ-LABS-TECH/understand-anything` en la rama `feat/diff-explorer-filters`; tras corregir la ruta del plugin a `./marketplace/plugins/understand-anything`, Codex actualizó el marketplace sin errores y descubrió `understand-anything@understand-anything` v2.9.8. La instalación terminó correctamente y `plugin list --json` confirmó `installed: true` y `enabled: true`. Se comprobaron las 10 Skills del plugin en la caché instalada. El plugin no contiene `mcp.json` ni se encontró configuración MCP propia; los servidores mostrados por `codex mcp list` pertenecen al entorno Codex y no se atribuyen al plugin. Se intentó invocar `$understand-anything:understand`; el modelo inicial `gpt-6.1-sol` no era compatible con autenticación mediante cuenta ChatGPT. Codex cambió a `gpt-6-luna medium`, pero bloqueó la ejecución por cuota mensual Free agotada (0 % restante; restablecimiento indicado: 2026-12-27 09:56). La Skill no llegó a ejecutarse. | Parcial: marketplace, descubrimiento, instalación y Skills validados; ejecución funcional pendiente por límite de uso de la cuenta, no por fallo demostrado del plugin. |
 | Google | Gemini CLI | La documentación reconoce ~/.gemini/skills/ y la ubicación interoperable ~/.agents/skills/ como destinos globales. | Documentado; prueba de instalación pendiente. |
 | Google | Antigravity App, CLI e IDE | ~/.gemini/config/skills/ es una ubicación global compartida por App, CLI e IDE; también reconoce ~/.agents/skills/ como ubicación interoperable. | Documentado; prueba de instalación pendiente. |
 | xAI | Grok Build — Agents Window | Reconoce el manifiesto .cursor-plugin/plugin.json y descubre Skills desde .agents/skills/ y .cursor/skills/, incluidas las ubicaciones globales. | Documentado; prueba de instalación pendiente. |
@@ -98,7 +98,7 @@ Evidencia observada:
 8. La carpeta `skills` de la instalación contiene las 10 Skills: `repository-guide`, `understand`, `understand-chat`, `understand-dashboard`, `understand-diff`, `understand-domain`, `understand-explain`, `understand-figma`, `understand-knowledge` y `understand-onboard`.
 9. No se encontró `mcp.json` ni `config.toml` dentro del plugin instalado. La salida de `codex mcp list` mostró servidores propios del entorno Codex; no se consideran evidencia de servidores MCP aportados por Understand Anything.
 
-Conclusión: marketplace, descubrimiento, instalación y presencia de las 10 Skills comprobados en Codex CLI 0.178.0 sobre Windows. La invocación funcional de una Skill todavía no se ha probado. No se atribuye al plugin la configuración MCP integrada de Codex.
+Conclusión: marketplace, descubrimiento, instalación y presencia de las 10 Skills comprobados en Codex CLI 0.178.0 sobre Windows. Se inició la invocación de `$understand-anything:understand`, pero no llegó a ejecutarse: el modelo `gpt-6.1-sol` fue rechazado por incompatibilidad con la autenticación mediante cuenta ChatGPT; Codex cambió a `gpt-6-luna medium` y después informó que la cuota mensual Free estaba agotada (0 % restante), con restablecimiento el 2026-12-27 a las 09:56. Se clasifica como pendiente por limitación de cuota, sin evidencia de fallo de la Skill. No se atribuye al plugin la configuración MCP integrada de Codex.
 
 ## 6. Evidencia documental y fuentes oficiales
 
