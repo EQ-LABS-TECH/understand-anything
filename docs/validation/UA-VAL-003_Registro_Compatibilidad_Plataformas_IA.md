@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.3.1
+version: 1.3.2
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -26,8 +26,8 @@ Conservar los resultados de la primera pasada de compatibilidad de Understand An
 
 | Proveedor | Plataforma / entorno | Resultado de la primera pasada | Estado |
 | --- | --- | --- | --- |
-| OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. El catálogo `.agents/plugins/marketplace.json` declara `policy.installation`, `policy.authentication: ON_INSTALL` y `category`. La importación y habilitación en Desktop/Work no se han probado. | Manifiesto corregido; validación funcional pendiente. |
-| OpenAI | Codex CLI | ~/.agents/skills/ es la ubicación global de Skills. Codex CLI dispone de navegador de plugins y admite marketplaces locales y remotos. El catálogo del repositorio declara `policy.installation`, `policy.authentication: ON_INSTALL` y `category`; falta comprobar el registro e instalación desde esta rama. | Manifiesto corregido; validación funcional pendiente. |
+| OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. El catálogo `.agents/plugins/marketplace.json` declara `policy.installation`, `policy.authentication: ON_INSTALL` y `category`. El usuario confirmó que utiliza el plan Free; no se pudo verificar el acceso a Work en su cuenta. | No verificable por limitación de acceso del plan; no clasificar como incompatibilidad del plugin. |
+| OpenAI | Codex CLI | `~/.agents/skills/` es la ubicación global de Skills. La documentación describe el navegador de plugins y los marketplaces locales y remotos. En Windows, PowerShell no reconoció `codex` al ejecutar `codex --version`, `codex plugin --help` y `codex --help`; no se pudo determinar si el CLI está ausente o fuera de `PATH`. | No verificable: CLI no disponible en el entorno de prueba. |
 | Google | Gemini CLI | La documentación reconoce ~/.gemini/skills/ y la ubicación interoperable ~/.agents/skills/ como destinos globales. | Documentado; prueba de instalación pendiente. |
 | Google | Antigravity App, CLI e IDE | ~/.gemini/config/skills/ es una ubicación global compartida por App, CLI e IDE; también reconoce ~/.agents/skills/ como ubicación interoperable. | Documentado; prueba de instalación pendiente. |
 | xAI | Grok Build — Agents Window | Reconoce el manifiesto .cursor-plugin/plugin.json y descubre Skills desde .agents/skills/ y .cursor/skills/, incluidas las ubicaciones globales. | Documentado; prueba de instalación pendiente. |
@@ -76,7 +76,25 @@ Conclusión: actualización, integridad del archivo, descubrimiento de las 10 Sk
 
 La prueba corresponde a la rama feat/diff-explorer-filters. No implica que el marketplace de main ya contenga esos cambios.
 
-## 5. Evidencia documental y fuentes oficiales
+## 5. Verificación de acceso a ChatGPT Work y Codex CLI
+
+### ChatGPT Desktop / Work
+
+El usuario confirmó que su cuenta utiliza el plan Free y que no ha actualizado el plan durante el mes. No se pudo comprobar la importación, habilitación ni ejecución del plugin en Work. Este resultado se registra como una limitación de acceso/no verificable en la cuenta actual, no como incompatibilidad del plugin.
+
+### Codex CLI
+
+La comprobación se realizó en Windows PowerShell mediante estos comandos:
+
+```powershell
+codex --version
+codex plugin --help
+codex --help
+```
+
+Los tres comandos devolvieron que `codex` no se reconoce como cmdlet, función, archivo de script o programa ejecutable. No se pudo obtener la versión ni consultar los subcomandos; por tanto, no se realizó una prueba de instalación o ejecución del plugin. El resultado no permite distinguir entre CLI no instalado y CLI instalado fuera de `PATH`.
+
+## 6. Evidencia documental y fuentes oficiales
 
 Fuentes oficiales consultadas el **2026-12-16**. Los enlaces sustentan compatibilidad documental; no sustituyen pruebas funcionales de instalación o ejecución.
 
@@ -120,7 +138,7 @@ Fuentes oficiales consultadas el **2026-12-16**. Los enlaces sustentan compatibi
 
 Las plataformas clasificadas como pendientes en la matriz todavía requieren fuentes oficiales específicas y pruebas de instalación. No se extrapola compatibilidad desde el estándar Agent Skills a funciones que dependen de cada host.
 
-## 6. Alcance de los instaladores
+## 7. Alcance de los instaladores
 
 La coherencia entre los identificadores de install.sh e install.ps1 se comprueba mediante la prueba de consistencia de la tabla de plataformas. Esa prueba estática verifica que ambos instaladores declaren los mismos destinos; no sustituye pruebas reales de instalación, actualización y desinstalación en cada host.
 
@@ -133,7 +151,7 @@ La matriz debe distinguir:
 - invocación funcional de las Skills;
 - capacidades adicionales, como hooks, subagentes y MCP.
 
-## 7. Próximas validaciones
+## 8. Próximas validaciones
 
 Para cambiar un estado pendiente:
 
