@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.3.6
+version: 1.3.7
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -28,13 +28,14 @@ Conservar los resultados de la primera pasada de compatibilidad de Understand An
 | --- | --- | --- | --- |
 | OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. El catálogo `.agents/plugins/marketplace.json` declara `policy.installation`, `policy.authentication: ON_INSTALL` y `category`. El usuario confirmó que utiliza el plan Free; no se pudo verificar el acceso a Work en su cuenta. | No verificable por limitación de acceso del plan; no clasificar como incompatibilidad del plugin. |
 | OpenAI | Codex CLI | Codex CLI 0.178.0 instalado en Windows. Se registró el marketplace `EQ-LABS-TECH/understand-anything` en la rama `feat/diff-explorer-filters`; tras corregir la ruta del plugin a `./marketplace/plugins/understand-anything`, Codex actualizó el marketplace sin errores y descubrió `understand-anything@understand-anything` v2.9.8. La instalación terminó correctamente y `plugin list --json` confirmó `installed: true` y `enabled: true`. Se comprobaron las 10 Skills del plugin en la caché instalada. El plugin no contiene `mcp.json` ni se encontró configuración MCP propia; los servidores mostrados por `codex mcp list` pertenecen al entorno Codex y no se atribuyen al plugin. Se intentó invocar `$understand-anything:understand`; el modelo inicial `gpt-6.1-sol` no era compatible con autenticación mediante cuenta ChatGPT. Codex cambió a `gpt-6-luna medium`, pero bloqueó la ejecución por cuota mensual Free agotada (0 % restante; restablecimiento indicado: 2026-12-27 09:56). La Skill no llegó a ejecutarse. | Parcial: marketplace, descubrimiento, instalación y Skills validados; ejecución funcional pendiente por límite de uso de la cuenta, no por fallo demostrado del plugin. |
-| Google | Gemini CLI | Gemini CLI 0.74.0 instalado en Windows y autenticado mediante Gemini API key. Se enlazaron individualmente las 10 Skills del plugin con `gemini skills link <ruta> --scope workspace`; `/skills list` confirmó las 10 Skills. Se activaron `repository-guide`, `understand-chat` y `understand-explain`. `repository-guide` cargó `SKILL.md`; `understand-chat` localizó y leyó el grafo empaquetado, ejecutó `git rev-parse HEAD` y trató de comparar el hash registrado, pero `git diff` devolvió `fatal: bad object` porque ese objeto no está en el repositorio local. Con `gemini-3.8-flash` la cuota bloqueó la respuesta; al cambiar a `gemini-3.5-flash-lite`, `understand-chat` y `understand-explain` completaron respuestas y consultas de lectura. Además, se auditó en modo de solo lectura la generación CI identificada en la sección 10: 1.588 nodos y 1.882 relaciones; 16 nodos de tipo archivo sin relaciones; sin relaciones inválidas, referencias a nodos inexistentes ni identificadores duplicados. La auditoría estructural no equivale a validar la exactitud semántica de todas las explicaciones. No se ejecutó `/understand` ni se regeneró el grafo. | Parcial: descubrimiento 10/10, invocación de tres Skills y auditoría estructural del grafo CI comprobados; consulta funcional sobre un grafo local y validación semántica exhaustiva pendientes. |
+| Google | Gemini CLI | Gemini CLI 0.74.0 instalado en Windows y autenticado mediante Gemini API key. `/skills list` confirmó el descubrimiento de las 10 Skills del plugin. Se activaron `repository-guide`, `understand-chat` y `understand-explain`; `repository-guide` se ejecutó funcionalmente y produjo la explicación solicitada de la arquitectura, workspaces y validación. `understand-chat` localizó y leyó el grafo empaquetado, ejecutó `git rev-parse HEAD` y trató de comparar el hash registrado, pero `git diff` devolvió `fatal: bad object` porque ese objeto no está en el repositorio local. Con `gemini-3.8-flash` la cuota bloqueó la respuesta; al cambiar a `gemini-3.5-flash-lite`, `understand-chat` y `understand-explain` completaron respuestas y consultas de lectura. Además, se auditó en modo de solo lectura la generación CI identificada en la sección 10: 1.588 nodos y 1.882 relaciones; 16 nodos de tipo archivo sin relaciones; sin relaciones inválidas, referencias a nodos inexistentes ni identificadores duplicados. La auditoría estructural no equivale a validar la exactitud semántica de todas las explicaciones. No se ejecutó `/understand` ni se regeneró el grafo. | Parcial: descubrimiento 10/10, ejecución funcional de `repository-guide`, invocación de otras Skills y auditoría estructural del grafo CI comprobados; consulta funcional sobre un grafo local y validación semántica exhaustiva pendientes. |
 | Google | Antigravity CLI | Antigravity CLI 1.5.32 en Windows. Se configuró `.agents/skills.json` sin BOM UTF-8 para descubrir directamente `marketplace/plugins/understand-anything/skills`; al retirar `include_only`, el catálogo mostró las 10 Skills del plugin (10/10). Se invocaron mediante sus referencias `source:..:marketplace:plugins:understand-anything:skills:<skill>`. `repository-guide` quedó activa como contexto. `understand-chat`, `understand-explain`, `understand-diff` y `understand-dashboard` ejecutaron su comprobación inicial, pero se detuvieron porque no existe `.ua/knowledge-graph.json` ni el grafo heredado `.understand-anything/knowledge-graph.json`. No se ejecutó `/understand`, no se generó el grafo y no se inició el Dashboard. No se probó Antigravity App ni IDE. | Parcial: descubrimiento 10/10 e invocación de cinco Skills comprobados; ejecución funcional de las Skills dependientes del grafo pendiente. |
 | xAI | Grok Build — Agents Window | Reconoce el manifiesto .cursor-plugin/plugin.json y descubre Skills desde .agents/skills/ y .cursor/skills/, incluidas las ubicaciones globales. | Documentado; prueba de instalación pendiente. |
 | xAI | Grok Build — Terminal UI | Descubre Skills globales en ~/.agents/skills/ y ~/.grok/skills/, además de Skills del proyecto y de plugins habilitados. | Documentado; prueba de instalación pendiente. |
-| Anthropic | Claude Code | La instalación y validación CLI fueron confirmadas por la persona responsable del proyecto, sin advertencias. | Validado en CLI. |
+| xAI | Grok CLI | Grok CLI 1.0.112 instalado en Windows. En el repositorio se descubrieron las 10 Skills y `repository-guide` se ejecutó funcionalmente. `understand-onboard` identificó la ausencia del grafo local `.ua/knowledge-graph.json`; `understand-figma` no pudo continuar por falta de `FIGMA_TOKEN` y referencia Figma. `understand-domain` y `understand-dashboard` quedaron bloqueadas por HTTP 429 (`subscription:free-usage-exhausted`); `understand-explain` no se invocó. | Parcial: descubrimiento 10/10 y `repository-guide` validados; otras pruebas pendientes por grafo, configuración Figma y cuota. |
+| xAI | DeepSeek Harness | DeepSeek Harness `@deepseek-ai/dsh@0.3.0-rc.3` ejecutado en Windows mediante `npx`; interfaz web local en `http://127.0.0.1:3080`. Tras seleccionar explícitamente el workspace `C:\Users\Edus\AppData\Local\Temp\understand-anything-poc\source`, el runtime cargó `repository-guide` mediante la herramienta `skill`. El agente informó la ruta canónica `marketplace/plugins/understand-anything/skills/repository-guide/SKILL.md`, accesible en esa máquina mediante `.agents/skills` (junction hacia el directorio canónico), y citó instrucciones concretas sobre manifiestos, validación del plugin y exports browser-safe de Dashboard. La respuesta de arquitectura correspondió al repositorio Understand Anything. La prueba no modificó archivos. El arranque emitió `EBADENGINE`: el paquete requiere Node `^24.22.3 || >=26.13.1`, mientras el entorno observado tenía Node 24.21.0 y npm 11.19.0. También se observaron respuestas HTTP 403 en `/auth-api/v0/users/current`, aunque la consulta de modelos cargó dos modelos y la sesión pudo ejecutar la Skill. La versión probada es release candidate; la junction `.agents/skills` y el workspace son configuración local, no evidencia de instalación portable en otros equipos. | Parcial: interfaz, workspace correcto y ejecución reportada de `repository-guide` comprobados; requisito de Node no satisfecho y autenticación/capacidades adicionales pendientes. |\n| Anthropic | Claude Code | Claude Code 2.1.348 instalado y plugin implementado. La prueba de ejecución funcional quedó bloqueada por el mensaje `Your organization is out of usage credits`; no se atribuye a un fallo del plugin. | Parcial: instalación confirmada; ejecución funcional pendiente por cuota de organización. |
 | Microsoft | GitHub Copilot CLI | Marketplace registrado, plugin descubierto e instalación desde understand-anything@understand-anything completada. plugin list --json mostró marketplace understand-anything, versión 2.9.8 y estado habilitado. skill list --json reconoció 10 Skills del plugin. | Parcial: instalación y descubrimiento validados; invocación funcional pendiente por cuota mensual agotada. |
-| Microsoft | Visual Studio Code con GitHub Copilot | Admite instalación desde marketplace o repositorio, reconoce formatos Agent Plugins y Claude, y descubre plugins instalados mediante Copilot CLI. El soporte de plugins debe habilitarse con chat.plugins.enabled. | Documentado; instalación funcional pendiente. |
+| Microsoft | Visual Studio Code con GitHub Copilot | VS Code 1.151.0 y Copilot Chat integrado 0.79.0. Se abrió el modo Agent, pero la prueba de la Skill quedó bloqueada por créditos mensuales agotados (restablecimiento indicado: 2026-12-31 19:00). El intento de instalar `GitHub.copilot` por separado no se completó por conflicto de versión con Copilot Chat integrado; no se repitió la instalación. | Parcial: entorno disponible; ejecución funcional pendiente por créditos. |
 | Devin | Plugin nativo y Skills portables | El plugin se carga en CLI, Desktop y cloud. Los subagentes personalizados solo se cargan en CLI/Desktop; las sesiones cloud ejecutan hooks de comando, pero omiten hooks de prompt y SessionEnd. Las Skills portables son una modalidad separada. | Documentado; prueba de instalación y capacidades pendiente. |
 | Otros | Cursor | El manifiesto/destino correspondiente está declarado. | Pendiente de verificación específica. |
 | Otros | OpenCode | Destino declarado por el instalador. | Pendiente de verificación específica. |
@@ -240,3 +241,63 @@ En la inspección de esta rama, el grafo empaquetado en Dashboard registró `pro
 2. Comparar los metadatos del grafo con su manifiesto y `latest.json`.
 3. Determinar si el grafo empaquetado debe sincronizarse desde la generación CI y localizar el mecanismo responsable de esa sincronización.
 4. No ejecutar `/understand` ni regenerar el grafo local como parte de esta auditoría.
+
+
+## 11. Evidencia de Grok CLI
+
+La prueba se realizó en Windows con Grok CLI 1.0.112, desde el repositorio Understand Anything.
+
+1. Grok reconoció las 10 Skills disponibles en el workspace.
+2. Se invocó `repository-guide`, que produjo una explicación funcional de la arquitectura y estructura del repositorio.
+3. Se invocó `understand-onboard`; la Skill identificó que no existía el grafo local `.ua/knowledge-graph.json` y no lo generó.
+4. `understand-figma` detectó que no estaban configurados `FIGMA_TOKEN` ni una referencia Figma; no pudo completar esa capacidad.
+5. `understand-domain` y `understand-dashboard` quedaron bloqueadas por HTTP 429 con `subscription:free-usage-exhausted`.
+6. `understand-explain` no se invocó.
+
+Conclusión: descubrimiento 10/10 y ejecución funcional de `repository-guide` comprobados. Las demás pruebas se clasifican como pendientes por prerrequisitos de datos/configuración o cuota; no se interpreta el bloqueo de cuota como incompatibilidad del plugin.
+
+## 12. Evidencia de DeepSeek Harness
+
+La prueba se realizó en Windows con `@deepseek-ai/dsh@0.3.0-rc.3`, iniciando la interfaz mediante:
+
+```powershell
+npx --yes @deepseek-ai/dsh@0.3.0-rc.3 web --no-open
+```
+
+El servidor local expuso la interfaz en `http://127.0.0.1:3080`. Inicialmente se seleccionó un workspace ajeno al repositorio objetivo; esa primera respuesta no se aceptó como evidencia de Understand Anything. Después se seleccionó explícitamente la raíz correcta:
+
+`C:\Users\Edus\AppData\Local\Temp\understand-anything-poc\source`
+
+Con el workspace corregido:
+
+1. El usuario invocó `repository-guide` y Harness informó que la Skill se cargó mediante su herramienta `skill`.
+2. Harness identificó la ruta canónica `marketplace/plugins/understand-anything/skills/repository-guide/SKILL.md`.
+3. Identificó la ruta de acceso local `.agents/skills/repository-guide/SKILL.md`, que resuelve mediante junction al archivo canónico. Esta junction es configuración local y no debe confundirse con un archivo versionado o una instalación portable.
+4. La respuesta posterior identificó correctamente la arquitectura de Understand Anything, el plugin distribuible, los dos workspaces pnpm independientes y los comandos de validación de raíz y plugin.
+5. Al solicitar evidencia adicional, Harness informó tres instrucciones concretas de `SKILL.md`: no intercambiar manifiestos; ejecutar la validación del workspace del plugin cuando corresponda; y limitar Dashboard a los subpath exports browser-safe de Core.
+6. No se reportaron modificaciones de archivos.
+
+Incidencias y límites observados durante el arranque:
+
+- El paquete requiere Node `^24.22.3 || >=26.13.1`; el entorno observado tenía Node `24.21.0` y npm `11.19.0`, por lo que npm emitió `EBADENGINE`. La prueba funcional se completó pese a esa advertencia, pero el entorno no cumple el requisito declarado.
+- El endpoint `/auth-api/v0/users/current` respondió HTTP 403 (`errorCode: network`) en dos intentos. La consulta `https://api.deepseek.com/models` cargó dos modelos. La respuesta funcional de la Skill se obtuvo pese a esos mensajes; no se considera validada la autenticación de cuenta ni el resto de capacidades del proveedor.
+- La versión `0.3.0-rc.3` es una release candidate; no se afirma compatibilidad con una versión estable.
+- La interfaz web local requiere que el proceso Harness permanezca activo. La selección explícita del workspace es necesaria para evitar ejecutar tareas contra otro repositorio.
+
+Conclusión: prueba funcional reportada de `repository-guide` en DeepSeek Harness, con workspace correcto y lectura de la Skill canónica. La prueba no acredita las demás Skills, MCP, hooks, agentes adicionales ni operación estable con una versión final del paquete.
+
+## 13. Estado consolidado de los siete entornos implementados
+
+La siguiente tabla resume el alcance efectivamente probado, sin equiparar instalación o descubrimiento con ejecución funcional:
+
+| Entorno | Evidencia confirmada | Pendiente / limitación |
+| --- | --- | --- |
+| Gemini CLI | Descubrimiento 10/10 y ejecución funcional de `repository-guide`; otras consultas y auditoría de grafo documentadas. | Pruebas completas sobre grafo local y validación semántica exhaustiva. |
+| Antigravity CLI | Descubrimiento 10/10 e invocación de cinco Skills. | Cuatro Skills dependientes del grafo se detuvieron por ausencia del grafo local; no se generó. |
+| Codex CLI | Marketplace, instalación y descubrimiento 10/10. | Ejecución funcional bloqueada por cuota Free agotada. |
+| Grok CLI | Descubrimiento 10/10 y ejecución funcional de `repository-guide`. | Otras Skills limitadas por cuota, grafo local o configuración Figma. |
+| GitHub Copilot CLI / VS Code | Copilot CLI instalado, 10 Skills reconocidas; VS Code/Copilot Chat disponible. | Invocación funcional bloqueada por créditos agotados; la prueba VS Code tampoco se completó. |
+| Claude Code | Instalación confirmada. | Ejecución funcional bloqueada por créditos de organización. |
+| DeepSeek Harness | Interfaz local, workspace correcto y ejecución reportada de `repository-guide`. | Node fuera del rango requerido, respuestas 403 de cuenta y capacidades adicionales sin probar. |
+
+El estado consolidado no significa que todas las plataformas estén funcionalmente validadas en todas sus capacidades. Las pruebas bloqueadas por cuotas deben reanudarse cuando vuelva a existir disponibilidad; no se deben repetir antes de ese momento. Las limitaciones de grafo o configuración deben resolverse como prerrequisitos separados, sin regenerar artefactos ni modificar archivos durante una prueba de solo lectura.
