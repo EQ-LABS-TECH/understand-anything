@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.3.2
+version: 1.3.3
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -27,7 +27,7 @@ Conservar los resultados de la primera pasada de compatibilidad de Understand An
 | Proveedor | Plataforma / entorno | Resultado de la primera pasada | Estado |
 | --- | --- | --- | --- |
 | OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. El catálogo `.agents/plugins/marketplace.json` declara `policy.installation`, `policy.authentication: ON_INSTALL` y `category`. El usuario confirmó que utiliza el plan Free; no se pudo verificar el acceso a Work en su cuenta. | No verificable por limitación de acceso del plan; no clasificar como incompatibilidad del plugin. |
-| OpenAI | Codex CLI | `~/.agents/skills/` es la ubicación global de Skills. La documentación describe el navegador de plugins y los marketplaces locales y remotos. En Windows, PowerShell no reconoció `codex` al ejecutar `codex --version`, `codex plugin --help` y `codex --help`; no se pudo determinar si el CLI está ausente o fuera de `PATH`. | No verificable: CLI no disponible en el entorno de prueba. |
+| OpenAI | Codex CLI | Codex CLI 0.178.0 instalado en Windows. Se registró el marketplace `EQ-LABS-TECH/understand-anything` en la rama `feat/diff-explorer-filters`; tras corregir la ruta del plugin a `./marketplace/plugins/understand-anything`, Codex actualizó el marketplace sin errores y descubrió `understand-anything@understand-anything` v2.9.8. La instalación terminó correctamente y `plugin list --json` confirmó `installed: true` y `enabled: true`. Se comprobaron las 10 Skills del plugin en la caché instalada. El plugin no contiene `mcp.json` ni se encontró configuración MCP propia; los servidores mostrados por `codex mcp list` pertenecen al entorno Codex y no se atribuyen al plugin. | Parcial: marketplace, descubrimiento, instalación y Skills validados; invocación funcional de una Skill pendiente. |
 | Google | Gemini CLI | La documentación reconoce ~/.gemini/skills/ y la ubicación interoperable ~/.agents/skills/ como destinos globales. | Documentado; prueba de instalación pendiente. |
 | Google | Antigravity App, CLI e IDE | ~/.gemini/config/skills/ es una ubicación global compartida por App, CLI e IDE; también reconoce ~/.agents/skills/ como ubicación interoperable. | Documentado; prueba de instalación pendiente. |
 | xAI | Grok Build — Agents Window | Reconoce el manifiesto .cursor-plugin/plugin.json y descubre Skills desde .agents/skills/ y .cursor/skills/, incluidas las ubicaciones globales. | Documentado; prueba de instalación pendiente. |
@@ -84,15 +84,21 @@ El usuario confirmó que su cuenta utiliza el plan Free y que no ha actualizado 
 
 ### Codex CLI
 
-La comprobación se realizó en Windows PowerShell mediante estos comandos:
+La prueba se realizó en Windows PowerShell con Codex CLI 0.178.0. El instalador oficial dejó el ejecutable en `%LOCALAPPDATA%\Programs\OpenAI\Codex\bin\codex.exe`; se utilizó la ruta absoluta porque la sesión de PowerShell no había incorporado el directorio al `PATH`.
 
-```powershell
-codex --version
-codex plugin --help
-codex --help
-```
+Evidencia observada:
 
-Los tres comandos devolvieron que `codex` no se reconoce como cmdlet, función, archivo de script o programa ejecutable. No se pudo obtener la versión ni consultar los subcomandos; por tanto, no se realizó una prueba de instalación o ejecución del plugin. El resultado no permite distinguir entre CLI no instalado y CLI instalado fuera de `PATH`.
+1. `codex plugin marketplace add EQ-LABS-TECH/understand-anything --ref feat/diff-explorer-filters --sparse .claude-plugin --sparse marketplace/plugins/understand-anything` registró el marketplace en la caché local de Codex.
+2. La primera inspección confirmó que el marketplace contenía `.claude-plugin/marketplace.json` y que su entrada apuntaba a `marketplace/plugins/understand-anything`, pero el plugin no aparecía en `available`.
+3. Se actualizó el origen de la entrada a `./marketplace/plugins/understand-anything` en el commit `83baf1103d4f14e16a87aa8138997867eeed2cb6`.
+4. Tras sincronizar el checkout local y ejecutar `codex plugin marketplace upgrade understand-anything --json`, Codex informó `errors: []`.
+5. `codex plugin list --json --available` descubrió `understand-anything@understand-anything`, versión `2.9.8`, con origen Git `https://github.com/EQ-LABS-TECH/understand-anything.git`.
+6. `codex plugin add understand-anything@understand-anything` terminó con `Added plugin` y mostró la ruta instalada bajo `%USERPROFILE%\.codex\plugins\cache\understand-anything\understand-anything\2.9.8`.
+7. `codex plugin list --json` confirmó `installed: true` y `enabled: true`.
+8. La carpeta `skills` de la instalación contiene las 10 Skills: `repository-guide`, `understand`, `understand-chat`, `understand-dashboard`, `understand-diff`, `understand-domain`, `understand-explain`, `understand-figma`, `understand-knowledge` y `understand-onboard`.
+9. No se encontró `mcp.json` ni `config.toml` dentro del plugin instalado. La salida de `codex mcp list` mostró servidores propios del entorno Codex; no se consideran evidencia de servidores MCP aportados por Understand Anything.
+
+Conclusión: marketplace, descubrimiento, instalación y presencia de las 10 Skills comprobados en Codex CLI 0.178.0 sobre Windows. La invocación funcional de una Skill todavía no se ha probado. No se atribuye al plugin la configuración MCP integrada de Codex.
 
 ## 6. Evidencia documental y fuentes oficiales
 
