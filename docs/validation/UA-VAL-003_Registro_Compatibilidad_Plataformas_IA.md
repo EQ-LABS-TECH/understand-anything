@@ -1,11 +1,11 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.3.5
+version: 1.3.6
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Registro de compatibilidad de plataformas de IA
@@ -28,8 +28,8 @@ Conservar los resultados de la primera pasada de compatibilidad de Understand An
 | --- | --- | --- | --- |
 | OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. El catálogo `.agents/plugins/marketplace.json` declara `policy.installation`, `policy.authentication: ON_INSTALL` y `category`. El usuario confirmó que utiliza el plan Free; no se pudo verificar el acceso a Work en su cuenta. | No verificable por limitación de acceso del plan; no clasificar como incompatibilidad del plugin. |
 | OpenAI | Codex CLI | Codex CLI 0.178.0 instalado en Windows. Se registró el marketplace `EQ-LABS-TECH/understand-anything` en la rama `feat/diff-explorer-filters`; tras corregir la ruta del plugin a `./marketplace/plugins/understand-anything`, Codex actualizó el marketplace sin errores y descubrió `understand-anything@understand-anything` v2.9.8. La instalación terminó correctamente y `plugin list --json` confirmó `installed: true` y `enabled: true`. Se comprobaron las 10 Skills del plugin en la caché instalada. El plugin no contiene `mcp.json` ni se encontró configuración MCP propia; los servidores mostrados por `codex mcp list` pertenecen al entorno Codex y no se atribuyen al plugin. Se intentó invocar `$understand-anything:understand`; el modelo inicial `gpt-6.1-sol` no era compatible con autenticación mediante cuenta ChatGPT. Codex cambió a `gpt-6-luna medium`, pero bloqueó la ejecución por cuota mensual Free agotada (0 % restante; restablecimiento indicado: 2026-12-27 09:56). La Skill no llegó a ejecutarse. | Parcial: marketplace, descubrimiento, instalación y Skills validados; ejecución funcional pendiente por límite de uso de la cuenta, no por fallo demostrado del plugin. |
-| Google | Gemini CLI | Gemini CLI 0.74.0 instalado en Windows y autenticado mediante Gemini API key. Se enlazaron las 10 Skills del plugin individualmente con `gemini skills link <ruta> --scope workspace`; Gemini confirmó los enlaces en `.gemini/skills` y `/skills list` mostró las 10 Skills de Understand Anything. Se activaron `repository-guide`, `understand-chat` y `understand-explain`. `repository-guide` cargó `SKILL.md`; `understand-chat` localizó y leyó el grafo empaquetado, ejecutó `git rev-parse HEAD` y trató de comparar el hash registrado, pero `git diff` devolvió `fatal: bad object` porque ese objeto no está en el repositorio local. Con `gemini-3.8-flash` la cuota bloqueó la respuesta; al cambiar a `gemini-3.5-flash-lite`, `understand-chat` y `understand-explain` completaron respuestas y consultas de lectura. La prueba no ejecutó `/understand` ni regeneró el grafo. | Parcial: descubrimiento 10/10 e invocación de tres Skills comprobados; auditoría completa del grafo y validación de exactitud de sus explicaciones pendientes. |
-| Google | Antigravity App, CLI e IDE | ~/.gemini/config/skills/ es una ubicación global compartida por App, CLI e IDE; también reconoce ~/.agents/skills/ como ubicación interoperable. | Documentado; prueba de instalación pendiente. |
+| Google | Gemini CLI | Gemini CLI 0.74.0 instalado en Windows y autenticado mediante Gemini API key. Se enlazaron individualmente las 10 Skills del plugin con `gemini skills link <ruta> --scope workspace`; `/skills list` confirmó las 10 Skills. Se activaron `repository-guide`, `understand-chat` y `understand-explain`. `repository-guide` cargó `SKILL.md`; `understand-chat` localizó y leyó el grafo empaquetado, ejecutó `git rev-parse HEAD` y trató de comparar el hash registrado, pero `git diff` devolvió `fatal: bad object` porque ese objeto no está en el repositorio local. Con `gemini-3.8-flash` la cuota bloqueó la respuesta; al cambiar a `gemini-3.5-flash-lite`, `understand-chat` y `understand-explain` completaron respuestas y consultas de lectura. Además, se auditó en modo de solo lectura la generación CI identificada en la sección 10: 1.588 nodos y 1.882 relaciones; 16 nodos de tipo archivo sin relaciones; sin relaciones inválidas, referencias a nodos inexistentes ni identificadores duplicados. La auditoría estructural no equivale a validar la exactitud semántica de todas las explicaciones. No se ejecutó `/understand` ni se regeneró el grafo. | Parcial: descubrimiento 10/10, invocación de tres Skills y auditoría estructural del grafo CI comprobados; consulta funcional sobre un grafo local y validación semántica exhaustiva pendientes. |
+| Google | Antigravity CLI | Antigravity CLI 1.5.32 en Windows. Se configuró `.agents/skills.json` sin BOM UTF-8 para descubrir directamente `marketplace/plugins/understand-anything/skills`; al retirar `include_only`, el catálogo mostró las 10 Skills del plugin (10/10). Se invocaron mediante sus referencias `source:..:marketplace:plugins:understand-anything:skills:<skill>`. `repository-guide` quedó activa como contexto. `understand-chat`, `understand-explain`, `understand-diff` y `understand-dashboard` ejecutaron su comprobación inicial, pero se detuvieron porque no existe `.ua/knowledge-graph.json` ni el grafo heredado `.understand-anything/knowledge-graph.json`. No se ejecutó `/understand`, no se generó el grafo y no se inició el Dashboard. No se probó Antigravity App ni IDE. | Parcial: descubrimiento 10/10 e invocación de cinco Skills comprobados; ejecución funcional de las Skills dependientes del grafo pendiente. |
 | xAI | Grok Build — Agents Window | Reconoce el manifiesto .cursor-plugin/plugin.json y descubre Skills desde .agents/skills/ y .cursor/skills/, incluidas las ubicaciones globales. | Documentado; prueba de instalación pendiente. |
 | xAI | Grok Build — Terminal UI | Descubre Skills globales en ~/.agents/skills/ y ~/.grok/skills/, además de Skills del proyecto y de plugins habilitados. | Documentado; prueba de instalación pendiente. |
 | Anthropic | Claude Code | La instalación y validación CLI fueron confirmadas por la persona responsable del proyecto, sin advertencias. | Validado en CLI. |
@@ -100,7 +100,21 @@ Evidencia observada:
 
 Conclusión: marketplace, descubrimiento, instalación y presencia de las 10 Skills comprobados en Codex CLI 0.178.0 sobre Windows. Se inició la invocación de `$understand-anything:understand`, pero no llegó a ejecutarse: el modelo `gpt-6.1-sol` fue rechazado por incompatibilidad con la autenticación mediante cuenta ChatGPT; Codex cambió a `gpt-6-luna medium` y después informó que la cuota mensual Free estaba agotada (0 % restante), con restablecimiento el 2026-12-27 a las 09:56. Se clasifica como pendiente por limitación de cuota, sin evidencia de fallo de la Skill. No se atribuye al plugin la configuración MCP integrada de Codex.
 
-## 6. Evidencia documental y fuentes oficiales
+## 6. Evidencia de Antigravity CLI
+
+La prueba se realizó en Windows con Antigravity CLI 1.5.32, desde la raíz del repositorio.
+
+1. El catálogo inicial no mostraba las Skills del proyecto. La inspección de logs identificó que .agents/skills.json tenía BOM UTF-8 y no podía analizarse como JSON.
+2. Se reescribió .agents/skills.json en UTF-8 sin BOM y se declaró la ruta relativa al repositorio marketplace/plugins/understand-anything/skills, sin include_only.
+3. Tras reiniciar Antigravity, el catálogo mostró las 10 Skills de Understand Anything (10/10), bajo la ubicación Workspace del repositorio.
+4. Antigravity resolvió los nombres cortos a referencias de origen con el patrón source:..:marketplace:plugins:understand-anything:skills:<skill>.
+5. Se invocó repository-guide; Antigravity confirmó que la guía seguía activa como contexto de trabajo.
+6. Se invocaron understand-chat, understand-explain, understand-diff y understand-dashboard. Las cuatro ejecutaron su comprobación inicial y detectaron que no existe un grafo local en .ua/knowledge-graph.json ni en .understand-anything/knowledge-graph.json; por diseño, solicitaron ejecutar /understand antes de continuar.
+7. No se ejecutó /understand, no se generó ni modificó ningún grafo y no se inició el Dashboard. Las otras cinco Skills se descubrieron, pero no se invocaron individualmente. La prueba cubre Antigravity CLI; no acredita instalación o ejecución en App ni IDE.
+
+Conclusión: descubrimiento de las 10 Skills e invocación de cinco comprobados. La ejecución funcional de las cuatro Skills que requieren un grafo local queda pendiente hasta disponer de uno existente; no se considera un fallo de descubrimiento ni de instalación.
+
+## 7. Evidencia documental y fuentes oficiales
 
 Fuentes oficiales consultadas el **2026-12-16**. Los enlaces sustentan compatibilidad documental; no sustituyen pruebas funcionales de instalación o ejecución.
 
@@ -144,7 +158,7 @@ Fuentes oficiales consultadas el **2026-12-16**. Los enlaces sustentan compatibi
 
 Las plataformas clasificadas como pendientes en la matriz todavía requieren fuentes oficiales específicas y pruebas de instalación. No se extrapola compatibilidad desde el estándar Agent Skills a funciones que dependen de cada host.
 
-## 7. Alcance de los instaladores
+## 8. Alcance de los instaladores
 
 La coherencia entre los identificadores de install.sh e install.ps1 se comprueba mediante la prueba de consistencia de la tabla de plataformas. Esa prueba estática verifica que ambos instaladores declaren los mismos destinos; no sustituye pruebas reales de instalación, actualización y desinstalación en cada host.
 
@@ -157,7 +171,7 @@ La matriz debe distinguir:
 - invocación funcional de las Skills;
 - capacidades adicionales, como hooks, subagentes y MCP.
 
-## 8. Próximas validaciones
+## 9. Próximas validaciones
 
 Para cambiar un estado pendiente:
 
@@ -171,7 +185,7 @@ Para cambiar un estado pendiente:
 
 No marques una plataforma como validada basándote únicamente en que el instalador contiene su identificador.
 
-## 9. Evidencia de generación del grafo mediante GitHub Actions
+## 10. Evidencia de generación del grafo mediante GitHub Actions
 
 La generación del grafo no depende exclusivamente de una ejecución local de `/understand`. El repositorio contiene el workflow [Understand Anything Graph](https://github.com/EQ-LABS-TECH/understand-anything/blob/main/.github/workflows/ua-graph-generation.yml), que se ejecuta ante `push` a `main` y permite ejecución manual mediante `workflow_dispatch` con `source_ref`.
 
@@ -194,6 +208,19 @@ El workflow comprobado realiza lo siguiente:
 - Manifiesto: [manifest.json](https://github.com/EQ-LABS-TECH/understand-anything/blob/ua-graphs/generations/2026-12-15T17-45-13-858Z-55bcd9e70a38/manifest.json); modo `full`, estado `success`, 1.588 nodos y 1.882 relaciones.
 - Grafo generado: [knowledge-graph.json](https://github.com/EQ-LABS-TECH/understand-anything/blob/ua-graphs/generations/2026-12-15T17-45-13-858Z-55bcd9e70a38/knowledge-graph.json). Su `project.gitCommitHash` coincide con el commit fuente anterior.
 - Puntero vigente al terminar esa ejecución: [latest.json](https://github.com/EQ-LABS-TECH/understand-anything/blob/ua-graphs/latest.json), con `commitSha` igual a `2ac0e3ea9ff14e963f0d5da422a22a99b141b3d3`.
+
+### Auditoría estructural realizada con Gemini CLI
+
+Se auditó en modo de solo lectura la generación CI indicada arriba, sin ejecutar el generador ni modificar los artefactos:
+
+- Nodos: 1.588.
+- Relaciones: 1.882.
+- Nodos de tipo archivo sin relaciones: 16.
+- Relaciones inválidas: ninguna detectada.
+- Referencias a nodos inexistentes: ninguna detectada.
+- Identificadores de nodo duplicados: ninguno detectado.
+
+El resultado acredita consistencia estructural en las comprobaciones realizadas; no demuestra por sí solo la exactitud semántica de todas las relaciones ni de las explicaciones generadas por una IA.
 
 ### Regla para auditar vigencia y procedencia
 
