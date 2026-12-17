@@ -292,8 +292,14 @@ describe('installer platform table consistency', () => {
 
   it('Claude marketplace resolves the plugin from the repository root', () => {
     expect(claudeMarketplace.plugins).toHaveLength(1);
-    expect(claudeMarketplace.plugins[0].source.path).toBe('marketplace/plugins/understand-anything');
-    expect(claudeMarketplace.plugins[0].source.path).not.toContain('source/');
+
+    const pluginSource = claudeMarketplace.plugins[0].source;
+
+    expect(pluginSource).toBe('./marketplace/plugins/understand-anything');
+
+    const pluginRoot = resolve(repoRoot, pluginSource);
+    expect(existsSync(resolve(pluginRoot, 'plugin.json'))).toBe(true);
+    expect(existsSync(resolve(pluginRoot, 'skills'))).toBe(true);
   });
 
   it('ChatGPT repository marketplace points to the shared plugin directory', () => {
