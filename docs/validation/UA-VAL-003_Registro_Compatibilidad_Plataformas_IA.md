@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.3.4
+version: 1.3.5
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -28,7 +28,7 @@ Conservar los resultados de la primera pasada de compatibilidad de Understand An
 | --- | --- | --- | --- |
 | OpenAI | ChatGPT Desktop / Work | Agent Plugins permite distribuir Skills y, opcionalmente, servidores MCP. Este plugin incluye Skills, pero no MCP, hooks ni subagentes. El catálogo `.agents/plugins/marketplace.json` declara `policy.installation`, `policy.authentication: ON_INSTALL` y `category`. El usuario confirmó que utiliza el plan Free; no se pudo verificar el acceso a Work en su cuenta. | No verificable por limitación de acceso del plan; no clasificar como incompatibilidad del plugin. |
 | OpenAI | Codex CLI | Codex CLI 0.178.0 instalado en Windows. Se registró el marketplace `EQ-LABS-TECH/understand-anything` en la rama `feat/diff-explorer-filters`; tras corregir la ruta del plugin a `./marketplace/plugins/understand-anything`, Codex actualizó el marketplace sin errores y descubrió `understand-anything@understand-anything` v2.9.8. La instalación terminó correctamente y `plugin list --json` confirmó `installed: true` y `enabled: true`. Se comprobaron las 10 Skills del plugin en la caché instalada. El plugin no contiene `mcp.json` ni se encontró configuración MCP propia; los servidores mostrados por `codex mcp list` pertenecen al entorno Codex y no se atribuyen al plugin. Se intentó invocar `$understand-anything:understand`; el modelo inicial `gpt-6.1-sol` no era compatible con autenticación mediante cuenta ChatGPT. Codex cambió a `gpt-6-luna medium`, pero bloqueó la ejecución por cuota mensual Free agotada (0 % restante; restablecimiento indicado: 2026-12-27 09:56). La Skill no llegó a ejecutarse. | Parcial: marketplace, descubrimiento, instalación y Skills validados; ejecución funcional pendiente por límite de uso de la cuenta, no por fallo demostrado del plugin. |
-| Google | Gemini CLI | La documentación reconoce ~/.gemini/skills/ y la ubicación interoperable ~/.agents/skills/ como destinos globales. | Documentado; prueba de instalación pendiente. |
+| Google | Gemini CLI | Gemini CLI 0.74.0 instalado en Windows y autenticado mediante Gemini API key. Se enlazaron las 10 Skills del plugin individualmente con `gemini skills link <ruta> --scope workspace`; Gemini confirmó los enlaces en `.gemini/skills` y `/skills list` mostró las 10 Skills de Understand Anything. Se activaron `repository-guide`, `understand-chat` y `understand-explain`. `repository-guide` cargó `SKILL.md`; `understand-chat` localizó y leyó el grafo empaquetado, ejecutó `git rev-parse HEAD` y trató de comparar el hash registrado, pero `git diff` devolvió `fatal: bad object` porque ese objeto no está en el repositorio local. Con `gemini-3.8-flash` la cuota bloqueó la respuesta; al cambiar a `gemini-3.5-flash-lite`, `understand-chat` y `understand-explain` completaron respuestas y consultas de lectura. La prueba no ejecutó `/understand` ni regeneró el grafo. | Parcial: descubrimiento 10/10 e invocación de tres Skills comprobados; auditoría completa del grafo y validación de exactitud de sus explicaciones pendientes. |
 | Google | Antigravity App, CLI e IDE | ~/.gemini/config/skills/ es una ubicación global compartida por App, CLI e IDE; también reconoce ~/.agents/skills/ como ubicación interoperable. | Documentado; prueba de instalación pendiente. |
 | xAI | Grok Build — Agents Window | Reconoce el manifiesto .cursor-plugin/plugin.json y descubre Skills desde .agents/skills/ y .cursor/skills/, incluidas las ubicaciones globales. | Documentado; prueba de instalación pendiente. |
 | xAI | Grok Build — Terminal UI | Descubre Skills globales en ~/.agents/skills/ y ~/.grok/skills/, además de Skills del proyecto y de plugins habilitados. | Documentado; prueba de instalación pendiente. |
@@ -170,3 +170,46 @@ Para cambiar un estado pendiente:
 7. Adjuntar salida reproducible o referencia oficial exacta.
 
 No marques una plataforma como validada basándote únicamente en que el instalador contiene su identificador.
+
+## 9. Evidencia de generación del grafo mediante GitHub Actions
+
+La generación del grafo no depende exclusivamente de una ejecución local de `/understand`. El repositorio contiene el workflow [Understand Anything Graph](https://github.com/EQ-LABS-TECH/understand-anything/blob/main/.github/workflows/ua-graph-generation.yml), que se ejecuta ante `push` a `main` y permite ejecución manual mediante `workflow_dispatch` con `source_ref`.
+
+El workflow comprobado realiza lo siguiente:
+
+1. Hace checkout de la revisión fuente exacta del evento (o de `source_ref` en ejecución manual) y resuelve `git rev-parse HEAD`.
+2. Compara el SHA analizado con el HEAD remoto de la rama solicitada y rechaza una ejecución obsoleta.
+3. Obtiene el analizador desde `EQ-LABS-TECH/understand-anything`, usando `vars.UA_ANALYZER_REF` o `main` por defecto; instala dependencias y construye Understand Anything Core.
+4. Ejecuta `scripts/generation/generate-graph.mjs` con `--commit` y `--ref`, generando `knowledge-graph.json` en `.ua/` o en `.understand-anything/` si existe el directorio heredado.
+5. Publica generaciones inmutables, `latest.json` y `diff-overlay.json` en la rama de almacenamiento `ua-graphs` (configurable mediante `vars.UA_GRAPH_STORAGE_BRANCH`, por defecto `ua-graphs`). No escribe el grafo generado en la rama fuente.
+6. Vuelve a comprobar que la rama fuente no avanzó antes de publicar el puntero y el historial.
+
+### Ejecución CI observada
+
+- Workflow run: [Understand Anything Graph #14](https://github.com/EQ-LABS-TECH/understand-anything/actions/runs/49606189794).
+- Evento / rama: `push` / `main`.
+- Estado: `completed / success`; todos los pasos del job `generate-and-publish` finalizaron correctamente.
+- Commit fuente analizado: `2ac0e3ea9ff14e963f0d5da422a22a99b141b3d3`.
+- Generación: `2026-12-15T17-45-13-858Z-55bcd9e70a38`.
+- Manifiesto: [manifest.json](https://github.com/EQ-LABS-TECH/understand-anything/blob/ua-graphs/generations/2026-12-15T17-45-13-858Z-55bcd9e70a38/manifest.json); modo `full`, estado `success`, 1.588 nodos y 1.882 relaciones.
+- Grafo generado: [knowledge-graph.json](https://github.com/EQ-LABS-TECH/understand-anything/blob/ua-graphs/generations/2026-12-15T17-45-13-858Z-55bcd9e70a38/knowledge-graph.json). Su `project.gitCommitHash` coincide con el commit fuente anterior.
+- Puntero vigente al terminar esa ejecución: [latest.json](https://github.com/EQ-LABS-TECH/understand-anything/blob/ua-graphs/latest.json), con `commitSha` igual a `2ac0e3ea9ff14e963f0d5da422a22a99b141b3d3`.
+
+### Regla para auditar vigencia y procedencia
+
+No se debe comparar un grafo únicamente contra el HEAD del checkout local ni concluir que está obsoleto porque su commit no exista en el almacén Git local. La verificación debe identificar primero qué artefacto se está leyendo y contrastar su `project.gitCommitHash` con el commit registrado en el manifiesto de su generación y con el `commitSha` de `ua-graphs/latest.json`. Después debe comprobarse si la generación corresponde a la rama fuente esperada y si el workflow terminó correctamente.
+
+Deben distinguirse, como mínimo:
+
+- Grafo local: `.ua/knowledge-graph.json` o la ruta heredada `.understand-anything/knowledge-graph.json`.
+- Grafo empaquetado en Dashboard: `marketplace/plugins/understand-anything/packages/dashboard/public/knowledge-graph.json`; es una copia estática incluida en el paquete y no debe asumirse que se actualiza automáticamente con el workflow.
+- Grafo CI: `generations/<generationId>/knowledge-graph.json` en la rama `ua-graphs`, identificado por su manifiesto y por `latest.json`.
+
+En la inspección de esta rama, el grafo empaquetado en Dashboard registró `project.gitCommitHash=58cfb20ac8f3f98cd7dede428d147dbe9cdc94b2`, mientras que la generación CI observada registró `2ac0e3ea9ff14e963f0d5da422a22a99b141b3d3`. Son artefactos distintos; la diferencia debe investigarse como sincronización/actualización de la copia empaquetada, no atribuirse automáticamente a un fallo del workflow CI. El error local `fatal: bad object` solo indica que el checkout local no contiene ese objeto.
+
+### Próxima validación del grafo
+
+1. Auditar en modo de solo lectura el grafo empaquetado y la generación CI vigente, incluyendo recuentos, tipos de nodos, tipos de relaciones, capas, referencias y consistencia estructural.
+2. Comparar los metadatos del grafo con su manifiesto y `latest.json`.
+3. Determinar si el grafo empaquetado debe sincronizarse desde la generación CI y localizar el mecanismo responsable de esa sincronización.
+4. No ejecutar `/understand` ni regenerar el grafo local como parte de esta auditoría.
