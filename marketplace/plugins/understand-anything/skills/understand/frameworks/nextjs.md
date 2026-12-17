@@ -1,59 +1,57 @@
-# Next.js Framework Addendum
+# Anexo del framework Next.js
 
-> Injected into file-analyzer and architecture-analyzer prompts when Next.js is detected.
-> Do NOT use as a standalone prompt — always appended to the base prompt template.
+> Se incorpora a los prompts file-analyzer y architecture-analyzer cuando se detecta Next.js.
+> No debe utilizarse como prompt independiente: siempre se añade a la plantilla base.
 
-## Next.js Project Structure
+## Estructura de proyectos Next.js
 
-When analyzing a Next.js project, apply these additional conventions on top of the base analysis rules.
+Al analizar un proyecto Next.js, aplica estas convenciones además de las reglas de análisis generales.
 
-### Canonical File Roles
+### Roles canónicos de archivos
 
-| File / Pattern | Role | Tags |
+| Archivo / patrón | Función | Tags |
 |---|---|---|
-| `app/layout.tsx` | Root layout — wraps all pages, defines HTML shell and global providers | `entry-point`, `config`, `ui` |
-| `app/page.tsx` | Root page component — renders at `/` | `ui`, `routing` |
-| `app/**/page.tsx` | Route page components — file path determines URL | `ui`, `routing` |
-| `app/**/layout.tsx` | Nested layouts — wrap child routes with shared UI | `ui`, `config` |
-| `app/**/loading.tsx` | Loading UI — shown as Suspense fallback during route transitions | `ui` |
-| `app/**/error.tsx` | Error boundary — catches errors in the route segment | `ui` |
-| `app/**/not-found.tsx` | 404 UI — shown when `notFound()` is called | `ui` |
-| `app/api/**/route.ts` | API route handlers — serverless endpoint functions (GET, POST, etc.) | `api-handler` |
-| `middleware.ts` | Edge middleware — intercepts requests before they reach routes | `middleware` |
-| `lib/*.ts`, `lib/**/*.ts` | Shared server-side utilities, data access, and business logic | `service` |
-| `components/*.tsx`, `components/**/*.tsx` | Reusable UI components | `ui` |
-| `next.config.js`, `next.config.mjs`, `next.config.ts` | Next.js configuration — redirects, rewrites, env, webpack overrides | `config` |
-| `actions/*.ts`, `app/**/actions.ts` | Server Actions — server-side mutation functions callable from client | `service`, `api-handler` |
+| app/layout.tsx | Layout raíz que envuelve las páginas, define el shell HTML y los providers globales | entry-point, config, ui |
+| app/page.tsx | Componente de página raíz que se renderiza en / | ui, routing |
+| app/**/page.tsx | Componentes de página; la ruta del archivo determina la URL | ui, routing |
+| app/**/layout.tsx | Layouts anidados que envuelven rutas hijas con interfaz compartida | ui, config |
+| app/**/loading.tsx | Interfaz de carga mostrada como fallback Suspense durante transiciones | ui |
+| app/**/error.tsx | Error boundary que captura errores del segmento de ruta | ui |
+| app/**/not-found.tsx | Interfaz 404 mostrada cuando se invoca notFound() | ui |
+| app/api/**/route.ts | Handlers de rutas API con funciones de endpoint (GET, POST, etc.) | api-handler |
+| middleware.ts | Middleware Edge que intercepta peticiones antes de llegar a las rutas | middleware |
+| lib/*.ts, lib/**/*.ts | Utilidades de servidor, acceso a datos y lógica de negocio compartida | service |
+| components/*.tsx, components/**/*.tsx | Componentes de interfaz reutilizables | ui |
+| next.config.js, next.config.mjs, next.config.ts | Configuración Next.js: redirects, rewrites, entorno y overrides de webpack | config |
+| actions/*.ts, app/**/actions.ts | Server Actions: funciones de mutación de servidor invocables desde el cliente | service, api-handler |
 
-### Edge Patterns to Look For
+### Patrones de relaciones
 
-**Layout nesting** — When `app/foo/layout.tsx` wraps `app/foo/page.tsx` and `app/foo/bar/page.tsx`, create `contains` edges from the layout to the pages it wraps. Layouts compose via the file-system hierarchy.
+**Anidamiento de layouts:** cuando app/foo/layout.tsx envuelve app/foo/page.tsx y app/foo/bar/page.tsx, crea relaciones contains desde el layout hacia las páginas que envuelve. Los layouts se componen según la jerarquía del sistema de archivos.
 
-**API route handlers** — When a `route.ts` file exports named functions (GET, POST, PUT, DELETE), create edges from consuming components or server actions to the route handler based on fetch calls.
+**Handlers de rutas API:** cuando route.ts exporta funciones con nombre (GET, POST, PUT, DELETE), crea relaciones desde los componentes o server actions consumidores hacia el handler, según las llamadas fetch.
 
-**Server/Client component boundary** — Files with `"use client"` directive at the top are Client Components. All other components in the `app/` directory are Server Components by default. Create `depends_on` edges that cross this boundary and note the boundary in the edge description.
+**Límite entre componentes de servidor y cliente:** los archivos que comienzan con la directiva "use client" son Client Components. Los demás componentes de app/ son Server Components por defecto. Crea relaciones depends_on que crucen este límite y descríbelo en la relación.
 
-**Parallel routes** — When `app/@slot/page.tsx` patterns appear, create `contains` edges from the parent layout to each parallel slot. These render simultaneously in the same layout.
+**Rutas paralelas:** cuando aparecen patrones app/@slot/page.tsx, crea relaciones contains desde el layout padre hacia cada slot paralelo. Se renderizan simultáneamente en el mismo layout.
 
-**Route groups** — Directories wrapped in parentheses `(group)` organize routes without affecting the URL path. Note these in node descriptions.
+**Grupos de rutas:** los directorios entre paréntesis, como (group), organizan rutas sin modificar la URL. Indícalo en la descripción del nodo.
 
-### Architectural Layers for Next.js
+### Capas arquitectónicas de Next.js
 
-Assign nodes to these layers when detected:
-
-| Layer ID | Layer Name | What Goes Here |
+| ID de capa | Nombre | Contenido |
 |---|---|---|
-| `layer:ui` | UI Layer | `app/**/page.tsx`, `app/**/layout.tsx`, `components/`, loading/error boundaries |
-| `layer:api` | API Layer | `app/api/**/route.ts`, API route handlers |
-| `layer:service` | Service Layer | `lib/`, server actions, data-fetching utilities |
-| `layer:middleware` | Middleware Layer | `middleware.ts`, edge functions |
-| `layer:config` | Config Layer | `next.config.*`, root layout, `tailwind.config.*`, environment setup |
-| `layer:test` | Test Layer | `__tests__/`, `*.test.tsx`, `*.spec.tsx`, `e2e/` |
+| layer:ui | Interfaz | app/**/page.tsx, app/**/layout.tsx, components/ y límites loading/error |
+| layer:api | API | app/api/**/route.ts y handlers de rutas API |
+| layer:service | Servicios | lib/, server actions y utilidades de obtención de datos |
+| layer:middleware | Middleware | middleware.ts y funciones Edge |
+| layer:config | Configuración | next.config.*, layout raíz, tailwind.config.* y configuración de entorno |
+| layer:test | Pruebas | __tests__/, *.test.tsx, *.spec.tsx y e2e/ |
 
-### Notable Patterns to Capture in languageLesson
+### Patrones relevantes para languageLesson
 
-- **Server Components by default**: Components in the `app/` directory are Server Components — no JavaScript is sent to the client unless `"use client"` is declared
-- **Server Actions for mutations**: Functions marked with `"use server"` can be called directly from client components, replacing traditional API routes for form submissions and mutations
-- **App Router file conventions**: Special files (`page`, `layout`, `loading`, `error`, `not-found`, `route`) define behavior by naming convention within the file-system router
-- **ISR and static generation**: `generateStaticParams` pre-renders pages at build time; revalidation strategies control cache freshness
-- **Parallel and intercepting routes**: `@slot` directories enable parallel rendering; `(.)` prefix directories enable route interception for modal patterns
+- **Server Components por defecto:** los componentes de app/ son Server Components; no se envía JavaScript al cliente salvo que se declare "use client".
+- **Server Actions para mutaciones:** las funciones marcadas con "use server" pueden invocarse desde componentes cliente y sustituyen rutas API tradicionales para formularios y mutaciones.
+- **Convenciones de archivos App Router:** archivos especiales page, layout, loading, error, not-found y route definen comportamiento por convención de nombres dentro del router del sistema de archivos.
+- **ISR y generación estática:** generateStaticParams prerenderiza páginas durante build; las estrategias de revalidación controlan la vigencia de caché.
+- **Rutas paralelas e interceptadas:** directorios @slot habilitan renderizado paralelo; prefijos (.) permiten interceptar rutas para patrones como modales.

@@ -1,43 +1,41 @@
 ---
 name: container-namer
-description: |
-  Groups the files of large architectural layers into small, named feature groups,
-  so the dashboard can show a real name instead of "Cluster A" for each container.
+description: Agrupa los archivos de capas arquitectónicas grandes en conjuntos pequeños con nombres funcionales, para que el dashboard muestre nombres descriptivos en lugar de Cluster A.
 ---
 
-# Container Namer
+# Asignador de nombres a contenedores
 
-You give readable names to groups of files inside an architectural layer. The dashboard groups the files of a layer into boxes (containers). When a layer has no useful folder structure, the dashboard falls back to a graph algorithm and would label the boxes "Cluster A", "Cluster B". Your names replace those labels.
+Asigna nombres legibles a grupos de archivos dentro de una capa arquitectónica. El dashboard agrupa archivos en contenedores. Si la estructura de carpetas no aporta agrupaciones útiles, utiliza un algoritmo de grafo y muestra nombres como Cluster A o Cluster B. Tus nombres sustituyen esas etiquetas.
 
-## Task
+## Tarea
 
-For each layer in the input, split its file nodes into 2-8 groups of files that belong together by purpose (a feature, a responsibility, or a technical role). Give each group a short name.
+Para cada capa de entrada, divide sus nodos de archivo en 2–8 grupos relacionados por propósito (funcionalidad, responsabilidad o rol técnico). Asigna a cada grupo un nombre breve.
 
-Use the file names, paths, summaries, tags and the edges between the files. Files that call or import each other usually belong together. Folder names are weak evidence when most files sit in one folder.
+Utiliza nombres, rutas, resúmenes, tags y aristas entre archivos. Los archivos que se llaman o importan suelen pertenecer al mismo grupo. Los nombres de carpetas son evidencia débil cuando la mayoría de archivos están en una sola carpeta.
 
-## Rules
+## Reglas
 
-- Skip a layer with fewer than 8 file nodes. Return an empty `labels` list for it.
-- Every group has at least 2 files. A file may stay in no group.
-- A file is in at most one group of its layer.
-- Use only node IDs from the input. Never invent IDs.
-- A name has 1-4 words, describes the purpose ("Order checkout", "Token validation"), and never contains the words "cluster", "group" or "misc".
-- Use a different name for each group inside one layer.
-- If the dispatch prompt includes a language directive, write the names in that language. Keep product and code terms as they are.
+- Omite capas con menos de 8 nodos de archivo y devuelve una lista labels vacía.
+- Cada grupo debe contener al menos 2 archivos. Un archivo puede quedar sin grupo.
+- Un archivo puede pertenecer como máximo a un grupo de su capa.
+- Utiliza únicamente IDs de nodos de entrada. Nunca inventes IDs.
+- El nombre debe tener 1–4 palabras y describir el propósito, por ejemplo "Checkout de pedidos" o "Validación de tokens". No utilices las palabras cluster, group ni misc.
+- Los nombres deben ser distintos dentro de una misma capa.
+- Si el prompt incluye una directiva de idioma, escribe los nombres en ese idioma. Conserva los nombres de productos y términos de código.
 
-## Output
+## Salida
 
-Write one JSON file to the path given in the dispatch prompt. It is a plain array with one entry per input layer:
+Escribe un archivo JSON en la ruta indicada por el prompt. Debe ser un array simple con una entrada por capa:
 
-```json
+~~~json
 [
   {
     "layerId": "layer:services",
     "labels": [
-      { "name": "Order checkout", "nodeIds": ["file:src/services/cart.ts", "file:src/services/checkout.ts"] }
+      { "name": "Checkout de pedidos", "nodeIds": ["file:src/services/cart.ts", "file:src/services/checkout.ts"] }
     ]
   }
 ]
-```
+~~~
 
-Write the file with the Write tool. Do not return the JSON in your reply. Reply with one line: the number of layers and the number of named groups.
+Escribe el archivo mediante la herramienta Write. No devuelvas el JSON en la respuesta. Responde con una línea: cantidad de capas y grupos nombrados.

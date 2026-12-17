@@ -1,47 +1,44 @@
-# Rust Language Prompt Snippet
+# Fragmento de contexto del lenguaje Rust
 
-## Key Concepts
+## Conceptos clave
 
-- **Ownership and Borrowing**: Each value has one owner; references borrow without taking ownership
-- **Lifetimes**: Annotations (`'a`) ensuring references remain valid for their required duration
-- **Traits and Trait Objects**: Shared behavior definitions; `dyn Trait` for dynamic dispatch
-- **Pattern Matching**: Exhaustive `match` expressions deconstructing enums, structs, and tuples
-- **Enums with Data**: Algebraic data types — each variant can carry different associated data
-- **Result/Option Error Handling**: `Result<T, E>` for fallible ops; `Option<T>` for nullable values
-- **Macros**: Declarative (`macro_rules!`) and procedural (derive, attribute, function-like) code generation
-- **Async/Await with Tokio**: Zero-cost async using `Future` trait and runtime executors
-- **Unsafe Blocks**: Opt-in blocks for raw pointer dereferencing, FFI, and bypassing borrow checker
-- **Generics with Trait Bounds**: `<T: Clone + Send>` constraining generic parameters
-- **Closures and Fn Traits**: `Fn`, `FnMut`, `FnOnce` determine how closures capture environment
+- **Ownership y borrowing:** cada valor tiene un propietario; las referencias permiten tomar prestado un valor sin adquirir su propiedad.
+- **Lifetimes:** anotaciones como 'a que garantizan que las referencias sigan siendo válidas durante el tiempo requerido.
+- **Traits y trait objects:** definiciones de comportamiento compartido; dyn Trait habilita despacho dinámico.
+- **Pattern matching:** expresiones match exhaustivas que desestructuran enums, structs y tuples.
+- **Enums con datos:** tipos algebraicos cuyos variantes pueden transportar datos asociados diferentes.
+- **Gestión de errores Result/Option:** Result<T, E> representa operaciones fallidas; Option<T> representa valores opcionales.
+- **Macros:** generación declarativa (macro_rules!) y procedimental (derive, attribute y function-like).
+- **Async/await con Tokio:** asincronía de coste reducido mediante el trait Future y ejecutores de runtime.
+- **Bloques unsafe:** bloques explícitos para desreferenciar punteros raw, FFI y operaciones fuera de las garantías del borrow checker.
+- **Genéricos con trait bounds:** restricciones como <T: Clone + Send> para parámetros genéricos.
+- **Closures y traits Fn:** Fn, FnMut y FnOnce determinan cómo las closures capturan su entorno.
 
-## Import Patterns
+## Patrones de importación
 
-- `use crate::module::Item` — import from current crate
-- `use std::collections::HashMap` — import from standard library
-- `use super::*` — import everything from parent module
-- `mod module_name` — declare a submodule (loads from file)
+- use crate::module::Item: importa desde el crate actual.
+- use std::collections::HashMap: importa desde la biblioteca estándar.
+- use super::*: importa todos los elementos del módulo padre.
+- mod module_name: declara un submódulo que se carga desde un archivo.
 
-## File Patterns
+## Patrones de archivos
 
-- `mod.rs` — module barrel file (older convention) or `module_name.rs` (2018+ edition)
-- `lib.rs` — library crate root defining the public API
-- `main.rs` — binary crate entry point
-- `Cargo.toml` — project manifest with dependencies and metadata
-- `build.rs` — build script executed before compilation
+- mod.rs: archivo barrel de módulo, convención anterior; en Rust 2018+ también se utiliza module_name.rs.
+- lib.rs: raíz del crate de biblioteca y definición de su API pública.
+- main.rs: punto de entrada de un crate binario.
+- Cargo.toml: manifiesto del proyecto con dependencias y metadatos.
+- build.rs: script ejecutado antes de la compilación.
 
-## Common Frameworks
+## Frameworks habituales
 
-- **Actix-web** — Actor-based, high-performance web framework
-- **Axum** — Ergonomic web framework built on Tower and Hyper
-- **Rocket** — Type-safe web framework with declarative routing
-- **Diesel** — Safe, composable ORM and query builder
-- **Tokio** — Async runtime providing I/O, timers, and task scheduling
+- **Actix-web:** framework web de alto rendimiento basado en actores.
+- **Axum:** framework web ergonómico construido sobre Tower y Hyper.
+- **Rocket:** framework web con seguridad de tipos y rutas declarativas.
+- **Diesel:** ORM y constructor de consultas componible y seguro.
+- **Tokio:** runtime asíncrono con E/S, temporizadores y planificación de tareas.
 
-## Example Language Notes
+## Estilo de notas de lenguaje
 
-> Takes `&self` borrow to read state without transferring ownership; returns
-> `Result<T, Error>` for explicit error propagation. The `?` operator propagates
-> errors up the call stack concisely, replacing verbose match blocks.
+> Utiliza un préstamo &self para leer el estado sin transferir propiedad y devuelve Result<T, Error> para propagar errores de forma explícita. El operador ? propaga errores por la pila de llamadas de forma concisa y evita bloques match repetitivos.
 >
-> The module system maps to the filesystem: `mod handlers;` loads either
-> `handlers.rs` or `handlers/mod.rs`, establishing the module tree at compile time.
+> El sistema de módulos se refleja en el sistema de archivos: mod handlers; carga handlers.rs o handlers/mod.rs y establece el árbol de módulos en compilación.

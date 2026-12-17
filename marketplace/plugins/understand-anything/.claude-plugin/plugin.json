@@ -14,5 +14,11 @@
     "architecture",
     "onboarding",
     "dashboard"
-  ]
+  ],
+  "network": {
+    "hosts": [
+      "api.figma.com"
+    ]
+  },
+  "icon": "./assets/icon.svg"
 }

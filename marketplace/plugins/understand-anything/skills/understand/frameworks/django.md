@@ -1,67 +1,65 @@
-# Django Framework Addendum
+# Anexo del framework Django
 
-> Injected into file-analyzer and architecture-analyzer prompts when Django is detected.
-> Do NOT use as a standalone prompt — always appended to the base prompt template.
+> Se incorpora a los prompts file-analyzer y architecture-analyzer cuando se detecta Django.
+> No debe utilizarse como prompt independiente: siempre se añade a la plantilla base.
 
-## Django Project Structure
+## Estructura de proyectos Django
 
-When analyzing a Django project, apply these additional conventions on top of the base analysis rules.
+Al analizar un proyecto Django, aplica estas convenciones además de las reglas de análisis generales.
 
-### Canonical File Roles
+### Roles canónicos de archivos
 
-| File / Pattern | Role | Tags |
+| Archivo / patrón | Función | Tags |
 |---|---|---|
-| `manage.py` | CLI entry point for dev server, migrations, management commands | `entry-point`, `config` |
-| `*/settings.py`, `*/settings/*.py` | Project-wide configuration (DB, installed apps, middleware) | `config` |
-| `*/urls.py` | URL routing — maps URL patterns to views | `api-handler`, `routing` |
-| `*/views.py`, `*/views/*.py` | Request handlers (function-based or class-based views) | `api-handler`, `controller` |
-| `*/models.py`, `*/models/*.py` | ORM models — map to database tables | `data-model` |
-| `*/serializers.py` | DRF serializers — convert models to/from JSON | `serialization`, `api-handler` |
-| `*/forms.py` | Django forms — validation and rendering logic | `validation`, `ui` |
-| `*/admin.py` | Admin site registrations — exposes models in Django admin | `config` |
-| `*/signals.py` | Signal handlers — cross-cutting side effects on model events | `event-handler` |
-| `*/tasks.py` | Celery async task definitions | `service`, `event-handler` |
-| `*/middleware.py`, `*/middleware/*.py` | Request/response middleware classes | `middleware` |
-| `*/permissions.py` | DRF permission classes | `middleware`, `validation` |
-| `*/filters.py` | DRF filter backends | `utility` |
-| `*/migrations/*.py` | Auto-generated schema migrations — do not summarize individually | `config` |
-| `*/templates/**/*.html` | Django HTML templates | `ui` |
-| `*/templatetags/*.py` | Custom template filters and tags | `utility` |
-| `*/management/commands/*.py` | Custom management commands (`./manage.py mycommand`) | `config`, `entry-point` |
-| `wsgi.py`, `asgi.py` | WSGI/ASGI server adapter — production entry point | `config`, `entry-point` |
-| `*/apps.py` | App configuration and startup hooks (`AppConfig`) | `config` |
-| `*/tests.py`, `*/tests/*.py` | Unit and integration tests | `test` |
+| manage.py | Punto de entrada CLI para servidor de desarrollo, migraciones y comandos de gestión | entry-point, config |
+| */settings.py, */settings/*.py | Configuración del proyecto: base de datos, apps instaladas y middleware | config |
+| */urls.py | Enrutamiento URL: vincula patrones con vistas | api-handler, routing |
+| */views.py, */views/*.py | Handlers de petición, basados en funciones o clases | api-handler, controller |
+| */models.py, */models/*.py | Modelos ORM que se corresponden con tablas de base de datos | data-model |
+| */serializers.py | Serializers DRF que convierten modelos a/desde JSON | serialization, api-handler |
+| */forms.py | Formularios Django con lógica de validación y renderizado | validation, ui |
+| */admin.py | Registros del sitio de administración | config |
+| */signals.py | Handlers de señales y efectos secundarios ante eventos de modelos | event-handler |
+| */tasks.py | Definiciones de tareas asíncronas Celery | service, event-handler |
+| */middleware.py, */middleware/*.py | Clases middleware de petición/respuesta | middleware |
+| */permissions.py | Clases de permisos DRF | middleware, validation |
+| */filters.py | Backends de filtrado DRF | utility |
+| */migrations/*.py | Migraciones de esquema autogeneradas; no resumir cada una por separado | config |
+| */templates/**/*.html | Plantillas HTML de Django | ui |
+| */templatetags/*.py | Filtros y tags personalizados de plantillas | utility |
+| */management/commands/*.py | Comandos de gestión personalizados | config, entry-point |
+| wsgi.py, asgi.py | Adaptadores de servidor WSGI/ASGI y puntos de entrada de producción | config, entry-point |
+| */apps.py | Configuración de apps y hooks de inicio mediante AppConfig | config |
+| */tests.py, */tests/*.py | Pruebas unitarias y de integración | test |
 
-### Edge Patterns to Look For
+### Patrones de relaciones
 
-**URL routing graph** — Create `calls` edges from `urls.py` nodes to their corresponding view nodes when `path()` or `re_path()` maps a URL pattern to a view function or class. These edges represent the HTTP routing chain.
+**Grafo de enrutamiento URL:** crea relaciones calls desde nodos urls.py hacia sus vistas cuando path() o re_path() vinculan una ruta con una función o clase. Representan la cadena de enrutamiento HTTP.
 
-**Signal wiring** — When `signals.py` uses `post_save.connect(handler, sender=Model)` or `@receiver(post_save, sender=Model)`, create `subscribes` edges from the signal handler function to the model class. Create `publishes` edges from the model to the signal handler to show the trigger direction.
+**Conexión de señales:** cuando signals.py utiliza post_save.connect(handler, sender=Model) o @receiver(post_save, sender=Model), crea relaciones subscribes desde el handler a la clase del modelo y publishes desde el modelo hacia el handler para mostrar la dirección del disparador.
 
-**ORM relationships** — When `models.py` defines `ForeignKey`, `OneToOneField`, or `ManyToManyField`, create `depends_on` edges between the model classes with a description indicating the relationship type and cardinality.
+**Relaciones ORM:** cuando models.py define ForeignKey, OneToOneField o ManyToManyField, crea relaciones depends_on entre clases de modelos con una descripción del tipo y cardinalidad.
 
-**Serializer-to-model binding** — When a DRF serializer has `model = MyModel` in its `Meta` class, create a `depends_on` edge from the serializer to the model.
+**Vinculación serializer-modelo:** cuando un serializer DRF declara model = MyModel en su clase Meta, crea una relación depends_on desde el serializer hacia el modelo.
 
-**View-to-serializer binding** — When a DRF ViewSet or APIView references a serializer class, create a `depends_on` edge from the view to the serializer.
+**Vinculación vista-serializer:** cuando un ViewSet o APIView DRF referencia una clase serializer, crea una relación depends_on desde la vista hacia el serializer.
 
-### Architectural Layers for Django
+### Capas arquitectónicas de Django
 
-Assign nodes to these layers when detected:
-
-| Layer ID | Layer Name | What Goes Here |
+| ID de capa | Nombre | Contenido |
 |---|---|---|
-| `layer:api` | API Layer | `views.py`, `serializers.py`, `urls.py`, DRF ViewSets and APIViews |
-| `layer:data` | Data Layer | `models.py`, `migrations/`, database utility files |
-| `layer:service` | Service Layer | `signals.py`, `tasks.py`, custom managers, service modules |
-| `layer:ui` | UI Layer | `templates/`, `forms.py`, `templatetags/` |
-| `layer:middleware` | Middleware Layer | `middleware.py`, `permissions.py`, authentication backends |
-| `layer:config` | Config Layer | `settings.py`, `urls.py` (root), `wsgi.py`, `asgi.py`, `apps.py`, `manage.py` |
-| `layer:test` | Test Layer | `tests.py`, `tests/` directory, `conftest.py` |
+| layer:api | API | views.py, serializers.py, urls.py, ViewSets y APIViews DRF |
+| layer:data | Datos | models.py, migrations/ y utilidades de base de datos |
+| layer:service | Servicios | signals.py, tasks.py, managers personalizados y módulos de servicio |
+| layer:ui | Interfaz | templates/, forms.py y templatetags/ |
+| layer:middleware | Middleware | middleware.py, permissions.py y backends de autenticación |
+| layer:config | Configuración | settings.py, urls.py raíz, wsgi.py, asgi.py, apps.py y manage.py |
+| layer:test | Pruebas | tests.py, directorios tests/ y conftest.py |
 
-### Notable Patterns to Capture in languageLesson
+### Patrones relevantes para languageLesson
 
-- **Fat models vs. thin views**: Django encourages business logic in model methods, keeping views thin HTTP adapters
-- **Django ORM lazy evaluation**: QuerySets are not evaluated until iterated — chain filters without DB hits
-- **Class-based views (CBVs)**: Mixins like `LoginRequiredMixin`, `PermissionRequiredMixin` compose behavior through multiple inheritance
-- **Signal anti-patterns**: Signals create invisible coupling; a signal in `signals.py` may be triggered by a `save()` call anywhere in the codebase
-- **App isolation**: Each Django app (`INSTALLED_APPS`) should be self-contained with its own models, views, urls, and migrations
+- **Modelos con lógica y vistas delgadas:** Django promueve la lógica de negocio en métodos de modelos y vistas delgadas como adaptadores HTTP.
+- **Evaluación diferida del ORM:** los QuerySets no se evalúan hasta iterarse; se pueden encadenar filtros sin consultar inmediatamente la base de datos.
+- **Class-based views:** mixins como LoginRequiredMixin y PermissionRequiredMixin componen comportamiento mediante herencia múltiple.
+- **Antipatrón de señales:** las señales crean acoplamiento invisible; una señal de signals.py puede activarse por un save() ejecutado en cualquier parte del código.
+- **Aislamiento de apps:** cada app de INSTALLED_APPS debería ser autocontenida y tener sus propios modelos, vistas, URLs y migraciones.

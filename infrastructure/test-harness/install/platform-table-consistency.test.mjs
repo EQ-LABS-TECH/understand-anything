@@ -174,6 +174,19 @@ describe('installer platform table consistency', () => {
     expect(installPs1).toContain('UA_FORCE_UNINSTALL_SHARED');
   });
 
+  it('shared-target detection ignores the per-install UA_SKILLS_DIR override', () => {
+    const shSharedTarget = installSh.match(/is_shared_skills_target\(\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+    const psSharedTarget = installPs1.match(/function Test-SharedSkillsTarget\([\s\S]*?\n\}/)?.[0] ?? '';
+
+    expect(installSh).toContain('resolve_default_skills_target()');
+    expect(shSharedTarget).toContain('resolve_default_skills_target');
+    expect(shSharedTarget).not.toContain('resolve_skills_target');
+
+    expect(installPs1).toContain('function Resolve-DefaultSkillsTarget');
+    expect(psSharedTarget).toContain('Resolve-DefaultSkillsTarget');
+    expect(psSharedTarget).not.toContain('Resolve-SkillsTarget');
+  });
+
   it('npm repository.directory metadata matches actual root-relative package locations', () => {
     expect(pluginPackage.repository.directory).toBe('marketplace/plugins/understand-anything');
     expect(corePackage.repository.directory).toBe('marketplace/plugins/understand-anything/packages/core');
@@ -279,8 +292,14 @@ describe('installer platform table consistency', () => {
 
   it('Claude marketplace resolves the plugin from the repository root', () => {
     expect(claudeMarketplace.plugins).toHaveLength(1);
-    expect(claudeMarketplace.plugins[0].source.path).toBe('marketplace/plugins/understand-anything');
-    expect(claudeMarketplace.plugins[0].source.path).not.toContain('source/');
+
+    const pluginSource = claudeMarketplace.plugins[0].source;
+
+    expect(pluginSource).toBe('./marketplace/plugins/understand-anything');
+
+    const pluginRoot = resolve(repoRoot, pluginSource);
+    expect(existsSync(resolve(pluginRoot, 'plugin.json'))).toBe(true);
+    expect(existsSync(resolve(pluginRoot, 'skills'))).toBe(true);
   });
 
   it('ChatGPT repository marketplace points to the shared plugin directory', () => {

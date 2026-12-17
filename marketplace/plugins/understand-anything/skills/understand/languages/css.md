@@ -1,37 +1,39 @@
-# CSS Language Prompt Snippet
+# Fragmento de contexto del lenguaje CSS
 
-## Key Concepts
+## Conceptos clave
 
-- **Selectors**: Element, class (`.name`), ID (`#name`), attribute (`[attr]`), and pseudo-class (`:hover`) targeting
-- **Specificity**: Inline > ID > Class > Element cascade priority determining which rules win
-- **Box Model**: `margin`, `border`, `padding`, `content` dimensions controlling element sizing
-- **Flexbox**: `display: flex` with `justify-content`, `align-items` for one-dimensional layouts
-- **Grid**: `display: grid` with `grid-template-columns/rows` for two-dimensional layouts
-- **Custom Properties (Variables)**: `--name: value` with `var(--name)` for reusable design tokens
-- **Media Queries**: `@media (max-width: ...)` for responsive design breakpoints
-- **SCSS/Sass Features**: Nesting, `$variables`, `@mixin`, `@include`, `@extend`, `@use`, `@forward`
-- **CSS Modules**: Scoped class names (`.module.css`) preventing global style collisions
-- **Cascade Layers**: `@layer` for explicit control over cascade ordering
+- **Selectores:** selección de elementos, clases (.name), IDs (#name), atributos ([attr]) y pseudoclases (:hover).
+- **Especificidad:** prioridad de la cascada: estilos inline, ID, clase y elemento.
+- **Modelo de caja:** dimensiones de margin, border, padding y content que determinan el tamaño del elemento.
+- **Flexbox:** display: flex con justify-content y align-items para layouts unidimensionales.
+- **Grid:** display: grid con grid-template-columns/rows para layouts bidimensionales.
+- **Propiedades personalizadas (variables):** --name: value y var(--name) para reutilizar tokens de diseño.
+- **Media queries:** @media (max-width: ...) para puntos de quiebre de diseño adaptable.
+- **Funciones de SCSS/Sass:** anidamiento, variables $, @mixin, @include, @extend, @use y @forward.
+- **CSS Modules:** nombres de clase con ámbito local (.module.css) para evitar colisiones globales.
+- **Capas de cascada:** @layer para controlar explícitamente el orden de la cascada.
 
-## Notable File Patterns
+## Patrones de archivos
 
-- `*.css` — Standard CSS stylesheets
-- `*.scss` / `*.sass` — Sass/SCSS preprocessor files
-- `*.less` — Less preprocessor files
-- `*.module.css` / `*.module.scss` — CSS Modules (scoped styles)
-- `globals.css` / `reset.css` / `normalize.css` — Global base styles
-- `tailwind.config.js` — Tailwind CSS configuration (though a JS file)
-- `variables.scss` / `_variables.scss` — Design token definitions
+- *.css: hojas de estilo CSS estándar.
+- *.scss / *.sass: archivos de preprocesador Sass/SCSS.
+- *.less: archivos del preprocesador Less.
+- *.module.css / *.module.scss: CSS Modules con estilos de ámbito local.
+- globals.css / reset.css / normalize.css: estilos base globales.
+- tailwind.config.js: configuración de Tailwind CSS (aunque sea un archivo JavaScript).
+- variables.scss / _variables.scss: definiciones de tokens de diseño.
 
-## Edge Patterns
+## Patrones de relaciones
 
-- CSS files are `related` to the HTML or component files that import them for styling
-- SCSS partial files (`_*.scss`) are `depends_on` by the main stylesheet that `@use`s them
-- CSS variable definition files are `related` to all stylesheets that reference those variables
-- CSS Modules are `related` to the component files that import them
+- Los archivos CSS se relacionan con los archivos HTML o componentes que los importan para aplicar estilos.
+- Los parciales SCSS (_*.scss) son dependencias de la hoja principal que los incorpora mediante @use.
+- Los archivos que definen variables CSS se relacionan con las hojas de estilo que las referencian.
+- Los CSS Modules se relacionan con los componentes que los importan.
 
-## Summary Style
+## Estilo de resumen
 
-> "Global stylesheet defining CSS custom properties for the design system color palette and typography."
-> "Responsive layout styles with flexbox and grid for the dashboard page across 3 breakpoints."
-> "SCSS partial defining shared mixins for spacing, shadows, and media query breakpoints."
+> "Hoja de estilos global que define propiedades CSS personalizadas para la paleta de colores y tipografía del sistema de diseño."
+>
+> "Estilos de layout adaptable con flexbox y grid para el dashboard en tres puntos de quiebre."
+>
+> "Parcial SCSS que define mixins compartidos para espaciado, sombras y puntos de quiebre de media queries."

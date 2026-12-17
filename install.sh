@@ -52,14 +52,21 @@ EOF
 
 platform_ids() { platforms_table | cut -d'|' -f1; }
 
+resolve_default_skills_target() {
+  local id="$1" default_target="$2"
+  if [[ "$id" == "kimi" && -n "${KIMI_CODE_HOME:-}" ]]; then
+    printf '%s/skills\n' "${KIMI_CODE_HOME%/}"
+  else
+    printf '%s\n' "$default_target"
+  fi
+}
+
 resolve_skills_target() {
   local id="$1" default_target="$2"
   if [[ -n "${UA_SKILLS_DIR:-}" ]]; then
     printf '%s\n' "$UA_SKILLS_DIR"
-  elif [[ "$id" == "kimi" && -n "${KIMI_CODE_HOME:-}" ]]; then
-    printf '%s/skills\n' "${KIMI_CODE_HOME%/}"
   else
-    printf '%s\n' "$default_target"
+    resolve_default_skills_target "$id" "$default_target"
   fi
 }
 
@@ -175,7 +182,7 @@ is_shared_skills_target() {
   local target="$1" target_real id default_target style candidate candidate_real count=0
   target_real="$(canonical_existing_dir "$target")" || return 0
   while IFS='|' read -r id default_target style; do
-    candidate="$(resolve_skills_target "$id" "$default_target")"
+    candidate="$(resolve_default_skills_target "$id" "$default_target")"
     [[ -d "$candidate" ]] || continue
     candidate_real="$(canonical_existing_dir "$candidate")" || return 0
     [[ "$candidate_real" == "$target_real" ]] && count=$((count + 1))

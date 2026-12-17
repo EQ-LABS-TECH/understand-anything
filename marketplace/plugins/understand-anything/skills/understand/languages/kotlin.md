@@ -1,45 +1,42 @@
-# Kotlin Language Prompt Snippet
+# Fragmento de contexto del lenguaje Kotlin
 
-## Key Concepts
+## Conceptos clave
 
-- **Coroutines and Flow**: Structured concurrency with suspending functions; Flow for reactive streams
-- **Data Classes**: Auto-generated `equals`, `hashCode`, `toString`, `copy`, and destructuring
-- **Sealed Classes/Interfaces**: Restricted hierarchies enabling exhaustive `when` expressions
-- **Extension Functions**: Add methods to existing classes without inheritance or wrappers
-- **Null Safety**: `?.` safe call, `!!` non-null assertion, `?:` Elvis operator for default values
-- **Delegation (by keyword)**: Delegate interface implementation or property access to another object
-- **DSL Builders**: Lambda-with-receiver syntax enabling type-safe builder patterns
-- **Inline Functions and Reified Types**: Inline for zero-overhead lambdas; reified for runtime type access
-- **Companion Objects**: Named or anonymous singleton associated with a class (replaces static members)
-- **Scope Functions**: `let`, `run`, `apply`, `also`, `with` for concise object configuration and transformation
+- **Coroutines y Flow:** concurrencia estructurada mediante funciones suspend; Flow representa flujos reactivos.
+- **Data classes:** generan automáticamente equals, hashCode, toString, copy y desestructuración.
+- **Sealed classes e interfaces:** jerarquías restringidas que permiten expresiones when exhaustivas.
+- **Extension functions:** añaden métodos a clases existentes sin herencia ni wrappers.
+- **Seguridad frente a null:** operadores ?. (llamada segura), !! (aserción no nula) y ?: (Elvis) para valores predeterminados.
+- **Delegación con by:** delega la implementación de una interfaz o el acceso a una propiedad en otro objeto.
+- **DSL builders:** sintaxis lambda-with-receiver para construir DSL con seguridad de tipos.
+- **Funciones inline y tipos reified:** inline evita el coste de las lambdas; reified permite acceder al tipo en ejecución.
+- **Companion objects:** singleton con nombre o anónimo asociado a una clase, como alternativa a miembros estáticos.
+- **Scope functions:** let, run, apply, also y with para configurar y transformar objetos de forma concisa.
 
-## Import Patterns
+## Patrones de importación
 
-- `import package.ClassName` — import a specific class
-- `import package.*` — wildcard import of all declarations in a package
-- `import package.function as alias` — import with alias to resolve naming conflicts
+- import package.ClassName: importa una clase concreta.
+- import package.*: importa todas las declaraciones de un paquete.
+- import package.function as alias: importa una función con alias para resolver conflictos de nombres.
 
-## File Patterns
+## Patrones de archivos
 
-- `build.gradle.kts` — Gradle build script using Kotlin DSL
-- `Application.kt` — application entry point (Spring Boot or Ktor)
-- `src/main/kotlin/` — main source root following Gradle conventions
-- `src/test/kotlin/` — test source root with matching package structure
-- `settings.gradle.kts` — multi-module project configuration
+- build.gradle.kts: script de compilación Gradle con DSL de Kotlin.
+- Application.kt: punto de entrada de una aplicación Spring Boot o Ktor.
+- src/main/kotlin/: raíz de fuentes según las convenciones Gradle.
+- src/test/kotlin/: raíz de pruebas con estructura de paquetes correspondiente.
+- settings.gradle.kts: configuración de proyectos con varios módulos.
 
-## Common Frameworks
+## Frameworks habituales
 
-- **Spring Boot (Kotlin)** — Kotlin-first support with coroutines and DSL extensions
-- **Ktor** — Kotlin-native async web framework from JetBrains
-- **Jetpack Compose** — Declarative UI toolkit for Android using composable functions
-- **Exposed** — Lightweight SQL framework with type-safe DSL and DAO patterns
-- **Koin** — Pragmatic dependency injection framework using Kotlin DSL
+- **Spring Boot para Kotlin:** soporte orientado a Kotlin con coroutines y extensiones DSL.
+- **Ktor:** framework web asíncrono nativo de Kotlin, desarrollado por JetBrains.
+- **Jetpack Compose:** toolkit declarativo para Android mediante funciones composable.
+- **Exposed:** framework SQL ligero con DSL tipado y patrones DAO.
+- **Koin:** framework pragmático de inyección de dependencias mediante DSL de Kotlin.
 
-## Example Language Notes
+## Estilo de notas de lenguaje
 
-> Uses sealed class hierarchy with `when` exhaustive matching to handle all possible
-> API response states. The compiler enforces that every variant is covered, eliminating
-> the need for a fallback `else` branch and catching missing cases at compile time.
+> Utiliza una jerarquía sealed class con coincidencia when exhaustiva para gestionar todos los estados posibles de una respuesta de API. El compilador exige cubrir cada variante, elimina la necesidad de una rama else y detecta casos omitidos durante la compilación.
 >
-> Extension functions allow adding utilities like `String.toSlug()` without modifying
-> the original class — keeping the extension discoverable through IDE auto-complete.
+> Las extension functions permiten añadir utilidades como String.toSlug() sin modificar la clase original y hacen que la extensión esté disponible en el autocompletado del IDE.

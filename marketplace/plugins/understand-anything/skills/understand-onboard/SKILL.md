@@ -1,70 +1,75 @@
 ---
 name: understand-onboard
-description: Use when you need to generate an onboarding guide for new team members joining a project
+description: Genera una guía de incorporación para nuevas personas integrantes de un equipo a partir del grafo de conocimiento del proyecto.
 ---
 
 # /understand-onboard
 
-Generate a comprehensive onboarding guide from the project's knowledge graph.
+Genera una guía de incorporación completa utilizando el grafo de conocimiento del proyecto.
 
-## Graph Structure Reference
+## Referencia de la estructura del grafo
 
-The knowledge graph JSON has this structure:
-- `project` — {name, description, languages, frameworks, analyzedAt, gitCommitHash}
-- `nodes[]` — each has {id, type, name, filePath?, summary, tags[], complexity, languageNotes?}
-  - Code node types: file, function, class, module, concept
-  - Non-code node types: config, document, service, table, endpoint, pipeline, schema, resource
-  - Domain/knowledge node types: domain, flow, step, article, entity, topic, claim, source
-  - IDs use the node type as prefix, e.g. `file:path`, `function:path:name`, `config:path`, `article:path`
-- `edges[]` — each has {source, target, type, direction, weight}
-  - Key types: imports, contains, calls, depends_on, configures, documents, deploys, triggers, contains_flow, flow_step, related, cites
-- `layers[]` — each has {id, name, description, nodeIds[]}
-- `tour[]` — each has {order, title, description, nodeIds[]}
+El JSON del grafo tiene esta estructura:
 
-## How to Read Efficiently
+- project: {name, description, languages, frameworks, analyzedAt, gitCommitHash}.
+- nodes[]: cada nodo tiene {id, type, name, filePath?, summary, tags[], complexity, languageNotes?}.
+  - Tipos de nodos de código: file, function, class, module, concept.
+  - Tipos no-code: config, document, service, table, endpoint, pipeline, schema, resource.
+  - Tipos de dominio/conocimiento: domain, flow, step, article, entity, topic, claim, source.
+  - Los IDs utilizan el tipo de nodo como prefijo, por ejemplo file:path, function:path:name, config:path y article:path.
+- edges[]: cada arista tiene {source, target, type, direction, weight}.
+  - Tipos principales: imports, contains, calls, depends_on, configures, documents, deploys, triggers, contains_flow, flow_step, related y cites.
+- layers[]: cada capa tiene {id, name, description, nodeIds[]}.
+- tour[]: cada recorrido tiene {order, title, description, nodeIds[]}.
 
-1. Use Grep to search within the JSON for relevant entries BEFORE reading the full file
-2. Only read sections you need — don't dump the entire graph into context
-3. Node names and summaries are the most useful fields for understanding
-4. Edges tell you how components connect — follow imports and calls for dependency chains
+## Lectura eficiente
 
-## Instructions
+1. Utiliza Grep para buscar entradas relevantes en el JSON antes de leer el archivo completo.
+2. Lee solo las secciones necesarias; no vuelques todo el grafo en el contexto.
+3. Los nombres y resúmenes de nodos son los campos más útiles.
+4. Las aristas muestran cómo se conectan los componentes; sigue imports y calls para recorrer dependencias.
 
-1. **Resolve the data directory `$UA_DIR`.** Run `UA_DIR=$([ -d .understand-anything ] && echo .understand-anything || echo .ua)` — this is the legacy `.understand-anything/` when it already exists, otherwise the new `.ua/`. Check that `$UA_DIR/knowledge-graph.json` exists. If not, tell the user to run `/understand` first.
+## Instrucciones
 
-2. **Check graph freshness before using graph-derived context**:
-   - Read `project.gitCommitHash` from the graph metadata as `GRAPH_COMMIT_RAW`. Resolve it as a commit before using it in any Git diff, then compare it with `git rev-parse HEAD` and inspect project-scoped committed and working-tree changes from the project root:
-     ```bash
-     GRAPH_COMMIT=$(git rev-parse --verify --end-of-options "${GRAPH_COMMIT_RAW}^{commit}" 2>/dev/null)
-     git rev-parse HEAD
-     git diff --name-only "$GRAPH_COMMIT" HEAD -- .
-     git diff --cached --name-only -- .
-     git diff --name-only -- .
-     git ls-files --others --exclude-standard -- .
-     ```
-   - The `-- .` pathspec is required: commits that only touch a sibling monorepo project must not make this graph stale. A hash mismatch alone is not stale when the project diff is empty.
-   - Ignore the selected data directory (`.ua/` or legacy `.understand-anything/`) in every command's output because it contains generated graph artifacts, not project source drift.
-   - If the committed diff or any working-tree command reports project files, warn before generating the guide that onboarding content may omit those changes. Suggest: Run `/understand` to refresh the graph.
-   - Run the commit diff only when `GRAPH_COMMIT_RAW` resolves successfully. If the graph commit or Git metadata is missing, invalid, or unavailable, give a brief best-effort warning and continue instead of blocking.
+1. **Resuelve el directorio de datos UA_DIR.** Utiliza .understand-anything/ cuando ya exista; en caso contrario, .ua/. Comprueba que UA_DIR/knowledge-graph.json existe. Si no existe, indica que primero debe ejecutarse /understand.
 
-3. **Read project metadata** — use Grep or Read with a line limit to extract the `"project"` section (name, description, languages, frameworks).
+2. **Comprueba la vigencia del grafo antes de utilizar contexto derivado de él:**
+   - Lee project.gitCommitHash como GRAPH_COMMIT_RAW.
+   - Resuélvelo como commit antes de utilizarlo en cualquier diff y compara con git rev-parse HEAD. Inspecciona los cambios confirmados y del árbol de trabajo limitados al proyecto:
 
-4. **Read layers** — Grep for `"layers"` to get the full layers array. These define the architecture and will structure the guide.
+~~~bash
+GRAPH_COMMIT=$(git rev-parse --verify --end-of-options "${GRAPH_COMMIT_RAW}^{commit}" 2>/dev/null)
+git rev-parse HEAD
+git diff --name-only "$GRAPH_COMMIT" HEAD -- .
+git diff --cached --name-only -- .
+git diff --name-only -- .
+git ls-files --others --exclude-standard -- .
+~~~
 
-5. **Read the tour** — Grep for `"tour"` to get the guided walkthrough steps. These provide the recommended learning path.
+El pathspec -- . es obligatorio: cambios en proyectos hermanos del monorepo no deben marcar este grafo como obsoleto. Una diferencia de hashes no implica obsolescencia si el diff del proyecto está vacío.
 
-6. **Read file-level structural nodes only** — use Grep to find nodes with file-level types (`file`, `config`, `document`, `service`, `pipeline`, `table`, `schema`, `resource`, `endpoint`) in the knowledge graph. Skip function-level and class-level nodes to keep the guide high-level. Extract each node's `name`, `filePath`, `summary`, and `complexity`.
+Ignora el directorio de datos seleccionado (.ua/ o .understand-anything/) en las salidas. Si se detectan archivos del proyecto, advierte que la guía puede omitir esos cambios y sugiere ejecutar /understand.
 
-7. **Identify complexity hotspots** — from the file-level nodes, find those with the highest `complexity` values. These are areas new developers should approach carefully.
+Ejecuta el diff de commits solo si GRAPH_COMMIT_RAW se resuelve correctamente. Si faltan metadatos o Git no está disponible, informa que la comprobación es de mejor esfuerzo y continúa.
 
-8. **Generate the onboarding guide** with these sections:
-   - **Project Overview**: name, languages, frameworks, description (from project metadata)
-   - **Architecture Layers**: each layer's name, description, and key files (from layers + file nodes)
-   - **Key Concepts**: important patterns and design decisions (from node summaries and tags)
-   - **Guided Tour**: step-by-step walkthrough (from the tour section)
-   - **File Map**: what each key file does (from file-level nodes, organized by layer)
-   - **Complexity Hotspots**: areas to approach carefully (from complexity values)
+1. **Lee los metadatos del proyecto:** extrae la sección project (nombre, descripción, lenguajes y frameworks).
 
-9. Format as clean markdown
-10. Offer to save the guide to `docs/UA_ONBOARDING.md` in the project
-11. Suggest the user commit it to the repo for the team
+2. **Lee las capas:** obtiene el array layers. Define la arquitectura y estructura la guía.
+
+3. **Lee el tour:** obtiene los pasos de recorrido guiado. Utilízalos como ruta de aprendizaje recomendada.
+
+4. **Lee solo nodos estructurales de nivel archivo:** busca tipos file, config, document, service, pipeline, table, schema, resource y endpoint. Omite funciones y clases para mantener una guía de alto nivel. Extrae name, filePath, summary y complexity.
+
+5. **Identifica focos de complejidad:** selecciona los nodos de nivel archivo con los valores complexity más altos. Son áreas que las personas nuevas deben abordar con cuidado.
+
+6. **Genera la guía** con estas secciones:
+   - **Visión general:** nombre, lenguajes, frameworks y descripción.
+   - **Capas de arquitectura:** nombre, descripción y archivos clave.
+   - **Conceptos clave:** patrones y decisiones de diseño importantes.
+   - **Recorrido guiado:** pasos de aprendizaje.
+   - **Mapa de archivos:** función de cada archivo clave, organizado por capa.
+   - **Focos de complejidad:** áreas que requieren especial cuidado.
+
+7. Formatea el resultado como Markdown.
+8. Ofrece guardar la guía en docs/UA_ONBOARDING.md del proyecto.
+9. Sugiere que la persona usuaria la integre al repositorio para compartirla con el equipo.

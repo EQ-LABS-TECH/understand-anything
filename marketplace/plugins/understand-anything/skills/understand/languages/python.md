@@ -1,48 +1,45 @@
-# Python Language Prompt Snippet
+# Fragmento de contexto del lenguaje Python
 
-## Key Concepts
+## Conceptos clave
 
-- **Decorators**: Functions that wrap other functions or classes using `@decorator` syntax
-- **List/Dict Comprehensions**: Concise syntax for creating collections from iterables
-- **Generators and Yield**: Lazy iterators using `yield` for memory-efficient data processing
-- **Context Managers**: `with` statement for resource management via `__enter__`/`__exit__`
-- **Type Hints and Typing Module**: Optional static type annotations for tooling and documentation
-- **Dunder Methods**: Special methods like `__init__`, `__repr__`, `__eq__` defining object behavior
-- **Metaclasses**: Classes that define how other classes are created (type as default metaclass)
-- **Dataclasses**: `@dataclass` decorator auto-generating boilerplate from field annotations
-- **Protocols**: Structural subtyping via `typing.Protocol` for duck-type-safe interfaces
-- **Descriptors**: Objects defining `__get__`, `__set__`, `__delete__` to customize attribute access
-- **Async/Await with Asyncio**: Cooperative concurrency using coroutines and an event loop
+- **Decorators:** funciones que envuelven otras funciones o clases mediante la sintaxis @decorator.
+- **List y dict comprehensions:** sintaxis concisa para crear colecciones a partir de iterables.
+- **Generators y yield:** iteradores diferidos que utilizan yield para procesar datos con eficiencia de memoria.
+- **Context managers:** sentencia with para gestionar recursos mediante __enter__ y __exit__.
+- **Type hints y módulo typing:** anotaciones estáticas opcionales para herramientas y documentación.
+- **Dunder methods:** métodos especiales como __init__, __repr__ y __eq__ que definen el comportamiento de objetos.
+- **Metaclasses:** clases que definen cómo se crean otras clases; type es la metaclase predeterminada.
+- **Dataclasses:** decorador @dataclass que genera código repetitivo a partir de anotaciones de campos.
+- **Protocols:** subtipado estructural mediante typing.Protocol para interfaces seguras con duck typing.
+- **Descriptors:** objetos que definen __get__, __set__ y __delete__ para personalizar el acceso a atributos.
+- **Async/await con asyncio:** concurrencia cooperativa mediante coroutines y un event loop.
 
-## Import Patterns
+## Patrones de importación
 
-- `from module import name` — import specific name from module
-- `import module` — import entire module, access via `module.name`
-- `from package.module import name` — absolute import from nested package
-- `from . import relative` — relative import within a package
+- from module import name: importa un nombre concreto de un módulo.
+- import module: importa el módulo completo y accede mediante module.name.
+- from package.module import name: importación absoluta desde un paquete anidado.
+- from . import relative: importación relativa dentro de un paquete.
 
-## File Patterns
+## Patrones de archivos
 
-- `__init__.py` — package initializer (barrel equivalent), can re-export public API
-- `__main__.py` — package entry point when run with `python -m package`
-- `conftest.py` — pytest shared fixtures and hooks (auto-discovered)
-- `setup.py` / `pyproject.toml` — project configuration and build metadata
-- `requirements.txt` — pinned dependency list
+- __init__.py: inicializador de paquete; puede reexportar la API pública.
+- __main__.py: punto de entrada de paquete al ejecutarlo con python -m package.
+- conftest.py: fixtures y hooks compartidos de pytest, descubiertos automáticamente.
+- setup.py y pyproject.toml: configuración del proyecto y metadatos de compilación.
+- requirements.txt: lista de dependencias fijadas.
 
-## Common Frameworks
+## Frameworks habituales
 
-- **Django** — Full-stack web framework with ORM, admin, and batteries included
-- **FastAPI** — Modern async API framework with automatic OpenAPI docs
-- **Flask** — Lightweight WSGI micro-framework for web applications
-- **SQLAlchemy** — SQL toolkit and ORM with unit-of-work pattern
-- **Celery** — Distributed task queue for background job processing
-- **Pydantic** — Data validation and settings management using type annotations
+- **Django:** framework web completo con ORM, administración y herramientas integradas.
+- **FastAPI:** framework moderno y asíncrono para APIs con documentación OpenAPI automática.
+- **Flask:** microframework WSGI ligero para aplicaciones web.
+- **SQLAlchemy:** toolkit SQL y ORM con patrón unit of work.
+- **Celery:** cola distribuida para procesamiento de tareas en segundo plano.
+- **Pydantic:** validación de datos y gestión de configuración mediante anotaciones de tipos.
 
-## Example Language Notes
+## Estilo de notas de lenguaje
 
-> Uses `@dataclass` decorator to auto-generate `__init__`, `__repr__`, and `__eq__` from
-> field annotations. This eliminates boilerplate while keeping the class definition
-> readable and the generated methods consistent.
+> El decorador @dataclass genera automáticamente __init__, __repr__ y __eq__ a partir de las anotaciones de campos. Reduce el código repetitivo y mantiene legible la definición de la clase.
 >
-> When `__init__.py` re-exports symbols, it acts as the package's public API surface —
-> consumers import from the package rather than reaching into internal modules.
+> Cuando __init__.py reexporta símbolos, actúa como superficie de API pública del paquete: los consumidores importan desde el paquete en lugar de acceder a módulos internos.

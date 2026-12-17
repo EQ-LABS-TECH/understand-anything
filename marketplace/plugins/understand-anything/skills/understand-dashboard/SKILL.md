@@ -1,22 +1,23 @@
 ---
 name: understand-dashboard
-description: Launch the interactive web dashboard to visualize a codebase's knowledge graph
-argument-hint: "[project-path]"
+description: Inicia el dashboard interactivo para visualizar el grafo de conocimiento de un proyecto.
+argument-hint: "[ruta-del-proyecto]"
 ---
 
 # /understand-dashboard
 
-Start the Understand Anything dashboard to visualize the knowledge graph for the current project.
+Inicia el dashboard de Understand Anything para visualizar el grafo de conocimiento del proyecto actual.
 
-## Instructions
+## Instrucciones
 
-1. Determine the project directory and data directory:
-   - If `$ARGUMENTS` contains a path, use that as the project directory
-   - Otherwise, use the current working directory
-   - Prefer the legacy `.understand-anything/` data directory when it exists, otherwise use `.ua/`
+1. Determina el directorio del proyecto y el directorio de datos:
+   - Si $ARGUMENTS contiene una ruta, úsala como directorio del proyecto.
+   - En caso contrario, utiliza el directorio de trabajo actual.
+   - Prefiere el directorio heredado .understand-anything/ cuando exista; si no, utiliza .ua/.
 
-   Use the Bash tool to resolve:
-   ```bash
+   Utiliza la herramienta Bash para resolver:
+
+   ~~~bash
    PROJECT_ARG="$ARGUMENTS"
    if [ -n "$PROJECT_ARG" ]; then
      PROJECT_DIR=$(cd "$PROJECT_ARG" 2>/dev/null && pwd -P)
@@ -34,37 +35,40 @@ Start the Understand Anything dashboard to visualize the knowledge graph for the
    else
      UA_DIR="$PROJECT_DIR/.ua"
    fi
-   ```
+   ~~~
 
-2. Check that `$UA_DIR/knowledge-graph.json` exists in the project directory. If not, tell the user:
-   ```
-   No knowledge graph found. Run /understand first to analyze this project.
-   ```
+2. Comprueba que $UA_DIR/knowledge-graph.json existe en el directorio del proyecto. Si no existe, indica:
 
-   Use the Bash tool to check:
-   ```bash
+   ~~~text
+   No se encontró un grafo de conocimiento. Ejecuta /understand primero para analizar este proyecto.
+   ~~~
+
+   Utiliza Bash para comprobarlo:
+
+   ~~~bash
    if [ ! -f "$UA_DIR/knowledge-graph.json" ]; then
-     echo "No knowledge graph found. Run /understand first to analyze this project."
+     echo "No se encontró un grafo de conocimiento. Ejecuta /understand primero para analizar este proyecto."
      exit 1
    fi
-   ```
+   ~~~
 
-3. Find the dashboard code. The dashboard is at `packages/dashboard/` relative to this plugin's root directory. Check these paths in order and use the first that exists:
-   - `${CLAUDE_PLUGIN_ROOT}/packages/dashboard/` (Claude Code runtime root, highest priority)
-   - `${DEVIN_PLUGIN_ROOT}/packages/dashboard/` (explicit override, when set)
-   - Two levels up from this skill's own directory, `<SKILL_DIR>` (the base directory your platform reported when loading this skill — covers plugin installs with no fixed location, such as Devin's)
-   - `~/.understand-anything-plugin/packages/dashboard/` (universal symlink, all installs)
-   - `~/.understand-anything/repo/source/marketplace/plugins/understand-anything/packages/dashboard/` (default installer checkout)
-   - Two levels up from `~/.agents/skills/understand-dashboard` real path (self-relative fallback)
-   - Two levels up from `~/.copilot/skills/understand-dashboard` real path (Copilot personal skills fallback)
-   - Common clone-based install roots:
-     - `~/.codex/understand-anything/understand-anything-plugin/packages/dashboard/`
-     - `~/.opencode/understand-anything/understand-anything-plugin/packages/dashboard/`
-     - `~/.pi/understand-anything/understand-anything-plugin/packages/dashboard/`
-     - `~/understand-anything/understand-anything-plugin/packages/dashboard/`
+3. Encuentra el código del dashboard. El dashboard se encuentra en packages/dashboard/ relativo a la raíz del plugin. Comprueba estas rutas en orden y utiliza la primera que exista:
+   - ${CLAUDE_PLUGIN_ROOT}/packages/dashboard/ (raíz de ejecución de Claude Code, máxima prioridad).
+   - ${DEVIN_PLUGIN_ROOT}/packages/dashboard/ (override explícito, si está configurado).
+   - Dos niveles por encima del directorio de esta Skill, <SKILL_DIR> (directorio base que informó la plataforma al cargarla; cubre instalaciones sin ubicación fija, como Devin).
+   - ~/.understand-anything-plugin/packages/dashboard/ (symlink universal).
+   - ~/.understand-anything/repo/source/marketplace/plugins/understand-anything/packages/dashboard/ (checkout predeterminado del instalador).
+   - Dos niveles por encima de la ruta real de ~/.agents/skills/understand-dashboard (fallback relativo a la Skill).
+   - Dos niveles por encima de la ruta real de ~/.copilot/skills/understand-dashboard (fallback de Skills personales de Copilot).
+   - Raíces habituales de instalación mediante clone:
+     - ~/.codex/understand-anything/understand-anything-plugin/packages/dashboard/
+     - ~/.opencode/understand-anything/understand-anything-plugin/packages/dashboard/
+     - ~/.pi/understand-anything/understand-anything-plugin/packages/dashboard/
+     - ~/understand-anything/understand-anything-plugin/packages/dashboard/
 
-   Use the Bash tool to resolve:
-   ```bash
+   Utiliza Bash para resolver:
+
+   ~~~bash
    SKILL_DIR_RELATIVE=$(cd -P "<SKILL_DIR>" 2>/dev/null && cd ../.. && pwd || echo "")
    SKILL_REAL=$(realpath ~/.agents/skills/understand-dashboard 2>/dev/null || readlink -f ~/.agents/skills/understand-dashboard 2>/dev/null || echo "")
    SELF_RELATIVE=$([ -n "$SKILL_REAL" ] && cd "$SKILL_REAL/../.." 2>/dev/null && pwd || echo "")
@@ -72,94 +76,82 @@ Start the Understand Anything dashboard to visualize the knowledge graph for the
    COPILOT_SELF_RELATIVE=$([ -n "$COPILOT_SKILL_REAL" ] && cd "$COPILOT_SKILL_REAL/../.." 2>/dev/null && pwd || echo "")
 
    PLUGIN_ROOT=""
-   for candidate in \
-     "${CLAUDE_PLUGIN_ROOT}" \
-     "${DEVIN_PLUGIN_ROOT}" \
-     "$SKILL_DIR_RELATIVE" \
-     "$HOME/.understand-anything-plugin" \
-     "$HOME/.understand-anything/repo/source/marketplace/plugins/understand-anything" \
-     "$SELF_RELATIVE" \
-     "$COPILOT_SELF_RELATIVE" \
-     "$HOME/.codex/understand-anything/understand-anything-plugin" \
-     "$HOME/.opencode/understand-anything/understand-anything-plugin" \
-     "$HOME/.pi/understand-anything/understand-anything-plugin" \
-     "$HOME/understand-anything/understand-anything-plugin"; do
+   for candidate in      "${CLAUDE_PLUGIN_ROOT}"      "${DEVIN_PLUGIN_ROOT}"      "$SKILL_DIR_RELATIVE"      "$HOME/.understand-anything-plugin"      "$HOME/.understand-anything/repo/source/marketplace/plugins/understand-anything"      "$SELF_RELATIVE"      "$COPILOT_SELF_RELATIVE"      "$HOME/.codex/understand-anything/understand-anything-plugin"      "$HOME/.opencode/understand-anything/understand-anything-plugin"      "$HOME/.pi/understand-anything/understand-anything-plugin"      "$HOME/understand-anything/understand-anything-plugin"; do
      if [ -n "$candidate" ] && [ -d "$candidate/packages/dashboard" ]; then
        PLUGIN_ROOT="$candidate"; break
      fi
    done
 
    if [ -z "$PLUGIN_ROOT" ]; then
-     echo "Error: Cannot find the understand-anything plugin root."
-     echo "Checked:"
-     echo "  - ${CLAUDE_PLUGIN_ROOT:-<unset CLAUDE_PLUGIN_ROOT>}"
-     echo "  - ${DEVIN_PLUGIN_ROOT:-<unset DEVIN_PLUGIN_ROOT>}"
-     echo "  - ${SKILL_DIR_RELATIVE:-<unresolved path derived from the skill directory>}"
-     echo "  - $HOME/.understand-anything-plugin"
-     echo "  - $HOME/.understand-anything/repo/source/marketplace/plugins/understand-anything"
-     echo "  - ${SELF_RELATIVE:-<unresolved path derived from ~/.agents/skills/understand-dashboard>}"
-     echo "  - ${COPILOT_SELF_RELATIVE:-<unresolved path derived from ~/.copilot/skills/understand-dashboard>}"
-     echo "  - $HOME/.codex/understand-anything/understand-anything-plugin"
-     echo "  - $HOME/.opencode/understand-anything/understand-anything-plugin"
-     echo "  - $HOME/.pi/understand-anything/understand-anything-plugin"
-     echo "  - $HOME/understand-anything/understand-anything-plugin"
-     echo "Make sure you followed the installation instructions for your platform."
+     echo "Error: No se encuentra la raíz del plugin understand-anything."
+     echo "Comprueba las rutas de instalación de tu plataforma."
      exit 1
    fi
 
    DASHBOARD_DIR="$PLUGIN_ROOT/packages/dashboard"
-   ```
+   ~~~
 
-4. **Primary path — use the published npm Viewer (no checkout, install or build).** Resolve the Viewer version declared by the installed plugin and execute that exact version:
-   ```bash
-   : "${PLUGIN_ROOT:?Run step 3 first so PLUGIN_ROOT is set}"
-   : "${PROJECT_DIR:?Run step 1 first so PROJECT_DIR is set}"
+4. **Ruta principal: utiliza el Viewer publicado mediante npm (sin checkout, instalación local ni compilación).** Resuelve la versión del Viewer declarada por el plugin instalado y ejecuta exactamente esa versión:
+
+   ~~~bash
+   : "${PLUGIN_ROOT:?Ejecuta primero el paso 3 para definir PLUGIN_ROOT}"
+   : "${PROJECT_DIR:?Ejecuta primero el paso 1 para definir PROJECT_DIR}"
    VIEWER_VERSION=$(node -p "require('$PLUGIN_ROOT/packages/viewer/package.json').version")
    npx --yes "understand-anything-viewer@${VIEWER_VERSION}" "$PROJECT_DIR"
-   ```
-   Run this in the background. It prints the same `🔑  Dashboard URL` line as the dev server:
-   - If the line appears, **skip steps 5-6** and continue at step 7.
-   - If the process exits without printing it (no release asset for this version, or no network), fall back to steps 5-6.
+   ~~~
 
-5. **Development fallback only:** if the pinned Viewer version is not yet published or network access is unavailable, build from the plugin workspace:
-   ```bash
-   : "${PLUGIN_ROOT:?Run step 3 first so PLUGIN_ROOT is set}"
+   Ejecútalo en segundo plano. Imprime una línea 🔑 Dashboard URL igual que el servidor de desarrollo:
+   - Si aparece la línea, omite los pasos 5 y 6 y continúa en el paso 7.
+   - Si el proceso termina sin imprimirla (no existe el artefacto de release para esa versión o no hay red), utiliza los pasos 5 y 6 como alternativa.
+
+5. **Development fallback only (alternativa de desarrollo):** si la versión fijada del Viewer todavía no está publicada o no hay acceso a la red, compila desde el workspace del plugin:
+
+   ~~~bash
+   : "${PLUGIN_ROOT:?Ejecuta primero el paso 3 para definir PLUGIN_ROOT}"
    DASHBOARD_DIR="${DASHBOARD_DIR:-$PLUGIN_ROOT/packages/dashboard}"
    cd "$DASHBOARD_DIR" && pnpm install --frozen-lockfile
-   ```
-   Then ensure the core package is built (the dashboard depends on it):
-   ```bash
-   : "${PLUGIN_ROOT:?Run step 3 first so PLUGIN_ROOT is set}"
+   ~~~
+
+   Asegura que Core esté compilado:
+
+   ~~~bash
+   : "${PLUGIN_ROOT:?Ejecuta primero el paso 3 para definir PLUGIN_ROOT}"
    cd "$PLUGIN_ROOT" && pnpm --filter @understand-anything/core build
-   ```
+   ~~~
 
-6. Fallback: start the Vite dev server pointing at the project's knowledge graph:
-   ```bash
-   : "${PROJECT_DIR:?Run step 1 first so PROJECT_DIR is set}"
-   : "${DASHBOARD_DIR:?Run step 5 first so DASHBOARD_DIR is set}"
+6. Como alternativa, inicia el servidor Vite apuntando al grafo del proyecto:
+
+   ~~~bash
+   : "${PROJECT_DIR:?Ejecuta primero el paso 1 para definir PROJECT_DIR}"
+   : "${DASHBOARD_DIR:?Ejecuta primero el paso 5 para definir DASHBOARD_DIR}"
    cd "$DASHBOARD_DIR" && GRAPH_DIR="$PROJECT_DIR" npx vite --host 127.0.0.1
-   ```
-   Run this in the background so the user can continue working.
+   ~~~
 
-7. **Capture the access token URL from the server output.** The server (viewer or Vite) prints a line like:
-   ```
-   🔑  Dashboard URL: http://127.0.0.1:<PORT>?token=<TOKEN>
-   ```
-   Extract the full URL including the `?token=` parameter. The token is required to access the knowledge graph data — without it the dashboard will show an "Access Token Required" gate.
+   Ejecuta el proceso en segundo plano para que la persona usuaria pueda seguir trabajando.
 
-8. Report to the user, including the full tokenized URL:
-   ```
-   Dashboard started at http://127.0.0.1:<PORT>?token=<TOKEN>
-   Viewing: $UA_DIR/knowledge-graph.json
+7. **Captura la URL de acceso con token que imprime el servidor.** El Viewer o Vite imprime una línea similar a:
 
-   The dashboard is running in the background. Press Ctrl+C in the terminal to stop it.
-   ```
-   **Important:** Always include the `?token=` parameter in the URL you share. If you omit it, the user will be blocked by the token gate and have to manually find the token in the terminal output.
+   ~~~text
+   🔑 Dashboard URL: http://127.0.0.1:<PORT>?token=<TOKEN>
+   ~~~
 
-## Notes
+   Extrae la URL completa, incluido el parámetro ?token=. El token es necesario para acceder al grafo; sin él, el dashboard muestra la pantalla Access Token Required.
 
-- The primary path (step 4) downloads a version-pinned, self-contained Viewer from npmjs — nothing is installed into the plugin directory and no build runs
-- GitHub Release tarballs remain available as a manual alternative for air-gapped deployments
-- The dashboard auto-opens in the default browser (both the viewer and Vite's `--open`)
-- If port 5173 is already in use, the next available port is picked (both paths)
-- In the fallback, the `GRAPH_DIR` environment variable tells the dev server where to find the knowledge graph
+8. Informa a la persona usuaria e incluye la URL completa con token:
+
+   ~~~text
+   Dashboard iniciado en http://127.0.0.1:<PORT>?token=<TOKEN>
+   Visualizando: $UA_DIR/knowledge-graph.json
+
+   El dashboard se ejecuta en segundo plano. Pulsa Ctrl+C en el terminal para detenerlo.
+   ~~~
+
+   **Importante:** incluye siempre el parámetro ?token= en la URL. Si lo omites, la persona usuaria no podrá acceder y tendrá que recuperar manualmente el token de la salida del terminal.
+
+## Notas
+
+- La ruta principal (paso 4) descarga desde npmjs un Viewer autónomo y fijado por versión; no instala archivos en el directorio del plugin ni ejecuta una compilación.
+- Los tarballs de GitHub Release siguen disponibles como alternativa manual para entornos aislados.
+- El dashboard se abre automáticamente en el navegador predeterminado.
+- Si el puerto 5173 está ocupado, se selecciona el siguiente puerto disponible.
+- En la alternativa Vite, GRAPH_DIR indica dónde encontrar el grafo de conocimiento.

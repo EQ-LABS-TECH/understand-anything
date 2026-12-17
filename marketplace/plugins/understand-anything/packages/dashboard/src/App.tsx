@@ -656,10 +656,12 @@ function DashboardContent({
           )}
         </div>
 
+        {/* Diff controls stay outside the horizontally scrollable legends so result menus are not clipped. */}
+        <DiffToggle />
+
         {/* Middle — scrollable legends */}
         <div className="flex-1 min-w-0 overflow-x-auto scrollbar-hide">
           <div className="flex items-center gap-4 w-max">
-            <DiffToggle />
             {/* Detail level: file view (architecture) / class view (code structure) */}
             {!isKnowledgeGraph && viewMode !== "domain" && (
               <>

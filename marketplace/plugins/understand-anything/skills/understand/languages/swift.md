@@ -1,46 +1,43 @@
-# Swift Language Prompt Snippet
+# Fragmento de contexto del lenguaje Swift
 
-## Key Concepts
+## Conceptos clave
 
-- **Optionals and Optional Chaining**: `Type?` wraps values that may be nil; `?.` chains safely
-- **Protocols and Protocol Extensions**: Define contracts with default implementations via extensions
-- **Value Types vs Reference Types**: Structs and enums are value types; classes are reference types
-- **Closures**: Self-contained blocks of functionality that capture surrounding context
-- **Property Wrappers**: `@State`, `@Binding`, `@Published` encapsulate property storage logic
-- **Result Builders**: `@ViewBuilder`, `@resultBuilder` enable declarative DSL syntax
-- **Actors and Structured Concurrency**: `actor` types for data isolation; `async let`, `TaskGroup`
-- **Generics**: Type parameters with `where` clauses and associated type constraints
-- **Enums with Associated Values**: Each case can carry distinct typed payloads
-- **Extensions**: Add methods, computed properties, and protocol conformance to existing types
+- **Optionals y optional chaining:** Type? envuelve valores que pueden ser nil; ?. permite encadenar accesos seguros.
+- **Protocols y protocol extensions:** definen contratos con implementaciones predeterminadas mediante extensiones.
+- **Tipos por valor y por referencia:** structs y enums son tipos por valor; classes son tipos por referencia.
+- **Closures:** bloques autocontenidos que capturan el contexto circundante.
+- **Property wrappers:** @State, @Binding y @Published encapsulan la lógica de almacenamiento de propiedades.
+- **Result builders:** @ViewBuilder y @resultBuilder permiten sintaxis DSL declarativa.
+- **Actors y concurrencia estructurada:** los tipos actor aíslan datos; async let y TaskGroup estructuran tareas concurrentes.
+- **Genéricos:** parámetros de tipo con cláusulas where y restricciones de tipos asociados.
+- **Enums con valores asociados:** cada case puede transportar una carga tipada distinta.
+- **Extensions:** añaden métodos, propiedades calculadas y conformidad a protocolos a tipos existentes.
 
-## Import Patterns
+## Patrones de importación
 
-- `import Foundation` — core library with data types, collections, networking
-- `import UIKit` — iOS UI framework for traditional view controller architecture
-- `import SwiftUI` — declarative UI framework with reactive state management
-- `@testable import ModuleName` — import with internal access for unit testing
+- import Foundation: biblioteca base con tipos de datos, colecciones y networking.
+- import UIKit: framework de interfaz iOS con arquitectura tradicional de view controllers.
+- import SwiftUI: framework declarativo de interfaz con gestión reactiva de estado.
+- @testable import ModuleName: importa con acceso a miembros internos para pruebas unitarias.
 
-## File Patterns
+## Patrones de archivos
 
-- `Package.swift` — Swift Package Manager manifest defining targets and dependencies
-- `*.xcodeproj` / `*.xcworkspace` — Xcode project and workspace configuration
-- `AppDelegate.swift` — UIKit application lifecycle entry point
-- `App.swift` — SwiftUI application entry point using `@main`
-- `Tests/` — test target directory following SPM or Xcode conventions
+- Package.swift: manifiesto de Swift Package Manager con targets y dependencias.
+- *.xcodeproj y *.xcworkspace: configuración de proyectos y workspaces de Xcode.
+- AppDelegate.swift: punto de entrada del ciclo de vida de una aplicación UIKit.
+- App.swift: punto de entrada SwiftUI mediante @main.
+- Tests/: directorio de targets de pruebas según las convenciones SPM o Xcode.
 
-## Common Frameworks
+## Frameworks habituales
 
-- **SwiftUI** — Declarative UI framework with reactive data flow
-- **UIKit** — Imperative UI framework using view controllers and Auto Layout
-- **Vapor** — Server-side Swift web framework with async support
-- **Combine** — Reactive framework for processing values over time
-- **Core Data** — Object graph and persistence framework
+- **SwiftUI:** framework declarativo de interfaz con flujo reactivo de datos.
+- **UIKit:** framework imperativo que utiliza view controllers y Auto Layout.
+- **Vapor:** framework web de servidor en Swift con soporte asíncrono.
+- **Combine:** framework reactivo para procesar valores a lo largo del tiempo.
+- **Core Data:** framework de persistencia y grafos de objetos.
 
-## Example Language Notes
+## Estilo de notas de lenguaje
 
-> Uses `@Published` property wrapper to automatically notify SwiftUI views of state
-> changes. When the wrapped value mutates, the property wrapper triggers `objectWillChange`
-> on the enclosing `ObservableObject`, causing dependent views to re-render.
+> Utiliza el property wrapper @Published para notificar automáticamente a las vistas SwiftUI de los cambios de estado. Cuando cambia el valor envuelto, el wrapper activa objectWillChange en el ObservableObject contenedor y provoca que las vistas dependientes se vuelvan a renderizar.
 >
-> Protocol extensions provide default implementations, allowing types to conform by
-> simply declaring conformance — no method body needed if defaults suffice.
+> Las protocol extensions proporcionan implementaciones predeterminadas, por lo que un tipo puede conformar un protocolo sin declarar el cuerpo de un método cuando la implementación predeterminada es suficiente.

@@ -1,51 +1,38 @@
-# tree-sitter-dart WASM (vendored)
+# WebAssembly de tree-sitter-dart (incluido en el repositorio)
 
-This directory ships a pre-built `tree-sitter-dart.wasm` because the upstream
-npm release does not.
+Este directorio distribuye un archivo tree-sitter-dart.wasm precompilado porque la versión npm upstream no proporciona un binario compatible con el runtime utilizado por el proyecto.
 
-## Why vendored
+## Motivo de incluir el binario
 
-The published `tree-sitter-dart@1.0.0` (2023-02-24) tarball does include a
-`tree-sitter-dart.wasm`, but it was built with a pre-`dylink.0` tree-sitter
-CLI. `web-tree-sitter@0.26.x` — the loader this project uses — expects the
-newer `dylink.0` custom-section name and refuses to load the older format
-(failure surfaces in `getDylinkMetadata`).
+El tarball publicado de `tree-sitter-dart@1.0.0` (2023-02-24) sí contiene tree-sitter-dart.wasm, pero fue compilado con una versión antigua de tree-sitter CLI, anterior a dylink.0. `web-tree-sitter@0.26.x`, utilizado por este proyecto, espera el nombre moderno de la sección personalizada dylink.0 y rechaza el formato anterior; el fallo aparece en getDylinkMetadata.
 
-Rebuilding the same upstream grammar.js with a current
-`tree-sitter-cli@0.26.x` produces a `dylink.0` wasm that loads cleanly.
+Reconstruir el mismo grammar.js upstream con ``tree-sitter-cli@0.26.x`` produce un binario WASM dylink.0 que se carga correctamente.
 
-## How to rebuild
+## Reconstrucción
 
-```bash
+~~~bash
 npm install -g tree-sitter-cli@latest
 cd /tmp && npm pack tree-sitter-dart@1.0.0
 tar xzf tree-sitter-dart-1.0.0.tgz
 cd package
 tree-sitter build --wasm
-cp tree-sitter-dart.wasm \
-   /path/to/understand-anything/source/marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/
-```
+cp tree-sitter-dart.wasm {PLUGIN_ROOT}/packages/tree-sitter-dart-wasm/
+~~~
 
-Verify the resulting wasm:
+Verifica el binario resultante:
 
-```bash
+~~~bash
 head -c 30 tree-sitter-dart.wasm | xxd | head -1
-# Expect: ...dylin / k.0...
-```
+# Resultado esperado: ...dylin / k.0...
+~~~
 
-## Provenance
+## Procedencia
 
-- Grammar source: `UserNobody14/tree-sitter-dart`, version `1.0.0` — `grammar.js`
-  unchanged, only the wasm artifact is regenerated.
-- Built with: `tree-sitter-cli@0.26.x`, `wasi-sdk-29-arm64-macos`.
-- License file: MIT text, copyright `UserNobody14 and others` (2020–2023).
-- **Release review required:** the upstream repository's `package.json` declares
-  `ISC`, while its `LICENSE` file contains MIT license text. This package
-  includes that upstream `LICENSE` and uses `SEE LICENSE IN LICENSE` in its manifest to avoid contradicting the upstream package metadata; confirm
-  the intended licensing metadata before publishing.
+- Fuente de la gramática: UserNobody14/tree-sitter-dart, versión 1.0.0; grammar.js permanece sin cambios y solo se regenera el artefacto WASM.
+- Compilación: `tree-sitter-cli@0.26.x` y wasi-sdk-29-arm64-macos.
+- Archivo de licencia: texto MIT, copyright UserNobody14 y otros (2020–2023).
+- **Revisión requerida antes de publicar:** el package.json del repositorio upstream declara ISC, mientras que su archivo LICENSE contiene texto de licencia MIT. Este paquete incluye el LICENSE upstream y utiliza SEE LICENSE IN LICENSE en su manifiesto para no contradecir los metadatos del paquete original. Confirma los metadatos de licencia antes de publicar.
 
-## When to remove this package
+## Cuándo retirar este paquete
 
-If the upstream maintainers publish a refreshed `tree-sitter-dart` with a `dylink.0` wasm,
-this workspace package can be deleted and the dependency in
-`@understand-anything/core` flipped to the upstream package.
+Si los mantenedores upstream publican una versión actualizada de tree-sitter-dart con un WASM dylink.0, este paquete del workspace puede eliminarse y la dependencia de @understand-anything/core puede apuntar al paquete upstream.

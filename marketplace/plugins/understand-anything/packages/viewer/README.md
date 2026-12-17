@@ -1,34 +1,32 @@
 # understand-anything-viewer
 
-Standalone read-only viewer for [Understand-Anything](https://github.com/EQ-LABS-TECH/understand-anything) knowledge graphs. Opens the full interactive dashboard for a graph that was already generated with `/understand` — no Claude Code, no LLM, no API key. Only Node.js (>= 18) is required.
+Viewer es un visor autónomo y de solo lectura para los grafos de conocimiento de [Understand Anything](https://github.com/EQ-LABS-TECH/understand-anything). Abre el dashboard interactivo completo para un grafo generado previamente mediante /understand. No requiere Claude Code, un modelo de lenguaje ni una clave de API. Requiere Node.js 18 o superior, según el manifiesto del paquete.
 
-## Usage
+## Uso
 
-After the first public npm release, install and run the npm package (recommended):
+Cuando se publique la primera versión npm:
 
-```bash
-npx --yes understand-anything-viewer /path/to/analyzed/project
-```
+~~~bash
+npx --yes understand-anything-viewer /ruta/al/proyecto/analizado
+~~~
 
-The package is configured for independent publication to the public npm registry. The
-versioned GitHub Release tarball remains available as an alternative for
-air-gapped or manually managed installations:
+El paquete está configurado para publicarse de forma independiente en el registro público npm. El tarball de GitHub Release se mantiene como canal alternativo planificado. **A 2026-12-16 el repositorio no tiene releases publicados**, por lo que la URL siguiente aún no está disponible y no debe utilizarse hasta que exista un release con ese asset:
 
-```bash
-npx https://github.com/EQ-LABS-TECH/understand-anything/releases/latest/download/understand-anything-viewer.tgz /path/to/analyzed/project
-```
+~~~bash
+npx https://github.com/EQ-LABS-TECH/understand-anything/releases/latest/download/understand-anything-viewer.tgz /ruta/al/proyecto/analizado
+~~~
 
-The project directory (default: current directory) must contain a data directory — `.ua/` or legacy `.understand-anything/` — with a `knowledge-graph.json`. The terminal prints a tokenized URL (`http://127.0.0.1:<port>/?token=…`) and opens it in your browser.
+El directorio del proyecto (por defecto, el directorio actual) debe contener un directorio de datos .ua/ o el heredado .understand-anything/ con knowledge-graph.json. La terminal imprime una URL con token y la abre en el navegador.
 
-Options: `--port <n>` (default 5173, auto-increments if taken), `--no-open`.
+Opciones: --port <n> (predeterminado 5173; aumenta automáticamente si el puerto está ocupado) y --no-open.
 
-Everything is served read-only from local disk, bound to `127.0.0.1`, and gated behind a one-time access token — no data leaves your machine.
+Todo se sirve en modo de solo lectura desde el disco local, enlazado a 127.0.0.1 y protegido mediante un token de acceso de un solo uso. Los datos no salen del equipo.
 
-## Building the tarball (maintainers)
+## Construir el tarball (mantenedores)
 
-```bash
+~~~bash
 pnpm --filter understand-anything-viewer pack:release
 gh release upload <tag> packages/viewer/understand-anything-viewer-*.tgz
-```
+~~~
 
-The pack step builds the dashboard and embeds its compiled `dist/` into the package. The published package is self-contained at runtime; its Node.js runtime dependencies are not supplied by a pnpm workspace.
+El paso de empaquetado compila Dashboard e incorpora su dist/ al paquete. El paquete publicado es autónomo durante la ejecución; sus dependencias de runtime no proceden de un workspace pnpm.

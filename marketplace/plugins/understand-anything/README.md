@@ -1,20 +1,31 @@
-# @understand-anything/skill
+# Paquete de ejecución de Understand Anything
 
-This npm package contains the compiled runtime library used by Understand Anything's Node-based tooling and MCP server.
+Este paquete npm contiene la biblioteca de ejecución compilada que utilizan las herramientas basadas en Node.js y el servidor MCP de Understand Anything.
 
-It is **not** the platform plugin bundle and does not distribute the Agent Skills, agents, hooks, or platform manifests. Those resources live in `marketplace/plugins/understand-anything/` and are exposed by platform manifests at the repository root.
+**No es el paquete del plugin de plataforma** y no distribuye las Agent Skills, los agentes, los hooks ni los manifiestos de plataforma. Esos recursos se encuentran en este directorio y se exponen mediante los manifiestos de plataforma correspondientes.
 
-## Requirements
+## Instalación del plugin para Claude Code
 
-- Node.js `>=22`
-- `@understand-anything/core` (installed as a runtime dependency)
+Para instalar el plugin completo de Claude Code desde el marketplace del repositorio:
 
-## Installation
+```text
+/plugin marketplace add EQ-LABS-TECH/understand-anything
+/plugin install understand-anything --marketplace EQ-LABS-TECH/understand-anything
+```
+
+Esta operación instala el paquete del plugin de plataforma. Es independiente del paquete de ejecución npm descrito a continuación.
+
+## Requisitos
+
+- Node.js `>=22`.
+- `@understand-anything/core`, instalado como dependencia de ejecución.
+
+## Instalación del paquete npm
 
 ```sh
 npm install @understand-anything/skill
 ```
 
-Use only the package's declared public exports. Internal source paths are not a supported API.
+Utiliza únicamente las exportaciones públicas declaradas por el paquete. Las rutas internas del código fuente no forman parte de su contrato público.
 
-See the [Understand Anything repository](https://github.com/EQ-LABS-TECH/understand-anything) for the installable plugin and platform setup.
+Para instalar el plugin en otros hosts, consulta los manifiestos y las instrucciones de instalación distribuidos con el plugin.

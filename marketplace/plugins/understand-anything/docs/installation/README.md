@@ -1,32 +1,32 @@
-# Installation
+# Instalación
 
-Installation is host-specific, but the plugin payload is rooted at this directory's parent: `{PLUGIN_ROOT}`.
+La instalación depende del host, pero el contenido del plugin tiene como raíz el directorio padre de esta página: `{PLUGIN_ROOT}`.
 
-## Identify the plugin root
+## Identificar la raíz del plugin
 
-The plugin root is the directory containing `plugin.json`, `package.json`, `skills/`, and the host-specific manifests. Do not assume a fixed path such as `marketplace/plugins/understand-anything`; that is only one possible source-repository layout.
+La raíz del plugin es el directorio que contiene `plugin.json`, `package.json`, `skills/` y los manifiestos específicos de cada host. No presupongas una ruta fija como `marketplace/plugins/understand-anything`; esa es solo una de las posibles estructuras del repositorio fuente.
 
-## Host entry points
+## Puntos de entrada por host
 
-Use the manifest and installation mechanism supported by the target agent platform:
+Utiliza el manifiesto y el mecanismo de instalación admitidos por la plataforma de agentes de destino:
 
-- Claude-compatible hosts: `.claude-plugin/`.
-- Cursor-compatible hosts: `.cursor-plugin/`.
-- Copilot-compatible hosts: `.copilot-plugin/`.
-- Devin-compatible hosts: `.devin-plugin/`.
-- Portable Agent Plugin metadata: `plugin.json`.
+- Hosts compatibles con Claude: `.claude-plugin/`.
+- Hosts compatibles con Cursor: `.cursor-plugin/`.
+- Hosts compatibles con Copilot: `.copilot-plugin/`.
+- Hosts compatibles con Devin: `.devin-plugin/`.
+- Metadatos portables de Agent Plugin: `plugin.json`.
 
-Only use a host format when its manifest exists in the distributed plugin version and the target host supports that format.
+Utiliza un formato de host únicamente cuando el manifiesto exista en la versión distribuida del plugin y el host de destino admita ese formato.
 
-## Runtime prerequisites
+## Requisitos de ejecución
 
-The current plugin package declares Node.js `>=22` and pnpm `10.6.2` as its package manager. Runtime installation behavior may differ from source-development setup; consult the plugin scripts and host manifest before installing build dependencies.
+El paquete actual del plugin declara Node.js `>=22` y pnpm `10.6.2` como gestor de paquetes. El comportamiento de instalación de ejecución puede diferir de la configuración de desarrollo desde el código fuente; consulta los scripts y el manifiesto del host antes de instalar dependencias de compilación.
 
-## Installation integrity
+## Integridad de la instalación
 
-- Install or copy the complete plugin payload, including required hidden manifest directories.
-- Preserve relative paths inside the plugin root.
-- Do not require the containing repository's root-level scripts, workflows, documentation, or lockfiles.
-- Keep host credentials and user-specific configuration outside the distributable source.
+- Instala o copia el contenido completo del plugin, incluidos los directorios ocultos que contienen manifiestos necesarios.
+- Conserva las rutas relativas internas de la raíz del plugin.
+- No requieras scripts, workflows, documentación ni archivos de bloqueo de la raíz del repositorio contenedor.
+- Mantén las credenciales del host y la configuración específica del usuario fuera del código distribuible.
 
-This page intentionally does not prescribe a single marketplace URL or repository URL. Those values belong to the distribution channel selected by the integrator.
+Esta página no prescribe una URL única de marketplace ni de repositorio. Esos valores pertenecen al canal de distribución elegido por el integrador.

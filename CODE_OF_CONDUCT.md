@@ -1,39 +1,30 @@
-# Code of Conduct
+# Código de conducta
 
-We want this project to be a welcoming place for everyone who wants to
-contribute, learn, or use it — regardless of experience level, background, or
-identity.
+Queremos que Understand Anything sea un proyecto acogedor para cualquier persona que desee contribuir, aprender o utilizarlo, independientemente de su experiencia, contexto o identidad.
 
-## In short
+## Principios
 
-- **Be respectful.** Treat others the way you'd want to be treated.
-- **Assume good intent.** Most disagreements are misunderstandings.
-- **Be constructive.** Critique ideas, not people. Suggest improvements.
-- **Keep it on-topic.** This project is about understanding codebases.
+- **Respeto:** trata a las demás personas con consideración.
+- **Buena fe:** procura comprender las diferencias antes de atribuir intenciones.
+- **Colaboración constructiva:** cuestiona las ideas y propone mejoras sin atacar a las personas.
+- **Pertinencia:** mantén las conversaciones relacionadas con el proyecto y sus objetivos.
+- **Privacidad:** protege la información personal y confidencial.
 
-## What's not OK
+## Conductas no aceptables
 
-- Personal attacks, insults, or sustained disruption of discussions.
-- Posting someone's private information without their explicit permission.
-- Repeatedly ignoring requests from maintainers to change behavior.
+- Ataques personales, insultos, acoso o interrupciones persistentes de las conversaciones.
+- Publicar información privada de otra persona sin su autorización explícita.
+- Ignorar reiteradamente las solicitudes razonables de los mantenedores para corregir una conducta.
+- Amenazar, intimidar o discriminar a participantes del proyecto.
 
-## Reporting
+## Ámbito de aplicación
 
-If you see behavior that violates this code, please open a private email to
-the maintainer listed in the repository profile, or use GitHub's
-[private vulnerability / abuse reporting](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
+Este código se aplica a todos los espacios vinculados al proyecto: incidencias, solicitudes de cambios, debates, commits y demás canales de colaboración.
 
-Maintainers will review reports and take whatever action they think is
-appropriate — typically a private warning, sometimes a temporary or permanent
-ban from the project. Reports will be kept confidential.
+## Informar una infracción
 
-## Scope
+Si observas una conducta contraria a este código, informa a los mantenedores mediante un canal privado disponible en el repositorio o utiliza el mecanismo de denuncia privada de GitHub: [documentación de GitHub para denunciar abuso o spam](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
 
-This code applies in all project spaces: issues, pull requests, discussions,
-commits, and any other project-affiliated channel.
+Los mantenedores revisarán los informes y determinarán las medidas apropiadas. Los reportes se tratarán con confidencialidad en la medida de lo posible.
 
----
-
-This document is intentionally short. It's based on the spirit of the
-[Contributor Covenant](https://www.contributor-covenant.org/) without
-reproducing it verbatim.
+Este documento se inspira en los principios del Contributor Covenant: [Contributor Covenant](https://www.contributor-covenant.org/), sin reproducirlo literalmente.

@@ -3,14 +3,21 @@
 Este directorio contiene los planes de ingeniería y las especificaciones técnicas mantenidas para Understand Anything.
 
 - `plans/`: planes de implementación y ejecución.
-- `specs/`: especificaciones técnicas y de producto que definen el comportamiento y el diseño previstos. Los documentos identificados siguen la nomenclatura `UA-TIPO-NNN_Titulo_En_Title_Case.md`.
-- `templates/`: plantillas reutilizables para configurar automatizaciones e integrar el proyecto en otros repositorios.
+- `specs/`: especificaciones técnicas y de producto que definen el comportamiento y el diseño previstos. Los documentos identificados siguen la nomenclatura `UA-TIPO-NNN_Titulo_Descriptivo.md`.
 
 Estos documentos conservan el historial de ingeniería y el contexto de diseño. No sustituyen la implementación vigente, los contratos de los paquetes ni la documentación operativa normativa de las demás secciones de `docs/`.
 
+## Estándar documental
+
+La norma documental del proyecto se define en [UA-STD-001 — Estándar documental de Understand Anything](UA-STD-001_Estandar_Documental.md). Esta norma gobierna idioma, nomenclatura, metadatos, clasificación, migración y conservación de documentación.
+
+## Plan de migración documental
+
+La auditoría y migración del material heredado se controla en [UA-IMP-002 — Plan de auditoría y migración de documentación heredada](plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md).
+
 ## Tipos documentales
 
-Los identificadores siguientes clasifican documentos por su propósito. Se utilizan en el segmento `TIPO` de la nomenclatura `UA-TIPO-NNN_Titulo_En_Title_Case.md`.
+Los identificadores siguientes clasifican documentos por su propósito. Se utilizan en el segmento `TIPO` de la nomenclatura `UA-TIPO-NNN_Titulo_Descriptivo.md`.
 
 | Identificador | Tipo | Uso |
 | --- | --- | --- |
@@ -91,6 +98,36 @@ Los planes registran el contexto de implementación existente en el momento de s
 
 Los manifiestos de migración, listas de verificación de ramas y registros de cierre que identifican un repositorio fuente o un destino de integración específico son registros operativos, no especificaciones de ingeniería portables. Deben mantenerse fuera de este directorio y no deben utilizarse como requisitos previos al integrar el proyecto en otro repositorio.
 
+## Procedimientos operativos
+
+- [UA-RUN-001 — Procedimiento de benchmark para monorepositorios grandes](../benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md)
+
+## Planes de implementación identificados
+
+- [UA-IMP-001 — Plan de implementación de la exploración global de símbolos](plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md)
+- [UA-IMP-002 — Plan de auditoría y migración de documentación heredada](plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md)
+- [UA-IMP-003 — Plan de cierre y migración a TP-MONOREPO](plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md)
+- [UA-IMP-004 — Registro de migración de diseños y planes heredados](plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md)
+
 ## Documentos identificados
 
-- [UA-ARC-001 — Arquitectura de generación y publicación del grafo de repositorios](specs/UA-ARC-001_Repository_Graph_Generation_Architecture.md)
+- [UA-ARC-001 — Arquitectura de generación y publicación del grafo de repositorios](specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md)
+- [UA-ARC-003 — Arquitectura del inspector contextual de nodos del grafo](specs/UA-ARC-003_Arquitectura_Inspector_Contextual_Nodos.md)
+- [UA-ARC-004 — Arquitectura del explorador de diferencias y navegación relacional](specs/UA-ARC-004_Arquitectura_Explorador_Diferencias_Navegacion_Relacional.md)
+- [UA-ARC-005 — Arquitectura de distribución independiente](specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md)
+- [UA-ARC-006 — Arquitectura de análisis multilenguaje](specs/UA-ARC-006_Arquitectura_Analisis_Multilenguaje.md)
+- [UA-ARC-007 — Arquitectura del grafo de conocimiento de dominio](specs/UA-ARC-007_Arquitectura_Grafo_Dominio.md)
+- [UA-ARC-008 — Arquitectura de análisis de bases de conocimiento](specs/UA-ARC-008_Arquitectura_Bases_Conocimiento.md)
+- [UA-ARC-009 — Arquitectura de visualización, layout y temas](specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md)
+- [UA-ARC-010 — Arquitectura de procesamiento semántico por lotes](specs/UA-ARC-010_Arquitectura_Procesamiento_Semantico_Lotes.md)
+- [UA-ARC-011 — Arquitectura de integración con Figma](specs/UA-ARC-011_Arquitectura_Integracion_Figma.md)
+- [UA-ARC-012 — Arquitectura de búsqueda semántica](specs/UA-ARC-012_Arquitectura_Busqueda_Semantica.md)
+- [UA-CON-001 — Contrato de filtros y navegación del grafo](specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md)
+- [UA-CON-002 — Contrato de protección de símbolos en análisis incremental](specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md)
+- [UA-CON-003 — Contrato de exclusión de archivos del análisis](specs/UA-CON-003_Contrato_Exclusion_Archivos.md)
+- [UA-CON-004 — Contrato de resultados de análisis no soportados](specs/UA-CON-004_Contrato_Resultados_Analisis_No_Soportados.md)
+- [UA-CON-005 — Contrato del esquema del grafo de conocimiento](specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md)
+- [UA-CON-006 — Contrato de clasificación arquitectónica portable para grafos de repositorios](specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md)
+- [UA-VAL-001 — Informe de auditoría de evidencia de código fuente](../validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md)
+- [UA-VAL-002 — Informe de benchmark de Understand Anything en PR 587](../validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md)
+- [UA-VAL-003 — Registro de compatibilidad de plataformas de IA](../validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md)

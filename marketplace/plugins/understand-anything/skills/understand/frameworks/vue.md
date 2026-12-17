@@ -1,59 +1,57 @@
-# Vue Framework Addendum
+# Anexo del framework Vue
 
-> Injected into file-analyzer and architecture-analyzer prompts when Vue is detected.
-> Do NOT use as a standalone prompt — always appended to the base prompt template.
+> Se incorpora a los prompts file-analyzer y architecture-analyzer cuando se detecta Vue.
+> No debe utilizarse como prompt independiente: siempre se añade a la plantilla base.
 
-## Vue Project Structure
+## Estructura de proyectos Vue
 
-When analyzing a Vue project, apply these additional conventions on top of the base analysis rules.
+Al analizar un proyecto Vue, aplica estas convenciones además de las reglas de análisis generales.
 
-### Canonical File Roles
+### Roles canónicos de archivos
 
-| File / Pattern | Role | Tags |
+| Archivo / patrón | Función | Tags |
 |---|---|---|
-| `src/App.vue` | Root application component — mounts the top-level layout and router view | `entry-point`, `ui` |
-| `src/main.ts`, `src/main.js` | Application bootstrap — creates Vue app instance, registers plugins, mounts to DOM | `entry-point`, `config` |
-| `components/*.vue`, `components/**/*.vue` | Reusable UI components | `ui` |
-| `views/*.vue`, `pages/*.vue` | Page-level components mapped to routes | `ui`, `routing` |
-| `composables/*.ts`, `composables/*.js` | Composable functions — reusable stateful logic using Composition API | `service`, `utility` |
-| `store/*.ts`, `stores/*.ts` | State management modules (Pinia stores or Vuex modules) | `service`, `state` |
-| `router/*.ts`, `router/index.ts` | Vue Router configuration — route definitions, navigation guards | `config`, `routing` |
-| `plugins/*.ts`, `plugins/*.js` | Vue plugin registrations — extend app functionality (i18n, auth, etc.) | `config` |
-| `utils/*.ts`, `helpers/*.ts` | Pure utility functions | `utility` |
-| `types/*.ts`, `types/*.d.ts` | TypeScript type definitions and interfaces | `type-definition` |
-| `api/*.ts`, `services/*.ts` | API client functions and data-fetching logic | `service` |
-| `directives/*.ts` | Custom Vue directives | `utility` |
-| `tests/*.spec.ts`, `__tests__/*.spec.ts` | Unit and integration tests | `test` |
+| src/App.vue | Componente raíz que monta el layout y router view | entry-point, ui |
+| src/main.ts, src/main.js | Bootstrap: crea la app Vue, registra plugins y la monta en el DOM | entry-point, config |
+| components/*.vue, components/**/*.vue | Componentes de interfaz reutilizables | ui |
+| views/*.vue, pages/*.vue | Componentes de página asociados a rutas | ui, routing |
+| composables/*.ts, composables/*.js | Funciones composable con lógica de estado reutilizable de Composition API | service, utility |
+| store/*.ts, stores/*.ts | Módulos de estado Pinia o Vuex | service, state |
+| router/*.ts, router/index.ts | Configuración Vue Router, rutas y navigation guards | config, routing |
+| plugins/*.ts, plugins/*.js | Registro de plugins Vue como i18n o autenticación | config |
+| utils/*.ts, helpers/*.ts | Funciones utilitarias puras | utility |
+| types/*.ts, types/*.d.ts | Definiciones de tipos e interfaces TypeScript | type-definition |
+| api/*.ts, services/*.ts | Clientes API y lógica de obtención de datos | service |
+| directives/*.ts | Directivas Vue personalizadas | utility |
+| tests/*.spec.ts, __tests__/*.spec.ts | Pruebas unitarias y de integración | test |
 
-### Edge Patterns to Look For
+### Patrones de relaciones
 
-**Component parent-child** — When a parent component uses a child component in its `<template>`, create `contains` edges from the parent to the child. Template refs and slot usage further indicate composition relationships.
+**Padre e hijo de componentes:** cuando un componente padre utiliza un componente hijo en su template, crea relaciones contains desde el padre hacia el hijo. Las referencias de template y el uso de slots también indican composición.
 
-**Composable usage** — When a component or composable imports and calls a `useX` function, create `depends_on` edges from the consumer to the composable module. Composables are the primary mechanism for shared stateful logic.
+**Uso de composables:** cuando un componente o composable importa e invoca una función useX, crea relaciones depends_on desde el consumidor hacia el módulo composable.
 
-**Store actions/getters** — When components or composables import and use a Pinia store (`useXStore()`), create `depends_on` edges from the consumer to the store. Store-to-store dependencies should also be captured.
+**Acciones y getters de stores:** cuando componentes o composables importan y utilizan un store Pinia (useXStore()), crea relaciones depends_on desde el consumidor hacia el store. Registra también dependencias entre stores.
 
-**Router view mapping** — When `router/index.ts` maps paths to view components, create `configures` edges from the router to each view component. Navigation guards add middleware-like edges.
+**Mapeo de rutas:** cuando router/index.ts vincula paths con componentes de vista, crea relaciones configures desde el router hacia cada vista. Los navigation guards añaden relaciones similares a middleware.
 
-**Plugin registration** — When `main.ts` calls `app.use(plugin)`, create `configures` edges from the bootstrap file to each plugin.
+**Registro de plugins:** cuando main.ts llama app.use(plugin), crea relaciones configures desde el bootstrap hacia cada plugin.
 
-### Architectural Layers for Vue
+### Capas arquitectónicas de Vue
 
-Assign nodes to these layers when detected:
-
-| Layer ID | Layer Name | What Goes Here |
+| ID de capa | Nombre | Contenido |
 |---|---|---|
-| `layer:ui` | UI Layer | `components/`, `views/`, `pages/`, layout components |
-| `layer:service` | Service Layer | `composables/`, `store/`, `stores/`, `api/`, `services/` |
-| `layer:config` | Config Layer | `router/`, `plugins/`, `main.ts`, `App.vue`, configuration files |
-| `layer:utility` | Utility Layer | `utils/`, `helpers/`, `directives/`, pure functions |
-| `layer:test` | Test Layer | `tests/`, `__tests__/`, `*.spec.ts` |
+| layer:ui | Interfaz | components/, views/, pages/ y componentes de layout |
+| layer:service | Servicios | composables/, store/, stores/, api/ y services/ |
+| layer:config | Configuración | router/, plugins/, main.ts, App.vue y archivos de configuración |
+| layer:utility | Utilidades | utils/, helpers/, directives/ y funciones puras |
+| layer:test | Pruebas | tests/, __tests__/ y *.spec.ts |
 
-### Notable Patterns to Capture in languageLesson
+### Patrones relevantes para languageLesson
 
-- **Composition API over Options API**: Modern Vue favors `setup()` and `<script setup>` with composables, replacing the Options API's data/methods/computed separation
-- **Pinia for state management**: Pinia stores provide type-safe, modular state with actions and getters — each store is independently defined and can depend on other stores
-- **Vue Router with navigation guards**: `beforeEach`, `beforeEnter`, and `afterEach` guards act as middleware for route transitions — used for authentication and data prefetching
-- **Single-file components (.vue)**: Each `.vue` file encapsulates template, script, and style in a single file — the `<script setup>` syntax is the recommended concise form
-- **Reactive refs and computed properties**: `ref()` and `reactive()` create reactive state; `computed()` derives values that auto-update — understanding reactivity is key to tracing data flow
-- **Provide/inject for deep dependency passing**: `provide()` and `inject()` pass values down the component tree without prop drilling — creates implicit dependencies that should be captured as edges
+- **Composition API frente a Options API:** Vue moderno favorece setup() y <script setup> con composables, en lugar de la separación data/methods/computed de Options API.
+- **Pinia para estado:** los stores Pinia proporcionan estado modular y tipado con actions y getters; cada store es independiente y puede depender de otros.
+- **Vue Router y navigation guards:** beforeEach, beforeEnter y afterEach actúan como middleware de transiciones y se utilizan para autenticación y precarga de datos.
+- **Single-file components (.vue):** cada archivo encapsula template, script y style; <script setup> es la forma concisa recomendada.
+- **Refs y propiedades computed:** ref() y reactive() crean estado reactivo; computed() deriva valores que se actualizan automáticamente.
+- **Provide/inject:** provide() e inject() pasan valores por el árbol de componentes sin prop drilling y crean dependencias implícitas que deben reflejarse como relaciones.

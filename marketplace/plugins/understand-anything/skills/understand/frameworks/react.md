@@ -1,55 +1,53 @@
-# React Framework Addendum
+# Anexo del framework React
 
-> Injected into file-analyzer and architecture-analyzer prompts when React is detected.
-> Do NOT use as a standalone prompt — always appended to the base prompt template.
+> Se incorpora a los prompts file-analyzer y architecture-analyzer cuando se detecta React.
+> No debe utilizarse como prompt independiente: siempre se añade a la plantilla base.
 
-## React Project Structure
+## Estructura de proyectos React
 
-When analyzing a React project, apply these additional conventions on top of the base analysis rules.
+Al analizar un proyecto React, aplica estas convenciones además de las reglas de análisis generales.
 
-### Canonical File Roles
+### Roles canónicos de archivos
 
-| File / Pattern | Role | Tags |
+| Archivo / patrón | Función | Tags |
 |---|---|---|
-| `src/App.tsx` | Root application component — mounts providers, router, and top-level layout | `entry-point`, `ui` |
-| `components/*.tsx`, `components/**/*.tsx` | Reusable UI components | `ui` |
-| `hooks/*.ts`, `hooks/*.tsx` | Custom React hooks — encapsulate reusable stateful logic | `service`, `utility` |
-| `contexts/*.tsx`, `context/*.tsx` | React Context providers and consumers — shared state across component tree | `service`, `state` |
-| `pages/*.tsx`, `views/*.tsx` | Page-level components mapped to routes | `ui`, `routing` |
-| `utils/*.ts`, `helpers/*.ts` | Pure utility functions — formatting, validation, transformations | `utility` |
-| `types/*.ts`, `types/*.d.ts` | TypeScript type definitions and interfaces | `type-definition` |
-| `services/*.ts`, `api/*.ts` | API client functions and data-fetching logic | `service` |
-| `store/*.ts`, `slices/*.ts` | State management (Redux, Zustand, etc.) | `service`, `state` |
-| `constants/*.ts` | Application-wide constants and enums | `config` |
-| `__tests__/*.tsx`, `*.test.tsx`, `*.spec.tsx` | Unit and integration tests | `test` |
+| src/App.tsx | Componente raíz que monta providers, router y layout principal | entry-point, ui |
+| components/*.tsx, components/**/*.tsx | Componentes de interfaz reutilizables | ui |
+| hooks/*.ts, hooks/*.tsx | Hooks personalizados que encapsulan lógica con estado reutilizable | service, utility |
+| contexts/*.tsx, context/*.tsx | Providers y consumidores React Context para compartir estado en el árbol | service, state |
+| pages/*.tsx, views/*.tsx | Componentes de página asociados a rutas | ui, routing |
+| utils/*.ts, helpers/*.ts | Funciones puras de formato, validación y transformación | utility |
+| types/*.ts, types/*.d.ts | Definiciones de tipos e interfaces TypeScript | type-definition |
+| services/*.ts, api/*.ts | Funciones cliente de API y obtención de datos | service |
+| store/*.ts, slices/*.ts | Gestión de estado con Redux, Zustand u otros | service, state |
+| constants/*.ts | Constantes y enumeraciones globales | config |
+| __tests__/*.tsx, *.test.tsx, *.spec.tsx | Pruebas unitarias y de integración | test |
 
-### Edge Patterns to Look For
+### Patrones de relaciones
 
-**Component composition** — When a parent component renders a child component in its JSX return, create `contains` edges from the parent to the child. These edges represent the component tree hierarchy.
+**Composición de componentes:** cuando un componente padre renderiza un componente hijo en el JSX de retorno, crea relaciones contains desde el padre hacia el hijo. Representan la jerarquía del árbol de componentes.
 
-**Hook usage** — When a component or hook imports and calls a custom hook (`useX`), create `depends_on` edges from the consumer to the hook module. Hooks are the primary mechanism for shared logic in React.
+**Uso de hooks:** cuando un componente o hook importa e invoca un hook personalizado (useX), crea relaciones depends_on desde el consumidor hacia el módulo del hook.
 
-**Context provider/consumer** — When a Context provider wraps components, create `publishes` edges from the provider to the context definition. When components call `useContext` or use a custom context hook, create `subscribes` edges from the consumer to the context.
+**Provider y consumer de Context:** cuando un provider envuelve componentes, crea relaciones publishes desde el provider hacia la definición del contexto. Cuando un componente utiliza useContext o un hook de contexto, crea relaciones subscribes desde el consumidor hacia el contexto.
 
-**Props drilling chains** — When props are passed through multiple component layers without being used, create `depends_on` edges along the chain to surface the coupling depth.
+**Cadenas de props drilling:** cuando props atraviesan varias capas sin utilizarse, crea relaciones depends_on a lo largo de la cadena para mostrar la profundidad del acoplamiento.
 
-### Architectural Layers for React
+### Capas arquitectónicas de React
 
-Assign nodes to these layers when detected:
-
-| Layer ID | Layer Name | What Goes Here |
+| ID de capa | Nombre | Contenido |
 |---|---|---|
-| `layer:ui` | UI Layer | `components/`, `pages/`, `views/`, layout components |
-| `layer:service` | Service Layer | `hooks/`, `contexts/`, `services/`, `api/`, `store/` |
-| `layer:types` | Types Layer | `types/`, shared TypeScript interfaces and type definitions |
-| `layer:utility` | Utility Layer | `utils/`, `helpers/`, pure functions |
-| `layer:config` | Config Layer | `App.tsx`, router configuration, provider setup, constants |
-| `layer:test` | Test Layer | `__tests__/`, `*.test.tsx`, `*.spec.tsx` |
+| layer:ui | Interfaz | components/, pages/, views/ y componentes de layout |
+| layer:service | Servicios | hooks/, contexts/, services/, api/ y store/ |
+| layer:types | Tipos | types/ e interfaces TypeScript compartidas |
+| layer:utility | Utilidades | utils/, helpers/ y funciones puras |
+| layer:config | Configuración | App.tsx, router, providers y constantes |
+| layer:test | Pruebas | __tests__/, *.test.tsx y *.spec.tsx |
 
-### Notable Patterns to Capture in languageLesson
+### Patrones relevantes para languageLesson
 
-- **Component composition over inheritance**: React favors composing components via props and children rather than class inheritance hierarchies
-- **Custom hooks for reusable logic**: Hooks prefixed with `use` extract stateful logic into shareable modules without changing the component tree
-- **React.memo for performance**: Components wrapped in `React.memo` skip re-renders when props are unchanged — indicates performance-sensitive paths
-- **Controlled vs. uncontrolled components**: Controlled components derive state from props; uncontrolled components manage internal state via refs
-- **Render props pattern**: Components that accept a function as children or a render prop to delegate rendering decisions to the consumer
+- **Composición sobre herencia:** React favorece componer componentes mediante props y children en lugar de jerarquías de herencia de clases.
+- **Hooks personalizados para lógica reutilizable:** los hooks con prefijo use extraen lógica con estado en módulos compartidos sin cambiar el árbol de componentes.
+- **React.memo para rendimiento:** los componentes envueltos con React.memo omiten renderizados cuando las props no cambian; indica rutas sensibles al rendimiento.
+- **Componentes controlados y no controlados:** los controlados derivan estado de props; los no controlados gestionan estado interno mediante refs.
+- **Render props:** componentes que aceptan una función como children o render prop para delegar decisiones de renderizado al consumidor.

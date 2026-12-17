@@ -1,34 +1,36 @@
-# JSON Language Prompt Snippet
+# Fragmento de contexto del lenguaje JSON
 
-## Key Concepts
+## Conceptos clave
 
-- **Strict Syntax**: No trailing commas, no comments (unlike JSONC or JSON5), double-quoted strings only
-- **Data Types**: Objects, arrays, strings, numbers, booleans, and null — no undefined or date types
-- **Nested Structure**: Arbitrary nesting depth for hierarchical configuration or data
-- **Schema Validation**: JSON Schema (`$schema` keyword) for validating structure and types
-- **JSONC**: JSON with Comments variant used by VS Code, tsconfig.json, and other tooling
-- **JSON5**: Extended JSON allowing comments, trailing commas, unquoted keys, and more
-- **JSON Lines** (`.jsonl`): One JSON object per line for streaming data processing
+- **Sintaxis estricta:** no admite comas finales ni comentarios (a diferencia de JSONC o JSON5); las cadenas utilizan comillas dobles.
+- **Tipos de datos:** objetos, arrays, cadenas, números, booleanos y null; no existen undefined ni tipos de fecha.
+- **Estructura anidada:** admite niveles arbitrarios de anidamiento para datos y configuración jerárquica.
+- **Validación de esquemas:** JSON Schema utiliza la clave $schema para validar estructura y tipos.
+- **JSONC:** variante de JSON con comentarios utilizada por VS Code, tsconfig.json y otras herramientas.
+- **JSON5:** extensión de JSON que permite comentarios, comas finales, claves sin comillas y otras formas adicionales.
+- **JSON Lines (.jsonl):** un objeto JSON por línea para procesamiento en streaming.
 
-## Notable File Patterns
+## Patrones de archivos
 
-- `package.json` — Node.js project manifest with dependencies, scripts, and metadata
-- `tsconfig.json` — TypeScript compiler configuration (actually JSONC)
-- `.eslintrc.json` — ESLint linting rules and configuration
-- `*.schema.json` — JSON Schema definitions for validation
-- `composer.json` — PHP Composer project manifest
-- `appsettings.json` — .NET application configuration
-- `manifest.json` — Browser extension or PWA manifest
+- package.json: manifiesto de proyecto Node.js con dependencias, scripts y metadatos.
+- tsconfig.json: configuración del compilador TypeScript, en formato JSONC.
+- .eslintrc.json: reglas y configuración de ESLint.
+- *.schema.json: definiciones JSON Schema para validación.
+- composer.json: manifiesto de proyecto PHP Composer.
+- appsettings.json: configuración de aplicaciones .NET.
+- manifest.json: manifiesto de extensiones de navegador o PWA.
 
-## Edge Patterns
+## Patrones de relaciones
 
-- `package.json` `configures` the build toolchain and defines project dependencies
-- `tsconfig.json` `configures` TypeScript compilation for all `.ts` files
-- JSON Schema files `defines_schema` for API request/response validation
-- Config JSON files `configures` the runtime behavior of the application
+- package.json configura la cadena de herramientas de compilación y declara las dependencias del proyecto.
+- tsconfig.json configura la compilación TypeScript de los archivos .ts.
+- Los archivos JSON Schema definen esquemas para validar peticiones y respuestas de API.
+- Los archivos JSON de configuración determinan el comportamiento de ejecución de la aplicación.
 
-## Summary Style
+## Estilo de resumen
 
-> "Node.js project manifest defining N dependencies, build scripts, and project metadata."
-> "TypeScript compiler configuration enabling strict mode with path aliases for monorepo packages."
-> "JSON Schema defining the request/response structure for the user API endpoint."
+> "Manifiesto de proyecto Node.js que define N dependencias, scripts de compilación y metadatos."
+>
+> "Configuración del compilador TypeScript que habilita modo estricto y alias de rutas para paquetes del monorepo."
+>
+> "JSON Schema que define la estructura de petición y respuesta del endpoint de usuarios."

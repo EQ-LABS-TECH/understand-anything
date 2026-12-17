@@ -1,69 +1,76 @@
 ---
 name: understand-figma
-description: Analyze a Figma file via the Figma REST API and generate an interactive design knowledge graph (pages, screens, components, component sets, instances, design tokens) with a kind:"design" dashboard.
-argument-hint: "<figma-file-url-or-key> [--language <lang>]"
+description: Analiza un archivo de Figma mediante su API REST y genera un grafo interactivo de diseño con páginas, pantallas, componentes, conjuntos de componentes, instancias y tokens.
+argument-hint: "<url-o-clave-del-archivo-figma> [--language <idioma>]"
 ---
 
 # /understand-figma
 
-Analyzes a Figma file and produces an interactive design knowledge graph in the existing dashboard.
+Analiza un archivo de Figma y produce un grafo de conocimiento de diseño en el dashboard existente.
 
-## Prerequisites
+## Requisitos previos
 
-- **`FIGMA_TOKEN`** environment variable — a Figma personal access token (create one at https://www.figma.com/settings). If it is missing, STOP and tell the user:
-  > Set a Figma token first: create one at figma.com/settings, then `export FIGMA_TOKEN=<token>`.
-- Node ≥ 22, pnpm ≥ 10.
+- Variable de entorno FIGMA_TOKEN con un token personal de acceso de Figma. Se crea desde [la configuración de Figma](https://www.figma.com/settings). Si falta, DETENTE e indica cómo crearla y configurarla.
+- Node.js 22 o superior y pnpm 10 o superior.
 
-> **Security:** the token is read only from the environment and travels only in the `X-Figma-Token` request header. Never write it to the graph, `meta.json`, logs, or intermediate files. This skill makes outbound calls to `api.figma.com` — unlike `/understand`, it is not fully offline. Tell the user this once.
+**Seguridad:** el token se lee únicamente del entorno y se envía solo en la cabecera X-Figma-Token. Nunca lo escribas en el grafo, meta.json, logs ni archivos intermedios. Esta Skill realiza llamadas salientes a api.figma.com; a diferencia de /understand, no funciona completamente offline. Informa de ello una vez.
 
-## Phase 0 — Pre-flight
+## Fase 0: preparación
 
-1. Parse `$ARGUMENTS` for a Figma URL or bare file key (the non-flag token) and an optional `--language <lang>`.
-2. Resolve `PROJECT_ROOT` to the current working directory. **Resolve the data directory `$UA_DIR`** once and reuse it for every read and write below: `UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .understand-anything || echo .ua)"` — the legacy `.understand-anything/` when it already exists, otherwise the new `.ua/`. Because each phase may run in a fresh shell, carry `$UA_DIR` forward like `$PROJECT_ROOT`, re-resolving it with the same line if a later command block needs it.
-3. Resolve `PLUGIN_ROOT` and ensure core is built (same logic as `/understand` Phase 0.1.5). If `packages/core/dist/figma/index.js` is missing, run:
-   ```bash
-   cd "$PLUGIN_ROOT" && pnpm install --frozen-lockfile && pnpm --filter @understand-anything/core build
-   ```
-4. `mkdir -p $UA_DIR/intermediate`.
+1. Analiza ARGUMENTS para obtener una URL de Figma o una clave de archivo y el parámetro opcional --language <idioma>.
+2. Resuelve PROJECT_ROOT como el directorio de trabajo actual.
+3. Resuelve UA_DIR una sola vez y reutilízalo para todas las lecturas y escrituras: conserva .understand-anything/ cuando ya exista; en caso contrario utiliza .ua/.
+4. Resuelve PLUGIN_ROOT y comprueba que Core esté compilado. Si falta packages/core/dist/figma/index.js, ejecuta:
 
-## Phase 1 — FETCH & PARSE (deterministic)
+~~~bash
+cd "$PLUGIN_ROOT" && pnpm install --frozen-lockfile && pnpm --filter @understand-anything/core build
+~~~
 
-Run the bundled scan script (`<SKILL_DIR>` is this skill's directory):
+1. Crea UA_DIR/intermediate.
 
-```bash
-FIGMA_TOKEN="$FIGMA_TOKEN" node <SKILL_DIR>/figma-scan.mjs "$PROJECT_ROOT" "<url-or-key>"
-```
+## Fase 1: obtener y analizar datos (determinista)
 
-It writes `$UA_DIR/intermediate/scan-manifest.json` and prints the node counts. Relay the counts to the user. If it exits non-zero, relay stderr and STOP.
+Ejecuta el script incluido en esta Skill:
 
-> If the scan prints `UP_TO_DATE`, report "Design graph is already up to date for this Figma file version" and STOP. To force a full rebuild, re-run with `UNDERSTAND_FIGMA_FORCE=1` set in the environment.
+~~~bash
+FIGMA_TOKEN="$FIGMA_TOKEN" node <SKILL_DIR>/figma-scan.mjs "$PROJECT_ROOT" "<url-o-clave>"
+~~~
 
-## Phase 2 — ANALYZE (LLM enrichment)
+Escribe UA_DIR/intermediate/scan-manifest.json e imprime los recuentos de nodos. Comunica los recuentos. Si termina con error, muestra stderr y detente.
 
-1. Read `scan-manifest.json`. Group nodes into batches of ~15, grouped by page when possible.
-2. For each batch, dispatch a subagent using the `design-analyzer` agent definition (`agents/design-analyzer.md`). Pass:
-   - the batch of nodes (`id`, `type`, `name`, `figmaMeta`, child names, token usage),
-   - the full list of existing node IDs,
-   - `$INTERMEDIATE_DIR = $UA_DIR/intermediate`,
-   - the batch number for output naming.
-   The agent writes `analysis-batch-<N>.json`.
-   Append `$LANGUAGE_DIRECTIVE` if `--language` was provided (reuse `/understand`'s directive text).
-3. Run up to **5 batches concurrently**. If a batch fails, log a warning and continue — the manifest is a solid base.
+Si el script imprime UP_TO_DATE, informa que el grafo ya está actualizado para esa versión del archivo y detente. Para forzar una reconstrucción, vuelve a ejecutar con UNDERSTAND_FIGMA_FORCE=1 en el entorno.
 
-## Phase 3 — MERGE
+## Fase 2: enriquecer con análisis semántico
 
-```bash
+1. Lee scan-manifest.json.
+2. Agrupa los nodos en lotes de aproximadamente 15, agrupados por página cuando sea posible.
+3. Despacha un subagente usando la definición agents/design-analyzer.md. Pasa:
+   - los nodos del lote: id, type, name, figmaMeta, nombres de hijos y uso de tokens;
+   - la lista completa de IDs existentes;
+   - el directorio intermedio UA_DIR/intermediate;
+   - el número del lote para nombrar la salida.
+4. El agente escribe analysis-batch-N.json.
+5. Ejecuta hasta cinco lotes en paralelo. Si uno falla, registra una advertencia y continúa: el manifiesto determinista sigue siendo una base válida.
+6. Si se indicó --language, añade la directiva de idioma utilizada por /understand.
+
+## Fase 3: fusionar
+
+Ejecuta:
+
+~~~bash
 node <SKILL_DIR>/figma-merge.mjs "$PROJECT_ROOT"
-```
+~~~
 
-It combines `scan-manifest.json` + `analysis-batch-*.json`, runs `mergeDesignGraph` (validates, re-attaches `kind:"design"`), and writes `knowledge-graph.json` + `meta.json`. Relay the printed stats and any non-`auto-corrected` issues.
+El script combina scan-manifest.json y analysis-batch-*.json, ejecuta mergeDesignGraph, valida el resultado, vuelve a asociar kind: design y escribe knowledge-graph.json y meta.json. Comunica las estadísticas y las incidencias distintas de auto-corrected.
 
-## Phase 4 — SAVE & LAUNCH
+## Fase 4: guardar y abrir
 
-1. Clean up intermediate files **except** `scan-manifest.json`:
-   ```bash
-   INTER="$UA_DIR/intermediate"
-   find "$INTER" -mindepth 1 -maxdepth 1 -not -name 'scan-manifest.json' -exec rm -rf {} +
-   ```
-2. Report a summary: project name, counts by node type, edges by type, layers, tour steps, and the path `$UA_DIR/knowledge-graph.json`.
-3. Auto-launch the dashboard by invoking the `/understand-dashboard` skill.
+1. Limpia los archivos intermedios excepto scan-manifest.json:
+
+~~~bash
+INTER="$UA_DIR/intermediate"
+find "$INTER" -mindepth 1 -maxdepth 1 -not -name 'scan-manifest.json' -exec rm -rf {} +
+~~~
+
+1. Informa nombre del proyecto, recuentos por tipo de nodo, aristas, capas, pasos del tour y ruta UA_DIR/knowledge-graph.json.
+2. Invoca /understand-dashboard para abrir el resultado.

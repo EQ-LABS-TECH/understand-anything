@@ -1,51 +1,40 @@
-# Reporting security issues
+# Informar vulnerabilidades de seguridad
 
-Thanks for taking the time to disclose responsibly.
+Gracias por ayudar a proteger Understand Anything mediante la divulgación responsable de vulnerabilidades.
 
-## How to report
+## Canal de reporte
 
-Please use GitHub's [private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability)
-on this repository. That keeps the report visible to the maintainer without
-exposing the details publicly.
+Utiliza el mecanismo de reporte privado de vulnerabilidades de GitHub para este repositorio: [guía de GitHub para reportar vulnerabilidades de forma privada](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability).
 
-If private reporting is unavailable for any reason, open a regular issue
-titled `security: brief description` **without** any exploit details, and
-the maintainer will reply with a private channel.
+Si el reporte privado no está disponible, abre una incidencia ordinaria con el título security: descripción breve, sin incluir detalles de explotación. Los mantenedores indicarán un canal privado para continuar.
 
-## What to include
+## Información que debe incluirse
 
-- A description of the issue and its potential impact.
-- Steps to reproduce — minimal is fine, a full PoC is not required.
-- Affected versions if you've narrowed them down.
-- Whether you'd like to be credited in the eventual fix.
+- Descripción del problema y su impacto potencial.
+- Pasos mínimos para reproducirlo; no es necesario aportar una prueba de concepto completa.
+- Versiones afectadas, si se conocen.
+- Indicación de si deseas recibir reconocimiento por el reporte.
 
-## What to expect
+## Qué esperar
 
-- Initial acknowledgement within a few days.
-- A fix or mitigation plan within ~30 days for confirmed issues; longer for
-  cases that require coordinated disclosure with upstream dependencies.
-- Public credit once a fix has shipped, if you'd like.
+- Acuse de recibo inicial en un plazo razonable.
+- Evaluación del impacto y definición de una corrección o mitigación.
+- Coordinación de la divulgación cuando estén implicadas dependencias o terceros.
+- Reconocimiento público después de publicar la corrección, si así lo deseas.
 
-## Scope
+## Áreas de seguridad relevantes
 
-This project is a **local-only** static-analysis tool. It runs on a
-developer's machine, reads the analyzed project, and writes the resulting
-graph to the project's data directory (`.ua/`, or the legacy `.understand-anything/` when it already exists). It does not phone home and the dashboard's
-file-content endpoint is gated behind an access token and a graph-derived
-path allowlist.
+Se consideran especialmente relevantes los problemas que puedan afectar a:
 
-Issues we care about:
+- Ejecución de código o comandos durante el análisis de un proyecto no confiable.
+- Lectura o escritura de archivos fuera de los límites autorizados del proyecto.
+- Exposición de contenido de archivos mediante el dashboard, MCP u otras interfaces.
+- Interpretación insegura de JSON, metadatos o contenido generado por modelos.
+- Uso indebido de credenciales, tokens o permisos de las plataformas integradas.
+- Integridad de paquetes, manifiestos, instaladores y artefactos distribuidos.
 
-- Code execution triggered by analyzing a hostile project (e.g. a path in a
-  hostile file leaking outside the analyzed directory, or untrusted JSON in
-  the graph being executed by the dashboard).
-- The dashboard's file-content endpoint serving files outside the allowlist.
-- The `/understand` skill running shell commands derived from untrusted
-  paths or contents.
+## Alcance y evaluación
 
-Issues that are **out of scope**:
+Cada reporte se evaluará según el componente afectado, la versión, los permisos necesarios, la interacción del usuario y el impacto demostrable. No se descartará un reporte únicamente porque requiera condiciones específicas del entorno; esas condiciones formarán parte del análisis de riesgo.
 
-- Bugs that require a malicious local user with write access to the
-  analyzed project (they could just edit the source directly).
-- Anything that requires the user to copy a malicious URL and paste it back
-  into the dashboard.
+No publiques detalles de explotación en incidencias públicas antes de coordinar la divulgación con los mantenedores.

@@ -1,35 +1,37 @@
-# YAML Language Prompt Snippet
+# Fragmento de contexto del lenguaje YAML
 
-## Key Concepts
+## Conceptos clave
 
-- **Indentation-Based Nesting**: Whitespace-sensitive structure (spaces only, no tabs) defining hierarchy
-- **Anchors and Aliases**: `&anchor` defines a reusable block, `*anchor` references it to avoid duplication
-- **Merge Keys**: `<<: *anchor` merges anchor contents into the current mapping
-- **Multi-Line Strings**: Literal block (`|`) preserves newlines, folded block (`>`) joins lines
-- **Document Separators**: `---` starts a new document, `...` ends one (multi-document streams)
-- **Tags and Types**: `!!str`, `!!int`, `!!bool` for explicit typing; custom tags for application-specific types
-- **Flow Style**: Inline JSON-like syntax `{key: value}` and `[item1, item2]` for compact notation
-- **Environment Variable Substitution**: `${VAR}` patterns used in docker-compose and CI configs
+- **Anidamiento por indentación:** estructura sensible a espacios (solo espacios, no tabuladores) que define jerarquías.
+- **Anchors y aliases:** &anchor define un bloque reutilizable y *anchor lo referencia para evitar duplicación.
+- **Merge keys:** <<: *anchor incorpora el contenido de un anchor en el mapping actual.
+- **Cadenas multilínea:** el bloque literal (|) conserva saltos de línea; el bloque plegado (>) une líneas.
+- **Separadores de documentos:** --- inicia un documento y ... lo termina; permite streams con varios documentos.
+- **Tags y tipos:** !!str, !!int y !!bool declaran tipos explícitos; existen tags personalizados para tipos de aplicación.
+- **Flow style:** sintaxis inline similar a JSON, como {key: value} y [item1, item2], para notación compacta.
+- **Sustitución de variables de entorno:** patrones ${VAR} utilizados en docker-compose y configuraciones de CI.
 
-## Notable File Patterns
+## Patrones de archivos
 
-- `docker-compose.yml` / `docker-compose.yaml` — Multi-container Docker application definition
-- `.github/workflows/*.yml` — GitHub Actions CI/CD workflow definitions
-- `.gitlab-ci.yml` — GitLab CI/CD pipeline configuration
-- `kubernetes/*.yaml` / `k8s/*.yaml` — Kubernetes resource manifests
-- `*.config.yaml` — Application configuration files
-- `mkdocs.yml` — MkDocs documentation site configuration
-- `serverless.yml` — Serverless Framework configuration
+- docker-compose.yml y docker-compose.yaml: definición de aplicaciones Docker con varios contenedores.
+- .github/workflows/*.yml: definiciones de workflows CI/CD de GitHub Actions.
+- .gitlab-ci.yml: configuración de pipelines GitLab CI/CD.
+- kubernetes/*.yaml y k8s/*.yaml: manifiestos de recursos Kubernetes.
+- *.config.yaml: archivos de configuración de aplicaciones.
+- mkdocs.yml: configuración de sitios de documentación MkDocs.
+- serverless.yml: configuración de Serverless Framework.
 
-## Edge Patterns
+## Patrones de relaciones
 
-- YAML config files `configures` the code modules they control (e.g., database settings affect data layer)
-- CI/CD YAML files `triggers` build and deployment pipelines
-- docker-compose YAML `deploys` services and `depends_on` Dockerfiles
-- Kubernetes YAML `deploys` and `provisions` application services
+- Los archivos YAML configuran los módulos de código que controlan; por ejemplo, los ajustes de base de datos afectan a la capa de datos.
+- Los archivos YAML de CI/CD activan pipelines de compilación y despliegue.
+- Los archivos docker-compose despliegan servicios y dependen de los Dockerfiles.
+- Los archivos Kubernetes despliegan y aprovisionan servicios de aplicación.
 
-## Summary Style
+## Estilo de resumen
 
-> "Docker Compose configuration defining N services with networking, volumes, and health checks."
-> "GitHub Actions workflow running tests on push and deploying to production on merge to main."
-> "Kubernetes deployment manifest with N replicas, resource limits, and liveness probes."
+> "Configuración Docker Compose que define N servicios con redes, volúmenes y comprobaciones de salud."
+>
+> "Workflow de GitHub Actions que ejecuta pruebas en push y despliega a producción después de integrar cambios en main."
+>
+> "Manifiesto de despliegue Kubernetes con N réplicas, límites de recursos y sondas de disponibilidad."

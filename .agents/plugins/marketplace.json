@@ -11,7 +11,8 @@
         "path": "./marketplace/plugins/understand-anything"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
       },
       "category": "Productivity"
     }

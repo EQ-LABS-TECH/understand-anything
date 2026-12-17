@@ -1,65 +1,63 @@
-# Ruby on Rails Framework Addendum
+# Anexo del framework Ruby on Rails
 
-> Injected into file-analyzer and architecture-analyzer prompts when Rails is detected.
-> Do NOT use as a standalone prompt — always appended to the base prompt template.
+> Se incorpora a los prompts file-analyzer y architecture-analyzer cuando se detecta Rails.
+> No debe utilizarse como prompt independiente: siempre se añade a la plantilla base.
 
-## Rails Project Structure
+## Estructura de proyectos Rails
 
-When analyzing a Ruby on Rails project, apply these additional conventions on top of the base analysis rules.
+Al analizar un proyecto Ruby on Rails, aplica estas convenciones además de las reglas de análisis generales.
 
-### Canonical File Roles
+### Roles canónicos de archivos
 
-| File / Pattern | Role | Tags |
+| Archivo / patrón | Función | Tags |
 |---|---|---|
-| `config.ru` | Rack entry point — boots the Rails application for the web server | `entry-point` |
-| `config/application.rb` | Application configuration — sets up Rails, loads gems, configures middleware | `entry-point`, `config` |
-| `app/controllers/*_controller.rb` | Controllers — handle HTTP requests, orchestrate models, render responses | `api-handler` |
-| `app/controllers/concerns/*.rb` | Controller concerns — shared controller behavior via mixins | `middleware`, `utility` |
-| `app/models/*.rb` | ActiveRecord models — map to database tables, contain validations and associations | `data-model` |
-| `app/models/concerns/*.rb` | Model concerns — shared model behavior via mixins | `utility` |
-| `app/views/**/*.erb`, `app/views/**/*.haml` | View templates — HTML rendering with embedded Ruby | `ui` |
-| `app/helpers/*_helper.rb` | View helpers — utility methods available in templates | `utility` |
-| `app/mailers/*_mailer.rb` | Action Mailer classes — send email notifications | `service` |
-| `app/jobs/*_job.rb` | Active Job classes — background job processing | `service` |
-| `app/channels/*_channel.rb` | Action Cable channels — WebSocket communication | `service` |
-| `app/serializers/*_serializer.rb` | API serializers — JSON response formatting (ActiveModelSerializers, Blueprinter) | `api-handler`, `utility` |
-| `app/services/*.rb` | Service objects — encapsulate complex business logic | `service` |
-| `db/migrate/*.rb` | Database migrations — schema changes versioned by timestamp | `config`, `data-model` |
-| `db/schema.rb`, `db/structure.sql` | Generated schema snapshot — current database structure | `data-model`, `config` |
-| `config/routes.rb` | Route definitions — maps URLs to controller actions | `routing`, `config` |
-| `config/initializers/*.rb` | Initializers — run once at boot to configure gems and services | `config` |
-| `lib/**/*.rb` | Library code — custom classes, Rake tasks, extensions | `utility`, `service` |
-| `spec/**/*_spec.rb`, `test/**/*_test.rb` | RSpec or Minitest test files | `test` |
+| config.ru | Punto de entrada Rack que inicia la aplicación Rails para el servidor web | entry-point |
+| config/application.rb | Configuración de Rails, carga de gems y middleware | entry-point, config |
+| app/controllers/*_controller.rb | Controllers que gestionan peticiones HTTP, coordinan modelos y renderizan respuestas | api-handler |
+| app/controllers/concerns/*.rb | Concerns que comparten comportamiento de controllers mediante mixins | middleware, utility |
+| app/models/*.rb | Modelos ActiveRecord asociados a tablas, validaciones y asociaciones | data-model |
+| app/models/concerns/*.rb | Concerns que comparten comportamiento entre modelos | utility |
+| app/views/**/*.erb, app/views/**/*.haml | Plantillas de vista HTML con Ruby embebido | ui |
+| app/helpers/*_helper.rb | Helpers disponibles en las plantillas | utility |
+| app/mailers/*_mailer.rb | Clases Action Mailer para enviar notificaciones por correo | service |
+| app/jobs/*_job.rb | Clases Active Job para procesamiento en segundo plano | service |
+| app/channels/*_channel.rb | Canales Action Cable para comunicación WebSocket | service |
+| app/serializers/*_serializer.rb | Serializers API para formatear respuestas JSON | api-handler, utility |
+| app/services/*.rb | Objetos de servicio que encapsulan lógica de negocio compleja | service |
+| db/migrate/*.rb | Migraciones de base de datos versionadas por timestamp | config, data-model |
+| db/schema.rb, db/structure.sql | Snapshot generado del esquema actual de base de datos | data-model, config |
+| config/routes.rb | Definiciones de rutas que vinculan URLs con acciones de controllers | routing, config |
+| config/initializers/*.rb | Inicializadores ejecutados al arrancar para configurar gems y servicios | config |
+| lib/**/*.rb | Código de biblioteca: clases personalizadas, tareas Rake y extensiones | utility, service |
+| spec/**/*_spec.rb, test/**/*_test.rb | Archivos de prueba RSpec o Minitest | test |
 
-### Edge Patterns to Look For
+### Patrones de relaciones
 
-**Route-to-controller mapping** — When `config/routes.rb` defines `resources :users` or `get '/foo', to: 'bar#baz'`, create `configures` edges from the routes file to the corresponding controller. RESTful resources generate a full set of action mappings.
+**Mapeo de rutas a controllers:** cuando config/routes.rb define resources :users o get '/foo', to: 'bar#baz', crea relaciones configures desde el archivo de rutas hacia el controller correspondiente. Los recursos REST generan un conjunto de acciones.
 
-**ActiveRecord associations** — When models define `has_many`, `belongs_to`, `has_one`, or `has_and_belongs_to_many`, create `depends_on` edges between model files with descriptions indicating the association type and direction.
+**Asociaciones ActiveRecord:** cuando los modelos definen has_many, belongs_to, has_one o has_and_belongs_to_many, crea relaciones depends_on entre modelos y describe el tipo y dirección de asociación.
 
-**Controller-to-model** — When a controller calls model methods (`User.find`, `@post.save`), create `depends_on` edges from the controller to the model. Controllers are the primary consumers of model data.
+**Controller a modelo:** cuando un controller invoca métodos de modelo, como User.find o @post.save, crea relaciones depends_on desde el controller hacia el modelo.
 
-**Callbacks** — When models or controllers use `before_action`, `after_save`, `before_validation`, or similar callbacks, note these as middleware-like edges. Callbacks create implicit execution paths that are not visible from the call site.
+**Callbacks:** cuando modelos o controllers utilizan before_action, after_save, before_validation u otros callbacks, registra relaciones similares a middleware. Los callbacks crean rutas de ejecución implícitas que no son visibles desde el punto de llamada.
 
-### Architectural Layers for Rails
+### Capas arquitectónicas de Rails
 
-Assign nodes to these layers when detected:
-
-| Layer ID | Layer Name | What Goes Here |
+| ID de capa | Nombre | Contenido |
 |---|---|---|
-| `layer:api` | API Layer | `app/controllers/`, `app/serializers/`, API-specific controllers |
-| `layer:data` | Data Layer | `app/models/`, `db/migrate/`, `db/schema.rb` |
-| `layer:ui` | UI Layer | `app/views/`, `app/helpers/`, `app/assets/`, `app/javascript/` |
-| `layer:service` | Service Layer | `app/mailers/`, `app/jobs/`, `app/channels/`, `app/services/`, `lib/` |
-| `layer:config` | Config Layer | `config/routes.rb`, `config/initializers/`, `config/application.rb`, `config.ru` |
-| `layer:middleware` | Middleware Layer | `app/middleware/`, controller concerns, Rack middleware |
-| `layer:test` | Test Layer | `spec/`, `test/`, `*.spec.rb`, `*_test.rb` |
+| layer:api | API | app/controllers/, app/serializers/ y controllers específicos de API |
+| layer:data | Datos | app/models/, db/migrate/ y db/schema.rb |
+| layer:ui | Interfaz | app/views/, app/helpers/, app/assets/ y app/javascript/ |
+| layer:service | Servicios | app/mailers/, app/jobs/, app/channels/, app/services/ y lib/ |
+| layer:config | Configuración | config/routes.rb, config/initializers/, config/application.rb y config.ru |
+| layer:middleware | Middleware | app/middleware/, concerns de controllers y middleware Rack |
+| layer:test | Pruebas | spec/, test/, *.spec.rb y *_test.rb |
 
-### Notable Patterns to Capture in languageLesson
+### Patrones relevantes para languageLesson
 
-- **Convention over configuration**: Rails derives routing, table names, and file locations from naming conventions — `UsersController` maps to `users_controller.rb`, handles `/users`, and queries the `users` table
-- **ActiveRecord pattern**: Models are database wrappers — each model class maps to a table, instances map to rows, and attributes map to columns with automatic type coercion
-- **Concerns for shared behavior**: `ActiveSupport::Concern` modules are mixins included in models or controllers to share validations, scopes, callbacks, and methods across classes
-- **Strong parameters for mass-assignment protection**: `params.require(:user).permit(:name, :email)` whitelists attributes — controllers must explicitly declare which fields can be set from user input
-- **RESTful resource routing**: `resources :posts` generates seven standard CRUD routes — Rails strongly encourages RESTful design where each controller maps to a resource
-- **Callbacks and observers**: `before_save`, `after_create`, and similar callbacks inject logic into the object lifecycle — they create invisible execution paths that can be difficult to trace
+- **Convención sobre configuración:** Rails deriva rutas, nombres de tablas y ubicaciones de archivos de convenciones. UsersController se asocia con users_controller.rb, gestiona /users y consulta la tabla users.
+- **Patrón ActiveRecord:** los modelos representan tablas; sus instancias representan filas y sus atributos representan columnas con conversión automática de tipos.
+- **Concerns para comportamiento compartido:** módulos ActiveSupport::Concern se incluyen en modelos o controllers para compartir validaciones, scopes, callbacks y métodos.
+- **Strong parameters:** params.require(:user).permit(:name, :email) limita atributos asignables; los controllers deben declarar explícitamente qué campos aceptan de la entrada del usuario.
+- **Rutas de recursos REST:** resources :posts genera siete rutas CRUD estándar; Rails promueve que cada controller corresponda a un recurso.
+- **Callbacks y observers:** before_save, after_create y otros callbacks insertan lógica en el ciclo de vida del objeto y crean rutas de ejecución implícitas difíciles de rastrear.
