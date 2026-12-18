@@ -20,14 +20,14 @@
     "release:stage": "node scripts/release/stage-packages.mjs"
   },
   "dependencies": {
-    "@understand-anything/core": "^0.1.0",
+    "@understand-anything/core": "workspace:^",
     "graphology": "~0.26.0",
     "graphology-communities-louvain": "^2.0.2"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "typescript": "^5.7.0",
-    "vitest": "^3.1.0"
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
