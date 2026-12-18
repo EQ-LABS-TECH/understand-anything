@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.3.7
+version: 1.3.9
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -301,3 +301,175 @@ La siguiente tabla resume el alcance efectivamente probado, sin equiparar instal
 | DeepSeek Harness | Interfaz local, workspace correcto y ejecución reportada de `repository-guide`. | Node fuera del rango requerido, respuestas 403 de cuenta y capacidades adicionales sin probar. |
 
 El estado consolidado no significa que todas las plataformas estén funcionalmente validadas en todas sus capacidades. Las pruebas bloqueadas por cuotas deben reanudarse cuando vuelva a existir disponibilidad; no se deben repetir antes de ese momento. Las limitaciones de grafo o configuración deben resolverse como prerrequisitos separados, sin regenerar artefactos ni modificar archivos durante una prueba de solo lectura.
+
+
+## 14. Plan de evaluación comparativa de grafos generados por plataformas de IA
+
+### 14.1. Objetivo y alcance
+
+Evaluar de forma reproducible la capacidad de cada host de IA para generar un grafo de conocimiento de Understand Anything a partir del mismo estado del repositorio, y comparar cada resultado con una generación de referencia producida por GitHub Actions (CI).
+
+La evaluación cubre dos capacidades independientes:
+
+- **Generación:** el host puede invocar la Skill `understand`, ejecutar el analizador y producir un grafo válido a partir del código fuente.
+- **Consumo:** el host puede leer, interpretar y utilizar un grafo existente mediante las Skills dependientes del grafo, como `understand-chat`, `understand-explain`, `understand-diff` y `understand-dashboard`.
+
+Una plataforma puede superar una capacidad y no la otra. La instalación o el descubrimiento de Skills no constituye evidencia de generación ni de consumo funcional.
+
+### 14.2. Principios de validez
+
+1. **Mismo código fuente:** todas las ejecuciones deben analizar exactamente el mismo commit SHA.
+2. **Mismo contrato:** se deben fijar la versión del plugin, del analizador/Core, el esquema del grafo y las opciones de generación.
+3. **Aislamiento:** cada host debe trabajar en un checkout o workspace independiente. Ninguna ejecución puede sobrescribir el grafo de otra plataforma ni el baseline CI.
+4. **Referencia inmutable:** el artefacto CI utilizado como baseline se identifica por generación, commit fuente, manifiesto y checksum; no se sustituye durante la campaña.
+5. **Trazabilidad:** cada resultado debe incluir host, versión, modelo cuando esté disponible, sistema operativo, runtime, versión de Understand Anything, commit fuente, comando invocado y resultado.
+6. **No atribución indebida:** cuotas agotadas, falta de credenciales, límites del plan, incompatibilidades del runtime o fallos del host se registran como bloqueos del entorno, no como defectos del generador.
+7. **Comparación semántica:** no se exige igualdad byte a byte ni igualdad de identificadores internos si el contrato no garantiza su determinismo. Se comparan identidades semánticas normalizadas y contenido relevante.
+
+### 14.3. Baseline CI
+
+El baseline debe generarse mediante el workflow [Understand Anything Graph](https://github.com/EQ-LABS-TECH/understand-anything/blob/main/.github/workflows/ua-graph-generation.yml), usando el mismo commit SHA que analizarán las plataformas.
+
+Antes de iniciar la campaña se debe registrar:
+
+- Commit SHA fuente y rama.
+- Identificador y URL de la ejecución CI.
+- Identificador de generación y fecha.
+- Versión/ref del analizador y configuración efectiva.
+- Ruta del artefacto en `ua-graphs`.
+- SHA256 del archivo `knowledge-graph.json` y del manifiesto.
+- Recuentos de nodos y relaciones informados por el manifiesto y comprobados sobre el artefacto.
+
+No se utilizará automáticamente la generación histórica de la sección 10 como baseline de una campaña nueva. La generación histórica sirve como evidencia estructural; el baseline comparativo debe corresponder al commit exacto de la campaña. Si no existe una generación CI para ese commit, debe ejecutarse primero el workflow correspondiente y verificar que finalice correctamente.
+
+### 14.4. Plataformas candidatas
+
+La campaña considerará los hosts que tienen evidencia de instalación, descubrimiento o documentación en las secciones anteriores:
+
+- Gemini CLI.
+- Antigravity CLI.
+- Grok CLI.
+- DeepSeek Harness.
+- Codex CLI.
+- GitHub Copilot CLI.
+- Visual Studio Code con GitHub Copilot.
+- Claude Code.
+
+La inclusión en esta lista no implica que la generación sea actualmente ejecutable. Antes de asignar una ejecución se comprobarán cuota, autenticación, versión, runtime, workspace y disponibilidad de la Skill `understand`. Los hosts bloqueados conservarán estado pendiente o bloqueado, con la causa observada.
+
+### 14.5. Protocolo por plataforma
+
+1. Preparar un workspace aislado desde el commit SHA de campaña. Verificar `git rev-parse HEAD` y que no existan modificaciones locales.
+2. Instalar o seleccionar la misma versión de Understand Anything y del analizador utilizada para el baseline. Registrar las diferencias inevitables del runtime del host.
+3. Comprobar que el host descubre la Skill `understand` y que puede invocarla.
+4. Ejecutar la generación solicitada por la Skill sin cambiar el código fuente ni las opciones acordadas.
+5. Capturar el grafo resultante en un directorio de evidencias separado, sin reemplazar el baseline CI ni compartir un archivo de salida mutable entre hosts.
+6. Validar JSON, esquema, metadatos, referencias y consistencia estructural.
+7. Calcular checksum y métricas; conservar salida, errores y logs pertinentes, eliminando secretos y datos sensibles.
+8. Repetir la generación al menos una segunda vez cuando la cuota y el entorno lo permitan, para evaluar determinismo. Una sola ejecución no permite concluir estabilidad entre ejecuciones.
+9. Ejecutar por separado las pruebas de consumo sobre una copia del grafo de referencia y, cuando corresponda, sobre el grafo generado por el propio host.
+
+Si la Skill no puede iniciarse por cuota, autenticación, runtime o configuración, no se debe sustituir silenciosamente por una ejecución manual del generador. La ejecución alternativa debe registrarse como un método distinto y no como generación realizada por la IA.
+
+### 14.6. Validaciones y métricas
+
+La comparación debe incluir, como mínimo, las siguientes dimensiones:
+
+| Dimensión | Comprobación |
+| --- | --- |
+| Validez | JSON parseable y esquema compatible con la versión fijada. |
+| Integridad | Identificadores únicos, referencias a nodos existentes y relaciones válidas. |
+| Cobertura | Archivos, nodos por tipo/capa y relaciones por tipo. |
+| Precisión | Elementos generados por la IA que también existen en CI. |
+| Exhaustividad | Elementos del CI recuperados por la IA. |
+| Atributos | Coincidencia de propiedades semánticas relevantes de nodos y relaciones. |
+| Topología | Coincidencia de extremos y tipos de relación. |
+| Determinismo | Variación de contenido y métricas entre ejecuciones repetidas. |
+| Consumo | Capacidad de las Skills para consultar y explicar el grafo sin errores ni referencias inventadas. |
+
+Para nodos y relaciones se calcularán por separado:
+
+- **Precisión:** elementos coincidentes divididos entre elementos generados por la IA.
+- **Exhaustividad (recall):** elementos coincidentes divididos entre elementos del baseline CI.
+- **F1:** media armónica de precisión y exhaustividad.
+- **Diferencia de cardinalidad:** cantidad de elementos de IA menos cantidad de elementos CI, desglosada por tipo.
+
+La coincidencia debe basarse en una clave semántica construida con los campos que el esquema vigente defina como identidad estable. Para relaciones se comparará, como mínimo, la identidad semántica del origen, el tipo de relación y el destino. No se asumirá que el ID interno del nodo es comparable entre generadores. La estrategia exacta de normalización debe documentarse junto con la versión del esquema; no se eliminarán atributos del cálculo sin justificarlo.
+
+Las diferencias se clasificarán como:
+
+- **Omisión:** elemento del baseline ausente en el grafo de IA.
+- **Adición:** elemento presente en IA y ausente en el baseline.
+- **Divergencia:** identidad coincidente con atributos o relaciones distintos.
+- **Variación legítima:** diferencia explicada y aceptada por el contrato, la configuración o el comportamiento documentado del analizador.
+- **Defecto estructural:** JSON, esquema, referencias o invariantes inválidos.
+
+Los recuentos globales son indicadores auxiliares: no sustituyen la comparación por identidad, tipo, atributos y topología.
+
+### 14.7. Criterios de resultado
+
+Cada plataforma tendrá resultados independientes para generación y consumo:
+
+- **Aprobado:** ejecución completada, artefacto válido y umbrales de calidad previamente acordados satisfechos.
+- **Aprobado con diferencias:** artefacto válido, con divergencias explicadas y aceptadas, sin defectos críticos.
+- **Fallido:** ejecución atribuible al producto que produce un artefacto inválido o incumple un criterio obligatorio.
+- **Bloqueado:** no se pudo ejecutar por cuota, autenticación, disponibilidad del host, runtime o configuración externa.
+- **No evaluado:** prueba no iniciada o evidencia insuficiente.
+
+Los umbrales numéricos de aceptación no se fijan en este plan: deben acordarse antes de ejecutar la campaña, a partir del contrato del grafo y de una muestra de diferencias revisada. No se debe declarar equivalencia solo porque los recuentos coincidan.
+
+### 14.8. Evidencias y reporte
+
+Por cada ejecución se conservará un registro con:
+
+- Identificador de campaña y host.
+- Versiones de host, modelo, plugin, analizador, runtime y esquema.
+- Commit SHA fuente y referencia CI utilizada.
+- Comando o invocación exacta y configuración no secreta.
+- Estado de ejecución y logs relevantes.
+- Checksum del grafo generado.
+- Recuentos por tipo y resultados de validación estructural.
+- Métricas de nodos, relaciones y atributos.
+- Diferencias clasificadas y justificación de las variaciones legítimas.
+- Resultado de repetición/determinismo y de consumo, si se ejecutaron.
+
+Los grafos generados por cada IA deben conservarse como artefactos de evidencia separados del grafo de CI y del grafo empaquetado en Dashboard. No se deben publicar como `latest.json`, reemplazar el baseline ni integrarse en la rama fuente como parte de la evaluación.
+
+### 14.9. Secuencia de ejecución
+
+1. Fijar el commit de campaña y generar/verificar el baseline CI correspondiente.
+2. Definir la normalización semántica y los umbrales de aceptación antes de observar los resultados de las plataformas.
+3. Preparar workspaces aislados y registrar prerrequisitos de cada host.
+4. Ejecutar la generación independiente en cada plataforma habilitada.
+5. Validar y comparar los artefactos mediante el mismo comparador y configuración.
+6. Repetir las ejecuciones cuando sea posible y medir determinismo.
+7. Ejecutar las pruebas de consumo por separado.
+8. Consolidar resultados y actualizar la matriz de compatibilidad sin convertir bloqueos externos en fallos del producto.
+
+La primera campaña debe ser observacional: no modificará el código fuente, el baseline CI, el grafo empaquetado ni la configuración de producción. Cualquier corrección identificada durante la campaña se tratará en un cambio independiente.
+
+
+### 14.10. Comparador semántico inicial
+
+Se incorpora el ejecutable `scripts/compare-knowledge-graphs.mjs` para producir un reporte JSON entre un grafo baseline y un candidato:
+
+```powershell
+node scripts/compare-knowledge-graphs.mjs --baseline .\evidence\ci\knowledge-graph.json --candidate .\evidence\gemini\knowledge-graph.json --output .\evidence\reports\gemini-vs-ci.json
+```
+
+El comparador:
+
+- Lee ambos archivos sin modificarlos y calcula SHA256 del contenido original.
+- Comprueba que la raíz sea un objeto y que existan `project`, `nodes`, `edges`, `layers` y `tour` con tipos básicos correctos.
+- Compara nodos por identidad semántica: `type + filePath + qualifiedName`; utiliza `type + filePath + name` y finalmente `type + name` como alternativas explícitas.
+- Compara relaciones por identidad semántica de origen, tipo y destino, resolviendo los extremos a partir de la identidad de los nodos.
+- Calcula precisión, exhaustividad, F1, omisiones y adiciones para nodos y relaciones.
+- Informa diferencias en atributos seleccionados de nodos, identidades duplicadas y referencias colgantes en aristas, capas y recorridos.
+- Informa si el commit fuente coincide y si el tipo de grafo es comparable.
+
+El reporte usa el esquema `ua-graph-comparison/v1`. Las métricas son diagnósticas, no una certificación de conformidad: el comparador no reemplaza `validateGraph` de Core. La validación completa de esquema debe ejecutarse con el validador de Core sobre cada artefacto, preservando el original para que la normalización o autocorrección no oculte defectos del generador.
+
+**Limitaciones de esta primera versión:** no compara todavía `direction`, `weight` ni `description` de las relaciones; tampoco calcula diferencias de atributos para capas/recorridos ni aplica umbrales de aceptación. Los nodos sin identidad semántica y las claves duplicadas se reportan, por lo que sus métricas deben interpretarse con cautela. La identidad fallback `type + name` puede colisionar entre elementos homónimos; la revisión de duplicados es obligatoria.
+
+Pruebas automatizadas del comparador: `infrastructure/qa/graph-comparison.test.mjs`. La ejecución local de las pruebas y de Markdownlint queda pendiente de sincronizar esta rama y validar en Windows. No se declara aún el comparador como aprobado.
+
