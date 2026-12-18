@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.3.8
+version: 1.3.9
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
@@ -447,3 +447,29 @@ Los grafos generados por cada IA deben conservarse como artefactos de evidencia 
 8. Consolidar resultados y actualizar la matriz de compatibilidad sin convertir bloqueos externos en fallos del producto.
 
 La primera campaña debe ser observacional: no modificará el código fuente, el baseline CI, el grafo empaquetado ni la configuración de producción. Cualquier corrección identificada durante la campaña se tratará en un cambio independiente.
+
+
+### 14.10. Comparador semántico inicial
+
+Se incorpora el ejecutable `scripts/compare-knowledge-graphs.mjs` para producir un reporte JSON entre un grafo baseline y un candidato:
+
+```powershell
+node scripts/compare-knowledge-graphs.mjs --baseline .\evidence\ci\knowledge-graph.json --candidate .\evidence\gemini\knowledge-graph.json --output .\evidence\reports\gemini-vs-ci.json
+```
+
+El comparador:
+
+- Lee ambos archivos sin modificarlos y calcula SHA256 del contenido original.
+- Comprueba que la raíz sea un objeto y que existan `project`, `nodes`, `edges`, `layers` y `tour` con tipos básicos correctos.
+- Compara nodos por identidad semántica: `type + filePath + qualifiedName`; utiliza `type + filePath + name` y finalmente `type + name` como alternativas explícitas.
+- Compara relaciones por identidad semántica de origen, tipo y destino, resolviendo los extremos a partir de la identidad de los nodos.
+- Calcula precisión, exhaustividad, F1, omisiones y adiciones para nodos y relaciones.
+- Informa diferencias en atributos seleccionados de nodos, identidades duplicadas y referencias colgantes en aristas, capas y recorridos.
+- Informa si el commit fuente coincide y si el tipo de grafo es comparable.
+
+El reporte usa el esquema `ua-graph-comparison/v1`. Las métricas son diagnósticas, no una certificación de conformidad: el comparador no reemplaza `validateGraph` de Core. La validación completa de esquema debe ejecutarse con el validador de Core sobre cada artefacto, preservando el original para que la normalización o autocorrección no oculte defectos del generador.
+
+**Limitaciones de esta primera versión:** no compara todavía `direction`, `weight` ni `description` de las relaciones; tampoco calcula diferencias de atributos para capas/recorridos ni aplica umbrales de aceptación. Los nodos sin identidad semántica y las claves duplicadas se reportan, por lo que sus métricas deben interpretarse con cautela. La identidad fallback `type + name` puede colisionar entre elementos homónimos; la revisión de duplicados es obligatoria.
+
+Pruebas automatizadas del comparador: `infrastructure/qa/graph-comparison.test.mjs`. La ejecución local de las pruebas y de Markdownlint queda pendiente de sincronizar esta rama y validar en Windows. No se declara aún el comparador como aprobado.
+
