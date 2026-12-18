@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "baseCommitSha": "7a21393d49ccbff2690fea03655d5f38b1761497",
+  "commitSha": "4360e6ec2f6ddabd284f8f59344f2c5d613490c2",
+  "generatedAt": "2026-12-18T04:18:18.744Z",
+  "changedFiles": [
+    "docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md",
+    "infrastructure/qa/graph-comparison.test.mjs",
+    "scripts/compare-knowledge-graphs.mjs"
+  ],
+  "changedNodeIds": [
+    "file:infrastructure/qa/graph-comparison.test.mjs",
+    "file:scripts/compare-knowledge-graphs.mjs",
+    "function:infrastructure/qa/graph-comparison.test.mjs:graph",
+    "function:infrastructure/qa/graph-comparison.test.mjs:node",
+    "function:scripts/compare-knowledge-graphs.mjs:compareGraphs",
+    "function:scripts/compare-knowledge-graphs.mjs:duplicateIds",
+    "function:scripts/compare-knowledge-graphs.mjs:edgeKey",
+    "function:scripts/compare-knowledge-graphs.mjs:indexBy",
+    "function:scripts/compare-knowledge-graphs.mjs:inspectGraph",
+    "function:scripts/compare-knowledge-graphs.mjs:main",
+    "function:scripts/compare-knowledge-graphs.mjs:nodeKey",
+    "function:scripts/compare-knowledge-graphs.mjs:parseArgs",
+    "function:scripts/compare-knowledge-graphs.mjs:ratio",
+    "function:scripts/compare-knowledge-graphs.mjs:readGraph",
+    "function:scripts/compare-knowledge-graphs.mjs:score",
+    "function:scripts/compare-knowledge-graphs.mjs:stable"
+  ],
+  "affectedNodeIds": []
+}
