@@ -20,7 +20,7 @@
     "release:stage": "node scripts/release/stage-packages.mjs"
   },
   "dependencies": {
-    "@understand-anything/core": "workspace:^",
+    "@understand-anything/core": "^0.1.0",
     "graphology": "~0.26.0",
     "graphology-communities-louvain": "^2.0.2"
   },
