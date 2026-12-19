@@ -2025,7 +2025,6 @@ function GraphViewInner() {
   const pendingFocusContainer = useDashboardStore((s) => s.pendingFocusContainer);
   const setPendingFocusContainer = useDashboardStore((s) => s.setPendingFocusContainer);
   const tourFitPending = useDashboardStore((s) => s.tourFitPending);
-  const { preset } = useTheme();
 
   const overviewGraph = useOverviewGraph();
   const projectSymbolGraph = useProjectSymbolGraph();
@@ -2319,7 +2318,7 @@ function GraphViewInner() {
         const fitOptions = {
           nodes: fitNodes,
           duration: 400,
-          padding: "14.29%",
+          padding: 0.1429,
         };
         const container = document.querySelector('.react-flow')?.getBoundingClientRect();
         const boundsBefore = getNodesBounds(nodes);
