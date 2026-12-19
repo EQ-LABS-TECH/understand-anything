@@ -30,7 +30,6 @@ import type {
   GraphNode,
   KnowledgeGraph,
 } from "@understand-anything/core/types";
-import { useTheme } from "../themes/index.ts";
 import {
   NODE_WIDTH,
   NODE_HEIGHT,
