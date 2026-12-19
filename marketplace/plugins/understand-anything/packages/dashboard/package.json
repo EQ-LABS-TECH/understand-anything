@@ -14,12 +14,12 @@
     "test:demo-data": "node --test scripts/prepare-demo-data.test.mjs"
   },
   "dependencies": {
-    "@dagrejs/dagre": "^2.0.4",
+    "@dagrejs/dagre": "^3.1.5",
     "@understand-anything/core": "workspace:*",
-    "@xyflow/react": "^12.12.1",
+    "@xyflow/react": "^13.1.0",
     "d3-force": "^3.0.1",
     "devlop": "^1.1.0",
-    "elkjs": "^0.9.3",
+    "elkjs": "^0.12.2",
     "graphology": "^0.26.0",
     "graphology-communities-louvain": "^2.0.2",
     "graphology-types": "^0.24.8",

@@ -243,7 +243,12 @@ export async function applyElkLayout(
     metricInput = repaired;
 
     try {
-      const positioned = (await elk.layout(repaired as never)) as ElkInput;
+      const result = await elk.layout<ElkInput>(repaired);
+      const positioned: ElkInput = {
+        ...result,
+        children: result.children ?? [],
+        edges: result.edges ?? [],
+      };
       outcome = "success";
       return { positioned, issues };
     } catch (err) {
