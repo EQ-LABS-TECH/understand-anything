@@ -22,7 +22,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.3",
+    "@modelcontextprotocol/server": "2.6.0",
     "@understand-anything/core": "workspace:*",
     "@understand-anything/skill": "workspace:*",
     "understand-anything-viewer": "workspace:*",
