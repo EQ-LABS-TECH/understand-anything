@@ -17,3 +17,6 @@ allowBuilds:
   tree-sitter-typescript: true
 
 linkWorkspacePackages: true
+
+minimumReleaseAgeExclude:
+  - '@babel/parser@7.29.21'

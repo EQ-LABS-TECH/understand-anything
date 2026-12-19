@@ -3,3 +3,16 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
+shamefullyHoist: false
+strictPeerDependencies: false
+
+minimumReleaseAgeExclude:
+  - '@babel/parser@7.29.21'
+  - '@cacheable/memory@2.2.2'
+  - '@cacheable/utils@2.5.2'
+  - '@isaacs/nonrecursive-glob-match@1.1.9'
+  - 'cacheable@2.6.0'
+  - 'file-entry-cache@11.1.7'
+  - 'flat-cache@6.1.25'
+  - 'lru-cache@11.6.2'
+  - 'minimatch@11.0.18'

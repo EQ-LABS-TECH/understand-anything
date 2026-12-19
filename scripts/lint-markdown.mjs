@@ -58,9 +58,9 @@ let failed = false;
 
 for (const [index, args] of batches.entries()) {
   const lint = spawnSync(
-    process.execPath,
-    [...baseArgs, ...args],
-    { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 },
+  pnpmCli,
+  ["dlx", "markdownlint-cli2@0.24.2", ...args],
+  { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 },
   );
 
   const output = [lint.stdout, lint.stderr].filter(Boolean).join("\n");

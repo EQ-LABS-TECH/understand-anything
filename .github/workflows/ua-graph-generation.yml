@@ -76,7 +76,7 @@ jobs:
 
       - uses: pnpm/action-setup@v6
         with:
-          version: 10.6.2
+          version: 12.30.1
 
       - name: Install and build Understand Anything Core
         working-directory: understand-anything/marketplace/plugins/understand-anything
