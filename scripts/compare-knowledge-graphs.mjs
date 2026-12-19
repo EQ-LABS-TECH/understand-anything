@@ -35,14 +35,14 @@ async function readGraph(path, label) {
   try {
     source = await readFile(resolve(path), "utf8");
   } catch (error) {
-    throw new Error(`No se pudo leer ${label} "${path}": ${error.message}`);
+    throw new Error(`No se pudo leer ${label} "${path}": ${error.message}`, { cause: error });
   }
 
   let graph;
   try {
     graph = JSON.parse(source);
   } catch (error) {
-    throw new Error(`${label} no contiene JSON válido: ${error.message}`);
+    throw new Error(`${label} no contiene JSON válido: ${error.message}`, { cause: error });
   }
   if (!graph || typeof graph !== "object" || Array.isArray(graph)) {
     throw new Error(`${label} debe ser un objeto JSON.`);

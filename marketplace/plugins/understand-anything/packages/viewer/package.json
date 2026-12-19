@@ -31,7 +31,7 @@
   "devDependencies": {
     "@understand-anything/core": "workspace:*",
     "@understand-anything/dashboard": "workspace:*",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public",
