@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "baseCommitSha": "4360e6ec2f6ddabd284f8f59344f2c5d613490c2",
+  "commitSha": "4ee60bd126853fa7cf99f8b0fb79f3e394a90979",
+  "generatedAt": "2026-12-22T18:07:04.717Z",
+  "changedFiles": [
+    "docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md"
+  ],
+  "changedNodeIds": [],
+  "affectedNodeIds": []
+}
