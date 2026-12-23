@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.816.0
+version: 1.821.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -46,302 +46,91 @@ La presencia de una prueba no demuestra que haya pasado en el commit auditado. L
 
 ## 3. Estado ejecutivo
 
-La revisión detectó un bloqueo funcional en el ejecutable MCP, defectos de conservación y validación del esquema del grafo, riesgos de licenciamiento de fuentes, un defecto de permisos en el instalador Unix, inconsistencias documentales y brechas en la validación de paquetes publicados.
+La revisión detectó defectos en los contratos del grafo, el ciclo de vida MCP, el acceso a rutas y los instaladores; riesgos de licenciamiento de fuentes y WASM; inconsistencias documentales; y brechas de validación de los paquetes distribuidos.
 
 | Área | Estado | Observación principal |
 | --- | --- | --- |
-| MCP | Bloqueante | Migración incompleta a la API MCP v2 y arranque stdio defectuoso |
+| MCP | Validación pendiente | Migración a MCP v2 aplicada en `e2b95d1`; falta evidencia de arranque del tarball y sesión JSON-RPC en consumidor limpio |
 | Core: esquema del grafo | Defecto confirmado | `validateGraph()` pierde el campo `kind` |
-| Core: metadatos de nodos | Incompleto | `qualifiedName` y `parentQualifiedName` no están declarados en el esquema Zod |
-| Skill | Riesgo de validación | Validadores no comprueban tipos de los campos cualificados |
+| Core/Skill: metadatos cualificados | Defecto confirmado | `qualifiedName` y `parentQualifiedName` no se validan en los límites de Core y Skill |
 | Dependencias | Parcial | Versiones directas examinadas alineadas; transitivas y compatibilidad no demostradas |
-| Seguridad de dependencias | Mejora prioritaria | Política de antigüedad no declarada explícitamente en ambos workspaces |
-| Tree-sitter WASM | Riesgo de integración | Core usa runtime 0.27.x mientras Dart/Swift documentan compatibilidad 0.26.x |
+| Seguridad de dependencias | Parcial | `minimumReleaseAge: 1440` está declarado en ambos workspaces; el lockfile no registra íntegramente los importers |
+| Tree-sitter WASM | Riesgo de integración | ABI declarada 0.26.x frente a runtime Core 0.27.3; reproducibilidad y validación semántica pendientes |
 | Viewer | Coherente en rutas revisadas | Build, binario y artefactos empaquetados presentan rutas alineadas |
-| Paquetes y releases | Brecha | No se identificó instalación y ejecución de tarballs en un consumidor aislado |
+| Paquetes y releases | Brecha de validación | No se identificó instalación e invocación de los seis tarballs en un consumidor aislado |
 | CI | Parcialmente cubierto | Matriz configurada, pero sin ejecución confirmada en el tip auditado |
-| Recursos binarios | Pendiente parcial | 8 imágenes/iconos inspeccionados; 2 GIF decodificados y revisados en todos sus fotogramas; 8 WOFF2 decodificados y checksums verificados, con evidencia de redistribución pendiente (#440, #441); 2 WASM con opcodes decodificados, pero validación semántica pendiente |
-| Generación remota | Riesgo condicional | No se impide que UA_GRAPH_STORAGE_BRANCH sea main o SOURCE_REF; podría contaminar la rama fuente y disparar ejecuciones recursivas (#443) |
-| Procedencia de grafos | Brecha de trazabilidad | Se registra analyzerVersion, pero no el SHA del analizador resuelto desde la referencia mutable main (#444) |
-| Ramas de almacenamiento remoto | Defecto de compatibilidad | validateRemoteLocation rechaza nombres válidos de Git que contienen caracteres como `+` o `@` (#445) |
-| Historial remoto | Límite de escala | Contents API no pagina `generations/`; con más de 1.000 entradas puede omitir generaciones (#446) |
+| Recursos binarios | Pendiente parcial | 8 imágenes/iconos inspeccionados; 2 GIF decodificados y revisados en todos sus fotogramas; 8 WOFF2 decodificados y checksums verificados, con evidencia de redistribución pendiente; 2 WASM con opcodes decodificados, pero validación semántica pendiente |
+| Generación remota | Riesgo condicional | No se impide que UA_GRAPH_STORAGE_BRANCH sea main o SOURCE_REF; podría contaminar la rama fuente y disparar ejecuciones recursivas |
+| Procedencia de grafos | Brecha de trazabilidad | Se registra analyzerVersion, pero no el SHA del analizador resuelto desde la referencia mutable main |
+| Ramas de almacenamiento remoto | Defecto de compatibilidad | validateRemoteLocation rechaza nombres válidos de Git que contienen caracteres como `+` o `@` |
+| Historial remoto | Límite de escala | Contents API no pagina `generations/`; con más de 1.000 entradas puede omitir generaciones |
 | Documentación | Desactualizada en puntos concretos | Planes históricos y requisitos de Node no reflejan el estado observado |
-| Licencias de activos | Riesgo legal pendiente | Mazzard H sin evidencia de alcance de licencia (#440); seis WOFF2 OFL sin aviso visible y metadatos internos pendientes (#441) |
-| Instalador macOS/Linux | Defecto confirmado | README ejecuta `./install.sh`, pero el modo Git es `100644`; falta el permiso ejecutable (#442) |
-| Desinstalación compartida | Defecto confirmado | UA_SKILLS_DIR no participa en la detección de destinos compartidos en Bash ni PowerShell (#447) |
-| Limpieza de instaladores | Defecto confirmado | Los enlaces a Skills eliminadas o renombradas no se recorren si el checkout sigue presente (#448) |
+| Licencias de activos | Riesgo legal pendiente | Mazzard H sin evidencia de alcance de licencia; seis WOFF2 OFL sin aviso visible y metadatos internos pendientes |
+| Instalador macOS/Linux | Defecto confirmado | README ejecuta `./install.sh`, pero el modo Git es `100644`; falta el permiso ejecutable |
+| Desinstalación compartida | Defecto confirmado | UA_SKILLS_DIR no participa en la detección de destinos compartidos en Bash ni PowerShell |
+| Limpieza de instaladores | Defecto confirmado | Los enlaces a Skills eliminadas o renombradas no se recorren si el checkout sigue presente |
 | Integraciones IA | Evidencia desigual | La matriz registra distintos niveles; instalación no equivale a validación funcional |
+## 4. Evaluación consolidada por dominio
 
-## 4. Dependencias y cadena de suministro
+Esta sección conserva la evaluación ejecutiva de las áreas revisadas. La evidencia individual, clasificación, impacto y remediación de cada defecto se registra una sola vez en el catálogo de hallazgos de la sección 8. Las recomendaciones de política o validación que no representan defectos se identifican expresamente como tales y no reciben un ID.
 
-### 4.1. Versiones examinadas
+### 4.1. Dependencias y cadena de suministro
 
-En la consulta de registros npm del 19/12/2026, las versiones de los manifiestos examinados coincidían con las versiones estables más recientes observadas para:
+En la consulta de registros npm del 19/12/2026, las versiones directas examinadas incluían `@modelcontextprotocol/server` 2.6.0, `@dagrejs/dagre` 3.1.5, `@xyflow/react` 13.1.0, `web-tree-sitter` 0.27.3, Vite 8.4.5, Astro 7.5.3 y React 19.3.1. También se contrastaron Graphology, Fuse.js, ELK, React Markdown, TypeScript, Vitest, tipos de Node/React y gramáticas Tree-sitter. Esto no acredita la actualización ni compatibilidad de todas las dependencias transitivas.
 
-- `@modelcontextprotocol/server` 2.6.0.
-- `@dagrejs/dagre` 3.1.5.
-- `@xyflow/react` 13.1.0.
-- `web-tree-sitter` 0.27.3.
-- `vite` 8.4.4.
-- `astro` 7.5.2.
-- `react` 19.3.1.
+Ambos workspaces fijan `pnpm@12.30.1`, mantienen lockfiles y declaran `minimumReleaseAge: 1440`, además de sus exclusiones justificadas. `minimumReleaseAgeStrict` no está habilitado. La presencia de lockfiles no acredita que sus importers representen todas las dependencias de los workspaces. También persisten limitaciones en la integridad de los pins, la comprobación de versiones npm y la aceptación de prereleases como estables.
 
-También se contrastaron, entre otras, Graphology, Fuse.js, ELK, React Markdown, TypeScript, Vitest, types de Node/React y gramáticas Tree-sitter para los lenguajes incluidos en el análisis.
+No se identificó configuración de Dependabot, Renovate u otro actualizador equivalente. Su incorporación es una recomendación operativa, no un defecto funcional confirmado.
 
-Este resultado sólo cubre las dependencias directas examinadas. No demuestra que todas las dependencias transitivas estén actualizadas ni que las versiones sean funcionalmente compatibles entre sí.
+### 4.2. Tree-sitter y módulos WASM
 
-En el lockfile aparecen resoluciones de TypeScript 6.0.3 y 7.1.2. La coexistencia no constituye por sí sola un conflicto: falta determinar qué herramientas consumen cada versión. `@typescript/native` 7.1.2 aparece en ambos manifiestos, pero no se identificó un uso explícito en los scripts o configuraciones examinados.
+Core utiliza `web-tree-sitter@^0.27.3`, mientras los manifiestos Dart y Swift describen ABI `^0.26`; la receta Swift utiliza `tree-sitter-cli@0.26.9`. La inspección estructural de los binarios no acredita su validez semántica ni la carga y parseo con el runtime efectivo. Persisten discrepancias de ABI, reproducibilidad, teardown y validación independiente. No se declara compatibilidad funcional sin evidencia de ejecución en el tip auditado.
 
-### 4.2. Lockfiles y política de antigüedad
+### 4.3. MCP, Viewer y servicios de ejecución
 
-Ambos workspaces fijan `pnpm@12.30.1` y disponen de lockfiles. Los archivos `pnpm-workspace.yaml` contienen listas `minimumReleaseAgeExclude`, pero no declaran explícitamente `minimumReleaseAge` ni `minimumReleaseAgeStrict`.
+La migración de imports al SDK MCP v2 está aplicada en `e2b95d1`: el paquete declara `@modelcontextprotocol/server@2.6.0` y el entrypoint utiliza `McpServer` y `serveStdio`. Esto corrige las referencias antiguas descritas en revisiones previas; no demuestra por sí solo el arranque del tarball ni una sesión JSON-RPC. Persisten defectos de ciclo de vida, diagnóstico, cancelación y límites de respuesta; también hay aspectos pendientes en snapshots y anotaciones de herramientas.
 
-La lista de exclusiones no activa por sí sola una política de antigüedad. Aunque pnpm 12 aplica un valor predeterminado de 1440 minutos para `minimumReleaseAge`, el modo estricto no queda activado implícitamente. Por tanto, la configuración actual no expresa de forma inequívoca el control estricto deseado.
+Viewer presenta rutas de build y artefactos coherentes en el flujo revisado. Permanecen riesgos de acceso a rutas y symlinks, aislamiento de datos, exportación y gestión de estado del Dashboard.
 
-**Acciones propuestas:**
+### 4.4. Core y contratos del grafo
 
-1. Definir explícitamente `minimumReleaseAge: 1440` en ambos workspaces.
-2. Evaluar y, si la compatibilidad del repositorio lo permite, activar `minimumReleaseAgeStrict: true`.
-3. Revisar las exclusiones una por una y conservar sólo las justificadas.
-4. Ejecutar instalaciones reproducibles con `pnpm install --frozen-lockfile` en ambos workspaces.
-5. Incorporar una comprobación de vulnerabilidades de dependencias al pipeline y definir cómo se gestionan excepciones.
+El contrato `UA-CON-005` define `kind` y los metadatos cualificados como parte del modelo. `validateGraph()` pierde el discriminador `kind`. También hay defectos en la validación de identidad y relaciones, persistencia y normalización. Los metadatos `qualifiedName` y `parentQualifiedName` no se validan en los límites de Core y Skill.
 
-No se recomienda eliminar las exclusiones existentes sin evaluar qué dependencias o flujos justifican cada una.
+Los contratos `UA-CON-001` y `UA-CON-006` siguen requiriendo revisión formal de escenarios antes de cambiar su estado `proposed`. Las pruebas identificadas para otros contratos no se consideran ejecutadas en el commit auditado.
 
-### 4.3. Automatización de actualizaciones
+### 4.5. Skill y bootstrap de Core
 
-En el árbol examinado no se identificaron configuraciones de Dependabot, Renovate u otro actualizador equivalente. Esto reduce la automatización visible para detectar nuevas versiones y vulnerabilidades.
+La Skill resuelve Core desde `node_modules` y contempla el enlace de workspace. El fallback de instalación utiliza `npm install --omit=dev --no-package-lock --no-audit --no-fund`; esto reduce reproducibilidad y no aporta auditoría npm, pero la revisión estática no demuestra por sí sola un fallo de instalación. Se conserva como recomendación de endurecimiento y validación con un consumidor limpio. También persiste la validación incompleta de metadatos estructurales, junto con límites de contenido externo, compatibilidad Windows y contexto de Skills.
 
-**Acción propuesta:** decidir y documentar un mecanismo de actualización automatizada, con agrupación de cambios, ventanas de antigüedad, revisión de lockfiles y validación mediante CI.
+### 4.6. Empaquetado y releases
 
-## 5. Compatibilidad Tree-sitter y WASM
+El staging examina seis manifiestos, construye tarballs, comprueba metadatos, dependencias `workspace:*`, scripts de ciclo de vida, entrypoints y archivos esenciales. Estas comprobaciones son estructurales: no sustituyen la instalación de los seis paquetes en un proyecto consumidor, la importación de sus exports ni el arranque de sus ejecutables. Esa prueba automatizada sigue ausente. También persisten defectos en el manejo de comandos, validación de paquetes y publicación.
 
-Core declara `web-tree-sitter@^0.27.3`. Los paquetes WASM Dart y Swift documentan compatibilidad con `web-tree-sitter@^0.26`; el build WASM Swift utiliza `tree-sitter-cli@0.26.9`. Además, `BUILD.md` conserva instrucciones para runtime 0.26.x.
+### 4.7. Instaladores e integraciones con plataformas
 
-Existen pruebas de integración de Dart y Swift que inicializan el runtime, cargan los WASM reales mediante `Language.load` y ejecutan análisis. Esto constituye cobertura de integración real, no sólo pruebas unitarias del extractor.
+La inspección estática de `install.sh` e `install.ps1` cubre los identificadores y destinos examinados, pero no equivale a una validación funcional completa en todos los hosts. Persisten defectos de actualización, permisos, rutas y limpieza de instalaciones. La matriz `UA-VAL-003` aporta niveles distintos de evidencia para las plataformas; presencia de manifiestos o instalación no significa compatibilidad funcional completa.
 
-Sin embargo, no se confirmó la ejecución de esas pruebas en el commit auditado. La diferencia de versiones documentadas es un **riesgo de compatibilidad**, no un fallo reproducido.
+### 4.8. Arquitectura, planes e información documental
 
-**Acciones propuestas:**
+Los planes e índices deben reflejar el estado real de la implementación y distinguir evidencia estática de validación ejecutada. Se identificaron casos de documentación desactualizada y la omisión de `UA-VAL-004` en el índice de `docs/engineering/README.md`, aunque figura en `docs/validation/README.md`.
 
-1. Ejecutar las pruebas de integración Dart y Swift en el tip auditado con la versión efectiva `web-tree-sitter@^0.27.3`; registrar el resultado y no declarar compatibilidad hasta verificar carga y parseo reales.
-2. Alinear los manifiestos, descripciones ABI y documentos BUILD de ambos paquetes con la versión del runtime realmente validada; eliminar las referencias obsoletas a `^0.26`/0.26.x.
-3. En Dart, fijar una versión exacta de `tree-sitter-cli` en lugar de `latest`, reconstruir el WASM desde una fuente/toolchain identificadas y resolver la discrepancia upstream entre `license: ISC` y el archivo LICENSE MIT antes de distribuir.
-4. En Swift, hacer que la receta de BUILD genere exactamente el WASM distribuido desde la gramática fijada; documentar la procedencia y el hash del artefacto, sin tratar el pin de gramática como prueba de procedencia del binario extraído de un paquete externo.
-5. Corregir el teardown de `dart-extractor.test.ts`: proteger creación, configuración, parseo y uso del parser/tree con `try/finally`, garantizando `parser.delete()` y `tree.delete()` incluso si una aserción o el parseo falla.
-6. Corregir `swift-extractor.test.ts`: mover `parser.setLanguage()` y `parser.parse()` dentro del `try` protegido por `finally`, inicializar el árbol como nullable y liberar siempre parser/tree.
-7. Validar ambos módulos WASM con un validador independiente que compruebe tipos de pila, índices y control de flujo; la decodificación de opcodes, la cabecera WASM v1 y `dylink.0` no sustituyen esa validación.
-8. Añadir pruebas de carga y parseo de ambos módulos con `web-tree-sitter@^0.27.3` a CI y conservar evidencia de ejecución sobre el tip auditado. No marcar el análisis semántico como cerrado antes de completar esta verificación.
+El inventario Git contó 114 archivos Markdown, mientras `scripts/lint-markdown.mjs` informó 113 versionados en tres grupos. La diferencia no se clasifica como defecto hasta identificar el archivo o criterio de inclusión que explica el recuento.
 
-Una resolución antigua de `tree-sitter-javascript` coexistente en el lockfile no se clasifica como conflicto: no se estableció su origen ni una relación transitiva que demuestre incompatibilidad.
+### 4.9. CI y evidencia de ejecución
 
-**Revalidación binaria 2026-12-22:** ambos WASM tienen cabecera `\0asm`, versión 1, sección personalizada `dylink.0`, secciones de importación/exportación coherentes y metadatos `producers` que identifican clang 21.1.4 (wasi-sdk). Dart exporta `tree_sitter_dart` e importa `env.iswspace`; Swift exporta `tree_sitter_swift` e importa `env.calloc`, `env.free`, `env.iswspace` y `env.iswalnum`, además de memoria/tabla y globals del ABI. Ambos declaran las mismas características WebAssembly (bulk-memory, multivalue, reference-types, sign-ext, entre otras). Esta inspección estructural no decodifica los cuerpos de funciones ni sustituye las pruebas de carga contra la versión de runtime usada por Core.
+El workflow examinado se activa por `pull_request` y por `push` a `main`; un push directo a la rama QA no dispara ese workflow. La matriz Ubuntu/Windows y Node 22/24/26 está configurada, pero no se encontró ejecución asociada al tip auditado. El workflow incluye instalación, lint, builds, suites y empaquetado MCP/Viewer; no ejecuta la validación de consumidor limpio. También hay aspectos pendientes en permisos, pins de Actions y cobertura ESLint del workspace distribuible.
 
-## 6. MCP: bloqueo funcional de publicación
+La ausencia de escaneo explícito de vulnerabilidades y de automatización de actualizaciones son recomendaciones de proceso, no hallazgos de defecto por sí solas.
 
-### 6.1. Migración de SDK incompleta
-
-En la rama auditada, `packages/mcp/package.json` declara `@modelcontextprotocol/server@2.6.0`, pero `packages/mcp/bin/understand-anything-mcp.mjs` conserva imports desde:
-
-- `@modelcontextprotocol/sdk/server/mcp.js`.
-- `@modelcontextprotocol/sdk/server/stdio.js`.
-
-El lockfile no contiene `@modelcontextprotocol/sdk`. El paquete `@modelcontextprotocol/server@2.6.0` es el SDK oficial de la API v2; el problema no es que se haya elegido un paquete ajeno, sino que el ejecutable no migró sus imports a la nueva API.
-
-En la rama `main` examinada como base, el manifiesto declaraba `@modelcontextprotocol/sdk@1.29.0`. El cambio a `@modelcontextprotocol/server@2.6.0` manteniendo los imports anteriores introdujo la regresión en la rama QA.
-
-### 6.2. Transporte stdio sin conexión
-
-El entrypoint importa `StdioServerTransport`, pero no instancia ni conecta el transporte al servidor. Al final ejecuta `serveStdio(() => createServer())`, aunque `serveStdio` no está importado ni definido.
-
-Son problemas independientes:
-
-1. Los imports corresponden al paquete anterior.
-2. El transporte no se conecta al servidor MCP.
-3. Se invoca un símbolo inexistente.
-
-La implementación debe migrarse de forma coherente a la API v2, verificando la construcción de `McpServer`, la conexión del transporte y el ciclo de vida del proceso. No basta con sustituir cadenas de importación.
-
-### 6.3. Cobertura insuficiente
-
-Las pruebas MCP identificadas cubren helpers de archivos modificados, snapshots del dashboard remoto y resolución de runtime del Viewer. No se identificó una prueba que importe el ejecutable, inicialice el servidor, conecte stdio o complete una sesión JSON-RPC.
-
-El workflow ejecuta `pnpm pack` para MCP, pero no importa ni arranca el tarball. El empaquetado actual no detecta estos errores.
-
-<badge color="danger">Bloqueante de publicación</badge>
-
-**Acciones obligatorias propuestas:**
-
-1. Migrar el entrypoint completo a la API MCP v2.
-2. Añadir una prueba de arranque del servidor con transporte stdio.
-3. Ejecutar un intercambio JSON-RPC real y comprobar inicialización, listado e invocación de una herramienta.
-4. Ejecutar la prueba desde el tarball instalado en un proyecto consumidor aislado, no sólo desde el workspace.
-5. Incorporar esa prueba al CI y al proceso de staging de releases.
-
-## 7. Core y contratos del grafo
-
-### 7.1. Pérdida de `kind` en `validateGraph()`
-
-El contrato `UA-CON-005` define `kind` en `KnowledgeGraph` y el esquema Zod admite los valores `codebase`, `knowledge` y `design`. Sin embargo, `validateGraph()` reconstruye el objeto de salida sin conservar `kind`.
-
-Consecuencias observadas en el flujo:
-
-- `saveGraph()` escribe el objeto original validado y conserva `kind` en el JSON.
-- `loadGraph()` y `loadDomainGraph()` devuelven el objeto sanitizado por `validateGraph()`, que ya perdió el campo.
-- MCP consume `loadGraph()` y recibe el grafo sin `kind`.
-- Dashboard captura el valor original antes de guardar en el store y puede seleccionar el modo, pero el objeto normalizado que queda en el store tampoco conserva el campo.
-
-Esto contradice el contrato de distinción entre familias de grafos y constituye un **defecto confirmado**.
-
-**Acciones propuestas:** preservar `kind` en la salida validada, revisar todos los consumidores y añadir pruebas de persistencia y round-trip para las tres familias de grafo.
-
-### 7.2. Metadatos cualificados ausentes del esquema Zod
-
-Los tipos TypeScript y `GraphBuilder` contemplan `qualifiedName` y `parentQualifiedName`. El esquema `GraphNodeSchema` no declara esos campos, aunque utiliza `.passthrough()`, por lo que los valores se conservan en runtime.
-
-La limitación está en la validación y el tipo inferido: Zod no valida esos campos ni los expone en el tipo inferido. Tampoco se identificaron casos específicos en `schema.test.ts`.
-
-**Acciones propuestas:** declarar ambos campos como opcionales en el esquema, comprobar sus tipos y añadir casos válidos e inválidos.
-
-### 7.3. Estado de otros contratos
-
-| Contrato | Estado observado |
-| --- | --- |
-| `UA-CON-001` — filtros y navegación | Hay implementación y pruebas parciales; el contrato sigue `proposed` y requiere contraste formal de escenarios |
-| `UA-CON-002` — protección de símbolos incrementales | Contrato `accepted`; flujo estático y pruebas extensas identificados, pero no ejecutados en el tip auditado |
-| `UA-CON-003` — exclusión de archivos | Implementación Core y pruebas de precedencia, negaciones y `--exclude` identificadas |
-| `UA-CON-004` — resultados no soportados | Benchmark, esquema 1.1.0, cobertura y estados `degraded`/`failed` identificados |
-| `UA-CON-005` — esquema del grafo | Defectos de conservación de `kind` y declaración de metadatos cualificados |
-| `UA-CON-006` — clasificación arquitectónica | Implementación y pruebas identificadas; el contrato sigue `proposed` y requiere revisión formal |
-
-Para `UA-CON-002`, la evidencia de cobertura sólo autoriza eliminaciones en ocho lenguajes: JavaScript, TypeScript, TSX, Ruby, Python, Go, Rust y C++. Para otras gramáticas, el estado `unknown` bloquea eliminaciones no demostradas. La revisión estática identificó preparación de línea base, validación de candidato, revalidación antes de publicación y restauración ante fallos. No se ha ejecutado la suite completa en este commit.
-
-## 8. Skill y bootstrap de Core
-
-La Skill localiza su raíz considerando symlinks y rutas de instalación conocidas, intenta resolver Core desde `node_modules` y contempla el enlace de workspace. Si falta Core, ejecuta `npm install --omit=dev` en la raíz del plugin; después verifica la instalación y el entrypoint compilado.
-
-La dependencia declarada `@understand-anything/core@^0.1.0` coincide con la versión y ruta esperadas por el bootstrap. No se confirmó un defecto funcional en esa secuencia.
-
-Se identificó una limitación de reproducibilidad y seguridad: el bootstrap utiliza `npm install --no-package-lock --no-audit --no-fund`. Esto no fija la instalación mediante lockfile ni realiza auditoría npm. Las pruebas identificadas verifican estructura e instrucciones, pero no demuestran una instalación real desde npm en un consumidor limpio.
-
-Además, `extract-structure-result.mjs` conserva `qualifiedName` y `parentQualifiedName`, pero los validadores de funciones y clases no comprueban que sus valores sean strings. Una salida mal formada podría superar esa validación y llegar a GraphBuilder. No se demostró que los extractores actuales produzcan datos incorrectos.
-
-**Acciones propuestas:** validar tipos y añadir pruebas negativas; documentar el modelo de instalación externa; y evaluar una estrategia reproducible de instalación de Core sin introducir dependencias de workspace en consumidores.
-
-## 9. Viewer y distribución de artefactos
-
-La cadena de build examinada presenta rutas coherentes:
-
-- `packages/dashboard/dist` se copia a `packages/viewer/dist`.
-- `packages/core/dist/staleness.js` se copia a `packages/viewer/bin/dist/staleness.js`.
-- `viewer/bin/viewer.mjs` importa `./dist/staleness.js`.
-- El manifiesto Viewer incluye `bin` y `dist`.
-- El runtime de MCP comprueba `bin/viewer.mjs`, `dist/index.html` y `bin/dist/staleness.js`.
-
-El build falla si faltan los insumos Dashboard o Core. No se identificó un defecto de rutas en esta cadena.
-
-Viewer dispone de pruebas E2E que arrancan un proceso real y consultan HTTP. La suite condiciona esas pruebas a la existencia de `VIEWER_DIST`; el CI examinado construye Viewer antes de ejecutar tests, por lo que no se espera que las omita en ese workflow si el build termina correctamente.
-
-El manifiesto Viewer exige Node.js `>=22`. Sin embargo, el README raíz dice que Viewer requiere Node.js 18 o superior. Es una **inconsistencia documental confirmada** que puede inducir a utilizar un entorno incompatible. El README de MCP indica pnpm 10 o superior para el workspace, mientras el pin efectivo es pnpm 12.30.1; conviene alinear esa instrucción.
-
-## 10. Empaquetado y releases
-
-Se examinaron seis manifiestos npm y la cadena de dependencias de publicación:
-
-1. Los paquetes WASM Dart y Swift son dependencias de Core.
-2. Core es dependencia de Skill.
-3. Skill y Viewer son dependencias de MCP.
-
-El staging de releases comprueba versiones y metadatos, construye y empaqueta seis paquetes, verifica archivos esenciales y entrypoints declarados, comprueba que no queden dependencias `workspace:*` y bloquea scripts de ciclo de vida de instalación en los paquetes resultantes.
-
-El verificador comprueba, entre otros aspectos, nombre y versión, dependencias de workspace, scripts de instalación, rutas declaradas en `main`, `types`, `bin` y `exports`, y presencia de archivos esenciales.
-
-Estas comprobaciones no equivalen a instalar los tarballs en un consumidor externo ni a importar y ejecutar todos sus entrypoints. No se identificó evidencia de esa instalación aislada. Tampoco se ejecutó el staging durante esta auditoría.
-
-En CI se identificó `pnpm pack` para MCP y `npm pack --dry-run` para Viewer. Esos pasos no ejecutan una validación funcional completa de los seis paquetes publicados.
-
-**Acciones propuestas:**
-
-1. Ejecutar staging completo con `--dry-run` en un entorno controlado.
-2. Instalar los seis tarballs en un proyecto aislado con las versiones de Node soportadas.
-3. Importar los exports públicos de Core y Skill.
-4. Arrancar los binarios MCP y Viewer y verificar sus contratos observables.
-5. Incorporar al CI una prueba de consumidor limpio que detecte dependencias ausentes y errores de arranque.
-
-## 11. Instaladores e integraciones con plataformas
-
-La inspección estática de `install.sh` e `install.ps1` no identificó divergencias en los identificadores de plataforma ni en los destinos de Skills examinados. Ambos contemplan `UA_SKILLS_DIR`, `KIMI_CODE_HOME` y protección de instalaciones compartidas.
-
-Los manifiestos de Claude Code, Copilot y Cursor examinados apuntan a directorios presentes en el repositorio. La documentación distingue plugins nativos de Skills portables y no atribuye capacidades idénticas a todos los hosts.
-
-La matriz `UA-VAL-003` registra evidencia para OpenAI (ChatGPT y Codex), Google (Gemini, Gemini CLI y Antigravity), Anthropic (Claude y Claude Code), Microsoft (Copilot, Copilot CLI y VS Code) y xAI (Grok y Grok Build). La evidencia de instalación o presencia de manifiestos no debe interpretarse como validación funcional completa.
-
-Las versiones CLI observadas en una revisión anterior fueron Codex 0.178.0, Copilot CLI 1.0.127, Gemini CLI 0.74.0 y Claude Code 2.1.348. Son datos históricos de la revisión y no se presentan como versiones actuales verificadas a la fecha de futuras ejecuciones.
-
-No se confirmó otro defecto en los instaladores examinados. Los campos author/owner de algunos manifiestos conservan un nombre distinto al propietario del repositorio; no se clasifican como defecto sin una decisión explícita sobre su semántica y titularidad.
-
-## 12. Arquitectura, planes y documentación
-
-### 12.1. Planes que no reflejan la implementación
-
-- `UA-IMP-001` permanece como `proposed`, aunque existe implementación sustancial de la exploración global `All`, controles Files/Classes/Functions, estado de store, proyección y pruebas. El plan debe actualizar su estado y separar lo implementado de los criterios pendientes.
-- `UA-IMP-002` mantiene como pendientes la validación Markdownlint y la corrección del manifiesto OpenAI, aunque ambas aparecían resueltas en el tip examinado.
-- `UA-IMP-004` conserva una afirmación obsoleta sobre la ausencia de `policy.installation`, `policy.authentication` y `category` en `.agents/plugins/marketplace.json`; esos campos sí existen.
-- `UA-CON-006` y `UA-CON-001` siguen propuestos pese a contar con implementación y pruebas parciales. La evidencia no autoriza a aceptarlos automáticamente: falta revisar formalmente la cobertura frente a todos sus escenarios.
-
-### 12.2. Índices y especificaciones
-
-- `docs/engineering/README.md` omite `UA-VAL-004` en su índice de documentos identificados, mientras `docs/validation/README.md` sí lo registra.
-- `UA-ARC-012` describe la separación entre búsqueda difusa y semántica correctamente: el motor semántico recibe embeddings externos y no los genera ni persiste. No obstante, el cálculo de similitud presupone vectores de igual dimensión y no valida explícitamente esa condición; falta una prueba de dimensiones incompatibles.
-- Las rutas de implementación citadas en `UA-ARC-006` a `UA-ARC-012` fueron contrastadas con el árbol y existen.
-- `UA-ARC-004` distingue arquitectura aceptada de implementación pendiente; no debe presentarse como funcionalidad completamente terminada.
-- La norma documental UA-STD-001 exige español, nomenclatura, metadatos y distinción explícita entre implementación y validación.
-
-### 12.3. Inventario y lint documental
-
-El inventario Git del árbol examinado contabilizó 114 archivos Markdown. El script `scripts/lint-markdown.mjs` informó 113 Markdown versionados en tres grupos (45, 39 y 29), con cero incidencias en la ejecución reportada.
-
-La diferencia entre el inventario de árbol (114) y el conteo del lint (113) debe conciliarse; no se asume que uno de los resultados sea incorrecto sin identificar el archivo excluido o el criterio de inclusión.
-
-Las reglas relevantes del repositorio incluyen MD004 (guiones), MD029 (numeración ordenada) y MD034 (URLs como enlaces Markdown o autolinks).
-
-## 13. CI/CD y evidencia de ejecución
-
-El workflow CI examinado define una matriz de:
-
-- Sistemas operativos: `ubuntu-latest` y `windows-latest`.
-- Node.js: 22, 24 y 26.
-
-También configura pnpm, Python y Node mediante acciones de setup. Ejecuta instalación de ambos workspaces, lint, Markdownlint, builds y suites de Core, Skill, Dashboard, Viewer y otros componentes; además ejecuta pruebas auxiliares Python y empaquetado de MCP y Viewer.
-
-### 13.1. Brechas detectadas
-
-- Las instalaciones de ambos workspaces utilizan `pnpm install` sin `--frozen-lockfile`.
-- No se identificó un paso explícito de auditoría de vulnerabilidades.
-- No se identificó configuración de Dependabot o Renovate.
-- CI no ejecuta el staging completo `release:stage -- --dry-run`.
-- No se identificó una prueba de instalación y ejecución de tarballs en consumidor limpio.
-- El empaquetado MCP no importa ni arranca el ejecutable.
-- Los workflows examinados no demuestran una publicación npm de los paquetes.
-
-### 13.2. Estado real de las ejecuciones
-
-La ejecución exitosa conocida corresponde al commit base `4360e6ec` en `main`, run [50223574574](https://github.com/EQ-LABS-TECH/understand-anything/actions/runs/50223574574). Cubrió Ubuntu y Windows, pero sólo Node 22.
-
-No se confirmó una ejecución CI para el tip auditado `a313a326`. La consulta de ejecuciones asociadas a ese SHA y evento `pull_request` devolvió una lista vacía. Además, los triggers examinados se activan por PR y por push a `main`; un push directo a la rama QA no dispara por sí solo el pipeline.
-
-Por tanto, la matriz Node 22/24/26 y Ubuntu/Windows está configurada, pero **no se considera validada en el commit auditado**. No se han ejecutado pruebas locales durante esta revisión.
-
-## 14. Priorización de remediación
+## 5. Priorización de remediación
 
 La tabla recoge una selección de remediaciones prioritarias; no sustituye el inventario exhaustivo de hallazgos numerados que sigue en el informe.
 
 | Prioridad | Hallazgo | Criterio de cierre |
 | --- | --- | --- |
-| P0 | MCP no arranca correctamente con la dependencia/API declarada | El tarball MCP inicia y completa una sesión JSON-RPC stdio en consumidor limpio |
+| P1 | #472 — No hay validación automatizada de los tarballs en consumidor limpio | Los seis paquetes se instalan; MCP completa una sesión JSON-RPC y Viewer responde por HTTP desde sus tarballs |
 | P1 | `validateGraph()` pierde `kind` | Pruebas de round-trip conservan las tres familias en Core y consumidores |
-| P1 | Ausencia de validación de tarballs en consumidor limpio | Los seis paquetes se instalan, importan y ejecutan según sus contratos |
-| P1 | Política de antigüedad no explícita y CI sin frozen lockfile | Ambos workspaces aplican política documentada e instalación congelada |
+| P1 | #410 — Los lockfiles no registran las dependencias/importers de ambos workspaces | Los lockfiles representan los manifiestos y `pnpm install --frozen-lockfile` pasa en ambos workspaces |
 | P1 | Compatibilidad runtime/WASM sin validar en el tip | Pruebas reales pasan y matriz de versiones queda documentada |
 | P1 | Sanitización de rutas externas permite prefijos de directorio hermano | Validar contención real con `relative()` y probar rutas con prefijos coincidentes en ambos sistemas operativos |
 | P1 | Vista previa de archivos puede seguir symlinks fuera del proyecto | Rechazar enlaces simbólicos y validar `realpath` antes de leer; probar rutas externas |
@@ -360,8 +149,8 @@ La tabla recoge una selección de remediaciones prioritarias; no sustituye el in
 | P2 | Comparación de generaciones colapsa aristas con la misma terna | Definir identidad de arista y probar duplicados con metadatos distintos |
 | P2 | `validateGraph()` acepta IDs de nodo duplicados | Rechazar duplicados en validación y probar su efecto en persistencia y consumidores |
 | P2 | IDs de tokens Figma colisionan al normalizar nombres | Generar IDs estables desde la clave publicada de Figma y probar nombres multilingües/colisiones |
-| P2 | Metadatos cualificados ausentes del esquema Zod | Esquema, tipos inferidos y pruebas validan ambos campos |
-| P2 | Validadores Skill no comprueban tipos de campos cualificados | Casos inválidos se rechazan antes de GraphBuilder |
+| P2 | #471 — Metadatos cualificados no validados en Core y Skill | Ambos campos se validan como strings opcionales en los dos límites y tienen pruebas negativas |
+| P3 | #473 — El índice de ingeniería omite UA-VAL-004 | `docs/engineering/README.md` enlaza todos los informes de validación publicados |
 | P2 | README raíz declara Node 18 para Viewer | Documentación y manifiesto coinciden en Node `>=22` |
 | P2 | Contenedores de carpetas pueden generar IDs duplicados al colisionar con el bucket `~` | Separar el espacio de nombres del bucket raíz y probar carpetas llamadas `~` junto con nodos sin `filePath` |
 | P2 | Planes e índices documentales desactualizados | Estados y referencias contrastados con implementación actual |
@@ -427,29 +216,31 @@ La tabla recoge una selección de remediaciones prioritarias; no sustituye el in
 
 Las prioridades son propuestas para ordenar el trabajo. No implican autorización para modificar código, manifiestos, workflows o contratos.
 
-## 15. Plan de validación propuesto
+## 6. Plan de validación propuesto
 
 Una vez autorizada la remediación, ejecutar en este orden:
 
-1. Corregir MCP y añadir prueba de protocolo stdio desde el tarball instalado.
+1. Validar el tarball MCP v2 desde un consumidor limpio y completar una sesión JSON-RPC stdio.
 2. Corregir la conservación de `kind` y completar pruebas del esquema Zod.
 3. Ejecutar suites de integración Tree-sitter para Dart y Swift en el runtime soportado.
-4. Ejecutar staging completo y pruebas de consumidor limpio para los seis paquetes.
+4. Ejecutar staging completo e instalar/importar los seis tarballs en un consumidor limpio.
 5. Activar instalaciones congeladas y la política de antigüedad acordada en ambos workspaces.
 6. Ejecutar la matriz CI completa: Ubuntu/Windows y Node 22/24/26.
 7. Ejecutar lint, Markdownlint, tests, builds, empaquetado y escaneo de vulnerabilidades.
 8. Actualizar planes, índices, READMEs y matriz de compatibilidad con evidencia del resultado.
 9. Registrar SHA, comandos, resultados, artefactos y limitaciones de cada ejecución.
 
-## 16. Limitaciones y conclusión
+## 7. Limitaciones y conclusión
 
 Esta auditoría es una revisión estática del commit indicado, complementada con consultas de versiones y con evidencia CI histórica. No incluye ejecución local, prueba completa de todos los paquetes publicados, verificación de todas las dependencias transitivas, ni ejecución de la matriz CI en el tip auditado.
 
-Los bloqueos prioritarios incluyen la migración incompleta del servidor MCP, la sanitización de rutas externas y la lectura de symlinks fuera del proyecto en Viewer/Dashboard. También requieren corrección la pérdida de `kind` en Core, la aceptación de IDs de nodo duplicados, la pérdida de aristas paralelas en los diffs, las colisiones de IDs de tokens Figma, el aislamiento de sidecars en el servidor Vite y la preservación de restricciones de protección de ramas. El consumo de cuota REST en las consultas remotas debe reducirse para evitar degradación de disponibilidad. Los riesgos de Tree-sitter, licencias WASM, reproducibilidad, seguridad de dependencias y consumidor limpio requieren pruebas o revisión especializada antes de considerarse cerrados.
+Los bloqueos prioritarios incluyen la validación de los paquetes distribuidos desde consumidores limpios, la sanitización de rutas externas y el acceso mediante symlinks fuera del proyecto, la pérdida de `kind` en Core, la aceptación de IDs de nodo duplicados, la pérdida de aristas paralelas en comparaciones, las colisiones de IDs de tokens Figma, el aislamiento de sidecars y la preservación de restricciones de protección de ramas. También deben corregirse los contratos de metadatos cualificados y el índice documental incompleto. El consumo de cuota REST debe reducirse para evitar degradación de disponibilidad. Los riesgos de Tree-sitter, licencias WASM, reproducibilidad y seguridad de dependencias requieren pruebas o revisión especializada antes de considerarse cerrados.
 
 El estado `in-progress` se mantiene deliberadamente: la auditoría y la validación de remediaciones no están cerradas. Cualquier cambio posterior debe actualizar este informe con el SHA examinado y evidencia reproducible, sin convertir hallazgos pendientes en resultados exitosos por inferencia.
 
-## 17. Hallazgos
+## 8. Hallazgos
+
+> **Fuente única del inventario:** los hallazgos numerados y su evidencia detallada se mantienen en esta sección. La sección 4 ofrece la evaluación consolidada por dominio; la sección 5 prioriza remediaciones; las secciones 6 y 7 describen el plan de validación y sus límites. Estas secciones no son un segundo registro ni renumeran los hallazgos. Si una síntesis contradice la evidencia del tip auditado, prevalece el hallazgo individual, que debe actualizarse con el SHA correspondiente.
 
 ### 1. Revisión complementaria: licencias de paquetes WASM
 
@@ -606,7 +397,7 @@ El endpoint `/code-lessons.json` ya evita este problema: resuelve el archivo exc
 
 La revisión de los workflows muestra dos puntos de endurecimiento:
 
-### 24.1. Permisos del token
+#### 7.1. Permisos del token
 
 - `ua-graph-generation.yml` declara `permissions: contents: write` a nivel de workflow. El comentario indica que el token protege las ramas fuente y permite escribir sólo en la rama de almacenamiento, pero el permiso `contents: write` de `GITHUB_TOKEN` no queda limitado por ese YAML a un ref concreto. El workflow sólo ejecuta explícitamente el push a `UA_GRAPH_STORAGE_BRANCH`, pero el token dispone de capacidad de escritura más amplia dentro del repositorio, sujeta a las protecciones de rama configuradas.
 - `ci.yml` no declara un bloque `permissions`. El alcance efectivo depende de la configuración de permisos predeterminados del repositorio y de los ajustes de cada evento; no se puede afirmar desde el YAML que el token sea sólo de lectura.
@@ -615,7 +406,7 @@ La revisión de los workflows muestra dos puntos de endurecimiento:
 
 **Clasificación:** riesgo de mínimo privilegio y discrepancia entre el comentario del workflow de generación y el alcance real del permiso; no se ha demostrado una explotación ni una modificación no autorizada, P2.
 
-### 24.2. Referencias de acciones
+#### 7.2. Referencias de acciones
 
 Los workflows examinados referencian acciones mediante tags como `actions/checkout@v7`, `actions/setup-node@v7.2.0`, `actions/setup-python@v7.1.0` y `pnpm/action-setup@v6.1.1`, no mediante SHA completo e inmutable. Los tags versionados mejoran la legibilidad, pero no fijan criptográficamente el contenido ejecutado.
 
@@ -888,9 +679,9 @@ La API v2 documenta que `serveStdio()` devuelve un handle cuyo `close()` cierra 
 
 El handler global de `process.on("exit")` intenta terminar los Viewer y eliminar los directorios temporales, pero el evento `exit` no sustituye el cierre del servidor MCP ni permite esperar operaciones asíncronas. Sin embargo, el entrypoint también registra `process.stdin.on("close", () => process.exit(0))`. El SDK v2 documenta que el transporte stdio detecta EOF/cierre de stdin, cierra la conexión y propaga el cierre por la cadena `onclose`. El listener adicional del entrypoint fuerza la terminación inmediata del proceso en el mismo evento `close`, sin esperar el teardown asíncrono de `serveStdio`. Por ello, aunque el transporte inicia su cierre automático, el proceso puede terminar antes de que el cierre ordenado de la instancia MCP y del transporte haya concluido. Esta ruta también puede cortar la liberación coordinada de recursos de sesión.
 
-**Condición y alcance:** el entrypoint mantiene además la migración incompleta a SDK v2 registrada en el hallazgo previo: el código mostrado no importa `serveStdio`. Por ello, este hallazgo describe el defecto del flujo de apagado por señales una vez resuelta esa migración; no se afirma que el servidor alcance actualmente ese estado operativo ni que el problema se haya reproducido en ejecución.
+**Condición y alcance:** la migración a SDK v2 está aplicada en `e2b95d1` y el entrypoint actual utiliza `serveStdio()`. El defecto de cierre por señales descrito aquí es aplicable a esa integración: los handlers terminan el proceso sin esperar el cierre del handle. La evidencia es estática; no se ejecutaron pruebas.
 
-**Clasificación:** defecto confirmado de diseño del cierre por señales, condicionado a completar el arranque con SDK v2. Inspección estática; no se ejecutaron pruebas, P3.
+**Clasificación:** defecto confirmado de diseño del cierre por señales en la integración MCP v2. Inspección estática; no se ejecutaron pruebas, P3.
 
 **Acciones propuestas:**
 
@@ -912,7 +703,7 @@ La implementación exacta del SDK 2.6.0 confirma que el transporte stdio notific
 
 El entrypoint sí envía el mensaje de disponibilidad a `console.error`, por lo que no se identificó contaminación deliberada de stdout por ese diagnóstico. La brecha es distinta: al no configurar `onerror`, fallos operativos del transporte pueden quedar silenciosos, dificultando distinguir una desconexión del cliente, un JSON-RPC malformado, un límite de entrada excedido o un fallo de escritura. Los handlers de herramientas que capturan excepciones y devuelven `errorResult()` no sustituyen este callback, porque esos resultados son errores en banda y no cubren los fallos del transporte.
 
-**Condición y alcance:** el entrypoint conserva la migración incompleta a SDK v2 descrita en el hallazgo 6. Este hallazgo analiza el comportamiento que tendrá la integración al completar esa migración; no afirma que el servidor actual alcance ya una sesión stdio funcional. No se reprodujeron errores de transporte ni se ejecutaron pruebas.
+**Condición y alcance:** la migración a SDK v2 está aplicada en `e2b95d1`. La ausencia del callback `onerror` se observa en el entrypoint actual y es independiente de la validación de arranque del tarball. No se reprodujeron errores de transporte ni se ejecutaron pruebas.
 
 **Clasificación:** defecto confirmado de observabilidad del transporte MCP; los mecanismos del SDK evitan que los diagnósticos se escriban en stdout y gestionan el cierre de transporte, pero la aplicación no conserva ni expone esos diagnósticos, P3.
 
@@ -10282,6 +10073,61 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 
 
 
+### 471. Los metadatos cualificados no se validan en los límites de Core y Skill
+
+**Archivos:** `marketplace/plugins/understand-anything/packages/core/src/schema.ts`, `marketplace/plugins/understand-anything/packages/core/src/types.ts`, `marketplace/plugins/understand-anything/packages/core/src/__tests__/schema.test.ts` y `marketplace/plugins/understand-anything/skills/understand/extract-structure-result.mjs`.
+
+**Evidencia:** `GraphNode` declara `qualifiedName` y `parentQualifiedName` como strings opcionales y `UA-CON-005` los documenta como campos del nodo. `GraphNodeSchema` no los declara y termina con `.passthrough()`: conserva propiedades adicionales, pero no valida sus tipos. Por ello, valores como `qualifiedName: 42` o `parentQualifiedName: {}` pueden atravesar `safeParse()` sin ser rechazados. La suite `schema.test.ts` no contiene casos para estos campos. En Skill, los validadores de `functions` y `classes` comprueban nombre, rango, parámetros/métodos y propiedades, pero no validan los dos metadatos; `buildResult()` los copia cuando están presentes sin comprobar que sean strings.
+
+**Impacto:** datos estructurales que contradicen el contrato tipado pueden superar ambos límites y llegar a la construcción del grafo. Los metadatos utilizados para identidad y contención dejan de tener una garantía de tipo consistente entre extracción, validación y persistencia.
+
+**Clasificación:** defecto confirmado, P2.
+
+**Acciones propuestas:**
+
+1. Declarar `qualifiedName` y `parentQualifiedName` como strings opcionales en `GraphNodeSchema`.
+2. Añadir validación de ambos campos a los validadores de funciones y clases de Skill.
+3. Añadir pruebas positivas y negativas para valores ausentes, strings y valores de tipos incorrectos en Core y Skill.
+4. Verificar que la normalización y persistencia conservan los valores válidos en un round-trip.
+
+**Relación con hallazgos anteriores:** complementa los defectos de identidad cualificada y construcción de nodos registrados en #135, #136 y los hallazgos de extractores; no duplica la pérdida del discriminador `kind` de #86.
+
+
+### 472. CI no instala ni ejecuta los paquetes publicados en un consumidor limpio
+
+**Archivos:** `.github/workflows/ci.yml`, `marketplace/plugins/understand-anything/scripts/release/stage-packages.mjs`, `marketplace/plugins/understand-anything/scripts/release/verify-package.mjs` y manifiestos de los seis paquetes distribuibles.
+
+**Evidencia:** el workflow empaqueta MCP mediante `pnpm pack` y Viewer mediante `npm pack --dry-run`. El staging construye los seis tarballs y verifica metadatos, dependencias `workspace:*`, scripts de ciclo de vida, rutas declaradas y archivos esenciales. No se identificó un paso que instale los seis tarballs en un proyecto temporal sin dependencias del workspace, importe los exports públicos de Core/Skill o arranque los ejecutables MCP y Viewer desde esa instalación. Las pruebas existentes ejecutadas desde el workspace no acreditan por sí solas la resolución de dependencias ni el comportamiento de los paquetes publicados.
+
+**Impacto:** una distribución puede superar las comprobaciones estructurales y aun así contener dependencias ausentes, exports no resolubles o ejecutables que fallen fuera del monorepo. El pipeline no detectaría esos defectos antes de publicar.
+
+**Clasificación:** brecha de validación confirmada, P1.
+
+**Acciones propuestas:**
+
+1. Crear un consumidor temporal aislado e instalar en él los seis tarballs generados, sin enlaces ni dependencias `workspace:*`.
+2. Importar los exports públicos de Core y Skill y verificar sus contratos básicos.
+3. Arrancar MCP desde el paquete instalado, completar inicialización, listado e invocación JSON-RPC por stdio y verificar cierre ordenado.
+4. Arrancar Viewer desde el paquete instalado y comprobar una respuesta HTTP y la disponibilidad de sus artefactos estáticos.
+5. Integrar la prueba en CI y en staging de releases para los sistemas operativos y versiones Node soportados.
+
+**Relación con hallazgos anteriores:** complementa los defectos de ciclo de vida MCP #19–#20 y los controles de staging existentes; no presupone que esos defectos se reproduzcan en el tarball actual.
+
+
+### 473. El índice de ingeniería omite el informe de validación UA-VAL-004
+
+**Archivos:** `docs/engineering/README.md` y `docs/validation/README.md`.
+
+**Evidencia:** `docs/validation/README.md` incluye enlaces a `UA-VAL-003`, `UA-VAL-004` y `UA-VAL-005`. El índice de documentos de validación dentro de `docs/engineering/README.md` incluye `UA-VAL-003`, pero omite `UA-VAL-004`, aunque el informe existe en `docs/validation/`.
+
+**Impacto:** el índice de ingeniería ofrece un inventario incompleto de los documentos normativos/de validación y dificulta descubrir el diagnóstico de build de Windows.
+
+**Clasificación:** defecto documental, P3.
+
+**Acción propuesta:** añadir `UA-VAL-004` al índice de `docs/engineering/README.md` con el mismo título y destino canónico que utiliza `docs/validation/README.md`.
+
+**Relación con hallazgos anteriores:** no se identificó un hallazgo existente que cubra esta omisión concreta.
+
 ## Anexo A. Matriz de cobertura por archivo
 
 **Estado de cobertura 2026-12-23:** el árbol Git recursivo de la rama contiene 609 archivos y todos tienen una fila en esta matriz. Se revisaron directamente 589 archivos textuales/estructurados y los 20 recursos binarios identificados: 8 imágenes/iconos inspeccionados visualmente; 2 GIF decodificados y revisados fotograma por fotograma; 8 WOFF2 decodificados, con tablas y checksums verificados; y 2 WASM inspeccionados estructuralmente. En los WASM permanecen sin desensamblar y analizar semánticamente los opcodes de sus cuerpos. La matriz contiene 609 filas de archivos, sin rutas ausentes ni duplicadas. La revisión semántica de los dos módulos WASM sigue abierta.
@@ -10311,7 +10157,7 @@ La matriz de tres columnas se reconstruye contra el árbol Git del commit de có
 
 **Cobertura del inventario: 100.00 %.** Los 589 archivos textuales/estructurados tienen inspección directa acreditada. Se inspeccionaron visualmente 8 imágenes e iconos; los dos PNG de overview son idénticos (mismo SHA Git), los iconos de homepage son coherentes entre PNG/ICO y el favicon del Dashboard representa una A. No se identificó un defecto visual independiente. Los 2 GIF de homepage se decodificaron íntegramente y se inspeccionaron mediante hojas de contacto de todos los fotogramas y muestras ampliadas: 142/210 fotogramas, 200 ms por fotograma, 28,4/42 s, sin corrupción visual o estructural observada; la transición de `overview-domain.gif` al tema oscuro es coherente con la interfaz. Las 8 fuentes WOFF2 se decodificaron con FontTools; todas las tablas superaron la verificación de checksums. Se verificaron familia, nombres, fabricante, licencia URL, glifos y ejes variables: Mazzard H es la tipografía vigente; DM Serif Display, Geist, Inter y JetBrains Mono permanecen declaradas pero no se usan en el CSS actual. Los metadatos de seis fuentes apuntan a SIL OFL, pero el repositorio no contiene el texto/aviso de licencia de esas fuentes; las dos Mazzard H no incluyen URL ni descripción de licencia en sus tablas `name`, por lo que permanecen los hallazgos #440 y #441. Los 2 WASM Dart y Swift se inspeccionaron estructuralmente y se decodificaron sus 204.407 instrucciones (A.7–A.8); sigue pendiente la validación semántica independiente de tipos de pila, bloques y destinos de control. La evidencia de redistribución de las ocho fuentes WOFF2 sigue incompleta: seis declaran URL OFL sin aviso/licencia local y dos Mazzard H no acreditan licencia webfont (#440, #441).
 
-El informe contiene 470 hallazgos individuales activos (#1–#470), sin registros retirados ni huecos de numeración. Los 470 hallazgos activos tienen prioridad explícita: P0=0, P1=6, P2=65, P3=384 y P4=15. La comparación del árbol Git excluyendo este informe confirma que el contenido de producto permanece idéntico al commit auditado d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4; no se detectaron cambios de producto posteriores.
+El informe contiene 473 hallazgos individuales activos (#1–#473), sin huecos ni duplicados de numeración. Los 473 hallazgos tienen prioridad explícita: P0=0, P1=7, P2=66, P3=385 y P4=15. La matriz A.3 contiene 609 rutas únicas: 607 no requieren revisión adicional y 2 sí (los módulos WASM Dart y Swift, pendientes de validación semántica independiente). Los recuentos de «Sí» citados en las entradas históricas A.32–A.36 corresponden a sus respectivos cortes y no al estado actual de la matriz. La comparación del árbol Git excluyendo este informe confirma que el contenido de producto permanece idéntico al commit auditado d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4; no se detectaron cambios de producto posteriores.
 
 
 
@@ -10929,8 +10775,7 @@ El informe contiene 470 hallazgos individuales activos (#1–#470), sin registro
 | `tsconfig.json` | Inspección directa registrada | No |
 | `vitest.config.ts` | Inspección directa registrada | No |
 
-### A.4. Inspección completa de fuentes WOFF2 2026-12-22
-
+### A.4. Inspección completa de fuentes WOFF2
 Se recuperaron los ocho archivos del artefacto de despliegue de GitHub Actions y se verificó que cada SHA Git blob coincide exactamente con el archivo de la rama auditada. Los ocho WOFF2 se decodificaron con FontTools y se cargaron todas sus tablas; `TTFont(checkChecksums=2)` terminó sin errores en los ocho archivos. Se leyeron tablas `name`, `OS/2`, `head`, `maxp`, `cmap` y `fvar` cuando correspondía.
 
 | Archivo | Familia interna | Glifos | Ejes variables | URL de licencia en nameID 14 |
@@ -10946,8 +10791,7 @@ Se recuperaron los ocho archivos del artefacto de despliegue de GitHub Actions y
 
 Las ocho fuentes tienen `fsType=0`, que no impone restricciones de embedding en el campo OS/2; esto no acredita por sí mismo permiso de redistribución. Las seis fuentes con URL OFL no incluyen texto de licencia ni aviso de copyright en sus tablas de nombre, y no existe un archivo de licencia OFL en `homepage/public/fonts/`. Las dos Mazzard H no incluyen descripción ni URL de licencia en sus tablas de nombre y el vendor ID está vacío. Se mantienen los hallazgos #440 y #441: no se cierra la cuestión de los derechos de redistribución solo por decodificar los metadatos.
 
-### A.5. Inspección visual completa de GIF 2026-12-22
-
+### A.5. Inspección visual completa de GIF
 Los dos GIF se decodificaron con Pillow, fotograma por fotograma, y se generaron hojas de contacto que incluyen todos los fotogramas, además de muestras ampliadas a 500×286 para revisar composición, texto, conexiones, paneles y transiciones.
 
 - `overview-domain.gif`: 142/142 fotogramas decodificados; 1000×571; 200 ms por fotograma; 28,4 s. La secuencia muestra la evolución del grafo de dominio, el desplazamiento/zoom y un cambio final coherente al tema oscuro. No se observaron fotogramas corruptos, cortes inesperados ni artefactos de decodificación.
@@ -10957,22 +10801,19 @@ Ambos archivos conservan disposal=1 en todos los fotogramas y se decodificaron h
 
 
 
-### A.6. Procedencia y verificación cruzada de binarios 2026-12-22
-
+### A.6. Procedencia y verificación cruzada de binarios
 La inspección de fuentes e imágenes se realizó sobre el artefacto `github-pages` (21.946.610 bytes), generado por el workflow run 51131684788, exitoso, a partir de `main` en el commit `4ee60bd126853fa7cf99f8b0fb79f3e394a90979`. Aunque el artefacto procede de `main`, los diez recursos inspeccionados se compararon mediante Git blob SHA con la rama `qa/close-ai-provider-quota-campaign`; los diez hashes coinciden exactamente, por lo que los bytes inspeccionados son idénticos a los de los archivos auditados. No se extrapola esta coincidencia a otros archivos del artefacto ni al resto del árbol de código. La comparación recursiva de los árboles Git entre el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4` (árbol `d305cfd0f9758651fd081ecfaedd033eb08ebfdc`) y el HEAD de QA `d65d5dde7f8512291cf8187ab29a6a99878bce1d` (árbol `d65d5dde7f8512291cf8187ab29a6a99878bce1d`) confirma 609 blobs en ambos árboles y exactamente una diferencia de ruta/SHA: este propio informe. Los otros 608 archivos del producto y documentación mantienen los mismos paths y Git blob SHA; no hay archivos añadidos, eliminados ni modificados fuera del informe.
 
 Los ocho WOFF2 superaron la decodificación y verificación de checksums. Los dos GIF se decodificaron y revisaron visualmente en toda su secuencia. No se registraron hallazgos nuevos por integridad o presentación de estos diez recursos. Se mantienen #440 y #441 por evidencia insuficiente de licenciamiento/redistribución, no por defectos de decodificación. Los dos WASM ya cuentan con decodificación de instrucciones a nivel de opcode (A.8); la validación semántica de tipos de pila, bloques y destinos de control sigue pendiente. No se confunden con los diez recursos de fuentes e imágenes ya inspeccionados.
 
-### A.7. Revalidación estructural de módulos WASM 2026-12-22
-
+### A.7. Revalidación estructural de módulos WASM
 Se recuperaron ambos módulos directamente desde la rama auditada y se recorrieron todas las secciones binarias hasta el EOF. Los dos presentan magic `\0asm`, versión 1, longitudes de sección dentro de los límites del archivo y custom sections `dylink.0`, `name`, `producers` y `target_features`. Se verificaron imports, exports, conteo de funciones, límites de cada cuerpo, declaraciones de locales y opcode final `end`; el número de cuerpos coincide con el número de declaraciones de función.
 
 - `tree-sitter-dart.wasm`: 765.060 bytes; 5 imports; exporta `tree_sitter_dart` y `__wasm_apply_data_relocs`; 10 funciones y 10 cuerpos; cuerpos de 2 a 21.373 bytes; sección data de 726.176 bytes; SHA Git blob `4154b05abcb7ed2e1e32c9abe6fae65f700ad322`.
 - `tree-sitter-swift.wasm`: 3.825.127 bytes; 9 imports; exporta `tree_sitter_swift` y `__wasm_apply_data_relocs`; 13 funciones y 13 cuerpos; cuerpos de 2 a 441.534 bytes; sección data de 3.366.521 bytes; SHA Git blob `210e2c886d47d1a3c953720c399db931ccc3cec2`.
 
 No se encontraron secciones truncadas, límites de cuerpo inconsistentes ni bytes posteriores al último trailer/EOF. Esta revisión confirma estructura y límites de cuerpos, pero no valida tipos de pila, compatibilidad de bloques ni destinos de control. El siguiente apartado documenta la decodificación de opcodes y mantiene esa validación semántica como pendiente.
-### A.8. Decodificación de instrucciones WASM 2026-12-23
-
+### A.8. Decodificación de instrucciones WASM
 Se recuperaron de nuevo los dos blobs desde la rama auditada y se decodificaron las instrucciones de cada cuerpo de función, incluidos los operandos inmediatos de control de flujo, llamadas, accesos a memoria, constantes y referencias. Se recuperaron además los nombres del custom section `name` y se contabilizaron instrucciones por cuerpo. Los dos módulos pudieron recorrerse íntegramente sin encontrar opcodes desconocidos ni prefijos de instrucciones no soportados por el decodificador empleado.
 
 - **Dart:** 10/10 cuerpos decodificados; 15.781 instrucciones; funciones identificadas, entre ellas `tree_sitter_dart`, `ts_lex` y las funciones del external scanner. No se observaron errores de límites ni operandos inmediatos fuera del cuerpo.
@@ -10980,98 +10821,84 @@ Se recuperaron de nuevo los dos blobs desde la rama auditada y se decodificaron 
 
 **Alcance y limitación:** la decodificación identifica opcodes y consume sus operandos; no equivale a una validación formal del módulo ni a una interpretación semántica completa. No se ejecutó un validador WASM independiente y no se comprobaron tipos de pila, firmas de bloques, consistencia de ramas ni compatibilidad de imports con el runtime de producción. Por ello, ambas filas siguen marcadas «Sí» hasta completar esa validación.
 
-### A.9. Verificación externa de licencias tipográficas 2026-12-23
-
+### A.9. Verificación externa de licencias tipográficas
 La página oficial de Pepper Type Foundry identifica Mazzard H como una familia comercial y ofrece licencias separadas para Desktop, Web, App, Digital Ad, Ebook y OEM; las páginas de producto muestran estilos individuales desde USD 30. Esto confirma que el uso como fuente web requiere comprobar la licencia aplicable, pero no demuestra que el proyecto carezca de una licencia adquirida: el repositorio no contiene factura, certificado ni archivo de licencia que permita acreditarla. Fuente: [Pepper Type Foundry — Mazzard H](https://pprtype.com/fonts/mazzard-h).
 
 Para Geist, el repositorio upstream de Vercel declara SIL Open Font License 1.1. Para JetBrains Mono, el repositorio oficial de Google Fonts publica el texto OFL 1.1 y los titulares de copyright. Para Inter, el repositorio oficial de rsms declara OFL 1.1 y distribuye el texto de licencia; Google Fonts identifica también Inter bajo licencia OFL. Para DM Serif Display, Google Fonts mantiene la familia en el directorio OFL y el upstream dm-fonts declara que todas sus fuentes están licenciadas bajo SIL OFL. Fuentes: [Vercel — Geist font README](https://github.com/vercel/geist-font/blob/main/readme.md), [Google Fonts — JetBrains Mono OFL](https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/OFL.txt), [Inter — licencia oficial](https://github.com/rsms/inter/blob/master/LICENSE.txt), [Google Fonts — Inter metadata](https://github.com/google/fonts/blob/main/ofl/inter/METADATA.pb) y [googlefonts/dm-fonts — licencia](https://github.com/googlefonts/dm-fonts#license). Los metadatos internos de los WOFF2 apuntan a OFL, pero el repositorio auditado no incluye los avisos/licencias correspondientes junto a los activos; la obligación concreta debe comprobarse por cada familia y versión upstream. No se cierra #441 hasta incorporar o verificar los avisos completos y su procedencia.
 
 La matriz mantiene «Sí» para los ocho WOFF2, el CSS que los declara y el archivo raíz `LICENSE`: decodificar el binario no acredita por sí mismo derechos de redistribución ni cumplimiento de las condiciones de atribución. No se afirma que exista infracción; la conclusión es que la evidencia del repositorio es insuficiente.
 
-### A.10. Compatibilidad WASM y runtime de Tree-sitter 2026-12-23
-
+### A.10. Compatibilidad WASM y runtime de Tree-sitter
 Se contrastaron los manifiestos del workspace y las pruebas de integración. `packages/core/package.json` fija `web-tree-sitter: ^0.27.3`; los dos paquetes WASM declaran en su descripción que sus binarios usan la ABI moderna para `web-tree-sitter@^0.26`. Los tests de Dart y Swift inicializan el runtime, cargan el archivo mediante `Language.load`, configuran `Parser` y ejecutan casos reales de extracción, pero no se ejecutaron en este tip de auditoría. La diferencia de rango declarada no demuestra por sí sola incompatibilidad binaria; sí impide dar por acreditada la compatibilidad sin ejecutar esas suites contra el runtime resuelto del lockfile.
 
 El lockfile confirma `web-tree-sitter@0.27.3`. Por ello, además de la validación semántica pendiente de los opcodes, quedan pendientes la carga de ambos binarios y las pruebas de extracción bajo esa versión. Las seis filas de manifiestos, documentación de build y pruebas de integración relacionadas permanecen marcadas «Sí» junto con los dos binarios.
 
 
-### A.11. Revalidación del checksum de snapshots MCP 2026-12-23
-
+### A.11. Revalidación del checksum de snapshots MCP
 Se contrastaron `packages/core/src/generations/remote.ts`, `packages/core/src/generations/remote.test.ts`, `packages/mcp/lib/remote-dashboard-snapshot.mjs`, `packages/mcp/tests/remote-dashboard-snapshot.test.mjs` y el manifiesto MCP. El lector remoto calcula SHA-256 sobre el texto íntegro recibido (`graphText`), compara ese digest con `manifest.graphSha256` y después analiza el JSON. El snapshot MCP recibe únicamente el objeto ya parseado y escribe una nueva representación con `JSON.stringify(graph, null, 2) + "\\n"`; no conserva ni recibe el texto original validado.
 
 La prueba de snapshot calcula el checksum a partir de esa misma representación pretty-printed con LF y verifica el resultado tras volver a escribirla. Por tanto, demuestra el caso canónico, pero no cubre un grafo JSON compacto o con CRLF cuyo checksum sea válido sobre sus bytes originales. En esos casos, la reserialización cambia los bytes y el checksum publicado deja de corresponder al archivo materializado. Esto confirma el hallazgo #452; no se ejecutaron las suites en el entorno de auditoría. La matriz A.3 registra la revisión directa de los archivos de implementación/prueba y el manifiesto MCP. No se modificó código de producto.
 
 
-### A.12. Revisión del runtime y contrato de herramientas MCP 2026-12-23
-
+### A.12. Revisión del runtime y contrato de herramientas MCP
 Se revisaron el ejecutable MCP, las utilidades de resolución de Viewer y detección de cambios, sus suites y el README del paquete. `resolveViewerPaths` prioriza el override explícito, luego la dependencia npm instalada y finalmente el fallback del workspace; `getMissingViewerArtifacts` exige `bin/viewer.mjs`, `dist/index.html` y `bin/dist/staleness.js`. Sus pruebas cubren precedencia, fallback, variable de entorno y distribución incompleta. `changedFiles` usa salida NUL de Git, rutas relativas al proyecto, excluye `.ua` y `.understand-anything`, y rechaza refs con forma de opción; las pruebas cubren subproyectos, nombres no ASCII, staged, untracked y base ref.
 
 La herramienta `understand_remote_dashboard` declara `readOnlyHint: true`, pero crea directorios temporales, escribe snapshots y `latest.json`, mantiene raíces en memoria y lanza un proceso Viewer. El servidor intenta limpiar procesos y directorios al salir; la eliminación de directorios es best-effort. La anotación no representa correctamente estos efectos locales, confirmando el hallazgo #451. Las pruebas de `viewer-runtime` verifican resolución de rutas y presencia de artefactos, pero no prueban el ciclo de vida del servidor ni las anotaciones MCP. La revisión fue estática; no se ejecutaron suites en este corte.
 
 
-### A.13. Revalidación de lectura de archivos del Viewer 2026-12-23
-
+### A.13. Revalidación de lectura de archivos del Viewer
 Se inspeccionó directamente `packages/viewer/bin/viewer.mjs` junto con su suite E2E. `readSourceFile()` normaliza la ruta, comprueba contención léxica y pertenencia a `graphFilePathSet()`, pero consulta el destino mediante `statSync()` y lo lee con `readFileSync()` sin rechazar enlaces simbólicos ni validar `realpath` contra la raíz. Un archivo autorizado por un grafo anterior puede sustituirse por un symlink externo; la ruta sigue superando la allowlist y el destino externo se lee con el token local. La suite incluye traversal y archivos fuera de allowlist, pero no sustitución por symlink externo. El escenario y la mitigación ya están consolidados en el hallazgo #9, que incluye Viewer y Dashboard; no se crea un hallazgo duplicado. No se ejecutaron pruebas.
 
 
-### A.14. Revisión cruzada de instaladores y distribución portable 2026-12-23
-
+### A.14. Revisión cruzada de instaladores y distribución portable
 Se revisaron `install.sh`, `install.ps1`, la prueba `platform-table-consistency.test.mjs`, el manifiesto npm raíz del plugin y la guía de instalación portable. Las tablas de plataformas y la prueba estática contrastan IDs, orden, destinos y estilos de enlace entre Bash y PowerShell; también comprueban coherencia de rutas de paquetes, dependencias publicables, orden de release, referencias de README y separación de proveedores. El script Bash usa `git pull --ff-only`, canonicaliza destinos y evita reemplazar enlaces ajenos; PowerShell inspecciona reparse points, canonicaliza destinos y verifica ownership de configuraciones Kiro mediante SHA-256.
 
 La prueba no ejecuta los instaladores en sus sistemas operativos ni simula operaciones reales de junction/symlink. Se mantienen los hallazgos ya registrados: #442 (modo Git 100644 impide invocar `install.sh` directamente), #447 (detección incompleta de destinos compartidos definidos mediante `UA_SKILLS_DIR`), #412 (normalización de override relativo) y #448 (limpieza de enlaces huérfanos). La revisión estática no aporta un defecto independiente nuevo; la ejecución multiplataforma queda fuera de este corte.
 
 
-### A.15. Revisión de staging y verificación de paquetes npm 2026-12-23
-
+### A.15. Revisión de staging y verificación de paquetes npm
 Se revisaron los cinco módulos/pruebas de `scripts/release/`. `stage-packages.mjs` exige modo exclusivo dry-run o confirm-stage, versiones coherentes, Node/pnpm mínimos, validación de ambos workspaces, empaquetado en orden de dependencias y comprobación de manifiestos/archivos del tarball. El modo confirm-stage utiliza `npm stage publish` y no ejecuta aprobación ni publicación live; el directorio temporal de tarballs se elimina en `finally`. `verify-package.mjs` rechaza dependencias `workspace:`, lifecycle scripts de consumidor y entry points que escapen del paquete; las pruebas cubren esas condiciones.
 
 `run-command.mjs` y sus pruebas mantienen los riesgos ya registrados #93 y #138: `allowFailure` no devuelve el código de salida al llamador y el quoting de argumentos en shell Windows no está cubierto con entradas que contengan comillas o metacaracteres. `stage-packages.mjs` conserva #450: `assertMinimum()` compara solo componentes numéricos y no aplica precedencia SemVer de prerelease. La revisión fue estática; no se ejecutó staging, publicación ni suites.
 
 
-### A.16. Revisión de importación Figma 2026-12-23
-
+### A.16. Revisión de importación Figma
 Se revisaron el adaptador REST, sus tipos, parser documental, extractor de tokens, thumbnails, merger y suites asociadas. El adaptador restringe el fileKey mediante `parseFileKey`, transmite `FIGMA_TOKEN` solo en `X-Figma-Token` y evita incluirlo en mensajes de error. El parser crea nodos para páginas, frames, componentes, component sets, instancias y variantes; el extractor conecta IDs locales de estilos con claves publicadas y atribuye estilos de capas anidadas al ancestro estructural. El merger aplica enriquecimiento por ID, reconstruye capas/tour y valida el grafo.
 
 Se revalidan hallazgos existentes: #14/#85 por colisiones de `slug(s.name)` que fusionan estilos distintos; #155 porque el fallo del endpoint de estilos se degrada a lista vacía en el escaneo y puede eliminar tokens; #156 por cobertura limitada de estructuras/tipos del árbol Figma; #381 porque el extractor consulta estilos publicados, no Variables Figma, pese al comentario que sugiere ambas fuentes; y #430 por falta de regla/pruebas de resolución de parches duplicados y orden de lotes. La API no documenta scopes en el mensaje de configuración y el constructor muestra `export FIGMA_TOKEN=...`, instrucción POSIX que no sirve en PowerShell. Las pruebas cubren casos nominales, pero no las condiciones negativas indicadas. Revisión estática; no se ejecutaron suites.
 
 
-### A.17. Revalidación del pipeline de importación Figma 2026-12-23
-
+### A.17. Revalidación del pipeline de importación Figma
 Se inspeccionaron los ejecutables `figma-scan.mjs` y `figma-merge.mjs` y la Skill que los coordina. El escaneo obtiene el documento, compara `figmaVersion`, crea un manifiesto estructural y trata las miniaturas como opcionales. Se confirman las brechas registradas: un fallo de `fetchStyles()` se convierte en estilos vacíos (#155); no se limpia/versiona el conjunto de lotes antes de generar un manifiesto nuevo; la fusión lee todos los `analysis-batch-*.json` de forma no determinista (#430); y las escrituras finales de grafo y metadatos son operaciones separadas no atómicas. La ruta UP_TO_DATE también reescribe el grafo directamente al refrescar miniaturas, y la llamada de renderizado agrupa todas las pantallas en una única petición, con fallo total silencioso si el endpoint rechaza la carga. Se mantiene #379 por renovación incondicional de URLs, pese a la vigencia documentada más larga y al coste de cuota.
 
 La Skill permite continuar si falla un lote, pero la implementación no valida/filtra los resultados por conjunto de lotes de la ejecución actual. Su limpieza final usa `find`/`rm -rf`, incompatible con PowerShell; esta brecha multiplataforma ya está documentada. No se ejecutaron scripts ni pruebas; revisión estática.
 
 
-### A.18. Revisión del parser y merger de bases de conocimiento 2026-12-23
-
+### A.18. Revisión del parser y merger de bases de conocimiento
 Se revisaron `parse-knowledge-base.py`, `merge-knowledge-graph.py`, la Skill y la suite Python. El parser detecta wikis Karpathy, extrae frontmatter, headings, wikilinks y bloques de código, construye IDs de artículos/temas y genera el manifiesto. El merger ordena los lotes, omite JSON inválido con advertencia, normaliza tipos, deduplica entidades y aristas, repara referencias y construye capas/tour. La prueba cubre nombres de infraestructura con mayúsculas, prefijos `wiki/` y compatibilidad del layout en minúsculas.
 
 Se revalidan riesgos previos: `rglob()`, `is_file()` y `read_text()` siguen enlaces simbólicos en artículos; el recorrido de `raw/` usa `is_file()`/`stat()` sin excluir enlaces; los IDs de topic derivan de un slug no único; la fusión carga todos los lotes previos del directorio sin vincularlos a la ejecución del manifiesto actual y aplica heurísticas por subcadena/contenido para ubicar entidades huérfanas. La suite no cubre symlinks, colisiones de topic, lotes obsoletos ni errores de lectura. La Skill ordena limpieza con `rm -rf`, no portable a PowerShell. No se ejecutó la suite; revisión estática.
 
 
-### A.19. Revisión de extracción de contexto de dominio 2026-12-23
-
+### A.19. Revisión de extracción de contexto de dominio
 Se revisaron `extract-domain-context.py` y la Skill que lo invoca. El escáner aplica límites de profundidad, archivos por directorio, total, muestras, líneas, puntos de entrada y tamaño de salida; excluye enlaces simbólicos durante el recorrido principal y respeta una conversión simplificada de `.gitignore`. Se confirma que `extract_metadata()` procesa una lista fija de manifiestos/README con `exists()` y `read_text()` sin rechazar symlinks ni validar que el destino permanezca dentro del proyecto, reproduciendo el riesgo #97 ya documentado. La prueba de seguridad del scanner no debe confundirse con esa ruta separada de metadatos.
 
 La Skill diferencia derivación desde un grafo existente y exploración completa, limita diffs al proyecto en monorepos y redirige worktrees temporales a la raíz principal salvo override. No se encontró una suite dedicada para `extract-domain-context.py`; la revisión fue estática. No se identificó hallazgo independiente nuevo.
 
 
-### A.20. Revisión de persistencia y generaciones locales 2026-12-23
-
+### A.20. Revisión de persistencia y generaciones locales
 Se revisaron `persistence/index.ts`, sus pruebas y el módulo de generaciones con su suite. `saveGraph()` valida el candidato y utiliza archivo temporal más rename; los demás sidecars (`meta.json`, fingerprints, config y domain graph) se escriben directamente. La selección de `.understand-anything`/`.ua`, la creación de directorio y los loaders no rechazan enlaces simbólicos. `sanitiseFilePaths()` usa `startsWith(projectRoot)` sin comprobar límite de segmento, por lo que prefijos de directorio hermanos pueden clasificarse erróneamente como internos; la ruta relativa resultante requiere revisión del hallazgo #434.
 
 El módulo de generaciones valida esquema/procedencia/timestamps, serializa con checksum, verifica read-after-write antes de mover `latest.json`, valida manifiestos al leer y conserva latest al podar. Sin embargo, los accesos a `generations/`, `latest.json`, manifiestos y grafos siguen enlaces simbólicos; la suite no cubre esos escenarios. Permanecen #444 (procedencia no identifica SHA del analizador), #446 (paginación del historial remoto) y #449 (retención inválida degradada por el publicador). No se ejecutaron pruebas; revisión estática.
 
 
-### A.21. Revisión de contratos de Core, fingerprints y búsqueda 2026-12-23
-
+### A.21. Revisión de contratos de Core, fingerprints y búsqueda
 Se revisaron `schema.ts`, `types.ts`, `fingerprint.ts`, `search.ts` y las suites asociadas. El esquema define 27 tipos de nodo y 38 tipos de arista, normaliza alias según `kind`, autocorrige campos y valida nodos/aristas individualmente; no se observa una comprobación de unicidad de `node.id` dentro de `validateGraph`, por lo que los IDs repetidos pueden sobrevivir a la validación. Los tipos TypeScript y los enums Zod se contrastaron y mantienen el mismo inventario visible.
 
 Los fingerprints clasifican conservadoramente cambios sin análisis estructural o con ownership incompleto, distinguen identidad qualified/legacy y comparan firmas, imports/exports; las pruebas cubren múltiples casos de funciones/clases, pero no sustituyen la validación de parsers por lenguaje. La búsqueda fuzzy usa OR entre términos y `searchExact` realiza coincidencia literal sobre nombre, qualifiedName, ID y basename; `toLocaleLowerCase()` no fija locale, manteniendo #394. Se revalidan #232/#419 (límites de fingerprint), #353/#394 (semántica/locale de búsqueda) y las limitaciones de integridad de grafo. No se ejecutaron suites; revisión estática.
 
 
-### A.22. Revisión de construcción y enriquecimiento del grafo 2026-12-23
-
+### A.22. Revisión de construcción y enriquecimiento del grafo
 Se revisaron el constructor, normalizador, clasificador arquitectónico, detector de capas, generadores de tour/lecciones y las suites asociadas. Se identifican riesgos adicionales verificables: `GraphBuilder.addFile()` y `addNonCodeFile()` agregan nodos sin comprobar el Set `nodeIds`, por lo que llamadas repetidas producen IDs duplicados; `addCallEdge()` compone IDs a partir de nombres simples y no resuelve `qualifiedName`, pudiendo dejar aristas colgantes para símbolos con identidad cualificada. En `normalizeBatchOutput()`, `idMap.set(oldId,newId)` sobrescribe colisiones del ID de origen y la deduplicación conserva la última ocurrencia, por lo que referencias de aristas a un ID ambiguo terminan asociadas a un solo nodo. La deduplicación de aristas conserva solo la primera arista con la misma terna source/target/type aunque difiera otra metadata.
 
 `applyLLMLayers()` asigna por primer patrón y usa `startsWith()`/`includes('/'+pattern)` sin exigir límite de segmento; nombres de capas repetidos comparten la misma clave Map y pueden sobrescribir la inicialización. `parseLayerDetectionResponse()` valida tipos básicos pero no cardinalidad ni patrones vacíos/ambiguos. `parseTourGenerationResponse()` permite órdenes no enteros y filtra nodeIds después de validar longitud, por lo que puede devolver pasos sin nodos; `generateHeuristicTour()` agrupa por capa cuando existen capas y no agrega explícitamente nodos sin capa. El prompt de tour limita aristas a 50.
@@ -11079,8 +10906,7 @@ Se revisaron el constructor, normalizador, clasificador arquitectónico, detecto
 Los parsers LLM aceptan objetos de resumen muy permisivos y los prompts interpolan contenido de repositorio directamente; la validación sintáctica no acredita veracidad ni neutraliza instrucciones incrustadas. Las suites existentes cubren casos nominales y varias condiciones inválidas, pero no las colisiones, IDs duplicados, patrones de capa solapados ni salidas parciales descritas. Se mantiene la numeración de hallazgos existente cuando el riesgo coincide; no se crean duplicados sin trazabilidad. Revisión estática; no se ejecutaron suites.
 
 
-### A.23. Revisión de clasificación de cambios, búsqueda semántica e ignore 2026-12-23
-
+### A.23. Revisión de clasificación de cambios, búsqueda semántica e ignore
 Se revisaron change-classifier, búsqueda por embeddings, filtro/generador de exclusiones, staleness, plugin discovery y sus pruebas. `classifyUpdate()` aplica umbrales explícitos y compara directorios top-level; `topDirectories()` solo normaliza separadores Windows cuando el proceso corre en Windows, de modo que paths Windows procesados en POSIX se pueden interpretar como nombres de directorio completos. La detección se limita al primer nivel, no a cambios estructurales anidados.
 
 `SemanticSearchEngine` no valida que embeddings tengan igual dimensión ni componentes finitos: el cálculo recorre la longitud de la query y puede producir NaN o ignorar componentes adicionales. Además, el campo `score` contiene distancia (1 - similitud), aunque el umbral se evalúa sobre similitud. `createIgnoreFilter()` lee los archivos `.understandignore` de `.ua` y raíz mediante `existsSync/readFileSync` sin comprobar enlaces simbólicos; la ruta de metadatos puede leer fuera del proyecto si el archivo es symlink. `ignore-generator` enumera directorios directos, por lo que no detecta automáticamente convenciones presentes solo en subdirectorios; conserva #421. `parsePluginConfig()` valida forma superficial, pero no tipos internos de `languages`/`options`, duplicados ni existencia de plugin en registry.
@@ -11088,22 +10914,19 @@ Se revisaron change-classifier, búsqueda por embeddings, filtro/generador de ex
 `staleness.ts` ejecuta Git mediante `execFile` (sin shell), acota timeout y buffer, excluye directorios de datos y calcula staged/unstaged/untracked y relación de commits; no se detectó hallazgo adicional en esta revisión. Las suites cubren los casos nominales y varios errores, pero no las brechas señaladas. No se ejecutaron pruebas; revisión estática.
 
 
-### A.24. Revisión de registros de lenguajes, frameworks y extractores 2026-12-23
-
+### A.24. Revisión de registros de lenguajes, frameworks y extractores
 Se revisaron los registros y schemas de lenguajes/frameworks, el registro de plugins y el contrato/helper común de extractores. `LanguageRegistry.register()` aplica `Map.set()` sin detectar colisiones de ID, extensión o filename; el último registro pasa a controlar el lookup. `getForFile()` extrae basename solo mediante `/`, por lo que rutas Windows recibidas en procesos POSIX no encuentran filename conventions. `FrameworkRegistry.detectFrameworks()` busca keywords por substring en contenido de manifiestos y usa el primer filename coincidente; falsos positivos por coincidencias parciales son posibles. `PluginRegistry.register()` admite nombres/idiomas duplicados y el último plugin controla `languageMap`, mientras `unregister(name)` retira la primera coincidencia y reconstruye el mapa.
 
 Los schemas base permiten extensiones/concepts/patrones vacíos y no fijan versión ABI de Tree-sitter; el schema estricto solo exige extensión o filename. `traverse()` es recursivo sin límite, asumiendo AST Tree-sitter acíclico; no incorpora protección de profundidad para entradas sintéticas. Los extractores exponen un contrato común mínimo sin diagnóstico o cobertura parcial. La revisión de configuración de los 42 lenguajes y 10 frameworks continúa pendiente; este corte cubre los registros y contratos compartidos, no valida individualmente cada patrón. No se ejecutaron pruebas.
 
 
-### A.25. Revisión del motor Tree-sitter y evidencia de símbolos 2026-12-23
-
+### A.25. Revisión del motor Tree-sitter y evidencia de símbolos
 Se revisaron la carga de gramáticas, extracción, scopes, evidencia y cobertura. `TreeSitterPlugin.init()` carga gramáticas en paralelo y registra los fallos con `debug`, dejando el lenguaje sin análisis estructural; no existe estado por gramática que distinga claramente no soportado, fallo de carga y parseo vacío en la API básica. Los métodos que crean `Tree` llaman `tree.delete()` después del extractor, no en `finally`; si un extractor lanza, el árbol no se libera. Los parsers se cachean por lenguaje y se reutilizan.
 
 La capa de evidencia por AST evita coincidencias textuales globales y marca superficies no cubiertas, pero `COVERAGE_LANGUAGES` se limita a JavaScript/TypeScript/TSX, Ruby, Python, Go, Rust y C++; no extiende el perfil a Java, Kotlin, PHP, Swift, Dart o C#. `symbol-scopes.test.ts` valida escenarios complejos de binding con grammar TypeScript solamente. La revisión confirma la necesidad de mantener separados «sin símbolos» y «evidencia insuficiente» (#80/#366 y hallazgos relacionados); no se ejecutaron pruebas ni se validó el ABI en runtime.
 
 
-### A.26. Revisión comparativa de los 13 extractores de lenguaje 2026-12-23
-
+### A.26. Revisión comparativa de los 13 extractores de lenguaje
 Se revisaron los 13 extractores y sus suites: C/C++, C#, Dart, Go, Java, Kotlin, PHP, Python, Ruby, Rust, Scala, Swift y TypeScript/JavaScript. La cobertura nominal de las suites varía entre 22 y 48 casos para la mayoría, pero la suite específica de TypeScript contiene únicamente tres pruebas (clase, abstract class y export), pese a que su extractor implementa también funciones, imports, exports y call graph. Esto deja una brecha de regresión relevante; se conserva el hallazgo #433 y se actualiza A.3.
 
 Los extractores comparten un modelo sintáctico, no una resolución semántica interarchivo. No expanden macros/preprocesador ni resuelven de forma general overloads, herencia, traits/interfaces, aliases, autoload, dispatch dinámico, imports condicionales o módulos externos. Se registran límites concretos por lenguaje en A.3: C++ qualifier de métodos, C# reducción de using, Go simplificación de receiver/export, Dart library directives, Python nested/dynamic semantics, Ruby metaprogramming, Rust macros/associated types, Scala givens/macros y Swift traversal recursivo. Estas limitaciones deben interpretarse como cobertura funcional del grafo, no como defectos automáticamente bloqueantes.
@@ -11111,8 +10934,7 @@ Los extractores comparten un modelo sintáctico, no una resolución semántica i
 Los tests Dart y Swift inicializan el runtime y cargan gramáticas WASM; ambos quedan pendientes de ejecución real en el tip auditado por la discrepancia de ABI/runtime documentada en #5. Los otros tests se inspeccionaron estáticamente; no se afirma ejecución. La suite de TypeScript es manifiestamente menor que el resto y no cubre las principales rutas del extractor.
 
 
-### A.27. Revisión de los registros de framework y catálogo de lenguajes 2026-12-23
-
+### A.27. Revisión de los registros de framework y catálogo de lenguajes
 Se contrastaron los 42 registros builtin de lenguaje y 10 frameworks. Los arrays de exportación/importación coinciden con las declaraciones inspeccionadas, sin duplicados aparentes en el catálogo. No se encontraron suites específicas bajo src/languages/ para verificar sistemáticamente el catálogo, la detección, los entry points o layer hints; la validación depende de consumidores superiores.
 
 Las definiciones son declarativas y la detección real depende del FrameworkRegistry ya revisado: keywords por substring sobre contenido de manifiestos y primer archivo coincidente. Términos como react, vue, nuxt, starlette y uvicorn pueden producir falsos positivos si no se valida dependencia directa/activa. Los entry points son convenciones parciales: Next.js omite app/page y route handlers; React omite variantes habituales como main.jsx; Rails depende de Gemfile; Spring limita clases de entrada Java y no contempla Kotlin; Vue no incluye configuración/entrypoint Nuxt. Los layer hints describen convenciones de directorios, no estructura verificada.
@@ -11120,34 +10942,29 @@ Las definiciones son declarativas y la detección real depende del FrameworkRegi
 No se elevan estas limitaciones a nuevos defectos de severidad por sí solas; se actualiza A.3 con el alcance y las superficies no cubiertas para evitar considerar los 52 archivos como verificados por la mera presencia de tipos TypeScript.
 
 
-### A.28. Revisión de configuraciones de lenguajes y formatos 2026-12-23 (parte 1)
-
+### A.28. Revisión de configuraciones de lenguajes y formatos (parte 1)
 Se inspeccionaron las configuraciones de lenguajes de código y formatos no-code. Se detectó que C reutiliza `tree-sitter-cpp` como gramática para `.c`/`.h` y no dispone de extractor C dedicado; Lua declara reconocimiento y conceptos pero no `treeSitter`, por lo que no ofrece extracción estructural de símbolos. Dart y Swift referencian correctamente los paquetes WASM locales, pero su análisis estructural queda condicionado por la compatibilidad runtime pendiente (#5).
 
 Las configs JSON Schema y Kubernetes contienen TODO explícito: no tienen extensión/filename propios ni detección por contenido, por lo que los archivos se clasifican como JSON/YAML genérico. Varias listas de `entryPoints` no cubren todas las variantes admitidas en `filenames` (Docker Compose `.yaml`, Makefile GNU/lowercase, OpenAPI JSON); GitHub Actions solo declara `.yml` en filePatterns. Env mantiene una lista de filenames cerrada que no cubre todos los sufijos habituales `.env.*`. Se registran estas discrepancias en A.3 como límites de clasificación/heurística; no se les atribuye impacto de seguridad sin evidencia.
 
 
-### A.29. Revisión de configuraciones restantes de lenguajes 2026-12-23 (parte 2)
-
+### A.29. Revisión de configuraciones restantes de lenguajes (parte 2)
 Se completó una segunda pasada sobre configuraciones de Java, JavaScript, Kotlin, Python, TypeScript, PowerShell, Protobuf, Shell, SQL, Terraform, TOML, XML y YAML. Los registros sin `treeSitter` reconocen extensiones y conceptos, pero no implican extracción AST: PowerShell, Protobuf, Shell, SQL, Terraform, TOML y XML no declaran grammar en sus configs. Esto debe distinguirse de soporte de lenguaje para clasificación/knowledge y soporte de extracción estructural.
 
 Las configs TypeScript/JavaScript declaran grammars, pero los entry points y patrones de test son convenciones incompletas. Kotlin clasifica `.kts` como Kotlin general, incluyendo build scripts. YAML y JSON no tienen reclasificación por contenido para Kubernetes, Docker Compose y JSON Schema; estos últimos dos configs tienen TODO explícito. Los patrones de entrada y test de Java/Python/TypeScript son heurísticos, no descubrimiento exhaustivo. No se crean nuevos hallazgos por cada omisión aislada; se actualizan descripciones en A.3 y se mantienen referencias #433 y otras previas donde corresponden.
 
 
-### A.30. Reconciliación de referencias del extractor Figma 2026-12-23
-
+### A.30. Reconciliación de referencias del extractor Figma
 La relectura de `parse/tokens.ts` confirma el defecto canónico #85: `slug()` elimina todo carácter fuera de `[a-z0-9]` y `extractTokens()` deduplica por el ID derivado del slug. Dos estilos distintos pueden converger en el mismo ID (incluidos nombres no ASCII que producen slug vacío), fusionando nodos y relaciones. La suite `tokens.test.ts` cubre la resolución de claves y estilos anidados, pero no colisiones ni nombres multilingües. La referencia #14 se retiró por duplicación exacta de #85; se corrige A.3 para citar solo el registro activo y no reabrir un duplicado.
 
 
-### A.31. Revisión directa de parsers no-code de Core 2026-12-23
-
+### A.31. Revisión directa de parsers no-code de Core
 Se relevaron los 12 parsers registrados por `registerAllParsers`. La implementación es deliberadamente heurística, no un parser completo de cada gramática. Los riesgos transversales más relevantes son el conteo de llaves sin lexical awareness en GraphQL/Protobuf/Terraform/Shell, regex sobre SQL/Markdown/Makefile, y la resolución de líneas YAML/JSON mediante escáneres propios. Se conservan las limitaciones explícitas de alcance y los hallazgos existentes (#70, #74, #204, #205, #215, #374, #377, #391); no se crean hallazgos duplicados sin demostrar impacto adicional.
 
 Se detectaron límites concretos para casos de entrada: `FROM --platform=...` no encaja en el parser Dockerfile; shell no interpreta heredocs y se registra también como parser de Jenkinsfile aunque el DSL sea Groovy; GraphQL y Protobuf no ignoran comentarios/strings al buscar cierres; Terraform tampoco maneja lexicalmente strings/heredocs; Markdown no cubre paréntesis anidados en destinos de enlaces; YAML puede localizar una clave repetida en la primera aparición y asignar rangos de línea incorrectos. Estas observaciones quedan trazadas en A.3.
 
 
-### A.32. Revisión de disparadores y cobertura efectiva de CI 2026-12-23
-
+### A.32. Revisión de disparadores y cobertura efectiva de CI
 La inspección directa de `.github/workflows/ci.yml` confirma dos eventos: `pull_request` sin filtro de ramas y `push` limitado a `main`. No hay `workflow_dispatch`, `schedule` ni `push` para ramas QA. En consecuencia, un push directo a `qa/close-ai-provider-quota-campaign` no dispara este workflow; la cobertura requiere un PR abierto. La consulta histórica ya documentada no encontró ejecuciones asociadas a la rama ni al commit auditado y tampoco una PR abierta para la rama. Esto no demuestra que el workflow esté fallando: significa que el tip auditado no dispone de evidencia CI asociada.
 
 Cuando se dispara por PR, el workflow instala ambas workspaces, ejecuta lint/Markdown, pruebas de datos demo, build y tests Core, suites del plugin, tests Python y empaquetado MCP/Viewer en matriz Ubuntu/Windows y Node 22/24/26. No incluye un validador independiente para los módulos WASM ni una prueba aislada de instalación/consumo de todos los tarballs publicados. Se mantiene la clasificación de brecha de evidencia CI (#436) y los controles de permisos/fijación de Actions (#7); no se añade hallazgo duplicado.
@@ -11155,8 +10972,7 @@ Cuando se dispara por PR, el workflow instala ambas workspaces, ejecuta lint/Mar
 La matriz A.3 conserva 609 filas y 18 «Sí». No se ejecutó el workflow ni se modificó configuración de CI.
 
 
-### A.33. Inventario de licencias de terceros y teardown de pruebas WASM 2026-12-23
-
+### A.33. Inventario de licencias de terceros y teardown de pruebas WASM
 Se consultó el árbol Git recursivo completo de la rama: 609 blobs, todos representados en A.3. La búsqueda por nombres de archivo `LICENSE`, `LICENCE`, `NOTICE`, `COPYRIGHT`, `THIRD-PARTY` y variantes devuelve únicamente la licencia raíz, las licencias de los paquetes del plugin y las de Core/MCP/Viewer. No existe archivo de licencia/aviso en `homepage`, `homepage/public` ni junto a las fuentes WOFF2. Por ello, los seis WOFF2 con metadatos OFL siguen sin evidencia de redistribución del aviso exigido en el árbol; los dos Mazzard H siguen sin licencia Webfont verificable. Esta búsqueda no prueba que no exista una licencia o adquisición externa al repositorio. Se mantienen #440 y #441, sin afirmar infracción.
 
 Los paquetes WASM sí incluyen textos LICENSE en su propio subárbol. Swift incluye MIT con copyright de alex-pinkus y manifiesto MIT. Dart incluye texto MIT con copyright UserNobody14 y README enlazándolo, pero BUILD advierte que el manifiesto del paquete upstream declara ISC; la discrepancia de procedencia no queda resuelta por incluir el texto MIT. Se mantiene la reserva documental #326.
@@ -11166,9 +10982,8 @@ En la suite Dart se verificaron 46 pares explícitos de liberación `tree.delete
 **Matriz A.3:** se mantienen 609 filas y 18 «Sí». La inspección del inventario de licencias refuerza los pendientes; no hay evidencia para cerrar ninguno.
 
 
-### A.34. Revisión del ejecutable MCP, snapshots remotos y detección de cambios 2026-12-23
-
-**Arranque MCP.** El manifiesto de `packages/mcp` declara `@modelcontextprotocol/server@2.6.0`; el binario `bin/understand-anything-mcp.mjs` importa módulos desde `@modelcontextprotocol/sdk/server/mcp.js` y `@modelcontextprotocol/sdk/server/stdio.js`. Además, termina invocando `serveStdio(() => createServer())`, sin import ni definición local visible de `serveStdio`. El manifiesto no declara `@modelcontextprotocol/sdk` directamente. El workflow empaqueta MCP, pero no ejecuta el tarball instalado en un consumidor limpio. Se confirma la incoherencia de dependencia/import y el símbolo no resuelto; se mantiene el bloqueo de arranque registrado (#5), sin ejecutar el servidor.
+### A.34. Revisión del ejecutable MCP, snapshots remotos y detección de cambios
+**Arranque MCP.** La revisión del tip actual confirma que `packages/mcp` declara `@modelcontextprotocol/server@2.6.0` y que `bin/understand-anything-mcp.mjs` importa `McpServer` desde el paquete nuevo y `serveStdio` desde su subpath `/stdio`; la migración aplicada en `e2b95d1` corrige la referencia al SDK anterior y el símbolo no resuelto descritos en cortes previos. La inspección estática no demuestra el arranque del proceso ni una sesión JSON-RPC desde el tarball. Esa brecha de validación queda consolidada en #472; no se afirma que el servidor falle sin una ejecución que lo reproduzca.
 
 **Snapshot de generaciones.** `writeRemoteGenerationSnapshot` vuelve a serializar el objeto del grafo con indentación de dos espacios y LF. La única prueba crea el hash usando exactamente esa misma serialización y luego comprueba la salida del helper. No prueba formatos JSON equivalentes pero con bytes distintos (compacto, CRLF, espacios finales), ni demuestra que el objeto parseado conserve los bytes cubiertos por el SHA-256 del documento original. La prueba no refuta el riesgo #452; se mantiene.
 
@@ -11177,8 +10992,7 @@ En la suite Dart se verificaron 46 pares explícitos de liberación `tree.delete
 **Matriz A.3:** se actualizan las seis filas MCP correspondientes con evidencia directa. La matriz conserva 609 filas y 18 «Sí»; las nuevas observaciones no cambian el estado de pendientes existentes. No se ejecutaron pruebas ni se modificó código de producto.
 
 
-### A.35. Revisión complementaria de Dashboard y Viewer 2026-12-23
-
+### A.35. Revisión complementaria de Dashboard y Viewer
 Se reexaminaron directamente el store de Dashboard, las vistas estructural y de dominio, el cálculo de contenedores, filtros, helpers de layout, exportación y el servidor Viewer, contrastando implementación y pruebas relevantes.
 
 **Dashboard y layouts.** El store mantiene índices separados para navegación (primera capa) y pertenencia (todas las capas), evitando que el filtro multi-layer herede accidentalmente la semántica first-match. Los cambios de capa/proyección/filtros invalidan caches de contenedores y foco pendiente. En Stage 2, cada contenedor captura su propio error; el guard descarta resultados de una ejecución sustituida y se exige posición para cada hijo devuelto. `applyElkLayout` relanza en modo estricto y en modo normal produce fallback vacío acompañado de issue fatal; las métricas DEV se emiten desde finally. Se mantienen las referencias previas #62 (estado de tour/layout), #66 (exportación y posiciones relativas) y #53 (mensajes de exportación); esta pasada no acredita una regresión nueva independiente.
@@ -11190,8 +11004,7 @@ Se reexaminaron directamente el store de Dashboard, las vistas estructural y de 
 **Matriz A.3.** Se actualizan 13 filas con evidencia directa de este bloque; se conservan las 609 filas y los 18 «Sí». No se añade hallazgo nuevo ni se cierra un pendiente por falta de evidencia suficiente.
 
 
-### A.36. Revisión de generación, release y builders del plugin 2026-12-23
-
+### A.36. Revisión de generación, release y builders del plugin
 Se inspeccionaron los scripts de generación/publicación del grafo, utilidades de auditoría de imports, el flujo de staging de paquetes, validación de tarballs, ejecución multiplataforma de comandos, builders de contexto/diff/onboarding y el constructor de grafo.
 
 **Generación.** `generate-graph.mjs` acepta únicamente flags conocidos, comprueba que el commit solicitado coincide con HEAD, recorre entradas Dirent sin seguir enlaces simbólicos, aplica ignore filter y valida el grafo antes de escribir el destino configurado. `publish-graph.mjs` publica la generación antes de calcular el diff overlay; si el `git diff` posterior falla, el puntero latest puede haber cambiado sin que se escriba el overlay. La poda y el parseo permisivo de retención ya están registrados en #449; metadatos de analyzer y límite de Contents API permanecen en #444 y #446. Se mantiene el registro existente, sin crear un número duplicado.
@@ -11203,3 +11016,20 @@ Se inspeccionaron los scripts de generación/publicación del grafo, utilidades 
 **Pruebas.** El test de worktree crea repositorio y worktree temporales, usa `afterAll` para cleanup y omite escenarios dependientes de Bash/Windows cuando el entorno no corresponde. No se ejecutaron tests.
 
 **Matriz A.3.** Se actualizan 12 filas; se conservan 609 filas y 18 «Sí». Sin cambios de producto, sin ejecución de release y sin publicación.
+
+### A.37. Reconciliación estructural y hallazgos complementarios
+Se consolidaron las evaluaciones temáticas previas en una única sección 4 y se trasladaron la priorización, el plan de validación y las limitaciones a las secciones 5–7. El registro único de hallazgos pasó de la sección 17 a la sección 8. Las acciones detalladas permanecen en cada hallazgo; la evaluación consolidada conserva síntesis y referencias, sin duplicar bloques de remediación.
+
+Se corrigieron las referencias de MCP que todavía describían como incompleta la migración al SDK v2. El código actual del tip auditado ya importa `McpServer` y `serveStdio` desde `@modelcontextprotocol/server`; permanecen los defectos de cierre por señales y observabilidad del transporte (#19 y #20), y la falta de prueba de consumidor limpio se registra por separado en #472.
+
+Se añadieron tres registros tras inspección directa: #471, validación ausente de `qualifiedName` y `parentQualifiedName` en Core y Skill; #472, ausencia de instalación e invocación de los seis paquetes publicados desde un consumidor limpio; y #473, omisión de `UA-VAL-004` en el índice de ingeniería. Se verificó que ninguno duplica un hallazgo activo anterior.
+
+La numeración del catálogo es consecutiva de #1 a #473, sin huecos ni duplicados. La matriz A.3 conserva 609 rutas únicas y su estado actual registra 607 archivos sin revisión adicional pendiente y dos módulos WASM con validación semántica pendiente. No se modificó código de producto ni se ejecutaron pruebas o workflows durante esta reconciliación.
+
+
+### A.38. Limpieza de referencias redundantes en la evaluación consolidada
+Se retiraron de la evaluación ejecutiva y de la síntesis del dominio Tree-sitter WASM las enumeraciones de IDs que duplicaban el catálogo de hallazgos. Las referencias puntuales de A.21 y A.25 se conservan porque documentan la revalidación concreta de hallazgos durante inspecciones posteriores; no forman parte de la evaluación consolidada ni sustituyen el catálogo canónico. No se modificó código de producto ni se ejecutaron pruebas.
+
+
+### A.39. Normalización de referencias en las secciones ejecutivas y de evaluación
+Se revisaron las secciones 3, 4, 6 y 7 y se retiraron las referencias numéricas al catálogo que repetían la trazabilidad sin aportar explicación técnica. Las descripciones conservan el defecto, el estado y la limitación de evidencia. Los IDs se mantienen en la tabla de priorización de la sección 5 y en el catálogo canónico de la sección 8; el anexo A conserva referencias cruzadas cuando documentan revalidaciones históricas concretas.
