@@ -449,7 +449,6 @@ Los bloqueos prioritarios incluyen la migración incompleta del servidor MCP, la
 
 El estado `in-progress` se mantiene deliberadamente: la auditoría y la validación de remediaciones no están cerradas. Cualquier cambio posterior debe actualizar este informe con el SHA examinado y evidencia reproducible, sin convertir hallazgos pendientes en resultados exitosos por inferencia.
 
-
 ## 17. Hallazgos
 
 ### 1. Revisión complementaria: licencias de paquetes WASM
@@ -487,8 +486,6 @@ Por tanto, que un tarball pase las comprobaciones estructurales no demuestra que
 3. Incorporar al staging una comprobación explícita de metadatos y archivos de licencia, sin sustituir la aprobación legal por una validación automática.
 4. Mantener ambos paquetes bloqueados para publicación hasta registrar la evidencia de aprobación correspondiente.
 
-
-
 ### 2. Reproducibilidad de la reconstrucción WASM Dart
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `2ce5031bbd8c9b4e10798ef60b1c1e5e1b4fa4fb`.
@@ -510,8 +507,6 @@ El procedimiento Dart puede cambiar de resultado si cambia la versión publicada
 3. Registrar SHA-256 del WASM generado y contrastarlo con el artefacto versionado.
 4. Documentar los pasos y entorno necesarios para reconstruirlo de forma determinista.
 5. Añadir una verificación reproducible o una evidencia de build que permita detectar cambios no intencionados del binario.
-
-
 
 ### 3. Pin de pnpm sin hash de integridad
 
@@ -536,8 +531,6 @@ Por tanto, el staging comprueba que ambos workspaces declaren la misma versión 
 3. Modificar el staging para rechazar manifiestos sin hash cuando esa política esté activa y validar el valor esperado, no solo la igualdad de cadenas.
 4. Alinear `UA-ARC-005` y los mensajes de error con el control que realmente se aplique.
 5. Añadir una prueba negativa que demuestre que el staging rechaza un manifiesto sin hash o con un hash incorrecto.
-
-
 
 ### 4. Sanitización incompleta de rutas externas
 
@@ -565,8 +558,6 @@ El sanitizador se utiliza tanto desde `saveGraph()` como desde `saveDomainGraph(
 4. Aplicar la misma comprobación de contención en `Viewer.serveGraphJson()`, `Dashboard.createDataEndpointsMiddleware()` y ambos `normalizeGraphPath()`.
 5. Verificar el comportamiento en `saveGraph()`, `saveDomainGraph()` y las respuestas JSON del Viewer.
 
-
-
 ### 5. Persistencia no simétrica del grafo de dominio
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1c02a7b1134662c5d6aa5565f53e9c0ee5adc5bf`.
@@ -590,8 +581,6 @@ La suite `domain-persistence.test.ts` cubre el guardado y lectura de un grafo v�
 5. Confirmar si el contrato de dominio requiere reglas adicionales a `KnowledgeGraphSchema`; no asumir que la validación genérica sustituye reglas de dominio específicas.
 6. Evaluar si `saveMeta()`, `saveFingerprints()` y `saveConfig()` requieren garantías equivalentes; la escritura inicial de fingerprints se analiza por separado en el hallazgo #15.
 
-
-
 ### 6. Aislamiento de sidecars entre proyectos en Dashboard
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `6f15f6961901a854eae30f766189d3400fafb0b5`. El alcance de este hallazgo es el servidor de desarrollo Vite; el Viewer empaquetado usa un único `graphDir` y no aplica ese fallback entre raíces.
@@ -610,8 +599,6 @@ El endpoint `/code-lessons.json` ya evita este problema: resuelve el archivo exc
 2. Mantener las raíces de fallback sólo para localizar el grafo principal, no para completar sidecars de otro proyecto.
 3. Añadir pruebas con dos proyectos y sidecars distintos para cada endpoint.
 4. Verificar que la ausencia de un sidecar en el proyecto seleccionado produzca el resultado opcional/404/default correspondiente, nunca contenido del proyecto alternativo.
-
-
 
 ### 7. Permisos y fijación de acciones en GitHub Actions
 
@@ -640,8 +627,6 @@ Los workflows examinados referencian acciones mediante tags como `actions/checko
 4. Fijar las acciones de terceros a SHA completo y conservar el tag/versión en un comentario para mantenimiento.
 5. Revisar que los jobs que procesan eventos externos no reciban secretos ni permisos que no necesiten.
 
-
-
 ### 8. Requisito Node.js del workspace raíz
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `965c441b9bd767bdc6dd24805468b59679badf82`.
@@ -660,8 +645,6 @@ La ausencia de `engines.node` en la raíz permite que el workspace principal se 
 2. Declararlo en `package.json` raíz y alinear el requisito con el workspace del plugin.
 3. Añadir una validación temprana que rechace runtimes inferiores al mínimo.
 4. Alinear READMEs y comandos de instalación con los requisitos efectivos de cada paquete.
-
-
 
 ### 9. Los endpoints de vista previa siguen enlaces simbólicos fuera del proyecto
 
@@ -713,8 +696,6 @@ Si una rama tiene aplicaciones autorizadas para descartar revisiones, el `PUT` p
 3. Verificar que el payload enviado a GitHub conserva todas las propiedades existentes no relacionadas con `lock_branch`.
 4. Revisar también los demás campos del objeto de protección contra el esquema de la API antes de actualizar.
 
-
-
 ### 11. Consumo elevado de la cuota REST en consultas remotas
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `626416a2b50b5e40ec9731e7a24ded7fd0c15876`.
@@ -741,8 +722,6 @@ Los errores HTTP se convierten en errores genéricos de lectura/listado. No se o
 5. Leer y respetar `x-ratelimit-remaining`, `x-ratelimit-reset` y `retry-after`; no reintentar inmediatamente ante 403/429.
 6. Documentar el uso opcional de `UA_GRAPH_READ_TOKEN` para consumidores públicos con uso frecuente, sin convertirlo en requisito para repositorios públicos.
 
-
-
 ### 12. Las comparaciones de grafos colapsan identidades por claves concatenadas con delimitadores
 
 **Archivos:** `packages/core/src/generations/index.ts`, `compareGenerations()`; `packages/core/src/generations/remote.ts`, `comparePublishedGenerations()`; `scripts/compare-knowledge-graphs.mjs`, `nodeKey()` y `edgeKey()`; `packages/viewer/bin/viewer.mjs`, `compareGenerationGraphs()`.
@@ -766,6 +745,7 @@ Las pruebas de generaciones no incluyen aristas paralelas con metadatos diferent
 5. Añadir pruebas para duplicados idénticos, duplicados con metadatos distintos y tuplas diferentes que colisionan con `|` en IDs, rutas y nombres cualificados.
 
 **Referencias de implementación:** `packages/core/src/generations/index.ts` y `remote.ts`, mapas de aristas en `compareGenerations()`/`comparePublishedGenerations()`; `scripts/compare-knowledge-graphs.mjs`, `nodeKey()` y `edgeKey()`; `packages/viewer/bin/viewer.mjs`, `compareGenerationGraphs()`; `packages/core/src/schema.ts`, `GraphEdgeSchema`; `infrastructure/qa/graph-comparison.test.mjs` y `packages/viewer/tests/test_viewer.test.mjs`, sin casos de colisión por separadores ni aristas paralelas. No se ejecutaron pruebas durante esta auditoría.
+
 ### 13. El validador no exige unicidad ni contenido de IDs de nodos
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `20850a676a0d6ce9a965ca75dca44dbf186d10a5`.
@@ -784,8 +764,6 @@ Los consumidores que indexan nodos por ID o construyen mapas pueden sobrescribir
 2. No conservar silenciosamente varios nodos con la misma identidad ni aceptar referencias vacías como identidad válida.
 3. Añadir pruebas con IDs vacíos, duplicados y contenido diferente, además de referencias y capas que apunten a esos IDs.
 4. Verificar el comportamiento en persistencia, carga, comparación de generaciones y consumidores MCP/Viewer.
-
-
 
 ### 14. Colisiones de IDs en tokens Figma
 
@@ -807,9 +785,6 @@ La suite `figma/__tests__/tokens.test.ts` cubre el puente entre IDs locales y cl
 2. Si se requiere un ID legible, combinar un slug con un sufijo derivado de la clave estable.
 3. Añadir pruebas para `A B` frente a `A-B`, nombres no latinos, nombres sólo con símbolos y estilos de igual nombre en categorías distintas.
 4. Comprobar que cada clave publicada produce exactamente un nodo y que las relaciones `uses_token` apuntan al token correcto.
-
-
-
 
 ### 15. Escritura no atómica de fingerprints puede bloquear el análisis incremental
 
@@ -833,7 +808,6 @@ La ruta de finalización incremental aplica escrituras atómicas al actualizar f
 4. Añadir una prueba de integración que verifique el comportamiento de `prepare-incremental.mjs` cuando la línea base está corrupta y documente el procedimiento de recuperación.
 5. Mantener la lectura estricta en el flujo incremental o definir una recuperación explícita que no avance el baseline con datos incompletos.
 
-
 ### 16. El hook de actualización automática oculta metadatos corruptos
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `3abe10c36a36c14e12b85e991987c0b8d6159f9a`.
@@ -852,7 +826,6 @@ La suite `tests/hooks/session-start-stale-check.test.mjs` comprueba metadatos au
 2. Ante metadatos inválidos, emitir un diagnóstico no intrusivo o activar una ruta segura de comprobación/reconstrucción, sin inventar un commit base.
 3. Añadir pruebas para JSON malformado, objeto vacío y ausencia de `gitCommitHash`, con `autoUpdate: true` y grafo existente.
 4. Alinear el comportamiento del hook con la política de fallback de `/understand` cuando no existe una línea base utilizable.
-
 
 ### 17. Condición de carrera en la creación de dashboards remotos
 
@@ -884,7 +857,6 @@ Las pruebas MCP identificadas para snapshots remotos verifican serialización y 
 4. Añadir pruebas con dos invocaciones concurrentes para la misma generación y para la misma sesión local.
 5. Verificar que sólo se crea un proceso Viewer por clave, que todas las llamadas reciben la misma URL y que todos los directorios temporales se eliminan al cerrar o fallar la sesión.
 
-
 ### 18. Los procesos Viewer que fallan al arrancar permanecen retenidos en el registro de sesiones
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `67df17b652b6c76ae1a113372fc4fe8da078ac78`.
@@ -905,7 +877,6 @@ No se ha reproducido el escenario ni se ha ejecutado una prueba que fuerce un er
 2. Asegurar que el error de arranque también elimina cualquier entrada de `dashboards` asociada al mismo proceso, si ya existiera.
 3. Añadir una prueba que simule un error de creación de `spawn()`, compruebe el rechazo de `startDashboard()` y verifique que el proceso deja de estar registrado.
 4. Añadir una prueba de regresión que confirme que los procesos Viewer iniciados siguen eliminándose del conjunto al cerrar normalmente.
-
 
 ### 19. El cierre por señales omite el cierre ordenado del servidor MCP y del transporte stdio
 
@@ -954,7 +925,6 @@ El entrypoint sí envía el mensaje de disponibilidad a `console.error`, por lo 
 
 **Referencias del SDK:** [Opciones de serveStdio](https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/serveStdio.html), [implementación de stdio en v2.6.0](https://github.com/modelcontextprotocol/typescript-sdk/blob/v2.6.0/packages/server/src/server/stdio.ts) y [notas de versión 2.6.0](https://github.com/modelcontextprotocol/typescript-sdk/blob/v2.6.0/packages/server/CHANGELOG.md).
 
-
 ### 21. Las respuestas de herramientas MCP no tienen límite de tamaño
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e376f2d21cd2d14287013772ee67876eb96b7e96`.
@@ -987,7 +957,6 @@ Las pruebas existentes de Skill verifican el contenido y los casos funcionales c
 
 **Referencias de implementación:** `packages/mcp/bin/understand-anything-mcp.mjs`, `packages/core/src/generations/index.ts`, `src/context-builder.ts`, `src/explain-builder.ts`, `src/diff-analyzer.ts` y `src/onboard-builder.ts`.
 
-
 ### 22. Las peticiones de frescura abortadas no cancelan los procesos Git del servidor
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `895a4ce699e03b7a5b998a7dd153d95801419a04`.
@@ -1011,7 +980,6 @@ Las pruebas de `startFreshnessRefresh()` verifican que se aborta la señal del c
 5. Mantener el timeout actual como protección independiente frente a comandos Git que no finalicen.
 
 **Referencias de implementación:** `packages/dashboard/src/freshness.ts`, `packages/dashboard/vite.config.ts`, `packages/viewer/bin/viewer.mjs` y `packages/core/src/staleness.ts`.
-
 
 ### 23. El visor Markdown carga imágenes externas automáticamente
 
@@ -1038,7 +1006,6 @@ No se identificó una prueba específica de `CodeViewer` que compruebe que imág
 
 **Referencias de implementación:** `packages/dashboard/src/components/CodeViewer.tsx`, funciones `MarkdownView` y `LessonMarkdown`; `packages/dashboard/package.json` (dependencias `react-markdown` y `remark-gfm`).
 
-
 ### 24. Los endpoints protegidos no impiden el almacenamiento en caché HTTP de los datos del proyecto
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e0b2629649432e63192a14281d181e2bfd8a624b`.
@@ -1064,7 +1031,6 @@ Las pruebas del Viewer verifican explícitamente `Cache-Control: no-store` para 
 4. Evaluar si las respuestas HTML y los demás recursos del Viewer requieren una política explícita adicional de caché, sin confundirla con la protección de los datos de proyecto.
 
 **Referencias de implementación:** `packages/viewer/bin/viewer.mjs`, función `createServer()`; `packages/dashboard/vite.config.ts`, funciones `createDashboardDataMiddleware()` y `createDataEndpointsMiddleware()`; `packages/viewer/tests/test_viewer.test.mjs`.
-
 
 ### 25. La agrupación por carpetas puede generar IDs de contenedor duplicados
 
@@ -1155,8 +1121,6 @@ Las pruebas existentes de `store.functions.test.ts` verifican que varias transic
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acción `setFocusNode()`; `packages/dashboard/src/components/NodeInfo.tsx`, botón `Focus/Unfocus` y resolución del nodo desde `selectedNodeId`; `packages/dashboard/src/components/GraphView.tsx`, filtrado de vecindario y expansión por `focusNodeId`; `packages/dashboard/src/store.functions.test.ts`.
 
-
-
 ### 29. Los resultados de búsqueda de nodos sin capa no se pueden localizar en el canvas
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c6ba023e1dd2874ee405d52e70de820e164f72b7`.
@@ -1201,7 +1165,6 @@ La proyección del Dashboard aplica `filterKnowledgeGraph()`, cuya función `mat
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, inicialización de `SearchEngine`, acciones `setSearchQuery()`, `setSearchMode()` y `navigateToNodeInLayer()`; `packages/dashboard/src/components/SearchBar.tsx`, función `handleResultClick()`; `packages/dashboard/src/utils/graphFilters.ts`, funciones `matchesNodeFilters()` y `filterKnowledgeGraph()`; `packages/dashboard/src/components/GraphView.tsx`, construcción de la proyección Overview; `packages/dashboard/src/__tests__/store-navigation.test.ts`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
 
-
 ### 31. La búsqueda estructural no navega en la vista de dominio
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `bdcf0fb6b32d63bfd488b50fc2e6d79fe71d1fc3`.
@@ -1224,7 +1187,6 @@ Las pruebas de `components/__tests__/SearchBar.test.ts` verifican que el resulta
 4. Añadir una prueba de integración que cubra el flujo completo desde el buscador hasta el canvas y el panel lateral en ambos modos.
 
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje global de `SearchBar` y selección de vistas; `packages/dashboard/src/components/SearchBar.tsx`, fuentes de nodos y `handleResultClick()`; `packages/dashboard/src/store.ts`, acciones `setGraph()`, `navigateToNodeInLayer()` y `setViewMode()`; `packages/dashboard/src/components/DomainGraphView.tsx`, construcción del grafo de dominio; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
-
 
 ### 32. El historial de navegación mezcla nodos de los grafos estructural y de dominio
 
@@ -8495,7 +8457,7 @@ El endpoint de imágenes devuelve un mapa que puede omitir IDs que no se pudiero
 2. Registrar por separado los IDs fallidos para permitir reintentos, sin conservar como válida una URL cuya expiración ya se conoce.
 3. Añadir pruebas para respuesta completa, parcial y con todos los valores null; verificar que ninguna pantalla conserva una URL anterior cuando no pudo renovarse.
 
-**Referencias de implementación:** packages/core/src/figma/thumbnails.ts, applyScreenThumbnails() omite nodos sin URL y no limpia thumbnailUrl; skills/understand-figma/figma-scan.mjs, refreshThumbnailsInPlace() sólo persiste el grafo cuando updated > 0; packages/core/src/figma/source/api-source.ts, renderImages() declara Record<string, string> aunque Figma permite valores null; documentación oficial del endpoint GET /v1/images/:key: https://developers.figma.com/docs/rest-api/file-endpoints/ (el mapa incluye todos los nodeId solicitados y puede asignar null a los que fallan). No se ejecutaron pruebas durante esta auditoría.
+**Referencias de implementación:** packages/core/src/figma/thumbnails.ts, applyScreenThumbnails() omite nodos sin URL y no limpia thumbnailUrl; skills/understand-figma/figma-scan.mjs, refreshThumbnailsInPlace() sólo persiste el grafo cuando updated > 0; packages/core/src/figma/source/api-source.ts, renderImages() declara Record<string, string> aunque Figma permite valores null; documentación oficial del endpoint GET /v1/images/:key: <https://developers.figma.com/docs/rest-api/file-endpoints/> (el mapa incluye todos los nodeId solicitados y puede asignar null a los que fallan). No se ejecutaron pruebas durante esta auditoría.
 
 
 ### 379. figma-scan renueva thumbnails en cada ejecución UP_TO_DATE aunque Figma indica una vigencia de 30 días
@@ -8519,7 +8481,7 @@ No se identificó una prueba que compruebe que una ejecución UP_TO_DATE recient
 3. Añadir pruebas que simulen thumbnails recientes y antiguos, verificando que sólo los antiguos activan GET /v1/images/:key.
 4. Manejar 429 y Retry-After en la renovación, preservando el grafo existente sin convertir una limitación de cuota en una pérdida de datos.
 
-**Referencias de implementación:** skills/understand-figma/figma-scan.mjs, llamada incondicional a refreshThumbnailsInPlace() en UP_TO_DATE; packages/core/src/figma/thumbnails.ts, comentario de expiración «a few hours»; documentación oficial Figma File endpoints: https://developers.figma.com/docs/rest-api/file-endpoints/ (assets expiran tras 30 días); Figma Rate Limits: https://developers.figma.com/docs/rest-api/rate-limits/ (GET image pertenece a Tier 1 y tiene límites por plan/asiento). No se ejecutaron pruebas durante esta auditoría.
+**Referencias de implementación:** skills/understand-figma/figma-scan.mjs, llamada incondicional a refreshThumbnailsInPlace() en UP_TO_DATE; packages/core/src/figma/thumbnails.ts, comentario de expiración «a few hours»; documentación oficial Figma File endpoints: <https://developers.figma.com/docs/rest-api/file-endpoints/> (assets expiran tras 30 días); Figma Rate Limits: <https://developers.figma.com/docs/rest-api/rate-limits/> (GET image pertenece a Tier 1 y tiene límites por plan/asiento). No se ejecutaron pruebas durante esta auditoría.
 
 
 ### 380. FigmaApiSource no interpreta Retry-After ni reintenta respuestas 429
@@ -8543,7 +8505,7 @@ No se identificó una prueba que simule una respuesta 429 con Retry-After y veri
 3. Si se agotan los intentos, propagar un error tipado que indique endpoint, status y tiempo de espera recomendado, sin incluir FIGMA_TOKEN.
 4. Añadir pruebas con respuestas 429 repetidas, éxito tras Retry-After y agotamiento del presupuesto de reintentos.
 
-**Referencias de implementación:** packages/core/src/figma/source/api-source.ts, get() sólo comprueba res.ok y lanza Error genérico; documentación oficial Figma Rate Limits: https://developers.figma.com/docs/rest-api/rate-limits/ (respuesta 429 con Retry-After y recomendación de reintento tras el intervalo). No se ejecutaron pruebas durante esta auditoría.
+**Referencias de implementación:** packages/core/src/figma/source/api-source.ts, get() sólo comprueba res.ok y lanza Error genérico; documentación oficial Figma Rate Limits: <https://developers.figma.com/docs/rest-api/rate-limits/> (respuesta 429 con Retry-After y recomendación de reintento tras el intervalo). No se ejecutaron pruebas durante esta auditoría.
 
 
 ### 381. La extracción de tokens Figma afirma incluir variables pero sólo consulta estilos publicados
@@ -8565,7 +8527,7 @@ No se identificó una prueba que compruebe la extracción de variables ni una pr
 3. Si el alcance actual es deliberadamente sólo estilos, corregir el comentario y la documentación para no prometer variables.
 4. Añadir fixtures de variables con alias y múltiples modos, además de un caso de token sin permisos.
 
-**Referencias de implementación:** packages/core/src/figma/parse/tokens.ts, comentario de estilos/variables pero lectura exclusiva de styles.meta.styles; packages/core/src/figma/source/api-source.ts, fetchStyles() consulta GET /v1/files/:key/styles y no implementa variables; documentación oficial Figma Variables: https://developers.figma.com/docs/rest-api/variables/ (endpoints de variables y requisitos Enterprise Full seat/file_variables:read). No se ejecutaron pruebas durante esta auditoría.
+**Referencias de implementación:** packages/core/src/figma/parse/tokens.ts, comentario de estilos/variables pero lectura exclusiva de styles.meta.styles; packages/core/src/figma/source/api-source.ts, fetchStyles() consulta GET /v1/files/:key/styles y no implementa variables; documentación oficial Figma Variables: <https://developers.figma.com/docs/rest-api/variables/> (endpoints de variables y requisitos Enterprise Full seat/file_variables:read). No se ejecutaron pruebas durante esta auditoría.
 
 
 ### 382. GoExtractor omite exportaciones cuyos identificadores comienzan con mayúsculas Unicode
@@ -11241,5 +11203,3 @@ Se inspeccionaron los scripts de generación/publicación del grafo, utilidades 
 **Pruebas.** El test de worktree crea repositorio y worktree temporales, usa `afterAll` para cleanup y omite escenarios dependientes de Bash/Windows cuando el entorno no corresponde. No se ejecutaron tests.
 
 **Matriz A.3.** Se actualizan 12 filas; se conservan 609 filas y 18 «Sí». Sin cambios de producto, sin ejecución de release y sin publicación.
-
-

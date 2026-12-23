@@ -58,7 +58,7 @@
     "@understand-anything/tree-sitter-swift-wasm": "workspace:*",
     "fuse.js": "^7.5.0",
     "ignore": "^7.0.18",
-    "tree-sitter-c-sharp": "^0.23.5",
+    "tree-sitter-c-sharp": "^0.25.0",
     "tree-sitter-cpp": "^0.23.4",
     "tree-sitter-go": "^0.25.0",
     "tree-sitter-java": "^0.23.5",
