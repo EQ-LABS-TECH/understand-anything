@@ -32,6 +32,7 @@ function runHook({
 } = {}) {
   const projectRoot = mkdtempSync(join(tmpdir(), 'ua-session-start-'));
   git(projectRoot, ['init', '-q']);
+  git(projectRoot, ['config', 'core.autocrlf', 'false']);
   writeFileSync(join(projectRoot, 'file.txt'), 'v1');
   git(projectRoot, ['add', '-A']);
   git(projectRoot, ['-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'init']);

@@ -38,6 +38,10 @@ function setupTree(files, { gitInit = true } = {}) {
     // (modulo gitignore), so an `add` is unnecessary for our tests — the
     // bare repo init is enough for ls-files to enumerate.
     const init = spawnSync('git', ['init', '-q'], { cwd: root, encoding: 'utf-8' });
+    if (init.status === 0) {
+      const config = spawnSync('git', ['config', 'core.autocrlf', 'false'], { cwd: root, encoding: 'utf-8' });
+      if (config.status !== 0) throw new Error('git config core.autocrlf failed: ' + config.stderr);
+    }
     if (init.status !== 0) {
       // CI without git: continue without it; the walker fallback will fire.
     }

@@ -123,6 +123,7 @@ beforeEach(() => {
   restoreCwd = () => cwd.mockRestore();
 
   git("init");
+  git("config", "core.autocrlf", "false");
   git("config", "user.email", "dashboard-tests@example.com");
   git("config", "user.name", "Dashboard Tests");
   writeProjectFile("src/index.ts", "export const value = 1;\n");

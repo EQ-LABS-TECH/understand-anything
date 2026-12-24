@@ -15,7 +15,7 @@
     "test": "pnpm run test:packages && vitest run",
     "build:packages": "pnpm -r --if-present run build",
     "test:packages": "pnpm -r --if-present run test",
-    "validate": "pnpm run build && pnpm run test",
+    "validate": "node scripts/validate.mjs",
     "prepack": "pnpm run build",
     "release:stage": "node scripts/release/stage-packages.mjs"
   },

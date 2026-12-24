@@ -69,6 +69,7 @@ describeWithBash("worktree-redirect snippet (issue #133)", () => {
     subdir = join(worktree, "src", "deep");
 
     execFileSync("git", ["init", "-q", "-b", "main", mainRepo]);
+    execFileSync("git", ["-C", mainRepo, "config", "core.autocrlf", "false"]);
     execFileSync("git", ["-C", mainRepo, "config", "user.email", "t@t"]);
     execFileSync("git", ["-C", mainRepo, "config", "user.name", "t"]);
     writeFileSync(join(mainRepo, "README.md"), "main\n");
