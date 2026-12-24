@@ -8973,25 +8973,25 @@ El comentario de uso documenta `UA_DIR` como override del destino del clon, sin 
 
 **Referencias de implementación:** `install.sh`, `clone_or_update()`, `resolve_plugin_root()`, `skills_root()`, `resolve_skills_target()` y `safe_link()`; `install.ps1`, `Resolve-SkillsTarget()`, `New-Junction()` y `Remove-SkillLink()`. Ambos conservan overrides relativos sin normalizarlos de forma persistente. No se ejecutaron pruebas.
 
-### 413. UA-IMP-002 y UA-IMP-004 afirman incorrectamente que el manifiesto OpenAI carece de campos de política
+### 413. UA-IMP-002, UA-IMP-004 y UA-ARC-005 afirman incorrectamente que el manifiesto OpenAI carece de campos de política
 
-**Archivos:** `docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md`, sección de tareas pendientes; `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md`, sección «README principal y traducciones heredadas»; contraste con `.agents/plugins/marketplace.json`.
+**Archivos:** `docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md`, sección de tareas pendientes; `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md`, sección «README principal y traducciones heredadas»; `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md`, sección 9.14; contraste con `.agents/plugins/marketplace.json`.
 
-UA-IMP-004 afirma que `.agents/plugins/marketplace.json` carece de `policy.installation`, `policy.authentication` y `category`, y concluye que la instalación OpenAI permanece pendiente por esa ausencia. UA-IMP-002 mantiene una tarea sin marcar para «corregir» el mismo manifiesto agregando esos tres campos y validar la instalación desde ChatGPT Desktop y Codex CLI.
+UA-IMP-004 afirma que `.agents/plugins/marketplace.json` carece de `policy.installation`, `policy.authentication` y `category`, y concluye que la instalación OpenAI permanece pendiente por esa ausencia. UA-IMP-002 mantiene una tarea sin marcar para «corregir» el mismo manifiesto agregando esos tres campos. UA-ARC-005 repite la afirmación en su sección 9.14 y condiciona la instalación desde el catálogo a corregir esa supuesta ausencia.
 
-En el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, el manifiesto ya contiene los tres campos: `policy.installation: "AVAILABLE"`, `policy.authentication: "ON_INSTALL"` y `category: "Productivity"`. Por tanto, ambas referencias documentales comparten la misma premisa incorrecta: los campos no están ausentes y no necesitan agregarse. La presencia de esos campos no demuestra por sí sola que la instalación o la validación funcional estén completadas; la comprobación del esquema y la prueba de funcionamiento en cada host son evidencias distintas.
+En el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, el manifiesto ya contiene los tres campos: `policy.installation: "AVAILABLE"`, `policy.authentication: "ON_INSTALL"` y `category: "Productivity"`. La inspección de la rama documental actual confirma que esos mismos campos siguen presentes en `.agents/plugins/marketplace.json`. Por tanto, las tres referencias documentales comparten la misma premisa incorrecta: los campos no están ausentes y no necesitan agregarse. La presencia de esos campos no demuestra por sí sola que la instalación o la validación funcional estén completadas; la comprobación del esquema y la prueba de funcionamiento en cada host son evidencias distintas.
 
-**Impacto:** los planes pueden mantener como pendiente una modificación de manifiesto ya realizada y mezclarla con una validación funcional que todavía requiere evidencia independiente.
+**Impacto:** los documentos mantienen como pendiente una modificación de manifiesto ya realizada y mezclan esa configuración con una validación funcional que todavía requiere evidencia independiente.
 
 **Clasificación:** inconsistencia documental factual que puede inducir a mantener como pendiente una configuración que ya está presente, P3.
 
 **Acciones propuestas:**
 
-1. Corregir UA-IMP-002 y UA-IMP-004 para reflejar los valores reales del manifiesto y retirar la afirmación de ausencia de campos.
+1. Corregir UA-IMP-002, UA-IMP-004 y UA-ARC-005 para reflejar los valores reales del manifiesto y retirar la afirmación de ausencia de campos.
 2. Separar la comprobación del esquema del manifiesto de la evidencia de instalación y validación funcional de ChatGPT Desktop y Codex CLI.
-3. Contrastar las conclusiones de estado de ambos planes con la matriz vigente UA-VAL-003 antes de declarar una integración pendiente o validada.
+3. Contrastar las conclusiones de estado de los documentos con la matriz vigente UA-VAL-003 antes de declarar una integración pendiente o validada.
 
-**Evidencia:** lectura directa de ambos planes y de `.agents/plugins/marketplace.json` en el commit de código auditado; no se ejecutó instalación ni prueba funcional.
+**Evidencia:** lectura directa de los tres documentos y de `.agents/plugins/marketplace.json` en el commit de código auditado; comprobación del mismo manifiesto en la rama documental actual. No se ejecutó instalación ni prueba funcional.
 
 
 ### 414. El README incumple el idioma normativo en encabezados y texto propio
@@ -10144,19 +10144,19 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** complementa los defectos de ciclo de vida MCP #19–#20 y los controles de staging existentes; no presupone que esos defectos se reproduzcan en el tarball actual.
 
 
-### 473. El índice de ingeniería omite el informe de validación UA-VAL-004
+### 473. El índice de ingeniería omite los informes de validación UA-VAL-004 y UA-VAL-005
 
 **Archivos:** `docs/engineering/README.md` y `docs/validation/README.md`.
 
-**Evidencia:** `docs/validation/README.md` incluye enlaces a `UA-VAL-003`, `UA-VAL-004` y `UA-VAL-005`. El índice de documentos de validación dentro de `docs/engineering/README.md` incluye `UA-VAL-003`, pero omite `UA-VAL-004`, aunque el informe existe en `docs/validation/`.
+**Evidencia:** `docs/validation/README.md` incluye enlaces a `UA-VAL-003`, `UA-VAL-004` y `UA-VAL-005`. El índice de documentos de validación dentro de `docs/engineering/README.md` incluye `UA-VAL-003`, pero omite `UA-VAL-004` y `UA-VAL-005`, aunque ambos informes existen en `docs/validation/`.
 
-**Impacto:** el índice de ingeniería ofrece un inventario incompleto de los documentos normativos/de validación y dificulta descubrir el diagnóstico de build de Windows.
+**Impacto:** el índice de ingeniería ofrece un inventario incompleto de los documentos de validación y dificulta descubrir los informes posteriores.
 
 **Clasificación:** defecto documental, P3.
 
-**Acción propuesta:** añadir `UA-VAL-004` al índice de `docs/engineering/README.md` con el mismo título y destino canónico que utiliza `docs/validation/README.md`.
+**Acción propuesta:** añadir `UA-VAL-004` y `UA-VAL-005` al índice de `docs/engineering/README.md` con los mismos títulos y destinos canónicos que utiliza `docs/validation/README.md`.
 
-**Relación con hallazgos anteriores:** no se identificó un hallazgo existente que cubra esta omisión concreta.
+**Relación con hallazgos anteriores:** amplía el alcance del hallazgo #473 original; no se crea un hallazgo duplicado.
 
 ## Anexo A. Matriz de cobertura por archivo
 
