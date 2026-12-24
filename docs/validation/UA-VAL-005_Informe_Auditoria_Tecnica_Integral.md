@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.833.0
+version: 1.834.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11176,3 +11176,14 @@ La matriz A.3 conserva su alcance histórico de 609 rutas en `d0f26cc`. Para no 
 | `pnpm-workspace.yaml` | Cotejado | `minimumReleaseAge: 1440` y exclusiones conservadas. |
 | `.gitattributes` | Cotejado (añadido) | Normalización de texto a LF; no formaba parte del snapshot. |
 | `marketplace/plugins/understand-anything/scripts/validate.mjs` | Cotejado (añadido) | Ejecuta build y después tests, con propagación de código de salida y soporte Windows; A.45. |
+
+### A.50. Revalidación de procedencia y lectura del historial remoto
+
+Se revalidaron en `main` los hallazgos #444–#446 y el hallazgo de configuración de retención asociado a `UA_GENERATION_RETENTION`.
+
+- **#444 — procedencia del analizador:** permanece vigente. El workflow instalado y la plantilla descargan el analizador mediante `UA_ANALYZER_REF || 'main'`; ninguno captura ni persiste el SHA efectivo del checkout. `GenerationProvenance` continúa almacenando `analyzerVersion`, no `analyzerCommitSha`.
+- **#445 — nombres válidos de rama:** permanece vigente. `validateRemoteLocation()` sigue aplicando `[A-Za-z0-9._-]+` a cada segmento; por ello rechaza `+` y `@`, aunque son caracteres permitidos en nombres de referencia Git bajo las demás reglas de formato.
+- **#446 — enumeración del historial:** permanece vigente. `listPublishedGenerations()` realiza una sola petición a `/contents/generations`, no pagina ni usa Git Trees API, y aplica `.slice(0, limit)` a la respuesta recibida. El límite del lector es 100, pero el endpoint puede truncar directorios con más de 1.000 entradas; la retención del publicador no establece un máximo equivalente.
+- **Retención malformada (hallazgo existente #449):** permanece vigente. `publish-graph.mjs` usa `Number.parseInt()` y captura los errores de `pruneGenerations()` como advertencias, por lo que valores no válidos pueden dejar la publicación en estado exitoso sin aplicar la retención configurada. No se creó un hallazgo duplicado.
+
+Las pruebas actuales de `remote.test.ts` no incluyen nombres válidos con `+` o `@`, ni un directorio con más de 1.000 generaciones. `generation-pipeline.test.mjs` tampoco cubre configuraciones de retención malformadas. La revisión fue estática: no se ejecutaron pruebas ni llamadas contra repositorios remotos. No se modificó código de producto.
