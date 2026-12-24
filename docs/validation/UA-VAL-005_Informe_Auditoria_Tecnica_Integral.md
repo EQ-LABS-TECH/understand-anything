@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.836.0
+version: 1.837.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10157,6 +10157,26 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Acción propuesta:** añadir `UA-VAL-004` y `UA-VAL-005` al índice de `docs/engineering/README.md` con los mismos títulos y destinos canónicos que utiliza `docs/validation/README.md`.
 
 **Relación con hallazgos anteriores:** amplía el alcance del hallazgo #473 original; no se crea un hallazgo duplicado.
+
+### 474. UA-IMP-001 mantiene todas las fases pendientes pese a que la exploración global de símbolos ya tiene implementación
+
+**Archivos:** `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md`; contraste con `packages/dashboard/src/App.tsx`, `packages/dashboard/src/store.ts`, `packages/dashboard/src/components/GraphView.tsx` y `packages/dashboard/src/store.functions.test.ts`.
+
+UA-IMP-001 conserva el estado general `proposed`, declara que la funcionalidad está pendiente de implementación y validación, y marca las cinco fases de ejecución como `Pendiente`. Sin embargo, la implementación actual ya contiene las proyecciones globales de Files, Classes, Functions y All: App expone los controles y sus restricciones por persona; el store mantiene los estados `projectSymbolViewActive` y `projectAllViewActive` y sus transiciones; GraphView construye la proyección global y filtra nodos y relaciones; y `store.functions.test.ts` contiene casos para activar, desactivar y alternar esas vistas.
+
+Esto no demuestra que todos los criterios del plan estén satisfechos ni que las pruebas hayan sido ejecutadas. Sí demuestra que el estado «todas las fases pendientes» no representa el avance que ya está presente en el código y en la suite de pruebas.
+
+**Impacto:** el plan presenta como no iniciado un trabajo parcialmente implementado, dificulta identificar las brechas reales y puede provocar que se repitan tareas ya realizadas.
+
+**Clasificación:** inconsistencia entre el estado documental y la implementación, P3.
+
+**Acciones propuestas:**
+
+1. Reconciliar cada fase de UA-IMP-001 contra sus criterios de aceptación y la implementación actual.
+2. Registrar como implementadas o en curso únicamente las actividades demostradas por código; mantener pendientes las verificaciones y criterios aún no satisfechos.
+3. Separar la existencia de pruebas de la evidencia de ejecución y aprobación de esas pruebas.
+
+**Evidencia:** inspección estática de UA-IMP-001, App.tsx, store.ts, GraphView.tsx y store.functions.test.ts en la rama documental actual. No se ejecutaron pruebas ni se modificó código de producto.
 
 ## Anexo A. Matriz de cobertura por archivo
 
