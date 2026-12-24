@@ -40,7 +40,7 @@ const graph = JSON.parse(await readFile(graphPath, "utf8"));
 const previousGeneration = loadLatestGeneration(projectRoot);
 const completedAt = new Date().toISOString();
 const trigger = process.env.GITHUB_EVENT_NAME ?? "manual";
-if (!["push", "workflow_dispatch", "schedule", "manual"].includes(trigger)) {
+if (!["push", "pull_request", "workflow_dispatch", "schedule", "manual"].includes(trigger)) {
   throw new Error(`Unsupported generation trigger: ${trigger}`);
 }
 

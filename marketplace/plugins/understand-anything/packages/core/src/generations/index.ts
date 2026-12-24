@@ -26,7 +26,7 @@ export interface GenerationProvenance {
   commitSha: string;
   analyzerVersion: string;
   schemaVersion: string;
-  trigger: "manual" | "push" | "workflow_dispatch" | "schedule";
+  trigger: "manual" | "push" | "pull_request" | "workflow_dispatch" | "schedule";
   mode: "full" | "incremental";
   startedAt: string;
   completedAt: string;
