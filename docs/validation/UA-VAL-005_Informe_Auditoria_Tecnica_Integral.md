@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.826.0
+version: 1.827.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -6031,7 +6031,7 @@ Las líneas dentro del valor de `description` coinciden con la regex de `[sectio
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, métodos `walkTopLevel()`, `walkNamespaceBody()`, `extractClass()` y `extractInterface()`.
 
-El extractor recorre namespaces block-scoped para encontrar declaraciones, pero no conserva el nombre del namespace ni lo transmite a `extractClass()`/`extractInterface()`. Para namespaces file-scoped, `walkTopLevel()` simplemente continúa sin registrar el contexto. Las declaraciones resultantes contienen únicamente el nombre corto y no establecen `qualifiedName`.
+El extractor recorre namespaces block-scoped para encontrar declaraciones, pero no conserva el nombre del namespace ni lo transmite a `extractClass()`/`extractInterface()`. En el tip actual, `walkTopLevel()` sí entra recursivamente en `file_scoped_namespace_declaration`, por lo que las declaraciones contenidas ya no se omiten por completo; sin embargo, la recursión no conserva ni propaga el nombre del namespace. Las declaraciones resultantes continúan usando únicamente el nombre corto y no establecen `qualifiedName`.
 
 C# permite declarar tipos homónimos en namespaces distintos dentro del mismo archivo, por ejemplo `namespace A { class Handler {} }` y `namespace B { class Handler {} }`. Ambas declaraciones generan el mismo ID `class:<filePath>:Handler`; la deduplicación de `GraphBuilder` descarta una de ellas. En archivos distintos, aunque los IDs no colisionen, se pierde el FQN y las referencias/imports no pueden distinguir inequívocamente los tipos.
 
@@ -6043,7 +6043,7 @@ C# permite declarar tipos homónimos en namespaces distintos dentro del mismo ar
 2. Rellenar `qualifiedName` para clases, interfaces, records y demás tipos con su FQN completo.
 3. Añadir pruebas con tipos homónimos en namespaces distintos del mismo archivo y con namespaces file-scoped.
 
-**Referencias de implementación:** `csharp-extractor.ts`, `walkNamespaceBody()` recorre cuerpos sin propagar el nombre del namespace; `walkTopLevel()` ignora el contexto de `file_scoped_namespace_declaration`; `extractClass()`/`extractInterface()` solo registran `name`; `graph-builder.ts`, IDs basados en `qualifiedName ?? name` y deduplicación por ID. No se ejecutaron pruebas durante esta auditoría.
+**Referencias de implementación:** `csharp-extractor.ts`, `walkNamespaceBody()` recorre cuerpos sin propagar el nombre del namespace; `walkTopLevel()` recurre ahora sobre `file_scoped_namespace_declaration`, pero no transmite el nombre del namespace; `extractClass()`/`extractInterface()` siguen registrando el nombre corto; `graph-builder.ts` construye IDs a partir de `qualifiedName ?? name` y deduplica por ID. La prueba `extracts declarations alongside file-scoped namespace` confirma que las declaraciones se visitan, pero no comprueba FQN ni tipos homónimos en namespaces distintos. No se ejecutaron pruebas durante esta auditoría.
 
 ### 276. CSharpExtractor ignora using directives declarados dentro de namespaces block-scoped
 
@@ -11082,3 +11082,12 @@ La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`
 
 ### A.42. Reconciliación de los planes de migración con el manifiesto OpenAI
 Se cotejaron UA-IMP-002 y UA-IMP-004 con `.agents/plugins/marketplace.json` en el commit auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`. Ambos planes afirman que faltan `policy.installation`, `policy.authentication` y `category`; el manifiesto ya contiene `AVAILABLE`, `ON_INSTALL` y `Productivity`, respectivamente. La discrepancia de UA-IMP-004 ya estaba registrada en #413; se amplió ese mismo hallazgo para incluir la tarea pendiente equivalente de UA-IMP-002. No se creó un hallazgo duplicado. La existencia de los campos no acredita instalación ni validación funcional de ChatGPT Desktop o Codex CLI, que deben conservarse como verificaciones separadas. La matriz A.3 mantiene sus 609 filas históricas y tres filas reflejan la trazabilidad de #413. No se ejecutaron pruebas ni se modificaron los planes o el manifiesto.
+
+
+### A.43. Revalidación de namespaces C# y procedencia de generaciones tras merge
+
+Se cotejó el cambio de `CSharpExtractor` entre el snapshot `d0f26cc` y `main`. El tip actual corrige una omisión parcial: `walkTopLevel()` recurre sobre los hijos de `file_scoped_namespace_declaration`, y la suite incluye una prueba que verifica que se extraigan declaraciones situadas junto a un namespace file-scoped. Esto no resuelve #275: ni el recorrido file-scoped ni el block-scoped propagan el nombre del namespace a `extractClass()`/`extractInterface()`, por lo que los tipos siguen sin `qualifiedName` y los nombres homónimos pueden colisionar. Se actualizó la descripción y evidencia del hallazgo existente; no se creó un duplicado.
+
+También se cotejó el soporte de procedencia para ejecuciones posteriores a un merge. `GenerationProvenance.trigger` y la validación de `publish-graph.mjs` admiten ahora `pull_request`; `ua-graph-generation.yml` dispara al cerrar PR contra `main` y condiciona la publicación a que el PR esté merged. La suite de generaciones incorpora un caso para ese trigger. Esta ampliación corrige la incompatibilidad de contrato entre el workflow y el publicador en el escenario de PR; la inspección estática no acredita una ejecución real del workflow ni la publicación en la rama de almacenamiento.
+
+La revisión de este bloque no añade hallazgos ni cierra otros pendientes. No se modificó código de producto, no se ejecutaron pruebas ni workflows y no se creó PR.
