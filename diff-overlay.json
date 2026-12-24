@@ -1,49 +1,11 @@
 {
   "version": "1.0.0",
-  "baseCommitSha": "083eddd86ec2d533f615a98810706a50fd275090",
-  "commitSha": "e91e5eb94a04f0c5ab18476081e78d24e6ba2b38",
-  "generatedAt": "2026-12-24T05:48:17.782Z",
+  "baseCommitSha": "e91e5eb94a04f0c5ab18476081e78d24e6ba2b38",
+  "commitSha": "80900960529f7e0b25902b3fd03126276cd9e90f",
+  "generatedAt": "2026-12-24T06:16:33.709Z",
   "changedFiles": [
-    ".github/workflows/ci.yml",
-    ".github/workflows/deploy-homepage.yml",
-    ".github/workflows/ua-graph-generation.yml",
-    "infrastructure/test-harness/install/platform-table-consistency.test.mjs",
-    "marketplace/plugins/understand-anything/packages/core/src/generations/generations.test.ts",
-    "marketplace/plugins/understand-anything/packages/core/src/generations/index.ts",
-    "marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs"
+    ".github/workflows/deploy-homepage.yml"
   ],
-  "changedNodeIds": [
-    "file:infrastructure/test-harness/install/platform-table-consistency.test.mjs",
-    "file:marketplace/plugins/understand-anything/packages/core/src/generations/generations.test.ts",
-    "file:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts",
-    "file:marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs",
-    "function:infrastructure/test-harness/install/platform-table-consistency.test.mjs:normalizeTarget",
-    "function:infrastructure/test-harness/install/platform-table-consistency.test.mjs:parsePs1Platforms",
-    "function:infrastructure/test-harness/install/platform-table-consistency.test.mjs:parseReadmeCompatTableIds",
-    "function:infrastructure/test-harness/install/platform-table-consistency.test.mjs:parseReadmeSupportedValues",
-    "function:infrastructure/test-harness/install/platform-table-consistency.test.mjs:parseShPlatforms",
-    "function:infrastructure/test-harness/install/platform-table-consistency.test.mjs:readRepoText",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:atomicJson",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:compareGenerations",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:compareItems",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:digest",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:generationsPath",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:keyed",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:listGenerations",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:loadGeneration",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:loadLatestGeneration",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:pruneGenerations",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:publishGeneration",
-    "function:marketplace/plugins/understand-anything/packages/core/src/generations/index.ts:stableJson",
-    "function:marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs:git",
-    "function:marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs:repositoryIdentity"
-  ],
-  "affectedNodeIds": [
-    "file:marketplace/plugins/understand-anything/packages/core/src/generations/remote.test.ts",
-    "file:marketplace/plugins/understand-anything/packages/core/src/generations/remote.ts",
-    "file:marketplace/plugins/understand-anything/packages/core/src/index.ts",
-    "file:marketplace/plugins/understand-anything/packages/core/src/persistence/index.ts",
-    "file:marketplace/plugins/understand-anything/packages/core/src/schema.ts",
-    "file:marketplace/plugins/understand-anything/packages/core/src/types.ts"
-  ]
+  "changedNodeIds": [],
+  "affectedNodeIds": []
 }
