@@ -72,6 +72,16 @@ describe("graph generations", () => {
     expect(listGenerations(root)).toHaveLength(2);
   });
 
+  it("publishes generations triggered by merged pull requests", () => {
+    const source = provenance("commit-pr");
+    const saved = publishGeneration(root, graph("commit-pr"), {
+      ...source,
+      trigger: "pull_request",
+    });
+
+    expect(saved.trigger).toBe("pull_request");
+  });
+
   it("rejects a graph whose schema version does not match provenance", () => {
     expect(() => publishGeneration(root, graph("commit-1"), {
       ...provenance("commit-1"),
