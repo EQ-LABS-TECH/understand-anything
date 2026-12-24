@@ -6,7 +6,7 @@ El servidor es de solo lectura respecto del análisis: sirve grafos que ya exist
 
 ## 1. Requisitos e instalación
 
-El paquete requiere Node.js 22 o superior.
+El paquete requiere Node.js 26 o superior.
 
 Cuando se publique la primera versión npm con Core, Skill y Viewer como dependencias de ejecución, podrá iniciarse sin checkout del repositorio ni workspace pnpm:
 

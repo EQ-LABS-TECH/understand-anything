@@ -3,7 +3,7 @@ import { runCommand } from "./run-command.mjs";
 
 describe("runCommand", () => {
   it.each(["pnpm", "npm"])("uses a quoted Windows shell command for %s shims", (command) => {
-    const spawn = vi.fn(() => ({ status: 0, stdout: "10.6.2\n", stderr: "" }));
+    const spawn = vi.fn(() => ({ status: 0, stdout: "12.30.1\n", stderr: "" }));
 
     const output = runCommand(command, ["--version", "path with spaces"], {
       capture: true,
@@ -19,7 +19,7 @@ describe("runCommand", () => {
         stdio: ["ignore", "pipe", "pipe"],
       }),
     );
-    expect(output).toBe("10.6.2");
+    expect(output).toBe("12.30.1");
   });
 
   it("returns captured output without throwing when allowFailure is enabled", () => {
@@ -57,7 +57,7 @@ describe("runCommand", () => {
   });
 
   it("does not use a shell for pnpm on non-Windows platforms", () => {
-    const spawn = vi.fn(() => ({ status: 0, stdout: "10.6.2\n", stderr: "" }));
+    const spawn = vi.fn(() => ({ status: 0, stdout: "12.30.1\n", stderr: "" }));
 
     runCommand("pnpm", ["--version"], {
       capture: true,

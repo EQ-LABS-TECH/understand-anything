@@ -10,7 +10,6 @@ import {
   MiniMap,
 } from "@xyflow/react";
 import type { Edge, Node } from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
 
 import CustomNode from "./CustomNode";
 import type { CustomNodeData } from "./CustomNode";
@@ -345,7 +344,7 @@ function KnowledgeGraphViewInner() {
     if (fittedGraphRef.current === filteredGraph) return;
 
     const raf = requestAnimationFrame(() => {
-      fitView({ duration: 400, padding: 0.15 });
+      fitView({ duration: 400, padding: "11.54%" });
       fittedGraphRef.current = filteredGraph;
     });
     return () => cancelAnimationFrame(raf);

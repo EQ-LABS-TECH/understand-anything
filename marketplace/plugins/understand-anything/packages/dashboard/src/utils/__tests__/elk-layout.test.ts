@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { applyElkLayout, repairElkInput, type ElkInput } from "../elk-layout";
 
 describe("repairElkInput", () => {
@@ -72,6 +72,19 @@ describe("repairElkInput", () => {
 });
 
 describe("applyElkLayout", () => {
+  const originalDebug = console.debug;
+
+  beforeEach(() => {
+    vi.spyOn(console, "debug").mockImplementation((...args) => {
+      if (args[0] !== "[layout-metric]") {
+        originalDebug(...args);
+      }
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
   it("lays out a small graph and returns positions", async () => {
     const result = await applyElkLayout({
       id: "root",

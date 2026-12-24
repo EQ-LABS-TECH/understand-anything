@@ -1,11 +1,11 @@
 ---
 id: UA-VAL-003
 title: Registro de compatibilidad de plataformas de IA
-version: 1.3.9
+version: 1.3.10
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-16
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Registro de compatibilidad de plataformas de IA
@@ -473,3 +473,65 @@ El reporte usa el esquema `ua-graph-comparison/v1`. Las métricas son diagnósti
 
 Pruebas automatizadas del comparador: `infrastructure/qa/graph-comparison.test.mjs`. La ejecución local de las pruebas y de Markdownlint queda pendiente de sincronizar esta rama y validar en Windows. No se declara aún el comparador como aprobado.
 
+
+
+### 14.11. Estado de la campaña comparativa (2026-12-18)
+
+**Estado: suspendida temporalmente por límites de cuota.** Esta situación es un bloqueo externo de ejecución, no una conclusión de compatibilidad ni una evaluación aprobada o fallida.
+
+#### Baseline CI fijado
+
+La campaña utiliza como referencia inmutable la generación del workflow **Understand Anything Graph**:
+
+| Campo | Valor |
+| --- | --- |
+| Ejecución CI | [Run #16 — 50223574059](https://github.com/EQ-LABS-TECH/understand-anything/actions/runs/50223574059) |
+| Commit fuente | `4360e6ec2f6ddabd284f8f59344f2c5d613490c2` |
+| Generación | `2026-12-18T04-18-18-744Z-501c4720a6c2` |
+| Rama de publicación | `ua-graphs` |
+| Artefacto | `generations/2026-12-18T04-18-18-744Z-501c4720a6c2/knowledge-graph.json` |
+| SHA del manifiesto | `8ae1c149a4546e53ebf2b2cabf10f2d56b058cb2` |
+| SHA256 del grafo | `501c4720a6c2c423da901388cf79b8a7b83ecc68ee684edda6cdd1c987a6afe6` |
+| Cardinalidad | 1.610 nodos y 1.901 relaciones |
+
+Artefactos: [manifiesto](https://github.com/EQ-LABS-TECH/understand-anything/blob/ua-graphs/generations/2026-12-18T04-18-18-744Z-501c4720a6c2/manifest.json) y [grafo](https://github.com/EQ-LABS-TECH/understand-anything/blob/ua-graphs/generations/2026-12-18T04-18-18-744Z-501c4720a6c2/knowledge-graph.json). El baseline no se reemplaza por resultados parciales, fixtures ni por el grafo estático de la demo.
+
+#### Resultado de la campaña
+
+Se intentó ejecutar `/understand --full` en los siguientes hosts. **Ninguno produjo un grafo candidato final validado**:
+
+| Host | Evidencia observada | Resultado |
+| --- | --- | --- |
+| Gemini CLI | La ejecución quedó bloqueada por cuota de la cuenta. | Bloqueado; sin grafo final. |
+| Antigravity CLI | Modelo Gemini 4 Hydrogen High; inventario de 1.327 archivos, 579 relaciones de importación y 82 lotes; alcanzó fase 2/7. | Bloqueado por cuota Starter; sin grafo final. |
+| Claude Code | Versión 2.1.352; la organización informó que agotó los créditos de Claude Code. | Bloqueado por cuota; sin grafo final. |
+| GitHub Copilot CLI | Seleccionó MAI Code 2 Flash e informó que se excedió la cuota mensual. | Bloqueado por cuota; sin grafo final. |
+| Codex CLI | Cuenta ChatGPT Free con 0 % de uso mensual; restablecimiento indicado para 2026-12-27 09:56. | Bloqueado por cuota; sin grafo final. |
+| Grok Build / Grok CLI | Grok CLI 1.0.112; inventario de 1.327 archivos y 82 lotes; subagentes devolvieron HTTP 429 / `free-usage-exhausted` y se informó 643.672/600.000 tokens en ventana móvil de 24 horas. | Bloqueado por cuota; sin grafo final. |
+| DeepSeek Harness | Inventario de 1.257 archivos y 76 lotes; la ejecución devolvió `ACCOUNT_QUOTA`. | Bloqueado por cuota; sin grafo final. |
+
+Los inventarios y lotes solo acreditan avance preparatorio; no son resultados semánticos ni artefactos comparables.
+
+- Evaluaciones de generación completadas: **0**.
+- Grafos candidatos finales validados: **ninguno**.
+- Defectos del generador demostrados por estos bloqueos: **ninguno**.
+- Estado de campaña: **suspendida temporalmente** hasta que los hosts dispongan de cuota.
+
+Las pruebas previas de instalación, descubrimiento y ejecución individual de Skills registradas en este documento conservan sus resultados; no equivalen a completar la generación.
+
+#### Validación independiente y limpieza
+
+El comparador descrito en 14.10 puede validarse independientemente de la disponibilidad de cuotas, utilizando fixtures identificados expresamente como tales. Esa validación acredita el mecanismo de comparación, no el rendimiento de un proveedor. Las pruebas automatizadas y Markdownlint aún deben ejecutarse en el entorno local sincronizado; el comparador no se declara aprobado hasta registrar esos resultados.
+
+Los artefactos parciales de Grok se limpiaron en `.ua/intermediate/` y `.ua/tmp/`, conservando `.ua/.understandignore` y `.ua/config.json`. La limpieza de DeepSeek permanece **pendiente de inspección y ejecución local**. Si se realiza, debe limitarse a sus temporales atribuibles en esas dos rutas y preservar `.agents/`, `.dsh-temp/`, `.ua/.understandignore` y `.ua/config.json`. No se eliminará el directorio `.ua/` completo.
+
+#### Condiciones para reanudar
+
+1. Confirmar cuota, autenticación y acceso al modelo antes de iniciar.
+2. Preparar un workspace aislado en el commit fuente fijado y comprobar su SHA.
+3. Registrar versiones de host, modelo, plugin y runtime.
+4. Ejecutar `/understand --full` y conservar evidencia de las siete fases.
+5. Aceptar un candidato solo si existe un grafo final que supera la validación de Core.
+6. Comparar el candidato con el baseline inmutable mediante el comparador común.
+
+No se repetirán ejecuciones bloqueadas mientras persista la misma condición de cuota. La reanudación no requiere cambiar el baseline ni los criterios definidos en esta sección.

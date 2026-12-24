@@ -342,7 +342,7 @@ Estos puntos son configuración, publicación y validación; no requieren reabri
 - La definición de CI contempla instalar ambos workspaces y empaquetar el paquete MCP mediante `pnpm pack` desde su directorio de paquete, para comprobar el lifecycle `prepack` y la sustitución de dependencias `workspace:*` en el tarball.
 - También contempla ejecutar `npm pack --dry-run` desde el directorio del Viewer, comprobando su lifecycle de build antes de empaquetar.
 - Estos pasos están definidos en el workflow conservado bajo `source/.github/workflows/`; no se ejecutan automáticamente desde la raíz de este repositorio en su ubicación actual.
-- La activación y ejecución de CI queda pendiente de la integración final. Se evita `pnpm pack --dry-run` porque el workspace fija pnpm `10.6.2` y esa opción se incorporó en `10.26.0`.
+- La activación y ejecución de CI queda pendiente de la integración final. Con pnpm `12.30.1`, `pnpm pack --dry-run` está disponible para inspeccionar el contenido del paquete sin generar el artefacto final.
 
 ### 9.11 Correcciones de instalación y bootstrap reproducible
 

@@ -26,6 +26,7 @@ function makeRepo() {
   const root = mkdtempSync(join(tmpdir(), 'ua-mcp-changed-'));
   repos.push(root);
   git(root, ['init', '-q']);
+  git(root, ['config', 'core.autocrlf', 'false']);
   // Default core.quotePath=true is what produces octal-escaped output.
   git(root, ['config', 'core.quotePath', 'true']);
   write(root, 'README.md');

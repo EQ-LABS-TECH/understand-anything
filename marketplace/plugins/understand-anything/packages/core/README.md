@@ -4,7 +4,7 @@ Core proporciona el runtime reutilizable de Node.js para análisis estático de 
 
 ## Requisitos
 
-- Node.js versión 22 o superior.
+- Node.js versión 26 o superior.
 
 ## Instalación
 

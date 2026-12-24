@@ -24,9 +24,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import os from "node:os";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import * as z from "zod/v4";
 import {
   loadGraph,
   loadConfig,
@@ -242,6 +242,7 @@ function startDashboard(root, port, viewerBin) {
 
 // ── MCP server ─────────────────────────────────────────────────────────────
 
+function createServer() {
 const server = new McpServer(
   { name: "understand-anything", version: SERVER_VERSION },
   {
@@ -276,7 +277,7 @@ server.registerTool(
       "Check whether a knowledge graph exists for a project, show its metadata " +
       "(name, description, languages, frameworks, analyzed commit), node/edge counts, " +
       "and whether it is stale relative to the current git state.",
-    inputSchema: { projectPath: projectPathParam },
+    inputSchema: z.object({ projectPath: projectPathParam }),
     annotations: { readOnlyHint: true },
   },
   async ({ projectPath }) => {
@@ -322,7 +323,7 @@ server.registerTool(
       "Search the project's knowledge graph for components relevant to a query " +
       "(names, summaries, tags), expanded to 1-hop neighbours with layers and " +
       "relationships. Returns markdown context for answering codebase questions.",
-    inputSchema: {
+    inputSchema: z.object({
       projectPath: projectPathParam,
       query: z
         .string()
@@ -335,7 +336,7 @@ server.registerTool(
         .max(50)
         .optional()
         .describe("Max seed nodes to match before 1-hop expansion (default 15)."),
-    },
+    }),
     annotations: { readOnlyHint: true },
   },
   async ({ projectPath, query, limit }) => {
@@ -361,13 +362,13 @@ server.registerTool(
       "Deep-dive on one component: a file path ('src/auth.ts') or a specific " +
       "function ('src/auth.ts:login'). Returns its summary, complexity, layer, " +
       "children, connections, and relationships from the knowledge graph.",
-    inputSchema: {
+    inputSchema: z.object({
       projectPath: projectPathParam,
       path: z
         .string()
         .min(1)
         .describe("Project-relative file path, optionally suffixed with :functionName."),
-    },
+    }),
     annotations: { readOnlyHint: true },
   },
   async ({ projectPath, path: target }) => {
@@ -394,7 +395,7 @@ server.registerTool(
       "changed, what they affect downstream, impacted layers, and a risk " +
       "assessment. Defaults to working tree + staged + untracked changes; pass staged=true " +
       "for the index only, or base='<ref>' to diff a ref against HEAD.",
-    inputSchema: {
+    inputSchema: z.object({
       projectPath: projectPathParam,
       staged: z
         .boolean()
@@ -404,7 +405,7 @@ server.registerTool(
         .string()
         .optional()
         .describe("Git ref to compare against HEAD, e.g. 'main' or 'HEAD~3'."),
-    },
+    }),
     annotations: { readOnlyHint: true },
   },
   async ({ projectPath, staged, base }) => {
@@ -447,7 +448,7 @@ server.registerTool(
       "Generate a standalone markdown onboarding guide from the knowledge graph: " +
       "project overview, architectural layers, key concepts, guided tour, file map, " +
       "and complexity hotspots.",
-    inputSchema: { projectPath: projectPathParam },
+    inputSchema: z.object({ projectPath: projectPathParam }),
     annotations: { readOnlyHint: true },
   },
   async ({ projectPath }) => {
@@ -472,7 +473,7 @@ server.registerTool(
       "Launch the interactive knowledge-graph dashboard for a project and return " +
       "its access-token URL. The server keeps running in the background; reuse it " +
       "for the rest of the session. Share the full URL (including ?token=) with the user.",
-    inputSchema: {
+    inputSchema: z.object({
       projectPath: projectPathParam,
       port: z
         .number()
@@ -481,7 +482,7 @@ server.registerTool(
         .max(65535)
         .optional()
         .describe("Port to bind on 127.0.0.1 (default: OS-assigned free port)."),
-    },
+    }),
     annotations: { readOnlyHint: false, destructiveHint: false },
   },
   async ({ projectPath, port }) => {
@@ -527,7 +528,7 @@ server.registerTool(
     description:
       "List immutable graph generations for a project, including commit provenance, " +
       "analyzer version, timestamps, and the generation currently referenced by latest.",
-    inputSchema: { projectPath: projectPathParam },
+    inputSchema: z.object({ projectPath: projectPathParam }),
     annotations: { readOnlyHint: true },
   },
   async ({ projectPath }) => {
@@ -562,11 +563,11 @@ server.registerTool(
     title: "Understand Anything: compare graph generations",
     description:
       "Compare two immutable graph generations and report added, removed, and changed nodes and edges.",
-    inputSchema: {
+    inputSchema: z.object({
       projectPath: projectPathParam,
       from: z.string().min(1).describe("Older generation ID."),
       to: z.string().min(1).describe("Newer generation ID."),
-    },
+    }),
     annotations: { readOnlyHint: true },
   },
   async ({ projectPath, from, to }) => {
@@ -605,12 +606,12 @@ server.registerTool(
     description:
       "Search the latest published graph for a GitHub repository. Public storage branches need no token; " +
       "private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
-    inputSchema: {
+    inputSchema: z.object({
       repository: z.string().min(3).describe("GitHub repository in owner/name format."),
       branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
       query: z.string().min(1).describe("What to search for in the published graph."),
       limit: z.number().int().min(1).max(50).optional(),
-    },
+    }),
     annotations: { readOnlyHint: true },
   },
   async ({ repository, branch, query, limit }) => {
@@ -638,10 +639,10 @@ server.registerTool(
     description:
       "List immutable generations stored in a GitHub repository's graph storage branch. " +
       "Private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
-    inputSchema: {
+    inputSchema: z.object({
       repository: z.string().min(3).describe("GitHub repository in owner/name format."),
       branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
-    },
+    }),
     annotations: { readOnlyHint: true },
   },
   async ({ repository, branch }) => {
@@ -677,12 +678,12 @@ server.registerTool(
     description:
       "Compare two immutable graph generations stored on GitHub. " +
       "Private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
-    inputSchema: {
+    inputSchema: z.object({
       repository: z.string().min(3).describe("GitHub repository in owner/name format."),
       branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
       from: z.string().min(1).describe("Older generation ID."),
       to: z.string().min(1).describe("Newer generation ID."),
-    },
+    }),
     annotations: { readOnlyHint: true },
   },
   async ({ repository, branch, from, to }) => {
@@ -724,11 +725,11 @@ server.registerTool(
     description:
       "Launch a read-only dashboard snapshot of the latest published GitHub graph. " +
       "Private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
-    inputSchema: {
+    inputSchema: z.object({
       repository: z.string().min(3).describe("GitHub repository in owner/name format."),
       branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
       port: z.number().int().min(0).max(65535).optional(),
-    },
+    }),
     annotations: { readOnlyHint: true },
   },
   async ({ repository, branch, port }) => {
@@ -791,5 +792,8 @@ server.registerTool(
   },
 );
 
-await server.connect(new StdioServerTransport());
+  return server;
+}
+
+await serveStdio(() => createServer());
 console.error("[understand-anything-mcp] server ready on stdio");

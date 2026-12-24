@@ -17,7 +17,7 @@ Esta operación instala el paquete del plugin de plataforma. Es independiente de
 
 ## Requisitos
 
-- Node.js `>=22`.
+- Node.js `>=26`.
 - `@understand-anything/core`, instalado como dependencia de ejecución.
 
 ## Instalación del paquete npm

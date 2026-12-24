@@ -51,6 +51,7 @@ function createRepository(
 ): { repoDir: string; baseline: string } {
   const repoDir = createTemporaryDirectory();
   git(repoDir, "init");
+  git(repoDir, "config", "core.autocrlf", "false");
   git(repoDir, "config", "user.email", "freshness-tests@example.com");
   git(repoDir, "config", "user.name", "Freshness Tests");
 

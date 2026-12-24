@@ -10,7 +10,6 @@ import {
   MiniMap,
 } from "@xyflow/react";
 import type { Edge, Node } from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
 
 import DomainClusterNode from "./DomainClusterNode";
 import type { DomainClusterFlowNode } from "./DomainClusterNode";
@@ -246,7 +245,7 @@ function DomainGraphViewInner() {
     if (fittedGraphRef.current === built) return;
 
     const raf = requestAnimationFrame(() => {
-      fitView({ duration: 400, padding: 0.2 });
+      fitView({ duration: 400, padding: "14.29%" });
       fittedGraphRef.current = built;
     });
     return () => cancelAnimationFrame(raf);

@@ -7,7 +7,7 @@ Ejecuta los comandos de desarrollo desde `{PLUGIN_ROOT}`, el directorio que cont
 El workspace declara actualmente:
 
 - Node.js `>=22`.
-- pnpm `10.6.2` (consulta el campo `packageManager` de `package.json`).
+- pnpm `12.30.1` (consulta el campo `packageManager` de `package.json`).
 
 Utiliza las versiones declaradas en los manifiestos versionados; no dependas de herramientas globales sin versión fijada.
 

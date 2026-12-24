@@ -15,7 +15,7 @@
     "test": "pnpm run test:packages && vitest run",
     "build:packages": "pnpm -r --if-present run build",
     "test:packages": "pnpm -r --if-present run test",
-    "validate": "pnpm run build && pnpm run test",
+    "validate": "node scripts/validate.mjs",
     "prepack": "pnpm run build",
     "release:stage": "node scripts/release/stage-packages.mjs"
   },
@@ -25,27 +25,10 @@
     "graphology-communities-louvain": "^2.0.2"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "typescript": "^5.7.0",
-    "vitest": "^3.1.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@tree-sitter-grammars/tree-sitter-kotlin",
-      "esbuild",
-      "tree-sitter-c",
-      "tree-sitter-c-sharp",
-      "tree-sitter-cpp",
-      "tree-sitter-go",
-      "tree-sitter-java",
-      "tree-sitter-javascript",
-      "tree-sitter-php",
-      "tree-sitter-python",
-      "tree-sitter-ruby",
-      "tree-sitter-rust",
-      "tree-sitter-scala",
-      "tree-sitter-typescript"
-    ]
+    "@types/node": "^26.6.12",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.2"
   },
   "license": "MIT",
   "repository": {
@@ -58,7 +41,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=26"
   },
-  "packageManager": "pnpm@10.6.2+sha512.47870716bea1572b53df34ad8647b42962bc790ce2bf4562ba0f643237d7302a3d6a8ecef9e4bdfc01d23af1969aa90485d4cebb0b9638fa5ef1daef656f6c1b"
+  "packageManager": "pnpm@12.30.1"
 }

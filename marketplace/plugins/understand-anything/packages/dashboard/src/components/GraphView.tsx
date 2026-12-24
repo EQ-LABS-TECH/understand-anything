@@ -14,7 +14,6 @@ import {
   MiniMap,
 } from "@xyflow/react";
 import type { Edge, Node } from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
 
 import CustomNode from "./CustomNode";
 import type { CustomFlowNode } from "./CustomNode";
@@ -31,7 +30,6 @@ import type {
   GraphNode,
   KnowledgeGraph,
 } from "@understand-anything/core/types";
-import { useTheme } from "../themes/index.ts";
 import {
   NODE_WIDTH,
   NODE_HEIGHT,
@@ -359,7 +357,7 @@ function TourFitView() {
         fitView({
           nodes: tourHighlightedNodeIds.map((id) => ({ id })),
           duration: 500,
-          padding: 0.3,
+          padding: "18.75%",
           maxZoom: 1.2,
           minZoom: 0.4,
         });
@@ -464,7 +462,7 @@ function SelectedNodeFitView() {
         fitView({
           nodes: targetNodeIds.map((id) => ({ id })),
           duration: 500,
-          padding: 0.3,
+          padding: "18.75%",
           maxZoom: 1.2,
           minZoom: 0.01,
         });
@@ -2026,7 +2024,6 @@ function GraphViewInner() {
   const pendingFocusContainer = useDashboardStore((s) => s.pendingFocusContainer);
   const setPendingFocusContainer = useDashboardStore((s) => s.setPendingFocusContainer);
   const tourFitPending = useDashboardStore((s) => s.tourFitPending);
-  const { preset } = useTheme();
 
   const overviewGraph = useOverviewGraph();
   const projectSymbolGraph = useProjectSymbolGraph();
@@ -2320,7 +2317,7 @@ function GraphViewInner() {
         const fitOptions = {
           nodes: fitNodes,
           duration: 400,
-          padding: 0.2,
+          padding: 0.1429,
         };
         const container = document.querySelector('.react-flow')?.getBoundingClientRect();
         const boundsBefore = getNodesBounds(nodes);
@@ -2558,7 +2555,6 @@ function GraphViewInner() {
         elementsSelectable={false}
         minZoom={0.01}
         maxZoom={2}
-        colorMode={preset.isDark ? "dark" : "light"}
       >
         <Background variant={BackgroundVariant.Dots} color="var(--color-edge-dot)" gap={20} size={1} />
         <Controls />

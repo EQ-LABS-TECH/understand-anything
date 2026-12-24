@@ -41,6 +41,7 @@ function createProject() {
   );
 
   runGit(["init", "-q", "-b", "main"]);
+  runGit(["config", "core.autocrlf", "false"]);
   runGit(["config", "user.name", "Understand Anything Tests"]);
   runGit(["config", "user.email", "ua-tests@example.invalid"]);
   runGit(["add", "src"]);

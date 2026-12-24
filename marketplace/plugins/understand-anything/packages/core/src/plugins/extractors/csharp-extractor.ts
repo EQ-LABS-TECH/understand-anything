@@ -228,8 +228,7 @@ export class CSharpExtractor implements LanguageExtractor {
           break;
 
         case "file_scoped_namespace_declaration":
-          // File-scoped namespace: declarations are siblings at the root,
-          // not children of this node. Nothing to recurse into.
+          this.walkTopLevel(child, functions, classes, imports, exports);
           break;
 
         case "class_declaration":

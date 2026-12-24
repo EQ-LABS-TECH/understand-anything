@@ -79,6 +79,7 @@ function setupProject(dataDirName) {
   writeFileSync(join(root, "src", "a.ts"), "export const a = 1;\n");
   writeFileSync(join(root, "secret.txt"), "not in graph\n");
   git(root, "init");
+  git(root, "config", "core.autocrlf", "false");
   git(root, "config", "user.email", "viewer-tests@example.com");
   git(root, "config", "user.name", "Viewer Tests");
   git(root, "add", "--all");

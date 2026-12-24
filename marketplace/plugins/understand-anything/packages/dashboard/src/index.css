@@ -1,4 +1,6 @@
+@layer theme, base, xyflow, components, utilities;
 @import "tailwindcss";
+@import "@xyflow/react/style.css" layer(xyflow);
 @source "./**/*.{ts,tsx,js,jsx,html}";
 @source "../index.html";
 
