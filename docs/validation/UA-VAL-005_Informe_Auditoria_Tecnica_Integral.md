@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.824.0
+version: 1.825.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -225,7 +225,7 @@ Una vez autorizada la remediación, ejecutar en este orden:
 3. Ejecutar suites de integración Tree-sitter para Dart y Swift en el runtime soportado.
 4. Ejecutar staging completo e instalar/importar los seis tarballs en un consumidor limpio.
 5. Activar instalaciones congeladas y la política de antigüedad acordada en ambos workspaces.
-6. Ejecutar la matriz CI completa: Ubuntu/Windows y Node 22/24/26.
+6. Ejecutar la matriz CI vigente: Ubuntu/Windows y Node 26.
 7. Ejecutar lint, Markdownlint, tests, builds, empaquetado y escaneo de vulnerabilidades.
 8. Actualizar planes, índices, READMEs y matriz de compatibilidad con evidencia del resultado.
 9. Registrar SHA, comandos, resultados, artefactos y limitaciones de cada ejecución.
