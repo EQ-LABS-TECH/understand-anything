@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.822.0
+version: 1.823.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -29,7 +29,7 @@ Este informe registra el estado observado y propone acciones de remediación. No
 | Validación local | No ejecutada |
 | Modificaciones de producto | No realizadas durante la auditoría |
 
-En el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, la rama estaba 497 commits por delante de `main` y 0 por detrás; la base común era `4360e6ec2f6ddabd284f8f59344f2c5d613490c2`. En el corte histórico `77f183d0ae7eea70d2401ac15b2bb244a783542f`, la rama estaba 626 commits por delante y 0 por detrás. La comparación del árbol actual con el commit de código auditado, excluyendo el informe, confirma que los 608 blobs distintos del propio informe conservan exactamente las mismas rutas y SHA. Esto acredita que el snapshot actual de producto coincide con el auditado, pero no descarta cambios transitorios revertidos en commits intermedios. La búsqueda de PR abiertas para esta rama no devolvió resultados.
+En el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, la rama estaba 497 commits por delante de `main` y 0 por detrás; la base común era `4360e6ec2f6ddabd284f8f59344f2c5d613490c2`. En el corte histórico `77f183d0ae7eea70d2401ac15b2bb244a783542f`, la rama estaba 626 commits por delante y 0 por detrás. Al corte de la auditoría (2026-12-23), la comparación del árbol de producto con el commit auditado, excluyendo el informe, indicaba que los 608 blobs conservaban las mismas rutas y SHA. Esa equivalencia dejó de ser vigente: la revalidación de `main` en `80900960529f7e0b25902b3fd03126276cd9e90f` detecta divergencia respecto del snapshot y 55 archivos distintos del informe con cambios; el detalle y el alcance pendiente se registran en A.41. La búsqueda histórica de PR abiertas para la rama auditada no devolvió resultados.
 
 ### 2.1. Calidad de la evidencia
 
@@ -112,7 +112,7 @@ La inspección estática de `install.sh` e `install.ps1` cubre los identificador
 
 ### 4.8. Arquitectura, planes e información documental
 
-Los planes e índices deben reflejar el estado real de la implementación y distinguir evidencia estática de validación ejecutada. Se identificaron casos de documentación desactualizada y la omisión de `UA-VAL-004` en el índice de `docs/engineering/README.md`, aunque figura en `docs/validation/README.md`. El hallazgo #399 también comprende el comentario obsoleto de `TreeSitterConfigSchema` y la guía del agente `file-analyzer`, que no reflejan el registro vigente de extractores Swift y Kotlin.
+Los planes e índices deben reflejar el estado real de la implementación y distinguir evidencia estática de validación ejecutada. Se identificaron casos de documentación desactualizada y la omisión de `UA-VAL-004` en el índice de `docs/engineering/README.md`, aunque figura en `docs/validation/README.md`. El hallazgo #399 también comprende el comentario obsoleto de `TreeSitterConfigSchema` y la guía del agente `file-analyzer`, que no reflejan el registro vigente de extractores Swift y Kotlin. El hallazgo #8 se revalidó: el mínimo Node.js ya está declarado en los manifiestos, pero cuatro guías del plugin siguen publicando `>=22` frente al requisito actual `>=26`.
 
 El inventario Git contó 114 archivos Markdown, mientras `scripts/lint-markdown.mjs` informó 113 versionados en tres grupos. La diferencia no se clasifica como defecto hasta identificar el archivo o criterio de inclusión que explica el recuento.
 
@@ -142,7 +142,7 @@ La tabla recoge una selección de remediaciones prioritarias; no sustituye el in
 | P2 | Dashboard puede mezclar sidecars de proyectos distintos | Resolver cada sidecar junto al grafo seleccionado y añadir pruebas de aislamiento por endpoint |
 | P2 | Permisos de workflows no aplican mínimo privilegio explícito | Limitar permisos por job y fijar acciones de terceros a SHA inmutable |
 | P2 | Workflow de bloqueo omite apps autorizadas para descartar revisiones | Preservar `dismissal_restrictions.apps` al actualizar protección de ramas |
-| P2 | Workspace raíz no declara `engines.node` | Declarar y validar el mínimo Node.js común del monorepo |
+| P3 | #8 — Documentación del plugin declara Node.js `>=22` pese a manifiestos `>=26` | Alinear guías de desarrollo, instalación y Skills con el requisito de runtime vigente |
 | P2 | Consultas de historial remoto consumen demasiadas solicitudes REST | Reducir llamadas, cachear manifiestos y gestionar cuotas/errores 403 y 429 |
 | P2 | Las respuestas de herramientas MCP no tienen límite de tamaño | Aplicar límites/paginación/truncado y probar grafos grandes y componentes de alta conectividad |
 | P2 | Las peticiones de frescura abortadas no cancelan los procesos Git del servidor | Propagar cancelación al backend y terminar los procesos hijos al cerrar/abortar la petición |
@@ -151,7 +151,7 @@ La tabla recoge una selección de remediaciones prioritarias; no sustituye el in
 | P2 | IDs de tokens Figma colisionan al normalizar nombres | Generar IDs estables desde la clave publicada de Figma y probar nombres multilingües/colisiones |
 | P2 | #471 — Metadatos cualificados no validados en Core y Skill | Ambos campos se validan como strings opcionales en los dos límites y tienen pruebas negativas |
 | P3 | #473 — El índice de ingeniería omite UA-VAL-004 | `docs/engineering/README.md` enlaza todos los informes de validación publicados |
-| P2 | README raíz declara Node 18 para Viewer | Documentación y manifiesto coinciden en Node `>=22` |
+
 | P2 | Contenedores de carpetas pueden generar IDs duplicados al colisionar con el bucket `~` | Separar el espacio de nombres del bucket raíz y probar carpetas llamadas `~` junto con nodos sin `filePath` |
 | P2 | Planes e índices documentales desactualizados | Estados y referencias contrastados con implementación actual |
 | P2 | CI carece de auditoría explícita de vulnerabilidades | Escaneo integrado, política de excepciones y evidencia en CI |
@@ -10163,7 +10163,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 
 ### A.1. Criterio de registro
 
-La matriz de tres columnas se reconstruye contra el árbol Git del commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, árbol `d305cfd0f9758651fd081ecfaedd033eb08ebfdc`. El inventario contiene **609 archivos (blobs)** —608 archivos distintos del informe y el propio informe— y el árbol no está truncado. El árbol completo contiene 733 entradas: 609 blobs, 0 gitlinks/submódulos, 0 symlinks y 0 archivos con modo ejecutable. Los 20 recursos binarios corresponden a 5 PNG, 2 ICO, 8 WOFF2, 1 JPG, 2 GIF y 2 WASM. La comparación del árbol Git actual con el árbol del commit de código auditado, excluyendo este informe, no muestra diferencias de rutas ni de SHA en los 609 archivos. Esto confirma que el snapshot de código auditado permanece idéntico; no permite descartar cambios transitorios que se hayan revertido en commits intermedios.
+La matriz de tres columnas se reconstruye contra el árbol Git del commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, árbol `d305cfd0f9758651fd081ecfaedd033eb08ebfdc`. El inventario contiene **609 archivos (blobs)** —608 archivos distintos del informe y el propio informe— y el árbol no está truncado. El árbol completo contiene 733 entradas: 609 blobs, 0 gitlinks/submódulos, 0 symlinks y 0 archivos con modo ejecutable. Los 20 recursos binarios corresponden a 5 PNG, 2 ICO, 8 WOFF2, 1 JPG, 2 GIF y 2 WASM. La comparación del árbol Git correspondiente al corte de auditoría (2026-12-23) con el commit de código auditado, excluyendo este informe, no mostraba diferencias de rutas ni de SHA en los 609 archivos de aquel snapshot. La comparación posterior de `main` con ese commit detecta 55 archivos distintos del informe con cambios; por ello, las 609 filas de esta matriz siguen describiendo el snapshot auditado y no constituyen un inventario actualizado de `main`. El alcance de la divergencia y la revalidación pendiente se registran en A.41.
 
 - **Columna «Estado»:** describe únicamente el grado o tipo de inspección del archivo. No contiene números, títulos ni diagnósticos de hallazgos.
 - **Inspección directa registrada:** archivo textual o estructurado leído directamente; las referencias a hallazgos y las observaciones específicas se documentan en las secciones individuales del catálogo de hallazgos.
@@ -11067,3 +11067,12 @@ Se revisaron las secciones 3, 4, 6 y 7 y se retiraron las referencias numéricas
 Se contrastó el comentario de `TreeSitterConfigSchema` y la guía `agents/file-analyzer.md` con el registro y despacho de extractores en Core. La inspección confirma que el comentario que limita la extracción a TypeScript/JavaScript y la referencia a `customAnalyzer` ya estaban cubiertos por #399. La guía del agente añade una discrepancia relacionada: clasifica Swift y Kotlin como lenguajes sin parser estructural completo y prescribe extracción manual complementaria, aunque ambos tienen extractores integrados y suites específicas. Se amplió #399 para incorporar esa evidencia, sin crear un hallazgo duplicado ni afirmar que la cobertura de ambos lenguajes sea completa.
 
 `UA-ARC-006` ya describe correctamente el registro de los 13 extractores y la diferencia entre configuración de lenguaje y capacidad estructural. La acción pendiente es alinear el comentario y las instrucciones del agente con la implementación y documentar las limitaciones sintácticas reales. La matriz A.3 conserva sus 609 rutas; cuatro filas reflejan la trazabilidad de #399. No se ejecutaron pruebas ni se modificó código de producto.
+
+### A.41. Reconciliación del snapshot auditado con main
+Se comparó el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4` con `main` en `80900960529f7e0b25902b3fd03126276cd9e90f`. GitHub informa estado divergente: `main` contiene 8 commits que no estaban en el snapshot y el commit auditado conserva 497 commits que no están en `main`. La comparación devuelve 56 rutas modificadas/añadidas/eliminadas; una corresponde a este informe, que no existía en el commit auditado. Excluyéndolo, 55 archivos del repositorio presentan diferencias. Por tanto, ya no es correcto afirmar que el árbol actual de producto coincide íntegramente con el snapshot auditado.
+
+Entre los archivos que requieren cotejo actualizado se encuentran los manifiestos raíz y del plugin, los manifiestos Core/MCP/Viewer, los README de instalación/desarrollo, las Skills de guía del repositorio y Figma, workflows, lockfiles, el ejecutable MCP y componentes del Dashboard. La comparación de commits identifica diferencias de contenido, pero no determina por sí sola si cada cambio introduce, resuelve o modifica un hallazgo.
+
+**Revalidación de Node.js.** El `package.json` raíz y los cuatro manifiestos del plugin ahora declaran Node.js `>=26`; `README.md`, `CONTRIBUTING.md`, el README general del plugin y el README MCP publican Node 26. Persisten cuatro referencias a `>=22` en `docs/development/README.md`, `docs/installation/README.md`, `skills/repository-guide/SKILL.md` y `skills/understand-figma/SKILL.md`. Esta discrepancia se incorpora al hallazgo #8, sin crear un número nuevo. La parte de #8 relativa a la ausencia de `engines.node` en la raíz y al README raíz que indicaba Node 18 se considera resuelta en `main`; el hallazgo permanece activo por la documentación del plugin aún desalineada.
+
+La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. La revisión de los 55 archivos modificados queda pendiente de cotejo individual antes de cerrar o ampliar hallazgos. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
