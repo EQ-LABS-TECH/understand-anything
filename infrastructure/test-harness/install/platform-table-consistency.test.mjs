@@ -152,15 +152,17 @@ describe('installer platform table consistency', () => {
     expect(ciWorkflow).toContain('working-directory: marketplace/plugins/understand-anything');
   });
 
-  it('Pages deployment follows successful graph generations from main', () => {
+  it('Pages deployment follows successful graph generations from merged pull requests', () => {
     expect(deployWorkflow).toContain('workflow_run:');
     expect(deployWorkflow).toContain('workflows: ["Understand Anything Graph"]');
     expect(deployWorkflow).toContain('types: [completed]');
-    expect(deployWorkflow).toContain('branches: [main]');
+    expect(deployWorkflow).not.toContain('branches: [main]');
     expect(deployWorkflow).toContain('workflow_dispatch:');
+    expect(deployWorkflow).toContain("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'");
     expect(deployWorkflow).toContain("github.event.workflow_run.conclusion == 'success'");
-    expect(deployWorkflow).toContain("github.event.workflow_run.event == 'push'");
-    expect(deployWorkflow).toContain("github.event.workflow_run.head_branch == 'main'");
+    expect(deployWorkflow).toContain("github.event.workflow_run.event == 'pull_request'");
+    expect(deployWorkflow).not.toContain("github.event.workflow_run.event == 'push'");
+    expect(deployWorkflow).not.toContain("github.event.workflow_run.head_branch == 'main'");
     expect(deployWorkflow).toContain('path: homepage/dist');
     expect(deployWorkflow).not.toContain('source/');
   });
