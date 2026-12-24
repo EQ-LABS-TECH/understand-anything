@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.830.0
+version: 1.831.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -9607,15 +9607,15 @@ Ambos workflows permiten configurar `UA_GRAPH_STORAGE_BRANCH` y usan `ua-graphs`
 **Escenario de fallo:**
 
 1. Un repositorio configura accidentalmente `UA_GRAPH_STORAGE_BRANCH=main`.
-2. Una ejecución disparada por un push a `main` intenta publicar `generations/`, `latest.json` y `diff-overlay.json` directamente en `main`; si las reglas de protección permiten ese push, el commit se incorpora a la rama fuente.
-3. Ese commit vuelve a disparar el workflow, porque el evento `push` está configurado para `main`.
-4. La nueva ejecución analiza el commit recién creado y publica otra generación con un nuevo SHA, lo que puede iniciar una cadena recursiva de ejecuciones y commits. Si la protección bloquea el push, la ejecución falla repetidamente en el paso de publicación.
+2. Al cerrarse un PR merged contra `main` o al ejecutarse manualmente el workflow, la publicación intenta escribir `generations/`, `latest.json` y `diff-overlay.json` directamente en `main`.
+3. Si las reglas de protección permiten el push, el commit de almacenamiento contamina la rama fuente con artefactos. Si lo bloquean, la publicación falla para esa ejecución.
+4. El workflow actual ya no se dispara por `push` a `main`; por tanto, la cadena recursiva descrita en el corte anterior no se reproduce con los disparadores actuales.
 
-Si la rama de almacenamiento coincide con otra rama fuente, aunque no se produzca el bucle de `main`, el workflow contamina esa rama con artefactos de generación. El valor predeterminado `ua-graphs` evita el escenario sólo mientras no se configure una rama conflictiva.
+Si la rama de almacenamiento coincide con otra rama fuente, la publicación también puede contaminarla. El valor predeterminado `ua-graphs` evita el escenario sólo mientras no se configure una rama conflictiva. La plantilla documental aún debe cotejarse con el workflow actual para comprobar que refleja el disparador por PR merged.
 
-**Impacto:** según las reglas de protección, contaminación de ramas de código y posible bucle de ejecuciones, o fallos repetidos de publicación que consumen minutos y cuota de Actions. El estado de protección clásica no pudo verificarse en esta auditoría.
+**Impacto:** riesgo condicional de contaminación de una rama de código o fallo de publicación por protección de rama. La recursión automática ya no forma parte del escenario actual. El estado de protección de ramas no se verificó en esta inspección.
 
-**Clasificación:** riesgo condicional de integridad del repositorio y automatización recursiva, P2.
+**Clasificación:** riesgo condicional de integridad de ramas y publicación, P2.
 
 **Acciones propuestas:**
 
@@ -9624,7 +9624,7 @@ Si la rama de almacenamiento coincide con otra rama fuente, aunque no se produzc
 3. Añadir una prueba estática de la guardia y un caso de configuración conflictiva que deba fallar antes de ejecutar `git push`.
 4. Mantener `ua-graphs` como valor predeterminado y considerar un repositorio separado para almacenamiento si se requiere aislamiento real.
 
-**Referencias:** ambos workflows asignan `STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}` y ejecutan el push a `refs/heads/$STORAGE_BRANCH`; `.github/workflows/ua-graph-generation.yml` sólo escucha pushes a `main`. No se ejecutaron workflows.
+**Referencias:** ambos workflows asignan `STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}` y ejecutan el push a `refs/heads/$STORAGE_BRANCH`; el workflow actual escucha `pull_request` cerrado contra `main` y `workflow_dispatch`, no `push`. No se ejecutaron workflows.
 
 
 ### 444. La procedencia de las generaciones no identifica el commit exacto del analizador
@@ -11119,3 +11119,9 @@ Se completó el cotejo individual de los 36 archivos modificados y los dos añad
 Los dos lockfiles actuales conservan `lockfileVersion: '9.0'` y fijan `pnpm` en `12.30.1` en ambos workspaces. Esta comprobación es estática; no se ejecutaron instalaciones congeladas ni se verificó reproducibilidad de resolución en un entorno limpio.
 
 El cotejo documental de las diferencias de este snapshot queda completado. Permanecen pendientes las validaciones dinámicas que requieren instalación, ejecución de suites, empaquetado y workflows; no se consideran aprobadas por la inspección estática. La matriz A.3 conserva sus 609 rutas históricas y no se presenta como inventario de `main`. No se modificó código de producto ni se creó PR.
+
+### A.47. Revalidación del riesgo de colisión de rama de almacenamiento
+
+El cambio del workflow de generación elimina el disparador `push` a `main` y lo sustituye por `pull_request` cerrado contra `main`, condicionado a que el PR esté merged, además de `workflow_dispatch`. Por ello, la cadena recursiva de commits y ejecuciones descrita originalmente en #443 ya no corresponde al flujo actual. Se actualizó el mismo hallazgo para conservar el riesgo que permanece: si `UA_GRAPH_STORAGE_BRANCH` coincide con `main` u otra rama fuente y las reglas permiten escribir, los artefactos contaminan esa rama; si la protección lo impide, la publicación falla. No se cierra #443 porque el workflow todavía no valida que la rama de almacenamiento sea distinta de la rama fuente.
+
+La plantilla `docs/engineering/templates/UA-graph-generation.yml` también debe mantenerse sincronizada con el disparador actual; no se presume que el cambio del workflow aplicado a `main` se haya propagado a la plantilla. No se ejecutaron workflows ni se modificó configuración.
