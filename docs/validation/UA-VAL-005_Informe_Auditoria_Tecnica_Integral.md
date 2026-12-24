@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.840.0
+version: 1.841.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10237,6 +10237,25 @@ Estos detalles no son necesarios para demostrar la compatibilidad del plugin. La
 
 **Evidencia:** inspección directa de UA-VAL-003 en la rama documental actual y comprobación de que el repositorio es público. No se modificó UA-VAL-003 ni ningún otro archivo.
 
+### 478. El benchmark publica una URL de esquema de un repositorio ajeno y sus pruebas validan una versión obsoleta
+
+**Archivos:** `scripts/lib/large-repo-benchmark.mjs`, constantes `REPORT_SCHEMA_VERSION` y `REPORT_SCHEMA_URL`; `benchmarks/tests/test_large_repo_report_schema.test.mjs`; esquemas `docs/benchmarks/large-repo-report-1.0.0.schema.json` y `docs/benchmarks/large-repo-report-1.1.0.schema.json`; procedimiento `docs/benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md`.
+
+El productor del benchmark declara `REPORT_SCHEMA_VERSION = '1.1.0'`, pero `REPORT_SCHEMA_URL` apunta a `https://raw.githubusercontent.com/Egonex-AI/Understand-Anything/main/...`, repositorio distinto del proyecto `EQ-LABS-TECH/understand-anything`. El `$id` y la constante `properties.schemaUrl` del esquema 1.1.0 repiten esa URL ajena. Por tanto, los informes generados publican una referencia canónica incorrecta y dependen de un repositorio que no es la fuente de verdad del proyecto.
+
+Además, `test_large_repo_report_schema.test.mjs` carga exclusivamente `large-repo-report-1.0.0.schema.json` y construye fixtures con `schemaVersion: '1.0.0'`, mientras el productor actual emite 1.1.0. El procedimiento UA-RUN-001 ya enlaza el esquema 1.1.0, que incorpora campos y restricciones adicionales (`filesUnreadable`, muestras de archivos omitidos y condiciones de integridad). La suite no valida el contrato que realmente publica el productor.
+
+**Impacto:** los informes pueden contener un enlace de esquema incorrecto y los cambios del contrato 1.1.0 pueden romperse sin que la prueba de esquema actual lo detecte.
+
+**Clasificación:** inconsistencia del contrato de salida y brecha de validación del benchmark, P2.
+
+**Acciones propuestas:**
+
+1. Cambiar `$id`, `schemaUrl` y `REPORT_SCHEMA_URL` para que apunten al esquema canónico de `EQ-LABS-TECH/understand-anything` y a una referencia estable y versionada.
+2. Actualizar la suite para validar el esquema 1.1.0 y los informes que genera actualmente el productor; conservar pruebas de compatibilidad 1.0.0 solo si esa compatibilidad es un requisito explícito.
+3. Añadir una comprobación que compare la versión/URL declaradas por el productor con el `$id`, `schemaUrl` y `schemaVersion` del esquema publicado.
+
+**Evidencia:** inspección estática de las constantes del productor, ambos esquemas, la suite de validación y UA-RUN-001. No se ejecutaron pruebas ni se modificó código.
 ## Anexo A. Matriz de cobertura por archivo
 
 **Estado de cobertura 2026-12-23:** el árbol Git recursivo de la rama contiene 609 archivos y todos tienen una fila en esta matriz. Se revisaron directamente 589 archivos textuales/estructurados y los 20 recursos binarios identificados: 8 imágenes/iconos inspeccionados visualmente; 2 GIF decodificados y revisados fotograma por fotograma; 8 WOFF2 decodificados, con tablas y checksums verificados; y 2 WASM inspeccionados estructuralmente. En los WASM permanecen sin desensamblar y analizar semánticamente los opcodes de sus cuerpos. La matriz contiene 609 filas de archivos, sin rutas ausentes ni duplicadas. La revisión semántica de los dos módulos WASM sigue abierta.
