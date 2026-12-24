@@ -1,48 +1,51 @@
 {
-    "name": "understand-anything",
-    "private": true,
-    "type": "module",
-    "description": "An open-source tool combining LLM intelligence + static analysis to produce interactive dashboards for understanding codebases.",
-    "license": "MIT",
-    "homepage": "https://github.com/EQ-LABS-TECH/understand-anything#readme",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/EQ-LABS-TECH/understand-anything.git"
-    },
-    "bugs": {
-        "url": "https://github.com/EQ-LABS-TECH/understand-anything/issues"
-    },
-    "keywords": [
-        "claude-code",
-        "codebase-analysis",
-        "knowledge-graph",
-        "tree-sitter",
-        "llm",
-        "static-analysis",
-        "developer-tools",
-        "code-understanding",
-        "code-onboarding",
-        "claude-plugin"
-    ],
-    "main": ".opencode/plugins/understand-anything.js",
-    "packageManager": "pnpm@12.30.1",
-    "scripts": {
-        "build": "pnpm --filter homepage build && pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core build && pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/dashboard build:demo && pnpm --dir marketplace/plugins/understand-anything/packages/dashboard run prepare:demo-data && node scripts/copy-dashboard-demo.mjs",
-        "test": "vitest run",
-        "benchmark:large-repo": "node scripts/benchmark-large-repo.mjs",
-        "dev:dashboard": "pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/dashboard dev",
-        "lint": "eslint scripts benchmarks infrastructure eslint.config.mjs vitest.config.ts",
-        "lint:md": "node scripts/lint-markdown.mjs"
-    },
-    "devDependencies": {
-        "@eslint/js": "^10.0.1",
-        "@typescript/native": "npm:typescript@7.1.2",
-        "ajv": "8.20.0",
-        "eslint": "^10.17.0",
-        "globals": "^17.15.1",
-        "typescript": "npm:@typescript/typescript6@^6.0.2",
-        "typescript-eslint": "^8.77.0",
-        "vite": "^8.4.5",
-        "vitest": "^5.1.2"
-    }
+  "name": "understand-anything",
+  "private": true,
+  "type": "module",
+  "description": "An open-source tool combining LLM intelligence + static analysis to produce interactive dashboards for understanding codebases.",
+  "license": "MIT",
+  "homepage": "https://github.com/EQ-LABS-TECH/understand-anything#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EQ-LABS-TECH/understand-anything.git"
+  },
+  "bugs": {
+    "url": "https://github.com/EQ-LABS-TECH/understand-anything/issues"
+  },
+  "keywords": [
+    "claude-code",
+    "codebase-analysis",
+    "knowledge-graph",
+    "tree-sitter",
+    "llm",
+    "static-analysis",
+    "developer-tools",
+    "code-understanding",
+    "code-onboarding",
+    "claude-plugin"
+  ],
+  "main": ".opencode/plugins/understand-anything.js",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "build": "pnpm --filter homepage build && pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core build && pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/dashboard build:demo && pnpm --dir marketplace/plugins/understand-anything/packages/dashboard run prepare:demo-data && node scripts/copy-dashboard-demo.mjs",
+    "test": "vitest run",
+    "benchmark:large-repo": "node scripts/benchmark-large-repo.mjs",
+    "dev:dashboard": "pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/dashboard dev",
+    "lint": "eslint scripts benchmarks infrastructure eslint.config.mjs vitest.config.ts",
+    "lint:md": "node scripts/lint-markdown.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "ajv": "8.20.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=26"
+  }
 }

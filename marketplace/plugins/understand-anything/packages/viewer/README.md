@@ -1,6 +1,6 @@
 # understand-anything-viewer
 
-Viewer es un visor autónomo y de solo lectura para los grafos de conocimiento de [Understand Anything](https://github.com/EQ-LABS-TECH/understand-anything). Abre el dashboard interactivo completo para un grafo generado previamente mediante /understand. No requiere Claude Code, un modelo de lenguaje ni una clave de API. Requiere Node.js 22 o superior, según el manifiesto del paquete.
+Viewer es un visor autónomo y de solo lectura para los grafos de conocimiento de [Understand Anything](https://github.com/EQ-LABS-TECH/understand-anything). Abre el dashboard interactivo completo para un grafo generado previamente mediante /understand. No requiere Claude Code, un modelo de lenguaje ni una clave de API. Requiere Node.js 26 o superior, según el manifiesto del paquete.
 
 ## Uso
 

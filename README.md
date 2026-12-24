@@ -373,7 +373,7 @@ Cuando se publique el paquete npm del Viewer, podrás abrir un grafo generado si
 npx --yes understand-anything-viewer /ruta/al/proyecto/analizado
 ~~~
 
-Viewer requiere Node.js 18 o superior. Sirve el dashboard en modo de solo lectura desde el equipo local, enlazado a `127.0.0.1` y protegido mediante un token de acceso. El proyecto debe contener `.ua/knowledge-graph.json` o el archivo heredado `.understand-anything/knowledge-graph.json`. Los datos no salen del equipo.
+Viewer requiere Node.js 26 o superior. Sirve el dashboard en modo de solo lectura desde el equipo local, enlazado a `127.0.0.1` y protegido mediante un token de acceso. El proyecto debe contener `.ua/knowledge-graph.json` o el archivo heredado `.understand-anything/knowledge-graph.json`. Los datos no salen del equipo.
 
 Consulta el [README del Viewer](marketplace/plugins/understand-anything/packages/viewer/README.md) para conocer las opciones de distribución y ejecución.
 

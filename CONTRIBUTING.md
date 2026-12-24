@@ -14,7 +14,7 @@ Gracias por tu interés en contribuir a Understand Anything. Esta guía describe
 
 ### Requisitos
 
-- Node.js versión 22 o superior.
+- Node.js versión 26 o superior.
 - pnpm 12.30.1, según el campo packageManager de la raíz y del plugin.
 - Git.
 
