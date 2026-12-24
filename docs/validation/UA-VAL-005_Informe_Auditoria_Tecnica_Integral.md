@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.839.0
+version: 1.840.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10215,6 +10215,27 @@ Las cuatro Skills enumeran los tipos de nodo como familias de código, no-code y
 3. Mantener la lista alineada con `NodeType` y UA-CON-005, evitando duplicar taxonomías divergentes.
 
 **Evidencia:** inspección estática de las cuatro Skills, `packages/core/src/types.ts`, UA-CON-005 y `agents/knowledge-graph-guide.md`. No se ejecutaron pruebas ni se modificó código de producto.
+
+### 477. UA-VAL-003 publica datos de cuenta y rutas locales identificables de una persona
+
+**Archivo:** `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`, matriz de compatibilidad y resultados de las pruebas de OpenAI, Microsoft y DeepSeek.
+
+UA-VAL-003 incluye información específica de una cuenta personal y de un entorno local: plan de ChatGPT, porcentajes y fechas/horas de restablecimiento de cuotas de proveedores, mensajes de límite de uso asociados a esa cuenta y una ruta absoluta de Windows que contiene el nombre del perfil local. El repositorio es público, por lo que estos datos quedan expuestos fuera del contexto de validación original.
+
+Estos detalles no son necesarios para demostrar la compatibilidad del plugin. La evidencia puede conservar el resultado técnico como «bloqueado por límite de uso del proveedor» o «no verificable por acceso disponible», sin publicar el plan contratado, saldos, fechas de restablecimiento ni rutas locales identificables.
+
+**Impacto:** exposición pública innecesaria de información de cuenta, patrones de uso y un identificador del entorno local de una persona.
+
+**Clasificación:** exposición de datos personales y contexto de cuenta en documentación pública, P2.
+
+**Acciones propuestas:**
+
+1. Sustituir los datos de plan y cuota por descripciones genéricas del bloqueo observado, eliminando porcentajes, fechas y horas de restablecimiento.
+2. Reemplazar rutas absolutas locales por rutas relativas al repositorio o placeholders sin nombres de usuario.
+3. Revisar el resto de UA-VAL-003 y los informes relacionados para retirar tokens, identificadores personales, rutas locales y detalles de cuenta que no sean necesarios para la evidencia técnica.
+4. Mantener los resultados de compatibilidad y sus límites sin atribuirlos a una cuenta identificable.
+
+**Evidencia:** inspección directa de UA-VAL-003 en la rama documental actual y comprobación de que el repositorio es público. No se modificó UA-VAL-003 ni ningún otro archivo.
 
 ## Anexo A. Matriz de cobertura por archivo
 
