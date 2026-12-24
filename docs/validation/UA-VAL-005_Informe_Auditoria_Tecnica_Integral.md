@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.837.0
+version: 1.838.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10177,6 +10177,26 @@ Esto no demuestra que todos los criterios del plan estén satisfechos ni que las
 3. Separar la existencia de pruebas de la evidencia de ejecución y aprobación de esas pruebas.
 
 **Evidencia:** inspección estática de UA-IMP-001, App.tsx, store.ts, GraphView.tsx y store.functions.test.ts en la rama documental actual. No se ejecutaron pruebas ni se modificó código de producto.
+
+### 475. UA-IMP-003 permanece en el directorio de ingeniería pese a ser un registro operativo específico de integración
+
+**Archivos:** `docs/engineering/README.md`, sección «Registros operativos específicos de repositorio»; `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md`.
+
+El README de ingeniería establece que los manifiestos de migración, listas de verificación de ramas y registros de cierre que identifican un repositorio fuente o un destino de integración específico son registros operativos, no especificaciones de ingeniería portables, y deben mantenerse fuera de `docs/engineering/`. UA-IMP-003 se titula «Plan de cierre y migración a TP-MONOREPO», identifica expresamente TP-MONOREPO como destino de integración y contiene fases, criterios de aceptación y estados para esa migración específica. El propio documento se describe repetidamente como manifiesto de cierre y migración.
+
+Por tanto, UA-IMP-003 corresponde al tipo de registro operativo que la regla del README excluye de este directorio, pero permanece ubicado en `docs/engineering/plans/` y enlazado desde el índice de planes.
+
+**Impacto:** la estructura documental contradice su propia regla de ubicación y presenta un registro de integración específico como parte del catálogo de ingeniería portable.
+
+**Clasificación:** inconsistencia de organización y gobierno documental, P3.
+
+**Acciones propuestas:**
+
+1. Definir una ubicación de registros operativos fuera de `docs/engineering/` y trasladar allí UA-IMP-003, preservando su identificador y trazabilidad.
+2. Actualizar los índices y enlaces afectados después de decidir la ubicación canónica.
+3. Mantener en `docs/engineering/` únicamente planes y especificaciones que cumplan el criterio de portabilidad establecido por su README.
+
+**Evidencia:** lectura directa de la regla de ubicación en `docs/engineering/README.md` y del alcance, destino y contenido de UA-IMP-003. No se modificó el documento ni la estructura del repositorio.
 
 ## Anexo A. Matriz de cobertura por archivo
 
