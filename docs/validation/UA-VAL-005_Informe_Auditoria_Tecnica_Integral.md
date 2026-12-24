@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.834.0
+version: 1.835.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11047,29 +11047,6 @@ Se inspeccionaron los scripts de generación/publicación del grafo, utilidades 
 
 **Matriz A.3.** Se actualizan 12 filas; se conservan 609 filas y 18 «Sí». Sin cambios de producto, sin ejecución de release y sin publicación.
 
-### A.37. Reconciliación estructural y hallazgos complementarios
-Se consolidaron las evaluaciones temáticas previas en una única sección 4 y se trasladaron la priorización, el plan de validación y las limitaciones a las secciones 5–7. El registro único de hallazgos pasó de la sección 17 a la sección 8. Las acciones detalladas permanecen en cada hallazgo; la evaluación consolidada conserva síntesis y referencias, sin duplicar bloques de remediación.
-
-Se corrigieron las referencias de MCP que todavía describían como incompleta la migración al SDK v2. El código actual del tip auditado ya importa `McpServer` y `serveStdio` desde `@modelcontextprotocol/server`; permanecen los defectos de cierre por señales y observabilidad del transporte (#19 y #20), y la falta de prueba de consumidor limpio se registra por separado en #472.
-
-Se añadieron tres registros tras inspección directa: #471, validación ausente de `qualifiedName` y `parentQualifiedName` en Core y Skill; #472, ausencia de instalación e invocación de los seis paquetes publicados desde un consumidor limpio; y #473, omisión de `UA-VAL-004` en el índice de ingeniería. Se verificó que ninguno duplica un hallazgo activo anterior.
-
-La numeración del catálogo es consecutiva de #1 a #473, sin huecos ni duplicados. La matriz A.3 conserva 609 rutas únicas y su estado actual registra 607 archivos sin revisión adicional pendiente y dos módulos WASM con validación semántica pendiente. No se modificó código de producto ni se ejecutaron pruebas o workflows durante esta reconciliación.
-
-
-### A.38. Limpieza de referencias redundantes en la evaluación consolidada
-Se retiraron de la evaluación ejecutiva y de la síntesis del dominio Tree-sitter WASM las enumeraciones de IDs que duplicaban el catálogo de hallazgos. Las referencias puntuales de A.21 y A.25 se conservan porque documentan la revalidación concreta de hallazgos durante inspecciones posteriores; no forman parte de la evaluación consolidada ni sustituyen el catálogo canónico. No se modificó código de producto ni se ejecutaron pruebas.
-
-
-### A.39. Normalización de referencias en las secciones ejecutivas y de evaluación
-Se revisaron las secciones 3, 4, 6 y 7 y se retiraron las referencias numéricas al catálogo que repetían la trazabilidad sin aportar explicación técnica. Las descripciones conservan el defecto, el estado y la limitación de evidencia. Los IDs se mantienen en la tabla de priorización de la sección 5 y en el catálogo canónico de la sección 8; el anexo A conserva referencias cruzadas cuando documentan revalidaciones históricas concretas.
-
-
-### A.40. Revalidación documental del registro de extractores multilenguaje
-Se contrastó el comentario de `TreeSitterConfigSchema` y la guía `agents/file-analyzer.md` con el registro y despacho de extractores en Core. La inspección confirma que el comentario que limita la extracción a TypeScript/JavaScript y la referencia a `customAnalyzer` ya estaban cubiertos por #399. La guía del agente añade una discrepancia relacionada: clasifica Swift y Kotlin como lenguajes sin parser estructural completo y prescribe extracción manual complementaria, aunque ambos tienen extractores integrados y suites específicas. Se amplió #399 para incorporar esa evidencia, sin crear un hallazgo duplicado ni afirmar que la cobertura de ambos lenguajes sea completa.
-
-`UA-ARC-006` ya describe correctamente el registro de los 13 extractores y la diferencia entre configuración de lenguaje y capacidad estructural. La acción pendiente es alinear el comentario y las instrucciones del agente con la implementación y documentar las limitaciones sintácticas reales. La matriz A.3 conserva sus 609 rutas; cuatro filas reflejan la trazabilidad de #399. No se ejecutaron pruebas ni se modificó código de producto.
-
 ### A.41. Reconciliación del snapshot auditado con main
 Se comparó el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4` con `main` en `80900960529f7e0b25902b3fd03126276cd9e90f`. El grafo de commits informa estado divergente: `main` contiene 8 commits que no estaban en el snapshot y el commit auditado conserva 497 commits que no están en `main`. Para medir diferencias de contenido se compararon directamente los árboles Git completos, no el listado de archivos del endpoint de comparación de commits (que en ramas divergentes usa la base común). El árbol auditado contiene 609 blobs y el de `main` 611: hay 37 blobs modificados, 2 archivos añadidos y ninguno eliminado. Uno de los blobs modificados es este informe; excluyéndolo, 38 archivos del repositorio presentan diferencias (36 modificados y 2 añadidos). Por tanto, ya no es correcto afirmar que el árbol actual de producto coincide íntegramente con el snapshot auditado.
 
@@ -11077,60 +11054,8 @@ Entre los archivos que requieren cotejo actualizado se encuentran los manifiesto
 
 **Revalidación de Node.js.** El `package.json` raíz y los cuatro manifiestos del plugin ahora declaran Node.js `>=26`; `README.md`, `CONTRIBUTING.md`, el README general del plugin y el README MCP publican Node 26. Persisten cuatro referencias a `>=22` en `docs/development/README.md`, `docs/installation/README.md`, `skills/repository-guide/SKILL.md` y `skills/understand-figma/SKILL.md`. Esta discrepancia se incorpora al hallazgo #8, sin crear un número nuevo. La parte de #8 relativa a la ausencia de `engines.node` en la raíz y al README raíz que indicaba Node 18 se considera resuelta en `main`; el hallazgo permanece activo por la documentación del plugin aún desalineada.
 
-La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. Los dos archivos añadidos que no están en esa matriz son `.gitattributes` y `marketplace/plugins/understand-anything/scripts/validate.mjs`. La revisión del workflow actual confirma que la matriz de CI quedó en Node 26 y que el template `docs/engineering/templates/UA-graph-generation.yml` también usa Node 26; ambos coinciden con los manifiestos. El cotejo individual de los 38 archivos distintos del informe se documenta en A.43–A.45; la reconciliación de contenido de este conjunto queda completada, sin que ello equivalga a ejecutar las pruebas o workflows afectados. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
+La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. Los dos archivos añadidos que no están en esa matriz son `.gitattributes` y `marketplace/plugins/understand-anything/scripts/validate.mjs`. La revisión del workflow actual confirma que la matriz de CI quedó en Node 26 y que el template `docs/engineering/templates/UA-graph-generation.yml` también usa Node 26; ambos coinciden con los manifiestos. El cotejo individual de los 38 archivos distintos del informe se documenta en la matriz delta–la revisión de archivos añadidos; la reconciliación de contenido de este conjunto queda completada, sin que ello equivalga a ejecutar las pruebas o workflows afectados. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
 
-
-### A.42. Reconciliación de los planes de migración con el manifiesto OpenAI
-Se cotejaron UA-IMP-002 y UA-IMP-004 con `.agents/plugins/marketplace.json` en el commit auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`. Ambos planes afirman que faltan `policy.installation`, `policy.authentication` y `category`; el manifiesto ya contiene `AVAILABLE`, `ON_INSTALL` y `Productivity`, respectivamente. La discrepancia de UA-IMP-004 ya estaba registrada en #413; se amplió ese mismo hallazgo para incluir la tarea pendiente equivalente de UA-IMP-002. No se creó un hallazgo duplicado. La existencia de los campos no acredita instalación ni validación funcional de ChatGPT Desktop o Codex CLI, que deben conservarse como verificaciones separadas. La matriz A.3 mantiene sus 609 filas históricas y tres filas reflejan la trazabilidad de #413. No se ejecutaron pruebas ni se modificaron los planes o el manifiesto.
-
-
-### A.43. Revalidación de namespaces C# y procedencia de generaciones tras merge
-
-Se cotejó el cambio de `CSharpExtractor` entre el snapshot `d0f26cc` y `main`. El tip actual corrige una omisión parcial: `walkTopLevel()` recurre sobre los hijos de `file_scoped_namespace_declaration`, y la suite incluye una prueba que verifica que se extraigan declaraciones situadas junto a un namespace file-scoped. Esto no resuelve #275: ni el recorrido file-scoped ni el block-scoped propagan el nombre del namespace a `extractClass()`/`extractInterface()`, por lo que los tipos siguen sin `qualifiedName` y los nombres homónimos pueden colisionar. Se actualizó la descripción y evidencia del hallazgo existente; no se creó un duplicado.
-
-También se cotejó el soporte de procedencia para ejecuciones posteriores a un merge. `GenerationProvenance.trigger` y la validación de `publish-graph.mjs` admiten ahora `pull_request`; `ua-graph-generation.yml` dispara al cerrar PR contra `main` y condiciona la publicación a que el PR esté merged. La suite de generaciones incorpora un caso para ese trigger. Esta ampliación corrige la incompatibilidad de contrato entre el workflow y el publicador en el escenario de PR; la inspección estática no acredita una ejecución real del workflow ni la publicación en la rama de almacenamiento.
-
-La revisión de este bloque no añade hallazgos ni cierra otros pendientes. No se modificó código de producto, no se ejecutaron pruebas ni workflows y no se creó PR.
-
-### A.44. Revisión de manifests, lockfiles y pruebas de regresión modificadas desde el snapshot
-
-Se cotejaron los manifiestos raíz, homepage, workspace del plugin y paquetes Core, Dashboard, MCP y Viewer, junto con ambos archivos de workspace pnpm. Los cambios de runtime establecen `engines.node >=26` en raíz, homepage y paquetes del plugin; esto coincide con la matriz Node 26 de CI y con la documentación principal, mientras las cuatro referencias `>=22` ya registradas en #8 permanecen en documentos secundarios. Ambos workspaces declaran `minimumReleaseAge: 1440`; el plugin conserva `minimumReleaseAgeExclude` y la lista de `allowBuilds`. No se detectó una discrepancia nueva en estas políticas.
-
-Los cambios de dependencias visibles incluyen Astro `^7.5.3`, `tree-sitter-c-sharp ^0.25.0`, Vite `^8.4.5`, `@vitejs/plugin-react ^6.4.0` y Zustand `^5.1.1`; el filtro de build de Viewer ahora selecciona las dependencias del paquete antes de construirlo. Los lockfiles se actualizaron junto con los manifiestos. La inspección estática de versiones y lockfiles no equivale a validar instalación, build o compatibilidad de runtime.
-
-Las pruebas de integración de Git modificadas configuran `core.autocrlf=false` en sus repositorios temporales para estabilizar las expectativas de contenido entre Windows y Unix. El test-harness de instalación actualiza además la expectativa de Pages para despliegues tras generaciones originadas por PRs merged y comprueba Node `>=26`. No se observó en estos cambios un defecto nuevo independiente; la validación dinámica sigue pendiente.
-
-Se revisaron también los cambios menores en las pruebas de MCP, Viewer, hooks y scan-project: son ajustes de configuración Git para fixtures temporales y manejo explícito de error al configurar el entorno. No cambian el comportamiento del producto ni aportan evidencia para cerrar los hallazgos funcionales ya registrados. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
-
-### A.45. Revisión de los archivos añadidos y de la cobertura de validación
-
-Se inspeccionaron los dos archivos añadidos a `main` después del snapshot. `.gitattributes` normaliza los archivos de texto a LF. `marketplace/plugins/understand-anything/scripts/validate.mjs` ejecuta build y, solo si termina correctamente, tests; propaga el código de salida y contempla la invocación de pnpm mediante `ComSpec` en Windows. Los argumentos utilizados por el script son constantes (`run build` y `run test`), por lo que el ensamblado de argumentos no introduce entrada externa en el shell.
-
-Se cotejaron además los cambios de `.github/workflows/ua-graph-generation.yml` y `deploy-homepage.yml`: la generación pasa de `push` a PR cerrado y merged contra `main`, fija Node 26 y usa la revisión merge del PR; el despliegue Pages consume ejecuciones exitosas de ese workflow originadas por PR. La validación de instalación del harness refleja el nuevo evento. Estos cambios están alineados entre workflow, contrato de procedencia y pruebas estáticas; no se ejecutaron workflows y no se acredita todavía un despliegue real.
-
-Las pruebas de frescura de Core y Dashboard y los tests MCP/Viewer/hook/worktree incorporan `core.autocrlf=false` en repositorios Git temporales. La suite ELK añade aislamiento del log de métricas mediante mocks restaurados en `afterEach`. No se observó un defecto adicional en estos cambios.
-
-Los dos archivos añadidos no forman parte de las 609 rutas de la matriz histórica A.3, tal como ya se aclaró en A.41. Esta revisión los inspecciona directamente sin alterar el inventario del snapshot. No se modificó código de producto, no se ejecutaron pruebas ni workflows y no se creó PR.
-
-### A.46. Cierre del cotejo de diferencias del snapshot
-
-Se completó el cotejo individual de los 36 archivos modificados y los dos añadidos identificados al comparar el árbol del snapshot `d0f26cc` con `main` en `8090096`, excluyendo el propio informe. Los resultados y las actualizaciones de trazabilidad se registran en A.41 y A.43–A.45. No se identificó en este conjunto un hallazgo nuevo que no pudiera asociarse a un registro existente o a una corrección ya aplicada en `main`.
-
-Los dos lockfiles actuales conservan `lockfileVersion: '9.0'` y fijan `pnpm` en `12.30.1` en ambos workspaces. Esta comprobación es estática; no se ejecutaron instalaciones congeladas ni se verificó reproducibilidad de resolución en un entorno limpio.
-
-El cotejo documental de las diferencias de este snapshot queda completado. Permanecen pendientes las validaciones dinámicas que requieren instalación, ejecución de suites, empaquetado y workflows; no se consideran aprobadas por la inspección estática. La matriz A.3 conserva sus 609 rutas históricas y no se presenta como inventario de `main`. No se modificó código de producto ni se creó PR.
-
-### A.47. Revalidación del riesgo de colisión de rama de almacenamiento
-
-El cambio del workflow de generación elimina el disparador `push` a `main` y lo sustituye por `pull_request` cerrado contra `main`, condicionado a que el PR esté merged, además de `workflow_dispatch`. Por ello, la cadena recursiva de commits y ejecuciones descrita originalmente en #443 ya no corresponde al flujo actual. Se actualizó el mismo hallazgo para conservar el riesgo que permanece: si `UA_GRAPH_STORAGE_BRANCH` coincide con `main` u otra rama fuente y las reglas permiten escribir, los artefactos contaminan esa rama; si la protección lo impide, la publicación falla. No se cierra #443 porque el workflow todavía no valida que la rama de almacenamiento sea distinta de la rama fuente.
-
-La plantilla `docs/engineering/templates/UA-graph-generation.yml` también debe mantenerse sincronizada con el disparador actual; no se presume que el cambio del workflow aplicado a `main` se haya propagado a la plantilla. No se ejecutaron workflows ni se modificó configuración.
-
-### A.48. Cotejo de la plantilla de generación con el workflow instalado
-
-La inspección directa de `docs/engineering/templates/UA-graph-generation.yml` confirma que la plantilla sigue configurada con `push` a `main`, checkout condicionado a `github.event_name == 'push'` y resolución de `REQUESTED_REF` desde `github.ref_name`. En cambio, `.github/workflows/ua-graph-generation.yml` instalado en `main` utiliza `pull_request` cerrado y merged contra `main`, más `workflow_dispatch`, y resuelve el commit merge del PR.
-
-Se ajustó #443 para distinguir ambos artefactos: la recursión por colisión con `main` ya no aplica al workflow instalado, pero continúa siendo posible al copiar la plantilla sin adaptar sus disparadores. La falta de validación de `UA_GRAPH_STORAGE_BRANCH` permanece en ambos. No se modificó la plantilla ni el workflow.
 
 ### A.49. Matriz delta de archivos distintos entre el snapshot y main
 
@@ -11143,7 +11068,7 @@ La matriz A.3 conserva su alcance histórico de 609 rutas en `d0f26cc`. Para no 
 | `.github/workflows/ua-graph-generation.yml` | Cotejado | Cambio a PR merged; revalidación de #443, #444, #446 y #449. |
 | `CONTRIBUTING.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta en `main`. |
 | `README.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta en `main`. |
-| `docs/engineering/templates/UA-graph-generation.yml` | Cotejado | Conserva `push` a `main`; diferencia frente al workflow instalado documentada en #443 y A.48. |
+| `docs/engineering/templates/UA-graph-generation.yml` | Cotejado | Conserva `push` a `main`; diferencia frente al workflow instalado documentada en #443 y el cotejo de la plantilla. |
 | `homepage/package.json` | Cotejado | Node `>=26` y Astro `^7.5.3`; sin hallazgo adicional. |
 | `infrastructure/test-harness/install/platform-table-consistency.test.mjs` | Cotejado | Expectativas actualizadas a PR merged y Node 26; no se ejecutó. |
 | `marketplace/plugins/understand-anything/README.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta. |
@@ -11151,8 +11076,8 @@ La matriz A.3 conserva su alcance histórico de 609 rutas en `d0f26cc`. Para no 
 | `marketplace/plugins/understand-anything/packages/core/README.md` | Cotejado | Requisito Node 26 alineado; sin hallazgo adicional. |
 | `marketplace/plugins/understand-anything/packages/core/package.json` | Cotejado | Node `>=26`; actualización de `tree-sitter-c-sharp`; sin validación dinámica. |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/graph-freshness.integration.test.ts` | Cotejado | Normaliza `core.autocrlf` en el repositorio temporal; sin cambio de lógica productiva. |
-| `marketplace/plugins/understand-anything/packages/core/src/generations/generations.test.ts` | Cotejado | Añade caso de trigger `pull_request`; A.43. |
-| `marketplace/plugins/understand-anything/packages/core/src/generations/index.ts` | Cotejado | Amplía el tipo de trigger con `pull_request`; A.43 y trazabilidad de #444. |
+| `marketplace/plugins/understand-anything/packages/core/src/generations/generations.test.ts` | Cotejado | Añade caso de trigger `pull_request`; la matriz delta. |
+| `marketplace/plugins/understand-anything/packages/core/src/generations/index.ts` | Cotejado | Amplía el tipo de trigger con `pull_request`; la matriz delta y trazabilidad de #444. |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/csharp-extractor.ts` | Cotejado | Recorrido file-scoped parcialmente corregido; #275 permanece activo por falta de FQN. |
 | `marketplace/plugins/understand-anything/packages/dashboard/package.json` | Cotejado | Actualizaciones de dependencias y Node `>=26`; sin hallazgo adicional. |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-staleness.test.ts` | Cotejado | Normaliza `core.autocrlf` en fixture; sin cambio de lógica productiva. |
@@ -11175,15 +11100,5 @@ La matriz A.3 conserva su alcance histórico de 609 rutas en `d0f26cc`. Para no 
 | `pnpm-lock.yaml` | Cotejado | Lockfile v9 y pnpm 12.30.1; instalación congelada pendiente. |
 | `pnpm-workspace.yaml` | Cotejado | `minimumReleaseAge: 1440` y exclusiones conservadas. |
 | `.gitattributes` | Cotejado (añadido) | Normalización de texto a LF; no formaba parte del snapshot. |
-| `marketplace/plugins/understand-anything/scripts/validate.mjs` | Cotejado (añadido) | Ejecuta build y después tests, con propagación de código de salida y soporte Windows; A.45. |
+| `marketplace/plugins/understand-anything/scripts/validate.mjs` | Cotejado (añadido) | Ejecuta build y después tests, con propagación de código de salida y soporte Windows; la revisión de archivos añadidos. |
 
-### A.50. Revalidación de procedencia y lectura del historial remoto
-
-Se revalidaron en `main` los hallazgos #444–#446 y el hallazgo de configuración de retención asociado a `UA_GENERATION_RETENTION`.
-
-- **#444 — procedencia del analizador:** permanece vigente. El workflow instalado y la plantilla descargan el analizador mediante `UA_ANALYZER_REF || 'main'`; ninguno captura ni persiste el SHA efectivo del checkout. `GenerationProvenance` continúa almacenando `analyzerVersion`, no `analyzerCommitSha`.
-- **#445 — nombres válidos de rama:** permanece vigente. `validateRemoteLocation()` sigue aplicando `[A-Za-z0-9._-]+` a cada segmento; por ello rechaza `+` y `@`, aunque son caracteres permitidos en nombres de referencia Git bajo las demás reglas de formato.
-- **#446 — enumeración del historial:** permanece vigente. `listPublishedGenerations()` realiza una sola petición a `/contents/generations`, no pagina ni usa Git Trees API, y aplica `.slice(0, limit)` a la respuesta recibida. El límite del lector es 100, pero el endpoint puede truncar directorios con más de 1.000 entradas; la retención del publicador no establece un máximo equivalente.
-- **Retención malformada (hallazgo existente #449):** permanece vigente. `publish-graph.mjs` usa `Number.parseInt()` y captura los errores de `pruneGenerations()` como advertencias, por lo que valores no válidos pueden dejar la publicación en estado exitoso sin aplicar la retención configurada. No se creó un hallazgo duplicado.
-
-Las pruebas actuales de `remote.test.ts` no incluyen nombres válidos con `+` o `@`, ni un directorio con más de 1.000 generaciones. `generation-pipeline.test.mjs` tampoco cubre configuraciones de retención malformadas. La revisión fue estática: no se ejecutaron pruebas ni llamadas contra repositorios remotos. No se modificó código de producto.
