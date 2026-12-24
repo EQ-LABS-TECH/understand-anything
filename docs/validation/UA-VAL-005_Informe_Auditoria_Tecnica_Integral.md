@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.827.0
+version: 1.828.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11091,3 +11091,13 @@ Se cotejó el cambio de `CSharpExtractor` entre el snapshot `d0f26cc` y `main`. 
 También se cotejó el soporte de procedencia para ejecuciones posteriores a un merge. `GenerationProvenance.trigger` y la validación de `publish-graph.mjs` admiten ahora `pull_request`; `ua-graph-generation.yml` dispara al cerrar PR contra `main` y condiciona la publicación a que el PR esté merged. La suite de generaciones incorpora un caso para ese trigger. Esta ampliación corrige la incompatibilidad de contrato entre el workflow y el publicador en el escenario de PR; la inspección estática no acredita una ejecución real del workflow ni la publicación en la rama de almacenamiento.
 
 La revisión de este bloque no añade hallazgos ni cierra otros pendientes. No se modificó código de producto, no se ejecutaron pruebas ni workflows y no se creó PR.
+
+### A.44. Revisión de manifests, lockfiles y pruebas de regresión modificadas desde el snapshot
+
+Se cotejaron los manifiestos raíz, homepage, workspace del plugin y paquetes Core, Dashboard, MCP y Viewer, junto con ambos archivos de workspace pnpm. Los cambios de runtime establecen `engines.node >=26` en raíz, homepage y paquetes del plugin; esto coincide con la matriz Node 26 de CI y con la documentación principal, mientras las cuatro referencias `>=22` ya registradas en #8 permanecen en documentos secundarios. Ambos workspaces declaran `minimumReleaseAge: 1440`; el plugin conserva `minimumReleaseAgeExclude` y la lista de `allowBuilds`. No se detectó una discrepancia nueva en estas políticas.
+
+Los cambios de dependencias visibles incluyen Astro `^7.5.3`, `tree-sitter-c-sharp ^0.25.0`, Vite `^8.4.5`, `@vitejs/plugin-react ^6.4.0` y Zustand `^5.1.1`; el filtro de build de Viewer ahora selecciona las dependencias del paquete antes de construirlo. Los lockfiles se actualizaron junto con los manifiestos. La inspección estática de versiones y lockfiles no equivale a validar instalación, build o compatibilidad de runtime.
+
+Las pruebas de integración de Git modificadas configuran `core.autocrlf=false` en sus repositorios temporales para estabilizar las expectativas de contenido entre Windows y Unix. El test-harness de instalación actualiza además la expectativa de Pages para despliegues tras generaciones originadas por PRs merged y comprueba Node `>=26`. No se observó en estos cambios un defecto nuevo independiente; la validación dinámica sigue pendiente.
+
+Se revisaron también los cambios menores en las pruebas de MCP, Viewer, hooks y scan-project: son ajustes de configuración Git para fixtures temporales y manejo explícito de error al configurar el entorno. No cambian el comportamiento del producto ni aportan evidencia para cerrar los hallazgos funcionales ya registrados. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
