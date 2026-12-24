@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.838.0
+version: 1.839.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10197,6 +10197,24 @@ Por tanto, UA-IMP-003 corresponde al tipo de registro operativo que la regla del
 3. Mantener en `docs/engineering/` únicamente planes y especificaciones que cumplan el criterio de portabilidad establecido por su README.
 
 **Evidencia:** lectura directa de la regla de ubicación en `docs/engineering/README.md` y del alcance, destino y contenido de UA-IMP-003. No se modificó el documento ni la estructura del repositorio.
+
+### 476. Las Skills de consulta omiten los seis tipos de nodo de diseño del esquema vigente
+
+**Archivos:** `skills/understand-chat/SKILL.md`, `skills/understand-diff/SKILL.md`, `skills/understand-explain/SKILL.md` y `skills/understand-onboard/SKILL.md`; contraste con `packages/core/src/types.ts`, `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md` y `agents/knowledge-graph-guide.md`.
+
+Las cuatro Skills enumeran los tipos de nodo como familias de código, no-code y dominio/conocimiento, pero omiten la familia de diseño incorporada al esquema: `page`, `screen`, `component`, `componentSet`, `instance` y `token`. Core declara los 27 tipos, incluidos esos seis; UA-CON-005 los documenta y `knowledge-graph-guide.md` ya contiene su descripción. La omisión afecta las instrucciones de consulta, explicación, análisis de diferencias e incorporación cuando se utilizan sobre un grafo Figma (`kind: design`).
+
+**Impacto:** las Skills presentan una referencia incompleta del modelo de nodos y pueden ignorar o interpretar incorrectamente los elementos de diseño al consultar grafos Figma.
+
+**Clasificación:** documentación funcional incompleta respecto del esquema vigente, P3.
+
+**Acciones propuestas:**
+
+1. Incorporar la familia de diseño y sus seis tipos a las referencias de esquema de las cuatro Skills.
+2. Aclarar que las familias de nodos aplicables dependen de `kind` y de los tipos realmente presentes en el grafo.
+3. Mantener la lista alineada con `NodeType` y UA-CON-005, evitando duplicar taxonomías divergentes.
+
+**Evidencia:** inspección estática de las cuatro Skills, `packages/core/src/types.ts`, UA-CON-005 y `agents/knowledge-graph-guide.md`. No se ejecutaron pruebas ni se modificó código de producto.
 
 ## Anexo A. Matriz de cobertura por archivo
 
