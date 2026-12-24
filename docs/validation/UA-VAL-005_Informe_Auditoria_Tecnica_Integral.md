@@ -1,11 +1,11 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.821.0
+version: 1.822.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Informe de auditoría técnica integral del repositorio
@@ -112,7 +112,7 @@ La inspección estática de `install.sh` e `install.ps1` cubre los identificador
 
 ### 4.8. Arquitectura, planes e información documental
 
-Los planes e índices deben reflejar el estado real de la implementación y distinguir evidencia estática de validación ejecutada. Se identificaron casos de documentación desactualizada y la omisión de `UA-VAL-004` en el índice de `docs/engineering/README.md`, aunque figura en `docs/validation/README.md`.
+Los planes e índices deben reflejar el estado real de la implementación y distinguir evidencia estática de validación ejecutada. Se identificaron casos de documentación desactualizada y la omisión de `UA-VAL-004` en el índice de `docs/engineering/README.md`, aunque figura en `docs/validation/README.md`. El hallazgo #399 también comprende el comentario obsoleto de `TreeSitterConfigSchema` y la guía del agente `file-analyzer`, que no reflejan el registro vigente de extractores Swift y Kotlin.
 
 El inventario Git contó 114 archivos Markdown, mientras `scripts/lint-markdown.mjs` informó 113 versionados en tres grupos. La diferencia no se clasifica como defecto hasta identificar el archivo o criterio de inclusión que explica el recuento.
 
@@ -8679,21 +8679,38 @@ La extracción comparte deliberadamente `CppExtractor`, cuyo `languageIds` inclu
 **Referencias upstream:** [tree-sitter-cpp](https://github.com/tree-sitter/tree-sitter-cpp) se describe como gramática C++; [tree-sitter-c](https://github.com/tree-sitter/tree-sitter-c) se describe como gramática C. No se ejecutaron pruebas.
 
 
-### 399. El comentario de TreeSitterConfigSchema describe un modelo de extractores obsoleto
+### 399. El comentario de TreeSitterConfigSchema y la guía file-analyzer describen un modelo de extractores obsoleto
 
-**Archivo:** `marketplace/plugins/understand-anything/packages/core/src/languages/types.ts`, comentario anterior a `TreeSitterConfigSchema`.
+**Archivos:**
+- `marketplace/plugins/understand-anything/packages/core/src/languages/types.ts`, comentario anterior a `TreeSitterConfigSchema`.
+- `marketplace/plugins/understand-anything/agents/file-analyzer.md`, sección «Lenguajes sin parser estructural completo».
+- `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/index.ts`, registro `builtinExtractors`.
+- `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.ts`, registro y despacho de extractores.
+- `marketplace/plugins/understand-anything/skills/understand/extract-structure.mjs`, construcción del plugin y registro en `PluginRegistry`.
+- `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/__tests__/swift-extractor.test.ts` y `kotlin-extractor.test.ts`.
 
-El comentario afirma que la lógica de extracción de `tree-sitter-plugin.ts` es actualmente específica de TypeScript/JavaScript y que los extractores de otros lenguajes deben registrarse mediante un escape hatch `customAnalyzer`. Ambas afirmaciones contradicen la implementación actual:
+El comentario de `types.ts` afirma que la lógica de extracción de `tree-sitter-plugin.ts` es actualmente específica de TypeScript/JavaScript y que los extractores de otros lenguajes deben registrarse mediante un escape hatch `customAnalyzer`. Ambas afirmaciones contradicen la implementación actual:
 
 - `plugins/extractors/index.ts` registra extractores integrados para TypeScript, Python, Go, Rust, Java, Ruby, PHP, C/C++, C#, Dart, Kotlin, Swift y Scala.
-- `TreeSitterPlugin` registra esos extractores mediante `builtinExtractors` y permite añadirlos mediante `registerExtractor()`.
+- `TreeSitterPlugin` registra esos extractores mediante `builtinExtractors`, los indexa por `languageIds` y resuelve el extractor correspondiente al lenguaje del archivo.
+- `extract-structure.mjs` crea el plugin con las configuraciones Tree-sitter integradas y lo registra en `PluginRegistry`; el registro selecciona el plugin según el identificador de lenguaje detectado.
 - `LanguageConfigSchema` no declara una propiedad `customAnalyzer`; el mecanismo descrito por el comentario no existe en el contrato tipado actual.
 
-El comentario puede inducir a los mantenedores a implementar extensiones por una API inexistente o a creer que los extractores multilenguaje aún no están soportados.
+La guía `agents/file-analyzer.md` incluye Swift y Kotlin entre los lenguajes «sin parser estructural completo» y prescribe complementar manualmente sus declaraciones cuando el resultado contenga estructuras vacías. Sin embargo, ambos lenguajes tienen extractores integrados y pruebas dedicadas: la suite Swift cubre funciones, clases, métodos, propiedades e imports; la suite Kotlin cubre funciones, clases, métodos, imports y exports. La arquitectura `UA-ARC-006` también enumera ambos extractores y distingue correctamente la existencia de una configuración de lenguaje de la disponibilidad de un extractor.
 
-**Clasificación:** documentación de implementación obsoleta en código, P4.
+La evidencia no demuestra que la cobertura sintáctica de Swift o Kotlin sea completa ni que nunca necesiten análisis complementario. Confirma que la documentación no refleja las capacidades estructurales existentes ni delimita qué construcciones concretas siguen fuera de cobertura. El problema es documental y de instrucciones del agente, no ausencia de extractores.
 
-**Acción propuesta:** actualizar el comentario para describir el registro de `LanguageExtractor` por `languageIds`, el conjunto de extractores integrados y el mecanismo real de extensión. No se ejecutaron pruebas.
+El comentario puede inducir a los mantenedores a implementar extensiones por una API inexistente o a creer que los extractores multilenguaje aún no están soportados. La guía puede provocar que el agente clasifique como carentes de parser lenguajes que sí disponen de extracción determinista y aplique un fallback manual sin distinguir las limitaciones reales.
+
+**Clasificación:** documentación de implementación e instrucciones de agente desactualizadas, P4.
+
+**Acciones propuestas:**
+
+1. Actualizar el comentario para describir el registro de `LanguageExtractor` por `languageIds`, los extractores integrados y el mecanismo real de extensión.
+2. Actualizar la guía `file-analyzer` para reconocer los extractores Swift y Kotlin y documentar las limitaciones sintácticas concretas que justifiquen una inspección complementaria; no eliminar el fallback para lenguajes que realmente carecen de extractor.
+3. Mantener alineados el comentario de tipos, las instrucciones del agente y `UA-ARC-006` con los registros ejecutables y sus pruebas.
+
+**Referencias de implementación y evidencia:** `packages/core/src/plugins/extractors/index.ts`, `builtinExtractors`; `packages/core/src/plugins/tree-sitter-plugin.ts`, constructor, `registerExtractor()` y `getExtractor()`; `packages/core/src/plugins/registry.ts`, `getPluginForFile()`; `skills/understand/extract-structure.mjs`, inicialización de `TreeSitterPlugin`; pruebas `swift-extractor.test.ts` y `kotlin-extractor.test.ts`. La arquitectura `docs/engineering/specs/UA-ARC-006_Arquitectura_Analisis_Multilenguaje.md` ya describe este modelo. No se ejecutaron pruebas.
 
 
 ### 400. La prueba de tipos no enumera los tipos actuales de nodos ni aristas
@@ -10278,7 +10295,7 @@ El informe contiene 473 hallazgos individuales activos (#1–#473), sin huecos n
 | `marketplace/plugins/understand-anything/agents/container-namer.md` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/agents/design-analyzer.md` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/agents/domain-analyzer.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/file-analyzer.md` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/agents/file-analyzer.md` | Inspección directa registrada; discrepancia #399 | No |
 | `marketplace/plugins/understand-anything/agents/graph-reviewer.md` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/agents/knowledge-graph-guide.md` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/agents/project-scanner.md` | Inspección directa registrada | No |
@@ -10411,7 +10428,7 @@ El informe contiene 473 hallazgos individuales activos (#1–#473), sin huecos n
 | `marketplace/plugins/understand-anything/packages/core/src/languages/frameworks/vue.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/index.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/language-registry.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/languages/types.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/core/src/languages/types.ts` | Inspección directa registrada; hallazgo #399 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/persistence/index.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/persistence/persistence.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/discovery.ts` | Inspección directa registrada | No |
@@ -10433,7 +10450,7 @@ El informe contiene 473 hallazgos individuales activos (#1–#473), sin huecos n
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/csharp-extractor.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/dart-extractor.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/go-extractor.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/index.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/index.ts` | Inspección directa registrada; evidencia #399 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/java-extractor.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/kotlin-extractor.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/php-extractor.ts` | Inspección directa registrada | No |
@@ -10464,7 +10481,7 @@ El informe contiene 473 hallazgos individuales activos (#1–#473), sin huecos n
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/symbol-scopes.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/symbol-scopes.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.ts` | Inspección directa registrada; evidencia #399 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/schema.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/search.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/search.ts` | Inspección directa registrada | No |
@@ -11033,3 +11050,9 @@ Se retiraron de la evaluación ejecutiva y de la síntesis del dominio Tree-sitt
 
 ### A.39. Normalización de referencias en las secciones ejecutivas y de evaluación
 Se revisaron las secciones 3, 4, 6 y 7 y se retiraron las referencias numéricas al catálogo que repetían la trazabilidad sin aportar explicación técnica. Las descripciones conservan el defecto, el estado y la limitación de evidencia. Los IDs se mantienen en la tabla de priorización de la sección 5 y en el catálogo canónico de la sección 8; el anexo A conserva referencias cruzadas cuando documentan revalidaciones históricas concretas.
+
+
+### A.40. Revalidación documental del registro de extractores multilenguaje
+Se contrastó el comentario de `TreeSitterConfigSchema` y la guía `agents/file-analyzer.md` con el registro y despacho de extractores en Core. La inspección confirma que el comentario que limita la extracción a TypeScript/JavaScript y la referencia a `customAnalyzer` ya estaban cubiertos por #399. La guía del agente añade una discrepancia relacionada: clasifica Swift y Kotlin como lenguajes sin parser estructural completo y prescribe extracción manual complementaria, aunque ambos tienen extractores integrados y suites específicas. Se amplió #399 para incorporar esa evidencia, sin crear un hallazgo duplicado ni afirmar que la cobertura de ambos lenguajes sea completa.
+
+`UA-ARC-006` ya describe correctamente el registro de los 13 extractores y la diferencia entre configuración de lenguaje y capacidad estructural. La acción pendiente es alinear el comentario y las instrucciones del agente con la implementación y documentar las limitaciones sintácticas reales. La matriz A.3 conserva sus 609 rutas; cuatro filas reflejan la trazabilidad de #399. No se ejecutaron pruebas ni se modificó código de producto.
