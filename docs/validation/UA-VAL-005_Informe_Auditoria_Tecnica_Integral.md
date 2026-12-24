@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.842.0
+version: 1.843.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10241,7 +10241,7 @@ Estos detalles no son necesarios para demostrar la compatibilidad del plugin. La
 
 **Archivos:** `scripts/lib/large-repo-benchmark.mjs`, constantes `REPORT_SCHEMA_VERSION` y `REPORT_SCHEMA_URL`; `benchmarks/tests/test_large_repo_report_schema.test.mjs`; esquemas `docs/benchmarks/large-repo-report-1.0.0.schema.json` y `docs/benchmarks/large-repo-report-1.1.0.schema.json`; procedimiento `docs/benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md`.
 
-El productor del benchmark declara `REPORT_SCHEMA_VERSION = '1.1.0'`, pero `REPORT_SCHEMA_URL` apunta a `https://raw.githubusercontent.com/Egonex-AI/Understand-Anything/main/...`, repositorio distinto del proyecto `EQ-LABS-TECH/understand-anything`. El `$id` y la constante `properties.schemaUrl` del esquema 1.1.0 repiten esa URL ajena. Por tanto, los informes generados publican una referencia canónica incorrecta y dependen de un repositorio que no es la fuente de verdad del proyecto.
+El productor del benchmark declara `REPORT_SCHEMA_VERSION = '1.1.0'`, pero `REPORT_SCHEMA_URL` apunta a `https://raw.githubusercontent.com/Egonex-AI/Understand-Anything/main/...`, repositorio distinto del proyecto `EQ-LABS-TECH/understand-anything`. El `$id` y la constante `properties.schemaUrl` de los esquemas 1.0.0 y 1.1.0 repiten esa URL ajena; la muestra `understand-anything-pr587-full-sample.json` también publica la URL antigua para el esquema 1.0.0. Por tanto, tanto los informes generados como la muestra versionada publican referencias canónicas incorrectas y dependen de un repositorio que no es la fuente de verdad del proyecto.
 
 Además, `test_large_repo_report_schema.test.mjs` carga exclusivamente `large-repo-report-1.0.0.schema.json` y construye fixtures con `schemaVersion: '1.0.0'`, mientras el productor actual emite 1.1.0. El procedimiento UA-RUN-001 ya enlaza el esquema 1.1.0, que incorpora campos y restricciones adicionales (`filesUnreadable`, muestras de archivos omitidos y condiciones de integridad). La suite no valida el contrato que realmente publica el productor.
 
