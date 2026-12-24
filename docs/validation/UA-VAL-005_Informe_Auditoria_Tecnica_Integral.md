@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.841.0
+version: 1.842.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -7735,7 +7735,7 @@ En repositorios con grafos grandes, el coste acumulado de las búsquedas sucesiv
 
 El Dashboard soporta siete idiomas, pero `WarningBanner` no consume `useI18n()` ni recibe un catálogo de traducciones. Toda la interfaz del banner se construye con literales ingleses: el resumen (`Dashboard hit ...` / `Knowledge graph loaded with ...`), los niveles (`Fatal`, `Dropped`, `Auto-corrected`), la ayuda (`click to collapse`/`click to expand`), los botones y textos de copia, además de las instrucciones de diagnóstico y reporte generadas por `buildCopyText()`.
 
-Cuando la validación del grafo genera incidencias, este banner es el principal canal para explicar al usuario qué ocurrió y qué debe hacer. En locales distintos de inglés, el resto de la interfaz aparece traducido pero el diagnóstico, las instrucciones de corrección y el texto copiado al portapapeles permanecen completamente en inglés. Además, los plurales se construyen con sufijos ingleses (`error(s)`, `auto-correction(s)`, `item(s)`), que no son válidos para los demás idiomas.
+Cuando la validación del grafo genera incidencias, este banner es el principal canal para explicar al usuario qué ocurrió y qué debe hacer. En locales distintos de inglés, el resto de la interfaz aparece traducido pero el diagnóstico, las instrucciones de corrección y el texto copiado al portapapeles permanecen completamente en inglés. Además, los plurales se construyen con sufijos ingleses (`error(s)`, `auto-correction(s)`, `item(s)`), que no son válidos para los demás idiomas. La rama de error fatal también dirige explícitamente al usuario a `github.com/Egonex-AI/Understand-Anything/issues`, en lugar del repositorio vigente `EQ-LABS-TECH/understand-anything`; por tanto, además de estar sin localizar, la instrucción de reporte envía los errores al destino equivocado.
 
 **Clasificación:** mensajes de error/advertencia y acciones de diagnóstico sin localización, P3.
 
@@ -7745,7 +7745,7 @@ Cuando la validación del grafo genera incidencias, este banner es el principal 
 2. Usar claves de traducción con pluralización adecuada para los contadores y niveles de incidencia.
 3. Añadir pruebas de renderizado y de texto copiado en locales no ingleses, incluyendo los casos fatal, dropped y auto-corrected.
 
-**Referencias de implementación:** `packages/dashboard/src/components/WarningBanner.tsx`, literales ingleses en `buildCopyText()`, `summary`, `footerCopy`, botones y etiquetas de niveles; el componente no usa `useI18n()`; `packages/dashboard/src/locales/index.ts`, catálogo de siete idiomas; no se identificó cobertura de localización para el banner. No se ejecutaron pruebas durante esta auditoría.
+**Referencias de implementación:** `packages/dashboard/src/components/WarningBanner.tsx`, literales ingleses en `buildCopyText()`, `summary`, `footerCopy`, botones y etiquetas de niveles; URL de reporte obsoleta `github.com/Egonex-AI/Understand-Anything/issues`; el componente no usa `useI18n()`; `packages/dashboard/src/locales/index.ts`, catálogo de siete idiomas; no se identificó cobertura de localización para el banner. No se ejecutaron pruebas durante esta auditoría.
 
 
 ### 355. GenerationHistory presenta sus controles y resultados solo en inglés
