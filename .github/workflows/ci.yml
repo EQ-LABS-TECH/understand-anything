@@ -2,9 +2,6 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches-ignore:
-      - main
 
 permissions:
   contents: read
@@ -15,23 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check-open-pr:
-    if: ${{ github.event_name == 'push' }}
-    runs-on: ubuntu-latest
-    outputs:
-      has_open_pr: ${{ steps.check.outputs.has_open_pr }}
-    steps:
-      - name: Check for an open PR targeting main
-        id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          has_open_pr="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/pulls" -f state=open -f head="${GITHUB_REPOSITORY_OWNER}:${GITHUB_REF_NAME}" --jq 'any(.[]; .base.ref == "main" and .head.repo.full_name == env.GITHUB_REPOSITORY)')"
-          echo "has_open_pr=${has_open_pr}" >> "$GITHUB_OUTPUT"
-
   ci:
-    needs: check-open-pr
-    if: ${{ always() && (github.event_name == 'pull_request' || needs.check-open-pr.outputs.has_open_pr == 'true') }}
     strategy:
       fail-fast: false
       matrix:
