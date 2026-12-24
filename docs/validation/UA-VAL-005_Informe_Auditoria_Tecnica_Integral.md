@@ -418,24 +418,35 @@ Los workflows examinados referencian acciones mediante tags como `actions/checko
 4. Fijar las acciones de terceros a SHA completo y conservar el tag/versión en un comentario para mantenimiento.
 5. Revisar que los jobs que procesan eventos externos no reciban secretos ni permisos que no necesiten.
 
-### 8. Requisito Node.js del workspace raíz
+### 8. Requisito Node.js del workspace raíz y coherencia documental
 
-**Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `965c441b9bd767bdc6dd24805468b59679badf82`.
+**Referencia de revisión original:** rama `qa/close-ai-provider-quota-campaign`, tip `965c441b9bd767bdc6dd24805468b59679badf82`.
 
-El `package.json` raíz fija `pnpm@12.30.1`, pero no declara el campo `engines.node`. En cambio, el workspace del plugin declara `node >=22`, los paquetes Core/MCP/Viewer declaran también `node >=22` y el staging de releases exige `node >=22.14.0`.
+En el corte original, el `package.json` raíz no declaraba `engines.node`; el workspace y los paquetes del plugin declaraban `node >=22`, mientras el staging exigía `node >=22.14.0`. También se documentaba un requisito Node 18 para Viewer en el README raíz.
 
-El README raíz además indica que Viewer requiere Node.js 18 o superior, aunque el manifiesto del propio Viewer exige Node.js 22 o superior; esta contradicción ya está registrada en la sección 9.
+**Revalidación de `main` (2026-12-24, commit `80900960529f7e0b25902b3fd03126276cd9e90f`):** el manifiesto raíz ahora declara `engines.node >=26`; el workspace del plugin y los paquetes Core, MCP y Viewer también declaran `>=26`. El README raíz, el README del plugin, el README MCP y `CONTRIBUTING.md` ya indican Node 26 o superior. Por tanto, la ausencia de `engines.node` en la raíz y la referencia Node 18 del README raíz quedaron resueltas en el estado actual.
 
-La ausencia de `engines.node` en la raíz permite que el workspace principal se instale o ejecute sin expresar el mínimo requerido por el conjunto de scripts/builds del monorepo. La revisión no demuestra que todos los comandos raíz fallen con Node anterior a 22; el mínimo exacto debe derivarse de las APIs utilizadas por el workspace raíz y del contrato común que adopte el proyecto.
+Sin embargo, la documentación del plugin conserva requisitos inferiores y contradictorios con los manifiestos vigentes:
 
-**Clasificación:** brecha confirmada de declaración y enforcement de compatibilidad del workspace raíz, P3.
+- `docs/development/README.md` declara Node.js `>=22`.
+- `docs/installation/README.md` declara Node.js `>=22` para el paquete actual.
+- `skills/repository-guide/SKILL.md` declara Node.js `>=22` como requisito de los paquetes.
+- `skills/understand-figma/SKILL.md` declara Node.js 22 o superior.
+
+Los cuatro documentos permiten concluir que Node 22 es suficiente, aunque los manifiestos actuales exigen Node 26. El requisito de pnpm está fijado en `12.30.1` en ambos workspaces; la frase «pnpm 10 o superior» del README MCP incluye esa versión y no se considera por sí sola una incompatibilidad, aunque es menos precisa que el pin efectivo. El staging conserva una comprobación propia de Node `>=22.14.0`; ese mínimo de la herramienta de staging no sustituye el requisito de runtime declarado por los paquetes.
+
+**Impacto:** una persona que siga las guías de desarrollo, instalación o Skills puede seleccionar Node 22 y encontrar advertencias de `engines` o incompatibilidades al instalar/ejecutar los paquetes. La revisión documental confirma la inconsistencia; no se ejecutó una instalación con Node 22 para reproducir un fallo.
+
+**Clasificación:** discrepancia documental de requisitos de runtime y riesgo de configuración de entorno, P3. La declaración del requisito en el manifiesto raíz está resuelta; permanece la desalineación de cuatro documentos.
 
 **Acciones propuestas:**
 
-1. Determinar el mínimo Node.js soportado por los scripts y herramientas del workspace raíz.
-2. Declararlo en `package.json` raíz y alinear el requisito con el workspace del plugin.
-3. Añadir una validación temprana que rechace runtimes inferiores al mínimo.
-4. Alinear READMEs y comandos de instalación con los requisitos efectivos de cada paquete.
+1. Alinear los cuatro documentos identificados con Node.js `>=26`, si ese sigue siendo el mínimo soportado por los manifiestos.
+2. Mantener explícita la distinción entre Node requerido para ejecutar/desarrollar el plugin y Node mínimo aceptado por el script de staging.
+3. Mantener el pin pnpm `12.30.1` visible en las guías de desarrollo y aclarar que «pnpm 10 o superior» es solo un mínimo amplio, no el gestor fijado por el workspace.
+4. Incorporar una comprobación documental/CI que detecte divergencias entre `engines.node` y los requisitos publicados en README y Skills.
+
+**Evidencia:** `package.json` raíz; `marketplace/plugins/understand-anything/package.json`; manifiestos `packages/core`, `packages/mcp` y `packages/viewer`; `docs/development/README.md`; `docs/installation/README.md`; `skills/repository-guide/SKILL.md`; `skills/understand-figma/SKILL.md`; `CONTRIBUTING.md`; README raíz y README MCP. No se ejecutaron pruebas.
 
 ### 9. Los endpoints de vista previa siguen enlaces simbólicos fuera del proyecto
 
