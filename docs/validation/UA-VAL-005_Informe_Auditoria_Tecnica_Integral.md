@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.832.0
+version: 1.833.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11131,3 +11131,48 @@ La plantilla `docs/engineering/templates/UA-graph-generation.yml` también debe 
 La inspección directa de `docs/engineering/templates/UA-graph-generation.yml` confirma que la plantilla sigue configurada con `push` a `main`, checkout condicionado a `github.event_name == 'push'` y resolución de `REQUESTED_REF` desde `github.ref_name`. En cambio, `.github/workflows/ua-graph-generation.yml` instalado en `main` utiliza `pull_request` cerrado y merged contra `main`, más `workflow_dispatch`, y resuelve el commit merge del PR.
 
 Se ajustó #443 para distinguir ambos artefactos: la recursión por colisión con `main` ya no aplica al workflow instalado, pero continúa siendo posible al copiar la plantilla sin adaptar sus disparadores. La falta de validación de `UA_GRAPH_STORAGE_BRANCH` permanece en ambos. No se modificó la plantilla ni el workflow.
+
+### A.49. Matriz delta de archivos distintos entre el snapshot y main
+
+La matriz A.3 conserva su alcance histórico de 609 rutas en `d0f26cc`. Para no mezclar ese inventario con el árbol actual, esta matriz delta registra por separado los 38 archivos de producto/documentación que cambiaron o se añadieron en `main` respecto del snapshot, excluyendo el propio informe. Todos fueron cotejados estáticamente; «sin hallazgo nuevo» no significa validación dinámica.
+
+| Archivo | Estado de cotejo | Resultado / trazabilidad |
+| --- | --- | --- |
+| `.github/workflows/ci.yml` | Cotejado | Matriz Node 26 alineada con `engines`; limitaciones de disparadores y evidencia CI siguen en #436. |
+| `.github/workflows/deploy-homepage.yml` | Cotejado | Despliegue tras workflow de generación; sin hallazgo nuevo en esta pasada. |
+| `.github/workflows/ua-graph-generation.yml` | Cotejado | Cambio a PR merged; revalidación de #443, #444, #446 y #449. |
+| `CONTRIBUTING.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta en `main`. |
+| `README.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta en `main`. |
+| `docs/engineering/templates/UA-graph-generation.yml` | Cotejado | Conserva `push` a `main`; diferencia frente al workflow instalado documentada en #443 y A.48. |
+| `homepage/package.json` | Cotejado | Node `>=26` y Astro `^7.5.3`; sin hallazgo adicional. |
+| `infrastructure/test-harness/install/platform-table-consistency.test.mjs` | Cotejado | Expectativas actualizadas a PR merged y Node 26; no se ejecutó. |
+| `marketplace/plugins/understand-anything/README.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta. |
+| `marketplace/plugins/understand-anything/package.json` | Cotejado | Node `>=26`; `validate` delegado al nuevo script; sin hallazgo adicional. |
+| `marketplace/plugins/understand-anything/packages/core/README.md` | Cotejado | Requisito Node 26 alineado; sin hallazgo adicional. |
+| `marketplace/plugins/understand-anything/packages/core/package.json` | Cotejado | Node `>=26`; actualización de `tree-sitter-c-sharp`; sin validación dinámica. |
+| `marketplace/plugins/understand-anything/packages/core/src/__tests__/graph-freshness.integration.test.ts` | Cotejado | Normaliza `core.autocrlf` en el repositorio temporal; sin cambio de lógica productiva. |
+| `marketplace/plugins/understand-anything/packages/core/src/generations/generations.test.ts` | Cotejado | Añade caso de trigger `pull_request`; A.43. |
+| `marketplace/plugins/understand-anything/packages/core/src/generations/index.ts` | Cotejado | Amplía el tipo de trigger con `pull_request`; A.43 y trazabilidad de #444. |
+| `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/csharp-extractor.ts` | Cotejado | Recorrido file-scoped parcialmente corregido; #275 permanece activo por falta de FQN. |
+| `marketplace/plugins/understand-anything/packages/dashboard/package.json` | Cotejado | Actualizaciones de dependencias y Node `>=26`; sin hallazgo adicional. |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-staleness.test.ts` | Cotejado | Normaliza `core.autocrlf` en fixture; sin cambio de lógica productiva. |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/elk-layout.test.ts` | Cotejado | Aísla métricas de consola y restaura mocks; no se ejecutó. |
+| `marketplace/plugins/understand-anything/packages/mcp/README.md` | Cotejado | Requisito Node 26 alineado; sin hallazgo adicional. |
+| `marketplace/plugins/understand-anything/packages/mcp/bin/understand-anything-mcp.mjs` | Cotejado | Migración al paquete server v2; brecha de validación de consumidor limpio permanece en #472. |
+| `marketplace/plugins/understand-anything/packages/mcp/package.json` | Cotejado | Node `>=26`; sin cambio de dependencias en este diff. |
+| `marketplace/plugins/understand-anything/packages/mcp/tests/changed-files.test.mjs` | Cotejado | Normaliza `core.autocrlf`; cobertura de renombrados/nombres especiales sigue en #175. |
+| `marketplace/plugins/understand-anything/packages/viewer/README.md` | Cotejado | Requisito Node 26 alineado; sin hallazgo adicional. |
+| `marketplace/plugins/understand-anything/packages/viewer/package.json` | Cotejado | Node `>=26` y filtro de dependencias previo al build; sin validación dinámica. |
+| `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Cotejado | Normaliza `core.autocrlf` en fixture; sin cambio de lógica productiva. |
+| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Cotejado | Lockfile v9 y pnpm 12.30.1; instalación congelada pendiente. |
+| `marketplace/plugins/understand-anything/pnpm-workspace.yaml` | Cotejado | `minimumReleaseAge: 1440`, exclusiones y `allowBuilds` presentes. |
+| `marketplace/plugins/understand-anything/scripts/generation/generation-pipeline.test.mjs` | Cotejado | Añade cobertura del trigger PR merged; no cubre eliminación/renombrado ya registrados. |
+| `marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs` | Cotejado | Acepta `pull_request`; riesgos de overlay y procedencia continúan en hallazgos existentes. |
+| `marketplace/plugins/understand-anything/src/__tests__/worktree-redirect.test.mjs` | Cotejado | Normaliza `core.autocrlf` en repositorio temporal; sin cambio productivo. |
+| `marketplace/plugins/understand-anything/tests/hooks/session-start-stale-check.test.mjs` | Cotejado | Normaliza `core.autocrlf` en fixture; sin cambio productivo. |
+| `marketplace/plugins/understand-anything/tests/skill/understand/test_scan_project.test.mjs` | Cotejado | Configuración Git temporal con comprobación explícita de error; no se ejecutó. |
+| `package.json` | Cotejado | Node `>=26` y dependencias de tooling actualizadas; parte correspondiente de #8 resuelta. |
+| `pnpm-lock.yaml` | Cotejado | Lockfile v9 y pnpm 12.30.1; instalación congelada pendiente. |
+| `pnpm-workspace.yaml` | Cotejado | `minimumReleaseAge: 1440` y exclusiones conservadas. |
+| `.gitattributes` | Cotejado (añadido) | Normalización de texto a LF; no formaba parte del snapshot. |
+| `marketplace/plugins/understand-anything/scripts/validate.mjs` | Cotejado (añadido) | Ejecuta build y después tests, con propagación de código de salida y soporte Windows; A.45. |
