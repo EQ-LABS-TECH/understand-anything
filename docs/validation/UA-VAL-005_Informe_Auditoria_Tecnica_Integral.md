@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.825.0
+version: 1.826.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -112,7 +112,7 @@ La inspección estática de `install.sh` e `install.ps1` cubre los identificador
 
 ### 4.8. Arquitectura, planes e información documental
 
-Los planes e índices deben reflejar el estado real de la implementación y distinguir evidencia estática de validación ejecutada. Se identificaron casos de documentación desactualizada y la omisión de `UA-VAL-004` en el índice de `docs/engineering/README.md`, aunque figura en `docs/validation/README.md`. El hallazgo #399 también comprende el comentario obsoleto de `TreeSitterConfigSchema` y la guía del agente `file-analyzer`, que no reflejan el registro vigente de extractores Swift y Kotlin. El hallazgo #8 se revalidó: el mínimo Node.js ya está declarado en los manifiestos, pero cuatro guías del plugin siguen publicando `>=22` frente al requisito actual `>=26`.
+Los planes e índices deben reflejar el estado real de la implementación y distinguir evidencia estática de validación ejecutada. Se identificaron casos de documentación desactualizada y la omisión de `UA-VAL-004` en el índice de `docs/engineering/README.md`, aunque figura en `docs/validation/README.md`. El hallazgo #399 también comprende el comentario obsoleto de `TreeSitterConfigSchema` y la guía del agente `file-analyzer`, que no reflejan el registro vigente de extractores Swift y Kotlin. El hallazgo #413 comprende además las afirmaciones duplicadas de UA-IMP-002 y UA-IMP-004 sobre la ausencia de campos que ya existen en el manifiesto OpenAI. El hallazgo #8 se revalidó: el mínimo Node.js ya está declarado en los manifiestos, pero cuatro guías del plugin siguen publicando `>=22` frente al requisito actual `>=26`.
 
 El inventario Git contó 114 archivos Markdown, mientras `scripts/lint-markdown.mjs` informó 113 versionados en tres grupos. La diferencia no se clasifica como defecto hasta identificar el archivo o criterio de inclusión que explica el recuento.
 
@@ -8973,23 +8973,25 @@ El comentario de uso documenta `UA_DIR` como override del destino del clon, sin 
 
 **Referencias de implementación:** `install.sh`, `clone_or_update()`, `resolve_plugin_root()`, `skills_root()`, `resolve_skills_target()` y `safe_link()`; `install.ps1`, `Resolve-SkillsTarget()`, `New-Junction()` y `Remove-SkillLink()`. Ambos conservan overrides relativos sin normalizarlos de forma persistente. No se ejecutaron pruebas.
 
-### 413. UA-IMP-004 afirma incorrectamente que el manifiesto OpenAI carece de campos de política
+### 413. UA-IMP-002 y UA-IMP-004 afirman incorrectamente que el manifiesto OpenAI carece de campos de política
 
-**Archivo:** `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md`, sección «README principal y traducciones heredadas»; contraste con `.agents/plugins/marketplace.json`.
+**Archivos:** `docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md`, sección de tareas pendientes; `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md`, sección «README principal y traducciones heredadas»; contraste con `.agents/plugins/marketplace.json`.
 
-UA-IMP-004 afirma que `.agents/plugins/marketplace.json` carece de `policy.installation`, `policy.authentication` y `category`, y concluye que la instalación OpenAI permanece pendiente por esa ausencia.
+UA-IMP-004 afirma que `.agents/plugins/marketplace.json` carece de `policy.installation`, `policy.authentication` y `category`, y concluye que la instalación OpenAI permanece pendiente por esa ausencia. UA-IMP-002 mantiene una tarea sin marcar para «corregir» el mismo manifiesto agregando esos tres campos y validar la instalación desde ChatGPT Desktop y Codex CLI.
 
-En el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, el manifiesto sí contiene los tres campos: `policy.installation: "AVAILABLE"`, `policy.authentication: "ON_INSTALL"` y `category: "Productivity"`. La afirmación del registro contradice directamente el archivo al que hace referencia. La presencia de esos campos no demuestra por sí sola que la instalación o la validación funcional estén completadas; invalida únicamente la justificación documental basada en su supuesta ausencia.
+En el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, el manifiesto ya contiene los tres campos: `policy.installation: "AVAILABLE"`, `policy.authentication: "ON_INSTALL"` y `category: "Productivity"`. Por tanto, ambas referencias documentales comparten la misma premisa incorrecta: los campos no están ausentes y no necesitan agregarse. La presencia de esos campos no demuestra por sí sola que la instalación o la validación funcional estén completadas; la comprobación del esquema y la prueba de funcionamiento en cada host son evidencias distintas.
+
+**Impacto:** los planes pueden mantener como pendiente una modificación de manifiesto ya realizada y mezclarla con una validación funcional que todavía requiere evidencia independiente.
 
 **Clasificación:** inconsistencia documental factual que puede inducir a mantener como pendiente una configuración que ya está presente, P3.
 
 **Acciones propuestas:**
 
-1. Corregir UA-IMP-004 para reflejar los valores reales del manifiesto y retirar la afirmación de ausencia de campos.
-2. Separar la comprobación del esquema del manifiesto de la evidencia de instalación y validación funcional del host OpenAI.
-3. Contrastar las conclusiones de estado de UA-IMP-004 con la matriz vigente UA-VAL-003 antes de declarar una integración pendiente o validada.
+1. Corregir UA-IMP-002 y UA-IMP-004 para reflejar los valores reales del manifiesto y retirar la afirmación de ausencia de campos.
+2. Separar la comprobación del esquema del manifiesto de la evidencia de instalación y validación funcional de ChatGPT Desktop y Codex CLI.
+3. Contrastar las conclusiones de estado de ambos planes con la matriz vigente UA-VAL-003 antes de declarar una integración pendiente o validada.
 
-**Evidencia:** lectura directa de ambos archivos en el commit de código auditado; no se ejecutó instalación ni prueba funcional.
+**Evidencia:** lectura directa de ambos planes y de `.agents/plugins/marketplace.json` en el commit de código auditado; no se ejecutó instalación ni prueba funcional.
 
 
 ### 414. El README incumple el idioma normativo en encabezados y texto propio
@@ -10193,7 +10195,7 @@ El informe contiene 473 hallazgos individuales activos (#1–#473), sin huecos n
 
 | Archivo | Estado | ¿Requiere revisión adicional? |
 | --- | --- | --- |
-| `.agents/plugins/marketplace.json` | Inspección directa registrada | No |
+| `.agents/plugins/marketplace.json` | Inspección directa registrada; evidencia #413 | No |
 | `.claude-plugin/marketplace.json` | Inspección directa registrada | No |
 | `.claude-plugin/plugin.json` | Inspección directa registrada | No |
 | `.copilot-plugin/plugin.json` | Inspección directa registrada | No |
@@ -10227,9 +10229,9 @@ El informe contiene 473 hallazgos individuales activos (#1–#473), sin huecos n
 | `docs/engineering/README.md` | Inspección directa registrada | No |
 | `docs/engineering/UA-STD-001_Estandar_Documental.md` | Inspección directa registrada | No |
 | `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md` | Inspección directa registrada | No |
-| `docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md` | Inspección directa registrada | No |
+| `docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md` | Inspección directa registrada; hallazgo #413 | No |
 | `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md` | Inspección directa registrada | No |
-| `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md` | Inspección directa registrada | No |
+| `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md` | Inspección directa registrada; hallazgo #413 | No |
 | `docs/engineering/specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md` | Inspección directa registrada | No |
 | `docs/engineering/specs/UA-ARC-003_Arquitectura_Inspector_Contextual_Nodos.md` | Inspección directa registrada | No |
 | `docs/engineering/specs/UA-ARC-004_Arquitectura_Explorador_Diferencias_Navegacion_Relacional.md` | Inspección directa registrada | No |
@@ -11076,3 +11078,7 @@ Entre los archivos que requieren cotejo actualizado se encuentran los manifiesto
 **Revalidación de Node.js.** El `package.json` raíz y los cuatro manifiestos del plugin ahora declaran Node.js `>=26`; `README.md`, `CONTRIBUTING.md`, el README general del plugin y el README MCP publican Node 26. Persisten cuatro referencias a `>=22` en `docs/development/README.md`, `docs/installation/README.md`, `skills/repository-guide/SKILL.md` y `skills/understand-figma/SKILL.md`. Esta discrepancia se incorpora al hallazgo #8, sin crear un número nuevo. La parte de #8 relativa a la ausencia de `engines.node` en la raíz y al README raíz que indicaba Node 18 se considera resuelta en `main`; el hallazgo permanece activo por la documentación del plugin aún desalineada.
 
 La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. Los dos archivos añadidos que no están en esa matriz son `.gitattributes` y `marketplace/plugins/understand-anything/scripts/validate.mjs`. La revisión del workflow actual confirma que la matriz de CI quedó en Node 26 y que el template `docs/engineering/templates/UA-graph-generation.yml` también usa Node 26; ambos coinciden con los manifiestos. La revisión de los 38 archivos distintos del informe queda pendiente de cotejo individual antes de cerrar o ampliar hallazgos. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
+
+
+### A.42. Reconciliación de los planes de migración con el manifiesto OpenAI
+Se cotejaron UA-IMP-002 y UA-IMP-004 con `.agents/plugins/marketplace.json` en el commit auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`. Ambos planes afirman que faltan `policy.installation`, `policy.authentication` y `category`; el manifiesto ya contiene `AVAILABLE`, `ON_INSTALL` y `Productivity`, respectivamente. La discrepancia de UA-IMP-004 ya estaba registrada en #413; se amplió ese mismo hallazgo para incluir la tarea pendiente equivalente de UA-IMP-002. No se creó un hallazgo duplicado. La existencia de los campos no acredita instalación ni validación funcional de ChatGPT Desktop o Codex CLI, que deben conservarse como verificaciones separadas. La matriz A.3 mantiene sus 609 filas históricas y tres filas reflejan la trazabilidad de #413. No se ejecutaron pruebas ni se modificaron los planes o el manifiesto.
