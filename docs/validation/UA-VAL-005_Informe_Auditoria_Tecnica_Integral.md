@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.829.0
+version: 1.830.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11077,7 +11077,7 @@ Entre los archivos que requieren cotejo actualizado se encuentran los manifiesto
 
 **Revalidación de Node.js.** El `package.json` raíz y los cuatro manifiestos del plugin ahora declaran Node.js `>=26`; `README.md`, `CONTRIBUTING.md`, el README general del plugin y el README MCP publican Node 26. Persisten cuatro referencias a `>=22` en `docs/development/README.md`, `docs/installation/README.md`, `skills/repository-guide/SKILL.md` y `skills/understand-figma/SKILL.md`. Esta discrepancia se incorpora al hallazgo #8, sin crear un número nuevo. La parte de #8 relativa a la ausencia de `engines.node` en la raíz y al README raíz que indicaba Node 18 se considera resuelta en `main`; el hallazgo permanece activo por la documentación del plugin aún desalineada.
 
-La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. Los dos archivos añadidos que no están en esa matriz son `.gitattributes` y `marketplace/plugins/understand-anything/scripts/validate.mjs`. La revisión del workflow actual confirma que la matriz de CI quedó en Node 26 y que el template `docs/engineering/templates/UA-graph-generation.yml` también usa Node 26; ambos coinciden con los manifiestos. La revisión de los 38 archivos distintos del informe queda pendiente de cotejo individual antes de cerrar o ampliar hallazgos. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
+La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. Los dos archivos añadidos que no están en esa matriz son `.gitattributes` y `marketplace/plugins/understand-anything/scripts/validate.mjs`. La revisión del workflow actual confirma que la matriz de CI quedó en Node 26 y que el template `docs/engineering/templates/UA-graph-generation.yml` también usa Node 26; ambos coinciden con los manifiestos. El cotejo individual de los 38 archivos distintos del informe se documenta en A.43–A.45; la reconciliación de contenido de este conjunto queda completada, sin que ello equivalga a ejecutar las pruebas o workflows afectados. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
 
 
 ### A.42. Reconciliación de los planes de migración con el manifiesto OpenAI
@@ -11111,3 +11111,11 @@ Se cotejaron además los cambios de `.github/workflows/ua-graph-generation.yml` 
 Las pruebas de frescura de Core y Dashboard y los tests MCP/Viewer/hook/worktree incorporan `core.autocrlf=false` en repositorios Git temporales. La suite ELK añade aislamiento del log de métricas mediante mocks restaurados en `afterEach`. No se observó un defecto adicional en estos cambios.
 
 Los dos archivos añadidos no forman parte de las 609 rutas de la matriz histórica A.3, tal como ya se aclaró en A.41. Esta revisión los inspecciona directamente sin alterar el inventario del snapshot. No se modificó código de producto, no se ejecutaron pruebas ni workflows y no se creó PR.
+
+### A.46. Cierre del cotejo de diferencias del snapshot
+
+Se completó el cotejo individual de los 36 archivos modificados y los dos añadidos identificados al comparar el árbol del snapshot `d0f26cc` con `main` en `8090096`, excluyendo el propio informe. Los resultados y las actualizaciones de trazabilidad se registran en A.41 y A.43–A.45. No se identificó en este conjunto un hallazgo nuevo que no pudiera asociarse a un registro existente o a una corrección ya aplicada en `main`.
+
+Los dos lockfiles actuales conservan `lockfileVersion: '9.0'` y fijan `pnpm` en `12.30.1` en ambos workspaces. Esta comprobación es estática; no se ejecutaron instalaciones congeladas ni se verificó reproducibilidad de resolución en un entorno limpio.
+
+El cotejo documental de las diferencias de este snapshot queda completado. Permanecen pendientes las validaciones dinámicas que requieren instalación, ejecución de suites, empaquetado y workflows; no se consideran aprobadas por la inspección estática. La matriz A.3 conserva sus 609 rutas históricas y no se presenta como inventario de `main`. No se modificó código de producto ni se creó PR.
