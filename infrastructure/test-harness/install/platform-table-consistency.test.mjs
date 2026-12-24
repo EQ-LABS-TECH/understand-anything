@@ -205,7 +205,7 @@ describe('installer platform table consistency', () => {
 
   it('plugin installs the published Core runtime without a pnpm build at first use', () => {
     expect(pluginPackage.dependencies['@understand-anything/core']).toBe('^0.1.0');
-    expect(pluginPackage.engines.node).toBe('>=22');
+    expect(pluginPackage.engines.node).toBe('>=26');
     expect(pluginPackage.packageManager).toBe(sourcePackage.packageManager);
     expect(pluginWorkspace).toContain('linkWorkspacePackages: true');
     expect(understandSkill).toContain('npm install --omit=dev --no-package-lock --no-audit --no-fund');
@@ -222,7 +222,7 @@ describe('installer platform table consistency', () => {
   });
 
   it('package dependency graph matches the distribution compatibility contract', () => {
-    expect(corePackage.engines.node).toBe('>=22');
+    expect(corePackage.engines.node).toBe('>=26');
     expect(corePackage.dependencies[dartWasmPackage.name]).toBe('workspace:*');
     expect(corePackage.dependencies[swiftWasmPackage.name]).toBe('workspace:*');
     expect(pluginPackage.dependencies['@understand-anything/core']).toBe('^0.1.0');
