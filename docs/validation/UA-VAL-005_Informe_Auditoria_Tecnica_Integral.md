@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.823.0
+version: 1.824.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -118,7 +118,7 @@ El inventario Git contó 114 archivos Markdown, mientras `scripts/lint-markdown.
 
 ### 4.9. CI y evidencia de ejecución
 
-El workflow examinado se activa por `pull_request` y por `push` a `main`; un push directo a la rama QA no dispara ese workflow. La matriz Ubuntu/Windows y Node 22/24/26 está configurada, pero no se encontró ejecución asociada al tip auditado. El workflow incluye instalación, lint, builds, suites y empaquetado MCP/Viewer; no ejecuta la validación de consumidor limpio. También hay aspectos pendientes en permisos, pins de Actions y cobertura ESLint del workspace distribuible.
+En `main` (`80900960529f7e0b25902b3fd03126276cd9e90f`), el workflow `ci.yml` se activa por eventos `pull_request` (`opened`, `synchronize`, `reopened` y `closed`, con ejecución al cerrar solo si el PR se fusionó); no declara `push` ni `workflow_dispatch`. Por tanto, un push directo a `main` o a una rama QA no dispara este workflow. La matriz vigente es Ubuntu/Windows con Node 26, alineada con `engines.node >=26` de los workspaces. El workflow incluye instalación, lint, builds, suites y empaquetado MCP/Viewer; no ejecuta la validación de consumidor limpio. La falta de evidencia CI asociada al tip auditado sigue siendo una observación histórica de aquel corte; no se afirma aquí el estado de ejecución del tip actual. También hay aspectos pendientes en permisos, pins de Actions y cobertura ESLint del workspace distribuible.
 
 La ausencia de escaneo explícito de vulnerabilidades y de automatización de actualizaciones son recomendaciones de proceso, no hallazgos de defecto por sí solas.
 
@@ -11075,4 +11075,4 @@ Entre los archivos que requieren cotejo actualizado se encuentran los manifiesto
 
 **Revalidación de Node.js.** El `package.json` raíz y los cuatro manifiestos del plugin ahora declaran Node.js `>=26`; `README.md`, `CONTRIBUTING.md`, el README general del plugin y el README MCP publican Node 26. Persisten cuatro referencias a `>=22` en `docs/development/README.md`, `docs/installation/README.md`, `skills/repository-guide/SKILL.md` y `skills/understand-figma/SKILL.md`. Esta discrepancia se incorpora al hallazgo #8, sin crear un número nuevo. La parte de #8 relativa a la ausencia de `engines.node` en la raíz y al README raíz que indicaba Node 18 se considera resuelta en `main`; el hallazgo permanece activo por la documentación del plugin aún desalineada.
 
-La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. Los dos archivos añadidos que no están en esa matriz son `.gitattributes` y `marketplace/plugins/understand-anything/scripts/validate.mjs`. La revisión de los 38 archivos distintos del informe queda pendiente de cotejo individual antes de cerrar o ampliar hallazgos. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
+La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. Los dos archivos añadidos que no están en esa matriz son `.gitattributes` y `marketplace/plugins/understand-anything/scripts/validate.mjs`. La revisión del workflow actual confirma que la matriz de CI quedó en Node 26 y que el template `docs/engineering/templates/UA-graph-generation.yml` también usa Node 26; ambos coinciden con los manifiestos. La revisión de los 38 archivos distintos del informe queda pendiente de cotejo individual antes de cerrar o ampliar hallazgos. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
