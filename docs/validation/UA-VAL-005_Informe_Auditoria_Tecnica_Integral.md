@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.828.0
+version: 1.829.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11101,3 +11101,13 @@ Los cambios de dependencias visibles incluyen Astro `^7.5.3`, `tree-sitter-c-sha
 Las pruebas de integración de Git modificadas configuran `core.autocrlf=false` en sus repositorios temporales para estabilizar las expectativas de contenido entre Windows y Unix. El test-harness de instalación actualiza además la expectativa de Pages para despliegues tras generaciones originadas por PRs merged y comprueba Node `>=26`. No se observó en estos cambios un defecto nuevo independiente; la validación dinámica sigue pendiente.
 
 Se revisaron también los cambios menores en las pruebas de MCP, Viewer, hooks y scan-project: son ajustes de configuración Git para fixtures temporales y manejo explícito de error al configurar el entorno. No cambian el comportamiento del producto ni aportan evidencia para cerrar los hallazgos funcionales ya registrados. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
+
+### A.45. Revisión de los archivos añadidos y de la cobertura de validación
+
+Se inspeccionaron los dos archivos añadidos a `main` después del snapshot. `.gitattributes` normaliza los archivos de texto a LF. `marketplace/plugins/understand-anything/scripts/validate.mjs` ejecuta build y, solo si termina correctamente, tests; propaga el código de salida y contempla la invocación de pnpm mediante `ComSpec` en Windows. Los argumentos utilizados por el script son constantes (`run build` y `run test`), por lo que el ensamblado de argumentos no introduce entrada externa en el shell.
+
+Se cotejaron además los cambios de `.github/workflows/ua-graph-generation.yml` y `deploy-homepage.yml`: la generación pasa de `push` a PR cerrado y merged contra `main`, fija Node 26 y usa la revisión merge del PR; el despliegue Pages consume ejecuciones exitosas de ese workflow originadas por PR. La validación de instalación del harness refleja el nuevo evento. Estos cambios están alineados entre workflow, contrato de procedencia y pruebas estáticas; no se ejecutaron workflows y no se acredita todavía un despliegue real.
+
+Las pruebas de frescura de Core y Dashboard y los tests MCP/Viewer/hook/worktree incorporan `core.autocrlf=false` en repositorios Git temporales. La suite ELK añade aislamiento del log de métricas mediante mocks restaurados en `afterEach`. No se observó un defecto adicional en estos cambios.
+
+Los dos archivos añadidos no forman parte de las 609 rutas de la matriz histórica A.3, tal como ya se aclaró en A.41. Esta revisión los inspecciona directamente sin alterar el inventario del snapshot. No se modificó código de producto, no se ejecutaron pruebas ni workflows y no se creó PR.
