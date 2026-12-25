@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.858.0
+version: 1.859.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -94,7 +94,7 @@ Viewer presenta rutas de build y artefactos coherentes en el flujo revisado. Per
 
 ### 4.4. Core y contratos del grafo
 
-El contrato `UA-CON-005` define `kind` y los metadatos cualificados como parte del modelo. `validateGraph()` pierde el discriminador `kind`. También hay defectos en la validación de identidad y relaciones, persistencia y normalización. Los metadatos `qualifiedName` y `parentQualifiedName` no se validan en los límites de Core y Skill.
+El contrato `UA-CON-005` define `kind` y los metadatos cualificados como parte del modelo. `validateGraph()` pierde el discriminador `kind`. También hay defectos en la validación de identidad y relaciones, persistencia y normalización. El hallazgo #480 registra además la colisión de nombres literales `#` y `.` en el comparador incremental. Los metadatos `qualifiedName` y `parentQualifiedName` no se validan en los límites de Core y Skill.
 
 Los contratos `UA-CON-001` y `UA-CON-006` siguen requiriendo revisión formal de escenarios antes de cambiar su estado `proposed`. Las pruebas identificadas para otros contratos no se consideran ejecutadas en el commit auditado.
 
@@ -114,7 +114,7 @@ La inspección estática de `install.sh` e `install.ps1` cubre los identificador
 
 Los planes e índices deben reflejar el estado real de la implementación y distinguir evidencia estática de validación ejecutada. Se identificaron casos de documentación desactualizada y la omisión de `UA-VAL-004` en el índice de `docs/engineering/README.md`, aunque figura en `docs/validation/README.md`. El hallazgo #399 también comprende el comentario obsoleto de `TreeSitterConfigSchema` y la guía del agente `file-analyzer`, que no reflejan el registro vigente de extractores Swift y Kotlin. El hallazgo #413 comprende además las afirmaciones duplicadas de UA-IMP-002 y UA-IMP-004 sobre la ausencia de campos que ya existen en el manifiesto OpenAI. El hallazgo #8 se revalidó: el mínimo Node.js ya está declarado en los manifiestos, pero cuatro guías del plugin siguen publicando `>=22` frente al requisito actual `>=26`.
 
-El inventario Git contó 114 archivos Markdown, mientras `scripts/lint-markdown.mjs` informó 113 versionados en tres grupos. La diferencia no se clasifica como defecto hasta identificar el archivo o criterio de inclusión que explica el recuento.
+En el snapshot histórico del commit auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, el inventario Git contó 114 archivos Markdown, mientras `scripts/lint-markdown.mjs` informó 113 versionados en tres grupos. La diferencia pertenece a ese corte y no se clasifica como defecto hasta identificar el archivo o criterio de inclusión que explica el recuento. El inventario de la rama documental actual contiene 115 archivos Markdown, reconciliados en A.60; son árboles y cortes distintos.
 
 ### 4.9. CI y evidencia de ejecución
 
@@ -11578,3 +11578,21 @@ Se amplió la revisión de UA-CON-003 a UA-CON-006 contra sus fuentes de Core, s
 | `packages/core/src/analyzer/architecture-classifier.ts` y `architecture-classifier.test.ts` | Cotejo de clasificador y pruebas | Categorías, fuentes, contexto, herencia y reglas presentes; pruebas no ejecutadas. |
 
 No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección y se mantuvo la trazabilidad a #478, #479 y hallazgos previos de esquema. No se modificaron contratos, código ni pruebas.
+
+
+
+### A.64. Reconciliación de resumen ejecutivo e inventario histórico
+
+Se revisó la consistencia entre el resumen del corte técnico original y las matrices de seguimiento documental incorporadas en esta rama.
+
+- La sección 4.4 ahora incluye referencia explícita al nuevo hallazgo #480, sin modificar la evaluación técnica original.
+- La sección 4.8 identifica expresamente que los 114 archivos Markdown y el recuento de 113 del linter pertenecen al snapshot histórico `d0f26cc`. El inventario de la rama documental actual es de 115 archivos, según A.60. La diferencia corresponde a árboles/cortes distintos y no se presenta como contradicción simultánea.
+- El alcance, los resultados y las limitaciones del corte técnico original permanecen históricos; no se reescriben como si fueran validaciones ejecutadas en la rama documental actual.
+
+| Sección | Estado de inspección | Resultado |
+| --- | --- | --- |
+| 4.4 — Core y contratos | Reconciliación de resumen | Referencia a #480 incorporada. |
+| 4.8 — Arquitectura y documentación | Reconciliación temporal de inventario | 114/113 corresponden al snapshot histórico; 115 corresponde a la rama documental actual (A.60). |
+| 2 — Alcance y trazabilidad | Verificación de corte | Se conserva el commit y la rama originales del informe técnico, sin confundirlos con la rama de seguimiento documental. |
+
+No se detectó un hallazgo adicional. Solo se actualizó la consistencia interna de UA-VAL-005.
