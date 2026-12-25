@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.857.0
+version: 1.858.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11552,3 +11552,29 @@ Se cotejaron las ocho reglas de decisión, los límites de publicación, los tip
 | `tests/skill/understand/test_prepare_incremental.test.mjs` | Inspección estática de casos de publicación | Cubre merge/finalize, reintentos y baseline; no se ejecutó. |
 
 No se modificaron el contrato, la implementación ni las pruebas. El único cambio es el registro de #480 y esta matriz en UA-VAL-005.
+
+
+
+### A.63. Cotejo ampliado de los contratos CON-003 a CON-006
+
+Se amplió la revisión de UA-CON-003 a UA-CON-006 contra sus fuentes de Core, scripts, esquemas y pruebas. El cotejo fue estático y no ejecutó pruebas ni benchmarks.
+
+- **UA-CON-003 — Exclusión de archivos:** `createIgnoreFilter()` aplica las cuatro capas documentadas: defaults, `<UA_DIR>/.understandignore`, archivo raíz y patrones CLI. `resolveUaDir()` resuelve el directorio actual o heredado. `generateStarterIgnoreFile()` genera sugerencias comentadas, no activa exclusiones automáticamente. La sintaxis y precedencia documentadas coinciden con Core y las pruebas identificadas.
+- **UA-CON-004 — Resultados no soportados:** el productor emite el esquema 1.1.0 y conserva la distinción entre omitido, correcto y fallido. La suite de esquema continúa validando solo 1.0.0, y las URLs conservan el propietario anterior; ambos puntos permanecen en #478. No se agrega duplicado.
+- **UA-CON-005 — Esquema de grafo:** los tipos y enumeraciones de `types.ts` coinciden con `schema.ts` en el catálogo de 27 tipos de nodo y 38 tipos de arista. Los campos de clasificación son opcionales en el esquema compatible; el contrato distingue su presencia requerida en grafos normalizados. Las discrepancias de `kind` y metadatos cualificados permanecen en hallazgos previos (#106 y los registros existentes); no se duplican.
+- **UA-CON-006 — Clasificación arquitectónica portable:** el clasificador implementa las ocho salidas de categoría/estado, fuentes, confianza, contexto de prueba, reglas locales, overrides y herencia por contención. Las pruebas estáticas cubren clasificación, contexto y herencia. El documento mantiene estado `proposed` y declara pendientes la revisión formal, los umbrales operativos y la validación integral de consumidores; no se considera un contrato aceptado ni se declara cumplida toda su matriz.
+- Los filtros por dimensión se mantienen separados de las reglas de clasificación. La omisión de escenarios A1–A10 en el criterio cuantitativo de UA-CON-001 continúa cubierta por #479; no se registra otra vez en este bloque.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/engineering/specs/UA-CON-003_Contrato_Exclusion_Archivos.md` | Cotejo de precedencia, sintaxis y alcance | Coincide con Core y generador de sugerencias. |
+| `packages/core/src/ignore-filter.ts` y `ignore-generator.ts` | Cotejo de implementación | Cuatro capas y sugerencias comentadas presentes. |
+| `packages/core/src/__tests__/ignore-filter.test.ts` y `ignore-generator.test.ts` | Inspección estática de pruebas | Casos de filtro/generador identificados; no ejecutados. |
+| `docs/engineering/specs/UA-CON-004_Contrato_Resultados_Analisis_No_Soportados.md` | Cotejo de semántica de estados | Contrato alineado con productor; brecha 1.1.0/1.0.0 y URL obsoleta en #478. |
+| `scripts/lib/large-repo-benchmark.mjs` y `benchmark-stage-worker.mjs` | Cotejo de productor y medición | Estados, métricas y ejecución aislada presentes; sin ejecución en esta pasada. |
+| `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md` | Cotejo de tipos, enumeraciones y validación | 27 NodeType y 38 EdgeType coinciden; #106 y otros hallazgos conservados. |
+| `packages/core/src/types.ts` y `schema.ts` | Cotejo de tipos y Zod | Enumeraciones y campos presentes; compatibilidad opcional mantenida. |
+| `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md` | Cotejo de semántica y estado | Modelo parcialmente implementado; estado propuesto y pendientes de cierre explícitos. |
+| `packages/core/src/analyzer/architecture-classifier.ts` y `architecture-classifier.test.ts` | Cotejo de clasificador y pruebas | Categorías, fuentes, contexto, herencia y reglas presentes; pruebas no ejecutadas. |
+
+No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección y se mantuvo la trazabilidad a #478, #479 y hallazgos previos de esquema. No se modificaron contratos, código ni pruebas.
