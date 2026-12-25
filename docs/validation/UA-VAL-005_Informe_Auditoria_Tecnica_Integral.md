@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.862.0
+version: 1.863.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11667,3 +11667,22 @@ La discrepancia se registra como hallazgo #481. No se modificaron el contrato, e
 | `packages/core/src/analyzer/architecture-classifier.test.ts` | Inspección estática de cobertura | No existe caso de regla local contradictoria con evidencia semántica; #481. |
 
 No se modificó implementación ni documentación normativa. Solo se registró la discrepancia en UA-VAL-005.
+
+
+
+### A.67. Reconciliación de identificadores documentales
+
+Se buscaron referencias a identificadores UA-ARC, UA-CON, UA-IMP, UA-VAL, UA-ADR y UA-RFC en el repositorio para comprobar referencias a documentos inexistentes y disposiciones históricas.
+
+- La única referencia a `UA-ARC-002` encontrada está en `UA-IMP-004`, donde se explica que el documento heredado se reclasificó como `UA-CON-006` por su propósito contractual. La ausencia de un archivo actual UA-ARC-002 es intencional y está explicada.
+- No se encontraron referencias a `UA-IMP-005`, `UA-CON-007` ni `UA-VAL-006`.
+- El catálogo de ingeniería contempla los tipos ADR y RFC, pero no hay documentos UA-ADR ni UA-RFC en el árbol actual. La guía de Markdown menciona esos patrones como ejemplos generales, no como referencias a decisiones concretas ausentes.
+- No se detectaron identificadores adicionales que requieran crear documentos o registrar un hallazgo.
+
+| Identificador / familia | Estado de inspección | Resultado |
+| --- | --- | --- |
+| UA-ARC-002 | Búsqueda de referencias | Reclasificación histórica a UA-CON-006 documentada en UA-IMP-004; sin archivo actual esperado. |
+| UA-IMP-005, UA-CON-007, UA-VAL-006 | Búsqueda de referencias | Sin referencias encontradas. |
+| UA-ADR-* y UA-RFC-* | Búsqueda de documentos y referencias | No hay documentos actuales; los patrones aparecen solo como ejemplos del catálogo/guías. |
+
+No se detectó un hallazgo nuevo. No se modificaron los documentos de referencia ni la implementación.
