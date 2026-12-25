@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.850.0
+version: 1.851.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11358,3 +11358,26 @@ Se completó un primer cotejo de contenido de UA-ARC-001, UA-ARC-003, UA-ARC-004
 | `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` | Cotejo de cronología, decisiones y bloqueos | Secciones 2.1–2.7 marcadas como referencia histórica; #413 y otros hallazgos existentes conservan las discrepancias conocidas. |
 
 No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección con el resultado del cotejo de contenido y las referencias a hallazgos existentes. No se modificaron especificaciones, workflows ni implementación.
+
+
+
+### A.56. Cotejo del estándar documental y planes de ingeniería
+
+Se revisaron el índice de ingeniería, UA-STD-001 y los cuatro documentos UA-IMP-001 a UA-IMP-004. El cotejo consideró clasificación, ubicación, estados, metadatos, referencias y correspondencia con los resultados ya registrados. No se ejecutaron pruebas.
+
+- **UA-STD-001:** el estándar define idioma, nomenclatura, metadatos, estados, portabilidad, migración y criterios de aceptación documental. El índice de ingeniería enlaza el estándar y distingue los tipos ARC/CON, ADR/RFC, IMP/RUN, PROD/SEC/STD/VAL. No se encontró una contradicción nueva independiente en el alcance revisado.
+- **UA-IMP-001:** el plan conserva estado `proposed` y describe la exploración global de símbolos como pendiente, aunque parte de esa capacidad ya está implementada. La diferencia permanece registrada en #474; el estado del plan no se actualiza en esta auditoría.
+- **UA-IMP-002:** las afirmaciones obsoletas sobre los campos de política del manifiesto OpenAI ya están registradas en #413. No se duplica ni se modifica el plan.
+- **UA-IMP-003:** el documento se identifica como plan de implementación y cierre, pero su ubicación bajo `docs/engineering/plans/` contradice la regla de `docs/engineering/README.md` para registros operativos específicos del repositorio. La discrepancia de clasificación/ubicación ya está registrada en #475. El plan mantiene además la migración futura a TP-MONOREPO y prohíbe anticiparla antes de la fase definida.
+- **UA-IMP-004:** el registro explica los criterios de disposición y conserva trazabilidad de los documentos heredados; no presenta la existencia de tareas históricas como prueba de implementación. La afirmación sobre el manifiesto OpenAI está cubierta por #413.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/engineering/README.md` | Cotejo de catálogo, clasificación y ubicación | Define tipos documentales y criterios de ubicación; omisión de VAL-004/005 ya registrada en #473; regla de ubicación relacionada con #475. |
+| `docs/engineering/UA-STD-001_Estandar_Documental.md` | Cotejo de norma y criterios | Idioma, nomenclatura, metadatos, portabilidad y validación documental coherentes en el alcance revisado. |
+| `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md` | Cotejo de estado contra implementación | Estado propuesto frente a capacidad parcialmente implementada; #474. |
+| `docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md` | Cotejo de afirmaciones y referencias | Afirmaciones heredadas sobre manifiesto OpenAI cubiertas por #413. |
+| `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md` | Cotejo de propósito, ubicación y secuencia | Regla de ubicación del índice contradicha por la ubicación actual del plan; #475. |
+| `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md` | Cotejo de disposición y trazabilidad | Criterios de migración y conservación histórica; afirmación OpenAI ya cubierta por #413. |
+
+No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección con el resultado del cotejo y la trazabilidad de hallazgos existentes. No se modificaron los documentos revisados ni la implementación.
