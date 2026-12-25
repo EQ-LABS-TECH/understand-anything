@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.856.0
+version: 1.857.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11292,6 +11292,31 @@ La discrepancia deja ambiguo el alcance de aceptación: el contrato contiene 44 
 **Referencias:** `UA-CON-001`, secciones 4.1–4.6 y 6; `packages/dashboard/src/utils/graphFilters.ts` y `filter-contract.ts`, semántica actual de composición de filtros. No se ejecutaron pruebas.
 
  
+
+### 480. El comparador incremental normaliza nombres literales distintos como una misma identidad
+
+**Archivos:** `marketplace/plugins/understand-anything/skills/understand/validate-incremental-symbols.mjs`, funciones `qualifiedName()`, `nodeNames()` y `resolveSymbol()`; `packages/core/src/plugins/symbol-ast.ts`, función `literal()`; `packages/core/src/plugins/symbol-evidence.ts`; prueba `tests/skill/understand/test_symbol_evidence_matrix.test.mjs`; contrato `docs/engineering/specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md`, sección 3.5.
+
+El contrato exige que los nombres literales de símbolos no se normalicen como delimitadores de IDs del grafo y establece expresamente que `#run` es distinto de `.run`. Sin embargo, `qualifiedName()` reemplaza globalmente cada `#` por `.`; `nodeNames()` y `resolveSymbol()` utilizan ese resultado para mapear nodos del grafo con declaraciones de código fuente.
+
+La ruta de evidencia admite nombres literales de métodos: `symbol-ast.ts` devuelve el contenido exacto de nodos `string` mediante `literal()`, y `symbol-evidence.ts` utiliza `declarationName()` para obtener el nombre de la declaración. Por tanto, una declaración de clase con nombre literal `".run"` puede producir una identidad fuente `owner=A, name=.run`, mientras que un descriptor de grafo `A.#run` se normaliza también a `A..run` durante la resolución. El comparador puede asociar identidades con nombres distintos y luego operar sobre la clave fuente resuelta, en lugar de conservar la distinción literal exigida por el contrato.
+
+La matriz actual prueba el identificador privado `#run` frente a una propiedad dinámica `.run`, pero no cubre el caso de un método declarado con nombre literal `".run"` ni una colisión entre ese nombre y un descriptor `A.#run`. No se ejecutaron pruebas; el defecto se deriva de la ruta estática de normalización y correspondencia.
+
+**Impacto:** riesgo de correspondencia falsa entre identidades de símbolo y de clasificación incorrecta de conservación, reemplazo o eliminación durante la validación incremental. Debilita la puerta que debe impedir publicar una eliminación no demostrada.
+
+**Clasificación:** defecto técnico de integridad de identidad, P2.
+
+**Acciones propuestas:**
+
+1. Limitar la normalización de separadores a los segmentos de propietario que realmente los utilicen; no transformar caracteres del nombre literal del símbolo.
+2. Mantener separados `owner` y `name` durante toda la correspondencia, sin reconstruirlos en una cadena ambigua.
+3. Añadir pruebas que contrasten `A.#run`, `A.run` y el método JavaScript de nombre literal `".run"`, verificando que no se correspondan entre sí.
+4. Conservar `unknown` y bloquear publicación cuando la representación del nombre no permita demostrar una identidad inequívoca.
+
+**Evidencia:** `validate-incremental-symbols.mjs` aplica `name.replaceAll('::', '.').replaceAll('#', '.')`; `symbol-ast.ts` conserva el texto de literales de cadena; `symbol-evidence.ts` obtiene nombres de declaraciones mediante `declarationName()`; UA-CON-002 sección 3.5 prohíbe colapsar `#run` y `.run`. La prueba actual de identificadores privados no cubre la colisión con un método de nombre literal `.run`.
+
+
 ### A.53. Cotejo de UA-CON-001 con la implementación de filtros
 
 Se cotejó la semántica común de filtros descrita por UA-CON-001 con `matchesNodeFilters()`, `matchesEdgeFilters()`, `filterKnowledgeGraph()` y `filter-contract.ts`. La implementación combina grupos independientes mediante AND, trata la selección vacía como neutral y conserva únicamente aristas cuyos extremos permanecen visibles. No se declara validado el conjunto completo de escenarios de navegación, concurrencia y proyecciones globales: el contrato está `proposed` y sus escenarios no se ejecutaron en esta revisión.
@@ -11500,3 +11525,30 @@ El primer resultado incluyó falsos positivos del README por una barra final de 
 | Enlaces de referencia Markdown y anchors | Fuera del alcance del parser utilizado | No se declara validación exhaustiva de referencias ni de fragmentos. |
 
 No se detectó un hallazgo nuevo independiente. No se modificaron documentos distintos de este informe ni la implementación; no se ejecutaron pruebas.
+
+
+
+### A.62. Cotejo integral de UA-CON-002 con la implementación y matriz de pruebas
+
+Se cotejaron las ocho reglas de decisión, los límites de publicación, los tipos de evidencia, los adaptadores de cobertura y las pruebas de matriz de símbolos. Esta pasada fue estática; no ejecutó las suites.
+
+- Los módulos `symbol-scopes.ts`, `symbol-evidence.ts` y `symbol-coverage.ts` existen en `packages/core/src/plugins/`; la búsqueda inicial en una ruta `src/incremental/` no correspondía a la estructura real y no se consideró evidencia de ausencia.
+- Los ámbitos etiquetados `file`, `class`, `local` y `unknown` se implementan en `symbol-scopes.ts`; la evidencia de efectos, declaraciones y brechas se construye en `symbol-evidence.ts`; las superficies de declaración no cubiertas se detectan en `symbol-coverage.ts`.
+- `COVERAGE_LANGUAGES` contiene JavaScript, TypeScript, TSX, Ruby, Python, Go, Rust y C++, en correspondencia con la lista del contrato. Los demás lenguajes no pueden autorizar automáticamente eliminaciones de símbolos omitidos.
+- `validate-incremental-symbols.mjs` valida la versión y forma de la evidencia, compara identidades y clasifica ausencias; `prepare-symbol-retry.mjs` limita la reparación a un intento por combinación base/head. `prepare-incremental.mjs` y `finalize-incremental.mjs` conservan los límites de preparación y publicación descritos.
+- La matriz de pruebas cubre ámbitos, propietarios, instaladores, aliases, evidencia inválida, colisiones, sintaxis de varios lenguajes y estados de eliminación/unknown. Las pruebas de publicación cubren merge, finalize, reintentos y preservación de baseline. La presencia de estos casos no equivale a ejecución en esta auditoría.
+- Se detectó el nuevo hallazgo #480: el comparador normaliza `#` y `.` en nombres cualificados pese a la distinción literal exigida por el contrato.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/engineering/specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md` | Cotejo de reglas, matrices y límites | Reglas principales reflejadas; contradicción de normalización literal registrada en #480. |
+| `packages/core/src/plugins/symbol-scopes.ts` | Cotejo de ámbitos y bindings | Implementa ámbitos etiquetados y regiones de valor compartidas. |
+| `packages/core/src/plugins/symbol-evidence.ts` | Cotejo de evidencia y declaraciones | Emite efectos, declaraciones y brechas con nombres literales. |
+| `packages/core/src/plugins/symbol-coverage.ts` | Cotejo de cobertura por lenguaje | Ocho identificadores de lenguaje cubiertos como declara el contrato. |
+| `skills/understand/validate-incremental-symbols.mjs` | Cotejo de validación y matching | Reglas de decisión presentes; normalización #/. defectuosa en #480. |
+| `skills/understand/prepare-symbol-retry.mjs` | Cotejo de reparación acotada | Un intento por combinación base/head; valida archivos afectados y conserva contexto. |
+| `skills/understand/prepare-incremental.mjs` y `finalize-incremental.mjs` | Cotejo de límites de publicación | Preparación, validación y guardado con rollback descritos; sin ejecución en esta pasada. |
+| `tests/skill/understand/test_symbol_evidence_matrix.test.mjs` | Inspección estática de casos de evidencia | Amplia matriz de escenarios; falta caso de colisión entre `#run` y método literal `.run`, incluido en #480. |
+| `tests/skill/understand/test_prepare_incremental.test.mjs` | Inspección estática de casos de publicación | Cubre merge/finalize, reintentos y baseline; no se ejecutó. |
+
+No se modificaron el contrato, la implementación ni las pruebas. El único cambio es el registro de #480 y esta matriz en UA-VAL-005.
