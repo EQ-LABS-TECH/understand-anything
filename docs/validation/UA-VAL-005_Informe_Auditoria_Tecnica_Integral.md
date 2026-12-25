@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.864.0
+version: 1.865.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11708,3 +11708,61 @@ Se revisaron las afirmaciones de las especificaciones UA-ARC-003, UA-ARC-004 y U
 | `skills/understand-figma/figma-scan.mjs`, `figma-merge.mjs` y Core Figma | Cotejo de escaneo, refresh y publicación | Refresh best-effort; riesgos de vigencia, atomicidad y lotes residuales cubiertos por hallazgos existentes. |
 
 No se detectó un hallazgo nuevo independiente. No se modificaron las especificaciones, la implementación ni las pruebas; no se ejecutaron suites.
+
+
+### 482. La reparación ELK no elimina hijos huérfanos anidados
+
+**Archivos:** `marketplace/plugins/understand-anything/packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`; `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`; especificación `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md`, sección 4.
+
+UA-ARC-009 establece que `repairElkInput()` descarta hijos cuyo `parentId` no existe. La implementación construye un conjunto global de IDs, pero aplica la comprobación de `parentId` únicamente mediante `childrenB.filter(...)` sobre los hijos del nodo raíz. Los descendientes anidados no pasan por esa comprobación: la recursión posterior solo se utiliza para detectar ciclos de contención.
+
+En consecuencia, un hijo anidado cuyo `parentId` referencia un identificador inexistente permanece en la entrada reparada y no genera un `GraphIssue`. La prueba existente «drops children referencing nonexistent parents» coloca el huérfano directamente en el nivel raíz, por lo que no detecta esta ruta.
+
+**Impacto:** la reparación puede entregar a ELK una jerarquía que incumple la regla de integridad documentada y omitir el diagnóstico correspondiente. El resultado depende de la profundidad del nodo, aunque el contrato no establece esa excepción.
+
+**Clasificación:** validación incompleta de jerarquía ELK, P2.
+
+**Acciones propuestas:**
+
+1. Aplicar la validación de `parentId` recursivamente a todos los niveles de `children`, preservando la relación jerárquica efectiva.
+2. Emitir un `GraphIssue` por los descendientes descartados y mantener el comportamiento de error en modo estricto.
+3. Añadir una prueba con un huérfano anidado y otra con un descendiente cuyo padre sí existe, para evitar falsos positivos.
+
+**Evidencia:** en `repairElkInput()`, la comprobación de `parentId` se limita a `childrenB.filter()`; `dedupe()` y `fillDims()` sí recorren recursivamente `children`. La prueba actual crea `orphan` como hijo directo de `root`, mientras que UA-ARC-009 sección 4 formula la regla sin limitarla al primer nivel. No se ejecutaron pruebas durante esta revisión.
+
+
+
+
+
+### A.69. Cotejo de las especificaciones de arquitectura restantes
+
+Se completó el cotejo estático de UA-ARC-001, UA-ARC-005 y UA-ARC-007 a UA-ARC-010, y se amplió la comprobación de UA-ARC-012 contra los workflows, scripts, persistencia, utilidades de layout, batching y motores de búsqueda citados. No se ejecutaron pruebas ni se modificaron fuentes de producto.
+
+- **UA-ARC-001 — Generación y publicación:** el workflow interno `.github/workflows/ua-graph-generation.yml` se dispara al cerrar PRs sobre `main` (solo si fueron fusionados) o mediante `workflow_dispatch`; la plantilla copiable `docs/engineering/templates/UA-graph-generation.yml` admite `push` y `workflow_dispatch`. Ambos verifican la revisión fuente y publican en un ref de almacenamiento separado. La diferencia de disparadores entre el workflow propio y la plantilla reutilizable queda explicitada en la matriz; no se interpreta como defecto porque la plantilla es el artefacto destinado a repositorios consumidores. El generador es estructural y determinista, tal como delimita la sección 16; no ejecuta las fases semánticas de agentes de la Skill.
+- **UA-ARC-005 — Distribución independiente:** las secciones de diagnóstico que mencionan `2.9.8`, workspaces bajo `source/` y ramas anteriores están marcadas como línea base histórica y sustituidas por el layout actual. El manifiesto actual conserva dos workspaces, `pnpm@12.30.1` y Node.js `>=26`; el staging npm sigue descrito como no ejecutado y no se considera evidencia de instalación externa o publicación. No se reabre el estado histórico ni se deriva una validación de empaquetado no realizada.
+- **UA-ARC-007 — Grafo de dominio:** tipos, contexto y vista corresponden a las rutas declaradas. La persistencia de `domain-graph.json` escribe directamente y no aplica la misma validación previa ni el reemplazo temporal de `saveGraph()`; esta brecha ya está registrada en #32 y no se duplica.
+- **UA-ARC-008 — Bases de conocimiento:** parser, fusión, agente y vista citados existen. La especificación limita correctamente los archivos binarios a metadatos ligeros cuando no hay parser específico y separa extracción determinista de inferencia semántica. No se detectó una discrepancia independiente en este cotejo.
+- **UA-ARC-009 — Layout y temas:** las funciones de vigencia asíncrona y reparación ELK existen. La reparación de hijos huérfanos solo comprueba el nivel raíz, pese a que la regla normativa no limita la profundidad; se registra como hallazgo #482. El estado residual de Stage 2 ya está cubierto por #78.
+- **UA-ARC-010 — Procesamiento semántico por lotes:** los scripts de cálculo y fusión implementan los artefactos y límites centrales descritos; la extracción de símbolos, el baseline incremental y la normalización se mantienen diferenciados de la revisión opcional `--review`. No se detectó un hallazgo nuevo independiente en esta pasada.
+- **UA-ARC-012 — Búsqueda semántica:** el motor semántico permanece separado de la búsqueda textual, recibe embeddings externos y devuelve distancia `1 - similarity` en orden ascendente. La falta de validación de dimensiones ya está registrada en #84; no se duplica.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/engineering/specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md` | Cotejo de etapas, disparadores y publicación | Workflow interno usa PR fusionado/dispatch; plantilla copiable usa push/dispatch; ambos publican en rama separada y fijan SHA. |
+| `.github/workflows/ua-graph-generation.yml` y `docs/engineering/templates/UA-graph-generation.yml` | Comparación directa de workflows | Diferencia de disparadores identificada y explicada por sus ámbitos; no se ejecutaron. |
+| `scripts/generation/generate-graph.mjs` y `publish-graph.mjs` | Cotejo de generación y manifiesto | Generación estructural determinista, validación y publicación de historial; sin validación de ejecución en esta pasada. |
+| `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` | Reconciliación de estado histórico y actual | Diagnóstico antiguo señalado como histórico; staging e instalación externa permanecen pendientes. |
+| Manifiestos raíz y del plugin | Cotejo de workspaces y runtime | Dos workspaces; pnpm 12.30.1 y Node.js >=26 en el manifiesto actual del plugin. |
+| `docs/engineering/specs/UA-ARC-007_Arquitectura_Grafo_Dominio.md` | Cotejo de modelo, pipeline y persistencia | Modelo y flujo presentes; brecha de persistencia/validación ya registrada en #32. |
+| `packages/core/src/persistence/index.ts` y `domain-persistence.test.ts` | Cotejo de escritura y cobertura | `saveDomainGraph()` escribe directamente; pruebas nominales no demuestran atomicidad; #32. |
+| `docs/engineering/specs/UA-ARC-008_Arquitectura_Bases_Conocimiento.md` | Cotejo de parser, fusión y límites de entrada | Flujo y límites documentados coinciden con las rutas de implementación. |
+| `parse-knowledge-base.py`, `merge-knowledge-graph.py` y `KnowledgeGraphView.tsx` | Cotejo de artefactos y presentación | Fuentes declaradas presentes; sin ejecución de pruebas. |
+| `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md` | Cotejo de reparación, temas y layout asíncrono | Regla de huérfanos anidados no satisfecha; #482. |
+| `packages/dashboard/src/utils/elk-layout.ts` y `elk-layout.test.ts` | Cotejo de reparación y casos de prueba | Validación de `parentId` solo en raíz; prueba actual solo cubre huérfano raíz; #482. |
+| `stage2-layout.ts` y pruebas de layout relacionadas | Cotejo de vigencia y pendientes de Stage 2 | Funciones de vigencia presentes; estado defectuoso conocido conservado en #78. |
+| `docs/engineering/specs/UA-ARC-010_Arquitectura_Procesamiento_Semantico_Lotes.md` | Cotejo de fases, artefactos y límites | Cálculo, fusión y revisión opcional diferenciados; sin hallazgo nuevo. |
+| `compute-batches.mjs` y `merge-batch-graphs.py` | Cotejo de batching, vecindad y normalización | Scripts presentes; no se ejecutaron. |
+| `docs/engineering/specs/UA-ARC-012_Arquitectura_Busqueda_Semantica.md` | Cotejo de contrato de búsqueda | Separación de motores y puntuación coherentes; dimensiones en #84. |
+| `embedding-search.ts` y `embedding-search.test.ts` | Cotejo de cálculo y cobertura | Vectores de dimensiones distintas no validados; hallazgo existente #84. |
+
+No se modificaron especificaciones, workflows, scripts, componentes ni pruebas. La única modificación de esta actualización es UA-VAL-005: el hallazgo #482 y la matriz A.69.
