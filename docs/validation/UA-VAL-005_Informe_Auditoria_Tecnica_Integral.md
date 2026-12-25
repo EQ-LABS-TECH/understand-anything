@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.844.0
+version: 1.845.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11200,3 +11200,38 @@ La matriz A.3 conserva su alcance histórico de 609 rutas en `d0f26cc`. Para no 
 | `.gitattributes` | Cotejado (añadido) | Normalización de texto a LF; no formaba parte del snapshot. |
 | `marketplace/plugins/understand-anything/scripts/validate.mjs` | Cotejado (añadido) | Ejecuta build y después tests, con propagación de código de salida y soporte Windows; la revisión de archivos añadidos. |
 
+
+
+### A.50. Revisión inicial de metadatos del catálogo de ingeniería
+
+Se inspeccionaron los campos YAML obligatorios de 22 documentos identificados: el estándar documental, cuatro planes, el procedimiento de benchmark, once especificaciones de arquitectura y seis contratos. En todos los archivos inspeccionados, el identificador del frontmatter coincide con el prefijo del nombre y están presentes `title`, `version`, `status`, `owner`, `created` y `updated`. No se detectó un hallazgo nuevo en esta comprobación de metadatos.
+
+Esta pasada no certifica la vigencia semántica de cada documento ni su correspondencia completa con la implementación. Por eso la matriz diferencia explícitamente la verificación de metadatos del cotejo de contenido, que permanece pendiente para las filas indicadas. Las discrepancias ya registradas (#413, #474 y #475, entre otras) no se duplican.
+
+| Documento | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/engineering/UA-STD-001_Estandar_Documental.md` | Metadatos verificados; contenido pendiente | Metadatos obligatorios coherentes; norma de referencia identificada. |
+| `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; el estado/avance funcional sigue trazado en #474. |
+| `docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; revisión integral de contenido pendiente. |
+| `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; ubicación operativa ya registrada en #475. |
+| `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; revisión integral de contenido pendiente. |
+| `docs/benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; revisión integral de contenido pendiente. |
+| `docs/engineering/specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-ARC-003_Arquitectura_Inspector_Contextual_Nodos.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-ARC-004_Arquitectura_Explorador_Diferencias_Navegacion_Relacional.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` | Metadatos verificados; contenido pendiente | Metadatos y propósito revisados; afirmaciones obsoletas ya trazadas en #413. |
+| `docs/engineering/specs/UA-ARC-006_Arquitectura_Analisis_Multilenguaje.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-ARC-007_Arquitectura_Grafo_Dominio.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-ARC-008_Arquitectura_Bases_Conocimiento.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-ARC-010_Arquitectura_Procesamiento_Semantico_Lotes.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-ARC-011_Arquitectura_Integracion_Figma.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-ARC-012_Arquitectura_Busqueda_Semantica.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-CON-003_Contrato_Exclusion_Archivos.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-CON-004_Contrato_Resultados_Analisis_No_Soportados.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+| `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md` | Metadatos verificados; contenido pendiente | Metadatos y propósito revisados; discrepancias de esquema conocidas se mantienen en hallazgos existentes. |
+| `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
+
+No se ejecutaron pruebas ni se modificó código, contratos o documentación distinta de este informe.
