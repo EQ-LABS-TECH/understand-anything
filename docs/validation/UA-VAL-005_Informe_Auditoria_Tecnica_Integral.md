@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.865.0
+version: 1.866.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11766,3 +11766,37 @@ Se completó el cotejo estático de UA-ARC-001, UA-ARC-005 y UA-ARC-007 a UA-ARC
 | `embedding-search.ts` y `embedding-search.test.ts` | Cotejo de cálculo y cobertura | Vectores de dimensiones distintas no validados; hallazgo existente #84. |
 
 No se modificaron especificaciones, workflows, scripts, componentes ni pruebas. La única modificación de esta actualización es UA-VAL-005: el hallazgo #482 y la matriz A.69.
+
+### A.70. Cotejo de planes, evidencias de validación y documentos de gobierno
+
+Se revisaron los planes UA-IMP-001 a UA-IMP-004, UA-STD-001, los índices de ingeniería y validación, UA-VAL-001 a UA-VAL-004, UA-RUN-001 y los documentos de gobierno de la raíz. Se contrastaron sus estados, fechas, criterios de cierre y afirmaciones de compatibilidad con los manifiestos y archivos presentes en la rama. El cotejo fue estático; no se ejecutaron comandos de validación ni pruebas.
+
+- **UA-IMP-001:** permanece en estado propuesto y declara pendientes sus fases; la implementación parcial de exploración global ya está tratada en #474. No se infiere cierre por la presencia de componentes.
+- **UA-IMP-002:** mantiene tareas explícitamente pendientes (verificación manual de endpoints, validación de plataformas, lint y consistencia documental). El inventario de 113 archivos corresponde a la línea base histórica posterior a la primera migración; el árbol examinado contiene 115 archivos Markdown. La diferencia temporal no se registra como defecto porque el documento identifica el inventario como corte histórico y no como conteo dinámico actual.
+- **UA-IMP-003:** las fases y criterios de aceptación conservan su naturaleza histórica al 2026-12-07; el propio documento exige revalidarlos antes de cerrar tareas. No se reutilizan sus estados de esa fecha como evidencia del estado actual.
+- **UA-IMP-004:** distingue correctamente la disposición documental de la implementación; advierte que las tareas en planes históricos no son evidencia de ejecución.
+- **UA-STD-001:** sus criterios de clasificación, separación entre documentación normativa y portable, migración y calidad documental son consistentes con el alcance de esta revisión.
+- **UA-VAL-001:** identifica explícitamente sus defectos como históricos y describe el modelo de evidencia posterior; no se presenta como validación actual.
+- **UA-VAL-002 y UA-RUN-001:** el informe de benchmark está identificado como muestra histórica y el procedimiento delimita lo que mide y lo que no mide. La versión de esquema 1.1.0 indicada por el procedimiento y el defecto del esquema/productor ya están registrados en #478.
+- **UA-VAL-003:** conserva la distinción entre documentación, instalación, descubrimiento e invocación funcional. La exposición de datos personales y rutas locales ya está registrada en #477; las limitaciones de plataforma no se convierten en afirmaciones de compatibilidad no demostradas.
+- **UA-VAL-004:** describe el workaround de esbuild como específico del entorno y no como corrección permanente. Los resultados de build y pruebas se conservan como evidencia histórica fechada, no como estado actual.
+- **Índices y gobierno:** docs/engineering/README.md aún no enlaza UA-VAL-004 ni UA-VAL-005, situación ya registrada en #473. El índice de validación sí enlaza ambos informes. README raíz, CONTRIBUTING y SECURITY no introducen una afirmación técnica contradictoria nueva en las secciones revisadas.
+- **Manifiestos de plataforma:** .agents/plugins/marketplace.json contiene actualmente policy.installation, policy.authentication y category; UA-IMP-002 mantiene pendiente la comprobación funcional completa de hosts, por lo que la presencia de esos campos no se interpreta como validación integral. La matriz de plataformas ya conserva los resultados parciales.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md | Cotejo de estado y alcance con implementación registrada | Estado propuesto; avance parcial ya registrado en #474; no se declara cierre. |
+| docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md | Cotejo de inventario, checklist y criterios de cierre | 113 archivos es línea base histórica; árbol del corte actual: 115 Markdown. Pendientes conservados expresamente. |
+| docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md | Cotejo de fases, criterios y fecha de corte | Registro operativo histórico al 2026-12-07; exige revalidación antes de cerrar. |
+| docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md | Cotejo de disposiciones y trazabilidad | Distingue migración documental de evidencia de implementación; sin discrepancia nueva. |
+| docs/engineering/UA-STD-001_Estandar_Documental.md | Cotejo de clasificación, ubicación y calidad | Reglas aplicables a la revisión y separación portable/normativa coherentes. |
+| docs/validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md | Cotejo de alcance histórico y modelo posterior | Los defectos históricos no se presentan como estado actual. |
+| docs/validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md | Cotejo de fecha, sujeto y límites de medición | Evidencia histórica explícita; esquema/productor en #478. |
+| docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md | Cotejo de estados de plataforma y privacidad | Estados parciales diferenciados; exposición de datos en #477. |
+| docs/validation/UA-VAL-004_Informe_Diagnostico_Build_Windows_Esbuild.md | Cotejo de hipótesis, workaround y alcance de validación | Evidencia específica de entorno; no afirma corrección permanente. |
+| docs/validation/README.md y docs/engineering/README.md | Cotejo de inventarios y enlaces | Índice de ingeniería omite VAL-004/005; #473. Índice de validación sí los enlaza. |
+| docs/benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md | Cotejo de procedimiento y esquema | Límites de benchmark y esquema 1.1.0 explícitos; #478. |
+| README.md, CONTRIBUTING.md, SECURITY.md | Revisión de instrucciones y afirmaciones de gobierno | Sin contradicción nueva en las secciones revisadas. |
+| .agents/plugins/marketplace.json | Cotejo de manifiesto frente al checklist | Campos de política presentes; validación funcional completa sigue pendiente en UA-IMP-002/UA-VAL-003. |
+
+No se modificaron los documentos revisados ni los manifiestos. Esta actualización modifica únicamente UA-VAL-005 y registra los estados de inspección en la matriz.
