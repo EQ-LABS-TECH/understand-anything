@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.859.0
+version: 1.860.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11596,3 +11596,29 @@ Se revisó la consistencia entre el resumen del corte técnico original y las ma
 | 2 — Alcance y trazabilidad | Verificación de corte | Se conserva el commit y la rama originales del informe técnico, sin confundirlos con la rama de seguimiento documental. |
 
 No se detectó un hallazgo adicional. Solo se actualizó la consistencia interna de UA-VAL-005.
+
+
+
+### A.65. Cotejo de UA-ARC-006 con los registros de lenguajes
+
+Se cotejó UA-ARC-006 con los registros de lenguaje, el registro de extractores, el registro de parsers no-code, las lecciones de lenguaje y la Skill `understand`.
+
+- `builtinLanguageConfigs` registra lenguajes de programación y formatos no-code. La lista exacta permanece en `languages/configs/index.ts`, como exige la especificación.
+- `PluginRegistry` resuelve primero la configuración de archivo y después el plugin registrado; la existencia de una configuración no implica que haya extractor.
+- El índice de extractores registra 13 extractores y `TypeScriptExtractor` declara explícitamente soporte para TypeScript y JavaScript. La descripción de UA-ARC-006 enumera TypeScript, pero no nombra JavaScript como alias soportado por ese extractor; no se interpreta como ausencia de soporte porque la implementación y la documentación del extractor lo declaran.
+- El índice de parsers no-code registra Markdown, YAML, JSON, TOML, ENV, Dockerfile, SQL, GraphQL, Protobuf, Terraform, Makefile y Shell, coherentes con los ejemplos de la especificación.
+- La resolución del idioma de salida, la preferencia persistida y el contexto de lenguaje están descritos en la Skill y en `language-lesson.ts`. Se mantiene la separación entre lenguaje del archivo e idioma de salida.
+- La capacidad de confirmar eliminaciones incrementales coincide con los adaptadores de cobertura del contrato UA-CON-002; la existencia de gramática no se trata como evidencia suficiente (#480 amplía la validación de identidad, no cambia este alcance).
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/engineering/specs/UA-ARC-006_Arquitectura_Analisis_Multilenguaje.md` | Cotejo de registro, despacho, degradación e idioma de salida | Responsabilidades y límites alineados con la implementación. |
+| `packages/core/src/languages/configs/index.ts` | Cotejo del catálogo de configuraciones | Catálogo integrado presente; no se duplica en la especificación. |
+| `packages/core/src/languages/language-registry.ts` | Cotejo de resolución de archivos | Prioridad por nombre exacto y fallback por extensión implementados. |
+| `packages/core/src/plugins/registry.ts` | Cotejo de despacho de extractores | Separa LanguageRegistry de AnalyzerPlugin y devuelve null sin plugin. |
+| `packages/core/src/plugins/extractors/index.ts` | Cotejo de extractores registrados | 13 extractores; TypeScriptExtractor incluye JavaScript. |
+| `packages/core/src/plugins/parsers/index.ts` | Cotejo de parsers no-code | 12 parsers integrados; coincide con los ejemplos documentados. |
+| `packages/core/src/analyzer/language-lesson.ts` | Cotejo de conceptos y lecciones | Combina patrones base con conceptos del LanguageConfig. |
+| `skills/understand/SKILL.md` | Cotejo de idioma de salida y contexto | Opciones, precedencia y persistencia descritas; sin discrepancia independiente. |
+
+No se detectó un hallazgo nuevo independiente. Se completa el cotejo de UA-ARC-006; no se modificaron la especificación ni la implementación y no se ejecutaron pruebas.
