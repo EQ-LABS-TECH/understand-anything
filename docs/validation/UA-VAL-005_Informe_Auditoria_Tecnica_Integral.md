@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.853.0
+version: 1.854.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11426,3 +11426,34 @@ Se revisaron el README principal, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT y el R
 | `marketplace/plugins/understand-anything/README.md` | Cotejo de distribución y runtime | Distingue paquete npm de ejecución y plugin instalable; Node.js >=26 coherente. |
 
 No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección y se conservaron las referencias a hallazgos existentes. No se modificaron los documentos revisados ni la implementación.
+
+
+
+### A.59. Cotejo de documentación operativa de paquetes y sitio web
+
+Se revisaron la plantilla de PR, el README de homepage, las guías de Core, Dashboard demo, MCP, Viewer y los paquetes WASM, además del prompt del hook de actualización automática. Se cotejaron rutas, comandos, requisitos, variables y alcance con los manifiestos, workflows y scripts existentes.
+
+- **Plantilla de PR:** los comandos y casillas distinguen validaciones de raíz, plugin, staging y CI; no se detectó una instrucción que afirme que una casilla se ejecutó por defecto.
+- **Homepage:** la estructura, los tokens y la tipografía declarados apuntan a los archivos de implementación vigentes; los comandos usan el workspace raíz.
+- **Core:** los requisitos Node.js y la descripción de generaciones locales/remotas coinciden con el contrato de distribución revisado.
+- **Dashboard DEMO:** el flujo estático y los endpoints remotos se describen como recursos empaquetados; las discrepancias específicas entre variables y workflow ya están registradas en hallazgos anteriores, por lo que no se duplican.
+- **MCP:** la guía distingue servidor de solo lectura, generación mediante Skill y resolución de Viewer instalado. El requisito Node.js 26 coincide con el manifiesto. Los comandos de desarrollo se identifican como dependientes del workspace.
+- **WASM Dart y Swift:** las recetas de reconstrucción y procedencia ya tienen observaciones registradas sobre fijación de herramientas, reproducibilidad y licencias; no se duplican.
+- **Viewer:** el documento identifica la publicación npm y el tarball GitHub como pendientes/históricos, y no presenta el enlace de release no disponible como canal actualmente operativo.
+- **Hook de actualización automática:** la secuencia documentada corresponde al flujo incremental y a los helpers citados. La repetición de la regla para commits que solo cambian artefactos generados refuerza el mismo límite; no altera el contrato ni genera un hallazgo independiente.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `.github/PULL_REQUEST_TEMPLATE.md` | Cotejo de comandos y casillas | Validaciones raíz/plugin, staging y CI separadas; sin hallazgo nuevo. |
+| `homepage/README.md` | Cotejo de estructura, estilos y comandos | Referencias a Astro/CSS y scripts del workspace raíz coherentes. |
+| `marketplace/plugins/understand-anything/packages/core/README.md` | Cotejo de runtime y generaciones | Node.js 26 y APIs de historial local/remoto coherentes con el paquete. |
+| `marketplace/plugins/understand-anything/packages/dashboard/DEMO.md` | Cotejo de empaquetado y endpoints | Flujo estático documentado; discrepancias de variables/workflow ya registradas. |
+| `marketplace/plugins/understand-anything/packages/mcp/README.md` | Cotejo de instalación, runtime y herramientas | Node.js 26 y separación generación/consumo coherentes; sin hallazgo independiente. |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md` | Cotejo de reconstrucción y procedencia | Herramienta no fijada y discrepancia de licencia ya documentadas en hallazgos previos. |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/README.md` | Cotejo de propósito y consumo | Paquete descrito como dependencia interna de Core; coherente. |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/BUILD.md` | Cotejo de reconstrucción y procedencia | Procedencia del artefacto y reproducibilidad ya registradas; no se duplica. |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/README.md` | Cotejo de propósito y consumo | Paquete descrito como dependencia interna de Core; coherente. |
+| `marketplace/plugins/understand-anything/packages/viewer/README.md` | Cotejo de distribución y uso | npm/release identificados como pendientes según el estado documentado; sin hallazgo nuevo. |
+| `marketplace/plugins/understand-anything/hooks/auto-update-prompt.md` | Cotejo del procedimiento incremental | Fases y helpers documentados; regla de artefactos generados reiterada sin contradicción. |
+
+No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección con los resultados y la trazabilidad de los hallazgos existentes. No se modificaron los documentos revisados, workflows ni implementación; no se ejecutaron pruebas ni builds.
