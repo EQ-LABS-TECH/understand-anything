@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.851.0
+version: 1.852.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11381,3 +11381,26 @@ Se revisaron el índice de ingeniería, UA-STD-001 y los cuatro documentos UA-IM
 | `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md` | Cotejo de disposición y trazabilidad | Criterios de migración y conservación histórica; afirmación OpenAI ya cubierta por #413. |
 
 No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección con el resultado del cotejo y la trazabilidad de hallazgos existentes. No se modificaron los documentos revisados ni la implementación.
+
+
+
+### A.57. Cotejo de evidencias de validación y benchmark
+
+Se revisaron el índice de validación, UA-VAL-001 a UA-VAL-004 y UA-RUN-001. Se comprobó su propósito, cronología, alcance de evidencia y distinción entre registros históricos, resultados ejecutados y validaciones pendientes.
+
+- **UA-VAL-001:** se identifica como registro histórico del defecto de evidencia incremental y describe la corrección posterior. El propio documento advierte que los defectos reproducidos no deben considerarse vigentes sin una nueva reproducción; no se encontró contradicción nueva en el alcance revisado.
+- **UA-VAL-002:** identifica el benchmark como muestra histórica, determinista y sin LLM/dashboard. Sus métricas y versión de herramienta no se presentan como rendimiento actual. El esquema 1.0.0 del informe histórico y la migración posterior al esquema 1.1.0 están contextualizados en UA-RUN-001; las discrepancias de URL y cobertura del esquema 1.1.0 permanecen en #478.
+- **UA-VAL-003:** distingue compatibilidad documental, instalación, descubrimiento e invocación funcional por host. Los datos de cuenta, cuotas y ruta local de Windows ya están registrados en #477; no se reproducen ni se duplica el hallazgo. Los resultados fechados se consideran evidencia histórica de esa primera pasada, no una certificación de compatibilidad actual.
+- **UA-VAL-004:** el informe limita correctamente la conclusión al workaround probado en el entorno Windows observado. No presenta la hipótesis de integridad como causa raíz demostrada ni la copia alternativa de esbuild como solución permanente.
+- **UA-RUN-001:** el procedimiento delimita el benchmark determinista, exige conservar commits y entorno, explica el carácter no transaccional de los pares JSON/Markdown y prohíbe guardar artefactos privados sin revisión. La receta de TensorFlow se identifica como procedimiento de reproducción y no como ejecución realizada.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/validation/README.md` | Cotejo de índice y descripciones | Enlaces a VAL-001..005 coherentes con los propósitos y límites de evidencia. |
+| `docs/validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md` | Cotejo de naturaleza histórica y límites | Diferencia defecto histórico, modelo correctivo y evidencia requerida; sin hallazgo nuevo. |
+| `docs/validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md` | Cotejo de muestra, versión y alcance | Muestra histórica degradada, determinista y sin LLM; #478 cubre URL/esquema posterior. |
+| `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md` | Cotejo de estados, cronología y privacidad | Estados distinguen evidencia funcional de documental; datos de cuenta/ruta ya cubiertos por #477. |
+| `docs/validation/UA-VAL-004_Informe_Diagnostico_Build_Windows_Esbuild.md` | Cotejo de diagnóstico y alcance de validación | Workaround validado, causa raíz no demostrada y solución permanente pendiente; sin hallazgo nuevo. |
+| `docs/benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md` | Cotejo de procedimiento, seguridad y reproducibilidad | Límites, aislamiento de artefactos y protocolo reproducible descritos; #478 cubre discrepancia de esquema. |
+
+No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección con el resultado del cotejo y la trazabilidad de los hallazgos existentes. No se modificaron los informes de validación ni la implementación; no se ejecutaron benchmarks o pruebas.
