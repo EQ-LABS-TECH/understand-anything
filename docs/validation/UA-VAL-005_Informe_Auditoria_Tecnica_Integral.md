@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.852.0
+version: 1.853.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11404,3 +11404,25 @@ Se revisaron el índice de validación, UA-VAL-001 a UA-VAL-004 y UA-RUN-001. Se
 | `docs/benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md` | Cotejo de procedimiento, seguridad y reproducibilidad | Límites, aislamiento de artefactos y protocolo reproducible descritos; #478 cubre discrepancia de esquema. |
 
 No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección con el resultado del cotejo y la trazabilidad de los hallazgos existentes. No se modificaron los informes de validación ni la implementación; no se ejecutaron benchmarks o pruebas.
+
+
+
+### A.58. Cotejo de documentación de entrada y gobierno del repositorio
+
+Se revisaron el README principal, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT y el README del workspace del plugin. Se contrastaron instrucciones de instalación, requisitos de runtime, validación, límites de distribución y referencias con los manifiestos y documentos normativos revisados anteriormente.
+
+- **README.md:** las secciones de integración distinguen plugin nativo y Skills portables, y advierten que la matriz de destinos no demuestra compatibilidad funcional. Las instrucciones específicas de Copilot CLI apuntan a la rama existente `feat/diff-explorer-filters`; la matriz de hosts y el registro UA-VAL-003 mantienen la limitación de evidencia. Los encabezados y explicaciones en inglés ya están cubiertos por #414; no se duplica.
+- **CONTRIBUTING.md:** Node.js 26+ y pnpm 12.30.1 coinciden con los workspaces actuales. El documento exige registrar resultados observados y separar validaciones estáticas de instalaciones reales; no se encontró discrepancia nueva.
+- **SECURITY.md:** el canal de reporte y las áreas de riesgo se describen sin prometer tiempos de resolución ni garantías no demostradas. No se detectó una contradicción documental independiente.
+- **CODE_OF_CONDUCT.md:** el alcance, las conductas y los canales de reporte están expresados en español; no se encontró discrepancia con UA-STD-001 en el alcance revisado.
+- **README del workspace del plugin:** distingue la biblioteca npm de ejecución del plugin de plataforma y remite a los manifiestos para la distribución completa. El requisito Node.js >=26 coincide con los manifiestos.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `README.md` | Cotejo de instalación, capacidades y compatibilidad | Diferencia plugin/Skills y límites de validación; incumplimiento de idioma ya registrado en #414. |
+| `CONTRIBUTING.md` | Cotejo de requisitos y comandos de validación | Node.js 26+, pnpm 12.30.1 y workspaces separados coherentes con manifiestos. |
+| `SECURITY.md` | Cotejo de reporte y alcance de seguridad | Canal privado y áreas relevantes descritos; sin hallazgo nuevo en el alcance revisado. |
+| `CODE_OF_CONDUCT.md` | Cotejo de idioma, alcance y referencias | Contenido propio en español; sin discrepancia detectada. |
+| `marketplace/plugins/understand-anything/README.md` | Cotejo de distribución y runtime | Distingue paquete npm de ejecución y plugin instalable; Node.js >=26 coherente. |
+
+No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección y se conservaron las referencias a hallazgos existentes. No se modificaron los documentos revisados ni la implementación.
