@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.849.0
+version: 1.850.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11333,3 +11333,28 @@ Se realizó un primer cotejo de contenido de UA-ARC-007 a UA-ARC-012 contra los 
 | `marketplace/plugins/understand-anything/skills/understand-domain/extract-domain-context.py`, `skills/understand-knowledge/parse-knowledge-base.py` y `merge-knowledge-graph.py` | Cotejo de scripts de ingestión | Scripts presentes y coherentes con las responsabilidades descritas. |
 
 No se detectó un hallazgo nuevo independiente en este bloque. Se actualizaron los estados de inspección de la matriz para distinguir cotejo de contenido de la verificación previa de metadatos. No se modificaron especificaciones ni implementación y no se ejecutaron pruebas.
+
+
+
+### A.55. Cotejo de arquitectura de generación, inspector, Diff y distribución
+
+Se completó un primer cotejo de contenido de UA-ARC-001, UA-ARC-003, UA-ARC-004 y UA-ARC-005 con los workflows, scripts y componentes citados. Se distinguieron las decisiones objetivo, el estado parcial de implementación y las evidencias históricas. No se ejecutaron workflows ni pruebas.
+
+- **UA-ARC-001 — Generación y publicación:** existen el workflow instalado, la plantilla copiable y los scripts de generación/publicación. El flujo usa un ref de almacenamiento dedicado, concurrencia por repositorio y comprobaciones del SHA fuente. Las diferencias entre workflow instalado y plantilla, los riesgos del permiso `contents: write`, la configuración de la rama de almacenamiento y la paridad del overlay ya están documentados en hallazgos previos (#443, #444, #446 y #449, además de sus ampliaciones); no se duplican. La especificación diferencia la generación estructural automática del enriquecimiento semántico manual y mantiene pendientes de validación de integración.
+- **UA-ARC-003 — Inspector contextual:** `NodeInfo` resuelve el nodo y la capa seleccionados desde el grafo activo; contiene detalles específicos de dominio, conocimiento y diseño, navegación de contenido y el inspector de capas. La sección de estado del documento mantiene las fases posteriores como pendientes y la fase 1 en curso; esta pasada no acredita la matriz completa de 27 tipos ni la validación visual.
+- **UA-ARC-004 — Navegación relacional Diff:** el documento declara expresamente pendiente la implementación de una operación de navegación relacional dedicada. En el estado actual, `DiffToggle` lista Changed/Affected y delega la selección en `navigateToNode()`; el store no expone `navigateToDiffNode()`. La diferencia coincide con el estado pendiente declarado, por lo que no constituye un hallazgo de incumplimiento ni se afirma que el contrato esté implementado.
+- **UA-ARC-005 — Distribución independiente:** la sección 2 identifica expresamente como histórico el diagnóstico de la estructura anterior y las secciones posteriores registran las decisiones y el estado más reciente. Se confirmó que las afirmaciones obsoletas sobre el manifiesto OpenAI permanecen cubiertas por #413. Las restricciones de versión de Node, el staging, la paridad de manifiestos y los bloqueos de licencias ya cuentan con hallazgos o registros previos; no se duplican.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/engineering/specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md` | Cotejo de contrato, workflow y scripts | Generación y publicación implementadas parcialmente; diferencias de workflow/plantilla y permisos cubiertas por #443, #444, #446 y #449. |
+| `.github/workflows/ua-graph-generation.yml` | Cotejo de workflow instalado | Disparador PR cerrado/merge y dispatch; comprobaciones de SHA y publicación en ref de almacenamiento; riesgos ya registrados. |
+| `docs/engineering/templates/UA-graph-generation.yml` | Cotejo de plantilla copiable | Disparador push y dispatch; diferencias frente al workflow instalado ya registradas. |
+| `marketplace/plugins/understand-anything/scripts/generation/generate-graph.mjs` y `publish-graph.mjs` | Cotejo de generación y publicación | Scripts presentes; generación estructural, manifiesto, overlay e historial. |
+| `docs/engineering/specs/UA-ARC-003_Arquitectura_Inspector_Contextual_Nodos.md` | Cotejo de fases, alcance y criterios | Estado parcial coherente con la implementación visible; validación integral de tipos y modos pendiente. |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/NodeInfo.tsx` | Cotejo de inspector y selección | Inspector de nodos y capas presente; no acredita por sí solo todos los criterios de aceptación. |
+| `docs/engineering/specs/UA-ARC-004_Arquitectura_Explorador_Diferencias_Navegacion_Relacional.md` | Cotejo de estado de implementación | Navegación relacional dedicada declarada pendiente y no encontrada en el store actual. |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DiffToggle.tsx` y `packages/dashboard/src/store.ts` | Cotejo de selección Diff | La selección usa `navigateToNode()`; no existe `navigateToDiffNode()`. Coincide con el estado pendiente documentado. |
+| `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` | Cotejo de cronología, decisiones y bloqueos | Secciones 2.1–2.7 marcadas como referencia histórica; #413 y otros hallazgos existentes conservan las discrepancias conocidas. |
+
+No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección con el resultado del cotejo de contenido y las referencias a hallazgos existentes. No se modificaron especificaciones, workflows ni implementación.
