@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.863.0
+version: 1.864.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11686,3 +11686,25 @@ Se buscaron referencias a identificadores UA-ARC, UA-CON, UA-IMP, UA-VAL, UA-ADR
 | UA-ADR-* y UA-RFC-* | Búsqueda de documentos y referencias | No hay documentos actuales; los patrones aparecen solo como ejemplos del catálogo/guías. |
 
 No se detectó un hallazgo nuevo. No se modificaron los documentos de referencia ni la implementación.
+
+
+
+### A.68. Cotejo complementario de inspector, Diff y Figma
+
+Se revisaron las afirmaciones de las especificaciones UA-ARC-003, UA-ARC-004 y UA-ARC-011 contra los componentes, el store y los scripts actuales. Se distinguieron los comportamientos implementados de los pendientes explícitamente declarados y de los defectos ya registrados.
+
+- **UA-ARC-003 — Inspector contextual:** `NodeInfo` mantiene un mapa exhaustivo de colores para los 27 tipos de nodo, detalles de conocimiento/dominio/diseño, contenido y relaciones navegables con controles `button`. La propia especificación conserva fases 2–5 como pendientes y la fase 1 en curso; no se considera que la existencia del componente pruebe el cumplimiento integral de la matriz de aceptación. Los defectos específicos de selección/foco y navegación ya registrados no se duplican.
+- **UA-ARC-004 — Navegación relacional Diff:** el estado pendiente ya se había cotejado en A.55. `DiffToggle` lista Changed/Affected y delega la selección en `navigateToNode()`; no implementa el contexto relacional dedicado de DFX-01..14. La especificación identifica expresamente esa implementación como pendiente, por lo que no se registra como incumplimiento nuevo.
+- **UA-ARC-011 — Figma:** `figma-scan.mjs` refresca URLs de miniaturas prefirmadas cuando la versión no cambia antes de emitir `UP_TO_DATE`; el comportamiento está descrito en los comentarios del script y no altera el alcance de #113. La fusión carga los archivos `analysis-batch-*.json` existentes y publica directamente los artefactos; los problemas de grafo ausente/corrupto, atomicidad y lotes residuales ya están registrados (#105, #106 y #113). No se duplican.
+- Las omisiones de tipos de diseño en Skills y las discrepancias de metadatos de diseño permanecen trazadas en #476 y hallazgos previos. No se encontró una discrepancia independiente en este cotejo complementario.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `UA-ARC-003_Arquitectura_Inspector_Contextual_Nodos.md` | Cotejo de tipos, controles y estado por fases | Inspector presente; fases posteriores pendientes; defectos específicos conservados en hallazgos existentes. |
+| `packages/dashboard/src/components/NodeInfo.tsx` | Cotejo de renderizado y navegación | 27 tipos representados en mapa de estilos; navegación de contenidos y relaciones mediante botones. |
+| `UA-ARC-004_Arquitectura_Explorador_Diferencias_Navegacion_Relacional.md` | Reconciliación de estado objetivo y actual | Navegación relacional dedicada pendiente, ya documentada en A.55; sin hallazgo duplicado. |
+| `packages/dashboard/src/components/DiffToggle.tsx` y `store.ts` | Cotejo de selección desde Diff | Changed/Affected delega en navegación general; brecha de alcance declarada pendiente. |
+| `UA-ARC-011_Arquitectura_Integracion_Figma.md` | Cotejo de pipeline y actualización incremental | Refresh de miniaturas y fusión confirmados; fallos ya registrados en #105, #106 y #113. |
+| `skills/understand-figma/figma-scan.mjs`, `figma-merge.mjs` y Core Figma | Cotejo de escaneo, refresh y publicación | Refresh best-effort; riesgos de vigencia, atomicidad y lotes residuales cubiertos por hallazgos existentes. |
+
+No se detectó un hallazgo nuevo independiente. No se modificaron las especificaciones, la implementación ni las pruebas; no se ejecutaron suites.
