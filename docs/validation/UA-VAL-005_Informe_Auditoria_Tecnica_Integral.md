@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.855.0
+version: 1.856.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11482,3 +11482,21 @@ Se contrastó el árbol Git recursivo de la rama con las matrices de inspección
 No se encontraron archivos `.mdx`, `.rst`, `.txt` o `.adoc` adicionales. El único HTML identificado en el árbol es `marketplace/plugins/understand-anything/packages/dashboard/index.html`, un recurso de la aplicación y no un documento de contenido. El catálogo documental contempla ADR y RFC como tipos disponibles, pero el árbol actual no contiene documentos de esos tipos; UA-STD-001 no exige crear tipos o directorios sin contenido que lo justifique.
 
 Esta reconciliación confirma cobertura del inventario, no ejecución de pruebas ni validación funcional de todas las capacidades descritas. Las limitaciones de alcance de cada pasada permanecen expresas en sus respectivas matrices. No se detectó un hallazgo nuevo independiente.
+
+
+
+### A.61. Barrido de enlaces Markdown del inventario documental
+
+Se realizó un barrido estático de enlaces Markdown inline detectables en los 115 archivos Markdown del inventario reconciliado en A.60. Los destinos relativos se resolvieron contra el árbol Git de la rama, admitiendo archivos y directorios existentes, normalizando segmentos `.`, `..`, barras finales, anchors y query strings.
+
+El primer resultado incluyó falsos positivos del README por una barra final de directorio y del propio UA-VAL-005 por ejemplos de sintaxis de enlaces que describen defectos de un parser. Se normalizaron esos casos y se reintentó la lectura transitoriamente fallida de UA-STD-001. En la repetición del bloque inicial y el resto de los bloques no quedaron destinos inline sin resolver.
+
+**Resultado:** no se detectaron enlaces Markdown inline rotos en el barrido. Este método no valida disponibilidad HTTP de enlaces externos ni constituye un parser completo de todas las formas de referencia Markdown; los enlaces de referencia y anchors se mantienen sujetos a la revisión de sus documentos y a las validaciones específicas existentes.
+
+| Alcance | Estado de inspección | Resultado |
+| --- | --- | --- |
+| 115 archivos Markdown del árbol Git | Barrido estático de enlaces inline | Sin destinos relativos rotos detectados después de normalizar directorios y excluir ejemplos de sintaxis. |
+| Enlaces externos HTTP(S) | No verificados por este barrido | No se afirma disponibilidad ni vigencia de destinos externos. |
+| Enlaces de referencia Markdown y anchors | Fuera del alcance del parser utilizado | No se declara validación exhaustiva de referencias ni de fragmentos. |
+
+No se detectó un hallazgo nuevo independiente. No se modificaron documentos distintos de este informe ni la implementación; no se ejecutaron pruebas.
