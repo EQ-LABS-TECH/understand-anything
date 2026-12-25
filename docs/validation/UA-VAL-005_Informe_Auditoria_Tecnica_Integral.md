@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.860.0
+version: 1.861.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -96,7 +96,7 @@ Viewer presenta rutas de build y artefactos coherentes en el flujo revisado. Per
 
 El contrato `UA-CON-005` define `kind` y los metadatos cualificados como parte del modelo. `validateGraph()` pierde el discriminador `kind`. También hay defectos en la validación de identidad y relaciones, persistencia y normalización. El hallazgo #480 registra además la colisión de nombres literales `#` y `.` en el comparador incremental. Los metadatos `qualifiedName` y `parentQualifiedName` no se validan en los límites de Core y Skill.
 
-Los contratos `UA-CON-001` y `UA-CON-006` siguen requiriendo revisión formal de escenarios antes de cambiar su estado `proposed`. Las pruebas identificadas para otros contratos no se consideran ejecutadas en el commit auditado.
+Los contratos `UA-CON-001` y `UA-CON-006` siguen requiriendo revisión formal de escenarios antes de cambiar su estado `proposed`. El hallazgo #481 registra que el clasificador aplica reglas locales antes que evidencia semántica, en contra de la precedencia de UA-CON-006. Las pruebas identificadas para otros contratos no se consideran ejecutadas en el commit auditado.
 
 ### 4.5. Skill y bootstrap de Core
 
@@ -11317,6 +11317,28 @@ La matriz actual prueba el identificador privado `#run` frente a una propiedad d
 **Evidencia:** `validate-incremental-symbols.mjs` aplica `name.replaceAll('::', '.').replaceAll('#', '.')`; `symbol-ast.ts` conserva el texto de literales de cadena; `symbol-evidence.ts` obtiene nombres de declaraciones mediante `declarationName()`; UA-CON-002 sección 3.5 prohíbe colapsar `#run` y `.run`. La prueba actual de identificadores privados no cubre la colisión con un método de nombre literal `.run`.
 
 
+
+### 481. Las reglas locales de clasificación prevalecen sobre la evidencia semántica
+
+**Archivos:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/architecture-classifier.ts`, función `classifyArchitectureNodes()`; `architecture-classifier.test.ts`; contrato `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md`, sección 5.2.
+
+UA-CON-006 establece una precedencia explícita: override válido, clasificación explícita del contenedor, evidencia semántica/funcional, convenciones locales y finalmente `unknown`. En la implementación, después de resolver herencia y overrides de reglas marcadas con `overrideContainer`, se busca cualquier `repositoryRule` coincidente y se devuelve su categoría antes de llamar a `inferFromEvidence()`.
+
+Por tanto, una regla local normal (sin `overrideContainer`) puede imponerse a una clasificación semántica más fuerte derivada del contenido y responsabilidad del nodo. Esto invierte las prioridades 3 y 4 del contrato. La suite prueba una regla local aislada y una regla explícita que supera herencia, pero no un conflicto entre una regla local normal y evidencia semántica contradictoria.
+
+**Impacto:** un repositorio puede recibir categorías arquitectónicas incorrectas cuando una regla de ruta/nombre contradice la responsabilidad real del nodo. La clasificación afecta a filtros, agrupaciones y lectura arquitectónica del grafo.
+
+**Clasificación:** incumplimiento de precedencia del contrato de clasificación, P2.
+
+**Acciones propuestas:**
+
+1. Evaluar primero la evidencia semántica y recurrir a reglas locales normales solo cuando no haya evidencia semántica suficiente, según UA-CON-006 sección 5.2.
+2. Mantener `overrideContainer` como excepción explícita y trazable para la herencia, sin convertir todas las reglas locales en overrides semánticos.
+3. Añadir una prueba con contenido semánticamente inequívoco y una regla local contradictoria; la evidencia semántica debe prevalecer. Añadir otra prueba que confirme el comportamiento explícito de `overrideContainer`.
+
+**Evidencia:** `classifyArchitectureNodes()` retorna el resultado de `applyRepositoryRule()` antes de ejecutar `inferFromEvidence()`; UA-CON-006 sección 5.2 sitúa la evidencia semántica antes de las convenciones locales. `architecture-classifier.test.ts` no contiene un caso de precedencia contradictoria.
+
+
 ### A.53. Cotejo de UA-CON-001 con la implementación de filtros
 
 Se cotejó la semántica común de filtros descrita por UA-CON-001 con `matchesNodeFilters()`, `matchesEdgeFilters()`, `filterKnowledgeGraph()` y `filter-contract.ts`. La implementación combina grupos independientes mediante AND, trata la selección vacía como neutral y conserva únicamente aristas cuyos extremos permanecen visibles. No se declara validado el conjunto completo de escenarios de navegación, concurrencia y proyecciones globales: el contrato está `proposed` y sus escenarios no se ejecutaron en esta revisión.
@@ -11622,3 +11644,24 @@ Se cotejó UA-ARC-006 con los registros de lenguaje, el registro de extractores,
 | `skills/understand/SKILL.md` | Cotejo de idioma de salida y contexto | Opciones, precedencia y persistencia descritas; sin discrepancia independiente. |
 
 No se detectó un hallazgo nuevo independiente. Se completa el cotejo de UA-ARC-006; no se modificaron la especificación ni la implementación y no se ejecutaron pruebas.
+
+
+
+### A.66. Cotejo de precedencia entre reglas locales y evidencia semántica
+
+Se revisó la sección 5.2 de UA-CON-006 contra el orden efectivo de decisión de `classifyArchitectureNodes()` y los casos de prueba disponibles.
+
+- La especificación ordena evidencia semántica antes que convenciones locales.
+- El clasificador procesa primero overrides explícitos y herencia, luego aplica la primera regla local coincidente y solo después ejecuta `inferFromEvidence()`.
+- Las reglas con `overrideContainer` tienen una justificación explícita para superar herencia; las reglas locales normales no tienen un indicador equivalente para superar evidencia semántica.
+- Las pruebas cubren reglas locales sin conflicto semántico y overrides de contenedor, pero no prueban la precedencia cuando una regla normal contradice la evidencia del contenido.
+
+La discrepancia se registra como hallazgo #481. No se modificaron el contrato, el clasificador ni las pruebas; no se ejecutó la suite.
+
+| Fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `UA-CON-006`, sección 5.2 | Cotejo de precedencia normativa | Semántica debe prevalecer sobre convenciones locales. |
+| `packages/core/src/analyzer/architecture-classifier.ts` | Cotejo del orden de decisión | Regla local normal retorna antes de `inferFromEvidence()`; #481. |
+| `packages/core/src/analyzer/architecture-classifier.test.ts` | Inspección estática de cobertura | No existe caso de regla local contradictoria con evidencia semántica; #481. |
+
+No se modificó implementación ni documentación normativa. Solo se registró la discrepancia en UA-VAL-005.
