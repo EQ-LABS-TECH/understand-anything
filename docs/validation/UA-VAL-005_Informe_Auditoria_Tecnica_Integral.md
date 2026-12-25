@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.846.0
+version: 1.847.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11251,3 +11251,24 @@ Se inspeccionaron los índices de documentación portable del plugin y se resolv
 | `marketplace/plugins/understand-anything/docs/operations/README.md` | Enlaces locales cotejados | 0 enlaces locales; sin destino roto detectado. |
 
 No se ejecutaron pruebas ni se modificó documentación del plugin.
+
+ 
+### A.52. Cotejo cruzado inicial de contratos de Core y sus referencias de implementación
+
+Se contrastaron los contratos UA-CON-002 a UA-CON-006 con sus fuentes de implementación y referencias de prueba. El alcance de esta pasada fue de consistencia documental y estática; no se ejecutaron pruebas.
+
+- **UA-CON-003 — Exclusión de archivos:** el orden descrito coincide con `createIgnoreFilter()`: patrones predeterminados, archivo del directorio UA, archivo raíz y patrones adicionales de CLI. La ubicación heredada se resuelve mediante `resolveUaDir()`. No se detectó divergencia nueva.
+- **UA-CON-004 — Resultados no soportados:** el contrato declara el esquema 1.1.0, que coincide con `REPORT_SCHEMA_VERSION` del productor. La URL antigua del esquema y la brecha de validación del esquema 1.1.0 permanecen registradas en #478; no se duplica.
+- **UA-CON-005 — Esquema del grafo:** las enumeraciones de `NodeType` y `EdgeType` coinciden exactamente entre `types.ts` y `schema.ts`: 27 tipos de nodo y 38 de arista. Los campos comunes y los rangos de peso/clasificación descritos corresponden al esquema. Las discrepancias de validación de metadatos cualificados y del discriminador `kind` ya constan en hallazgos anteriores; no se duplican.
+- **UA-CON-006 — Clasificación portable:** la implementación del clasificador cubre las categorías, fuentes, contextos, herencia por `contains`, reglas locales y overrides descritos. El estado `proposed` y la necesidad de revisión formal ya se reflejan en la sección 4.4 del informe. El comportamiento ante ciclos de contención sigue cubierto por #78; no se crea otro hallazgo.
+- **UA-CON-002 — Protección de símbolos incrementales:** se revisaron las reglas de decisión y los puntos de publicación documentados frente a los módulos de validación y finalización citados. Esta comprobación no constituye una revalidación exhaustiva de todos los casos de la matriz de la sección 4; esa cobertura documental queda pendiente.
+
+| Contrato | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/engineering/specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md` | Cotejo parcial de reglas y referencias | Los puntos de publicación y validación citados existen; matriz completa pendiente. |
+| `docs/engineering/specs/UA-CON-003_Contrato_Exclusion_Archivos.md` | Cotejo de precedencia e implementación | Orden y fuentes de reglas coinciden con `createIgnoreFilter()`; sin hallazgo nuevo. |
+| `docs/engineering/specs/UA-CON-004_Contrato_Resultados_Analisis_No_Soportados.md` | Cotejo de versión y productor | Productor usa esquema 1.1.0; #478 cubre URL y validación de esquema. |
+| `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md` | Cotejo de enumeraciones y esquema | 27 tipos de nodo y 38 de arista coinciden; discrepancias existentes no duplicadas. |
+| `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md` | Cotejo de reglas e implementación | Clasificador implementa el modelo; ciclo de contención permanece en #78 y estado propuesto en sección 4.4. |
+
+No se modificaron los contratos ni la implementación. No se ejecutaron pruebas.
