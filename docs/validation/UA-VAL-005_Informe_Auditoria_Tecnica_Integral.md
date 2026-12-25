@@ -11476,7 +11476,7 @@ Se contrastó el árbol Git recursivo de la rama con las matrices de inspección
 | Documentación portable del plugin | 6 | Índices de área cotejados en A.51. |
 | Hooks | 1 | Prompt de actualización automática cotejado en A.59. |
 | Documentación de paquetes | 8 | READMEs, DEMO y BUILD cotejados en A.59 y pasadas anteriores. |
-| Skills, guías de lenguaje/framework y localización | 51 | Skills y agentes revisados en A.3/A.35/A.36 y actualización de matriz A.844; guías y recursos de localización inspeccionados en pasadas anteriores. |
+| Skills, guías de lenguaje/framework y localización | 51 | Skills y agentes revisados en A.3/A.35/A.36 y actualización de matriz registrada en v1.844.0; guías y recursos de localización inspeccionados en pasadas anteriores. |
 | **Total** | **115** | **Inventario Markdown reconciliado.** |
 
 No se encontraron archivos `.mdx`, `.rst`, `.txt` o `.adoc` adicionales. El único HTML identificado en el árbol es `marketplace/plugins/understand-anything/packages/dashboard/index.html`, un recurso de la aplicación y no un documento de contenido. El catálogo documental contempla ADR y RFC como tipos disponibles, pero el árbol actual no contiene documentos de esos tipos; UA-STD-001 no exige crear tipos o directorios sin contenido que lo justifique.
