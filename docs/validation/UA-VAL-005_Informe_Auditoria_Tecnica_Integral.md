@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.847.0
+version: 1.848.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11272,3 +11272,36 @@ Se contrastaron los contratos UA-CON-002 a UA-CON-006 con sus fuentes de impleme
 | `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md` | Cotejo de reglas e implementación | Clasificador implementa el modelo; ciclo de contención permanece en #78 y estado propuesto en sección 4.4. |
 
 No se modificaron los contratos ni la implementación. No se ejecutaron pruebas.
+
+ 
+### 479. UA-CON-001 excluye los diez escenarios de All del criterio cuantitativo de validación
+
+**Archivo:** `docs/engineering/specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md`, secciones 4.6 y 6.
+
+La sección 4.6 define diez escenarios adicionales, identificados como A1–A10, para las proyecciones globales Files, Classes, FN y All. Sin embargo, la sección 6 limita la cobertura cuantitativa a «los 34 escenarios de las secciones 4.1 a 4.5», sin incluir expresamente los diez escenarios de 4.6. Los criterios posteriores mencionan verificaciones de Files/Classes/FN y de All, pero no incorporan A1–A10 a la matriz de escenarios cuya ejecución debe registrarse.
+
+La discrepancia deja ambiguo el alcance de aceptación: el contrato contiene 44 escenarios numerados, pero su criterio cuantitativo exige solo 34. No se afirma que la implementación incumpla el comportamiento de All; esta observación es una inconsistencia interna del contrato propuesto.
+
+**Clasificación:** inconsistencia documental de cobertura de aceptación, P3.
+
+**Acciones propuestas:**
+
+1. Actualizar el criterio de validación para incluir expresamente los escenarios A1–A10 de la sección 4.6 y reflejar el total de escenarios.
+2. Asegurar que la evidencia de validación registre por separado los resultados de Files, Classes, FN y All, incluidas las restricciones de disponibilidad según persona y nivel de navegación.
+
+**Referencias:** `UA-CON-001`, secciones 4.1–4.6 y 6; `packages/dashboard/src/utils/graphFilters.ts` y `filter-contract.ts`, semántica actual de composición de filtros. No se ejecutaron pruebas.
+
+ 
+### A.53. Cotejo de UA-CON-001 con la implementación de filtros
+
+Se cotejó la semántica común de filtros descrita por UA-CON-001 con `matchesNodeFilters()`, `matchesEdgeFilters()`, `filterKnowledgeGraph()` y `filter-contract.ts`. La implementación combina grupos independientes mediante AND, trata la selección vacía como neutral y conserva únicamente aristas cuyos extremos permanecen visibles. No se declara validado el conjunto completo de escenarios de navegación, concurrencia y proyecciones globales: el contrato está `proposed` y sus escenarios no se ejecutaron en esta revisión.
+
+La inspección documental sí detectó la omisión cuantitativa de A1–A10 en el criterio de validación, registrada como hallazgo #479.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/engineering/specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md` | Cotejo de reglas, escenarios y criterios | 44 escenarios numerados; sección 6 exige 34 de 4.1–4.5 y no incluye explícitamente A1–A10; #479. |
+| `packages/dashboard/src/utils/graphFilters.ts` | Cotejo estático de filtros | Composición de filtros, nodos y aristas coincide con las reglas comunes revisadas; no acredita navegación/proyecciones completas. |
+| `packages/dashboard/src/utils/filter-contract.ts` | Cotejo de semántica común | Selección vacía neutral y grupos combinados por AND; sin hallazgo independiente. |
+
+No se modificó el contrato ni la implementación. No se ejecutaron pruebas.
