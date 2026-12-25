@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.845.0
+version: 1.846.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11235,3 +11235,19 @@ Esta pasada no certifica la vigencia semántica de cada documento ni su correspo
 | `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md` | Metadatos verificados; contenido pendiente | Metadatos coherentes; cotejo integral de contenido pendiente. |
 
 No se ejecutaron pruebas ni se modificó código, contratos o documentación distinta de este informe.
+
+
+### A.51. Cotejo de enlaces de la documentación portable del plugin
+
+Se inspeccionaron los índices de documentación portable del plugin y se resolvieron sus enlaces Markdown relativos contra el árbol Git de la rama. Se verificaron cinco enlaces locales en el índice general y no se encontraron destinos locales inexistentes. Los cinco README de área no contienen enlaces Markdown locales que requieran resolución. Este resultado se limita a destinos de enlaces; no acredita que todas las afirmaciones de esos documentos coincidan con la implementación. No se detectó un hallazgo nuevo en este bloque.
+
+| Documento | Estado de inspección | Resultado |
+| --- | --- | --- |
+| `marketplace/plugins/understand-anything/docs/README.md` | Enlaces locales cotejados | 5 enlaces; todos resuelven a archivos existentes. |
+| `marketplace/plugins/understand-anything/docs/architecture/README.md` | Enlaces locales cotejados | 0 enlaces locales; sin destino roto detectado. |
+| `marketplace/plugins/understand-anything/docs/contracts/README.md` | Enlaces locales cotejados | 0 enlaces locales; sin destino roto detectado. |
+| `marketplace/plugins/understand-anything/docs/development/README.md` | Enlaces locales cotejados | 0 enlaces locales; sin destino roto detectado. |
+| `marketplace/plugins/understand-anything/docs/installation/README.md` | Enlaces locales cotejados | 0 enlaces locales; sin destino roto detectado. |
+| `marketplace/plugins/understand-anything/docs/operations/README.md` | Enlaces locales cotejados | 0 enlaces locales; sin destino roto detectado. |
+
+No se ejecutaron pruebas ni se modificó documentación del plugin.
