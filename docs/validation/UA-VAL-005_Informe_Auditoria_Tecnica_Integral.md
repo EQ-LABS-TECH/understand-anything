@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.861.0
+version: 1.862.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11318,13 +11318,13 @@ La matriz actual prueba el identificador privado `#run` frente a una propiedad d
 
 
 
-### 481. Las reglas locales de clasificación prevalecen sobre la evidencia semántica
+### 481. El clasificador otorga autoridad indebida a reglas locales
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/architecture-classifier.ts`, función `classifyArchitectureNodes()`; `architecture-classifier.test.ts`; contrato `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md`, sección 5.2.
 
 UA-CON-006 establece una precedencia explícita: override válido, clasificación explícita del contenedor, evidencia semántica/funcional, convenciones locales y finalmente `unknown`. En la implementación, después de resolver herencia y overrides de reglas marcadas con `overrideContainer`, se busca cualquier `repositoryRule` coincidente y se devuelve su categoría antes de llamar a `inferFromEvidence()`.
 
-Por tanto, una regla local normal (sin `overrideContainer`) puede imponerse a una clasificación semántica más fuerte derivada del contenido y responsabilidad del nodo. Esto invierte las prioridades 3 y 4 del contrato. La suite prueba una regla local aislada y una regla explícita que supera herencia, pero no un conflicto entre una regla local normal y evidencia semántica contradictoria.
+Por tanto, una regla local normal (sin `overrideContainer`) puede imponerse a una clasificación semántica más fuerte derivada del contenido y responsabilidad del nodo. Esto invierte las prioridades 3 y 4 del contrato. Además, `isAuthoritativeExplicit` considera `classificationSource === "repository_rule"` como autoridad explícita aunque `classificationOverride` no sea `true`. Una clasificación local previa sin permiso para superar contención puede quedar preservada en una normalización posterior y evitar que el nodo herede una categoría nueva de su contenedor. Esto contradice la exigencia de que una excepción a la herencia sea explícita y trazable. La suite prueba una regla local aislada y una regla explícita que supera herencia, pero no estos dos conflictos de precedencia.
 
 **Impacto:** un repositorio puede recibir categorías arquitectónicas incorrectas cuando una regla de ruta/nombre contradice la responsabilidad real del nodo. La clasificación afecta a filtros, agrupaciones y lectura arquitectónica del grafo.
 
@@ -11333,10 +11333,11 @@ Por tanto, una regla local normal (sin `overrideContainer`) puede imponerse a un
 **Acciones propuestas:**
 
 1. Evaluar primero la evidencia semántica y recurrir a reglas locales normales solo cuando no haya evidencia semántica suficiente, según UA-CON-006 sección 5.2.
-2. Mantener `overrideContainer` como excepción explícita y trazable para la herencia, sin convertir todas las reglas locales en overrides semánticos.
-3. Añadir una prueba con contenido semánticamente inequívoco y una regla local contradictoria; la evidencia semántica debe prevalecer. Añadir otra prueba que confirme el comportamiento explícito de `overrideContainer`.
+2. Preservar una clasificación `repository_rule` como excepción a la herencia únicamente cuando la regla vigente esté marcada con `overrideContainer` y exista justificación trazable; no tratar el origen `repository_rule` por sí solo como override.
+3. Mantener `overrideContainer` como excepción explícita y trazable para la herencia, sin convertir todas las reglas locales en overrides semánticos.
+4. Añadir pruebas para conflicto regla/semántica y para re-normalización de un nodo cuya regla local previa no tenía `overrideContainer` y que ahora tiene un contenedor clasificado.
 
-**Evidencia:** `classifyArchitectureNodes()` retorna el resultado de `applyRepositoryRule()` antes de ejecutar `inferFromEvidence()`; UA-CON-006 sección 5.2 sitúa la evidencia semántica antes de las convenciones locales. `architecture-classifier.test.ts` no contiene un caso de precedencia contradictoria.
+**Evidencia:** `classifyArchitectureNodes()` retorna el resultado de `applyRepositoryRule()` antes de ejecutar `inferFromEvidence()`; UA-CON-006 sección 5.2 sitúa la evidencia semántica antes de las convenciones locales. `isAuthoritativeExplicit` incluye `explicitSource === "repository_rule"` sin exigir `classificationOverride === true`; UA-CON-006 sección 6.2 exige que una excepción a la herencia sea explícita y trazable. `architecture-classifier.test.ts` no contiene casos de precedencia contradictoria ni de re-normalización de una regla no override.
 
 
 ### A.53. Cotejo de UA-CON-001 con la implementación de filtros
@@ -11653,6 +11654,7 @@ Se revisó la sección 5.2 de UA-CON-006 contra el orden efectivo de decisión d
 
 - La especificación ordena evidencia semántica antes que convenciones locales.
 - El clasificador procesa primero overrides explícitos y herencia, luego aplica la primera regla local coincidente y solo después ejecuta `inferFromEvidence()`.
+- `isAuthoritativeExplicit` conserva cualquier metadato con `classificationSource=repository_rule` como autoridad en una normalización posterior, incluso si no contiene `classificationOverride=true`; esto puede impedir herencia nueva sin una excepción documentada.
 - Las reglas con `overrideContainer` tienen una justificación explícita para superar herencia; las reglas locales normales no tienen un indicador equivalente para superar evidencia semántica.
 - Las pruebas cubren reglas locales sin conflicto semántico y overrides de contenedor, pero no prueban la precedencia cuando una regla normal contradice la evidencia del contenido.
 
@@ -11661,7 +11663,7 @@ La discrepancia se registra como hallazgo #481. No se modificaron el contrato, e
 | Fuente | Estado de inspección | Resultado / trazabilidad |
 | --- | --- | --- |
 | `UA-CON-006`, sección 5.2 | Cotejo de precedencia normativa | Semántica debe prevalecer sobre convenciones locales. |
-| `packages/core/src/analyzer/architecture-classifier.ts` | Cotejo del orden de decisión | Regla local normal retorna antes de `inferFromEvidence()`; #481. |
+| `packages/core/src/analyzer/architecture-classifier.ts` | Cotejo del orden de decisión y re-normalización | Regla local precede a evidencia semántica y `repository_rule` se preserva como autoridad sin override; #481. |
 | `packages/core/src/analyzer/architecture-classifier.test.ts` | Inspección estática de cobertura | No existe caso de regla local contradictoria con evidencia semántica; #481. |
 
 No se modificó implementación ni documentación normativa. Solo se registró la discrepancia en UA-VAL-005.
