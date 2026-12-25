@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.848.0
+version: 1.849.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11305,3 +11305,31 @@ La inspección documental sí detectó la omisión cuantitativa de A1–A10 en e
 | `packages/dashboard/src/utils/filter-contract.ts` | Cotejo de semántica común | Selección vacía neutral y grupos combinados por AND; sin hallazgo independiente. |
 
 No se modificó el contrato ni la implementación. No se ejecutaron pruebas.
+
+
+### A.54. Cotejo de especificaciones de arquitectura y correspondencia con implementación
+
+Se realizó un primer cotejo de contenido de UA-ARC-007 a UA-ARC-012 contra los módulos, scripts, tipos y componentes citados. El alcance fue estático y se limitó a las afirmaciones centrales de cada especificación; no se ejecutaron pruebas.
+
+- **UA-ARC-007 — Grafo de dominio:** los tipos `domain`, `flow` y `step`, sus metadatos y las relaciones descritas existen en el modelo compartido. El flujo de preparación de contexto y los componentes citados existen. Los problemas de persistencia/validación del grafo de dominio ya registrados en el informe se conservan como hallazgos existentes; no se duplican.
+- **UA-ARC-008 — Bases de conocimiento:** el parser determinista, el script de fusión, el modelo `KnowledgeMeta` y la vista específica existen. El parser y la fusión mantienen separadas la estructura Markdown y la interpretación semántica. La lista de tipos de compatibilidad de la fusión excluye deliberadamente los tipos de diseño; el flujo de conocimiento no los consume. No se detectó una discrepancia independiente en el alcance revisado.
+- **UA-ARC-009 — Layout y temas:** las funciones `repairElkInput()`, `createLayoutRunGuard()`, `hasPendingStage2Layouts()` e `isLayoutResultCurrent()` existen y sus responsabilidades principales coinciden con la especificación. Los defectos ya documentados sobre estado de Stage 2 y reparación de aristas/nodos descartados permanecen en sus hallazgos previos (#78 y #339, entre otros); no se duplican.
+- **UA-ARC-010 — Procesamiento semántico por lotes:** existen los scripts de cálculo y fusión citados, y el documento distingue correctamente la revisión determinista integrada de la revisión opcional `--review`. Los detalles de lotes y vecindad son parámetros internos, no garantías públicas. Esta pasada no revalidó exhaustivamente todas las ramas del pipeline.
+- **UA-ARC-011 — Integración Figma:** los tipos de diseño, `FigmaMeta`, el escáner y el script de fusión existen. La separación de alias por `kind: design` está implementada en el esquema compartido. Las omisiones de tipos de diseño en Skills ya están cubiertas por #476; los problemas de publicación y lotes residuales de Figma ya tienen hallazgos previos (#105 y #106); no se duplican.
+- **UA-ARC-012 — Búsqueda semántica:** `SemanticSearchEngine` y `SearchEngine` son motores separados. El motor semántico recibe embeddings externos y calcula similitud coseno; la puntuación devuelta es `1 - similarity`, por lo que el orden ascendente representa mayor similitud. La falta de validación dimensional ya está registrada en #84; no se duplica.
+
+| Documento / fuente | Estado de inspección | Resultado / trazabilidad |
+| --- | --- | --- |
+| `docs/engineering/specs/UA-ARC-007_Arquitectura_Grafo_Dominio.md` | Cotejo de modelo, pipeline y fuentes | Tipos y relaciones presentes; problemas de persistencia/validación permanecen en hallazgos existentes. |
+| `docs/engineering/specs/UA-ARC-008_Arquitectura_Bases_Conocimiento.md` | Cotejo de parser, fusión, metadatos y vista | Fuentes citadas presentes; sin discrepancia independiente en el alcance revisado. |
+| `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md` | Cotejo de reparación y vigencia de layout | Funciones citadas presentes; #78 y #339 cubren defectos ya identificados. |
+| `docs/engineering/specs/UA-ARC-010_Arquitectura_Procesamiento_Semantico_Lotes.md` | Cotejo de scripts y fases documentadas | Scripts citados presentes; revisión limitada, sin nuevo hallazgo independiente. |
+| `docs/engineering/specs/UA-ARC-011_Arquitectura_Integracion_Figma.md` | Cotejo de tipos, alias y pipeline | Modelo y scripts presentes; #105, #106 y #476 cubren discrepancias conocidas. |
+| `docs/engineering/specs/UA-ARC-012_Arquitectura_Busqueda_Semantica.md` | Cotejo de motores, cálculo y orden | Separación y puntuación coinciden; #84 cubre validación dimensional. |
+| `marketplace/plugins/understand-anything/packages/core/src/types.ts` y `schema.ts` | Cotejo de tipos compartidos | Tipos de dominio, conocimiento y diseño presentes; alias de diseño condicionados por `kind`. |
+| `marketplace/plugins/understand-anything/packages/core/src/embedding-search.ts` y `search.ts` | Cotejo de motores de búsqueda | Motores independientes; similitud coseno y score coinciden con UA-ARC-012. |
+| `marketplace/plugins/understand-anything/packages/core/src/languages/configs/index.ts` | Cotejo del registro de lenguajes | Catálogo integrado se mantiene en el índice ejecutable, como exige UA-ARC-006. |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/elk-layout.ts`, `layout-run.ts` y `stage2-layout.ts` | Cotejo de utilidades de layout | Funciones documentadas presentes; defectos conocidos no duplicados. |
+| `marketplace/plugins/understand-anything/skills/understand-domain/extract-domain-context.py`, `skills/understand-knowledge/parse-knowledge-base.py` y `merge-knowledge-graph.py` | Cotejo de scripts de ingestión | Scripts presentes y coherentes con las responsabilidades descritas. |
+
+No se detectó un hallazgo nuevo independiente en este bloque. Se actualizaron los estados de inspección de la matriz para distinguir cotejo de contenido de la verificación previa de metadatos. No se modificaron especificaciones ni implementación y no se ejecutaron pruebas.
