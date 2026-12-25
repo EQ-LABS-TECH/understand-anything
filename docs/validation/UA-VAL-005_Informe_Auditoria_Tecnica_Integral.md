@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.843.0
+version: 1.844.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10399,18 +10399,18 @@ El informe contiene 473 hallazgos individuales activos (#1–#473), sin huecos n
 | `marketplace/plugins/understand-anything/.devin-plugin/plugin.json` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/LICENSE` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/README.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/architecture-analyzer.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/article-analyzer.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/assemble-reviewer.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/code-lesson-writer.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/container-namer.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/design-analyzer.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/domain-analyzer.md` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/agents/architecture-analyzer.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/agents/article-analyzer.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/agents/assemble-reviewer.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/agents/code-lesson-writer.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/agents/container-namer.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/agents/design-analyzer.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/agents/domain-analyzer.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
 | `marketplace/plugins/understand-anything/agents/file-analyzer.md` | Inspección directa registrada; discrepancia #399 | No |
-| `marketplace/plugins/understand-anything/agents/graph-reviewer.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/knowledge-graph-guide.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/project-scanner.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/agents/tour-builder.md` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/agents/graph-reviewer.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/agents/knowledge-graph-guide.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/agents/project-scanner.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/agents/tour-builder.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
 | `marketplace/plugins/understand-anything/assets/icon.svg` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/docs/README.md` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/docs/architecture/README.md` | Inspección directa registrada | No |
@@ -10781,21 +10781,21 @@ El informe contiene 473 hallazgos individuales activos (#1–#473), sin huecos n
 | `marketplace/plugins/understand-anything/scripts/release/stage-packages.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/release/verify-package.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/release/verify-package.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/repository-guide/SKILL.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-chat/SKILL.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-diff/SKILL.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-domain/SKILL.md` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/skills/repository-guide/SKILL.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/skills/understand-chat/SKILL.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/skills/understand-diff/SKILL.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/skills/understand-domain/SKILL.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
 | `marketplace/plugins/understand-anything/skills/understand-domain/extract-domain-context.py` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-explain/SKILL.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-figma/SKILL.md` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/skills/understand-explain/SKILL.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/skills/understand-figma/SKILL.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
 | `marketplace/plugins/understand-anything/skills/understand-figma/figma-merge.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand-figma/figma-scan.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-knowledge/SKILL.md` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/skills/understand-knowledge/SKILL.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
 | `marketplace/plugins/understand-anything/skills/understand-knowledge/merge-knowledge-graph.py` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand-knowledge/parse-knowledge-base.py` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-onboard/SKILL.md` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand/SKILL.md` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/skills/understand-onboard/SKILL.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
+| `marketplace/plugins/understand-anything/skills/understand/SKILL.md` | Cotejo documental cruzado; sin hallazgo nuevo | No |
 | `marketplace/plugins/understand-anything/skills/understand/build-fingerprints.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/compute-batches.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/extract-import-map.mjs` | Inspección directa registrada | No |
