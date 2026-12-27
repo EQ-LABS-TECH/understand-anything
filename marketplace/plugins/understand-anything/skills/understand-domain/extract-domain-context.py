@@ -177,11 +177,29 @@ def _gitignore_glob_regex(pattern: str) -> re.Pattern[str]:
                     character_class = "^" + character_class[1:]
                 output.append("[" + character_class + "]")
                 index = close + 1
+        elif char == "\\\\" and index + 1 < len(pattern):
+            output.append(re.escape(pattern[index + 1]))
+            index += 2
         else:
             output.append(re.escape(char))
             index += 1
     output.append("$")
     return re.compile("".join(output))
+
+
+def _strip_unescaped_trailing_spaces(line: str) -> str:
+    """Strip Gitignore trailing spaces unless the final space is escaped."""
+    end = len(line)
+    while end > 0 and line[end - 1] == " ":
+        backslashes = 0
+        index = end - 2
+        while index >= 0 and line[index] == "\\\\":
+            backslashes += 1
+            index -= 1
+        if backslashes % 2 == 1:
+            break
+        end -= 1
+    return line[:end]
 
 
 def parse_gitignore(project_root: Path) -> list[dict[str, Any]]:
@@ -193,7 +211,7 @@ def parse_gitignore(project_root: Path) -> list[dict[str, Any]]:
         if is_safe_file(gitignore, project_root):
             base = posix_relative_path(directory, project_root)
             for raw_line in gitignore.read_text(encoding="utf-8", errors="replace").splitlines():
-                line = raw_line.rstrip()
+                line = _strip_unescaped_trailing_spaces(raw_line)
                 if not line:
                     continue
                 if line.startswith("#"):
