@@ -94,7 +94,7 @@ class TestPortablePathSerialization(unittest.TestCase):
         root = Path(tempfile.mkdtemp(prefix="ua-domain-ignore-")).resolve()
         try:
             (root / ".gitignore").write_text(
-                "*.generated.ts\\n!important.generated.ts\\nbuild/\\n/root-only.ts\\n",
+                "*.generated.ts\n!important.generated.ts\nbuild/\n/root-only.ts\n",
                 encoding="utf-8",
             )
             (root / "src").mkdir()
@@ -121,7 +121,7 @@ class TestPortablePathSerialization(unittest.TestCase):
             nested = root / "src"
             nested.mkdir()
             (nested / ".gitignore").write_text(
-                "*.secret.ts\\n!keep.secret.ts\\n",
+                "*.secret.ts\n!keep.secret.ts\n",
                 encoding="utf-8",
             )
             (nested / "drop.secret.ts").write_text("", encoding="utf-8")
