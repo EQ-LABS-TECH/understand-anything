@@ -146,41 +146,141 @@ ENTRY_POINT_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
 
 # ── Gitignore support ──────────────────────────────────────────────────────
 
-def parse_gitignore(project_root: Path) -> list[re.Pattern[str]]:
-    """Parse .gitignore into a list of compiled regex patterns."""
-    gitignore = project_root / ".gitignore"
-    patterns: list[re.Pattern[str]] = []
-    if not is_safe_file(gitignore, project_root):
-        return patterns
+def _gitignore_glob_regex(pattern: str) -> re.Pattern[str]:
+    """Compile a Gitignore glob to a slash-aware regular expression."""
+    output = ["^"]
+    index = 0
+    while index < len(pattern):
+        char = pattern[index]
+        if char == "*":
+            if index + 1 < len(pattern) and pattern[index + 1] == "*":
+                if index + 2 < len(pattern) and pattern[index + 2] == "/":
+                    output.append("(?:.*/)?")
+                    index += 3
+                else:
+                    output.append(".*")
+                    index += 2
+            else:
+                output.append("[^/]*")
+                index += 1
+        elif char == "?":
+            output.append("[^/]")
+            index += 1
+        elif char == "[":
+            close = pattern.find("]", index + 1)
+            if close < 0:
+                output.append(r"\[")
+                index += 1
+            else:
+                character_class = pattern[index + 1:close]
+                if character_class.startswith("!"):
+                    character_class = "^" + character_class[1:]
+                output.append("[" + character_class + "]")
+                index = close + 1
+        else:
+            output.append(re.escape(char))
+            index += 1
+    output.append("$")
+    return re.compile("".join(output))
 
-    for line in gitignore.read_text(encoding="utf-8", errors="replace").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        # Convert glob to regex (simplified)
-        regex = line.replace(".", r"\.").replace("**/", "(.*/)?").replace("*", "[^/]*").replace("?", "[^/]")
-        if line.endswith("/"):
-            regex = regex.rstrip("/") + "(/|$)"
+
+def parse_gitignore(project_root: Path) -> list[dict[str, Any]]:
+    """Load root and nested .gitignore rules in parent-before-child order."""
+    rules: list[dict[str, Any]] = []
+
+    def load_directory(directory: Path) -> None:
+        gitignore = directory / ".gitignore"
+        if is_safe_file(gitignore, project_root):
+            base = posix_relative_path(directory, project_root)
+            for raw_line in gitignore.read_text(encoding="utf-8", errors="replace").splitlines():
+                line = raw_line.rstrip()
+                if not line:
+                    continue
+                if line.startswith("#"):
+                    continue
+                if line.startswith(r"\#"):
+                    line = line[1:]
+                negated = line.startswith("!") and not line.startswith(r"\!")
+                if negated:
+                    line = line[1:]
+                elif line.startswith(r"\!"):
+                    line = line[1:]
+                anchored = line.startswith("/")
+                if anchored:
+                    line = line[1:]
+                directory_only = line.endswith("/")
+                if directory_only:
+                    line = line.rstrip("/")
+                if not line:
+                    continue
+                has_slash = "/" in line
+                try:
+                    rules.append({
+                        "base": "" if base == "." else base,
+                        "negated": negated,
+                        "directory_only": directory_only,
+                        "has_slash": has_slash or anchored,
+                        "regex": _gitignore_glob_regex(line),
+                        "source": posix_relative_path(gitignore, project_root),
+                    })
+                except re.error as error:
+                    print(
+                        f"Warning: skipping invalid gitignore pattern '{raw_line}': {error}",
+                        file=sys.stderr,
+                    )
+
         try:
-            patterns.append(re.compile(regex))
-        except re.error as e:
-            print(f"Warning: skipping invalid gitignore pattern '{line}': {e}", file=sys.stderr)
-    return patterns
+            children = sorted(directory.iterdir(), key=lambda entry: entry.name.lower())
+        except OSError:
+            return
+        for child in children:
+            if child.is_symlink() or not child.is_dir() or child.name in SKIP_DIRS:
+                continue
+            load_directory(child)
+
+    load_directory(project_root)
+    return rules
 
 
-def is_ignored(rel_path: str, gitignore_patterns: list[re.Pattern[str]]) -> bool:
-    """Check if a relative path matches any gitignore pattern."""
-    for pattern in gitignore_patterns:
-        if pattern.search(rel_path):
-            return True
-    return False
+def is_ignored(
+    rel_path: str,
+    gitignore_patterns: list[dict[str, Any]],
+    *,
+    is_dir: bool = False,
+) -> bool:
+    """Apply Gitignore rules in order; the last matching rule wins."""
+    normalized = rel_path.strip("/")
+    ignored = False
+    for rule in gitignore_patterns:
+        base = rule["base"]
+        if base:
+            if normalized == base:
+                scoped_path = ""
+            elif normalized.startswith(base + "/"):
+                scoped_path = normalized[len(base) + 1:]
+            else:
+                continue
+        else:
+            scoped_path = normalized
+        if not scoped_path:
+            continue
+        if rule["directory_only"] and not is_dir:
+            continue
+        pattern = rule["regex"]
+        if rule["has_slash"]:
+            matched = bool(pattern.fullmatch(scoped_path))
+        else:
+            matched = any(pattern.fullmatch(part) for part in scoped_path.split("/"))
+        if matched:
+            ignored = not rule["negated"]
+    return ignored
 
 
 # ── File tree scanner ──────────────────────────────────────────────────────
 
 def scan_file_tree(
     root: Path,
-    gitignore_patterns: list[re.Pattern[str]],
+    gitignore_patterns: list[dict[str, Any]],
     max_depth: int = MAX_FILE_TREE_DEPTH,
 ) -> list[str]:
     """Return a flat list of relative file paths (source files only)."""
@@ -205,7 +305,7 @@ def scan_file_tree(
             if entry.is_dir():
                 if entry.name in SKIP_DIRS:
                     continue
-                if is_ignored(rel + "/", gitignore_patterns):
+                if is_ignored(rel, gitignore_patterns, is_dir=True):
                     continue
                 _walk(entry, depth + 1)
             elif entry.is_file():
@@ -213,7 +313,7 @@ def scan_file_tree(
                     break
                 if entry.suffix not in SOURCE_EXTENSIONS:
                     continue
-                if is_ignored(rel, gitignore_patterns):
+                if is_ignored(rel, gitignore_patterns, is_dir=False):
                     continue
                 result.append(rel)
                 file_count += 1
