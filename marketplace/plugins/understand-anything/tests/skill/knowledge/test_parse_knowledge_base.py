@@ -410,6 +410,10 @@ class TestClaimIdentity(unittest.TestCase):
             expected_one = mkg.build_claim_id(article_one, "Decision")
             expected_two = mkg.build_claim_id(article_two, "Decision")
             self.assertEqual(claim_ids, {expected_one, expected_two})
+            self.assertNotEqual(
+                mkg.build_claim_id(article_one, "決定"),
+                mkg.build_claim_id(article_one, "承認"),
+            )
             self.assertTrue(all("sourceArticleId" not in node for node in claim_nodes))
             edge_targets = {edge["target"] for edge in graph["edges"]}
             self.assertEqual(edge_targets, {expected_one, expected_two})
