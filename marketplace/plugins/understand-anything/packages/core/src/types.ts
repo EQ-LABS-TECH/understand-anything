@@ -285,7 +285,7 @@ export interface CallGraphEntry {
 export interface AnalyzerPlugin {
   name: string;
   languages: string[];
-  analyzeFile(filePath: string, content: string): StructuralAnalysis | null;
+  analyzeFile(filePath: string, content: string): StructuralAnalysis;
   resolveImports?(filePath: string, content: string): ImportResolution[];
   extractCallGraph?(filePath: string, content: string): CallGraphEntry[];
   extractReferences?(filePath: string, content: string): ReferenceResolution[];
@@ -298,5 +298,5 @@ export interface AnalyzerPlugin {
   analyzeFileFull?(
     filePath: string,
     content: string,
-  ): { structure: StructuralAnalysis; callGraph: CallGraphEntry[] } | null;
+  ): { structure: StructuralAnalysis; callGraph: CallGraphEntry[] };
 }
