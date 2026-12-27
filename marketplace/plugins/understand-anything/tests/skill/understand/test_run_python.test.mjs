@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolve } from "node:path";
 import { resolvePython, runPython } from "../../../scripts/run-python.mjs";
 
 describe("cross-platform Python resolver", () => {
@@ -39,9 +40,10 @@ describe("cross-platform Python resolver", () => {
 
   it("passes script and arguments as separate spawn arguments without a shell", () => {
     const calls = [];
-    const exitCode = runPython("skills/example.py", ["C:\\project with spaces"], {
+    const cwd = process.cwd();
+    const exitCode = runPython("skills/example.py", ["project with spaces"], {
       platform: "win32",
-      cwd: "C:\\repo",
+      cwd,
       stdio: "ignore",
       spawn: (command, args, options) => {
         calls.push({ command, args, options });
@@ -55,8 +57,8 @@ describe("cross-platform Python resolver", () => {
     expect(calls).toHaveLength(2);
     expect(calls[1].command).toBe("py");
     expect(calls[1].args[0]).toBe("-3");
-    expect(calls[1].args[1]).toBe("C:\\repo\\skills\\example.py");
-    expect(calls[1].args[2]).toBe("C:\\project with spaces");
+    expect(calls[1].args[1]).toBe(resolve(cwd, "skills/example.py"));
+    expect(calls[1].args[2]).toBe("project with spaces");
     expect(calls[1].options.shell).toBeUndefined();
   });
 
