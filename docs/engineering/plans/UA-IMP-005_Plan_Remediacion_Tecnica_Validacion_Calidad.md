@@ -416,3 +416,21 @@ La política de seguridad rechaza los enlaces simbólicos en estas rutas de lect
 | Revisión QA | Pendiente |
 
 La regla documental no sustituye controles de ejecución ni convierte el contenido adversarial en seguro. La revisión QA deberá verificar que las instrucciones aparecen en todos los puntos de consumo y que las pruebas cubren cada constructor de prompt y las respuestas MCP. No se declara UA-REM-108 validada hasta completar las pruebas locales, CI y revisión independiente.
+### 6.8. Portabilidad de rutas y extracción semántica de wikis (#110, #111 y #114)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-110 |
+| Hallazgos de origen | #110 — IDs y rutas de conocimiento/dominio dependen del separador del SO; #111 — extracción de wikilinks y encabezados dentro de código/comentarios Markdown; #114 — fallback de sufijos vuelve a resolver basenames ambiguos. |
+| Prioridad original | P3 en los tres hallazgos. |
+| Componente | `skills/understand-knowledge/parse-knowledge-base.py`; `skills/understand-domain/extract-domain-context.py`; pruebas Python de ambos componentes. |
+| Vigencia | Confirmada en el tip remoto anterior al bloque: el parser serializaba rutas con `str(Path)`, extraía estructura Markdown sobre el texto completo y el fallback de sufijos elegía el primer candidato encontrado. |
+| Causa raíz | No existía una normalización de rutas independiente del sistema operativo; las extracciones estructurales no compartían una pasada léxica que excluyera código/comentarios; el resolver no conservaba la cardinalidad de los sufijos candidatos. |
+| Solución implementada | Normalizar las rutas relativas con `as_posix()` en el extractor de dominio, IDs y `filePath` de conocimiento; añadir una máscara Markdown que excluye fences de backticks/tildes, spans inline y comentarios HTML conservando offsets; aplicar la máscara a wikilinks, encabezados, H1 e índice; resolver sufijos solo cuando queda exactamente un candidato. |
+| Criterios de aceptación | IDs y rutas mantienen `/` en cualquier plataforma; texto de ejemplo en fences, inline code o comentarios no genera wikilinks, encabezados ni categorías; un basename duplicado permanece sin resolver y una ruta parcial única sigue resolviendo. |
+| Pruebas | Añadidos casos con `PureWindowsPath`, árbol de archivos anidado, IDs/rutas raw, fences de backticks y tildes, spans inline, comentarios HTML, categorías falsas en `index.md`, basename duplicado y ruta parcial única. Ejecución local pendiente de sincronización. |
+| Evidencia | Cambios remotos: `2d828535d6ac97f41b2bc453b4e1942c9548470e` (lexer y extracción Markdown), `9104ef1450b7c173ab0f330c20a79c7b0fcaca93` (rutas de dominio), `8bf3e960420e7648d3e9bfed938531d0ed8749d6` (resolver ambiguo y rutas), `27bf87687f747c2d2fd6409d540d31242afc706d` (precedencia inline/comentarios), `b1fa8dadc47b9ba9a844ccc0c04915491442e19f` y `e939aba0355f9bf55e9176d4e146fe2a7ef932f1` (pruebas de conocimiento), `00c52924b3a75c3a128add6fb8782c144e060036` (pruebas de dominio). No se han ejecutado pruebas locales ni QA. |
+| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Revisión QA | Pendiente |
+
+El parser conserva el contenido original de los artículos para contexto; la máscara se utiliza solo para detectar estructura. La resolución ambigua no elige un destino arbitrario: el enlace queda sin resolver y se conserva la advertencia existente. No se declara UA-REM-110 validada hasta completar pruebas locales, CI y revisión independiente.
