@@ -53,7 +53,7 @@ export function buildProjectSummaryPrompt(
   fileList: string[],
   sampleFiles: Array<{ path: string; content: string }>,
 ): string {
-  const untrustedInput = JSON.stringify({ fileList, sampleFiles }, null, 2);
+  const untrustedInput = JSON.stringify({ fileList, sampleFiles }, null, 2).replace(/</g, "\\u003c");
 
   return `You are a code analysis assistant. Analyze the supplied project data and return a JSON object describing the project.
 
