@@ -81,7 +81,8 @@ function readRegularFileWithinRoot(projectRoot: string, candidate: string) {
 
     const realFile = fs.realpathSync(realCandidate);
     if (!isPathWithinRoot(realRoot, realFile)) return null;
-    const flags = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0);
+    const noFollow = process.platform === "win32" ? 0 : (fs.constants.O_NOFOLLOW ?? 0);
+    const flags = fs.constants.O_RDONLY | noFollow;
     descriptor = fs.openSync(realFile, flags);
     const stat = fs.fstatSync(descriptor);
     if (!stat.isFile()) return null;
