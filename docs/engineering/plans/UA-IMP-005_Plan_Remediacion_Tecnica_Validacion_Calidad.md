@@ -848,3 +848,22 @@ La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core
 | Revisión QA | Pendiente |
 
 La actualización de UA-IMP-001 no declara conformes sus criterios de aceptación ni sustituye la ejecución de la matriz de pruebas. UA-IMP-003 conserva su contenido histórico y su destino TP-MONOREPO explícito, pero deja de figurar como especificación de ingeniería portable.
+
+
+### 6.31. Protección de evidencia pública y estructura de la matriz de compatibilidad (#477 y #486)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-477-486 |
+| Hallazgos de origen | #477 — UA-VAL-003 publicaba detalles de plan/cuota y una ruta local identificable; #486 — dos registros de plataforma estaban concatenados mediante una secuencia literal `\\n` en una fila Markdown. |
+| Prioridad original | P2 para #477; P3 para #486. |
+| Componente | `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`. |
+| Causa raíz | La evidencia conservó detalles de cuenta y rutas del entorno de prueba que no eran necesarios; además, una secuencia escapada sustituyó el salto de línea real entre dos filas de la matriz. |
+| Solución implementada | Se retiraron nombres de planes, porcentajes y fechas/horas de restablecimiento, cifras de consumo de cuotas y rutas locales/variables de perfil. Los bloqueos se expresan como límites de uso del proveedor. Se restauró el salto de línea Markdown entre DeepSeek Harness y Claude Code. |
+| Criterios de aceptación | UA-VAL-003 no expone planes contratados, saldos, tiempos de restablecimiento ni rutas locales identificables; conserva la evidencia técnica; y cada plataforma de la matriz ocupa una fila Markdown independiente. |
+| Pruebas | Inspección textual y comprobación automática de patrones de cuenta, cuota y rutas; comprobación de separación de filas. Markdownlint pendiente en el checkout local. |
+| Evidencia | UA-VAL-003 actualizado. UA-VAL-001 y UA-VAL-004 revisados sin datos equivalentes de cuenta o rutas locales identificables. UA-VAL-005 permanece intacto. |
+| Estado | Implementación documental remota incorporada; validación local pendiente. |
+| Revisión QA | Pendiente |
+
+Los límites de uso permanecen documentados como bloqueos externos, sin atribuirlos a incompatibilidades del plugin. La corrección de la matriz no altera los resultados técnicos de ninguna plataforma.
