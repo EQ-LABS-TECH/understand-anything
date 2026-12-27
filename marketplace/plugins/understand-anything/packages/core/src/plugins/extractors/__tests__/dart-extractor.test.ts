@@ -34,6 +34,11 @@ describe("DartExtractor", () => {
     expect(extractor.languageIds).toEqual(["dart"]);
   });
 
+  it("validates its bundled grammar with the WebAssembly engine", async () => {
+    const module = await WebAssembly.compile(await readFile(dartWasmPath));
+    expect(module).toBeInstanceOf(WebAssembly.Module);
+  });
+
   describe("extractStructure - functions", () => {
     it("extracts a simple top-level function with params and return type", () => {
       const { tree, parser, root } = parse(`int add(int a, int b) => a + b;\n`);
