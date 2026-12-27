@@ -257,7 +257,7 @@ class TestMarkdownSemanticExtraction(unittest.TestCase):
             "Visible [[Keep]]\n"
             "```markdown\n[[Fenced]]\n## Hidden fence\n```\n"
             "~~~text\n[[Tilde]]\n## Hidden tilde\n~~~\n"
-            "Inline `[[Inline]]` and <!-- [[Comment]] -->\n"
+            "Inline `[[Inline]]` and `<!-- [[InlineComment]] -->` plus <!-- [[Comment]] -->\n"
         )
         self.assertEqual([item["target"] for item in pkb.extract_wikilinks(text)], ["Keep"])
 
