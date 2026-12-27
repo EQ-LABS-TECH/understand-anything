@@ -874,8 +874,22 @@ describe("kind-aware alias normalization", () => {
   it('rewrites page → article and instance_of → exemplifies for kind:"knowledge"', () => {
     const res = validateGraph(knowledgeGraph("knowledge"));
     expect(res.success).toBe(true);
+    expect(res.data!.kind).toBe("knowledge");
     expect(res.data!.nodes.find((n) => n.id === "article:home")!.type).toBe("article");
     expect(res.data!.edges[0].type).toBe("exemplifies");
+  });
+
+  it("preserves codebase kind", () => {
+    const graph = { ...structuredClone(validGraph), kind: "codebase" as const };
+    const res = validateGraph(graph);
+    expect(res.success).toBe(true);
+    expect(res.data!.kind).toBe("codebase");
+  });
+
+  it("does not add a kind when the input omits it", () => {
+    const res = validateGraph(knowledgeGraph());
+    expect(res.success).toBe(true);
+    expect(res.data!.kind).toBeUndefined();
   });
 
   it("rewrites page → article for graphs without a kind (pre-design behavior)", () => {
@@ -889,6 +903,8 @@ describe("kind-aware alias normalization", () => {
     const g = designGraph();
     g.nodes.push({ id: "page:1:0", type: "page", name: "Onboarding", summary: "s", tags: ["page"], complexity: "simple" });
     const res = validateGraph(g);
+    expect(res.success).toBe(true);
+    expect(res.data!.kind).toBe("design");
     expect(res.data!.nodes.find((n) => n.id === "page:1:0")!.type).toBe("page");
     expect(res.data!.edges.find((x) => x.source === "instance:5:6")!.type).toBe("instance_of");
   });

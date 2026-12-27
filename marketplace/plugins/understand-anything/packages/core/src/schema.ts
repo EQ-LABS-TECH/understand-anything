@@ -757,6 +757,9 @@ export function validateGraph(data: unknown, options: GraphNormalizationOptions 
 
   const graph = {
     version: typeof fixed.version === "string" ? fixed.version : "1.0.0",
+    ...(fixed.kind === "codebase" || fixed.kind === "knowledge" || fixed.kind === "design"
+      ? { kind: fixed.kind }
+      : {}),
     project: projectResult.data,
     nodes: validNodes,
     edges: validEdges,
