@@ -430,6 +430,8 @@ export const GraphNodeSchema = z.object({
     "page", "screen", "component", "componentSet", "instance", "token",
   ]),
   name: z.string(),
+  qualifiedName: z.string().optional(),
+  parentQualifiedName: z.string().optional(),
   filePath: z.string().optional(),
   lineRange: z.tuple([z.number(), z.number()]).optional(),
   summary: z.string(),
