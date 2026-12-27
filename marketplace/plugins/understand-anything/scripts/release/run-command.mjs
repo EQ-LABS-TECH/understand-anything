@@ -1,26 +1,48 @@
+import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { dirname, join } from "node:path";
+
+function resolveWindowsInvocation(command, args, { execPath, env, fileExists }) {
+  if (command === "pnpm") {
+    const pnpmCli = env.npm_execpath;
+    if (!pnpmCli) throw new Error("Cannot resolve pnpm on Windows: npm_execpath is not set.");
+    return { command: execPath, args: [pnpmCli, ...args] };
+  }
+  if (command === "npm") {
+    const npmCli = join(dirname(execPath), "node_modules", "npm", "bin", "npm-cli.js");
+    if (!fileExists(npmCli)) throw new Error("Cannot resolve npm CLI next to Node.js: " + npmCli);
+    return { command: execPath, args: [npmCli, ...args] };
+  }
+  return { command, args };
+}
 
 export function runCommand(
   command,
   args,
-  { cwd, capture = false, allowFailure = false, spawn = spawnSync, platform = process.platform } = {},
+  {
+    cwd,
+    capture = false,
+    allowFailure = false,
+    spawn = spawnSync,
+    platform = process.platform,
+    execPath = process.execPath,
+    env = process.env,
+    fileExists = existsSync,
+  } = {},
 ) {
-  const useWindowsShell = platform === "win32" && ["pnpm", "npm"].includes(command);
-  const commandLine = useWindowsShell
-    ? [command, ...args.map((arg) => `"${String(arg).replace(/"/g, '\\"')}"`)].join(" ")
-    : command;
-  const spawnArgs = useWindowsShell ? [] : args;
-  const result = spawn(commandLine, spawnArgs, {
+  const invocation = platform === "win32"
+    ? resolveWindowsInvocation(command, args, { execPath, env, fileExists })
+    : { command, args };
+  const result = spawn(invocation.command, invocation.args, {
     cwd,
     encoding: "utf8",
     stdio: capture ? ["ignore", "pipe", "pipe"] : "inherit",
-    shell: useWindowsShell,
+    shell: false,
   });
-
   if (result.error) throw result.error;
   if (result.status !== 0 && !allowFailure) {
-    const detail = capture ? `\n${result.stderr || result.stdout}` : "";
-    throw new Error(`${command} ${args.join(" ")} failed with exit code ${result.status}.${detail}`);
+    const detail = capture ? "\n" + (result.stderr || result.stdout) : "";
+    throw new Error(command + " " + args.join(" ") + " failed with exit code " + result.status + "." + detail);
   }
   return capture ? result.stdout.trim() : "";
 }
