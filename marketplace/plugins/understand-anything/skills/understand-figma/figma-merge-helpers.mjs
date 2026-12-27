@@ -7,9 +7,10 @@ function isRecord(value) {
 
 export function isValidAnalysisBatch(value) {
   if (!isRecord(value)) return false;
+  if (value.nodes === undefined && value.edges === undefined) return false;
   if (value.nodes !== undefined) {
     if (!Array.isArray(value.nodes)) return false;
-    if (!value.nodes.every((node) => isRecord(node) && typeof node.id === "string")) {
+    if (!value.nodes.every((node) => isRecord(node) && typeof node.id === "string" && node.id.length > 0)) {
       return false;
     }
   }
@@ -17,9 +18,9 @@ export function isValidAnalysisBatch(value) {
     if (!Array.isArray(value.edges)) return false;
     if (!value.edges.every((edge) =>
       isRecord(edge) &&
-      typeof edge.source === "string" &&
-      typeof edge.target === "string" &&
-      typeof edge.type === "string"
+      typeof edge.source === "string" && edge.source.length > 0 &&
+      typeof edge.target === "string" && edge.target.length > 0 &&
+      typeof edge.type === "string" && edge.type.length > 0
     )) {
       return false;
     }
