@@ -48,6 +48,11 @@ export class TreeSitterPlugin implements AnalyzerPlugin {
   private _parsers = new Map<string, TreeSitterParser>();
   private _initialized = false;
 
+  /** Languages whose WASM grammars were loaded successfully. */
+  getLoadedLanguages(): string[] {
+    return [...this._languages.keys()];
+  }
+
   // Language-specific extractors (keyed by language id)
   private extractors = new Map<string, LanguageExtractor>();
 
@@ -239,29 +244,34 @@ export class TreeSitterPlugin implements AnalyzerPlugin {
     filePath: string,
     content: string,
   ): StructuralAnalysis {
+    const langKey = this.languageKeyFromPath(filePath);
     const parser = this.getParser(filePath);
     if (!parser) {
-      return { functions: [], classes: [], imports: [], exports: [] };
+      throw new Error(
+        langKey
+          ? `Tree-sitter grammar unavailable for language "${langKey}"`
+          : `No Tree-sitter language configured for "${filePath}"`,
+      );
+    }
+
+    const extractor = langKey ? this.getExtractor(langKey) : null;
+    if (!extractor) {
+      throw new Error(`No Tree-sitter extractor registered for language "${langKey}"`);
     }
 
     const tree = parser.parse(content);
     if (!tree) {
-      return { functions: [], classes: [], imports: [], exports: [] };
+      throw new Error(`Tree-sitter returned no syntax tree for "${filePath}"`);
     }
 
-    const langKey = this.languageKeyFromPath(filePath);
-    const extractor = langKey ? this.getExtractor(langKey) : null;
-
-    let result: StructuralAnalysis;
-    if (extractor) {
-      result = extractor.extractStructure(tree.rootNode);
-    } else {
-      result = { functions: [], classes: [], imports: [], exports: [] };
+    try {
+      if (tree.rootNode.hasError) {
+        throw new Error(`Tree-sitter parse contains syntax errors for "${filePath}"`);
+      }
+      return extractor.extractStructure(tree.rootNode);
+    } finally {
+      tree.delete();
     }
-
-    tree.delete();
-
-    return result;
   }
 
   /**
@@ -319,27 +329,37 @@ export class TreeSitterPlugin implements AnalyzerPlugin {
     filePath: string,
     content: string,
   ): { structure: StructuralAnalysis; callGraph: CallGraphEntry[] } {
+    const langKey = this.languageKeyFromPath(filePath);
     const parser = this.getParser(filePath);
     if (!parser) {
-      return { structure: TreeSitterPlugin.emptyStructure(), callGraph: [] };
+      throw new Error(
+        langKey
+          ? `Tree-sitter grammar unavailable for language "${langKey}"`
+          : `No Tree-sitter language configured for "${filePath}"`,
+      );
+    }
+
+    const extractor = langKey ? this.getExtractor(langKey) : null;
+    if (!extractor) {
+      throw new Error(`No Tree-sitter extractor registered for language "${langKey}"`);
     }
 
     const tree = parser.parse(content);
     if (!tree) {
-      return { structure: TreeSitterPlugin.emptyStructure(), callGraph: [] };
+      throw new Error(`Tree-sitter returned no syntax tree for "${filePath}"`);
     }
 
-    const langKey = this.languageKeyFromPath(filePath);
-    const extractor = langKey ? this.getExtractor(langKey) : null;
-
-    const structure = extractor
-      ? extractor.extractStructure(tree.rootNode)
-      : TreeSitterPlugin.emptyStructure();
-    const callGraph = extractor ? extractor.extractCallGraph(tree.rootNode) : [];
-
-    tree.delete();
-
-    return { structure, callGraph };
+    try {
+      if (tree.rootNode.hasError) {
+        throw new Error(`Tree-sitter parse contains syntax errors for "${filePath}"`);
+      }
+      return {
+        structure: extractor.extractStructure(tree.rootNode),
+        callGraph: extractor.extractCallGraph(tree.rootNode),
+      };
+    } finally {
+      tree.delete();
+    }
   }
 
   resolveImports(
