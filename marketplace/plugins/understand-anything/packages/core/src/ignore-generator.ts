@@ -207,6 +207,23 @@ const TEST_PATTERN_GROUPS: Array<{ label: string; patterns: string[] }> = [
 ];
 
 /**
+ * Remove trailing spaces unless the final space is escaped by an odd number
+ * of consecutive backslashes, as specified by gitignore pattern syntax.
+ */
+function stripUnescapedTrailingSpaces(line: string): string {
+  let end = line.length;
+  while (end > 0 && line[end - 1] === " ") {
+    let backslashes = 0;
+    for (let index = end - 2; index >= 0 && line[index] === "\\"; index--) {
+      backslashes++;
+    }
+    if (backslashes % 2 === 1) break;
+    end--;
+  }
+  return line.slice(0, end);
+}
+
+/**
  * Parses a .gitignore file and returns active patterns (no comments, no blanks).
  */
 function parseGitignorePatterns(gitignorePath: string): string[] {
@@ -214,7 +231,7 @@ function parseGitignorePatterns(gitignorePath: string): string[] {
   const content = readFileSync(gitignorePath, "utf-8");
   return content
     .split("\n")
-    .map((line) => line.trim())
+    .map((line) => stripUnescapedTrailingSpaces(line.replace(/^ +/, "").replace(/\r$/, "")))
     .filter((line) => line.length > 0 && !line.startsWith("#"));
 }
 
