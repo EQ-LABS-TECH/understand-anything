@@ -91,6 +91,7 @@ export class GraphBuilder {
     const name = GraphBuilder.basename(filePath);
 
     const id = `file:${filePath}`;
+    if (this.nodeIds.has(id)) return;
     this.nodeIds.add(id);
     this.nodes.push({
       id,
@@ -115,6 +116,7 @@ export class GraphBuilder {
 
     const fileName = GraphBuilder.basename(filePath);
     const fileId = `file:${filePath}`;
+    if (this.nodeIds.has(fileId)) return;
 
     // Create the file node
     this.nodeIds.add(fileId);
@@ -310,7 +312,7 @@ export class GraphBuilder {
   }
 
   addImportEdge(fromFile: string, toFile: string): void {
-    const key = `imports|file:${fromFile}|file:${toFile}`;
+    const key = JSON.stringify(["imports", fromFile, toFile]);
     if (this.edgeKeys.has(key)) return;
     this.edgeKeys.add(key);
     this.edges.push({
@@ -328,7 +330,7 @@ export class GraphBuilder {
     calleeFile: string,
     calleeFunc: string,
   ): void {
-    const key = `calls|function:${callerFile}:${callerFunc}|function:${calleeFile}:${calleeFunc}`;
+    const key = JSON.stringify(["calls", callerFile, callerFunc, calleeFile, calleeFunc]);
     if (this.edgeKeys.has(key)) return;
     this.edgeKeys.add(key);
     this.edges.push({
@@ -345,6 +347,7 @@ export class GraphBuilder {
     if (lang !== "unknown") this.languages.add(lang);
     const name = GraphBuilder.basename(filePath);
     const id = `${meta.nodeType ?? "file"}:${filePath}`;
+    if (this.nodeIds.has(id)) return id;
     this.nodeIds.add(id);
     this.nodes.push({
       id,
@@ -359,7 +362,9 @@ export class GraphBuilder {
   }
 
   addNonCodeFileWithAnalysis(filePath: string, meta: NonCodeFileAnalysisMeta): void {
-    const fileId = this.addNonCodeFile(filePath, meta);
+    const fileId = `${meta.nodeType ?? "file"}:${filePath}`;
+    if (this.nodeIds.has(fileId)) return;
+    this.addNonCodeFile(filePath, meta);
 
     // Create child nodes for definitions (tables, schemas, etc.)
     for (const def of meta.definitions ?? []) {
