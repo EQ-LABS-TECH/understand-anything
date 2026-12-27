@@ -86,6 +86,7 @@ function readRegularFileWithinRoot(projectRoot: string, candidate: string) {
     descriptor = fs.openSync(realFile, flags);
     const stat = fs.fstatSync(descriptor);
     if (!stat.isFile()) return null;
+    if (stat.size > MAX_SOURCE_FILE_BYTES) return { stat, buffer: null };
     return { stat, buffer: fs.readFileSync(descriptor) };
   } catch {
     return null;
@@ -219,6 +220,7 @@ function readSourceFile(url: URL) {
   if (stat.size > MAX_SOURCE_FILE_BYTES) {
     return rejectFileRequest("File is too large to preview", 413);
   }
+  if (!buffer) return rejectFileRequest("File could not be read", 404);
   if (buffer.includes(0)) return rejectFileRequest("Binary files cannot be previewed", 415);
 
   const content = buffer.toString("utf8");
