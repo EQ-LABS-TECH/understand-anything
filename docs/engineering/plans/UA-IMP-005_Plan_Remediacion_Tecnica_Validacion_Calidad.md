@@ -981,3 +981,22 @@ El fallback multi-raíz queda limitado a la selección del grafo; no se utiliza 
 | Revisión QA | Pendiente |
 
 La carga externa queda bajo decisión explícita del usuario; las respuestas de datos de proyecto no se almacenan en cachés HTTP.
+
+
+### 6.38. Cuota y eficiencia de lectura de generaciones remotas (#11)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-011 |
+| Hallazgo de origen | #11 — el dashboard remoto podía descargar diez generaciones completas y realizar decenas de solicitudes REST; el historial leía manifiestos individualmente y no reutilizaba respuestas. |
+| Prioridad original | P2. |
+| Componente | Core generations, publicación de grafos, cliente GitHub remoto y herramientas MCP de historial/dashboard/comparación. |
+| Causa raíz | El almacenamiento no mantenía un índice consolidado; latest e historial consultaban punteros, directorios y manifiestos por separado; cada lectura creaba solicitudes REST nuevas y los errores 403/429 no explicaban cuándo reintentar. |
+| Solución implementada | Publicación y retención mantienen `generations/index.json` con puntero latest y manifiestos. Latest usa índice + grafo; historial usa una solicitud con paginación `limit/before`; comparación reutiliza manifiestos del índice. El dashboard inicial materializa sólo latest y previous; generaciones antiguas se consultan bajo demanda mediante history/compare. El lector mantiene caché de 30 s por URL/credencial, revalida con ETag/Last-Modified y limita entradas. Ante 429 o 403 con cuota agotada, informa `Retry-After`/`X-RateLimit-Reset` y no reintenta inmediatamente. |
+| Criterios de aceptación | Nueva publicación y prune actualizan el índice de forma consistente; índices inválidos se rechazan; ramas históricas sin índice mantienen fallback; historial pagina; dashboard no descarga diez grafos; respuestas se reutilizan y revalidan; rate limits no generan reintentos inmediatos ni exponen tokens. |
+| Pruebas | Añadidas pruebas del índice local, latest en dos solicitudes, paginación, caché/ETag, rate limit y fallback legacy. Ejecución local pendiente. |
+| Evidencia | Cambios de Core, cliente remoto, script de publicación, MCP y plan agrupados en un único commit remoto. UA-VAL-005 permanece intacto. |
+| Estado | Implementación remota incorporada; validación local y revisión QA pendientes. |
+| Revisión QA | Pendiente |
+
+El índice conserva compatibilidad con manifiestos históricos sin `analyzerCommitSha`; ese campo sólo es obligatorio al publicar generaciones nuevas.

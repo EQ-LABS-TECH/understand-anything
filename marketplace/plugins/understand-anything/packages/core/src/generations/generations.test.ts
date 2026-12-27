@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { KnowledgeGraph } from "../types.js";
@@ -78,6 +78,11 @@ describe("graph generations", () => {
     expect(loadLatestGeneration(root)?.manifest.generationId).toBe(second.generationId);
     expect(loadGeneration(root, first.generationId)?.graph.project.gitCommitHash).toBe("commit-1");
     expect(listGenerations(root)).toHaveLength(2);
+    const index = JSON.parse(readFileSync(join(root, ".ua", "generations", "index.json"), "utf-8"));
+    expect(index.version).toBe(1);
+    expect(index.latest.generationId).toBe(second.generationId);
+    expect(index.generations.map((item: { generationId: string }) => item.generationId))
+      .toEqual([second.generationId, first.generationId]);
   });
 
   it("does not collide when edge identity fields contain the legacy delimiter", () => {
@@ -248,6 +253,10 @@ describe("graph generations", () => {
     expect(removed).toContain(second.generationId);
     expect(loadGeneration(root, third.generationId)).not.toBeNull();
     expect(loadLatestGeneration(root)?.manifest.generationId).toBe(third.generationId);
+    const index = JSON.parse(readFileSync(join(root, ".ua", "generations", "index.json"), "utf-8"));
+    expect(index.latest.generationId).toBe(third.generationId);
+    expect(index.generations.map((item: { generationId: string }) => item.generationId))
+      .toEqual([third.generationId]);
   });
 
   it("uses the existing legacy data directory", () => {

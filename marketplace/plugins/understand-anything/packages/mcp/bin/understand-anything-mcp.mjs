@@ -639,24 +639,33 @@ server.registerTool(
   {
     title: "Understand Anything: published graph history",
     description:
-      "List immutable generations stored in a GitHub repository's graph storage branch. " +
-      "Private repositories use UA_GRAPH_READ_TOKEN from the MCP server environment.",
+      "List paginated immutable generation metadata from the compact GitHub storage index. " +
+      "Private repositories use UA_GRAPH_READ_TOKEN; public repositories can also set it to use authenticated quota.",
     inputSchema: z.object({
       repository: z.string().min(3).describe("GitHub repository in owner/name format."),
       branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
+      limit: z.number().int().min(1).max(100).optional().describe("Page size (default: 10)."),
+      before: z.string().optional().describe("Generation ID cursor from the previous page."),
     }),
     annotations: { readOnlyHint: true },
   },
-  async ({ repository, branch }) => {
+  async ({ repository, branch, limit, before }) => {
     try {
       const generations = await listPublishedGenerations(repository, {
         branch,
         token: process.env.UA_GRAPH_READ_TOKEN,
+        limit,
+        before,
       });
       if (generations.length === 0) return textResult("No published graph generations found.");
-      const latest = generations[0]?.generationId;
+      const pageSize = limit ?? 10;
+      const latest = before ? undefined : generations[0]?.generationId;
+      const nextCursor = generations.length === pageSize
+        ? `\n\nNext page cursor (before): ${generations[generations.length - 1].generationId}`
+        : "";
       return textResult([
         `# Published graph history: ${repository}`,
+        `Page size: ${pageSize}`,
         "",
         ...generations.map((item) => [
           `## ${item.generationId}${item.generationId === latest ? " (most recent)" : ""}`,
@@ -666,7 +675,7 @@ server.registerTool(
           `- Analyzer: ${item.analyzerVersion} (${item.analyzerCommitSha?.slice(0, 7) ?? "legacy"}); schema: ${item.schemaVersion}`,
           `- Graph: ${item.nodeCount} nodes, ${item.edgeCount} edges`,
         ].join("\n")),
-      ].join("\n\n"));
+      ].join("\n\n") + nextCursor);
     } catch (err) {
       return errorResult(err.message);
     }
@@ -743,17 +752,22 @@ server.registerTool(
       const key = `${repository}::${branch ?? "ua-graphs"}::${remote.manifest.generationId}`;
       let root = remoteDashboardRoots.get(key);
       if (!root) {
-        const recentGenerations = await listPublishedGenerations(repository, {
-          branch,
-          token: process.env.UA_GRAPH_READ_TOKEN,
-          limit: 10,
-        });
-        const loadedGenerations = await Promise.all(recentGenerations.map((manifest) =>
-          fetchPublishedGeneration(repository, manifest.generationId, {
+        const recentManifests = remote.index
+          ? [...remote.index.generations].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).slice(0, 2)
+          : await listPublishedGenerations(repository, {
             branch,
             token: process.env.UA_GRAPH_READ_TOKEN,
-          }),
-        ));
+            limit: 2,
+          });
+        const previousManifest = recentManifests.find(
+          (manifest) => manifest.generationId !== remote.manifest.generationId,
+        );
+        const previousGeneration = previousManifest
+          ? await fetchPublishedGeneration(repository, previousManifest.generationId, {
+            branch,
+            token: process.env.UA_GRAPH_READ_TOKEN,
+          }, previousManifest)
+          : null;
         root = fs.mkdtempSync(path.join(os.tmpdir(), "ua-remote-dashboard-"));
         const dataDir = path.join(root, ".ua");
         fs.mkdirSync(dataDir, { recursive: true });
@@ -762,9 +776,8 @@ server.registerTool(
           JSON.stringify(remote.graph, null, 2) + "\n",
           "utf8",
         );
-        for (const generation of loadedGenerations) {
-          writeRemoteGenerationSnapshot(dataDir, generation);
-        }
+        writeRemoteGenerationSnapshot(dataDir, remote);
+        if (previousGeneration) writeRemoteGenerationSnapshot(dataDir, previousGeneration);
         if (remote.pointer) {
           fs.writeFileSync(path.join(dataDir, "latest.json"), JSON.stringify(remote.pointer, null, 2), "utf8");
         }
@@ -786,7 +799,7 @@ server.registerTool(
         `- Ref: ${remote.manifest.requestedRef}`,
         `- Commit: ${remote.manifest.commitSha}`,
         `- Generation: ${remote.manifest.generationId}`,
-        "- Snapshot is read-only; refresh the tool to load a newer generation.",
+        "- Snapshot is read-only; it loads at most the latest and previous generation. Use remote history/compare tools for older generations.",
       ].join("\n"));
     } catch (err) {
       return errorResult(err.message);

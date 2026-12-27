@@ -112,6 +112,11 @@ let removed = [];
 try {
   removed = pruneGenerations(projectRoot, retention);
 } catch (error) {
+  try {
+    writeGenerationIndex(projectRoot);
+  } catch (indexError) {
+    throw new AggregateError([error, indexError], "Generation retention failed and the generation index could not be rebuilt");
+  }
   warnings.push(`Generation published, but retention cleanup failed: ${error.message}`);
   process.stderr.write(`Warning: ${warnings[warnings.length - 1]}\n`);
 }

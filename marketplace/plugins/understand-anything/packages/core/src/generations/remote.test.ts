@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { KnowledgeGraph } from "../types.js";
-import type { GenerationManifest, GenerationPointer } from "./index.js";
-import { comparePublishedGenerations, fetchLatestPublishedGraph, listPublishedGenerations } from "./remote.js";
+import type { GenerationIndex, GenerationManifest, GenerationPointer } from "./index.js";
+import { clearRemoteGenerationCache, comparePublishedGenerations, fetchLatestPublishedGraph, listPublishedGenerations } from "./remote.js";
 
 const graph: KnowledgeGraph = {
   version: "1.0.0",
@@ -54,6 +54,7 @@ const manifest: GenerationManifest = {
 };
 
 describe("fetchLatestPublishedGraph", () => {
+  beforeEach(() => clearRemoteGenerationCache());
   it("loads, checksums and validates the latest remote generation", async () => {
     const calls: string[] = [];
     const responses = new Map([
@@ -73,8 +74,70 @@ describe("fetchLatestPublishedGraph", () => {
 
     expect(result.graph).toEqual(graph);
     expect(result.manifest).toEqual(manifest);
-    expect(calls).toHaveLength(3);
-    expect(calls[0]).toContain("ref=ua-graphs");
+    expect(calls).toHaveLength(4);
+    expect(calls[0]).toContain("generations/index.json");
+    expect(calls[1]).toContain("latest.json");
+    expect(calls[1]).toContain("ref=ua-graphs");
+  });
+
+  it("loads the latest generation from the compact index in two requests", async () => {
+    const index: GenerationIndex = { version: 1, latest: pointer, generations: [manifest] };
+    const calls: string[] = [];
+    const fetcher = (async (input: string | URL | Request) => {
+      const url = String(input);
+      calls.push(url);
+      const path = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
+      if (path === "generations/index.json") return new Response(JSON.stringify(index), { status: 200 });
+      if (path === `generations/${generationId}/knowledge-graph.json`) return new Response(graphText, { status: 200 });
+      return new Response("not found", { status: 404 });
+    }) as typeof fetch;
+    const result = await fetchLatestPublishedGraph("owner/repo", { fetcher });
+    expect(result.manifest).toEqual(manifest);
+    expect(result.index).toEqual(index);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("rejects an index whose latest pointer disagrees with its manifest", async () => {
+    const invalidIndex: GenerationIndex = {
+      version: 1,
+      latest: { ...pointer, commitSha: "different-commit" },
+      generations: [manifest],
+    };
+    const fetcher = (async () => new Response(JSON.stringify(invalidIndex), { status: 200 })) as typeof fetch;
+    await expect(fetchLatestPublishedGraph("owner/repo", { fetcher }))
+      .rejects.toThrow(/latest pointer does not match its manifest/i);
+  });
+
+  it("reuses cached responses and revalidates them with ETags", async () => {
+    const index: GenerationIndex = { version: 1, latest: pointer, generations: [manifest] };
+    const calls: Array<{ path: string; etag: string | null }> = [];
+    const fetcher = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      const path = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
+      const etag = new Headers(init?.headers).get("If-None-Match");
+      calls.push({ path, etag });
+      if (etag) return new Response(null, { status: 304 });
+      if (path === "generations/index.json") return new Response(JSON.stringify(index), { status: 200, headers: { ETag: '"index-v1"' } });
+      if (path === `generations/${generationId}/knowledge-graph.json`) return new Response(graphText, { status: 200, headers: { ETag: '"graph-v1"' } });
+      return new Response("not found", { status: 404 });
+    }) as typeof fetch;
+    await fetchLatestPublishedGraph("owner/repo", { fetcher });
+    await fetchLatestPublishedGraph("owner/repo", { fetcher });
+    expect(calls).toHaveLength(2);
+    await fetchLatestPublishedGraph("owner/repo", { fetcher, cacheTtlMs: 0 });
+    expect(calls).toHaveLength(4);
+    expect(calls.slice(2).map((call) => call.etag)).toEqual(['"index-v1"', '"graph-v1"']);
+  });
+
+  it("reports rate-limit reset headers without retrying immediately", async () => {
+    let calls = 0;
+    const fetcher = (async () => {
+      calls += 1;
+      return new Response("rate limited", { status: 429, headers: { "Retry-After": "120", "X-RateLimit-Remaining": "0" } });
+    }) as typeof fetch;
+    await expect(fetchLatestPublishedGraph("owner/repo", { fetcher }))
+      .rejects.toThrow(/rate limit reached.*retry after.*UA_GRAPH_READ_TOKEN/i);
+    expect(calls).toBe(1);
   });
 
   it("sends the caller's token only as an authorization header", async () => {
@@ -91,11 +154,12 @@ describe("fetchLatestPublishedGraph", () => {
 
   it("rejects a latest pointer with a timestamp that differs from its manifest", async () => {
     const responses = [
-      JSON.stringify({ ...pointer, updatedAt: "2026-12-06T00:00:31.000Z" }),
-      JSON.stringify(manifest),
-      graphText,
+      new Response("not found", { status: 404 }),
+      new Response(JSON.stringify({ ...pointer, updatedAt: "2026-12-06T00:00:31.000Z" }), { status: 200 }),
+      new Response(JSON.stringify(manifest), { status: 200 }),
+      new Response(graphText, { status: 200 }),
     ];
-    const fetcher = (async () => new Response(responses.shift() ?? "", { status: 200 })) as typeof fetch;
+    const fetcher = (async () => responses.shift() ?? new Response("", { status: 404 })) as typeof fetch;
 
     await expect(fetchLatestPublishedGraph("owner/repo", { fetcher }))
       .rejects.toThrow(/pointer provenance does not match/);
@@ -103,11 +167,12 @@ describe("fetchLatestPublishedGraph", () => {
 
   it("rejects a remote manifest with a different graph schema version", async () => {
     const responses = [
-      JSON.stringify(pointer),
-      JSON.stringify({ ...manifest, schemaVersion: "2.0.0" }),
-      graphText,
+      new Response("not found", { status: 404 }),
+      new Response(JSON.stringify(pointer), { status: 200 }),
+      new Response(JSON.stringify({ ...manifest, schemaVersion: "2.0.0" }), { status: 200 }),
+      new Response(graphText, { status: 200 }),
     ];
-    const fetcher = (async () => new Response(responses.shift() ?? "", { status: 200 })) as typeof fetch;
+    const fetcher = (async () => responses.shift() ?? new Response("", { status: 404 })) as typeof fetch;
 
     await expect(fetchLatestPublishedGraph("owner/repo", { fetcher }))
       .rejects.toThrow(/schema version does not match/);
@@ -115,11 +180,12 @@ describe("fetchLatestPublishedGraph", () => {
 
   it("rejects a graph whose checksum does not match the manifest", async () => {
     const responses = [
-      JSON.stringify(pointer),
-      JSON.stringify({ ...manifest, graphSha256: "0".repeat(64) }),
-      graphText,
+      new Response("not found", { status: 404 }),
+      new Response(JSON.stringify(pointer), { status: 200 }),
+      new Response(JSON.stringify({ ...manifest, graphSha256: "0".repeat(64) }), { status: 200 }),
+      new Response(graphText, { status: 200 }),
     ];
-    const fetcher = (async () => new Response(responses.shift() ?? "", { status: 200 })) as typeof fetch;
+    const fetcher = (async () => responses.shift() ?? new Response("", { status: 404 })) as typeof fetch;
 
     await expect(fetchLatestPublishedGraph("owner/repo", { fetcher }))
       .rejects.toThrow(/checksum mismatch/);
@@ -142,6 +208,27 @@ describe("fetchLatestPublishedGraph", () => {
 
     const result = await listPublishedGenerations("owner/repo", { fetcher });
     expect(result).toEqual([manifest]);
+  });
+
+  it("paginates indexed history without additional manifest requests", async () => {
+    const olderId = "2026-12-05T00-00-30-000Z-123456abcdef";
+    const older: GenerationManifest = {
+      ...manifest,
+      generationId: olderId,
+      commitSha: "older",
+      completedAt: "2026-12-05T00:00:30.000Z",
+    };
+    const index: GenerationIndex = { version: 1, latest: pointer, generations: [manifest, older] };
+    let calls = 0;
+    const fetcher = (async () => {
+      calls += 1;
+      return new Response(JSON.stringify(index), { status: 200 });
+    }) as typeof fetch;
+    const first = await listPublishedGenerations("owner/repo", { fetcher, limit: 1 });
+    const second = await listPublishedGenerations("owner/repo", { fetcher, limit: 1, before: first[0].generationId });
+    expect(first).toEqual([manifest]);
+    expect(second).toEqual([older]);
+    expect(calls).toBe(1);
   });
 
   it("compares two remote generations", async () => {

@@ -140,6 +140,8 @@ export {
   listGenerations,
   compareGenerations,
   pruneGenerations,
+  writeGenerationIndex,
+  type GenerationIndex,
   type GenerationProvenance,
   type GenerationManifest,
   type GenerationPointer,

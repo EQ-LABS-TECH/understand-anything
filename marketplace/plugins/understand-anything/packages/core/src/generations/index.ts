@@ -18,6 +18,7 @@ import { resolveUaPath } from "../persistence/index.js";
 
 const GENERATIONS_DIR = "generations";
 const LATEST_FILE = "latest.json";
+const INDEX_FILE = "index.json";
 const DEFAULT_RETENTION = 50;
 
 export interface GenerationProvenance {
@@ -46,6 +47,12 @@ export interface GenerationPointer {
   generationId: string;
   commitSha: string;
   updatedAt: string;
+}
+
+export interface GenerationIndex {
+  version: 1;
+  latest: GenerationPointer | null;
+  generations: GenerationManifest[];
 }
 
 export interface GenerationDiff {
@@ -150,7 +157,22 @@ export function publishGeneration(
       commitSha: provenance.commitSha,
       updatedAt: provenance.completedAt,
     };
-    atomicJson(resolveUaPath(projectRoot, LATEST_FILE), pointer);
+    const latestPath = resolveUaPath(projectRoot, LATEST_FILE);
+    const previousPointer = loadLatestGeneration(projectRoot)
+      ? JSON.parse(readFileSync(latestPath, "utf-8")) as GenerationPointer
+      : null;
+    writeGenerationIndex(projectRoot, pointer);
+    try {
+      atomicJson(latestPath, pointer);
+    } catch (error) {
+      rmSync(destination, { recursive: true, force: true });
+      try {
+        writeGenerationIndex(projectRoot, previousPointer);
+      } catch (indexError) {
+        throw new AggregateError([error, indexError], "Failed to restore generation index after latest pointer update failed");
+      }
+      throw error;
+    }
     return manifest;
   } catch (error) {
     // An incomplete generation is not addressable through latest.
@@ -223,6 +245,30 @@ export function listGenerations(projectRoot: string): GenerationManifest[] {
     .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
 }
 
+export function writeGenerationIndex(
+  projectRoot: string,
+  latestOverride?: GenerationPointer | null,
+): GenerationIndex {
+  const root = generationsPath(projectRoot);
+  mkdirSync(root, { recursive: true });
+  const latest = latestOverride === undefined
+    ? loadLatestGeneration(projectRoot)
+      ? JSON.parse(readFileSync(resolveUaPath(projectRoot, LATEST_FILE), "utf-8")) as GenerationPointer
+      : null
+    : latestOverride;
+  const generations = listGenerations(projectRoot);
+  if (!latest && generations.length > 0) {
+    throw new Error("Cannot write generation index without a latest pointer");
+  }
+  const index: GenerationIndex = {
+    version: 1,
+    latest,
+    generations,
+  };
+  atomicJson(resolveUaPath(projectRoot, GENERATIONS_DIR, INDEX_FILE), index);
+  return index;
+}
+
 function keyed<T>(items: T[], key: (item: T) => string): Map<string, string> {
   const groups = new Map<string, string[]>();
   for (const item of items) {
@@ -293,5 +339,6 @@ export function pruneGenerations(projectRoot: string, keep = DEFAULT_RETENTION):
     rmSync(resolveUaPath(projectRoot, GENERATIONS_DIR, item.generationId), { recursive: true, force: true });
     removed.push(item.generationId);
   }
+  writeGenerationIndex(projectRoot);
   return removed;
 }
