@@ -17,6 +17,12 @@ describe("generateStarterIgnoreFile", () => {
     rmSync(testDir, { recursive: true, force: true });
   });
 
+  it("preserves escaped trailing spaces from .gitignore", () => {
+    writeFileSync(join(testDir, ".gitignore"), "foo\\ \n", "utf-8");
+    const content = generateStarterIgnoreFile(testDir);
+    expect(content).toContain("# foo\\ ");
+  });
+
   it("includes a header comment explaining the file", () => {
     const content = generateStarterIgnoreFile(testDir);
     expect(content).toContain(".understandignore");
