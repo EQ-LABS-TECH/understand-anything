@@ -39,7 +39,8 @@ Identifica nombres mencionados en el texto que no tengan su propia página wiki 
 
 Identifica afirmaciones concretas, decisiones arquitectónicas o ideas clave. Crea nodos claim.
 
-- id: claim:{nombre-articulo}:{slug-breve}.
+- sourceArticleId: ID exacto del artículo del que se extrajo la afirmación.
+- id: claim:{sourceArticleId}:{slug-breve}; nunca uses el título del artículo como identidad.
 - type: claim.
 - name: título breve de la afirmación.
 - summary: la afirmación en una o dos frases.
@@ -85,7 +86,7 @@ Escribe un JSON válido en $INTERMEDIATE_DIR/analysis-batch-$BATCH_NUM.json:
 {
   "nodes": [
     { "id": "entity:...", "type": "entity", "name": "...", "summary": "...", "tags": ["entity"], "complexity": "simple" },
-    { "id": "claim:...", "type": "claim", "name": "...", "summary": "...", "tags": ["claim"], "complexity": "simple" }
+    { "id": "claim:article:concepts/example:decision-slug", "sourceArticleId": "article:concepts/example", "type": "claim", "name": "...", "summary": "...", "tags": ["claim"], "complexity": "simple" }
   ],
   "edges": [
     { "source": "...", "target": "...", "type": "builds_on", "direction": "forward", "weight": 0.8, "description": "..." }
