@@ -409,7 +409,7 @@ def build_name_to_stem_map(wiki_root: Path) -> dict[str, str]:
 
         # NUL-prefixed keys preserve exact-case lookup without colliding with
         # the normalized keys used by existing callers.
-        name_map[f"\\0{stem}"] = stem
+        name_map[f"@exact:{stem}"] = stem
         full_path_candidates.setdefault(stem.casefold(), set()).add(stem)
         basename_candidates.setdefault(basename.casefold(), set()).add(stem)
 
@@ -448,7 +448,7 @@ def resolve_wikilink(
         return candidate
 
     for key in exact_keys:
-        resolved = resolve(name_map.get(f"\\0{key}"))
+        resolved = resolve(name_map.get(f"@exact:{key}"))
         if resolved:
             return resolved
 
@@ -465,7 +465,7 @@ def resolve_wikilink(
         candidates = {
             stored_stem
             for stored_key, stored_stem in name_map.items()
-            if not stored_key.startswith("\\0") and stored_key.endswith("/" + key)
+            if not stored_key.startswith("@exact:") and stored_key.endswith("/" + key)
         }
         if len(candidates) == 1:
             resolved = resolve(next(iter(candidates)))
