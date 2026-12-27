@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { FrameworkRegistry } from "../languages/framework-registry.js";
 import { djangoConfig } from "../languages/frameworks/django.js";
 import { reactConfig } from "../languages/frameworks/react.js";
+import { expressConfig } from "../languages/frameworks/express.js";
+import { nextjsConfig } from "../languages/frameworks/nextjs.js";
 
 describe("FrameworkRegistry", () => {
   it("registers and retrieves a framework config by id", () => {
@@ -44,6 +46,24 @@ describe("FrameworkRegistry", () => {
       });
       expect(detected).toHaveLength(1);
       expect(detected[0].id).toBe("react");
+    });
+
+    it("detects Express when package.json has whitespace before dependency colons", () => {
+      const registry = new FrameworkRegistry();
+      registry.register(expressConfig);
+      const detected = registry.detectFrameworks({
+        "package.json": '{"dependencies":{"express" : "^5.0.0"}}',
+      });
+      expect(detected.map((framework) => framework.id)).toEqual(["express"]);
+    });
+
+    it("detects Next.js from devDependencies with whitespace before the colon", () => {
+      const registry = new FrameworkRegistry();
+      registry.register(nextjsConfig);
+      const detected = registry.detectFrameworks({
+        "package.json": '{"devDependencies":{"next" : "^15.0.0"}}',
+      });
+      expect(detected.map((framework) => framework.id)).toEqual(["nextjs"]);
     });
 
     it("detection is case-insensitive", () => {
