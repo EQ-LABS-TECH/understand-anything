@@ -93,7 +93,7 @@ test("rejects malformed optional diff assets", async () => {
 
   await assert.rejects(
     prepareDemoData(distDir),
-    /diff-overlay.json must contain an array field: changedNodeIds/,
+    /diff-overlay.json must contain an array of string IDs: changedNodeIds/,
   );
 });
 
@@ -143,5 +143,16 @@ test("rejects non-string IDs in optional diff assets", async () => {
   await assert.rejects(
     prepareDemoData(distDir),
     /diff-overlay\.json must contain an array of string IDs: changedNodeIds/,
+  );
+});
+
+
+test("rejects a present diff asset whose JSON root is null", async () => {
+  const distDir = await createDist();
+  await writeFile(path.join(distDir, "diff-overlay.json"), "null");
+
+  await assert.rejects(
+    prepareDemoData(distDir),
+    /diff-overlay\.json must contain a JSON object/,
   );
 });
