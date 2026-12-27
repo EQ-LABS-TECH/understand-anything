@@ -193,7 +193,7 @@ Las siguientes invariantes deben cumplirse en todos los escenarios y para todas 
 
 La validación debe cubrir:
 
-- Los 34 escenarios de las secciones 4.1 a 4.5.
+- Los 34 escenarios de las secciones 4.1 a 4.5 y los 10 escenarios A1–A10 de la sección 4.6 (44 escenarios en total).
 - Las 10 invariantes de la sección 5.
 - La repetición de la matriz con categorías distintas de CODE, al menos DATA e INFRA.
 - La comparación del conjunto de IDs de nodos y relaciones con el resultado esperado para cada configuración.
