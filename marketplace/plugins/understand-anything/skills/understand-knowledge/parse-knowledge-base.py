@@ -181,7 +181,6 @@ def mask_markdown_nonsemantic(text: str) -> str:
                 offset += len(line)
                 continue
 
-        # Mask HTML comments only outside fenced code blocks.
         cursor = 0
         while cursor < len(content):
             if in_comment:
@@ -193,50 +192,48 @@ def mask_markdown_nonsemantic(text: str) -> str:
                     mask_range(offset + cursor, offset + close + 3)
                     cursor = close + 3
                     in_comment = False
-            else:
-                start_comment = content.find("<!--", cursor)
-                if start_comment < 0:
-                    break
-                close = content.find("-->", start_comment + 4)
+                continue
+
+            if content.startswith("<!--", cursor):
+                close = content.find("-->", cursor + 4)
                 if close < 0:
-                    mask_range(offset + start_comment, offset + len(content))
+                    mask_range(offset + cursor, offset + len(content))
                     in_comment = True
                     cursor = len(content)
                 else:
-                    mask_range(offset + start_comment, offset + close + 3)
+                    mask_range(offset + cursor, offset + close + 3)
                     cursor = close + 3
+                continue
+
+            if content[cursor] == "\x60":
+                run_end = cursor
+                while run_end < len(content) and content[run_end] == "\x60":
+                    run_end += 1
+                run_length = run_end - cursor
+                marker = "\x60" * run_length
+                search = run_end
+                closing_start = -1
+                while search < len(content):
+                    candidate = content.find(marker, search)
+                    if candidate < 0:
+                        break
+                    before = candidate > 0 and content[candidate - 1] == "\x60"
+                    after_index = candidate + run_length
+                    after = after_index < len(content) and content[after_index] == "\x60"
+                    if not before and not after:
+                        closing_start = candidate
+                        break
+                    search = candidate + run_length
+                if closing_start >= 0:
+                    mask_range(offset + cursor, offset + closing_start + run_length)
+                    cursor = closing_start + run_length
+                else:
+                    cursor = run_end
+                continue
+
+            cursor += 1
 
         offset += len(line)
-
-    # Mask inline code spans using matching delimiter-run lengths.
-    masked_chars = "".join(chars)
-    cursor = 0
-    while cursor < len(chars):
-        if chars[cursor] != "\x60":
-            cursor += 1
-            continue
-        run_end = cursor
-        while run_end < len(chars) and chars[run_end] == "\x60":
-            run_end += 1
-        run_length = run_end - cursor
-        search = run_end
-        closing_start = -1
-        while search < len(chars):
-            candidate = masked_chars.find("\x60" * run_length, search)
-            if candidate < 0:
-                break
-            before = candidate > 0 and masked_chars[candidate - 1] == "\x60"
-            after_index = candidate + run_length
-            after = after_index < len(chars) and masked_chars[after_index] == "\x60"
-            if not before and not after:
-                closing_start = candidate
-                break
-            search = candidate + run_length
-        if closing_start >= 0:
-            mask_range(cursor, closing_start + run_length)
-            cursor = closing_start + run_length
-        else:
-            cursor = run_end
 
     return "".join(chars)
 
