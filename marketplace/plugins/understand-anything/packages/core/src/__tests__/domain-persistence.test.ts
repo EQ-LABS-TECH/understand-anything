@@ -54,6 +54,16 @@ describe("domain graph persistence", () => {
     expect(loaded).toBeNull();
   });
 
+  it("rejects an invalid candidate without replacing the last valid domain graph", () => {
+    saveDomainGraph(testRoot, domainGraph);
+    const invalidGraph = { ...domainGraph, project: null };
+
+    expect(() => saveDomainGraph(testRoot, invalidGraph as unknown as KnowledgeGraph))
+      .toThrow(/Cannot save invalid domain graph/);
+    expect(loadDomainGraph(testRoot)).toEqual(domainGraph);
+  });
+
+
   it("saves to domain-graph.json, not knowledge-graph.json", () => {
     saveDomainGraph(testRoot, domainGraph);
     const domainPath = join(testRoot, ".ua", "domain-graph.json");
