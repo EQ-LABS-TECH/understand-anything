@@ -115,6 +115,18 @@ class TestPortablePathSerialization(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_gitignore_preserves_escaped_trailing_spaces(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-domain-escaped-space-")).resolve()
+        try:
+            (root / ".gitignore").write_text("foo\\\\ \\n", encoding="utf-8")
+            (root / "foo ").write_text("", encoding="utf-8")
+            (root / "foo").write_text("", encoding="utf-8")
+            paths = edc.scan_file_tree(root, edc.parse_gitignore(root))
+            self.assertNotIn("foo ", paths)
+            self.assertIn("foo", paths)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_gitignore_loads_nested_rules(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="ua-domain-nested-ignore-")).resolve()
         try:
