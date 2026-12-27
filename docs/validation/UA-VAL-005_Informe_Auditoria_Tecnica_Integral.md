@@ -152,7 +152,6 @@ La tabla recoge una selección de remediaciones prioritarias; no sustituye el in
 | P2 | IDs de tokens Figma colisionan al normalizar nombres | Generar IDs estables desde la clave publicada de Figma y probar nombres multilingües/colisiones |
 | P2 | #471 — Metadatos cualificados no validados en Core y Skill | Ambos campos se validan como strings opcionales en los dos límites y tienen pruebas negativas |
 | P3 | #473 — El índice de ingeniería omite UA-VAL-004 | `docs/engineering/README.md` enlaza todos los informes de validación publicados |
-
 | P2 | Contenedores de carpetas pueden generar IDs duplicados al colisionar con el bucket `~` | Separar el espacio de nombres del bucket raíz y probar carpetas llamadas `~` junto con nodos sin `filePath` |
 | P2 | Planes e índices documentales desactualizados | Estados y referencias contrastados con implementación actual |
 | P2 | CI carece de auditoría explícita de vulnerabilidades | Escaneo integrado, política de excepciones y evidencia en CI |
