@@ -202,7 +202,7 @@ def merge(root: Path) -> dict:
             if node_type == "claim":
                 source_article_id = node.pop("sourceArticleId", None)
                 claim_name = node.get("name", "")
-                if source_article_id not in article_ids or not isinstance(claim_name, str) or not claim_name.strip():
+                if not isinstance(source_article_id, str) or source_article_id not in article_ids or not isinstance(claim_name, str) or not claim_name.strip():
                     print(
                         f"[merge] Warning: Skipping claim {original_node_id!r}: sourceArticleId must reference an existing article and name must be non-empty.",
                         file=sys.stderr,
