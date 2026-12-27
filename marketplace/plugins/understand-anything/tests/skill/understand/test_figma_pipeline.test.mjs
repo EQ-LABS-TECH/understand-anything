@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe("Figma analysis batch validation", () => {
   it("accepts optional arrays with valid object entries", () => {
-    expect(isValidAnalysisBatch({})).toBe(true);
+    expect(isValidAnalysisBatch({})).toBe(false);
     expect(isValidAnalysisBatch({ nodes: [{ id: "screen:1", summary: "Home" }] })).toBe(true);
     expect(isValidAnalysisBatch({
       edges: [{ source: "screen:1", target: "component:1", type: "uses" }],
@@ -39,7 +39,10 @@ describe("Figma analysis batch validation", () => {
     expect(isValidAnalysisBatch({ nodes: {} })).toBe(false);
     expect(isValidAnalysisBatch({ nodes: [null] })).toBe(false);
     expect(isValidAnalysisBatch({ nodes: [{}] })).toBe(false);
+    expect(isValidAnalysisBatch({ nodes: [{ id: "" }] })).toBe(false);
     expect(isValidAnalysisBatch({ edges: "invalid" })).toBe(false);
+    expect(isValidAnalysisBatch({ edges: [{ source: "", target: "b", type: "uses" }] })).toBe(false);
+    expect(isValidAnalysisBatch({ edges: [{ source: "a", target: "b", type: "" }] })).toBe(false);
     expect(isValidAnalysisBatch({ edges: [{ source: "a" }] })).toBe(false);
   });
 
