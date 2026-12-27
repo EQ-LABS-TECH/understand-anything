@@ -132,3 +132,5 @@ Los manifiestos de migración, listas de verificación de ramas y registros de c
 - [UA-VAL-001 — Informe de auditoría de evidencia de código fuente](../validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md)
 - [UA-VAL-002 — Informe de benchmark de Understand Anything en PR 587](../validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md)
 - [UA-VAL-003 — Registro de compatibilidad de plataformas de IA](../validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md)
+- [UA-VAL-004 — Informe de diagnóstico de build en Windows con esbuild](../validation/UA-VAL-004_Informe_Diagnostico_Build_Windows_Esbuild.md)
+- [UA-VAL-005 — Informe de auditoría técnica integral del repositorio](../validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md)
