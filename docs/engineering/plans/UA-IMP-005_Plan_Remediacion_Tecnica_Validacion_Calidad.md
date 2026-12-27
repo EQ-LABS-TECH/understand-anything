@@ -656,3 +656,23 @@ La validación estática del esquema no ejecuta el Dashboard ni sustituye la pru
 | Revisión QA | Pendiente |
 
 Esta corrección afecta únicamente el texto de ejemplo de la plantilla. No modifica compatibilidad, engines ni configuración de Node del proyecto.
+
+
+### 6.21. Coherencia de runtime, requisitos de instalación e índice de validación (#8, #408 y #473)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-008-408-473 |
+| Hallazgos de origen | #8 — cinco documentos mantienen seis declaraciones Node.js `>=22` frente a los manifiestos `>=26`; #408 — la guía de instalación presenta pnpm como requisito de ejecución; #473 — el índice de ingeniería omite UA-VAL-004 y UA-VAL-005. |
+| Prioridad original | #8: P3; #408: P4; #473: P3. |
+| Componente | `marketplace/plugins/understand-anything/docs/development/README.md`, `docs/installation/README.md`, `skills/repository-guide/SKILL.md`, `skills/understand-figma/SKILL.md`, `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` y `docs/engineering/README.md`. |
+| Vigencia | Confirmada en el tip de trabajo: las guías indicaban Node 22 o pnpm como requisito de ejecución; los manifiestos del workspace y paquetes exigen Node `>=26` y fijan pnpm `12.30.1` para desarrollo. El índice de ingeniería solo enlazaba UA-VAL-001 a UA-VAL-003, mientras el índice de validación ya incluía UA-VAL-004 y UA-VAL-005. |
+| Causa raíz | La documentación de desarrollo, instalación, Skills y arquitectura no se actualizó al elevar el mínimo de runtime; además, la guía de instalación mezclaba el gestor de paquetes del workspace con los requisitos del artefacto distribuido y el índice de ingeniería no se sincronizó con el catálogo de validación. |
+| Solución implementada | Alinear a Node.js `>=26` las declaraciones de las cuatro guías del plugin y las dos referencias de Core en UA-ARC-005. Separar en la guía de instalación Node como requisito de ejecución y pnpm `12.30.1` como herramienta de desarrollo/build. En la Skill de Figma, aclarar que pnpm solo interviene si Core necesita compilarse desde el workspace. Añadir al índice de ingeniería los enlaces canónicos UA-VAL-004 y UA-VAL-005. Se conserva el mínimo Node `>=22.14.0` del script de staging porque es una comprobación específica de esa herramienta, no el contrato de runtime de los paquetes. |
+| Criterios de aceptación | Ninguna guía operativa afirma que Node 22 sea suficiente para los paquetes; pnpm no aparece como requisito de ejecución de una instalación distribuida; el requisito de desarrollo conserva el pin `12.30.1`; la documentación distingue el mínimo específico del staging; el índice de ingeniería enlaza UA-VAL-001 a UA-VAL-005 con rutas existentes y títulos canónicos. |
+| Pruebas | Inspección estática de las cinco declaraciones documentales, cotejo con `engines.node` y `packageManager` de los manifiestos raíz/plugin y verificación de existencia de los destinos de UA-VAL-004/005. Lint Markdown y comprobación de enlaces pendientes tras sincronizar. |
+| Evidencia | Cambios documentales incorporados en esta rama. Ejecución local de Markdownlint, comprobación de enlaces y `git diff --check` pendientes. |
+| Estado | En validación; cambios documentales incorporados, validación local pendiente. |
+| Revisión QA | Pendiente |
+
+La corrección documental no cambia los manifiestos, el runtime ni el script de staging. La comprobación local debe confirmar que las referencias relativas del índice resuelven a archivos existentes. No se declara la remediación validada hasta completar las verificaciones locales y la revisión independiente de QA.
