@@ -181,7 +181,7 @@ function normalizeLayerPathPrefix(value: unknown): string | null {
   if (typeof value !== "string") return null;
   let normalized = value.trim().replace(/\\/g, "/").replace(/^\.\//, "");
   normalized = normalized.replace(/\/+$/, "");
-  if (!normalized || normalized.startsWith("/")) return null;
+  if (!normalized || normalized.startsWith("/") || /^[A-Za-z]:\//.test(normalized)) return null;
   const segments = normalized.split("/");
   if (segments.some((segment) => !segment || segment === "." || segment === "..")) return null;
   return segments.join("/");
