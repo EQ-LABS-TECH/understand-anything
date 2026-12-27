@@ -209,6 +209,17 @@ describe("PluginRegistry", () => {
     expect(registry.getLanguageForFile("unknown.xyz")).toBeNull();
   });
 
+  it("extractCallGraph returns null when parser analysis fails", () => {
+    const registry = new PluginRegistry();
+    const plugin = createMockPlugin("failing-plugin", ["typescript"]);
+    plugin.extractCallGraph = () => {
+      throw new Error("Tree-sitter parse contains syntax errors");
+    };
+    registry.register(plugin);
+
+    expect(registry.extractCallGraph("src/broken.ts", "class Broken {")).toBeNull();
+  });
+
   it("resolveImports delegates to correct plugin", () => {
     const registry = new PluginRegistry();
     const plugin = createMockPlugin("ts-plugin", ["typescript"]);
