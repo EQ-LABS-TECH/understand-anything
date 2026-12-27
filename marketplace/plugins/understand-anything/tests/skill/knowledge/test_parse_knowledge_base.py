@@ -14,7 +14,7 @@ import shutil
 import sys
 import tempfile
 import unittest
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 
@@ -243,6 +243,69 @@ class TestSymlinkBoundaries(unittest.TestCase):
             self.assertFalse(pkb.detect_format(self.tmp)["detected"])
         finally:
             shutil.rmtree(external_dir, ignore_errors=True)
+
+
+class TestMarkdownSemanticExtraction(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="ua-pkb-markdown-"))
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_wikilinks_ignore_fenced_inline_and_html_comment_content(self) -> None:
+        text = (
+            "Visible [[Keep]]\n"
+            "```markdown\n[[Fenced]]\n## Hidden fence\n```\n"
+            "~~~text\n[[Tilde]]\n## Hidden tilde\n~~~\n"
+            "Inline `[[Inline]]` and <!-- [[Comment]] -->\n"
+        )
+        self.assertEqual([item["target"] for item in pkb.extract_wikilinks(text)], ["Keep"])
+
+    def test_headings_ignore_fenced_and_commented_content(self) -> None:
+        text = (
+            "# Visible\n"
+            "```md\n## Hidden fence\n```\n"
+            "<!--\n## Hidden comment\n-->\n"
+            "## Also visible\n"
+        )
+        self.assertEqual(
+            [(item["level"], item["text"]) for item in pkb.extract_headings(text)],
+            [(1, "Visible"), (2, "Also visible")],
+        )
+
+    def test_index_ignores_fake_categories_and_links_in_examples(self) -> None:
+        index = self.tmp / "index.md"
+        index.write_text(
+            "## Concepts\n- [[Real Page]]\n"
+            "```markdown\n## Fake category\n- [[Fake Page]]\n```\n"
+            "`[[Inline Page]]`\n<!-- ## Hidden comment\n[[Comment Page]] -->\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            pkb.parse_index(index, self.tmp),
+            [{"name": "Concepts", "articles": ["Real Page"]}],
+        )
+
+    def test_ambiguous_suffix_does_not_resolve_arbitrarily(self) -> None:
+        name_map = {
+            "concepts/index": "concepts/index",
+            "projects/index": "projects/index",
+        }
+        node_ids = {"article:concepts/index", "article:projects/index"}
+        self.assertIsNone(pkb.resolve_wikilink("Index", name_map, node_ids))
+        self.assertEqual(
+            pkb.resolve_wikilink("concepts/Index", name_map, node_ids),
+            "article:concepts/index",
+        )
+
+    def test_posix_relative_path_normalizes_windows_separators(self) -> None:
+        self.assertEqual(
+            pkb.posix_relative_path(
+                PureWindowsPath(r"C:\wiki\raw\references\policy.pdf"),
+                PureWindowsPath(r"C:\wiki"),
+            ),
+            "raw/references/policy.pdf",
+        )
 
 
 if __name__ == "__main__":
