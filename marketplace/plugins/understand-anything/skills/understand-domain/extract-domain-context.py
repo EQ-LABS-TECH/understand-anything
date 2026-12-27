@@ -44,6 +44,11 @@ def is_safe_file(path: Path, root: Path) -> bool:
     except (OSError, ValueError):
         return False
 
+
+def posix_relative_path(path: Path, root: Path) -> str:
+    """Return a root-relative path with stable POSIX separators on every OS."""
+    return path.relative_to(root).as_posix()
+
 # ── Configuration ──────────────────────────────────────────────────────────
 
 MAX_FILE_TREE_DEPTH = 6
@@ -196,7 +201,7 @@ def scan_file_tree(
             # Skip symlinks to avoid infinite loops
             if entry.is_symlink():
                 continue
-            rel = str(entry.relative_to(root))
+            rel = posix_relative_path(entry, root)
             if entry.is_dir():
                 if entry.name in SKIP_DIRS:
                     continue
