@@ -314,6 +314,18 @@ class TestMarkdownSemanticExtraction(unittest.TestCase):
         self.assertEqual(source["filePath"], "raw/references/security/policy.pdf")
         self.assertEqual(article["filePath"], "article.md")
 
+    def test_clear_analysis_batches_removes_only_previous_batch_files(self) -> None:
+        intermediate = self.tmp / ".ua" / "intermediate"
+        intermediate.mkdir(parents=True)
+        (intermediate / "analysis-batch-1.json").write_text("{}", encoding="utf-8")
+        (intermediate / "analysis-batch-old.json").write_text("{}", encoding="utf-8")
+        (intermediate / "scan-manifest.json").write_text("{}", encoding="utf-8")
+        (intermediate / "notes.txt").write_text("keep", encoding="utf-8")
+        self.assertEqual(pkb.clear_analysis_batches(intermediate), 2)
+        self.assertTrue((intermediate / "scan-manifest.json").is_file())
+        self.assertTrue((intermediate / "notes.txt").is_file())
+        self.assertEqual(list(intermediate.glob("analysis-batch-*.json")), [])
+
     def test_posix_relative_path_normalizes_windows_separators(self) -> None:
         self.assertEqual(
             pkb.posix_relative_path(
@@ -322,6 +334,24 @@ class TestMarkdownSemanticExtraction(unittest.TestCase):
             ),
             "raw/references/policy.pdf",
         )
+
+
+class TestAnalysisBatchValidation(unittest.TestCase):
+    def test_rejects_non_object_roots_and_malformed_collections(self) -> None:
+        self.assertFalse(mkg.is_valid_analysis_batch(None))
+        self.assertFalse(mkg.is_valid_analysis_batch([]))
+        self.assertFalse(mkg.is_valid_analysis_batch({"nodes": {}}))
+        self.assertFalse(mkg.is_valid_analysis_batch({"nodes": [None]}))
+        self.assertFalse(mkg.is_valid_analysis_batch({"nodes": [{}]}))
+        self.assertFalse(mkg.is_valid_analysis_batch({"edges": "invalid"}))
+        self.assertFalse(mkg.is_valid_analysis_batch({"edges": [{"source": "a"}]}))
+
+    def test_accepts_empty_and_valid_batches(self) -> None:
+        self.assertTrue(mkg.is_valid_analysis_batch({}))
+        self.assertTrue(mkg.is_valid_analysis_batch({
+            "nodes": [{"id": "entity:customer", "type": "entity"}],
+            "edges": [{"source": "entity:customer", "target": "claim:uses", "type": "related"}],
+        }))
 
 
 if __name__ == "__main__":
