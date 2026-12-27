@@ -233,13 +233,6 @@ export class TreeSitterPlugin implements AnalyzerPlugin {
     return parser;
   }
 
-  // Fresh object AND fresh arrays on every call — a shared static would leak
-  // the same array instances to every caller, so one caller mutating its
-  // result would corrupt everyone else's.
-  private static emptyStructure(): StructuralAnalysis {
-    return { functions: [], classes: [], imports: [], exports: [] };
-  }
-
   analyzeFile(
     filePath: string,
     content: string,
