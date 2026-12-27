@@ -785,12 +785,12 @@ describe("GraphBuilder", () => {
     builder.addNonCodeFileWithAnalysis("schema.sql", {
       nodeType: "file",
       ...fileMeta,
-      services: [{ name: "first-service" }],
+      services: [{ name: "first-service", ports: [] }],
     });
     builder.addNonCodeFileWithAnalysis("schema.sql", {
       nodeType: "file",
       ...fileMeta,
-      services: [{ name: "second-service" }],
+      services: [{ name: "second-service", ports: [] }],
     });
 
     const graph = builder.build();
