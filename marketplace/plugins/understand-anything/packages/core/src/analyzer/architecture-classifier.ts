@@ -300,6 +300,22 @@ export function classifyArchitectureNodes<T extends object>(
       }
     }
 
+    const inferred = inferFromEvidence(node);
+    if (inferred.category !== "unknown") {
+      const result = {
+        ...node,
+        architectureCategory: inferred.category,
+        classificationSource: "semantic" satisfies ClassificationSource,
+        classificationConfidence: inferred.confidence,
+        classificationReason: inferred.reason,
+        ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+      };
+      classified.set(id, result);
+      return result;
+    }
+
+    // Repository conventions are fallback evidence; they cannot override a
+    // category already established by the node's semantic responsibility.
     const repositoryRule = repositoryRules.find((rule) => matchesRepositoryRule(rule, node));
     if (repositoryRule) {
       const result = applyRepositoryRule(node, repositoryRule);
@@ -307,11 +323,10 @@ export function classifyArchitectureNodes<T extends object>(
       return result;
     }
 
-    const inferred = inferFromEvidence(node);
     const result = {
       ...node,
-      architectureCategory: inferred.category,
-      classificationSource: inferred.category === "unknown" ? "unknown" : "semantic",
+      architectureCategory: "unknown" satisfies ArchitectureCategory,
+      classificationSource: "unknown" satisfies ClassificationSource,
       classificationConfidence: inferred.confidence,
       classificationReason: inferred.reason,
       ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
