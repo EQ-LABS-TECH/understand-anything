@@ -89,7 +89,7 @@ async function main() {
   registry.register(tsPlugin);
   registerAllParsers(registry);
 
-  const structuralFingerprintLanguages = new Set(tsConfigs.map(config => config.id));
+  const structuralFingerprintLanguages = new Set(tsPlugin.getLoadedLanguages());
   const store = buildFingerprintStore(projectRoot, filePaths, registry, gitCommitHash, {
     structuralFingerprintLanguages,
   });
