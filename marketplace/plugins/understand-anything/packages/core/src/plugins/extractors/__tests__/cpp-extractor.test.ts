@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { createRequire } from "node:module";
 import { CppExtractor } from "../cpp-extractor.js";
+import { GraphBuilder } from "../../../analyzer/graph-builder.js";
 
 const require = createRequire(import.meta.url);
 
@@ -40,6 +41,45 @@ void run() {}
     expect(extractor.extractStructure(root).functions.map(fn => [fn.name, fn.owner])).toEqual([
       ["run", "A"], ["run", "B"], ["run", ""],
     ]);
+    tree.delete();
+    parser.delete();
+  });
+
+  it("builds class containment for inline and out-of-class method definitions", () => {
+    const { tree, parser, root } = parse(`
+class Server {
+public:
+    void start() {}
+    void stop();
+};
+void Server::stop() {}
+`);
+    expect(root.hasError).toBe(false);
+    const analysis = extractor.extractStructure(root);
+    const builder = new GraphBuilder("cpp-project", "abc123");
+    builder.addFileWithAnalysis("src/server.cpp", analysis, {
+      summary: "Server",
+      tags: [],
+      complexity: "simple",
+      fileSummary: "Server implementation",
+      summaries: {},
+    });
+
+    const graph = builder.build();
+    const server = graph.nodes.find((node) => node.type === "class" && node.name === "Server");
+    const methodNodes = graph.nodes.filter((node) =>
+      node.type === "function" && ["start", "stop"].includes(node.name)
+    );
+    expect(server).toBeDefined();
+    expect(methodNodes).toHaveLength(2);
+    for (const method of methodNodes) {
+      expect(graph.edges).toContainEqual(expect.objectContaining({
+        source: server!.id,
+        target: method.id,
+        type: "contains",
+      }));
+    }
+
     tree.delete();
     parser.delete();
   });
