@@ -20,7 +20,7 @@ Utiliza un formato de host únicamente cuando el manifiesto exista en la versió
 
 ## Requisitos de ejecución
 
-El paquete actual del plugin declara Node.js `>=22` y pnpm `12.30.1` como gestor de paquetes. El comportamiento de instalación de ejecución puede diferir de la configuración de desarrollo desde el código fuente; consulta los scripts y el manifiesto del host antes de instalar dependencias de compilación.
+El paquete distribuido requiere Node.js `>=26` para ejecutar sus componentes. pnpm `12.30.1` no es un requisito de ejecución: solo se necesita para administrar el workspace, instalar dependencias y compilar o validar el plugin desde el código fuente. Una instalación que consume los artefactos ya preparados no necesita pnpm.
 
 ## Integridad de la instalación
 
