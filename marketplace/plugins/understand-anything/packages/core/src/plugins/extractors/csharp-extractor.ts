@@ -309,7 +309,7 @@ export class CSharpExtractor implements LanguageExtractor {
 
     const body = node.childForFieldName("body");
     if (body) {
-      this.extractClassBodyMembers(body, methods, properties, functions, exports);
+      this.extractClassBodyMembers(body, nameNode.text, methods, properties, functions, exports);
     }
 
     classes.push({
@@ -387,6 +387,7 @@ export class CSharpExtractor implements LanguageExtractor {
    */
   private extractClassBodyMembers(
     body: TreeSitterNode,
+    owner: string,
     methods: string[],
     properties: string[],
     functions: StructuralAnalysis["functions"],
@@ -398,11 +399,11 @@ export class CSharpExtractor implements LanguageExtractor {
 
       switch (child.type) {
         case "method_declaration":
-          this.extractMethod(child, methods, functions, exports);
+          this.extractMethod(child, owner, methods, functions, exports);
           break;
 
         case "constructor_declaration":
-          this.extractConstructor(child, methods, functions, exports);
+          this.extractConstructor(child, owner, methods, functions, exports);
           break;
 
         case "property_declaration":
@@ -418,6 +419,7 @@ export class CSharpExtractor implements LanguageExtractor {
 
   private extractMethod(
     node: TreeSitterNode,
+    owner: string,
     methods: string[],
     functions: StructuralAnalysis["functions"],
     exports: StructuralAnalysis["exports"],
@@ -433,6 +435,7 @@ export class CSharpExtractor implements LanguageExtractor {
 
     functions.push({
       name: nameNode.text,
+      owner,
       lineRange: [
         node.startPosition.row + 1,
         node.endPosition.row + 1,
@@ -465,6 +468,7 @@ export class CSharpExtractor implements LanguageExtractor {
 
     functions.push({
       name: nameNode.text,
+      owner,
       lineRange: [
         node.startPosition.row + 1,
         node.endPosition.row + 1,
