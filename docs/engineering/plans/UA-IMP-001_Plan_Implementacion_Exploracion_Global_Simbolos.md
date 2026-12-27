@@ -1,17 +1,17 @@
 ---
 id: UA-IMP-001
 title: Plan de implementación de la exploración global de símbolos
-version: 0.1.1
-status: proposed
+version: 0.1.2
+status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-27
 review_due: 2027-03-10
 ---
 
 # Plan de implementación de la exploración global de símbolos
 
-**Estado:** Propuesto; pendiente de implementación y validación.  
+**Estado:** Implementación presente en las fases 1–4; validación técnica y cierre pendientes.  
 **Alcance:** Dashboard de Understand Anything: vistas globales de Files, Classes, Functions y All, y vistas acumulativas por capa de Files, Classes y Functions.  
 **Principio rector:** Files, Classes y Functions son vistas del mismo grafo; no son listados ni fuentes de datos independientes.
 
@@ -257,12 +257,12 @@ La implementación se considera conforme cuando:
 
 ## 12. Estado de ejecución
 
-Este documento define el trabajo previsto. No afirma que las fases, pruebas, builds o comprobaciones visuales estén implementados o aprobados.
+La inspección estática del 2026-12-27 confirma implementación presente en las fases 1–4: App expone los controles y restricciones por persona; el store mantiene las transiciones globales; GraphView construye las proyecciones del proyecto; y la suite contiene pruebas de activación, desactivación, alternancia y navegación. Esta inspección no acredita la ejecución ni aprobación de las pruebas. La Fase 5 y la validación de aceptación siguen pendientes.
 
 | Fase | Estado |
 | --- | --- |
-| Fase 1. Contrato de estado y alcance | Pendiente |
-| Fase 2. Vistas globales | Pendiente |
-| Fase 3. Integración con el grafo | Pendiente |
-| Fase 4. Paridad con la exploración por capas | Pendiente |
+| Fase 1. Contrato de estado y alcance | Implementación presente; validación pendiente |
+| Fase 2. Vistas globales | Implementación presente; validación pendiente |
+| Fase 3. Integración con el grafo | Implementación presente; validación pendiente |
+| Fase 4. Paridad con la exploración por capas | Implementación presente; pruebas de paridad pendientes de ejecución |
 | Fase 5. Validación y cierre | Pendiente |

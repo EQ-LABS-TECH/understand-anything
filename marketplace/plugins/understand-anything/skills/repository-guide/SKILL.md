@@ -99,4 +99,4 @@ claude plugin validate marketplace/plugins/understand-anything
 
 ## Documentación normativa
 
-Antes de modificar arquitectura, contratos o distribución, revisar los documentos vigentes bajo `docs/`. En particular, `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` registra la arquitectura y los contratos de distribución; `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md` registra el plan de cierre y migración. Las secciones que identifican expresamente estructuras antiguas son contexto histórico, no instrucciones operativas actuales.
+Antes de modificar arquitectura, contratos o distribución, revisar los documentos vigentes bajo `docs/`. En particular, `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` registra la arquitectura y los contratos de distribución; `docs/operations/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md` registra el plan de cierre y migración. Las secciones que identifican expresamente estructuras antiguas son contexto histórico, no instrucciones operativas actuales.

@@ -829,3 +829,22 @@ La corrección mantiene la jerarquía de los nodos válidos y evita que referenc
 | Revisión QA | Pendiente |
 
 La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core y el contrato UA-CON-005. La presencia de `kind` no sustituye la inspección de los tipos concretos del grafo.
+
+
+### 6.30. Reconciliación de planes de ingeniería y registros operativos (#474 y #475)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-474-475 |
+| Hallazgos de origen | #474 — UA-IMP-001 mantenía todas sus fases pendientes pese a existir implementación y pruebas; #475 — UA-IMP-003 permanecía en el catálogo de ingeniería aunque documenta una migración específica a TP-MONOREPO. |
+| Prioridad original | P3 para ambos hallazgos. |
+| Componente | `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md`, `docs/engineering/README.md`, `docs/operations/README.md`, `docs/operations/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md` y la referencia en `marketplace/plugins/understand-anything/skills/repository-guide/SKILL.md`. |
+| Causa raíz | UA-IMP-001 no se había reconciliado con la implementación que ya existía en App, store y GraphView. UA-IMP-003 se clasificó por su identificador IMP y ubicación histórica, no por su propósito operativo específico de integración. |
+| Solución implementada | UA-IMP-001 pasa a estado `in-progress`; las fases 1–4 registran implementación presente, sin atribuir ejecución de pruebas, y la fase 5 permanece pendiente. UA-IMP-003 se traslada a `docs/operations/`, con índice operativo; se retira del índice de ingeniería y se actualiza la referencia de repository-guide. |
+| Criterios de aceptación | El estado de UA-IMP-001 distingue implementación existente de validación no ejecutada. UA-IMP-003 conserva ID, contenido y trazabilidad en una ubicación fuera de `docs/engineering/`; los índices y enlaces vigentes apuntan a la nueva ruta. |
+| Pruebas | Inspección estática de App, store, GraphView y store.functions.test.ts; pruebas no ejecutadas. Comprobación de rutas y referencias Markdown pendiente en el checkout local. |
+| Evidencia | Cambios documentales agrupados en un único commit remoto; no se modifica UA-VAL-005 ni código de producto. |
+| Estado | Implementación documental remota incorporada; validación local pendiente. |
+| Revisión QA | Pendiente |
+
+La actualización de UA-IMP-001 no declara conformes sus criterios de aceptación ni sustituye la ejecución de la matriz de pruebas. UA-IMP-003 conserva su contenido histórico y su destino TP-MONOREPO explícito, pero deja de figurar como especificación de ingeniería portable.
