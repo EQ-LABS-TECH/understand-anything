@@ -301,9 +301,9 @@ class TestMarkdownSemanticExtraction(unittest.TestCase):
     def test_raw_source_ids_and_file_paths_use_posix_separators(self) -> None:
         wiki = self.tmp / "wiki"
         wiki.mkdir()
-        (wiki / "index.md").write_text("# Wiki\\n\\n## Sources\\n", encoding="utf-8")
-        (wiki / "log.md").write_text("# Log\\n", encoding="utf-8")
-        (wiki / "article.md").write_text("# Article\\n\\nBody.\\n", encoding="utf-8")
+        (wiki / "index.md").write_text("# Wiki\n\n## Sources\n", encoding="utf-8")
+        (wiki / "log.md").write_text("# Log\n", encoding="utf-8")
+        (wiki / "article.md").write_text("# Article\n\nBody.\n", encoding="utf-8")
         raw = self.tmp / "raw" / "references" / "security"
         raw.mkdir(parents=True)
         (raw / "policy.pdf").write_bytes(b"%PDF")
