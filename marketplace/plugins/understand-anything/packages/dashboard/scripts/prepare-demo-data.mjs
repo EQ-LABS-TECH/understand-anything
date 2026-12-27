@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { KnowledgeGraphSchema } from "@understand-anything/core/schema";
 
 const DEFAULT_CONFIG = {
   autoUpdate: false,
@@ -11,7 +12,7 @@ async function readJson(filePath, { optional = false } = {}) {
   try {
     return JSON.parse(await readFile(filePath, "utf8"));
   } catch (error) {
-    if (optional && error.code === "ENOENT") return null;
+    if (optional && error.code === "ENOENT") return undefined;
     if (error instanceof SyntaxError) {
       throw new Error(`Invalid JSON in ${filePath}: ${error.message}`);
     }
@@ -34,22 +35,25 @@ function validateOptionalAssets(distDir) {
     ["domain-graph.json", "diff-overlay.json"].map(async (fileName) => {
       const filePath = path.join(distDir, fileName);
       const value = await readJson(filePath, { optional: true });
-      if (value === null) {
+      if (value === undefined) {
         console.log(`[demo-data] Optional asset not present: ${fileName}`);
         return;
       }
 
-      assertObject(value, fileName);
       if (fileName === "domain-graph.json") {
-        for (const key of ["project", "nodes", "edges", "layers", "tour"]) {
-          if (!(key in value)) {
-            throw new Error(`${fileName} is missing required graph field: ${key}`);
-          }
+        const result = KnowledgeGraphSchema.safeParse(value);
+        if (!result.success) {
+          throw new Error(
+            `Invalid ${fileName}: ${result.error.issues
+              .map((issue) => `${issue.path.join(".") || "<root>"}: ${issue.message}`)
+              .join("; ")}`,
+          );
         }
       } else {
+        assertObject(value, fileName);
         for (const key of ["changedNodeIds", "affectedNodeIds"]) {
-          if (!Array.isArray(value[key])) {
-            throw new Error(`${fileName} must contain an array field: ${key}`);
+          if (!Array.isArray(value[key]) || !value[key].every((id) => typeof id === "string")) {
+            throw new Error(`${fileName} must contain an array of string IDs: ${key}`);
           }
         }
       }
@@ -66,16 +70,19 @@ function validateOptionalAssets(distDir) {
 export async function prepareDemoData(distDir) {
   const graphPath = path.join(distDir, "knowledge-graph.json");
   const graph = await readJson(graphPath);
-  assertObject(graph, "knowledge-graph.json");
-  assertObject(graph.project, "knowledge-graph.json.project");
-  if (!Array.isArray(graph.nodes)) {
-    throw new Error("knowledge-graph.json must contain a nodes array");
+  const graphResult = KnowledgeGraphSchema.safeParse(graph);
+  if (!graphResult.success) {
+    throw new Error(
+      `Invalid knowledge-graph.json: ${graphResult.error.issues
+        .map((issue) => `${issue.path.join(".") || "<root>"}: ${issue.message}`)
+        .join("; ")}`,
+    );
   }
 
   const existingMeta = await readJson(path.join(distDir, "meta.json"), {
     optional: true,
   });
-  if (existingMeta !== null) assertObject(existingMeta, "meta.json");
+  if (existingMeta !== undefined) assertObject(existingMeta, "meta.json");
 
   const fileCount = new Set(
     graph.nodes
@@ -95,7 +102,7 @@ export async function prepareDemoData(distDir) {
   const existingConfig = await readJson(path.join(distDir, "config.json"), {
     optional: true,
   });
-  if (existingConfig !== null) assertObject(existingConfig, "config.json");
+  if (existingConfig !== undefined) assertObject(existingConfig, "config.json");
   await writeJson(path.join(distDir, "config.json"), {
     ...DEFAULT_CONFIG,
     ...existingConfig,
