@@ -35,7 +35,7 @@ Señales de detección: index.md, varios archivos Markdown con wikilinks y, opci
 python3 "<SKILL_DIR>/parse-knowledge-base.py" "<TARGET_DIR>"
 ~~~
 
-Si termina con error, informa que el directorio no parece una wiki de patrón Karpathy y explica qué estructura se esperaba. Si tiene éxito, el script escribe scan-manifest.json en UA_DIR/intermediate/.
+Si termina con error, informa que el directorio no parece una wiki de patrón Karpathy y explica qué estructura se esperaba. Si tiene éxito, el script escribe scan-manifest.json en UA_DIR/intermediate/ y elimina los analysis-batch-*.json de ejecuciones anteriores para evitar mezclar resultados obsoletos.
 
 1. Lee el manifiesto y comunica:
    - cantidad de artículos, fuentes, temas y wikilinks;
