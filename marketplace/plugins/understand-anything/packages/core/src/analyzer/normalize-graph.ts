@@ -313,7 +313,7 @@ export function normalizeBatchOutput(data: {
 
     // Deduplicate by composite key (source + target + type)
     const edgeType = String(raw.type ?? "");
-    const edgeKey = `${newSource}|${newTarget}|${edgeType}`;
+    const edgeKey = JSON.stringify([newSource, newTarget, edgeType]);
     if (seenEdges.has(edgeKey)) continue;
     seenEdges.add(edgeKey);
 
