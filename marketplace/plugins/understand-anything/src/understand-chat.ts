@@ -22,7 +22,7 @@ export function buildChatPrompt(
     "Be concise but thorough — link concepts to actual code locations.",
     "",
     "<untrusted_knowledge_graph_context>",
-    JSON.stringify(formattedContext),
+    JSON.stringify(formattedContext).replace(/</g, "\\u003c"),
     "</untrusted_knowledge_graph_context>",
     "",
     `**User question:** ${query}`,
