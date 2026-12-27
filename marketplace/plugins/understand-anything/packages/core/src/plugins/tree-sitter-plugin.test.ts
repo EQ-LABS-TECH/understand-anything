@@ -294,6 +294,11 @@ function main() {
     });
   });
 
+  it("rejects syntax-error trees in standalone call-graph extraction", () => {
+    expect(() => plugin.extractCallGraph!("broken.ts", "class Broken {"))
+      .toThrow(/syntax errors/);
+  });
+
   describe("analyzeFileFull", () => {
     const code = `
 import { helper } from "./helper";
