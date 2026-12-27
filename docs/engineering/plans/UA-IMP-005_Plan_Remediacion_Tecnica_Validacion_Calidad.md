@@ -810,3 +810,22 @@ El hallazgo #482 no se incorpora a este bloque: el informe le atribuye tanto el 
 | Revisión QA | Pendiente |
 
 La corrección mantiene la jerarquía de los nodos válidos y evita que referencias o aristas hacia nodos descartados sobrevivan a la reparación. El hallazgo #483 corresponde al detector de capas LLM y permanece separado; no se modifica UA-VAL-005.
+
+
+### 6.29. Referencia de tipos de diseño en las Skills de consulta (#476)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-476 |
+| Hallazgo de origen | #476 — las Skills de consulta omiten los seis tipos de nodo de diseño declarados por el esquema vigente. |
+| Prioridad original | P3. |
+| Componente | `marketplace/plugins/understand-anything/skills/understand-chat/SKILL.md`, `understand-diff/SKILL.md`, `understand-explain/SKILL.md` y `understand-onboard/SKILL.md`; referencias de contraste `packages/core/src/types.ts`, `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md` y `agents/knowledge-graph-guide.md`. |
+| Causa raíz | Las cuatro Skills mantenían una taxonomía de nodos anterior a la incorporación de grafos Figma y no describían el discriminador opcional `kind`. |
+| Solución implementada | Añadir `kind?: "codebase" | "knowledge" | "design"` a la descripción de la raíz del grafo, enumerar `page`, `screen`, `component`, `componentSet`, `instance` y `token`, y aclarar que `kind` orienta la interpretación pero deben comprobarse los tipos realmente presentes. |
+| Criterios de aceptación | Las cuatro Skills enumeran los seis tipos de diseño sin alterar las familias de código, no-code, dominio y conocimiento; describen `kind` como opcional y no presuponen que todos los tipos estén presentes en cada grafo. |
+| Pruebas | Comparación estática de las cuatro referencias con `NodeType` y UA-CON-005; validación Markdown pendiente en el checkout local. |
+| Evidencia | Actualización documental incorporada en el mismo commit que este registro. No se modifican código de producto ni UA-VAL-005. |
+| Estado | Implementación documental remota incorporada; validación local pendiente. |
+| Revisión QA | Pendiente |
+
+La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core y el contrato UA-CON-005. La presencia de `kind` no sustituye la inspección de los tipos concretos del grafo.

@@ -13,10 +13,13 @@ Responde preguntas sobre este repositorio utilizando el grafo de conocimiento ub
 El JSON del grafo tiene esta estructura:
 
 - project: {name, description, languages, frameworks, analyzedAt, gitCommitHash}.
+- kind?: "codebase" | "knowledge" | "design": identifica la familia del grafo; es opcional por compatibilidad y debe interpretarse junto con los tipos realmente presentes en nodes[].
 - nodes[]: cada nodo tiene {id, type, name, filePath?, summary, tags[], complexity, languageNotes?}.
   - Tipos de nodos de código: file, function, class, module, concept.
   - Tipos de nodos no-code: config, document, service, table, endpoint, pipeline, schema, resource.
   - Tipos de dominio/conocimiento: domain, flow, step, article, entity, topic, claim, source.
+  - Tipos de diseño: page, screen, component, componentSet, instance y token.
+  - La familia indicada por kind orienta la consulta; confirma siempre los tipos realmente presentes y no presupongas que todo grafo contiene todas las familias.
   - Los IDs utilizan el tipo como prefijo, por ejemplo file:path, function:path:name, config:path y article:path.
 - edges[]: cada arista tiene {source, target, type, direction, weight}.
   - Tipos principales: imports, contains, calls, depends_on, configures, documents, deploys, triggers, contains_flow, flow_step, related y cites.
