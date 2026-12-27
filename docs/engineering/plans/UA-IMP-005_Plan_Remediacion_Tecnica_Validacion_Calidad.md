@@ -676,3 +676,23 @@ Esta corrección afecta únicamente el texto de ejemplo de la plantilla. No modi
 | Revisión QA | Pendiente |
 
 La corrección documental no cambia los manifiestos, el runtime ni el script de staging. La comprobación local debe confirmar que las referencias relativas del índice resuelven a archivos existentes. No se declara la remediación validada hasta completar las verificaciones locales y la revisión independiente de QA.
+
+
+### 6.22. Identidad no ambigua de aristas y deduplicación de nodos raíz (#415, #416 y #417)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-415-416-417 |
+| Hallazgos de origen | #415 — GraphBuilder puede colapsar aristas distintas de imports/calls al concatenar componentes con separadores literales; #416 — los métodos de inserción de nodos raíz permiten repetir el mismo ID; #417 — normalizeBatchOutput puede descartar aristas distintas por colisión en su clave compuesta. |
+| Prioridad original | #415: P3; #416: P4; #417: P3. |
+| Componente | `packages/core/src/analyzer/graph-builder.ts`, `graph-builder.test.ts`, `normalize-graph.ts` y nueva suite `normalize-graph.test.ts`. |
+| Vigencia | Confirmada en el tip remoto: GraphBuilder serializaba claves de aristas con `|`, `file:` y `function:` sin codificar componentes; los métodos de inserción de raíces añadían nodos aunque `nodeIds` ya contuviera el ID; normalizeBatchOutput concatenaba source, target y type con `|`. |
+| Causa raíz | La identidad compuesta se representaba mediante concatenación ambigua, y el conjunto `nodeIds` se utilizaba para deduplicar hijos pero no protegía la inserción de nodos raíz. |
+| Solución implementada | Sustituir las claves de imports, calls y aristas normalizadas por `JSON.stringify()` sobre tuplas de componentes; aplicar política first-write-wins a raíces repetidas en `addFile()`, `addFileWithAnalysis()`, `addNonCodeFile()` y `addNonCodeFileWithAnalysis()`. |
+| Criterios de aceptación | Componentes con los separadores previos no colisionan; aristas realmente idénticas siguen deduplicándose; ninguna API de inserción genera dos nodos raíz con el mismo ID; una segunda inserción del mismo archivo no incorpora hijos de un análisis distinto. |
+| Pruebas | Añadidas pruebas de colisión en imports/calls, inserción repetida mediante las cuatro APIs de raíz y colisión de aristas en normalizeBatchOutput, conservando la deduplicación de duplicados reales. Ejecución local pendiente. |
+| Evidencia | Cambios remotos incorporados en esta rama; commits y validación local pendientes de sincronización. |
+| Estado | En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
+| Revisión QA | Pendiente |
+
+La política first-write-wins evita que una segunda incorporación de la misma ruta reemplace o mezcle silenciosamente la raíz ya registrada. No se declara UA-REM-415-416-417 validada hasta ejecutar las suites locales y completar QA independiente; CI queda pendiente según el cierre global autorizado.
