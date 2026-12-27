@@ -26,6 +26,24 @@ def resolve_ua_dir(root: Path) -> Path:
     legacy = root / ".understand-anything"
     return legacy if legacy.is_dir() else root / ".ua"
 
+
+def is_safe_file(path: Path, root: Path) -> bool:
+    """Return True only for regular files whose path stays inside root without symlinks."""
+    try:
+        root_absolute = root.absolute()
+        relative = path.absolute().relative_to(root_absolute)
+        current = root_absolute
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return False
+        resolved_root = root.resolve(strict=True)
+        resolved_path = path.resolve(strict=True)
+        resolved_path.relative_to(resolved_root)
+        return resolved_path.is_file()
+    except (OSError, ValueError):
+        return False
+
 # ── Configuration ──────────────────────────────────────────────────────────
 
 MAX_FILE_TREE_DEPTH = 6
@@ -127,7 +145,7 @@ def parse_gitignore(project_root: Path) -> list[re.Pattern[str]]:
     """Parse .gitignore into a list of compiled regex patterns."""
     gitignore = project_root / ".gitignore"
     patterns: list[re.Pattern[str]] = []
-    if not gitignore.exists():
+    if not is_safe_file(gitignore, project_root):
         return patterns
 
     for line in gitignore.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -316,7 +334,7 @@ def extract_metadata(root: Path) -> dict[str, Any]:
 
     for filename in METADATA_FILES:
         filepath = root / filename
-        if not filepath.exists():
+        if not is_safe_file(filepath, root):
             continue
         try:
             content = filepath.read_text(encoding="utf-8", errors="replace")

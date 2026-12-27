@@ -27,6 +27,24 @@ def resolve_ua_dir(root: Path) -> Path:
     legacy = root / ".understand-anything"
     return legacy if legacy.is_dir() else root / ".ua"
 
+
+def is_safe_path(path: Path, root: Path, *, directory: bool = False) -> bool:
+    """Reject symlinks and paths whose resolved target escapes the authorized root."""
+    try:
+        root_absolute = root.absolute()
+        relative = path.absolute().relative_to(root_absolute)
+        current = root_absolute
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return False
+        resolved_root = root.resolve(strict=True)
+        resolved_path = path.resolve(strict=True)
+        resolved_path.relative_to(resolved_root)
+        return resolved_path.is_dir() if directory else resolved_path.is_file()
+    except (OSError, ValueError):
+        return False
+
 # ---------------------------------------------------------------------------
 # Regex patterns
 # ---------------------------------------------------------------------------
@@ -40,7 +58,7 @@ INDEX_SECTION_RE = re.compile(r"^##\s+(.+)$", re.MULTILINE)
 INFRA_FILES = {"index.md", "log.md", "claude.md", "agents.md", "soul.md"}
 
 
-def find_markdown_case_insensitive(parent: Path, name: str) -> Path:
+def find_markdown_case_insensitive(parent: Path, name: str, root: Path | None = None) -> Path:
     """Resolve a known markdown filename case-insensitively within one directory.
 
     An exact match always wins (so `index.md` beats `Index.md` when both
@@ -50,13 +68,14 @@ def find_markdown_case_insensitive(parent: Path, name: str) -> Path:
     matching (see #342 non-goals).
     """
     candidate = parent / name
-    if candidate.is_file():
+    allowed_root = root or parent
+    if not is_safe_path(parent, allowed_root, directory=True):
         return candidate
-    if not parent.is_dir():
+    if is_safe_path(candidate, allowed_root):
         return candidate
     wanted = name.lower()
     for child in sorted(parent.iterdir()):
-        if child.is_file() and child.name.lower() == wanted:
+        if child.name.lower() == wanted and is_safe_path(child, allowed_root):
             return child
     return candidate
 
@@ -66,26 +85,25 @@ def find_markdown_case_insensitive(parent: Path, name: str) -> Path:
 
 def detect_format(root: Path) -> dict:
     """Detect if directory follows the Karpathy LLM wiki three-layer pattern."""
+    wiki_candidate = root / "wiki"
+    wiki_candidate_safe = is_safe_path(wiki_candidate, root, directory=True)
     signals = {
-        "has_index": find_markdown_case_insensitive(root, "index.md").is_file()
-        or find_markdown_case_insensitive(root / "wiki", "index.md").is_file(),
-        "has_log": find_markdown_case_insensitive(root, "log.md").is_file()
-        or find_markdown_case_insensitive(root / "wiki", "log.md").is_file(),
-        "has_raw": (root / "raw").is_dir(),
+        "has_index": is_safe_path(find_markdown_case_insensitive(root, "index.md", root), root)
+        or (wiki_candidate_safe and is_safe_path(find_markdown_case_insensitive(wiki_candidate, "index.md", root), root)),
+        "has_log": is_safe_path(find_markdown_case_insensitive(root, "log.md", root), root)
+        or (wiki_candidate_safe and is_safe_path(find_markdown_case_insensitive(wiki_candidate, "log.md", root), root)),
+        "has_raw": is_safe_path(root / "raw", root, directory=True),
         "has_schema": any(
-            (root / f).is_file() or (root / "wiki" / f).is_file()
+            is_safe_path(root / f, root) or (wiki_candidate_safe and is_safe_path(wiki_candidate / f, root))
             for f in ["CLAUDE.md", "AGENTS.md"]
         ),
     }
 
-    # Find the wiki root — could be the directory itself or a wiki/ subdirectory
-    if (root / "wiki").is_dir():
-        wiki_root = root / "wiki"
-    else:
-        wiki_root = root
+    # Find the wiki root — could be the directory itself or a safe wiki/ subdirectory
+    wiki_root = wiki_candidate if wiki_candidate_safe else root
 
-    # Count markdown files in the wiki root
-    md_files = list(wiki_root.rglob("*.md"))
+    # Count only regular Markdown files whose resolved paths remain inside the wiki root
+    md_files = [p for p in wiki_root.rglob("*.md") if is_safe_path(p, wiki_root)]
     signals["md_count"] = len(md_files)
     signals["wiki_root"] = str(wiki_root)
 
@@ -198,9 +216,9 @@ def extract_h1(text: str) -> str:
 # Index.md parsing — categories come from section headings
 # ---------------------------------------------------------------------------
 
-def parse_index(index_path: Path) -> list[dict]:
+def parse_index(index_path: Path, root: Path | None = None) -> list[dict]:
     """Parse index.md to extract categories from ## headings and their wikilinks."""
-    if not index_path.is_file():
+    if not is_safe_path(index_path, root or index_path.parent):
         return []
     text = index_path.read_text(encoding="utf-8", errors="replace")
     categories = []
@@ -229,9 +247,9 @@ def parse_index(index_path: Path) -> list[dict]:
 # Log.md parsing — extract operation timeline
 # ---------------------------------------------------------------------------
 
-def parse_log(log_path: Path) -> list[dict]:
+def parse_log(log_path: Path, root: Path | None = None) -> list[dict]:
     """Parse log.md to extract chronological entries."""
-    if not log_path.is_file():
+    if not is_safe_path(log_path, root or log_path.parent):
         return []
     text = log_path.read_text(encoding="utf-8", errors="replace")
     entries = []
@@ -262,6 +280,8 @@ def build_name_to_stem_map(wiki_root: Path) -> dict[str, str]:
     # Track which bare basenames appear more than once
     basename_counts: dict[str, int] = {}
     for md_file in wiki_root.rglob("*.md"):
+        if not is_safe_path(md_file, wiki_root):
+            continue
         rel = md_file.relative_to(wiki_root)
         stem = rel.with_suffix("").as_posix()  # e.g., "decisions/decision-foo"
         basename = md_file.stem            # e.g., "decision-foo"
@@ -336,16 +356,16 @@ def parse_wiki(root: Path) -> dict:
 
     # Find index.md and log.md (case-insensitively — Index.md/Log.md are a
     # reasonable convention on case-sensitive filesystems)
-    index_path = find_markdown_case_insensitive(wiki_root, "index.md")
-    if not index_path.is_file():
-        index_path = find_markdown_case_insensitive(root, "index.md")
-    log_path = find_markdown_case_insensitive(wiki_root, "log.md")
-    if not log_path.is_file():
-        log_path = find_markdown_case_insensitive(root, "log.md")
+    index_path = find_markdown_case_insensitive(wiki_root, "index.md", root)
+    if not is_safe_path(index_path, root):
+        index_path = find_markdown_case_insensitive(root, "index.md", root)
+    log_path = find_markdown_case_insensitive(wiki_root, "log.md", root)
+    if not is_safe_path(log_path, root):
+        log_path = find_markdown_case_insensitive(root, "log.md", root)
 
     # Parse index for categories
-    categories = parse_index(index_path)
-    log_entries = parse_log(log_path)
+    categories = parse_index(index_path, root)
+    log_entries = parse_log(log_path, root)
 
     # Article ids are relative to wiki_root, but a root index.md commonly
     # links with the article-root prefix included ([[wiki/concepts/Index]]).
@@ -366,6 +386,8 @@ def parse_wiki(root: Path) -> dict:
     # (e.g., wiki/index.md is infra, but wiki/concepts/index.md is content)
     article_ids: set[str] = set()
     for md_file in sorted(wiki_root.rglob("*.md")):
+        if not is_safe_path(md_file, wiki_root):
+            continue
         rel = md_file.relative_to(wiki_root)
         stem = rel.with_suffix("").as_posix()
         # Only filter infra files at root level (no parent directory)
@@ -483,9 +505,9 @@ def parse_wiki(root: Path) -> dict:
                 })
 
     # --- Build source nodes from raw/ ---
-    if raw_root.is_dir():
+    if is_safe_path(raw_root, root, directory=True):
         for raw_file in sorted(raw_root.rglob("*")):
-            if raw_file.is_file() and not raw_file.name.startswith("."):
+            if is_safe_path(raw_file, raw_root) and not raw_file.name.startswith("."):
                 rel_raw = raw_file.relative_to(root)
                 ext = raw_file.suffix.lower()
                 size_kb = raw_file.stat().st_size / 1024

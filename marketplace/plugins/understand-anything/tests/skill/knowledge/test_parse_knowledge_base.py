@@ -194,5 +194,56 @@ class TestLowercaseWikiStillWorks(unittest.TestCase):
         )
 
 
+class TestSymlinkBoundaries(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="ua-pkb-symlink-"))
+        self.wiki = self.tmp / "wiki"
+        self.wiki.mkdir()
+        (self.wiki / "index.md").write_text("# Wiki\\n\\n## Articles\\n", encoding="utf-8")
+        (self.wiki / "log.md").write_text("# Log\\n", encoding="utf-8")
+        (self.wiki / "normal.md").write_text("# Normal\\n\\nAllowed article.\\n", encoding="utf-8")
+        self.external = self.tmp.parent / f"{self.tmp.name}-external.md"
+        self.external.write_text("# Secret\\n\\nExternal content.\\n", encoding="utf-8")
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        self.external.unlink(missing_ok=True)
+
+    def _symlink_or_skip(self, target: Path, link: Path) -> None:
+        try:
+            link.symlink_to(target)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlink creation is unavailable: {exc}")
+
+    def test_external_markdown_symlink_is_not_indexed_or_read(self) -> None:
+        self._symlink_or_skip(self.external, self.wiki / "secret.md")
+        manifest = pkb.parse_wiki(self.tmp)
+        article_ids = {node["id"] for node in manifest["nodes"] if node["type"] == "article"}
+        self.assertIn("article:normal", article_ids)
+        self.assertNotIn("article:secret", article_ids)
+        self.assertNotIn("External content.", str(manifest))
+
+    def test_external_raw_symlink_is_not_added_as_source(self) -> None:
+        raw = self.tmp / "raw"
+        raw.mkdir()
+        self._symlink_or_skip(self.external, raw / "secret.md")
+        manifest = pkb.parse_wiki(self.tmp)
+        source_paths = {node.get("filePath") for node in manifest["nodes"] if node["type"] == "source"}
+        self.assertNotIn("raw/secret.md", source_paths)
+
+    def test_external_wiki_directory_symlink_is_not_selected(self) -> None:
+        external_dir = self.tmp.parent / f"{self.tmp.name}-external-wiki"
+        external_dir.mkdir()
+        try:
+            (external_dir / "index.md").write_text("# External\\n", encoding="utf-8")
+            (external_dir / "one.md").write_text("# One\\n", encoding="utf-8")
+            (external_dir / "two.md").write_text("# Two\\n", encoding="utf-8")
+            (self.tmp / "wiki").rmdir()
+            self._symlink_or_skip(external_dir, self.tmp / "wiki")
+            self.assertFalse(pkb.detect_format(self.tmp)["detected"])
+        finally:
+            shutil.rmtree(external_dir, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -372,9 +372,29 @@ La evidencia acredita la validación técnica local de la implementación, pero 
 | Causa raíz | La persistencia del grafo de dominio había quedado implementada con una ruta de escritura distinta y menos robusta que `saveGraph()`. |
 | Solución implementada | Aplicar `validateGraph()` al grafo sanitizado antes de escribir; publicar mediante un archivo temporal único en el mismo directorio y `renameSync()`; limpiar el temporal ante errores y preservar el error original. |
 | Criterios de aceptación | Rechazar candidatos inválidos antes de modificar el archivo existente; conservar el último grafo válido; escribir el candidato validado mediante publicación atómica. |
-| Pruebas | Se añadió una prueba que persiste un grafo válido, intenta guardar un candidato con `project: null`, espera el error de validación y comprueba que el grafo anterior permanece intacto. Pendiente de ejecutar la suite Core localmente. |
-| Evidencia | Implementación remota: commit `e40161914a1beb02f507a8f0ef19f0acff9d733e`. Prueba de regresión: commit `4346ec3b9bdde4e646cb9df763fe7ae315bf0581`. La sincronización y validación local están pendientes. |
-| Estado | En validación; implementación y prueba incorporadas, ejecución local pendiente. |
+| Pruebas | Prueba de regresión que persiste un grafo válido, intenta guardar un candidato con `project: null`, espera el error de validación y comprueba que el grafo anterior permanece intacto. Suite Core completa y build TypeScript ejecutadas localmente. |
+| Evidencia | Implementación remota: commit `e40161914a1beb02f507a8f0ef19f0acff9d733e`. Prueba de regresión: commit `4346ec3b9bdde4e646cb9df763fe7ae315bf0581`. Sincronización remoto → local mediante `git pull --ff-only`. Suite Core: 51 archivos aprobados; 1.104 tests aprobados, 1 omitido y 0 fallidos. Build TypeScript completada correctamente. `git diff --check` sin errores visibles y árbol sin cambios rastreados; se preservaron los tres archivos no rastreados preexistentes. |
+| Estado | En validación; pruebas y build locales superadas, revisión QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 La prueba negativa cubre el rechazo previo a la publicación y la preservación del último grafo válido. La revisión QA debe confirmar además la limpieza del temporal ante un fallo de escritura o renombrado; no se declara la remediación `Validada` hasta completar la evidencia local, CI y QA independiente.
+
+
+### 6.6. Rechazo de enlaces simbólicos externos en Skills Python (#97, #98 y #126)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-097 |
+| Hallazgos de origen | #97 — extracción de metadatos del proyecto sigue symlinks externos; #98 — parser de wiki incorpora Markdown y fuentes raw enlazados fuera de la raíz; #126 — parser de conocimiento sigue symlinks Markdown fuera de la wiki. Los hallazgos #98 y #126 comparten el mismo bucle de artículos y se cubren con una única corrección. |
+| Prioridad original | P2 en los tres hallazgos. |
+| Componente | Skills Python: `skills/understand-domain/extract-domain-context.py`, `skills/understand-knowledge/parse-knowledge-base.py`; pruebas Python de dominio y conocimiento. |
+| Vigencia | Confirmada en el tip remoto `bff4788e35468673904261e94f13f8523d3d1dbc`: la extracción de metadatos leía archivos mediante `exists()/read_text()`; el parser wiki usaba `rglob()/is_file()/read_text()` para artículos y fuentes raw sin rechazar symlinks ni comprobar contención física. |
+| Causa raíz | Los recorridos principales omitían algunos enlaces simbólicos, pero las rutas auxiliares de metadatos, indexación de artículos y fuentes raw realizaban lecturas independientes sin aplicar la misma frontera de confianza. |
+| Solución implementada | Añadir validación de rutas regulares sin componentes simbólicos y exigir que el destino resuelto permanezca dentro de la raíz autorizada. Aplicarla a metadatos y `.gitignore` del extractor de dominio, y a la detección de formato, index/log, mapa de nombres, IDs/artículos y fuentes raw del parser de conocimiento. |
+| Criterios de aceptación | No leer ni indexar archivos enlazados fuera del proyecto/wiki; no seguir directorios wiki/raw enlazados fuera de la raíz; conservar la lectura de archivos regulares internos; mantener el comportamiento de detección y parseo para wikis válidas. |
+| Pruebas | Pruebas negativas con README y `.gitignore` enlazados a archivos externos; artículos Markdown y archivos raw enlazados fuera de la raíz; directorio `wiki` enlazado externamente; regresión positiva para metadatos y artículos regulares. La ejecución local queda pendiente de sincronización del bloque. |
+| Evidencia | Cambios de código y pruebas agrupados en un único commit remoto de este bloque. Pendiente de sincronización remoto → local y ejecución de pruebas Python. |
+| Estado | En validación; implementación y pruebas incorporadas, ejecución local pendiente. |
+| Revisión QA | Pendiente |
+
+La política de seguridad rechaza los enlaces simbólicos en estas rutas de lectura; no pretende admitir almacenamiento externo configurado mediante symlink. La prueba de creación de symlinks se omite explícitamente en plataformas donde el sistema operativo o los permisos no permitan crearlos. La revisión QA debe comprobar además que las funciones de detección y parsing no vuelvan a seguir enlaces mediante rutas auxiliares.
