@@ -83,7 +83,7 @@ claude plugin validate marketplace/plugins/understand-anything
 
 ## Contratos de implementación
 
-- Node.js requerido por los paquetes: `>=22`.
+- Node.js requerido por los paquetes: `>=26`.
 - pnpm está fijado por `packageManager` en cada workspace; no actualizarlo de forma independiente en un solo workspace.
 - El código usa ESM y TypeScript estricto donde corresponde; Vitest es el runner de pruebas.
 - Dashboard solo debe importar los subpath exports browser-safe de Core (`./search`, `./types`, `./schema`), no el entry point Node.
