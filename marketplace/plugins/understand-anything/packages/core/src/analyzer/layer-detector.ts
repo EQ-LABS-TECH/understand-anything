@@ -174,6 +174,33 @@ Respond ONLY with the JSON array, no additional text.`;
 }
 
 /**
+ * Normalize a relative path prefix returned by the layer detector.
+ * Empty, traversal, and malformed prefixes are never allowed to match files.
+ */
+function normalizeLayerPathPrefix(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  let normalized = value.trim().replace(/\\/g, "/").replace(/^\.\//, "");
+  normalized = normalized.replace(/\/+$/, "");
+  if (!normalized || normalized.startsWith("/")) return null;
+  const segments = normalized.split("/");
+  if (segments.some((segment) => !segment || segment === "." || segment === "..")) return null;
+  return segments.join("/");
+}
+
+/**
+ * Match a prefix at a path-segment boundary, not an arbitrary string prefix.
+ * The prefix may occur at any directory depth, preserving the previous search
+ * semantics without matching siblings such as "src/app" and "src/application".
+ */
+function matchesLayerPathPrefix(filePath: string, pattern: string): boolean {
+  const normalizedPath = filePath.replace(/\\/g, "/").replace(/^\.\//, "");
+  const pathSegments = normalizedPath.split("/");
+  const patternSegments = pattern.split("/");
+  return pathSegments.some((_, index) =>
+    patternSegments.every((segment, offset) => pathSegments[index + offset] === segment));
+}
+
+/**
  * Parses an LLM response for layer detection.
  * Handles markdown code fences and raw JSON.
  * Returns the parsed array or null on failure.
@@ -208,12 +235,15 @@ export function parseLayerDetectionResponse(
       if (typeof item !== "object" || item === null) continue;
       if (typeof item.name !== "string") continue;
 
+      const filePatterns = Array.isArray(item.filePatterns)
+        ? [...new Set(item.filePatterns.map(normalizeLayerPathPrefix).filter((pattern): pattern is string => pattern !== null))]
+        : [];
+      if (item.name.trim().length === 0 || filePatterns.length === 0) continue;
+
       layers.push({
-        name: item.name,
+        name: item.name.trim(),
         description: typeof item.description === "string" ? item.description : "",
-        filePatterns: Array.isArray(item.filePatterns)
-          ? item.filePatterns.filter((p: unknown) => typeof p === "string")
-          : [],
+        filePatterns,
       });
     }
 
@@ -253,8 +283,9 @@ export function applyLLMLayers(
     let assigned = false;
 
     for (const llmLayer of llmLayers) {
-      for (const pattern of llmLayer.filePatterns) {
-        if (normalizedPath.startsWith(pattern) || normalizedPath.includes("/" + pattern)) {
+      for (const rawPattern of llmLayer.filePatterns) {
+        const pattern = normalizeLayerPathPrefix(rawPattern);
+        if (pattern && matchesLayerPathPrefix(normalizedPath, pattern)) {
           const existing = layerMap.get(llmLayer.name)!;
           existing.push(node.id);
           assigned = true;
