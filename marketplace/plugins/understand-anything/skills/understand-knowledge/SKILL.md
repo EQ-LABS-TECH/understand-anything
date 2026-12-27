@@ -32,7 +32,7 @@ Señales de detección: index.md, varios archivos Markdown con wikilinks y, opci
 2. Ejecuta el script de detección incluido en esta Skill:
 
 ~~~bash
-python3 "<SKILL_DIR>/parse-knowledge-base.py" "<TARGET_DIR>"
+node "$SKILL_DIR/../../scripts/run-python.mjs" "$SKILL_DIR/parse-knowledge-base.py" "$TARGET_DIR"
 ~~~
 
 Si termina con error, informa que el directorio no parece una wiki de patrón Karpathy y explica qué estructura se esperaba. Si tiene éxito, el script escribe scan-manifest.json en UA_DIR/intermediate/ y elimina los analysis-batch-*.json de ejecuciones anteriores para evitar mezclar resultados obsoletos.
