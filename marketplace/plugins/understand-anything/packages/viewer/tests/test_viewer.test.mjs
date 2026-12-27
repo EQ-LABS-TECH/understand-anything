@@ -21,7 +21,7 @@ const VIEWER_BIN = join(
 );
 const VIEWER_DIST = join(REPO_ROOT,  "packages", "viewer", "dist");
 
-function fixtureGraph(gitCommitHash) {
+function fixtureGraph(gitCommitHash, filePath = "src/a.ts") {
   return {
     version: "1.0.0",
     project: {
@@ -30,7 +30,7 @@ function fixtureGraph(gitCommitHash) {
     },
     nodes: [
       {
-        id: "file:src/a.ts", type: "file", name: "a.ts", filePath: "src/a.ts",
+        id: "file:src/a.ts", type: "file", name: "a.ts", filePath,
         summary: "s", tags: [], complexity: "simple",
       },
     ],
@@ -255,7 +255,7 @@ describe.skipIf(!existsSync(VIEWER_DIST))("understand-anything-viewer", () => {
   });
 
   it("rejects a source file replaced by an external symlink", async (context) => {
-    const external = join(dirname(root), `${root.split(/[\\\\/]/).pop()}-secret.ts`);
+    const external = join(dirname(root), `${basename(root)}-secret.ts`);
     writeFileSync(external, "PRIVATE OUTSIDE CONTENT");
     try {
       rmSync(join(root, "src", "a.ts"), { force: true });
@@ -276,7 +276,7 @@ describe.skipIf(!existsSync(VIEWER_DIST))("understand-anything-viewer", () => {
   });
 
   it("rejects a parent directory replaced by an external symlink", async (context) => {
-    const externalDir = join(dirname(root), `${root.split(/[\\\\/]/).pop()}-external`);
+    const externalDir = join(dirname(root), `${basename(root)}-external`);
     mkdirSync(externalDir, { recursive: true });
     writeFileSync(join(externalDir, "a.ts"), "PRIVATE PARENT CONTENT");
     try {
