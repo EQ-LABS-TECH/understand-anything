@@ -120,7 +120,7 @@ El script de preparación no genera el grafo de dominio. Produce material de con
 Ejecuta el script incluido en esta Skill. Resuelve su ruta desde <SKILL_DIR>, no desde el directorio de trabajo:
 
 ~~~bash
-python3 "<SKILL_DIR>/extract-domain-context.py" "$PROJECT_ROOT"
+node "$SKILL_DIR/../../scripts/run-python.mjs" "$SKILL_DIR/extract-domain-context.py" "$PROJECT_ROOT"
 ~~~
 
 Genera UA_DIR/intermediate/domain-context.json con:
