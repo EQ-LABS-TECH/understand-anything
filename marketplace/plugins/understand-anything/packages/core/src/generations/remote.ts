@@ -235,7 +235,14 @@ function compareItems(
 }
 
 function keyed<T>(items: T[], key: (item: T) => string): Map<string, string> {
-  return new Map(items.map((item) => [key(item), stableJson(item)]));
+  const groups = new Map<string, string[]>();
+  for (const item of items) {
+    const id = key(item);
+    const values = groups.get(id) ?? [];
+    values.push(stableJson(item));
+    groups.set(id, values);
+  }
+  return new Map([...groups].map(([id, values]) => [id, JSON.stringify(values.sort())]));
 }
 
 export async function comparePublishedGenerations(
@@ -256,8 +263,8 @@ export async function comparePublishedGenerations(
       keyed(to.graph.nodes, (node) => node.id),
     ),
     edges: compareItems(
-      keyed(from.graph.edges, (edge) => `${edge.source}|${edge.type}|${edge.target}`),
-      keyed(to.graph.edges, (edge) => `${edge.source}|${edge.type}|${edge.target}`),
+      keyed(from.graph.edges, (edge) => JSON.stringify([edge.source, edge.type, edge.target])),
+      keyed(to.graph.edges, (edge) => JSON.stringify([edge.source, edge.type, edge.target])),
     ),
   };
 }

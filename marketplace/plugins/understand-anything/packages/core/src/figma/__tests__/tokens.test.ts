@@ -92,3 +92,61 @@ describe("extractTokens — sources without a top-level styles map", () => {
     ]));
   });
 });
+
+
+describe("extractTokens — stable token identity", () => {
+  it("keeps token IDs unique when distinct style keys normalize to the same slug", () => {
+    const collisionDoc: FigmaDocument = {
+      ...doc,
+      document: {
+        ...doc.document,
+        children: [{
+          id: "1:9", name: "Components", type: "CANVAS", children: [
+            { id: "2:1", name: "Primary", type: "COMPONENT", styles: { fill: "100:1" }, children: [] },
+            { id: "2:2", name: "Secondary", type: "COMPONENT", styles: { fill: "100:2" }, children: [] },
+          ],
+        }],
+      },
+      styles: {
+        "100:1": { key: "STYLE_KEY_A", name: "color/brand", styleType: "FILL" },
+        "100:2": { key: "STYLE_KEY_B", name: "color-brand", styleType: "FILL" },
+      },
+    };
+    const publishedStyles: FigmaStyles = {
+      meta: {
+        styles: [
+          { key: "STYLE_KEY_A", name: "color/brand", style_type: "FILL" },
+          { key: "STYLE_KEY_B", name: "color-brand", style_type: "FILL" },
+        ],
+      },
+    };
+    const consumers: GraphNode[] = [
+      { id: "component:2:1", type: "component", name: "Primary", summary: "Primary", tags: [], complexity: "simple", figmaMeta: { fileKey: "ABC", nodeId: "2:1" } },
+      { id: "component:2:2", type: "component", name: "Secondary", summary: "Secondary", tags: [], complexity: "simple", figmaMeta: { fileKey: "ABC", nodeId: "2:2" } },
+    ];
+
+    const result = extractTokens(collisionDoc, publishedStyles, consumers, "ABC");
+    const tokenNodes = result.nodes.filter((node) => node.type === "token");
+
+    expect(tokenNodes).toHaveLength(2);
+    expect(new Set(tokenNodes.map((node) => node.id)).size).toBe(2);
+    expect(new Set(result.edges.map((edge) => edge.target)).size).toBe(2);
+  });
+
+  it("uses a stable fallback segment for non-Latin style names without collapsing keys", () => {
+    const publishedStyles: FigmaStyles = {
+      meta: {
+        styles: [
+          { key: "STYLE_KEY_C", name: "色彩", style_type: "FILL" },
+          { key: "STYLE_KEY_D", name: "颜色", style_type: "FILL" },
+        ],
+      },
+    };
+    const result = extractTokens(doc, publishedStyles, [], "ABC");
+    const tokenIds = result.nodes.filter((node) => node.type === "token").map((node) => node.id);
+
+    expect(tokenIds).toHaveLength(2);
+    expect(new Set(tokenIds).size).toBe(2);
+    expect(tokenIds.every((id) => id.includes(":unnamed:"))).toBe(true);
+  });
+});

@@ -905,3 +905,22 @@ La muestra histórica conserva el contrato 1.0.0 y los informes nuevos continúa
 | Revisión QA | Pendiente |
 
 La validación reduce la lectura/escritura accidental fuera del proyecto. No elimina todas las carreras TOCTOU posibles en plataformas sin primitivas portables equivalentes a `openat()`; esa limitación debe considerarse durante QA.
+
+
+### 6.34. Identidad compuesta, unicidad de nodos y tokens Figma (#12, #13 y #14)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-012-014 |
+| Hallazgos de origen | #12 — colisiones de claves compuestas al comparar nodos/aristas; #13 — el esquema permitía IDs de nodos duplicados y extremos de arista vacíos; #14 — nombres Figma distintos podían generar el mismo ID de token. |
+| Prioridad original | P2 para los tres hallazgos. |
+| Componente | Core schema y comparación de generaciones local/remota; Dashboard Viewer; `scripts/compare-knowledge-graphs.mjs`; extracción de tokens Figma. |
+| Causa raíz | Las identidades se construían concatenando campos con `|`, los mapas sobrescribían entradas paralelas y los IDs de token dependían únicamente de un slug normalizado. El esquema no imponía unicidad ni contenido no vacío en los identificadores. |
+| Solución implementada | Las claves compuestas usan serialización de tuplas JSON. Los comparadores agrupan valores por identidad y conservan aristas paralelas con metadatos distintos. El comparador de informes incluye el contenido normalizado de la arista. El esquema rechaza IDs vacíos/blancos, detecta duplicados en validación estricta y `validateGraph` conserva el primer nodo y descarta duplicados. Los IDs de token incluyen la clave publicada codificada y un fallback para slugs vacíos. |
+| Criterios de aceptación | No hay colisiones por delimitadores en nodos/aristas; las aristas paralelas con metadatos diferentes se reflejan como cambio; los IDs de nodos son únicos y no vacíos; source/target no pueden estar vacíos; estilos Figma con nombres normalizados iguales conservan IDs distintos. |
+| Pruebas | Añadidas regresiones para colisiones en Core, comparador remoto, Viewer y script de comparación; validación estricta/repair de IDs; y tokens Figma con slugs coincidentes y nombres no latinos. Ejecución local pendiente. |
+| Evidencia | Cambios de implementación y pruebas agrupados en un único commit remoto. El soporte de `kind` en el esquema y su round-trip ya existían y no se modificaron en este bloque. UA-VAL-005 permanece intacto. |
+| Estado | Implementación remota incorporada; validación local y revisión QA pendientes. |
+| Revisión QA | Pendiente |
+
+Los cambios de metadatos en aristas paralelas se presentan como diferencias del conjunto asociado a la misma tupla de extremos/tipo; no se colapsan ni se sobrescriben silenciosamente.

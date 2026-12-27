@@ -72,6 +72,65 @@ describe("graph generations", () => {
     expect(listGenerations(root)).toHaveLength(2);
   });
 
+  it("does not collide when edge identity fields contain the legacy delimiter", () => {
+    const before = graph("commit-1");
+    before.nodes = [
+      { ...before.nodes[0], id: "a|imports", name: "a|imports.ts", filePath: "a|imports.ts" },
+      { ...before.nodes[0], id: "b", name: "b.ts", filePath: "b.ts" },
+    ];
+    before.edges = [{
+      source: "a|imports",
+      target: "b",
+      type: "imports",
+      direction: "forward",
+      weight: 0.5,
+    }];
+    const after = graph("commit-2");
+    after.nodes = [
+      { ...after.nodes[0], id: "a", name: "a.ts", filePath: "a.ts" },
+      { ...after.nodes[0], id: "imports|b", name: "imports|b.ts", filePath: "imports|b.ts" },
+    ];
+    after.edges = [{
+      source: "a",
+      target: "imports|b",
+      type: "imports",
+      direction: "forward",
+      weight: 0.5,
+    }];
+
+    const first = publishGeneration(root, before, provenance("commit-1"));
+    const second = publishGeneration(root, after, provenance("commit-2"));
+    const diff = compareGenerations(root, first.generationId, second.generationId);
+
+    expect(diff.edges.added).toEqual([JSON.stringify(["a", "imports", "imports|b"])]);
+    expect(diff.edges.removed).toEqual([JSON.stringify(["a|imports", "imports", "b"])]);
+    expect(diff.edges.changed).toEqual([]);
+  });
+
+  it("preserves parallel edges with different metadata during comparison", () => {
+    const first = graph("commit-1");
+    const shared = {
+      source: "file:src/index.ts",
+      target: "file:src/index.ts",
+      type: "calls" as const,
+      direction: "forward" as const,
+    };
+    first.edges = [
+      { ...shared, weight: 0.2, description: "first relation" },
+      { ...shared, weight: 0.8, description: "second relation" },
+    ];
+    const second = graph("commit-2");
+    second.edges = [{ ...shared, weight: 0.2, description: "first relation" }];
+
+    const before = publishGeneration(root, first, provenance("commit-1"));
+    const after = publishGeneration(root, second, provenance("commit-2"));
+    const diff = compareGenerations(root, before.generationId, after.generationId);
+
+    expect(diff.edges.changed).toContain(
+      JSON.stringify(["file:src/index.ts", "calls", "file:src/index.ts"]),
+    );
+  });
+
   it("publishes generations triggered by merged pull requests", () => {
     const source = provenance("commit-pr");
     const saved = publishGeneration(root, graph("commit-pr"), {

@@ -176,6 +176,55 @@ describe("fetchLatestPublishedGraph", () => {
     expect(diff.nodes.removed).toEqual([]);
   });
 
+  it("preserves parallel edges with different metadata in remote comparisons", async () => {
+    const firstId = "2026-12-06T00-02-30-000Z-111111111111";
+    const secondId = "2026-12-06T00-03-30-000Z-222222222222";
+    const firstGraph: KnowledgeGraph = {
+      ...graph,
+      project: { ...graph.project, gitCommitHash: "before" },
+      edges: [
+        { source: "file:src/index.ts", target: "file:src/index.ts", type: "calls", direction: "forward", weight: 0.2, description: "first relation" },
+        { source: "file:src/index.ts", target: "file:src/index.ts", type: "calls", direction: "forward", weight: 0.8, description: "second relation" },
+      ],
+    };
+    const secondGraph: KnowledgeGraph = {
+      ...graph,
+      project: { ...graph.project, gitCommitHash: "after" },
+      edges: [
+        { source: "file:src/index.ts", target: "file:src/index.ts", type: "calls", direction: "forward", weight: 0.2, description: "first relation" },
+      ],
+    };
+    const makeManifest = (source: KnowledgeGraph, id: string): GenerationManifest => {
+      const text = JSON.stringify(source, null, 2) + "\n";
+      return {
+        ...manifest,
+        generationId: id,
+        commitSha: source.project.gitCommitHash,
+        graphSha256: createHash("sha256").update(text).digest("hex"),
+        nodeCount: source.nodes.length,
+        edgeCount: source.edges.length,
+      };
+    };
+    const firstManifest = makeManifest(firstGraph, firstId);
+    const secondManifest = makeManifest(secondGraph, secondId);
+    const files = new Map([
+      [`generations/${firstId}/manifest.json`, JSON.stringify(firstManifest)],
+      [`generations/${firstId}/knowledge-graph.json`, JSON.stringify(firstGraph, null, 2) + "\n"],
+      [`generations/${secondId}/manifest.json`, JSON.stringify(secondManifest)],
+      [`generations/${secondId}/knowledge-graph.json`, JSON.stringify(secondGraph, null, 2) + "\n"],
+    ]);
+    const fetcher = (async (input: string | URL | Request) => {
+      const url = String(input);
+      const path = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
+      return new Response(files.get(path) ?? "not found", { status: files.has(path) ? 200 : 404 });
+    }) as typeof fetch;
+
+    const diff = await comparePublishedGenerations("owner/repo", firstId, secondId, { fetcher });
+    expect(diff.edges.changed).toContain(
+      JSON.stringify(["file:src/index.ts", "calls", "file:src/index.ts"]),
+    );
+  });
+
   it("accepts namespaced storage branches", async () => {
     let requestedUrl = "";
     const fetcher = (async (input: string | URL | Request) => {

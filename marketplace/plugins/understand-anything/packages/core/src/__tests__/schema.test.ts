@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   validateGraph,
   GraphNodeSchema,
+  GraphEdgeSchema,
+  KnowledgeGraphSchema,
   sanitizeGraph,
   autoFixGraph,
   NODE_TYPE_ALIASES,
@@ -57,6 +59,69 @@ const validGraph: KnowledgeGraph = {
     },
   ],
 };
+
+describe("graph identity validation", () => {
+  it.each(["", "   "])("rejects a blank node ID (%s)", (id) => {
+    expect(GraphNodeSchema.safeParse({ ...validGraph.nodes[0], id }).success).toBe(false);
+  });
+
+  it.each(["", "   "])("rejects a blank edge source (%s)", (source) => {
+    expect(GraphEdgeSchema.safeParse({
+      source,
+      target: "node-1",
+      type: "calls",
+      direction: "forward",
+      weight: 0.5,
+    }).success).toBe(false);
+  });
+
+  it.each(["", "   "])("rejects a blank edge target (%s)", (target) => {
+    expect(GraphEdgeSchema.safeParse({
+      source: "node-1",
+      target,
+      type: "calls",
+      direction: "forward",
+      weight: 0.5,
+    }).success).toBe(false);
+  });
+
+  it("rejects duplicate node IDs in the strict graph schema", () => {
+    const graph = structuredClone(validGraph);
+    graph.nodes.push({ ...graph.nodes[0], summary: "Duplicate identity" });
+    expect(KnowledgeGraphSchema.safeParse(graph).success).toBe(false);
+  });
+
+  it("drops duplicate node IDs during graph repair and keeps the first node", () => {
+    const graph = structuredClone(validGraph);
+    graph.nodes.push({ ...graph.nodes[0], summary: "Duplicate identity" });
+    const result = validateGraph(graph);
+
+    expect(result.success).toBe(true);
+    expect(result.data!.nodes).toHaveLength(1);
+    expect(result.data!.nodes[0].summary).toBe("Entry point");
+    expect(result.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ level: "dropped", category: "duplicate-node-id" }),
+    ]));
+  });
+
+  it("drops edges with blank endpoints during graph repair", () => {
+    const graph = structuredClone(validGraph);
+    graph.edges = [{
+      source: "",
+      target: "node-1",
+      type: "calls",
+      direction: "forward",
+      weight: 0.5,
+    }];
+    const result = validateGraph(graph);
+
+    expect(result.success).toBe(true);
+    expect(result.data!.edges).toEqual([]);
+    expect(result.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ level: "dropped", category: "invalid-edge" }),
+    ]));
+  });
+});
 
 describe("schema validation", () => {
   it("accepts and preserves optional qualified node metadata", () => {

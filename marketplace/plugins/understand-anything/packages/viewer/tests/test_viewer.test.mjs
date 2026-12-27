@@ -225,6 +225,35 @@ describe.skipIf(!existsSync(VIEWER_DIST))("understand-anything-viewer", () => {
     expect(diff.nodes.removed).toEqual([]);
   });
 
+  it("preserves parallel edges with different metadata in graph diffs", async () => {
+    const firstId = "2026-07-17T00-02-00-000Z-abcdef123456";
+    const secondId = "2026-07-17T00-03-00-000Z-fedcba654321";
+    const commit = git(root, "rev-parse", "HEAD");
+    const first = fixtureGraph(commit);
+    const shared = {
+      source: first.nodes[0].id,
+      target: first.nodes[0].id,
+      type: "calls",
+      direction: "forward",
+    };
+    first.edges = [
+      { ...shared, weight: 0.2, description: "first relation" },
+      { ...shared, weight: 0.8, description: "second relation" },
+    ];
+    const second = { ...first, edges: [{ ...shared, weight: 0.2, description: "first relation" }] };
+    writeGeneration(root, firstId, first, "2026-07-17T00:02:00.000Z");
+    writeGeneration(root, secondId, second, "2026-07-17T00:03:00.000Z");
+
+    const response = await fetch(
+      `${base()}/graph-diff.json?token=${viewer.token}&from=${firstId}&to=${secondId}`,
+    );
+    expect(response.status).toBe(200);
+    const diff = await response.json();
+    expect(diff.edges.changed).toContain(
+      JSON.stringify([first.nodes[0].id, "calls", first.nodes[0].id]),
+    );
+  });
+
   it("serves file content only for files listed in the graph", async () => {
     const ok = await fetch(
       `${base()}/file-content.json?token=${viewer.token}&path=${encodeURIComponent("src/a.ts")}`,

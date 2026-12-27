@@ -420,7 +420,7 @@ const FigmaMetaSchema = z.object({
 }).passthrough();
 
 export const GraphNodeSchema = z.object({
-  id: z.string(),
+  id: z.string().min(1).refine((value) => value.trim().length > 0, "Node ID must not be empty"),
   type: z.enum([
     "file", "function", "class", "module", "concept",
     "config", "document", "service", "table", "endpoint",
@@ -452,8 +452,8 @@ export const GraphNodeSchema = z.object({
 }).passthrough();
 
 export const GraphEdgeSchema = z.object({
-  source: z.string(),
-  target: z.string(),
+  source: z.string().min(1).refine((value) => value.trim().length > 0, "Edge source must not be empty"),
+  target: z.string().min(1).refine((value) => value.trim().length > 0, "Edge target must not be empty"),
   type: EdgeTypeSchema,
   direction: z.enum(["forward", "backward", "bidirectional"]),
   description: z.string().optional(),
@@ -494,7 +494,20 @@ export const KnowledgeGraphSchema = z.object({
   version: z.string(),
   kind: z.enum(["codebase", "knowledge", "design"]).optional(),
   project: ProjectMetaSchema,
-  nodes: z.array(GraphNodeSchema),
+  nodes: z.array(GraphNodeSchema).superRefine((nodes, context) => {
+    const seen = new Set<string>();
+    nodes.forEach((node, index) => {
+      if (seen.has(node.id)) {
+        context.addIssue({
+          code: "custom",
+          path: [index, "id"],
+          message: `Duplicate node ID "${node.id}"`,
+        });
+      } else {
+        seen.add(node.id);
+      }
+    });
+  }),
   edges: z.array(GraphEdgeSchema),
   layers: z.array(LayerSchema),
   tour: z.array(TourStepSchema),
@@ -641,11 +654,22 @@ export function validateGraph(data: unknown, options: GraphNormalizationOptions 
 
   // Tier 3: Validate nodes individually, drop broken
   const validNodes: z.infer<typeof GraphNodeSchema>[] = [];
+  const seenNodeIds = new Set<string>();
   if (Array.isArray(fixed.nodes)) {
     for (let i = 0; i < fixed.nodes.length; i++) {
       const node = fixed.nodes[i] as Record<string, unknown>;
       const result = GraphNodeSchema.safeParse(node);
       if (result.success) {
+        if (seenNodeIds.has(result.data.id)) {
+          issues.push({
+            level: "dropped",
+            category: "duplicate-node-id",
+            message: `nodes[${i}] has duplicate ID "${result.data.id}" — removed`,
+            path: `nodes[${i}].id`,
+          });
+          continue;
+        }
+        seenNodeIds.add(result.data.id);
         validNodes.push(result.data);
       } else {
         const name = node?.name || node?.id || `index ${i}`;

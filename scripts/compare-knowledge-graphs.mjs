@@ -72,12 +72,12 @@ function nodeKey(node) {
   const path = typeof node.filePath === "string" ? node.filePath.replaceAll("\\", "/").replace(/^\.\//, "") : "";
   const qualifiedName = typeof node.qualifiedName === "string" ? node.qualifiedName : "";
   if (path && (qualifiedName || type === "file")) {
-    return [type, path, qualifiedName].join("|");
+    return JSON.stringify([type, path, qualifiedName]);
   }
-  if (path && node.name) return [type, path, node.name].join("|");
+  if (path && node.name) return JSON.stringify([type, path, String(node.name)]);
   // IDs are intentionally excluded: generators may assign different IDs.
   // For pathless conceptual nodes, the normalized type/name pair is the fallback.
-  if (node.name) return [type, String(node.name).trim().toLowerCase()].join("|");
+  if (node.name) return JSON.stringify([type, String(node.name).trim().toLowerCase()]);
   return null;
 }
 
@@ -124,7 +124,10 @@ function edgeKey(edge, nodeIdentityById) {
   const source = nodeIdentityById.get(edge.source);
   const target = nodeIdentityById.get(edge.target);
   if (!source || !target || !edge.type) return null;
-  return [source, String(edge.type).toLowerCase(), target].join("|");
+  const metadata = Object.fromEntries(
+    Object.entries(edge).filter(([key]) => !["source", "target", "type"].includes(key)),
+  );
+  return JSON.stringify([source, String(edge.type).toLowerCase(), target, stable(metadata)]);
 }
 
 function duplicateIds(items) {
@@ -238,7 +241,7 @@ function compareGraphs(baseline, candidate, baselineSha256, candidateSha256) {
       "La identidad semántica usa type + filePath + qualifiedName; recurre a type + filePath + name o type + name cuando faltan campos.",
       "Las métricas no sustituyen validateGraph de Core ni certifican por sí solas la validez del esquema.",
       "Las diferencias de atributos se informan solo para nodos emparejados y no se agregan a la puntuación F1.",
-      "La comparación de relaciones considera origen, tipo y destino; direction, weight y description se reservan para una etapa posterior.",
+      "La identidad de relaciones usa origen, tipo, destino y el contenido normalizado de la arista; diferencias de metadatos se contabilizan como relaciones distintas.",
     ],
   };
 }

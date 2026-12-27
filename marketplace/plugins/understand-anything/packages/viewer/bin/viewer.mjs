@@ -380,7 +380,16 @@ function readGenerationHistory() {
 function compareGenerationGraphs(fromId, toId) {
   const from = readGeneration(fromId).graph;
   const to = readGeneration(toId).graph;
-  const keyed = (items, key) => new Map(items.map((item) => [key(item), stableJson(item)]));
+  const keyed = (items, key) => {
+    const groups = new Map();
+    for (const item of items) {
+      const id = key(item);
+      const values = groups.get(id) ?? [];
+      values.push(stableJson(item));
+      groups.set(id, values);
+    }
+    return new Map([...groups].map(([id, values]) => [id, JSON.stringify(values.sort())]));
+  };
   const compare = (before, after) => {
     const added = [];
     const removed = [];
@@ -400,8 +409,8 @@ function compareGenerationGraphs(fromId, toId) {
       keyed(to.nodes ?? [], (node) => node.id),
     ),
     edges: compare(
-      keyed(from.edges ?? [], (edge) => `${edge.source}|${edge.type}|${edge.target}`),
-      keyed(to.edges ?? [], (edge) => `${edge.source}|${edge.type}|${edge.target}`),
+      keyed(from.edges ?? [], (edge) => JSON.stringify([edge.source, edge.type, edge.target])),
+      keyed(to.edges ?? [], (edge) => JSON.stringify([edge.source, edge.type, edge.target])),
     ),
   };
 }

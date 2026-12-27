@@ -20,10 +20,13 @@ export function extractTokens(
   const tokenByStyleKey = new Map<string, string>();
 
   // Only published styles/variables become token nodes (bounded set).
-  for (const s of styles.meta?.styles ?? []) {
+  for (const [index, s] of (styles.meta?.styles ?? []).entries()) {
     const kind = STYLE_KIND[s.style_type] ?? "color";
-    const id = `token:${kind}:${slug(s.name)}`;
-    if (!tokenByStyleKey.has(s.key)) tokenByStyleKey.set(s.key, id);
+    const styleKey = typeof s.key === "string" && s.key.length > 0
+      ? s.key
+      : `${s.style_type}:${s.name}:${index}`;
+    const id = `token:${kind}:${slug(s.name) || "unnamed"}:${encodeURIComponent(styleKey)}`;
+    if (!tokenByStyleKey.has(styleKey)) tokenByStyleKey.set(styleKey, id);
     if (!nodes.some((n) => n.id === id)) {
       nodes.push({
         id, type: "token", name: s.name, summary: s.name,
@@ -56,7 +59,7 @@ export function extractTokens(
         const styleKey = doc.styles?.[localStyleId]?.key ?? localStyleId;
         const tokenId = tokenByStyleKey.get(styleKey);
         if (tokenId) {
-          const dedupe = `${consumerId}|${tokenId}`;
+          const dedupe = JSON.stringify([consumerId, tokenId]);
           if (!usesSeen.has(dedupe)) {
             usesSeen.add(dedupe);
             edges.push({ source: consumerId, target: tokenId, type: "uses_token", direction: "forward", weight: 0.5 });
