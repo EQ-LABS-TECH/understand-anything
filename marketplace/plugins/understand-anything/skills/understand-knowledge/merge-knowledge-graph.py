@@ -17,6 +17,7 @@ Output:
     already exists).
 """
 
+import hashlib
 import json
 import os
 import re
@@ -139,7 +140,9 @@ def normalize_entity_name(name: str) -> str:
 def build_claim_id(source_article_id: str, name: str) -> str:
     """Build a claim identity scoped to its unique source article ID."""
     slug = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
-    return f"claim:{source_article_id}:{slug or 'claim'}"
+    if not slug:
+        slug = hashlib.sha1(name.strip().encode("utf-8")).hexdigest()[:10]
+    return f"claim:{source_article_id}:{slug}"
 
 
 # ---------------------------------------------------------------------------
