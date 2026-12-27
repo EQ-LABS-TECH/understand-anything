@@ -57,10 +57,33 @@ export class FrameworkRegistry {
 
         if (!content) continue;
 
-        const contentLower = content.toLowerCase();
-        const found = config.detectionKeywords.some((keyword) =>
-          contentLower.includes(keyword.toLowerCase()),
-        );
+        let found = false;
+        if (manifestFile === "package.json") {
+          try {
+            const manifest = JSON.parse(content) as Record<string, unknown>;
+            const dependencyNames = new Set(
+              ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]
+                .flatMap((section) => {
+                  const dependencies = manifest[section];
+                  return dependencies && typeof dependencies === "object" && !Array.isArray(dependencies)
+                    ? Object.keys(dependencies as Record<string, unknown>).map((name) => name.toLowerCase())
+                    : [];
+                }),
+            );
+            found = config.detectionKeywords.some((keyword) => {
+              const packageName = keyword.match(/^["']([^"']+)["']:?$/)?.[1] ?? keyword;
+              return dependencyNames.has(packageName.toLowerCase());
+            });
+          } catch {
+            // Invalid package.json is not evidence of a framework dependency.
+            continue;
+          }
+        } else {
+          const contentLower = content.toLowerCase();
+          found = config.detectionKeywords.some((keyword) =>
+            contentLower.includes(keyword.toLowerCase()),
+          );
+        }
 
         if (found) {
           detected.add(config.id);
