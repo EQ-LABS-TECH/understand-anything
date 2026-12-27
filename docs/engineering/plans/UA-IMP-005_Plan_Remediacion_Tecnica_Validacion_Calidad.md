@@ -452,3 +452,21 @@ El parser conserva el contenido original de los artículos para contexto; la má
 | Revisión QA | Pendiente |
 
 La ausencia o corrupción del artefacto principal fuerza una reconstrucción aunque la versión Figma coincida; los fallos de thumbnails no invalidan un grafo ya validado. No se declara UA-REM-112 validada hasta completar pruebas locales, CI y revisión independiente.
+### 6.10. Tolerancia a lotes y metadatos JSON malformados (#127, #128 y #130)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-127 |
+| Hallazgos de origen | #127 — `merge-knowledge-graph.py` aborta ante batches JSON con raíz o colecciones de forma incorrecta; #128 — el merge incorpora batches antiguos de escaneos anteriores; #130 — `extract-domain-context.py` aborta ante `package.json` JSON válido con raíz/campos de tipo incorrecto. |
+| Prioridad original | P3 en los tres hallazgos. |
+| Componente | `skills/understand-knowledge/parse-knowledge-base.py`, `merge-knowledge-graph.py`, `SKILL.md`; `skills/understand-domain/extract-domain-context.py`; pruebas Python de conocimiento y dominio. |
+| Vigencia | Confirmada en el tip remoto anterior al bloque: el merge llamaba `.get()` sobre cualquier raíz y asumía arrays/objetos en sus elementos; el parser conservaba lotes de ejecuciones previas; el extractor asumía que raíz y campos de `package.json` eran diccionarios. |
+| Causa raíz | Falta de validación estructural de datos JSON después del parseo sintáctico; ausencia de ciclo de vida por ejecución para los lotes intermedios; acceso directo a métodos de diccionario sin comprobar tipos. |
+| Solución implementada | Validar raíz, colecciones y entradas de cada batch antes de fusionarlo; omitir el batch malformado con advertencia y continuar con los válidos; eliminar `analysis-batch-*.json` anteriores después de escribir correctamente el nuevo manifiesto; documentar esa limpieza; tratar raíces `package.json` no objeto como metadato textual y considerar vacíos los campos scripts/dependencies que no sean objetos. |
+| Criterios de aceptación | Raíz `null`/lista/string, colecciones no-array y elementos no objeto no abortan el merge ni bloquean otros lotes; los lotes anteriores no llegan a la siguiente ejecución; `scan-manifest.json` y archivos no relacionados se conservan; `package.json` con raíz/campos incorrectos no impide producir el resto del contexto. |
+| Pruebas | Nuevas pruebas Python para validación de lotes, limpieza selectiva de batches, y `package.json` con raíz/campos inválidos. Pendiente ejecución local. |
+| Evidencia | Cambios remotos: `8768ff9be48984210d00128931aa25ee3a9cc333` (limpieza de batches), `41d696367e5285f7d7c1e087e2d12a345fd997c6` (validación del merge), `7edad7c0eb25721ff527537781bb2b6ec1cd36f2` (metadatos package.json), `e594910991b744cb36954bd1ef6c011f031cf1c5` y `8f3330f360bb2fcd11611067da162484d4d0efd0` (pruebas), `6cf7a4299fdd788c063cdf853d3e6b41f4671703` (contrato de Skill). No se han ejecutado pruebas locales ni QA. |
+| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Revisión QA | Pendiente |
+
+La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo manifiesto; elimina solo archivos directos que coinciden con `analysis-batch-*.json`. Los metadatos de `package.json` conservan texto original cuando la raíz no es un objeto, sin detener la extracción del resto de archivos. No se declara UA-REM-127 validada hasta completar pruebas locales, CI y revisión independiente.
