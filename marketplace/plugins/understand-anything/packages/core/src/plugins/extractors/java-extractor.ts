@@ -415,6 +415,7 @@ export class JavaExtractor implements LanguageExtractor {
 
   private extractConstructor(
     node: TreeSitterNode,
+    owner: string,
     methods: string[],
     functions: StructuralAnalysis["functions"],
     exports: StructuralAnalysis["exports"],
