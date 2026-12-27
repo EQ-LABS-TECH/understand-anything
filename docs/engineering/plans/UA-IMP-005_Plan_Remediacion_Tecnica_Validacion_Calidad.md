@@ -319,3 +319,22 @@ UA-VAL-005 y UA-IMP-005 tienen responsabilidades diferentes:
 La resolución de un hallazgo no elimina su registro histórico en UA-VAL-005. Su estado de remediación se consulta en este plan y en la evidencia enlazada.
 
 La auditoría solo se reabre mediante autorización explícita y evidencia que justifique una nueva evaluación.
+
+### 6.3. Integridad de lockfiles de ambos workspaces (#410)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-410 |
+| Hallazgo de origen | #410 — los lockfiles no registran los importers y dependencias declarados por los workspaces |
+| Prioridad original | P1 |
+| Componente | Lockfiles raíz y del plugin; manifiestos, archivos de workspace y workflow CI |
+| Vigencia | Confirmado por inspección del tip remoto. Ambos lockfiles contienen únicamente el importer raíz `.` con `packageManagerDependencies.pnpm@12.30.1`; no incluyen importers para `homepage` ni para los paquetes `packages/*` del plugin. Los manifiestos sí declaran dependencias de producto y ambos workspaces están configurados. |
+| Causa raíz | Los lockfiles versionados no representan la estructura efectiva de los dos workspaces. La causa del estado incompleto de los archivos todavía requiere determinarse durante la regeneración controlada. |
+| Solución prevista | Regenerar cada lockfile desde la raíz de su workspace con pnpm `12.30.1`, conservando `minimumReleaseAge: 1440` y las políticas de instalación. Incorporar una validación estática de importers y dependencias, y exigir instalaciones congeladas en CI. |
+| Criterios de aceptación | Cada lockfile registra todos los importers del workspace correspondiente y las dependencias directas declaradas; las instalaciones congeladas pasan sin modificar lockfiles; la validación estática detecta importers ausentes o manifiestos no representados. |
+| Pruebas | Regeneración con pnpm `12.30.1`; inspección de importers frente a manifiestos y patrones de workspace; `pnpm install --frozen-lockfile` en ambos workspaces; comprobación de árbol limpio respecto de los lockfiles después de instalar. |
+| Evidencia | Inspección remota del tip `4f7ff4a2256c0c76796a977b640834f64832df2b`: `pnpm-lock.yaml` (126.809 caracteres) y `marketplace/plugins/understand-anything/pnpm-lock.yaml` (103.565 caracteres) contienen únicamente el importer `.`. El lockfile raíz contiene referencias a dependencias como Vite, pero no las asocia a importers del workspace. Se conserva como antecedente la ejecución local previamente registrada de `pnpm install --frozen-lockfile --ignore-scripts` en ambos workspaces, que informó lockfiles actualizados; este resultado debe reconciliarse con la inspección estática y no basta para cerrar el hallazgo. |
+| Estado | Confirmado; regeneración y validación pendientes |
+| Revisión QA | Pendiente |
+
+La regeneración de lockfiles y la incorporación del validador no se han ejecutado. No se modifica UA-VAL-005 y no se declara resuelto el hallazgo.
