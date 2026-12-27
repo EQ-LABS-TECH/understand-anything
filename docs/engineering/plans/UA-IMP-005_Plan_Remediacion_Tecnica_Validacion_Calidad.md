@@ -506,3 +506,21 @@ El motor implementa los patrones y reglas utilizados por los escenarios cubierto
 | Revisión QA | Pendiente |
 
 La instalación no falla si Python no está disponible porque otras Skills no dependen de él; el aviso informa que las Skills de dominio/conocimiento no podrán ejecutarse hasta instalar Python 3.10+. No se declara UA-REM-134 validada hasta completar pruebas locales, validación PowerShell/Windows, CI y revisión independiente.
+### 6.13. Identidad única para claims y declaraciones homónimas (#132 y #135)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-132 |
+| Hallazgos de origen | #132 — IDs de claims basados en título de artículo colisionan entre artículos con títulos duplicados; #135 — GraphBuilder usa solo el nombre cuando falta `qualifiedName`, colapsando declaraciones homónimas del mismo archivo. |
+| Prioridad original | P3 en ambos hallazgos. |
+| Componente | `agents/article-analyzer.md`; `skills/understand-knowledge/merge-knowledge-graph.py`; `packages/core/src/analyzer/graph-builder.ts` y pruebas. |
+| Vigencia | Confirmada en el tip remoto anterior al bloque: el contrato del agente formaba IDs de claim con el nombre del artículo; el merge insertaba nodos por ID sin corregir esa identidad; GraphBuilder usaba `fn.name`/`cls.name` como único fallback. |
+| Causa raíz | La identidad semántica de claims no incluía el ID de artículo; el fallback de declaraciones no incorporaba alcance, firma ni rango cuando los extractores no proporcionaban `qualifiedName`. |
+| Solución implementada | Exigir `sourceArticleId` exacto en cada claim; canonicalizar el ID como `claim:{sourceArticleId}:{slug}` durante la fusión, rechazar referencias a artículos inexistentes y remapear aristas que usaban el ID anterior; generar slug SHA-1 determinista para títulos sin caracteres ASCII alfanuméricos. En GraphBuilder, conservar el ID histórico cuando el nombre es único y añadir owner/parent, parámetros y rango solo cuando hay homónimos sin identidad cualificada. |
+| Criterios de aceptación | Dos artículos con el mismo título producen IDs de claim diferentes y sus aristas apuntan al claim correcto; un claim sin `sourceArticleId` válido se omite con advertencia; declaraciones homónimas de función/clase producen IDs distintos; nombres únicos conservan el formato anterior para compatibilidad. |
+| Pruebas | Prueba de integración Python con dos artículos de igual título, claims y aristas remapeadas; caso Unicode para IDs; prueba Vitest de GraphBuilder con funciones y clases homónimas en un archivo. Pendiente ejecución local. |
+| Evidencia | Cambios remotos: `6e39d54def0f1f43636c696fce9d6944f4e320bc` y `8ed6cae37c2b8080aa98f07909ff07203cc5a513` (IDs de GraphBuilder), `759ebab2dd4173c1e14033c94d7cbbc93437e8d0` (pruebas GraphBuilder), `7874e3ee90a363786139d39113b8eb884e974748` (contrato article-analyzer), `a59627e566839da83559caf919c195bc72dcca42` y `87154f1a88a154ab76d657d89dd1e8a0ae78f1e6` (canonicalización de claims), `722ee5bef3bbe737964015b20b3d190cdbc5fe10` (slug Unicode), `ecb1f60fb677f7c729113f56e00686930c8014b2` y `4afb90dbab3e841ebe532d3d46aabca5cd67bcfd` (pruebas). No se han ejecutado pruebas locales ni QA. |
+| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Revisión QA | Pendiente |
+
+El ID compacto de una declaración sin colisiones se mantiene sin cambios; solo los nombres homónimos reciben componentes adicionales. Los claims requieren procedencia verificable en el manifiesto para evitar IDs ambiguos y las aristas antiguas se remapean antes de validar endpoints. No se declara UA-REM-132 validada hasta completar pruebas locales, CI y revisión independiente.
