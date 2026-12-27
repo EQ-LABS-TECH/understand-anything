@@ -43,7 +43,7 @@ export function loadAnalysisBatches(
   } = {},
 ) {
   const files = readDir(intermediateDir)
-    .filter((file) => /^analysis-batch-.*\\.json$/.test(file))
+    .filter((file) => /^analysis-batch-.*\.json$/.test(file))
     .sort();
   const analyses = [];
 
