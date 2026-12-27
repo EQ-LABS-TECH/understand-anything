@@ -137,7 +137,7 @@ describe("dashboard file path security", () => {
     try {
       fs.rmSync(path.join(root, "src"), { recursive: true, force: true });
       try {
-        fs.symlinkSync(externalDir, path.join(root, "src"), "junction");
+        fs.symlinkSync(externalDir, path.join(root, "src"), "dir");
       } catch {
         context.skip();
         return;
