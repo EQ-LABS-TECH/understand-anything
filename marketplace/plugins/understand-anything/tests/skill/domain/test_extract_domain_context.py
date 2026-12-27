@@ -116,6 +116,8 @@ class TestPortablePathSerialization(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def test_gitignore_preserves_escaped_trailing_spaces(self) -> None:
+        if sys.platform == "win32":
+            self.skipTest("Windows does not support filenames ending in spaces")
         root = Path(tempfile.mkdtemp(prefix="ua-domain-escaped-space-")).resolve()
         try:
             (root / ".gitignore").write_text(r"foo\ " + "\n", encoding="utf-8")
