@@ -137,7 +137,7 @@ describe("parseLayerDetectionResponse", () => {
     expect(result).not.toBeNull();
     expect(result!.length).toBe(2);
     expect(result![0].name).toBe("API");
-    expect(result![0].filePatterns).toEqual(["src/routes/", "src/controllers/"]);
+    expect(result![0].filePatterns).toEqual(["src/routes", "src/controllers"]);
   });
 
   it("parses JSON wrapped in markdown fences", () => {
