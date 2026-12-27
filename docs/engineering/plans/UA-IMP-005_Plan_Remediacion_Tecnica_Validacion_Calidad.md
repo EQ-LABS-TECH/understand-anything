@@ -470,3 +470,21 @@ La ausencia o corrupción del artefacto principal fuerza una reconstrucción aun
 | Revisión QA | Pendiente |
 
 La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo manifiesto; elimina solo archivos directos que coinciden con `analysis-batch-*.json`. Los metadatos de `package.json` conservan texto original cuando la raíz no es un objeto, sin detener la extracción del resto de archivos. No se declara UA-REM-127 validada hasta completar pruebas locales, CI y revisión independiente.
+### 6.11. Semántica Gitignore y reglas anidadas en la extracción de dominio (#129 y #133)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-129 |
+| Hallazgos de origen | #129 — el parser simplificado ignora negaciones y límites de componentes; #133 — el extractor no descubre ni aplica `.gitignore` anidados. |
+| Prioridad original | P3 en ambos hallazgos. |
+| Componente | `skills/understand-domain/extract-domain-context.py`; pruebas Python de extracción de dominio. |
+| Vigencia | Confirmada en el tip remoto anterior al bloque: cada línea se convertía en una regex simplificada, todas las coincidencias excluían sin posibilidad de negación y solo se leía el `.gitignore` de la raíz. |
+| Causa raíz | No existía un modelo de reglas con base relativa, negación, patrón anclado, alcance por componente ni orden de aplicación; el recorrido reutilizaba una única lista global sin cargar reglas por directorio. |
+| Solución implementada | Sustituir las regex planas por reglas Gitignore con comodines slash-aware, negación `!`, patrones anclados, directorios y precedencia de última coincidencia; descubrir `.gitignore` anidados en orden padre→hijo, resolver cada patrón relativo al directorio que lo contiene y evitar recorrer directorios excluidos. |
+| Criterios de aceptación | Una regla negativa puede re-incluir archivos cuando su directorio padre no está excluido; `build` no coincide con `building.ts`; `/root-only.ts` solo coincide en la raíz; los patrones de `.gitignore` anidados afectan únicamente a sus descendientes; las exclusiones de directorio impiden recorrer su contenido. |
+| Pruebas | Casos Python para negación, límites de componentes, anclaje, exclusión de directorios y reglas anidadas con archivos excluidos/re-incluidos. Pendiente ejecución local. |
+| Evidencia | Cambios remotos: `7fc9994e091263232dfed8fc6eb34f6d455a9e55` (motor de reglas), `73423d9537f3d32896e68fca7287237f7296a79f` (pruebas), `06b4d8608ca21a1845b1a5bc5df92089e4a7bbeb` (fixtures multilínea), `023a97c23519a1f54f6b055b1a9e2c6d17f4a7a9` (pruning de directorios excluidos). No se han ejecutado pruebas locales ni QA. |
+| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Revisión QA | Pendiente |
+
+El motor implementa los patrones y reglas utilizados por los escenarios cubiertos; no sustituye íntegramente el comando `git check-ignore` para todas las extensiones históricas de Git. La revisión QA deberá contrastar los casos con Git real y ampliar cualquier diferencia relevante antes del cierre. No se declara UA-REM-129 validada hasta completar pruebas locales, CI y revisión independiente.
