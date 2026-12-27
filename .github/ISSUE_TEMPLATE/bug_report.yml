@@ -54,7 +54,7 @@ body:
     id: os
     attributes:
       label: OS + Node version
-      placeholder: "e.g. macOS 14.5 (arm64), Node v22.6.0"
+      placeholder: "e.g. macOS 14.5 (arm64), Node v26.x"
     validations:
       required: true
   - type: input
