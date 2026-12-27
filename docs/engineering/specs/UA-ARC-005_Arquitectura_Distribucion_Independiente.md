@@ -63,7 +63,7 @@ Conclusión: el paquete npm de biblioteca `@understand-anything/skill` y el conj
 
 ### 2.3 Core y gramáticas WASM
 
-- Core declara exports públicos que apuntan a `dist/`, compila `src/` mediante TypeScript y exige Node.js `>=22`.
+- Core declara exports públicos que apuntan a `dist/`, compila `src/` mediante TypeScript y exige Node.js `>=26`.
 - Core depende de paquetes WASM Dart y Swift mediante `workspace:*`, además de gramáticas y dependencias npm.
 - Los manifiestos WASM declaran los binarios, `README.md` y `LICENSE` en `files`.
 - El código Core localiza los binarios mediante resolución de paquetes.
@@ -147,7 +147,7 @@ Conclusión: mantener versiones independientes y derivar la compatibilidad de lo
 - Mantener exports explícitos y estables.
 - Mantener `workspace:*` en los manifiestos fuente para enlazar paquetes locales; comprobar que `pnpm pack`/`pnpm publish` los convierten en versiones/rangos normales dentro del manifiesto empaquetado.
 - Resolver las gramáticas WASM desde los paquetes instalados, sin rutas de monorepo.
-- Declarar Node.js `>=22` y documentar las APIs públicas.
+- Declarar Node.js `>=26` y documentar las APIs públicas.
 
 **Criterio de aceptación:** instalar Core desde registry en un proyecto limpio, importar cada export público y ejecutar pruebas representativas de análisis con las gramáticas incluidas.
 
