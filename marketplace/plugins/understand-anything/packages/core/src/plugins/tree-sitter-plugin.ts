@@ -268,9 +268,9 @@ export class TreeSitterPlugin implements AnalyzerPlugin {
   }
 
   /**
-   * Evidence for destructive structural comparisons. Unlike analyzeFile's
-   * best-effort contract, an unavailable grammar or a recovered syntax error
-   * must never look like a successfully parsed file with no symbols.
+   * Evidence for destructive structural comparisons. This API preserves the
+   * distinction between an unavailable grammar and a recovered syntax error;
+   * neither is treated as a successfully parsed file with no symbols.
    * Supplemental declarations retain their name and owner, so uncertainty
    * cannot leak from an unrelated class or an ordinary source-code token.
    */
@@ -384,20 +384,33 @@ export class TreeSitterPlugin implements AnalyzerPlugin {
     filePath: string,
     content: string,
   ): CallGraphEntry[] {
+    const langKey = this.languageKeyFromPath(filePath);
     const parser = this.getParser(filePath);
-    if (!parser) return [];
+    if (!parser) {
+      throw new Error(
+        langKey
+          ? `Tree-sitter grammar unavailable for language "${langKey}"`
+          : `No Tree-sitter language configured for "${filePath}"`,
+      );
+    }
+
+    const extractor = langKey ? this.getExtractor(langKey) : null;
+    if (!extractor) {
+      throw new Error(`No Tree-sitter extractor registered for language "${langKey}"`);
+    }
 
     const tree = parser.parse(content);
     if (!tree) {
-      return [];
+      throw new Error(`Tree-sitter returned no syntax tree for "${filePath}"`);
     }
 
-    const langKey = this.languageKeyFromPath(filePath);
-    const extractor = langKey ? this.getExtractor(langKey) : null;
-    const result = extractor ? extractor.extractCallGraph(tree.rootNode) : [];
-
-    tree.delete();
-
-    return result;
+    try {
+      if (tree.rootNode.hasError) {
+        throw new Error(`Tree-sitter parse contains syntax errors for "${filePath}"`);
+      }
+      return extractor.extractCallGraph(tree.rootNode);
+    } finally {
+      tree.delete();
+    }
   }
 }
