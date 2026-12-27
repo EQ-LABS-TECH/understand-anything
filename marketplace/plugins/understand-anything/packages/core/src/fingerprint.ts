@@ -471,6 +471,19 @@ function classLabel(cls: ClassFingerprint): string {
 }
 
 
+function analyzeFileConservatively(
+  registry: PluginRegistry,
+  filePath: string,
+  content: string,
+): StructuralAnalysis | null {
+  try {
+    return registry.analyzeFile(filePath, content);
+  } catch {
+    // Parser unavailable or invalid syntax: preserve content-only evidence.
+    return null;
+  }
+}
+
 /**
  * Build a fingerprint store for a set of files.
  * Files without tree-sitter support get content-hash-only fingerprints
@@ -490,7 +503,7 @@ export function buildFingerprintStore(
     if (!existsSync(absolutePath)) continue;
 
     const content = readFileSync(absolutePath, "utf-8");
-    const analysis = registry.analyzeFile(filePath, content);
+    const analysis = analyzeFileConservatively(registry, filePath, content);
     let fingerprintCoversAnalysis = true;
     if (options.structuralFingerprintLanguages !== undefined) {
       const language = registry.getLanguageForFile(filePath);
@@ -571,7 +584,7 @@ export function analyzeChanges(
 
     // File exists in both — compare fingerprints
     const content = readFileSync(absolutePath, "utf-8");
-    const analysis = registry.analyzeFile(filePath, content);
+    const analysis = analyzeFileConservatively(registry, filePath, content);
     const oldFp = existingStore.files[filePath];
 
     let newFp: FileFingerprint;
