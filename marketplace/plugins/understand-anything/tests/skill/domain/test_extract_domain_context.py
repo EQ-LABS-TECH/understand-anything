@@ -118,7 +118,7 @@ class TestPortablePathSerialization(unittest.TestCase):
     def test_gitignore_preserves_escaped_trailing_spaces(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="ua-domain-escaped-space-")).resolve()
         try:
-            (root / ".gitignore").write_text("foo\\\\ \\n", encoding="utf-8")
+            (root / ".gitignore").write_text(r"foo\\ " + "\\n", encoding="utf-8")
             (root / "foo ").write_text("", encoding="utf-8")
             (root / "foo").write_text("", encoding="utf-8")
             paths = edc.scan_file_tree(root, edc.parse_gitignore(root))
