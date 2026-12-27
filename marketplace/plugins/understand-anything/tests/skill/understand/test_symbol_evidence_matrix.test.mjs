@@ -203,7 +203,7 @@ describe('scoped symbol evidence contract', () => {
     }).result.missing[0].status).toBe('unknown');
   });
 
-  it('private identifiers are concrete names and are distinct from runtime dot-prefixed keys', () => {
+  it('keeps literal private #run distinct from runtime .run keys', () => {
     expect(classify('ts', 'class A { #keep() {} }').result.missing[0].status).toBe('deleted');
     const state = classify('ts', 'class A { keep() {} }; Object.defineProperty(A.prototype, ".run", {value() {}});', {
       beforeSource: 'class A { #run() {} }', name: 'A.#run',
