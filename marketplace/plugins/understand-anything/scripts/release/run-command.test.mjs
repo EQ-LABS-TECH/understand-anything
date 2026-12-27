@@ -1,74 +1,83 @@
 import { describe, expect, it, vi } from "vitest";
+import { join } from "node:path";
 import { runCommand } from "./run-command.mjs";
 
+const execPath = "C:\\Program Files\\nodejs\\node.exe";
+const pnpmCli = "C:\\Program Files\\nodejs\\node_modules\\corepack\\dist\\pnpm.cjs";
+const npmCli = join("C:\\Program Files\\nodejs", "node_modules", "npm", "bin", "npm-cli.js");
+
 describe("runCommand", () => {
-  it.each(["pnpm", "npm"])("uses a quoted Windows shell command for %s shims", (command) => {
+  it("runs pnpm's JavaScript CLI through Node on Windows without a shell", () => {
     const spawn = vi.fn(() => ({ status: 0, stdout: "12.30.1\n", stderr: "" }));
-
-    const output = runCommand(command, ["--version", "path with spaces"], {
-      capture: true,
-      platform: "win32",
-      spawn,
+    const output = runCommand("pnpm", ["--version", "path with spaces"], {
+      capture: true, platform: "win32", spawn, execPath, env: { npm_execpath: pnpmCli },
     });
-
     expect(spawn).toHaveBeenCalledWith(
-      `${command} "--version" "path with spaces"`,
-      [],
-      expect.objectContaining({
-        shell: true,
-        stdio: ["ignore", "pipe", "pipe"],
-      }),
+      execPath, [pnpmCli, "--version", "path with spaces"],
+      expect.objectContaining({ shell: false, stdio: ["ignore", "pipe", "pipe"] }),
     );
     expect(output).toBe("12.30.1");
   });
 
+  it("runs npm's JavaScript CLI through Node on Windows without a shell", () => {
+    const spawn = vi.fn(() => ({ status: 0, stdout: "11.15.0\n", stderr: "" }));
+    const output = runCommand("npm", ["--version"], {
+      capture: true, platform: "win32", spawn, execPath, fileExists: (path) => path === npmCli,
+    });
+    expect(spawn).toHaveBeenCalledWith(execPath, [npmCli, "--version], expect.objectContaining({ shell: false }));
+    expect(output).toBe("11.15.0");
+  });
+
+  it.each([
+    'quote" & whoami', "value & whoami", "value | whoami", "value > output.txt", "%PATH%", "path with spaces",
+  ])("passes Windows argument %s literally without shell interpretation", (argument) => {
+    const spawn = vi.fn(() => ({ status: 0, stdout: "", stderr: "" }));
+    runCommand("npm", ["view", argument, "version"], {
+      platform: "win32", spawn, execPath, fileExists: (path) => path === npmCli,
+    });
+    expect(spawn).toHaveBeenCalledWith(
+      execPath, [npmCli, "view", argument, "version"], expect.objectContaining({ shell: false }),
+    );
+  });
+
+  it("fails clearly when the npm CLI cannot be resolved", () => {
+    const spawn = vi.fn();
+    expect(() => runCommand("npm", ["--version"], {
+      platform: "win32", spawn, execPath, fileExists: () => false,
+    })).toThrow("Cannot resolve npm CLI next to Node.js");
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it("fails clearly when pnpm's JavaScript CLI path is unavailable", () => {
+    const spawn = vi.fn();
+    expect(() => runCommand("pnpm", ["--version"], {
+      platform: "win32", spawn, execPath, env: {},
+    })).toThrow("npm_execpath is not set");
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
   it("returns captured output without throwing when allowFailure is enabled", () => {
     const spawn = vi.fn(() => ({ status: 1, stdout: "", stderr: "not found" }));
-
     const output = runCommand("npm", ["view", "missing-package@1.0.0", "version"], {
-      capture: true,
-      allowFailure: true,
-      platform: "win32",
-      spawn,
+      capture: true, allowFailure: true, platform: "win32", spawn, execPath,
+      fileExists: (path) => path === npmCli,
     });
-
     expect(output).toBe("");
     expect(spawn).toHaveBeenCalledWith(
-      'npm "view" "missing-package@1.0.0" "version"',
-      [],
-      expect.objectContaining({ shell: true }),
+      execPath, [npmCli, "view", "missing-package@1.0.0", "version"],
+      expect.objectContaining({ shell: false }),
     );
   });
 
   it("does not use a shell for direct executables on Windows", () => {
     const spawn = vi.fn(() => ({ status: 0, stdout: "tar version\n", stderr: "" }));
-
-    runCommand("tar", ["--version"], {
-      capture: true,
-      platform: "win32",
-      spawn,
-    });
-
-    expect(spawn).toHaveBeenCalledWith(
-      "tar",
-      ["--version"],
-      expect.objectContaining({ shell: false }),
-    );
+    runCommand("tar", ["--version"], { capture: true, platform: "win32", spawn, execPath });
+    expect(spawn).toHaveBeenCalledWith("tar", ["--version"], expect.objectContaining({ shell: false }));
   });
 
   it("does not use a shell for pnpm on non-Windows platforms", () => {
     const spawn = vi.fn(() => ({ status: 0, stdout: "12.30.1\n", stderr: "" }));
-
-    runCommand("pnpm", ["--version"], {
-      capture: true,
-      platform: "linux",
-      spawn,
-    });
-
-    expect(spawn).toHaveBeenCalledWith(
-      "pnpm",
-      ["--version"],
-      expect.objectContaining({ shell: false }),
-    );
+    runCommand("pnpm", ["--version"], { capture: true, platform: "linux", spawn });
+    expect(spawn).toHaveBeenCalledWith("pnpm", ["--version"], expect.objectContaining({ shell: false }));
   });
 });
