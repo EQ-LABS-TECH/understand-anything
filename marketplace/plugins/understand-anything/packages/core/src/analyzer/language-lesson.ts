@@ -123,7 +123,7 @@ export function buildLanguageLessonPrompt(
     { node, relationships: edges, detectedConcepts: concepts },
     null,
     2,
-  );
+  ).replace(/</g, "\\u003c");
 
   return `You are a programming teacher specializing in ${capitalizedLanguage}. Analyze the supplied code-component data and create a language-specific lesson.
 
