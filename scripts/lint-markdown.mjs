@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { buildNodeScriptInvocation } from "./lib/node-script-invocation.mjs";
 
 const result = spawnSync("git", ["ls-files", "-z", "--cached", "--", "*.md"], {
   encoding: "utf8",
@@ -57,11 +58,12 @@ let totalIncidences = 0;
 let failed = false;
 
 for (const [index, args] of batches.entries()) {
-  const lint = spawnSync(
-  pnpmCli,
-  ["dlx", "markdownlint-cli2@0.24.2", ...args],
-  { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 },
-  );
+  const invocation = buildNodeScriptInvocation(pnpmCli, ["dlx", "markdownlint-cli2@0.24.2", ...args]);
+  const lint = spawnSync(invocation.command, invocation.args, {
+    encoding: "utf8",
+    maxBuffer: 10 * 1024 * 1024,
+    shell: false,
+  });
 
   const output = [lint.stdout, lint.stderr].filter(Boolean).join("\n");
   const diagnosticsByFile = new Map();
