@@ -87,21 +87,23 @@ function createGraph(projectRoot) {
 
 function waitForResponse(child, pending, id, timeoutMs = 15000) {
   return new Promise((resolvePromise, rejectPromise) => {
+    const onExit = (code) => {
+      if (!pending.has(id)) return;
+      clearTimeout(timer);
+      pending.delete(id);
+      rejectPromise(new Error(`MCP process exited early (code ${code}).`));
+    };
     const timer = setTimeout(() => {
       pending.delete(id);
+      child.off("exit", onExit);
       rejectPromise(new Error(`Timed out waiting for MCP response id ${id}.`));
     }, timeoutMs);
     pending.set(id, (message) => {
       clearTimeout(timer);
+      child.off("exit", onExit);
       resolvePromise(message);
     });
-    child.once("exit", (code) => {
-      if (pending.has(id)) {
-        clearTimeout(timer);
-        pending.delete(id);
-        rejectPromise(new Error(`MCP process exited early (code ${code}).`));
-      }
-    });
+    child.once("exit", onExit);
   });
 }
 
@@ -196,6 +198,9 @@ async function runMcpSmoke() {
     assert(dashboardUrl, `MCP did not return a Viewer URL. ${dashboardText}`);
 
     const authorizedUrl = new URL("/knowledge-graph.json", dashboardUrl);
+    const token = new URL(dashboardUrl).searchParams.get("token");
+    assert(token, "MCP dashboard URL did not contain an access token.");
+    authorizedUrl.searchParams.set("token", token);
     const authorized = await fetch(authorizedUrl);
     assert(authorized.status === 200, `Viewer token request returned HTTP ${authorized.status}, expected 200.`);
     const graph = await authorized.json();
