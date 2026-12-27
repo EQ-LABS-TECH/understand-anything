@@ -158,7 +158,6 @@ describe("parseLayerDetectionResponse", () => {
     expect(parseLayerDetectionResponse("{}")).toBeNull();
     expect(parseLayerDetectionResponse("")).toBeNull();
   });
-});
 
   it("rejects empty and unsafe path prefixes while retaining valid prefixes", () => {
     const result = parseLayerDetectionResponse(JSON.stringify([{
