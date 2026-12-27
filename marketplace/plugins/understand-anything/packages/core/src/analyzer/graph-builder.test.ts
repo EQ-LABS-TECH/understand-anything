@@ -396,6 +396,36 @@ describe("GraphBuilder", () => {
       ),
     ).toBe(false);
   });
+  it("connects methods to a unique owner class and falls back when the owner is ambiguous", () => {
+    const builder = new GraphBuilder("test-project", "abc123");
+    builder.addFileWithAnalysis("src/service.cpp", {
+      functions: [
+        { name: "start", owner: "Server", lineRange: [5, 8], params: [] },
+        { name: "reset", owner: "Shared", lineRange: [20, 22], params: [] },
+      ],
+      classes: [
+        { name: "Server", lineRange: [1, 10], methods: ["start"], properties: [] },
+        { name: "Shared", lineRange: [12, 18], methods: [], properties: [] },
+        { name: "Shared", lineRange: [24, 30], methods: [], properties: [] },
+      ],
+      imports: [],
+      exports: [],
+    }, {
+      summary: "Service",
+      tags: [],
+      complexity: "simple",
+      fileSummary: "Service file",
+      summaries: {},
+    });
+
+    const graph = builder.build();
+    const start = graph.edges.find((edge) => edge.target === "function:src/service.cpp:start");
+    const reset = graph.edges.find((edge) => edge.target === "function:src/service.cpp:reset");
+
+    expect(start?.source).toBe("class:src/service.cpp:Server");
+    expect(reset?.source).toBe("file:src/service.cpp");
+  });
+
   it("should create import edges between files", () => {
     const builder = new GraphBuilder("test-project", "abc123");
 
