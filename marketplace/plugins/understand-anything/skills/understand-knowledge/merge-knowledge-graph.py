@@ -31,6 +31,29 @@ def resolve_ua_dir(root: Path) -> Path:
     return legacy if legacy.is_dir() else root / ".ua"
 
 
+def is_valid_analysis_batch(batch: object) -> bool:
+    """Validate batch containers and entries before merge code calls dict methods."""
+    if not isinstance(batch, dict):
+        return False
+    nodes = batch.get("nodes", [])
+    edges = batch.get("edges", [])
+    if not isinstance(nodes, list) or not isinstance(edges, list):
+        return False
+    if not all(
+        isinstance(node, dict) and isinstance(node.get("id"), str) and node["id"]
+        for node in nodes
+    ):
+        return False
+    if not all(
+        isinstance(edge, dict) and
+        isinstance(edge.get("source"), str) and edge["source"] and
+        isinstance(edge.get("target"), str) and edge["target"]
+        for edge in edges
+    ):
+        return False
+    return True
+
+
 def _find_markdown_case_insensitive(parent: Path, name: str) -> Path:
     """Resolve a known markdown filename case-insensitively within one directory.
 
@@ -146,6 +169,13 @@ def merge(root: Path) -> dict:
             batch = json.loads(bf.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError) as e:
             print(f"[merge] Warning: Failed to load {bf.name}: {e}", file=sys.stderr)
+            continue
+
+        if not is_valid_analysis_batch(batch):
+            print(
+                f"[merge] Warning: Skipping {bf.name}: expected an object with valid nodes/edges arrays.",
+                file=sys.stderr,
+            )
             continue
 
         # Process new nodes from LLM analysis
