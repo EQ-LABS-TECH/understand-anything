@@ -395,32 +395,31 @@ def parse_log(log_path: Path, root: Path | None = None) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def build_name_to_stem_map(wiki_root: Path) -> dict[str, str]:
-    """Build a case-insensitive map from filename stem to relative stem path.
-
-    Full relative paths always map uniquely. Bare basenames map only when
-    unambiguous — duplicate basenames are removed so they don't silently
-    resolve to the wrong page.
-    """
+    """Build exact and unambiguous case-insensitive wikilink lookup keys."""
     name_map: dict[str, str] = {}
-    # Track which bare basenames appear more than once
-    basename_counts: dict[str, int] = {}
-    for md_file in wiki_root.rglob("*.md"):
+    full_path_candidates: dict[str, set[str]] = {}
+    basename_candidates: dict[str, set[str]] = {}
+
+    for md_file in sorted(wiki_root.rglob("*.md"), key=lambda path: path.as_posix()):
         if not is_safe_path(md_file, wiki_root):
             continue
         rel = md_file.relative_to(wiki_root)
-        stem = rel.with_suffix("").as_posix()  # e.g., "decisions/decision-foo"
-        basename = md_file.stem            # e.g., "decision-foo"
-        # Full relative path always maps uniquely
-        name_map[stem.lower()] = stem
-        # Track basename for ambiguity detection
-        key = basename.lower()
-        basename_counts[key] = basename_counts.get(key, 0) + 1
-        name_map[key] = stem
+        stem = rel.with_suffix("").as_posix()
+        basename = md_file.stem
 
-    # Remove ambiguous basename entries (appear more than once)
-    for key, count in basename_counts.items():
-        if count > 1 and key in name_map:
-            del name_map[key]
+        # NUL-prefixed keys preserve exact-case lookup without colliding with
+        # the normalized keys used by existing callers.
+        name_map[f"\\0{stem}"] = stem
+        full_path_candidates.setdefault(stem.casefold(), set()).add(stem)
+        basename_candidates.setdefault(basename.casefold(), set()).add(stem)
+
+    for key, candidates in full_path_candidates.items():
+        if len(candidates) == 1:
+            name_map[key] = next(iter(candidates))
+
+    for key, candidates in basename_candidates.items():
+        if len(candidates) == 1 and key not in name_map:
+            name_map[key] = next(iter(candidates))
 
     return name_map
 
@@ -431,45 +430,48 @@ def resolve_wikilink(
     node_ids: set[str] | None = None,
     root_prefix: str | None = None,
 ) -> str | None:
-    """Resolve a wikilink target to an article node ID.
-
-    If node_ids is provided, only resolve to IDs that exist in the set.
-    root_prefix is the article-root directory name (e.g. "wiki") — links
-    written from the repository root include it ([[wiki/concepts/Index]])
-    while name_map keys are relative to the article root, so such targets
-    are tried both as written and with the prefix stripped.
-    """
-    key = target.lower().strip()
-    # Skip targets that are clearly not page names (shell flags, etc.)
-    if key.startswith("-"):
+    """Resolve exact-case links first, then unambiguous case-insensitive links."""
+    raw_key = target.strip()
+    if raw_key.startswith("-"):
         return None
-    keys = [key]
-    if root_prefix and key.startswith(root_prefix + "/"):
-        keys.append(key[len(root_prefix) + 1:])
-    for k in keys:
-        stem = name_map.get(k)
-        if stem:
-            candidate = f"article:{stem}"
-            # If we have a node set, verify the target exists
-            if node_ids is not None and candidate not in node_ids:
-                return None
-            return candidate
-    # Resolve a suffix only when it identifies exactly one article.
-    # This avoids reintroducing ambiguous basenames removed from name_map.
-    for k in keys:
+
+    exact_keys = [raw_key]
+    if root_prefix and raw_key.casefold().startswith(root_prefix.casefold() + "/"):
+        exact_keys.append(raw_key[len(root_prefix) + 1:])
+
+    def resolve(stem: str | None) -> str | None:
+        if not stem:
+            return None
+        candidate = f"article:{stem}"
+        if node_ids is not None and candidate not in node_ids:
+            return None
+        return candidate
+
+    for key in exact_keys:
+        resolved = resolve(name_map.get(f"\\0{key}"))
+        if resolved:
+            return resolved
+
+    normalized_keys = [key.casefold() for key in exact_keys]
+    for key in normalized_keys:
+        resolved = resolve(name_map.get(key))
+        if resolved:
+            return resolved
+
+    # Resolve suffixes only when exactly one article matches. Ignore exact
+    # lookup keys here; their stems are already represented by normalized keys
+    # unless a case collision made that lookup intentionally ambiguous.
+    for key in normalized_keys:
         candidates = {
             stored_stem
             for stored_key, stored_stem in name_map.items()
-            if stored_key.endswith("/" + k)
+            if not stored_key.startswith("\\0") and stored_key.endswith("/" + key)
         }
         if len(candidates) == 1:
-            stem = next(iter(candidates))
-            candidate = f"article:{stem}"
-            if node_ids is not None and candidate not in node_ids:
-                return None
-            return candidate
+            resolved = resolve(next(iter(candidates)))
+            if resolved:
+                return resolved
     return None
-
 
 def parse_wiki(root: Path) -> dict:
     """Parse a Karpathy-pattern wiki and produce the scan manifest."""
