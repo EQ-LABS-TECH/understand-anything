@@ -11,7 +11,8 @@ Analiza un archivo de Figma y produce un grafo de conocimiento de diseño en el 
 ## Requisitos previos
 
 - Variable de entorno FIGMA_TOKEN con un token personal de acceso de Figma. Se crea desde [la configuración de Figma](https://www.figma.com/settings). Si falta, DETENTE e indica cómo crearla y configurarla.
-- Node.js 22 o superior y pnpm 10 o superior.
+- Node.js `>=26`.
+- pnpm `12.30.1` solo es necesario si Core debe compilarse desde el workspace; no es un requisito para ejecutar la Skill cuando Core ya está compilado.
 
 **Seguridad:** el token se lee únicamente del entorno y se envía solo en la cabecera X-Figma-Token. Nunca lo escribas en el grafo, meta.json, logs ni archivos intermedios. Esta Skill realiza llamadas salientes a api.figma.com; a diferencia de /understand, no funciona completamente offline. Informa de ello una vez.
 
