@@ -118,6 +118,21 @@ describe("portable architectural classification", () => {
     expect(result[1].classificationSource).toBe("repository_rule");
   });
 
+  it("prefers semantic responsibility over a conflicting repository path rule", () => {
+    const [result] = classifyArchitectureNodes([
+      makeNode("business-handler", "file", "src/handler.ts", "Implements a business rule and domain policy"),
+    ], [], {
+      repositoryRules: [{
+        id: "broad-infrastructure-path",
+        category: "infra",
+        pathPattern: "^src/",
+        reason: "Repository convention for infrastructure files",
+      }],
+    });
+    expect(result.architectureCategory).toBe("domain");
+    expect(result.classificationSource).toBe("semantic");
+  });
+
   it("classifies semantic nodes without containers or leaves them unknown", () => {
     const [entity, unknown] = classifyArchitectureNodes([
       makeNode("entity", "entity", ""),
