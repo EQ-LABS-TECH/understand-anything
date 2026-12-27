@@ -90,6 +90,50 @@ class TestPortablePathSerialization(unittest.TestCase):
             "src/domain/orders.py",
         )
 
+    def test_gitignore_supports_negation_component_boundaries_and_anchoring(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-domain-ignore-")).resolve()
+        try:
+            (root / ".gitignore").write_text(
+                "*.generated.ts\\n!important.generated.ts\\nbuild/\\n/root-only.ts\\n",
+                encoding="utf-8",
+            )
+            (root / "src").mkdir()
+            (root / "build").mkdir()
+            (root / "skip.generated.ts").write_text("", encoding="utf-8")
+            (root / "important.generated.ts").write_text("", encoding="utf-8")
+            (root / "root-only.ts").write_text("", encoding="utf-8")
+            (root / "src" / "root-only.ts").write_text("", encoding="utf-8")
+            (root / "src" / "building.ts").write_text("", encoding="utf-8")
+            (root / "build" / "hidden.ts").write_text("", encoding="utf-8")
+            paths = edc.scan_file_tree(root, edc.parse_gitignore(root))
+            self.assertNotIn("skip.generated.ts", paths)
+            self.assertIn("important.generated.ts", paths)
+            self.assertNotIn("root-only.ts", paths)
+            self.assertIn("src/root-only.ts", paths)
+            self.assertIn("src/building.ts", paths)
+            self.assertNotIn("build/hidden.ts", paths)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_gitignore_loads_nested_rules(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-domain-nested-ignore-")).resolve()
+        try:
+            nested = root / "src"
+            nested.mkdir()
+            (nested / ".gitignore").write_text(
+                "*.secret.ts\\n!keep.secret.ts\\n",
+                encoding="utf-8",
+            )
+            (nested / "drop.secret.ts").write_text("", encoding="utf-8")
+            (nested / "keep.secret.ts").write_text("", encoding="utf-8")
+            (nested / "visible.ts").write_text("", encoding="utf-8")
+            paths = edc.scan_file_tree(root, edc.parse_gitignore(root))
+            self.assertNotIn("src/drop.secret.ts", paths)
+            self.assertIn("src/keep.secret.ts", paths)
+            self.assertIn("src/visible.ts", paths)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_file_tree_uses_posix_paths(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="ua-domain-paths-")).resolve()
         try:
