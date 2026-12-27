@@ -1,0 +1,283 @@
+---
+id: UA-IMP-005
+title: Plan de remediación técnica y validación de calidad
+version: 0.1.0
+status: proposed
+owner: Mantenedores de Understand Anything
+created: 2026-12-27
+updated: 2026-12-27
+---
+
+# Plan de remediación técnica y validación de calidad
+
+## 1. Propósito
+
+Establecer el proceso controlado para analizar, corregir y validar los problemas registrados en [UA-VAL-005 — Informe de auditoría técnica integral](../../validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md).
+
+Este documento gobierna la ejecución de las remediaciones. UA-VAL-005 conserva el diagnóstico y sus hallazgos originales; este plan conserva su trazabilidad, priorización operativa, criterios de aceptación y evidencia de cierre.
+
+No constituye una nueva auditoría ni declara corregidos los hallazgos.
+
+## 2. Alcance
+
+Incluye:
+
+- Cotejo de los hallazgos contra el código vigente.
+- Identificación de correcciones existentes y problemas que continúan reproducibles.
+- Análisis de causa raíz y dependencias.
+- Planificación e implementación de cambios.
+- Diseño y ejecución de pruebas.
+- Validación de regresiones y compatibilidad.
+- Registro de evidencia y revisión independiente de QA.
+
+Quedan fuera del alcance la modificación del diagnóstico original de UA-VAL-005 y la incorporación de hallazgos nuevos a ese informe.
+
+## 3. Principios de ejecución
+
+1. **Trazabilidad:** cada remediación debe referenciar uno o más hallazgos originales.
+2. **Vigencia:** ningún hallazgo se implementa sin comprobar primero su estado en el código actual.
+3. **Causa raíz:** la solución debe corregir el origen del problema, no ocultar sus síntomas.
+4. **Cambio acotado:** agrupar correcciones solo cuando compartan componente, causa o dependencia técnica.
+5. **No regresión:** cada cambio debe incluir pruebas del comportamiento corregido y de los contratos relacionados.
+6. **Evidencia reproducible:** registrar comandos, entorno, resultados y artefactos verificables.
+7. **Separación de funciones:** quien implementa no sustituye la revisión de QA.
+8. **Cierre verificable:** una corrección no se considera validada por el mero hecho de que el código haya cambiado.
+
+## 4. Modelo de estados
+
+| Estado | Significado |
+| --- | --- |
+| Pendiente de cotejo | El hallazgo aún no se contrastó con la implementación vigente. |
+| Confirmado | El problema continúa presente y existe evidencia actual. |
+| Corregido previamente | El código ya contiene una corrección; falta validar su suficiencia. |
+| En análisis | Se investiga la causa raíz, alcance o dependencias. |
+| Planificado | La solución y sus criterios de aceptación están definidos. |
+| En implementación | Se está desarrollando la corrección. |
+| Corregido | La implementación está terminada; todavía no implica validación. |
+| En validación | Se ejecutan las pruebas y comprobaciones previstas. |
+| Validado | QA confirmó los criterios de aceptación con evidencia. |
+| No reproducible | No se reproduce en el entorno y condiciones documentados. |
+| No aplica | Se demostró que el hallazgo no aplica al estado o alcance vigente. |
+| Bloqueado | Existe una dependencia o impedimento que impide continuar. |
+
+Los estados `No reproducible`, `No aplica` y `Corregido previamente` requieren evidencia y revisión de QA. No equivalen automáticamente a `Validado`.
+
+## 5. Priorización y secuencia
+
+La prioridad original registrada en UA-VAL-005 se conserva como dato de origen. La prioridad operativa puede elevarse cuando el análisis identifique exposición adicional, dependencias o riesgo de regresión. Toda modificación debe justificarse.
+
+### Fase 0. Preparación y cotejo
+
+Objetivo: establecer una línea base confiable antes de modificar código.
+
+Actividades:
+
+- Verificar la rama, el commit base y el estado del árbol de trabajo.
+- Identificar cambios locales y remotos que deban preservarse.
+- Confirmar la versión vigente de UA-VAL-005 y su inventario de hallazgos.
+- Contrastar cada hallazgo con el código actual.
+- Detectar correcciones ya implementadas, duplicados y dependencias.
+- Identificar las suites de pruebas y validaciones aplicables.
+- Establecer resultados de referencia antes de modificar componentes.
+
+**Salida:** registro de vigencia de hallazgos y línea base técnica reproducible.
+
+### Fase 1. Distribución e instalación
+
+Objetivo: asegurar que los paquetes y artefactos puedan instalarse y consumirse de forma independiente.
+
+Áreas de trabajo:
+
+- Manifiestos y metadatos de distribución.
+- Dependencias y lockfiles.
+- Resolución de rutas y recursos publicados.
+- Instalación del plugin y consumo de paquetes.
+- Compatibilidad entre workspace principal y workspace distribuible.
+
+**Salida:** instalación y consumo reproducibles en un entorno limpio, sin dependencias accidentales del repositorio contenedor.
+
+### Fase 2. Integridad de datos y contratos
+
+Objetivo: garantizar que los datos conservan su significado y cumplen los contratos definidos.
+
+Áreas de trabajo:
+
+- Validación de esquemas y estructuras de grafo.
+- Conservación de metadatos y discriminadores de tipo.
+- Serialización, importación y exportación.
+- Persistencia y atomicidad de operaciones.
+- Identificadores, relaciones y referencias.
+- Compatibilidad entre productores y consumidores.
+
+**Salida:** contratos verificables y pruebas de integridad que cubran datos válidos, inválidos y casos límite.
+
+### Fase 3. Runtime, parsers y artefactos WASM
+
+Objetivo: asegurar que los componentes de análisis funcionan en los entornos soportados.
+
+Áreas de trabajo:
+
+- Compatibilidad de runtime y dependencias.
+- Carga y ejecución de parsers.
+- Integridad y reproducibilidad de artefactos WASM.
+- ABI, inicialización y gestión de recursos.
+- Manejo de errores y recuperación.
+- Cobertura de lenguajes y plataformas afectadas.
+
+**Salida:** pruebas de carga, análisis y ejecución reproducibles para cada componente afectado.
+
+### Fase 4. Seguridad y límites de confianza
+
+Objetivo: corregir riesgos relacionados con entradas, rutas, recursos y límites de ejecución.
+
+Áreas de trabajo:
+
+- Validación y normalización de rutas.
+- Tratamiento de enlaces simbólicos y rutas externas.
+- Sanitización de entradas.
+- Límites de acceso y aislamiento.
+- Manejo de archivos y recursos no confiables.
+- Pruebas negativas y casos adversos.
+
+**Salida:** controles verificables y pruebas que demuestren el rechazo seguro de entradas no permitidas.
+
+### Fase 5. Comportamiento funcional y robustez
+
+Objetivo: corregir problemas de interacción, navegación, estado y procesamiento.
+
+Áreas de trabajo:
+
+- Estados inconsistentes y transiciones incompletas.
+- Navegación y selección de elementos.
+- Exportación e importación.
+- Layout, visualización y filtros.
+- Parsers y procesamiento de casos límite.
+- Limpieza de recursos y recuperación ante fallos.
+
+**Salida:** pruebas unitarias, de integración y funcionales que demuestren el comportamiento esperado.
+
+### Fase 6. Automatización, documentación y cierre
+
+Objetivo: consolidar las correcciones y demostrar que el repositorio mantiene su calidad.
+
+Actividades:
+
+- Revisar workflows y automatizaciones afectados.
+- Ejecutar las suites de regresión pertinentes.
+- Validar documentación, enlaces y comandos modificados.
+- Verificar los artefactos generados y la distribución.
+- Completar la revisión independiente de QA.
+- Consolidar la evidencia de cierre por remediación.
+
+**Salida:** registro de remediaciones validadas y pendientes, con evidencia reproducible.
+
+## 6. Registro maestro de remediación
+
+Cada unidad de trabajo debe contar con un registro que permita conocer su estado sin consultar una bitácora de conversaciones.
+
+| Campo | Contenido requerido |
+| --- | --- |
+| ID de remediación | Identificador único dentro de este plan. |
+| Hallazgo de origen | Identificador exacto de UA-VAL-005. |
+| Prioridad original | Prioridad registrada en la auditoría. |
+| Prioridad operativa | Prioridad aplicada a la ejecución y su justificación. |
+| Componente | Paquete, módulo o área afectada. |
+| Vigencia | Resultado del cotejo contra el código actual. |
+| Causa raíz | Explicación técnica demostrable. |
+| Dependencias | Otras remediaciones o cambios necesarios. |
+| Solución prevista | Modificación técnica que se propone realizar. |
+| Criterios de aceptación | Condiciones observables para considerar correcta la solución. |
+| Pruebas | Casos unitarios, integración, funcionales y regresión aplicables. |
+| Evidencia | Comandos, resultados, artefactos y referencias verificables. |
+| Estado | Estado vigente según la sección 4. |
+| Revisión QA | Responsable y resultado de la revisión independiente. |
+
+Los hallazgos relacionados pueden compartir una unidad de implementación, pero cada hallazgo debe conservar su propia trazabilidad y resultado de validación.
+
+No se deben agrupar hallazgos únicamente para reducir el número de tareas.
+
+## 7. Estrategia de pruebas
+
+La selección de pruebas depende del tipo de cambio y del riesgo que introduce.
+
+| Nivel | Propósito | Evidencia |
+| --- | --- | --- |
+| Estático | Tipos, lint, formato, configuración y contratos declarados. | Salida del comando y archivos analizados. |
+| Unitario | Reglas, transformaciones, validaciones y casos límite. | Resultado de la suite y cobertura pertinente. |
+| Integración | Interacción entre paquetes, servicios y componentes. | Resultado reproducible del escenario. |
+| Funcional | Comportamiento observable desde el producto. | Pasos, datos de entrada y resultado observado. |
+| Distribución | Instalación y consumo desde un entorno limpio. | Artefactos, manifiestos y resultado de instalación. |
+| Regresión | Ausencia de alteraciones en capacidades relacionadas. | Suites ejecutadas y resultados. |
+| Compatibilidad | Funcionamiento en runtimes, plataformas o hosts soportados. | Matriz de entornos y resultados por entorno. |
+
+No se considera validación funcional una comprobación exclusivamente estática. Tampoco se considera validación de distribución una compilación ejecutada únicamente dentro del workspace de desarrollo.
+
+## 8. Criterios de cierre
+
+Una remediación solo puede alcanzar el estado `Validado` cuando cumple todas estas condiciones:
+
+1. El hallazgo de origen está identificado y su vigencia fue comprobada.
+2. La causa raíz está documentada.
+3. La solución implementada corresponde a la causa identificada.
+4. Los criterios de aceptación están definidos y satisfechos.
+5. Las pruebas específicas pasan.
+6. Se ejecutaron las pruebas de regresión pertinentes.
+7. La evidencia permite reproducir o verificar los resultados.
+8. QA revisó la solución y la evidencia.
+9. No quedan bloqueos o limitaciones sin declarar.
+
+La evidencia de cierre debe incluir, cuando corresponda:
+
+- Commit que contiene la corrección.
+- Rama y referencia de revisión.
+- Entorno y versiones utilizadas.
+- Comandos exactos ejecutados.
+- Resultado y código de salida.
+- Identificación de suites y casos probados.
+- Enlaces a workflows y artefactos.
+- Fecha de ejecución y resultado de QA.
+
+Un commit, una compilación exitosa o una revisión visual aislada no constituyen por sí solos evidencia suficiente de cierre.
+
+## 9. Control de cambios
+
+- La rama `main` es la fuente de verdad del proyecto.
+- Las remediaciones se desarrollan en ramas de trabajo y se integran mediante el flujo de revisión acordado.
+- Cada cambio debe ser acotado, revisable y trazable a este plan.
+- Se preservan las adaptaciones propias de EQ-LABS-TECH.
+- No se modifican dependencias o configuraciones ajenas al alcance sin justificación.
+- No se altera UA-VAL-005 para reflejar el avance de implementación.
+- Los resultados de validación se registran en este plan o en evidencias específicas enlazadas desde él.
+- Ninguna publicación, despliegue, integración o modificación de `main` se realiza sin la autorización correspondiente.
+
+## 10. Reporte de avance
+
+El avance se informa a partir del registro maestro, no mediante estimaciones subjetivas.
+
+Como mínimo, el reporte debe distinguir:
+
+- Hallazgos pendientes de cotejo.
+- Hallazgos confirmados.
+- Hallazgos corregidos previamente.
+- Remediaciones en análisis o implementación.
+- Remediaciones en validación.
+- Remediaciones validadas.
+- Casos no reproducibles o no aplicables.
+- Casos bloqueados.
+- Riesgos y dependencias que afectan la secuencia.
+
+Los porcentajes de avance deben indicar el denominador utilizado. No se deben contar como validados los hallazgos meramente corregidos.
+
+## 11. Relación con UA-VAL-005
+
+UA-VAL-005 y UA-IMP-005 tienen responsabilidades diferentes:
+
+| Documento | Responsabilidad |
+| --- | --- |
+| UA-VAL-005 | Diagnóstico, hallazgos, riesgos y brechas identificadas durante la auditoría. |
+| UA-IMP-005 | Planificación, ejecución, trazabilidad y seguimiento de las remediaciones. |
+| Evidencias específicas | Resultados reproducibles de pruebas y validaciones realizadas. |
+
+La resolución de un hallazgo no elimina su registro histórico en UA-VAL-005. Su estado de remediación se consulta en este plan y en la evidencia enlazada.
+
+La auditoría solo se reabre mediante autorización explícita y evidencia que justifique una nueva evaluación.
