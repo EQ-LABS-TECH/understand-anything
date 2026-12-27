@@ -334,29 +334,36 @@ export class Greeter {
       expect(second).toEqual(first);
     });
 
-    it("returns empty results for unsupported extensions", () => {
-      const full = plugin.analyzeFileFull("styles.xyz", "body { color: red; }");
-      expect(full.structure).toEqual({
-        functions: [],
-        classes: [],
-        imports: [],
-        exports: [],
-      });
-      expect(full.callGraph).toEqual([]);
+    it("rejects unsupported extensions instead of returning a valid-looking empty result", () => {
+      expect(() => plugin.analyzeFileFull("styles.xyz", "body { color: red; }"))
+        .toThrow(/No Tree-Sitter language configured/);
     });
 
-    it("returns fresh arrays per call — mutating one result cannot leak into the next", () => {
-      const first = plugin.analyzeFileFull("styles.xyz", "whatever");
-      first.structure.functions.push({
-        name: "injected",
-        lineRange: [1, 1],
-        params: [],
-      });
-      first.callGraph.push({ caller: "a", callee: "b", lineNumber: 1 });
+    it("rejects syntax-error trees in both analysis entrypoints", () => {
+      const malformed = "class Broken {";
+      expect(() => plugin.analyzeFile("broken.ts", malformed))
+        .toThrow(/syntax errors/);
+      expect(() => plugin.analyzeFileFull("broken.ts", malformed))
+        .toThrow(/syntax errors/);
+    });
 
-      const second = plugin.analyzeFileFull("styles.xyz", "whatever");
-      expect(second.structure.functions).toEqual([]);
-      expect(second.callGraph).toEqual([]);
+    it("rejects a configured language whose grammar failed to load", async () => {
+      const unavailable = new TreeSitterPlugin([{
+        id: "typescript",
+        displayName: "TypeScript",
+        extensions: [".ts"],
+        concepts: [],
+        filePatterns: { entryPoints: [], barrels: [], tests: [], config: [] },
+        treeSitter: {
+          wasmPackage: "missing-tree-sitter-test-fixture",
+          wasmFile: "tree-sitter-typescript.wasm",
+        },
+      }]);
+      await unavailable.init();
+
+      expect(unavailable.getLoadedLanguages()).not.toContain("typescript");
+      expect(() => unavailable.analyzeFileFull("broken.ts", "function run() {}"))
+        .toThrow(/grammar unavailable/);
     });
   });
 
