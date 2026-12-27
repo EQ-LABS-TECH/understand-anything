@@ -730,4 +730,79 @@ describe("GraphBuilder", () => {
       expect(containsEdge!.target).toBe("service:docker-compose.yml:web");
     });
   });
+
+  it("preserves distinct import and call edges when path components contain delimiters", () => {
+    const builder = new GraphBuilder("test-project", "abc123");
+
+    builder.addImportEdge("a|file:b", "c");
+    builder.addImportEdge("a", "b|file:c");
+    builder.addCallEdge("a", "b|function:c", "d", "e");
+    builder.addCallEdge("a", "b", "c|function:d", "e");
+
+    const graph = builder.build();
+    expect(graph.edges.filter((edge) => edge.type === "imports")).toHaveLength(2);
+    expect(graph.edges.filter((edge) => edge.type === "calls")).toHaveLength(2);
+  });
+
+  it("does not insert duplicate file roots through any root insertion API", () => {
+    const builder = new GraphBuilder("test-project", "abc123");
+    const fileMeta = { summary: "First", tags: [], complexity: "simple" as const };
+
+    builder.addFile("src/repeated.ts", fileMeta);
+    builder.addFile("src/repeated.ts", { ...fileMeta, summary: "Second" });
+
+    builder.addFileWithAnalysis("src/analyzed.ts", {
+      functions: [{ name: "first", lineRange: [1, 2], params: [] }],
+      classes: [],
+      imports: [],
+      exports: [],
+    }, {
+      ...fileMeta,
+      fileSummary: "First analysis",
+      summaries: {},
+    });
+    builder.addFileWithAnalysis("src/analyzed.ts", {
+      functions: [{ name: "second", lineRange: [3, 4], params: [] }],
+      classes: [],
+      imports: [],
+      exports: [],
+    }, {
+      ...fileMeta,
+      fileSummary: "Second analysis",
+      summaries: {},
+    });
+
+    builder.addNonCodeFile("README.md", {
+      nodeType: "document",
+      ...fileMeta,
+    });
+    builder.addNonCodeFile("README.md", {
+      nodeType: "document",
+      ...fileMeta,
+      summary: "Second document",
+    });
+
+    builder.addNonCodeFileWithAnalysis("schema.sql", {
+      nodeType: "file",
+      ...fileMeta,
+      services: [{ name: "first-service" }],
+    });
+    builder.addNonCodeFileWithAnalysis("schema.sql", {
+      nodeType: "file",
+      ...fileMeta,
+      services: [{ name: "second-service" }],
+    });
+
+    const graph = builder.build();
+    const rootIds = graph.nodes
+      .filter((node) => ["file:src/repeated.ts", "file:src/analyzed.ts", "document:README.md", "file:schema.sql"].includes(node.id))
+      .map((node) => node.id);
+
+    expect(rootIds).toHaveLength(4);
+    expect(graph.nodes.filter((node) => node.id === "function:src/analyzed.ts:first")).toHaveLength(1);
+    expect(graph.nodes.some((node) => node.id === "function:src/analyzed.ts:second")).toBe(false);
+    expect(graph.nodes.some((node) => node.id === "service:schema.sql:first-service")).toBe(true);
+    expect(graph.nodes.some((node) => node.id === "service:schema.sql:second-service")).toBe(false);
+  });
+
 });
