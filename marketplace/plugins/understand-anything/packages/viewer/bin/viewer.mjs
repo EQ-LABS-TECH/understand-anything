@@ -141,12 +141,61 @@ function detectLanguage(filePath) {
   return byExt[ext] ?? "text";
 }
 
+function isPathWithinRoot(root, candidate) {
+  const relativePath = path.relative(path.resolve(root), path.resolve(candidate));
+  return relativePath === "" || (
+    relativePath !== ".." &&
+    !relativePath.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relativePath)
+  );
+}
+
+function sanitiseGraphFilePath(filePath) {
+  if (path.isAbsolute(filePath)) {
+    if (isPathWithinRoot(projectRoot, filePath)) {
+      return path.relative(path.resolve(projectRoot), path.resolve(filePath))
+        .split(path.sep).join("/");
+    }
+    return path.basename(filePath);
+  }
+  return path.win32.isAbsolute(filePath) ? path.win32.basename(filePath) : filePath;
+}
+
+function readRegularFileWithinRoot(root, candidate) {
+  let descriptor;
+  try {
+    const realRoot = fs.realpathSync(root);
+    const requestedRelative = path.relative(root, candidate);
+    const realCandidate = path.resolve(realRoot, requestedRelative);
+    if (!isPathWithinRoot(realRoot, realCandidate)) return null;
+
+    let current = realRoot;
+    for (const segment of path.relative(realRoot, realCandidate).split(path.sep)) {
+      if (!segment || segment === ".") continue;
+      current = path.join(current, segment);
+      if (fs.lstatSync(current).isSymbolicLink()) return null;
+    }
+
+    const realFile = fs.realpathSync(realCandidate);
+    if (!isPathWithinRoot(realRoot, realFile)) return null;
+    const flags = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0);
+    descriptor = fs.openSync(realFile, flags);
+    const stat = fs.fstatSync(descriptor);
+    if (!stat.isFile()) return null;
+    return { stat, buffer: fs.readFileSync(descriptor) };
+  } catch {
+    return null;
+  } finally {
+    if (descriptor !== undefined) fs.closeSync(descriptor);
+  }
+}
+
 function readSourceFile(url) {
   const reject = (message, statusCode = 400) => ({ statusCode, payload: { error: message } });
   const requestedPath = url.searchParams.get("path") ?? "";
   if (!requestedPath) return reject("Missing path");
   if (requestedPath.includes("\0")) return reject("Invalid path");
-  if (path.isAbsolute(requestedPath)) return reject("Absolute paths are not allowed");
+  if (path.isAbsolute(requestedPath) || path.win32.isAbsolute(requestedPath)) return reject("Absolute paths are not allowed");
 
   const normalizedPath = path.normalize(requestedPath);
   if (
@@ -159,13 +208,8 @@ function readSourceFile(url) {
   }
 
   const absoluteFile = path.resolve(projectRoot, normalizedPath);
-  const relativeToRoot = path.relative(projectRoot, absoluteFile);
-  if (
-    !relativeToRoot ||
-    relativeToRoot.startsWith(`..${path.sep}`) ||
-    relativeToRoot === ".." ||
-    path.isAbsolute(relativeToRoot)
-  ) {
+  const relativeToRoot = path.relative(path.resolve(projectRoot), absoluteFile);
+  if (!relativeToRoot || !isPathWithinRoot(projectRoot, absoluteFile)) {
     return reject("Path must stay inside the project");
   }
   const safeRelativePath = relativeToRoot.split(path.sep).join("/");
@@ -173,16 +217,10 @@ function readSourceFile(url) {
     return reject("File is not in the knowledge graph", 404);
   }
 
-  let stat;
-  try {
-    stat = fs.statSync(absoluteFile);
-  } catch {
-    return reject("File not found", 404);
-  }
-  if (!stat.isFile()) return reject("Path is not a file");
+  const file = readRegularFileWithinRoot(projectRoot, absoluteFile);
+  if (!file) return reject("File not found or symbolic links are not allowed", 404);
+  const { stat, buffer } = file;
   if (stat.size > MAX_SOURCE_FILE_BYTES) return reject("File is too large to preview", 413);
-
-  const buffer = fs.readFileSync(absoluteFile);
   if (buffer.includes(0)) return reject("Binary files cannot be previewed", 415);
 
   const content = buffer.toString("utf8");
@@ -209,12 +247,7 @@ function serveGraphJson(res, fileName) {
         raw.nodes = raw.nodes.map((node) => {
           if (typeof node.filePath !== "string") return node;
           const abs = node.filePath;
-          const rel = abs.startsWith(projectRoot)
-            ? abs.slice(projectRoot.length).replace(/^[\\/]/, "")
-            : path.isAbsolute(abs)
-              ? path.basename(abs)
-              : abs;
-          return { ...node, filePath: rel };
+          return { ...node, filePath: sanitiseGraphFilePath(abs) };
         });
       }
       sendJson(res, 200, raw);
