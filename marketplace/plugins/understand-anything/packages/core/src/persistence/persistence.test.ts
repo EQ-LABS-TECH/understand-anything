@@ -89,6 +89,25 @@ describe("persistence", () => {
       expect(loaded?.nodes[0]).not.toHaveProperty("classificationReason");
     });
 
+    it("sanitises sibling-prefix and foreign Windows absolute paths", () => {
+      const graph = {
+        ...sampleGraph,
+        nodes: [
+          { ...sampleGraph.nodes[0], filePath: `${tempDir}-backup/private/config.ts` },
+          { ...sampleGraph.nodes[0], id: "node-2", filePath: String.raw`C:\Users\alice\repo-backup\private\secrets.json` },
+          { ...sampleGraph.nodes[0], id: "node-3", filePath: join(tempDir, "src", "index.ts") },
+        ],
+      };
+
+      saveGraph(tempDir, graph);
+      const loaded = loadGraph(tempDir);
+      expect(loaded?.nodes.map((node) => node.filePath)).toEqual([
+        "config.ts",
+        "secrets.json",
+        "src/index.ts",
+      ]);
+    });
+
     it("returns null when no graph exists", () => {
       expect(loadGraph(tempDir)).toBeNull();
     });
