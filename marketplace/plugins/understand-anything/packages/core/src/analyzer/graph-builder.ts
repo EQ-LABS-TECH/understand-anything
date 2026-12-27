@@ -169,9 +169,8 @@ export class GraphBuilder {
     // one declaration cannot silently replace another in nodeIds.
     const fallbackFunctionCounts = new Map<string, number>();
     for (const fn of analysis.functions) {
-      if (!fn.qualifiedName) {
-        fallbackFunctionCounts.set(fn.name, (fallbackFunctionCounts.get(fn.name) ?? 0) + 1);
-      }
+      const baseName = fn.qualifiedName ?? fn.name;
+      fallbackFunctionCounts.set(baseName, (fallbackFunctionCounts.get(baseName) ?? 0) + 1);
     }
     const fallbackFunctionIds = new WeakMap<object, string>();
     const fallbackFunctionOccurrences = new Map<string, number>();
@@ -193,9 +192,8 @@ export class GraphBuilder {
 
     const fallbackClassCounts = new Map<string, number>();
     for (const cls of analysis.classes) {
-      if (!cls.qualifiedName) {
-        fallbackClassCounts.set(cls.name, (fallbackClassCounts.get(cls.name) ?? 0) + 1);
-      }
+      const baseName = cls.qualifiedName ?? cls.name;
+      fallbackClassCounts.set(baseName, (fallbackClassCounts.get(baseName) ?? 0) + 1);
     }
     const fallbackClassIds = new WeakMap<object, string>();
     const fallbackClassOccurrences = new Map<string, number>();
