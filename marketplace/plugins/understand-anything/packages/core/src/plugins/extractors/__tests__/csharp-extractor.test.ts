@@ -54,10 +54,12 @@ describe("CSharpExtractor", () => {
       expect(result.functions).toHaveLength(2);
 
       expect(result.functions[0].name).toBe("GetName");
+      expect(result.functions[0].owner).toBe("Foo");
       expect(result.functions[0].params).toEqual(["id"]);
       expect(result.functions[0].returnType).toBe("string");
 
       expect(result.functions[1].name).toBe("Process");
+      expect(result.functions[1].owner).toBe("Foo");
       expect(result.functions[1].params).toEqual(["data", "count"]);
       expect(result.functions[1].returnType).toBe("void");
 
@@ -78,6 +80,7 @@ describe("CSharpExtractor", () => {
 
       expect(result.functions).toHaveLength(1);
       expect(result.functions[0].name).toBe("Foo");
+      expect(result.functions[0].owner).toBe("Foo");
       expect(result.functions[0].params).toEqual(["name", "value"]);
       expect(result.functions[0].returnType).toBeUndefined();
 
