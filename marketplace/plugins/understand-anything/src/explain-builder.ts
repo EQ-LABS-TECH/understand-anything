@@ -12,7 +12,7 @@ export interface ExplainContext {
   childNodes: GraphNode[];
   connectedNodes: GraphNode[];
   relevantEdges: GraphEdge[];
-  layer: Layer | null;
+  layers: Layer[];
 }
 
 /**
@@ -51,7 +51,7 @@ export function buildExplainContext(
       childNodes: [],
       connectedNodes: [],
       relevantEdges: [],
-      layer: null,
+      layers: [],
     };
   }
 
@@ -88,8 +88,9 @@ export function buildExplainContext(
 
   const connectedNodes = nodes.filter((n) => connectedIds.has(n.id));
 
-  const layer =
-    layers.find((l) => l.nodeIds.includes(targetNode!.id)) ?? null;
+  const matchedLayers = layers.filter((layer) =>
+    layer.nodeIds.includes(targetNode!.id),
+  );
 
   return {
     projectName: graph.project.name,
@@ -98,7 +99,7 @@ export function buildExplainContext(
     childNodes,
     connectedNodes,
     relevantEdges,
-    layer,
+    layers: matchedLayers,
   };
 }
 
@@ -119,7 +120,7 @@ export function formatExplainPrompt(ctx: ExplainContext): string {
     ].join("\n");
   }
 
-  const { targetNode, childNodes, connectedNodes, relevantEdges, layer } = ctx;
+  const { targetNode, childNodes, connectedNodes, relevantEdges, layers } = ctx;
   const lines: string[] = [];
 
   lines.push(`# Deep Dive: ${targetNode.name}`);
@@ -137,9 +138,11 @@ export function formatExplainPrompt(ctx: ExplainContext): string {
   lines.push(`**Summary:** ${targetNode.summary}`);
   lines.push("");
 
-  if (layer) {
-    lines.push(`## Architectural Layer: ${layer.name}`);
-    lines.push(layer.description);
+  if (layers.length > 0) {
+    lines.push("## Architectural Layers");
+    for (const layer of layers) {
+      lines.push(`- **${layer.name}:** ${layer.description}`);
+    }
     lines.push("");
   }
 
