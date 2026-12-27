@@ -177,6 +177,7 @@ describe("parseLayerDetectionResponse", () => {
     }]))).toBeNull();
   });
 
+});
 describe("applyLLMLayers", () => {
   it("assigns file nodes to LLM-provided layers and puts unmatched in Other", () => {
     const graph = makeGraph([
