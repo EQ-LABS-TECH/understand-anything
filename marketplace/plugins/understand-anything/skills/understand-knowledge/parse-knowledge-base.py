@@ -407,8 +407,8 @@ def build_name_to_stem_map(wiki_root: Path) -> dict[str, str]:
         stem = rel.with_suffix("").as_posix()
         basename = md_file.stem
 
-        # NUL-prefixed keys preserve exact-case lookup without colliding with
-        # the normalized keys used by existing callers.
+        # Exact-prefixed keys preserve case-sensitive lookup without colliding
+        # with the normalized keys used by existing callers.
         name_map[f"@exact:{stem}"] = stem
         full_path_candidates.setdefault(stem.casefold(), set()).add(stem)
         basename_candidates.setdefault(basename.casefold(), set()).add(stem)
