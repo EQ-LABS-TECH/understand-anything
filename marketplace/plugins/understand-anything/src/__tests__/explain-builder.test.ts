@@ -50,7 +50,25 @@ describe("explain-builder", () => {
 
     it("includes the layer", () => {
       const ctx = buildExplainContext(sampleGraph, "src/auth.ts");
-      expect(ctx.layer?.name).toBe("Auth Layer");
+      expect(ctx.layers.map((layer) => layer.name)).toContain("Auth Layer");
+    });
+
+    it("includes every layer containing the target node", () => {
+      const graph: KnowledgeGraph = {
+        ...sampleGraph,
+        layers: [
+          ...sampleGraph.layers,
+          {
+            id: "layer:security",
+            name: "Security Layer",
+            description: "Security boundaries",
+            nodeIds: ["file:src/auth.ts"],
+          },
+        ],
+      };
+      const ctx = buildExplainContext(graph, "src/auth.ts");
+      expect(ctx.layers.map((layer) => layer.name)).toEqual(["Auth Layer", "Security Layer"]);
+      expect(formatExplainPrompt(ctx)).toContain("Security Layer");
     });
 
     it("returns null targetNode for unknown paths", () => {
