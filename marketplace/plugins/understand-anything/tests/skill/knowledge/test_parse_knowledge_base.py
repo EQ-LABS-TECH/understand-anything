@@ -82,6 +82,38 @@ class TestFindMarkdownCaseInsensitive(unittest.TestCase):
         self.assertTrue(found.is_file())
 
 
+class TestUaDataPathBoundaries(unittest.TestCase):
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp(prefix="ua-knowledge-root-")).resolve()
+        self.external = Path(tempfile.mkdtemp(prefix="ua-knowledge-external-")).resolve()
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.root, ignore_errors=True)
+        shutil.rmtree(self.external, ignore_errors=True)
+
+    def test_resolvers_reject_external_data_directory_links(self) -> None:
+        for name in (".ua", ".understand-anything"):
+            link = self.root / name
+            try:
+                link.symlink_to(self.external, target_is_directory=True)
+            except (OSError, NotImplementedError) as exc:
+                self.skipTest(f"directory symlink creation is unavailable: {exc}")
+            with self.subTest(name=name):
+                for module in (pkb, mkg):
+                    with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
+                        module.resolve_ua_dir(self.root)
+            link.unlink()
+
+    def test_resolvers_reject_external_intermediate_links(self) -> None:
+        data_dir = self.root / ".ua"
+        data_dir.mkdir()
+        (data_dir / "intermediate").symlink_to(self.external, target_is_directory=True)
+        for module in (pkb, mkg):
+            with self.subTest(module=module.__name__):
+                with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
+                    module.resolve_ua_path(self.root, "intermediate", "scan-manifest.json")
+
+
 class TestTitleCaseWiki(unittest.TestCase):
     """A wiki using Index.md / Log.md must parse the same as index.md / log.md."""
 

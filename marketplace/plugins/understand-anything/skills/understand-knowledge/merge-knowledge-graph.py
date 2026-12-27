@@ -27,9 +27,48 @@ from pathlib import Path
 
 
 def resolve_ua_dir(root: Path) -> Path:
-    """Mirror core resolveUaDir: legacy .understand-anything/ wins if present."""
-    legacy = root / ".understand-anything"
-    return legacy if legacy.is_dir() else root / ".ua"
+    """Resolve the project data directory without following directory links."""
+    root_resolved = root.resolve(strict=True)
+    legacy = root_resolved / ".understand-anything"
+    current = root_resolved / ".ua"
+    candidate = legacy if legacy.exists() or legacy.is_symlink() else current
+
+    if _is_directory_link(candidate):
+        raise ValueError("Unsafe UA data path: symbolic links are not allowed")
+    if candidate.exists():
+        if not candidate.is_dir():
+            raise ValueError("Unsafe UA data path: data path is not a directory")
+        resolved = candidate.resolve(strict=True)
+        try:
+            resolved.relative_to(root_resolved)
+        except ValueError as exc:
+            raise ValueError("Unsafe UA data path: resolved path escapes the project root") from exc
+    return candidate
+
+
+def _is_directory_link(path: Path) -> bool:
+    is_junction = getattr(path, "is_junction", None)
+    return path.is_symlink() or (callable(is_junction) and is_junction())
+
+
+def resolve_ua_path(root: Path, *parts: str) -> Path:
+    """Resolve a path below the UA directory and reject links in every component."""
+    base = resolve_ua_dir(root)
+    if any(part in ("", ".", "..") or Path(part).is_absolute() for part in parts):
+        raise ValueError("Unsafe UA data path: invalid relative path")
+    candidate = base.joinpath(*parts)
+    current = base
+    for part in parts:
+        current = current / part
+        if _is_directory_link(current):
+            raise ValueError("Unsafe UA data path: symbolic links are not allowed")
+        if current.exists():
+            resolved = current.resolve(strict=True)
+            try:
+                resolved.relative_to(base.resolve(strict=True))
+            except ValueError as exc:
+                raise ValueError("Unsafe UA data path: resolved path escapes the data directory") from exc
+    return candidate
 
 
 def is_valid_analysis_batch(batch: object) -> bool:
@@ -150,8 +189,8 @@ def build_claim_id(source_article_id: str, name: str) -> str:
 # ---------------------------------------------------------------------------
 
 def merge(root: Path) -> dict:
-    intermediate = resolve_ua_dir(root) / "intermediate"
-    manifest_path = intermediate / "scan-manifest.json"
+    intermediate = resolve_ua_path(root, "intermediate")
+    manifest_path = resolve_ua_path(root, "intermediate", "scan-manifest.json")
 
     if not manifest_path.is_file():
         print(f"Error: {manifest_path} not found. Run parse-knowledge-base.py first.",
@@ -172,7 +211,7 @@ def merge(root: Path) -> dict:
               "new_edges": 0, "deduped_entities": 0, "dropped_edges": 0}
 
     # Load analysis batches
-    batch_files = sorted(intermediate.glob("analysis-batch-*.json"))
+    batch_files = sorted(resolve_ua_path(root, "intermediate", path.name) for path in intermediate.glob("analysis-batch-*.json"))
     entity_name_map: dict[str, str] = {}  # normalized_name → entity_id
     dedup_remap: dict[str, str] = {}  # duplicate_id → canonical_id
 
@@ -453,7 +492,7 @@ def merge(root: Path) -> dict:
         pass
 
     # Write output
-    out_path = intermediate / "assembled-graph.json"
+    out_path = resolve_ua_path(root, "intermediate", "assembled-graph.json")
     out_path.write_text(json.dumps(graph, indent=2), encoding="utf-8")
 
     # Report

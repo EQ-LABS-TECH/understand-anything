@@ -14,7 +14,7 @@ import {
 import { join } from "node:path";
 import type { KnowledgeGraph } from "../types.js";
 import { validateGraph } from "../schema.js";
-import { resolveUaDir } from "../persistence/index.js";
+import { resolveUaPath } from "../persistence/index.js";
 
 const GENERATIONS_DIR = "generations";
 const LATEST_FILE = "latest.json";
@@ -78,7 +78,7 @@ function atomicJson(path: string, value: unknown): void {
 }
 
 function generationsPath(projectRoot: string): string {
-  return join(resolveUaDir(projectRoot), GENERATIONS_DIR);
+  return resolveUaPath(projectRoot, GENERATIONS_DIR);
 }
 
 export function publishGeneration(
@@ -111,11 +111,13 @@ export function publishGeneration(
   const graphSha256 = digest(serializedGraph);
   const generationId = `${provenance.completedAt.replace(/[^0-9TZ]/g, "-")}-${graphSha256.slice(0, 12)}`;
   const root = generationsPath(projectRoot);
-  const destination = join(root, generationId);
+  const destination = resolveUaPath(projectRoot, GENERATIONS_DIR, generationId);
   if (existsSync(destination)) throw new Error(`Generation already exists: ${generationId}`);
 
   mkdirSync(root, { recursive: true });
+  resolveUaPath(projectRoot, GENERATIONS_DIR);
   mkdirSync(destination, { recursive: false });
+  resolveUaPath(projectRoot, GENERATIONS_DIR, generationId);
 
   const manifest: GenerationManifest = {
     ...provenance,
@@ -127,11 +129,11 @@ export function publishGeneration(
   };
 
   try {
-    writeFileSync(join(destination, "knowledge-graph.json"), serializedGraph, "utf-8");
-    atomicJson(join(destination, "manifest.json"), manifest);
+    writeFileSync(resolveUaPath(projectRoot, GENERATIONS_DIR, generationId, "knowledge-graph.json"), serializedGraph, "utf-8");
+    atomicJson(resolveUaPath(projectRoot, GENERATIONS_DIR, generationId, "manifest.json"), manifest);
 
     // Read-after-write verification must pass before latest can move.
-    const stored = readFileSync(join(destination, "knowledge-graph.json"), "utf-8");
+    const stored = readFileSync(resolveUaPath(projectRoot, GENERATIONS_DIR, generationId, "knowledge-graph.json"), "utf-8");
     if (digest(stored) !== graphSha256) throw new Error("Stored graph checksum mismatch");
     const storedGraph = JSON.parse(stored) as KnowledgeGraph;
     const storedValidation = validateGraph(storedGraph);
@@ -142,7 +144,7 @@ export function publishGeneration(
       commitSha: provenance.commitSha,
       updatedAt: provenance.completedAt,
     };
-    atomicJson(join(resolveUaDir(projectRoot), LATEST_FILE), pointer);
+    atomicJson(resolveUaPath(projectRoot, LATEST_FILE), pointer);
     return manifest;
   } catch (error) {
     // An incomplete generation is not addressable through latest.
@@ -155,7 +157,7 @@ export function loadLatestGeneration(projectRoot: string): {
   graph: KnowledgeGraph;
   manifest: GenerationManifest;
 } | null {
-  const pointerPath = join(resolveUaDir(projectRoot), LATEST_FILE);
+  const pointerPath = resolveUaPath(projectRoot, LATEST_FILE);
   if (!existsSync(pointerPath)) return null;
   const pointer = JSON.parse(readFileSync(pointerPath, "utf-8")) as GenerationPointer;
   if (!pointer || typeof pointer.generationId !== "string"
@@ -181,9 +183,8 @@ export function loadGeneration(
   if (!/^[0-9TZ-]+-[a-f0-9]{12}$/.test(generationId)) {
     throw new Error("Invalid generation ID");
   }
-  const dir = join(generationsPath(projectRoot), generationId);
-  const graphPath = join(dir, "knowledge-graph.json");
-  const manifestPath = join(dir, "manifest.json");
+  const graphPath = resolveUaPath(projectRoot, GENERATIONS_DIR, generationId, "knowledge-graph.json");
+  const manifestPath = resolveUaPath(projectRoot, GENERATIONS_DIR, generationId, "manifest.json");
   if (!existsSync(graphPath) || !existsSync(manifestPath)) return null;
 
   const graphText = readFileSync(graphPath, "utf-8");
@@ -276,7 +277,7 @@ export function pruneGenerations(projectRoot: string, keep = DEFAULT_RETENTION):
   const removed: string[] = [];
   for (const item of generations) {
     if (retained.has(item.generationId)) continue;
-    rmSync(join(generationsPath(projectRoot), item.generationId), { recursive: true, force: true });
+    rmSync(resolveUaPath(projectRoot, GENERATIONS_DIR, item.generationId), { recursive: true, force: true });
     removed.push(item.generationId);
   }
   return removed;

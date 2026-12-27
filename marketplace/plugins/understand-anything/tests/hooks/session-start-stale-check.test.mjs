@@ -3,6 +3,7 @@ import {
   mkdirSync,
   mkdtempSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -29,6 +30,7 @@ function runHook({
   createMeta = true,
   metaCommit = 'stale',
   dataDirName = '.understand-anything',
+  symlinkDataDir = false,
 } = {}) {
   const projectRoot = mkdtempSync(join(tmpdir(), 'ua-session-start-'));
   git(projectRoot, ['init', '-q']);
@@ -39,17 +41,20 @@ function runHook({
   const head = git(projectRoot, ['rev-parse', 'HEAD']);
 
   const dataDir = join(projectRoot, dataDirName);
-  mkdirSync(dataDir);
+  const externalDataDir = symlinkDataDir ? mkdtempSync(join(tmpdir(), 'ua-session-start-external-')) : null;
+  if (externalDataDir) symlinkSync(externalDataDir, dataDir, process.platform === 'win32' ? 'junction' : 'dir');
+  else mkdirSync(dataDir);
+  const writeDir = externalDataDir ?? dataDir;
   if (createConfig) {
     writeFileSync(
-      join(dataDir, 'config.json'),
+      join(writeDir, 'config.json'),
       JSON.stringify({ autoUpdate }),
     );
   }
-  if (createGraph) writeFileSync(join(dataDir, 'knowledge-graph.json'), '{}');
+  if (createGraph) writeFileSync(join(writeDir, 'knowledge-graph.json'), '{}');
   if (createMeta) {
     writeFileSync(
-      join(dataDir, 'meta.json'),
+      join(writeDir, 'meta.json'),
       JSON.stringify({
         gitCommitHash: metaCommit === 'stale' ? '0'.repeat(40) : head,
       }),
@@ -62,6 +67,7 @@ function runHook({
   });
 
   rmSync(projectRoot, { recursive: true, force: true });
+  if (externalDataDir) rmSync(externalDataDir, { recursive: true, force: true });
   return result;
 }
 
@@ -82,6 +88,12 @@ describe('SessionStart stale-check hook', () => {
     expect(output.hookSpecificOutput.additionalContext).toContain(
       join('hooks', 'auto-update-prompt.md'),
     );
+  });
+
+  it('stays silent when the selected data directory is linked outside the project', () => {
+    const result = runHook({ symlinkDataDir: true });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('');
   });
 
   it('stays silent when the graph commit matches HEAD', () => {

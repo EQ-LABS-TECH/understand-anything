@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 
 function isRecord(value) {
@@ -57,7 +57,12 @@ export function loadAnalysisBatches(
 
   for (const file of files) {
     try {
-      const parsed = JSON.parse(readFile(join(intermediateDir, file), "utf8"));
+      const batchPath = join(intermediateDir, file);
+      const entry = lstatSync(batchPath);
+      if (entry.isSymbolicLink() || !entry.isFile()) {
+        throw new Error("symbolic links and non-regular files are not allowed");
+      }
+      const parsed = JSON.parse(readFile(batchPath, "utf8"));
       if (!isValidAnalysisBatch(parsed)) {
         warn(`Skipping malformed Figma analysis batch ${file}: expected an object with valid nodes/edges arrays.`);
         continue;
@@ -86,6 +91,12 @@ export function loadUsableDesignGraph(
     validateGraph,
   },
 ) {
+  try {
+    const entry = lstatSync(graphPath);
+    if (entry.isSymbolicLink() || !entry.isFile()) return null;
+  } catch {
+    return null;
+  }
   if (!exists(graphPath)) return null;
   try {
     const graph = JSON.parse(readFile(graphPath, "utf8"));

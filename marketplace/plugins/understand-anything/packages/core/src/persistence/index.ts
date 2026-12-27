@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, unlinkSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, unlinkSync, lstatSync, realpathSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { join, isAbsolute, relative, basename, resolve, sep, win32 } from "node:path";
 import type { KnowledgeGraph, AnalysisMeta, ProjectConfig } from "../types.js";
@@ -12,25 +12,84 @@ const META_FILE = "meta.json";
 const FINGERPRINT_FILE = "fingerprints.json";
 const CONFIG_FILE = "config.json";
 
+function assertNoSymlinkPath(projectRoot: string, targetPath: string): void {
+  const realRoot = realpathSync(projectRoot);
+  const absoluteTarget = resolve(targetPath);
+  const relativeTarget = relative(realRoot, absoluteTarget);
+  if (relativeTarget === ".." || relativeTarget.startsWith(`..${sep}`) || isAbsolute(relativeTarget)) {
+    throw new Error("Unsafe UA data path: path escapes the project root");
+  }
+
+  let current = realRoot;
+  for (const segment of relativeTarget.split(sep).filter(Boolean)) {
+    current = join(current, segment);
+    try {
+      const entry = lstatSync(current);
+      if (entry.isSymbolicLink()) {
+        throw new Error("Unsafe UA data path: symbolic links are not allowed");
+      }
+      const realEntry = realpathSync(current);
+      const relativeEntry = relative(realRoot, realEntry);
+      if (relativeEntry === ".." || relativeEntry.startsWith(`..${sep}`) || isAbsolute(relativeEntry)) {
+        throw new Error("Unsafe UA data path: resolved path escapes the project root");
+      }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+      throw error;
+    }
+  }
+}
+
 /**
  * Resolve the data directory NAME for a project. Projects analyzed before
  * the `.ua` rename keep their existing `.understand-anything/` for both
  * reads and writes (no migration needed); fresh projects get `.ua/`.
  */
 export function resolveUaDirName(projectRoot: string): string {
-  return existsSync(join(projectRoot, LEGACY_UA_DIR)) ? LEGACY_UA_DIR : UA_DIR;
+  const root = realpathSync(projectRoot);
+  const legacyPath = join(root, LEGACY_UA_DIR);
+  try {
+    const legacy = lstatSync(legacyPath);
+    if (legacy.isSymbolicLink()) throw new Error("Unsafe UA data path: symbolic links are not allowed");
+    if (!legacy.isDirectory()) throw new Error("Unsafe UA data path: legacy data path is not a directory");
+    assertNoSymlinkPath(root, legacyPath);
+    return LEGACY_UA_DIR;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+
+  const currentPath = join(root, UA_DIR);
+  try {
+    const current = lstatSync(currentPath);
+    if (current.isSymbolicLink()) throw new Error("Unsafe UA data path: symbolic links are not allowed");
+    if (!current.isDirectory()) throw new Error("Unsafe UA data path: data path is not a directory");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  assertNoSymlinkPath(root, currentPath);
+  return UA_DIR;
 }
 
 /** Absolute path of the project's data directory (see resolveUaDirName). */
 export function resolveUaDir(projectRoot: string): string {
-  return join(projectRoot, resolveUaDirName(projectRoot));
+  const root = realpathSync(projectRoot);
+  const dir = join(root, resolveUaDirName(root));
+  assertNoSymlinkPath(root, dir);
+  return dir;
+}
+
+/** Resolve a path under the UA data directory and reject symlink components. */
+export function resolveUaPath(projectRoot: string, ...segments: string[]): string {
+  const root = realpathSync(projectRoot);
+  const target = resolve(resolveUaDir(root), ...segments);
+  assertNoSymlinkPath(root, target);
+  return target;
 }
 
 function ensureDir(projectRoot: string): string {
   const dir = resolveUaDir(projectRoot);
-  if (!existsSync(dir)) {
-    mkdirSync(dir, { recursive: true });
-  }
+  if (!existsSync(dir)) mkdirSync(dir);
+  assertNoSymlinkPath(projectRoot, dir);
   return dir;
 }
 
@@ -101,7 +160,7 @@ export function saveGraph(projectRoot: string, graph: KnowledgeGraph): void {
   }
 
   const dir = ensureDir(projectRoot);
-  const targetPath = join(dir, GRAPH_FILE);
+  const targetPath = resolveUaPath(projectRoot, GRAPH_FILE);
   const temporaryPath = join(dir, `.${GRAPH_FILE}.${process.pid}.${randomUUID()}.tmp`);
 
   try {
@@ -121,7 +180,7 @@ export function loadGraph(
   projectRoot: string,
   options?: { validate?: boolean },
 ): KnowledgeGraph | null {
-  const filePath = join(resolveUaDir(projectRoot), GRAPH_FILE);
+  const filePath = resolveUaPath(projectRoot, GRAPH_FILE);
   if (!existsSync(filePath)) return null;
 
   const data = JSON.parse(readFileSync(filePath, "utf-8"));
@@ -141,22 +200,22 @@ export function loadGraph(
 
 export function saveMeta(projectRoot: string, meta: AnalysisMeta): void {
   const dir = ensureDir(projectRoot);
-  writeFileSync(join(dir, META_FILE), JSON.stringify(meta, null, 2), "utf-8");
+  writeFileSync(resolveUaPath(projectRoot, META_FILE), JSON.stringify(meta, null, 2), "utf-8");
 }
 
 export function loadMeta(projectRoot: string): AnalysisMeta | null {
-  const filePath = join(resolveUaDir(projectRoot), META_FILE);
+  const filePath = resolveUaPath(projectRoot, META_FILE);
   if (!existsSync(filePath)) return null;
   return JSON.parse(readFileSync(filePath, "utf-8")) as AnalysisMeta;
 }
 
 export function saveFingerprints(projectRoot: string, store: FingerprintStore): void {
   const dir = ensureDir(projectRoot);
-  writeFileSync(join(dir, FINGERPRINT_FILE), JSON.stringify(store, null, 2), "utf-8");
+  writeFileSync(resolveUaPath(projectRoot, FINGERPRINT_FILE), JSON.stringify(store, null, 2), "utf-8");
 }
 
 export function loadFingerprints(projectRoot: string): FingerprintStore | null {
-  const filePath = join(resolveUaDir(projectRoot), FINGERPRINT_FILE);
+  const filePath = resolveUaPath(projectRoot, FINGERPRINT_FILE);
   if (!existsSync(filePath)) return null;
   try {
     return JSON.parse(readFileSync(filePath, "utf-8")) as FingerprintStore;
@@ -169,11 +228,11 @@ const DEFAULT_CONFIG: ProjectConfig = { autoUpdate: false, outputLanguage: "en" 
 
 export function saveConfig(projectRoot: string, config: ProjectConfig): void {
   const dir = ensureDir(projectRoot);
-  writeFileSync(join(dir, CONFIG_FILE), JSON.stringify(config, null, 2), "utf-8");
+  writeFileSync(resolveUaPath(projectRoot, CONFIG_FILE), JSON.stringify(config, null, 2), "utf-8");
 }
 
 export function loadConfig(projectRoot: string): ProjectConfig {
-  const filePath = join(resolveUaDir(projectRoot), CONFIG_FILE);
+  const filePath = resolveUaPath(projectRoot, CONFIG_FILE);
   if (!existsSync(filePath)) return { ...DEFAULT_CONFIG };
   try {
     return JSON.parse(readFileSync(filePath, "utf-8")) as ProjectConfig;
@@ -194,7 +253,7 @@ export function saveDomainGraph(projectRoot: string, graph: KnowledgeGraph): voi
   }
 
   const dir = ensureDir(projectRoot);
-  const targetPath = join(dir, DOMAIN_GRAPH_FILE);
+  const targetPath = resolveUaPath(projectRoot, DOMAIN_GRAPH_FILE);
   const temporaryPath = join(dir, `.${DOMAIN_GRAPH_FILE}.${process.pid}.${randomUUID()}.tmp`);
 
   try {
@@ -214,7 +273,7 @@ export function loadDomainGraph(
   projectRoot: string,
   options?: { validate?: boolean },
 ): KnowledgeGraph | null {
-  const filePath = join(resolveUaDir(projectRoot), DOMAIN_GRAPH_FILE);
+  const filePath = resolveUaPath(projectRoot, DOMAIN_GRAPH_FILE);
   if (!existsSync(filePath)) return null;
 
   const data = JSON.parse(readFileSync(filePath, "utf-8"));

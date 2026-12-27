@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, rmSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, rmSync, existsSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { saveGraph, loadGraph, saveMeta, loadMeta, saveFingerprints, loadFingerprints, saveConfig, loadConfig, resolveUaDirName } from "./index.js";
+import { saveGraph, loadGraph, saveMeta, loadMeta, saveFingerprints, loadFingerprints, saveConfig, loadConfig, resolveUaDirName, resolveUaPath } from "./index.js";
 import type { KnowledgeGraph, AnalysisMeta } from "../types.js";
 import type { FingerprintStore } from "../fingerprint.js";
 
@@ -240,6 +240,25 @@ describe("legacy .understand-anything compatibility", () => {
     expect(existsSync(join(tempDir, ".understand-anything", "meta.json"))).toBe(true);
     expect(existsSync(join(tempDir, ".ua"))).toBe(false);
     expect(loadMeta(tempDir)?.gitCommitHash).toBe("abc");
+  });
+
+  it.each([".ua", ".understand-anything"])("rejects an externally linked %s data directory", (name) => {
+    const external = mkdtempSync(join(tmpdir(), "ua-external-"));
+    try {
+      symlinkSync(external, join(tempDir, name), process.platform === "win32" ? "junction" : "dir");
+      expect(() => resolveUaDirName(tempDir)).toThrow(/symbolic links are not allowed/);
+      expect(() => resolveUaPath(tempDir, "knowledge-graph.json")).toThrow(/symbolic links are not allowed/);
+    } finally {
+      rmSync(external, { recursive: true, force: true });
+    }
+  });
+
+  it.runIf(process.platform !== "win32")("rejects a symlinked graph file", () => {
+    mkdirSync(join(tempDir, ".ua"));
+    const external = join(tempDir, "external-graph.json");
+    writeFileSync(external, "{}", "utf-8");
+    symlinkSync(external, join(tempDir, ".ua", "knowledge-graph.json"), "file");
+    expect(() => loadGraph(tempDir)).toThrow(/symbolic links are not allowed/);
   });
 
   it("reads a graph saved under the legacy directory", () => {

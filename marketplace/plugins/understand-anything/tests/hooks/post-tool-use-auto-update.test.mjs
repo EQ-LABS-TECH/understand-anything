@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -36,17 +37,21 @@ function runHook({
   pluginRoot,
   toolName = 'Bash',
   unsetPluginRoot = false,
+  symlinkDataDir = false,
 } = {}) {
   const projectRoot = mkdtempSync(join(tmpdir(), 'ua-post-tool-use-'));
   const dataDir = join(projectRoot, dataDirName);
-  mkdirSync(dataDir);
+  const externalDataDir = symlinkDataDir ? mkdtempSync(join(tmpdir(), 'ua-post-tool-use-external-')) : null;
+  if (externalDataDir) symlinkSync(externalDataDir, dataDir, process.platform === 'win32' ? 'junction' : 'dir');
+  else mkdirSync(dataDir);
+  const writeDir = externalDataDir ?? dataDir;
   if (createConfig) {
     writeFileSync(
-      join(dataDir, 'config.json'),
+      join(writeDir, 'config.json'),
       configContents ?? JSON.stringify({ autoUpdate }),
     );
   }
-  if (createGraph) writeFileSync(join(dataDir, 'knowledge-graph.json'), '{}');
+  if (createGraph) writeFileSync(join(writeDir, 'knowledge-graph.json'), '{}');
 
   const resolvedPluginRoot = pluginRoot ?? join(projectRoot, 'plugin root');
   const env = { ...process.env, CLAUDE_PLUGIN_ROOT: resolvedPluginRoot };
@@ -64,6 +69,7 @@ function runHook({
   });
 
   rmSync(projectRoot, { recursive: true, force: true });
+  if (externalDataDir) rmSync(externalDataDir, { recursive: true, force: true });
   return { ...result, pluginRoot: resolvedPluginRoot };
 }
 
@@ -140,6 +146,12 @@ describe('PostToolUse auto-update hook', () => {
     expect(JSON.parse(result.stdout).hookSpecificOutput.additionalContext).toContain(
       join(repoRoot, 'hooks', 'auto-update-prompt.md'),
     );
+  });
+
+  it('stays silent when the selected data directory is linked outside the project', () => {
+    const result = runHook({ symlinkDataDir: true });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('');
   });
 
   it('supports the legacy .ua data directory', () => {

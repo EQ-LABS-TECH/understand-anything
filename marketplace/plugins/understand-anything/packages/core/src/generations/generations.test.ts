@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { KnowledgeGraph } from "../types.js";
@@ -188,6 +188,59 @@ describe("graph generations", () => {
     const saved = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
     expect(loadGeneration(root, saved.generationId)).not.toBeNull();
     expect(loadLatestGeneration(root)?.manifest.generationId).toBe(saved.generationId);
+  });
+
+  it.each([".ua", ".understand-anything"])("rejects an externally linked %s data directory", (name) => {
+    const external = mkdtempSync(join(tmpdir(), "ua-generation-external-"));
+    try {
+      symlinkSync(external, join(root, name), process.platform === "win32" ? "junction" : "dir");
+      expect(() => publishGeneration(root, graph("commit-1"), provenance("commit-1")))
+        .toThrow(/symbolic links are not allowed/);
+      expect(() => loadLatestGeneration(root)).toThrow(/symbolic links are not allowed/);
+    } finally {
+      rmSync(external, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects an externally linked generations directory", () => {
+    mkdirSync(join(root, ".ua"));
+    const external = mkdtempSync(join(tmpdir(), "ua-generations-external-"));
+    try {
+      symlinkSync(external, join(root, ".ua", "generations"), process.platform === "win32" ? "junction" : "dir");
+      expect(() => listGenerations(root)).toThrow(/symbolic links are not allowed/);
+      expect(() => publishGeneration(root, graph("commit-1"), provenance("commit-1")))
+        .toThrow(/symbolic links are not allowed/);
+    } finally {
+      rmSync(external, { recursive: true, force: true });
+    }
+  });
+
+  it.runIf(process.platform !== "win32")("rejects a symlinked latest pointer", () => {
+    publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    const external = join(root, "external-latest.json");
+    writeFileSync(external, "{}", "utf-8");
+    rmSync(join(root, ".ua", "latest.json"));
+    symlinkSync(external, join(root, ".ua", "latest.json"), "file");
+    expect(() => loadLatestGeneration(root)).toThrow(/symbolic links are not allowed/);
+  });
+
+  it.runIf(process.platform !== "win32")("rejects symlinked generation graph and manifest files", () => {
+    const saved = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    const generationDir = join(root, ".ua", "generations", saved.generationId);
+    const external = join(root, "external-generation-file.json");
+    writeFileSync(external, "{}", "utf-8");
+
+    const graphPath = join(generationDir, "knowledge-graph.json");
+    rmSync(graphPath);
+    symlinkSync(external, graphPath, "file");
+    expect(() => loadGeneration(root, saved.generationId)).toThrow(/symbolic links are not allowed/);
+
+    rmSync(graphPath);
+    writeFileSync(graphPath, JSON.stringify(graph("commit-1"), null, 2) + "\n", "utf-8");
+    const manifestPath = join(generationDir, "manifest.json");
+    rmSync(manifestPath);
+    symlinkSync(external, manifestPath, "file");
+    expect(() => loadGeneration(root, saved.generationId)).toThrow(/symbolic links are not allowed/);
   });
 
   it("rejects a latest pointer to a missing generation", () => {

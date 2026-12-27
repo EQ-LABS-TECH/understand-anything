@@ -886,3 +886,22 @@ Los límites de uso permanecen documentados como bloqueos externos, sin atribuir
 | Revisión QA | Pendiente |
 
 La muestra histórica conserva el contrato 1.0.0 y los informes nuevos continúan utilizando 1.1.0. El cambio corrige la procedencia de las referencias sin alterar la estructura ni la semántica de los esquemas.
+
+
+### 6.33. Aislamiento de directorios de datos UA frente a enlaces simbólicos (#176)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-176 |
+| Hallazgo de origen | #176 — la raíz de persistencia y sus consumidores podían seguir enlaces simbólicos hacia directorios o archivos fuera del proyecto. |
+| Prioridad original | P2. |
+| Componente | Core persistence y generations; hooks PostToolUse/SessionStart; Skills Figma y helpers de merge; Skills Python de dominio y conocimiento. |
+| Causa raíz | La selección de `.ua`/`.understand-anything` confiaba en `existsSync()` o `Path.is_dir()`, y las rutas derivadas se leían o escribían sin inspeccionar los componentes ni comprobar su destino físico. |
+| Solución implementada | Core valida la raíz física del proyecto, rechaza symlinks y rutas que escapan, y expone `resolveUaPath()` para validar cada componente de rutas de datos. Generaciones usan ese resolver; hooks y Figma comparten un helper JavaScript local y Figma rechaza archivos de lote enlazados; los parsers Python aplican la misma política a la raíz y a `intermediate/`, incluidos manifiestos y lotes. |
+| Criterios de aceptación | Un `.ua` o `.understand-anything` enlazado externamente se rechaza antes de leer o escribir; también se rechazan enlaces en `generations/`, directorios de generación, `latest.json`, archivos de grafo/manifiesto y archivos de lote; los directorios regulares internos y la compatibilidad legacy siguen funcionando. |
+| Pruebas | Añadidas regresiones Core para directorios de datos, archivos y generaciones enlazados; hooks para raíces enlazadas; Figma para ambos scripts, grafos persistidos y lotes; Python para raíces e intermediate. Ejecución local pendiente. |
+| Evidencia | Implementación y pruebas agrupadas en un único commit remoto. No se modifican UA-VAL-005 ni datos del proyecto. |
+| Estado | Implementación remota incorporada; validación local y revisión QA pendientes. |
+| Revisión QA | Pendiente |
+
+La validación reduce la lectura/escritura accidental fuera del proyecto. No elimina todas las carreras TOCTOU posibles en plataformas sin primitivas portables equivalentes a `openat()`; esa limitación debe considerarse durante QA.

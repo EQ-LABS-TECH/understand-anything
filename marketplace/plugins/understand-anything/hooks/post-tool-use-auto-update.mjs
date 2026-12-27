@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { resolveUaPath } from './ua-data-path.mjs';
 
 // Prefer the host-provided plugin root (Claude Code and Devin both set
 // CLAUDE_PLUGIN_ROOT for plugin hooks); fall back to the script's own
@@ -10,13 +11,9 @@ const PROMPT_PATH = process.env.CLAUDE_PLUGIN_ROOT
 
 const COMMIT_COMMAND = /git\s+(commit|merge|cherry-pick|rebase)/;
 
-function findDataDir() {
-  return existsSync('.understand-anything') ? '.understand-anything' : '.ua';
-}
-
-function autoUpdateEnabled(dataDir) {
+function autoUpdateEnabled(configPath) {
   try {
-    const config = JSON.parse(readFileSync(`${dataDir}/config.json`, 'utf8'));
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
     return config.autoUpdate === true;
   } catch {
     return false;
@@ -41,9 +38,16 @@ async function main() {
   const command = payload?.tool_input?.command;
   if (typeof command !== 'string' || !COMMIT_COMMAND.test(command)) return;
 
-  const dataDir = findDataDir();
-  if (!autoUpdateEnabled(dataDir)) return;
-  if (!existsSync(`${dataDir}/knowledge-graph.json`)) return;
+  let configPath;
+  let graphPath;
+  try {
+    configPath = resolveUaPath(process.cwd(), 'config.json');
+    graphPath = resolveUaPath(process.cwd(), 'knowledge-graph.json');
+  } catch {
+    return;
+  }
+  if (!autoUpdateEnabled(configPath)) return;
+  if (!existsSync(graphPath)) return;
 
   const additionalContext =
     `[understand-anything] Commit detected with auto-update enabled. ` +

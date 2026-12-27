@@ -23,9 +23,48 @@ from pathlib import Path
 
 
 def resolve_ua_dir(root: Path) -> Path:
-    """Mirror core resolveUaDir: legacy .understand-anything/ wins if present."""
-    legacy = root / ".understand-anything"
-    return legacy if legacy.is_dir() else root / ".ua"
+    """Resolve the project data directory without following directory links."""
+    root_resolved = root.resolve(strict=True)
+    legacy = root_resolved / ".understand-anything"
+    current = root_resolved / ".ua"
+    candidate = legacy if legacy.exists() or legacy.is_symlink() else current
+
+    if _is_directory_link(candidate):
+        raise ValueError("Unsafe UA data path: symbolic links are not allowed")
+    if candidate.exists():
+        if not candidate.is_dir():
+            raise ValueError("Unsafe UA data path: data path is not a directory")
+        resolved = candidate.resolve(strict=True)
+        try:
+            resolved.relative_to(root_resolved)
+        except ValueError as exc:
+            raise ValueError("Unsafe UA data path: resolved path escapes the project root") from exc
+    return candidate
+
+
+def _is_directory_link(path: Path) -> bool:
+    is_junction = getattr(path, "is_junction", None)
+    return path.is_symlink() or (callable(is_junction) and is_junction())
+
+
+def resolve_ua_path(root: Path, *parts: str) -> Path:
+    """Resolve a path below the UA directory and reject links in every component."""
+    base = resolve_ua_dir(root)
+    if any(part in ("", ".", "..") or Path(part).is_absolute() for part in parts):
+        raise ValueError("Unsafe UA data path: invalid relative path")
+    candidate = base.joinpath(*parts)
+    current = base
+    for part in parts:
+        current = current / part
+        if _is_directory_link(current):
+            raise ValueError("Unsafe UA data path: symbolic links are not allowed")
+        if current.exists():
+            resolved = current.resolve(strict=True)
+            try:
+                resolved.relative_to(base.resolve(strict=True))
+            except ValueError as exc:
+                raise ValueError("Unsafe UA data path: resolved path escapes the data directory") from exc
+    return candidate
 
 
 def is_safe_path(path: Path, root: Path, *, directory: bool = False) -> bool:
@@ -703,9 +742,10 @@ def main():
     manifest = parse_wiki(root)
 
     # Write output
-    out_dir = resolve_ua_dir(root) / "intermediate"
+    out_dir = resolve_ua_path(root, "intermediate")
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / "scan-manifest.json"
+    out_dir = resolve_ua_path(root, "intermediate")
+    out_path = resolve_ua_path(root, "intermediate", "scan-manifest.json")
     out_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     removed_batches = clear_analysis_batches(out_dir)
     if removed_batches:

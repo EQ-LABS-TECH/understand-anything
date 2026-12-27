@@ -51,6 +51,35 @@ class TestMetadataSymlinkBoundaries(unittest.TestCase):
         self.assertNotIn("README.md", metadata)
         self.assertNotIn("PRIVATE OUTSIDE CONTENT", str(metadata))
 
+    def test_resolve_ua_dir_rejects_external_data_directory_links(self) -> None:
+        external = Path(tempfile.mkdtemp(prefix="ua-domain-external-")).resolve()
+        try:
+            for name in (".ua", ".understand-anything"):
+                link = self.root / name
+                try:
+                    link.symlink_to(external, target_is_directory=True)
+                except (OSError, NotImplementedError) as exc:
+                    self.skipTest(f"directory symlink creation is unavailable: {exc}")
+                with self.subTest(name=name):
+                    with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
+                        edc.resolve_ua_dir(self.root)
+                link.unlink()
+        finally:
+            shutil.rmtree(external, ignore_errors=True)
+
+    def test_resolve_ua_path_rejects_linked_intermediate_directory(self) -> None:
+        data_dir = self.root / ".ua"
+        data_dir.mkdir()
+        external = Path(tempfile.mkdtemp(prefix="ua-domain-intermediate-")).resolve()
+        try:
+            (data_dir / "intermediate").symlink_to(external, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
+                edc.resolve_ua_path(self.root, "intermediate", "domain-context.json")
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"directory symlink creation is unavailable: {exc}")
+        finally:
+            shutil.rmtree(external, ignore_errors=True)
+
     def test_regular_metadata_file_inside_project_is_read(self) -> None:
         (self.root / "README.md").write_text("Project README", encoding="utf-8")
         metadata = edc.extract_metadata(self.root)

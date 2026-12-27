@@ -18,25 +18,34 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { resolveUaPath } from './ua-data-path.mjs';
 
 const PROMPT_PATH = process.env.UNDERSTAND_AUTO_UPDATE_PROMPT
   ?? fileURLToPath(new URL('./auto-update-prompt.md', import.meta.url));
 
-const UA_DIR = existsSync('.understand-anything') ? '.understand-anything' : '.ua';
-
 function stale() {
+  let configPath;
+  let graphPath;
+  let metaPath;
+  try {
+    configPath = resolveUaPath(process.cwd(), 'config.json');
+    graphPath = resolveUaPath(process.cwd(), 'knowledge-graph.json');
+    metaPath = resolveUaPath(process.cwd(), 'meta.json');
+  } catch {
+    return false;
+  }
   let config;
   try {
-    config = JSON.parse(readFileSync(`${UA_DIR}/config.json`, 'utf8'));
+    config = JSON.parse(readFileSync(configPath, 'utf8'));
   } catch {
     return false;
   }
   if (config.autoUpdate !== true) return false;
-  if (!existsSync(`${UA_DIR}/knowledge-graph.json`)) return false;
+  if (!existsSync(graphPath)) return false;
 
   let graphCommit;
   try {
-    graphCommit = JSON.parse(readFileSync(`${UA_DIR}/meta.json`, 'utf8')).gitCommitHash;
+    graphCommit = JSON.parse(readFileSync(metaPath, 'utf8')).gitCommitHash;
   } catch {
     return false;
   }
