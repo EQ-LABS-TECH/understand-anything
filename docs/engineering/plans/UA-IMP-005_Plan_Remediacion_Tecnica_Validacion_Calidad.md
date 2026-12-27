@@ -358,3 +358,23 @@ No se modifican los lockfiles ni UA-VAL-005. La evidencia local y el cotejo remo
 | Revisión QA | Pendiente |
 
 La evidencia acredita la validación técnica local de la implementación, pero no sustituye la revisión independiente de QA ni la validación CI. UA-REM-471 no se declara `Validado` ni cerrada hasta completar ambas revisiones.
+
+
+### 6.5. Validación y persistencia atómica del grafo de dominio (#32)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-032 |
+| Hallazgo de origen | #32 — `saveDomainGraph()` no valida el grafo y escribe directamente sobre el archivo publicado |
+| Prioridad original | P2 |
+| Componente | Core: `packages/core/src/persistence/index.ts` y `packages/core/src/__tests__/domain-persistence.test.ts` |
+| Vigencia | Confirmado en el tip remoto anterior a la corrección: `saveDomainGraph()` sanitizaba rutas, pero no ejecutaba `validateGraph()`, no escribía a un temporal y no publicaba mediante renombrado atómico. |
+| Causa raíz | La persistencia del grafo de dominio había quedado implementada con una ruta de escritura distinta y menos robusta que `saveGraph()`. |
+| Solución implementada | Aplicar `validateGraph()` al grafo sanitizado antes de escribir; publicar mediante un archivo temporal único en el mismo directorio y `renameSync()`; limpiar el temporal ante errores y preservar el error original. |
+| Criterios de aceptación | Rechazar candidatos inválidos antes de modificar el archivo existente; conservar el último grafo válido; escribir el candidato validado mediante publicación atómica. |
+| Pruebas | Se añadió una prueba que persiste un grafo válido, intenta guardar un candidato con `project: null`, espera el error de validación y comprueba que el grafo anterior permanece intacto. Pendiente de ejecutar la suite Core localmente. |
+| Evidencia | Implementación remota: commit `e40161914a1beb02f507a8f0ef19f0acff9d733e`. Prueba de regresión: commit `4346ec3b9bdde4e646cb9df763fe7ae315bf0581`. La sincronización y validación local están pendientes. |
+| Estado | En validación; implementación y prueba incorporadas, ejecución local pendiente. |
+| Revisión QA | Pendiente |
+
+La prueba negativa cubre el rechazo previo a la publicación y la preservación del último grafo válido. La revisión QA debe confirmar además la limpieza del temporal ante un fallo de escritura o renombrado; no se declara la remediación `Validada` hasta completar la evidencia local, CI y QA independiente.
