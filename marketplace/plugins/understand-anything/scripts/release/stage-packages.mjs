@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertPackedFiles, assertPackedManifest } from "./verify-package.mjs";
+import { assertSemVer } from "./semver.mjs";
 
 const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const rootManifest = JSON.parse(readFileSync(join(workspaceRoot, "package.json"), "utf8"));
@@ -156,7 +157,7 @@ try {
       throw new Error(`Package ${manifest.name} is missing its verified repository URL or directory metadata.`);
     }
 
-    const version = manifest.version;
+    const version = assertSemVer(manifest.version, "Package " + manifest.name + " version");
     if (confirmStage) {
       const existing = run("npm", ["view", `${manifest.name}@${version}`, "version"], {
         capture: true,
