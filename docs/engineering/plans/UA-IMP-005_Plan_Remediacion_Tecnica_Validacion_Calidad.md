@@ -637,3 +637,22 @@ La validación por realpath, lstatSync() y descriptor reduce la exposición a su
 | Revisión QA | Pendiente |
 
 La validación estática del esquema no ejecuta el Dashboard ni sustituye la prueba de integración del workflow de publicación. No se declara UA-REM-101-438 validada hasta completar la ejecución local y la revisión independiente; CI queda pendiente según el cierre global autorizado.
+
+
+### 6.20. Coherencia del ejemplo de Node en la plantilla de incidencias (#488)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-488 |
+| Hallazgo de origen | #488 — la plantilla de bug report muestra Node v22.6.0 como ejemplo, incompatible con el mínimo Node.js `>=26` declarado por ambos workspaces. |
+| Prioridad original | No especificada en la referencia de la matriz A.3. |
+| Componente | `.github/ISSUE_TEMPLATE/bug_report.yml`. |
+| Causa raíz | El placeholder de versión de Node quedó desactualizado frente al requisito vigente del repositorio. |
+| Solución implementada | Actualizar el ejemplo del campo OS + Node version de `Node v22.6.0` a `Node v26.x`, sin modificar el requisito de runtime ni los manifiestos. |
+| Criterios de aceptación | La plantilla no sugiere una versión inferior a Node.js `>=26`; el campo continúa solicitando al usuario su versión real. |
+| Pruebas | Inspección estática del YAML y cotejo del ejemplo con los campos `engines.node` de ambos workspaces. Validación local pendiente. |
+| Evidencia | Commit remoto: `336e615575825ab44e9ffe5693a080fb096bcace`. |
+| Estado | En validación; cambio remoto aplicado, validación local pendiente. |
+| Revisión QA | Pendiente |
+
+Esta corrección afecta únicamente el texto de ejemplo de la plantilla. No modifica compatibilidad, engines ni configuración de Node del proyecto.
