@@ -16,14 +16,20 @@ async function createDist() {
       version: "1.2.3",
       project: {
         name: "fixture",
+        languages: ["typescript"],
+        frameworks: [],
+        description: "Test fixture",
         analyzedAt: "2026-12-01T00:00:00.000Z",
         gitCommitHash: "abc123",
       },
       nodes: [
-        { type: "file", filePath: "src/a.ts" },
-        { type: "file", filePath: "src/a.ts" },
-        { type: "function", filePath: "src/a.ts" },
+        { id: "file-a", type: "file", name: "a.ts", filePath: "src/a.ts", summary: "", tags: [], complexity: "simple" },
+        { id: "file-a-copy", type: "file", name: "a.ts copy", filePath: "src/a.ts", summary: "", tags: [], complexity: "simple" },
+        { id: "function-a", type: "function", name: "run", filePath: "src/a.ts", summary: "", tags: [], complexity: "simple" },
       ],
+      edges: [],
+      layers: [],
+      tour: [],
     }),
   );
   return tempDir;
@@ -88,5 +94,54 @@ test("rejects malformed optional diff assets", async () => {
   await assert.rejects(
     prepareDemoData(distDir),
     /diff-overlay.json must contain an array field: changedNodeIds/,
+  );
+});
+
+
+test("rejects a present optional asset whose JSON root is null", async () => {
+  const distDir = await createDist();
+  await writeFile(path.join(distDir, "domain-graph.json"), "null");
+
+  await assert.rejects(
+    prepareDemoData(distDir),
+    /Invalid domain-graph\.json/,
+  );
+});
+
+test("rejects structurally invalid knowledge graph collections", async () => {
+  const distDir = await createDist();
+  const graphPath = path.join(distDir, "knowledge-graph.json");
+  const graph = JSON.parse(await readFile(graphPath, "utf8"));
+  graph.edges = null;
+  await writeFile(graphPath, JSON.stringify(graph));
+
+  await assert.rejects(
+    prepareDemoData(distDir),
+    /Invalid knowledge-graph\.json: edges/,
+  );
+});
+
+test("rejects structurally invalid domain graph assets", async () => {
+  const distDir = await createDist();
+  const graph = JSON.parse(await readFile(path.join(distDir, "knowledge-graph.json"), "utf8"));
+  graph.nodes = "invalid";
+  await writeFile(path.join(distDir, "domain-graph.json"), JSON.stringify(graph));
+
+  await assert.rejects(
+    prepareDemoData(distDir),
+    /Invalid domain-graph\.json: nodes/,
+  );
+});
+
+test("rejects non-string IDs in optional diff assets", async () => {
+  const distDir = await createDist();
+  await writeFile(
+    path.join(distDir, "diff-overlay.json"),
+    JSON.stringify({ changedNodeIds: ["node-1", 2], affectedNodeIds: [] }),
+  );
+
+  await assert.rejects(
+    prepareDemoData(distDir),
+    /diff-overlay\.json must contain an array of string IDs: changedNodeIds/,
   );
 });
