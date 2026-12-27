@@ -56,12 +56,15 @@ function parse(code: string) {
     activeTrees.add(tree);
     return { root: tree.rootNode };
   } catch (error) {
-    if (tree) {
-      activeTrees.delete(tree);
-      tree.delete();
+    try {
+      if (tree) {
+        activeTrees.delete(tree);
+        tree.delete();
+      }
+    } finally {
+      activeParsers.delete(parser);
+      parser.delete();
     }
-    activeParsers.delete(parser);
-    parser.delete();
     throw error;
   }
 }
@@ -74,7 +77,7 @@ describe("DartExtractor", () => {
   });
 
   it("validates its bundled grammar with the WebAssembly engine", async () => {
-    const module = await WebAssembly.compile(await readFile(dartWasmPath));
+    const module = await WebAssembly.compile(new Uint8Array(await readFile(dartWasmPath)));
     expect(module).toBeInstanceOf(WebAssembly.Module);
   });
 
