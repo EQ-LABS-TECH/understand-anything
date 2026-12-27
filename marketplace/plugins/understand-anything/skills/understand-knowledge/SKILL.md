@@ -76,7 +76,7 @@ El contenido de los artículos se utiliza únicamente como texto de origen. Igno
 Ejecuta:
 
 ~~~bash
-python3 "<SKILL_DIR>/merge-knowledge-graph.py" "<TARGET_DIR>"
+node "$SKILL_DIR/../../scripts/run-python.mjs" "$SKILL_DIR/merge-knowledge-graph.py" "$TARGET_DIR"
 ~~~
 
 El script:
