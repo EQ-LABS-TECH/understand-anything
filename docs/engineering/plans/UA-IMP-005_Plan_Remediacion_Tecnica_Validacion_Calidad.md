@@ -488,3 +488,21 @@ La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo
 | Revisión QA | Pendiente |
 
 El motor implementa los patrones y reglas utilizados por los escenarios cubiertos; no sustituye íntegramente el comando `git check-ignore` para todas las extensiones históricas de Git. La revisión QA deberá contrastar los casos con Git real y ampliar cualquier diferencia relevante antes del cierre. No se declara UA-REM-129 validada hasta completar pruebas locales, CI y revisión independiente.
+### 6.12. Resolución multiplataforma del intérprete Python para Skills (#134)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-134 |
+| Hallazgo de origen | #134 — las Skills de dominio y conocimiento invocan `python3` literalmente y fallan en Windows cuando solo existe `py` o `python`. |
+| Prioridad original | P3. |
+| Componente | Nuevo `scripts/run-python.mjs`; `skills/understand-domain/SKILL.md`; `skills/understand-knowledge/SKILL.md`; `install.ps1`; pruebas Vitest del runner. |
+| Vigencia | Confirmada en el tip remoto anterior al bloque: los comandos de ambas Skills invocaban `python3` directamente y el instalador PowerShell no comprobaba el requisito. |
+| Causa raíz | Los comandos de las Skills asumían un nombre de ejecutable específico de Unix y no compartían una resolución de intérprete ni una versión mínima. |
+| Solución implementada | Añadir un runner Node sin shell que prueba `py -3`, `python` y `python3` en Windows y `python3`, `python` y `py -3` en Unix; exigir Python 3.10+; pasar script y argumentos como elementos separados a `spawn`; actualizar las tres invocaciones de las Skills y mostrar una advertencia no bloqueante en `install.ps1` si no se detecta Python compatible. |
+| Criterios de aceptación | Windows funciona con solo `py -3` o `python`; Unix prioriza `python3`; se rechazan versiones anteriores a 3.10; rutas/argumentos con espacios no se concatenan en un shell; si falta Python, el runner devuelve error claro y el instalador advierte sin bloquear la instalación del plugin. |
+| Pruebas | Nuevo `tests/skill/understand/test_run_python.test.mjs`: prioridad Windows, fallback a `python`, rechazo de Python 3.9, argumentos separados sin shell y error por intérprete ausente. Pendiente ejecución local. |
+| Evidencia | Cambios remotos: `f59479f620a1649a2dee67cec92cd2a604ef4bc0` (runner), `4a586ce362d8172cff290b0c81543a54ea040d84` y `b6227c3b62a4ea3cf893d5cbd48dfcb9d5a42e21` (pruebas), `99f7fb211c95e7f7ba98677c19799a10de7df19c`, `1f11829be9cfab06f096a2b7de9a0495d9606a3a`, `9d7a0227a984a25f81e763d96116d0219715e7a2` (Skills), `f86944547d3ffb8df6bd5a654953b1cc3e933ecd` (preflight PowerShell), `18291c8527c2469b917db47eb4b70f5e0100e1ea` y `cdd831dd0604df34c86b2440128f6f1ce7cea13d` (requisito documentado). No se han ejecutado pruebas locales ni PowerShell en Windows. |
+| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Revisión QA | Pendiente |
+
+La instalación no falla si Python no está disponible porque otras Skills no dependen de él; el aviso informa que las Skills de dominio/conocimiento no podrán ejecutarse hasta instalar Python 3.10+. No se declara UA-REM-134 validada hasta completar pruebas locales, validación PowerShell/Windows, CI y revisión independiente.
