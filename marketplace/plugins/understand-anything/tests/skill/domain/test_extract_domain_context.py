@@ -93,7 +93,7 @@ class TestPortablePathSerialization(unittest.TestCase):
     def test_gitignore_supports_negation_component_boundaries_and_anchoring(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="ua-domain-ignore-")).resolve()
         try:
-            (root / ".gitignore").write_text(
+            (root / ".gitignore").write_text(r"foo\ " + "\n", encoding="utf-8")
                 "*.generated.ts\n!important.generated.ts\nbuild/\n/root-only.ts\n",
                 encoding="utf-8",
             )
