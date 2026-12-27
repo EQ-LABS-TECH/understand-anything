@@ -962,3 +962,22 @@ El commit del analizador acredita exactamente el código que produjo cada grafo 
 | Revisión QA | Pendiente |
 
 El fallback multi-raíz queda limitado a la selección del grafo; no se utiliza para completar datos laterales de otro proyecto.
+
+
+### 6.37. Privacidad de Markdown y caché de endpoints de datos (#23 y #24)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-023-024 |
+| Hallazgos de origen | #23 — imágenes remotas en Markdown se solicitaban automáticamente al renderizar; #24 — respuestas de endpoints protegidos no declaraban política de no caché uniforme. |
+| Prioridad original | P2 para ambos hallazgos. |
+| Componente | Dashboard `CodeViewer` (Markdown de archivos y lecciones); middleware de Dashboard y servidor Viewer. |
+| Causa raíz | El renderer delegaba imágenes externas directamente a `<img>`, provocando conexiones de terceros sin interacción. Los encabezados `Cache-Control` se aplicaban sólo a algunos endpoints, dejando otros datos de proyecto almacenables por navegador o proxy. |
+| Solución implementada | Imágenes HTTP(S) requieren interacción explícita para cargarse; las imágenes cargadas usan `referrerPolicy="no-referrer"` y `loading="lazy"`. Se rechazan esquemas no HTTP. Todos los endpoints protegidos aplican `Cache-Control: no-store, private, max-age=0`, `Pragma: no-cache` y `Expires: 0`, incluso ante respuestas 403/404. |
+| Criterios de aceptación | El render inicial no crea solicitudes para imágenes externas; imágenes locales siguen visibles; ningún endpoint protegido responde sin los encabezados no-cache. |
+| Pruebas | Añadidas pruebas de render inicial de imágenes externas/locales y esquemas no permitidos; pruebas Dashboard y Viewer para todos los endpoints protegidos. Ejecución local pendiente. |
+| Evidencia | Implementación y regresiones agrupadas en un único commit remoto. UA-VAL-005 permanece intacto. |
+| Estado | Implementación remota incorporada; validación local y revisión QA pendientes. |
+| Revisión QA | Pendiente |
+
+La carga externa queda bajo decisión explícita del usuario; las respuestas de datos de proyecto no se almacenan en cachés HTTP.

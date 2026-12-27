@@ -181,6 +181,30 @@ describe.skipIf(!existsSync(VIEWER_DIST))("understand-anything-viewer", () => {
     });
   });
 
+  it("marks every protected data endpoint as private and non-cacheable", async () => {
+    const paths = [
+      "/knowledge-graph.json",
+      "/domain-graph.json",
+      "/diff-overlay.json",
+      "/meta.json",
+      "/config.json",
+      "/code-lessons.json",
+      "/file-content.json?path=src/a.ts",
+      "/staleness.json",
+      "/graph-history.json",
+      "/graph-diff.json?from=missing&to=missing",
+    ];
+
+    for (const path of paths) {
+      const url = new URL(path, base());
+      url.searchParams.set("token", viewer.token);
+      const response = await fetch(url);
+      expect(response.headers.get("cache-control")).toContain("no-store");
+      expect(response.headers.get("pragma")).toBe("no-cache");
+      expect(response.headers.get("expires")).toBe("0");
+    }
+  });
+
   it("serves protected generation history and latest pointer", async () => {
     const id = "2026-07-17T00-00-00-000Z-abcdef123456";
     const graph = fixtureGraph(git(root, "rev-parse", "HEAD"));

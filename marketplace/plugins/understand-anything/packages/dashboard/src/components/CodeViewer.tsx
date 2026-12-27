@@ -7,6 +7,7 @@ import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 import { normalizeCodeLessons } from "../utils/codeLessons";
 import { sourceRepositoryRawUrl, sourceRepositoryUrl } from "../utils/sourceRepositoryUrl";
+import { ExternalMarkdownImage } from "./ExternalMarkdownImage";
 
 interface CodeViewerProps {
   accessToken: string;
@@ -143,7 +144,11 @@ function MarkdownView({ content }: { content: string }) {
           ),
           td: ({ children }) => <td className="border border-border-subtle px-2.5 py-1.5">{children}</td>,
           img: ({ src, alt }) => (
-            <img src={src} alt={alt} className="max-w-full rounded-lg border border-border-subtle my-2" />
+            <ExternalMarkdownImage
+              src={src}
+              alt={alt}
+              className="max-w-full rounded-lg border border-border-subtle my-2"
+            />
           ),
         }}
       >
@@ -158,6 +163,13 @@ function LessonMarkdown({ content }: { content: string }) {
   return (
     <ReactMarkdown
       components={{
+        img: ({ src, alt }) => (
+          <ExternalMarkdownImage
+            src={src}
+            alt={alt}
+            className="max-w-full rounded-lg border border-border-subtle my-1"
+          />
+        ),
         p: ({ children }) => <p className="mb-1.5 last:mb-0">{children}</p>,
         strong: ({ children }) => (
           <strong className="font-semibold text-text-primary">{children}</strong>

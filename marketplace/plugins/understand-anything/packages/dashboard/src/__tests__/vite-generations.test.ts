@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { createServer, request as httpRequest, type Server } from "node:http";
+import { createServer, request as httpRequest, type IncomingHttpHeaders, type Server } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -79,13 +79,14 @@ async function startServer(token: string): Promise<string> {
   return `http://127.0.0.1:${address.port}`;
 }
 
-function getJson(base: string, url: string): Promise<{ status: number; body: unknown }> {
+function getJson(base: string, url: string): Promise<{ status: number; body: unknown; headers: IncomingHttpHeaders }> {
   return new Promise((resolve, reject) => {
     const req = httpRequest(`${base}${url}`, { agent: false }, (res) => {
       const chunks: Buffer[] = [];
       res.on("data", (chunk: Buffer) => chunks.push(chunk));
       res.on("end", () => resolve({
         status: res.statusCode ?? 0,
+        headers: res.headers,
         body: Buffer.concat(chunks).toString("utf8")
           ? JSON.parse(Buffer.concat(chunks).toString("utf8"))
           : null,
@@ -160,6 +161,29 @@ describe("Dashboard graph generation endpoints", () => {
       trigger: "manual",
       mode: "full",
     });
+  });
+
+  it("marks every protected data endpoint as private and non-cacheable", async () => {
+    const base = await startServer("test-token");
+    const paths = [
+      "/knowledge-graph.json",
+      "/domain-graph.json",
+      "/diff-overlay.json",
+      "/meta.json",
+      "/config.json",
+      "/code-lessons.json",
+      "/file-content.json?path=src/index.ts",
+      "/graph-history.json",
+      "/graph-diff.json?from=missing&to=missing",
+    ];
+
+    for (const path of paths) {
+      const separator = path.includes("?") ? "&" : "?";
+      const response = await getJson(base, `${path}${separator}token=test-token`);
+      expect(response.headers["cache-control"]).toContain("no-store");
+      expect(response.headers.pragma).toBe("no-cache");
+      expect(response.headers.expires).toBe("0");
+    }
   });
 
   it("serves sidecars only from the directory containing the selected graph", async () => {

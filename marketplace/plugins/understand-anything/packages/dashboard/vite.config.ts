@@ -178,6 +178,12 @@ function sendJson(res: import("http").ServerResponse, statusCode: number, payloa
   res.end(JSON.stringify(payload));
 }
 
+function setNoStoreHeaders(res: import("http").ServerResponse) {
+  res.setHeader("Cache-Control", "no-store, private, max-age=0");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+}
+
 function rejectFileRequest(message: string, statusCode = 400) {
   return { statusCode, payload: { error: message } };
 }
@@ -427,7 +433,7 @@ export function createDashboardDataMiddleware(
       return;
     }
 
-    res.setHeader("Cache-Control", "no-store");
+    setNoStoreHeaders(res);
 
     if (url.searchParams.get("token") !== accessToken) {
       sendJson(res, 403, { error: "Forbidden: missing or invalid token" });
@@ -452,9 +458,6 @@ export function createDataEndpointsMiddleware(
   return (req, res, next) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1:5173");
     const pathname = url.pathname;
-    if (pathname === "/graph-history.json" || pathname === "/graph-diff.json") {
-      res.setHeader("Cache-Control", "no-store");
-    }
     const isProtectedEndpoint =
       pathname === "/knowledge-graph.json" ||
       pathname === "/domain-graph.json" ||
@@ -470,6 +473,8 @@ export function createDataEndpointsMiddleware(
       next();
       return;
     }
+
+    setNoStoreHeaders(res);
 
     // FIX 3 — require the one-time token on all data endpoints.
     // Requests without a matching ?token= get a 403.

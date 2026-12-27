@@ -93,6 +93,12 @@ function sendJson(res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
+function setNoStoreHeaders(res) {
+  res.setHeader("Cache-Control", "no-store, private, max-age=0");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+}
+
 function normalizeGraphPath(filePath) {
   const rawPath = path.isAbsolute(filePath)
     ? filePath.startsWith(projectRoot)
@@ -463,14 +469,12 @@ const server = createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://127.0.0.1");
   const pathname = url.pathname;
 
-  if (["/staleness.json", "/graph-history.json", "/graph-diff.json"].includes(pathname)) {
-    res.setHeader("Cache-Control", "no-store");
-  }
-
   if (!PROTECTED.has(pathname)) {
     serveStatic(res, pathname);
     return;
   }
+
+  setNoStoreHeaders(res);
 
   if (url.searchParams.get("token") !== ACCESS_TOKEN) {
     sendJson(res, 403, { error: "Forbidden: missing or invalid token" });
