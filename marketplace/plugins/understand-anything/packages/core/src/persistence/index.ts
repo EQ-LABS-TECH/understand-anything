@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, unlinkSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { join, isAbsolute, relative, basename } from "node:path";
+import { join, isAbsolute, relative, basename, resolve, sep, win32 } from "node:path";
 import type { KnowledgeGraph, AnalysisMeta, ProjectConfig } from "../types.js";
 import type { FingerprintStore } from "../fingerprint.js";
 import { validateGraph } from "../schema.js";
@@ -55,24 +55,33 @@ function sanitiseFilePaths(
   graph: KnowledgeGraph,
   projectRoot: string,
 ): KnowledgeGraph {
-  const normalRoot = projectRoot.endsWith("/")
-    ? projectRoot
-    : projectRoot + "/";
-
   const sanitisedNodes = graph.nodes.map((node) => {
     if (typeof node.filePath !== "string") return node;
 
     const fp = node.filePath;
+    const windowsAbsolute = /^[A-Za-z]:[\\/]|^\\\\/.test(fp) && win32.isAbsolute(fp);
+    if (!isAbsolute(fp) && !windowsAbsolute) return node;
 
-    if (!isAbsolute(fp)) {
-      return node;
+    // Use path.relative rather than a textual prefix: /repo-other is not a
+    // descendant of /repo, and Windows comparisons follow Windows semantics.
+    if (isAbsolute(fp)) {
+      const relativePath = relative(resolve(projectRoot), resolve(fp));
+      const insideRoot =
+        relativePath === "" ||
+        (relativePath !== ".." &&
+          !relativePath.startsWith(`..${sep}`) &&
+          !isAbsolute(relativePath));
+      if (insideRoot) {
+        return { ...node, filePath: relativePath.split(sep).join("/") };
+      }
     }
 
-    if (fp.startsWith(normalRoot) || fp.startsWith(projectRoot)) {
-      return { ...node, filePath: relative(projectRoot, fp) };
-    }
-
-    return { ...node, filePath: basename(fp) };
+    // A graph may have been generated on another OS. Do not leak its absolute
+    // path, and use the matching basename implementation for Windows paths.
+    return {
+      ...node,
+      filePath: windowsAbsolute ? win32.basename(fp) : basename(fp),
+    };
   });
 
   return { ...graph, nodes: sanitisedNodes };
