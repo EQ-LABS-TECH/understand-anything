@@ -740,7 +740,7 @@ describe('extract-structure analysis outcomes', () => {
       extractStructure.analyzeFileWithOutcomes(
         registry,
         { path: 'src/unavailable.ts', fileCategory: 'code' },
-        'export const value = 1;\\n',
+        'export const value = 1;\n',
       ),
     ).toEqual({
       analysis: null,
