@@ -38,6 +38,11 @@ function findGraphFile(fileName: string): string | null {
   return graphFileCandidates(fileName).find((candidate) => fs.existsSync(candidate)) ?? null;
 }
 
+function sidecarFileCandidates(fileName: string): string[] {
+  const graphFile = findGraphFile("knowledge-graph.json");
+  return graphFile ? [path.join(path.dirname(graphFile), fileName)] : [];
+}
+
 function projectRootFromGraphFile(candidate: string): string {
   return path.dirname(path.dirname(candidate));
 }
@@ -510,7 +515,7 @@ export function createDataEndpointsMiddleware(
     }
 
     if (pathname === "/config.json") {
-      const configCandidates = graphFileCandidates("config.json");
+      const configCandidates = sidecarFileCandidates("config.json");
       for (const candidate of configCandidates) {
         if (fs.existsSync(candidate)) {
           try {
@@ -564,7 +569,9 @@ export function createDataEndpointsMiddleware(
         ? "domain-graph.json"
         : "knowledge-graph.json";
 
-    const candidates = graphFileCandidates(fileName);
+    const candidates = fileName === "knowledge-graph.json"
+      ? graphFileCandidates(fileName)
+      : sidecarFileCandidates(fileName);
 
     for (const candidate of candidates) {
       if (!fs.existsSync(candidate)) continue;

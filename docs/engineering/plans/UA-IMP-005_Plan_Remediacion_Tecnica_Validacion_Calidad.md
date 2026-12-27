@@ -943,3 +943,22 @@ Los cambios de metadatos en aristas paralelas se presentan como diferencias del 
 | Revisión QA | Pendiente |
 
 El commit del analizador acredita exactamente el código que produjo cada grafo nuevo; no se infiere desde una etiqueta o rama mutable.
+
+
+### 6.36. Aislamiento de sidecars en Dashboard por grafo seleccionado (#6)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-006 |
+| Hallazgo de origen | #6 — los endpoints de `config.json`, `meta.json`, `diff-overlay.json` y `domain-graph.json` buscaban sidecars independientemente del `knowledge-graph.json` seleccionado. |
+| Prioridad original | P2. |
+| Componente | Middleware de datos de Dashboard en `packages/dashboard/vite.config.ts`. |
+| Causa raíz | `graphFileCandidates()` recorría `GRAPH_DIR`, `process.cwd()` y el directorio ancestro para cada archivo. Un grafo de un proyecto podía combinarse con metadatos de otro proyecto o de otro directorio UA. |
+| Solución implementada | Se mantiene el fallback multi-raíz exclusivamente para localizar el grafo principal. Los cuatro endpoints laterales derivan su única ruta de `path.dirname(knowledgeGraphSeleccionado)`, igual que `code-lessons.json`. Sin sidecar junto al grafo: configuración usa defaults; los demás endpoints responden 404. |
+| Criterios de aceptación | Con grafo en `.ua` y sidecars obsoletos en `.understand-anything`, sólo se sirven los del directorio seleccionado; si faltan allí, nunca se recuperan desde el directorio alternativo. |
+| Pruebas | Añadida prueba de integración con ambos directorios, valores distintos para los cuatro sidecars y verificación de default/404 cuando faltan junto al grafo. Ejecución local pendiente. |
+| Evidencia | Implementación y prueba agrupadas en un único commit remoto. UA-VAL-005 permanece intacto. |
+| Estado | Implementación remota incorporada; validación local y revisión QA pendientes. |
+| Revisión QA | Pendiente |
+
+El fallback multi-raíz queda limitado a la selección del grafo; no se utiliza para completar datos laterales de otro proyecto.

@@ -86,7 +86,9 @@ function getJson(base: string, url: string): Promise<{ status: number; body: unk
       res.on("data", (chunk: Buffer) => chunks.push(chunk));
       res.on("end", () => resolve({
         status: res.statusCode ?? 0,
-        body: JSON.parse(Buffer.concat(chunks).toString("utf8")),
+        body: Buffer.concat(chunks).toString("utf8")
+          ? JSON.parse(Buffer.concat(chunks).toString("utf8"))
+          : null,
       }));
     });
     req.once("error", reject);
@@ -157,6 +159,41 @@ describe("Dashboard graph generation endpoints", () => {
       schemaVersion: "1.0.0",
       trigger: "manual",
       mode: "full",
+    });
+  });
+
+  it("serves sidecars only from the directory containing the selected graph", async () => {
+    const currentDir = path.join(graphRoot, ".ua");
+    const legacyDir = path.join(graphRoot, ".understand-anything");
+    fs.mkdirSync(legacyDir, { recursive: true });
+    const sidecars = [
+      ["config.json", { autoUpdate: true, outputLanguage: "es", marker: "current" }, { autoUpdate: false, marker: "legacy" }],
+      ["meta.json", { marker: "current" }, { marker: "legacy" }],
+      ["diff-overlay.json", { marker: "current" }, { marker: "legacy" }],
+      ["domain-graph.json", { marker: "current" }, { marker: "legacy" }],
+    ] as const;
+    for (const [name, current, legacy] of sidecars) {
+      fs.writeFileSync(path.join(currentDir, name), JSON.stringify(current));
+      fs.writeFileSync(path.join(legacyDir, name), JSON.stringify(legacy));
+    }
+    const base = await startServer("test-token");
+
+    for (const name of ["config.json", "meta.json", "diff-overlay.json", "domain-graph.json"]) {
+      const response = await getJson(base, `/${name}?token=test-token`);
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({ marker: "current" });
+    }
+
+    for (const name of ["meta.json", "diff-overlay.json", "domain-graph.json"]) {
+      fs.rmSync(path.join(currentDir, name));
+      const response = await getJson(base, `/${name}?token=test-token`);
+      expect(response.status).toBe(404);
+      expect(response.body).toBeNull();
+    }
+    fs.rmSync(path.join(currentDir, "config.json"));
+    await expect(getJson(base, "/config.json?token=test-token")).resolves.toMatchObject({
+      status: 200,
+      body: { autoUpdate: false, outputLanguage: "en" },
     });
   });
 
