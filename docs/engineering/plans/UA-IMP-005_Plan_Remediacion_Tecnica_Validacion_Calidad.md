@@ -735,3 +735,40 @@ El caso #422 requiere un sistema de archivos sensible a mayúsculas para crear s
 | Revisión QA | Pendiente |
 
 La API estricta existente conserva la distinción `unsupported`/`failed`; las APIs de `TreeSitterPlugin` propagan la indisponibilidad o el error mediante excepción y `PluginRegistry` lo representa como `null`, sin convertirlo en un resultado estructural válido. El mismo criterio se aplica al call graph y a la resolución de imports. Las suites locales confirmaron los contratos y consumidores cubiertos; las pruebas de symlinks omitidas en Windows requieren cobertura en un entorno que permita crearlos. La validación técnica local está completada; la remediación no se considera cerrada hasta la revisión independiente de QA y el CI global autorizado.
+
+
+### 6.25. Liberación garantizada de recursos WASM en pruebas Dart y Swift (#463 y #464)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-463-464 |
+| Hallazgos de origen | #463 — los tests del extractor Dart liberaban parser y tree después de las aserciones, sin protección ante excepciones; #464 — los helpers Swift ejecutaban `setLanguage()` y `parse()` antes de entrar en el bloque `try/finally`. |
+| Prioridad original | P2 para ambos hallazgos. |
+| Componente | `packages/core/src/plugins/extractors/__tests__/dart-extractor.test.ts` y `swift-extractor.test.ts`. |
+| Causa raíz | El teardown de Dart dependía de alcanzar las instrucciones finales de cada test. En Swift, la inicialización del parser y el parseo ocurrían fuera del alcance protegido por `finally`. |
+| Solución implementada | Dart registra cada parser y tree creado y los libera desde `afterEach`, incluso si falla una aserción; si `setLanguage()`, `parse()` o la obtención de la raíz lanza, el helper libera inmediatamente los recursos parciales. Swift concentra creación, configuración, parseo y callback de análisis en `withParsed()`; el `finally` anidado libera el parser aunque falle la liberación del tree. |
+| Criterios de aceptación | Los recursos se liberan ante aserciones fallidas y excepciones de inicialización, parseo o extracción; ningún test depende de alcanzar manualmente instrucciones de cleanup al final del caso. |
+| Pruebas | La suite Dart usa teardown por test para todos los casos que crean parser/tree. Los helpers `withAnalysis` y `withCalls` de Swift cubren todo el ciclo de vida mediante `try/finally`. Ejecución local pendiente. |
+| Evidencia | Commits `6cce8fb3fe6e736645425505a554eb4717c64fcf` (Dart) y `cbaf89a52b5d3b97a25f59133a5dc07455c7ee3b` (Swift). |
+| Estado | Implementación y pruebas incorporadas en remoto; validación local pendiente; QA independiente y CI pendientes. |
+| Revisión QA | Pendiente |
+
+La corrección afecta al teardown de las suites de prueba, no cambia el comportamiento de los extractores en producción. No se declara UA-REM-463-464 validada hasta ejecutar las suites locales y completar la revisión independiente.
+
+### 6.26. Contrato de runtime y validación de módulos WASM Dart/Swift (#465, #466, #467, #469 y #470)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-465-466-467-469-470 |
+| Hallazgos de origen | #465 — la receta Dart no fija `tree-sitter-cli` y mantiene una discrepancia ISC/MIT; #466 y #469 — los manifiestos Dart/Swift declaran ABI `web-tree-sitter ^0.26` frente al runtime de Core `^0.27.3`; #467 y #470 — falta validación semántica independiente acreditada para ambos módulos WASM. |
+| Prioridad original | P2 para todos los hallazgos. |
+| Componente | `packages/tree-sitter-dart-wasm/BUILD.md`, `packages/tree-sitter-dart-wasm/package.json`, `packages/tree-sitter-swift-wasm/BUILD.md`, `packages/tree-sitter-swift-wasm/package.json` y suites Dart/Swift de Core. |
+| Causa raíz | La documentación de los paquetes conservaba un contrato de runtime anterior al usado por Core; la receta Dart instalaba `tree-sitter-cli@latest`; las suites cargaban las gramáticas con web-tree-sitter, pero no invocaban además el validador WebAssembly del runtime Node. |
+| Solución implementada | Fijar la receta Dart en `tree-sitter-cli@0.26.9`; alinear manifiestos y documentación de ambos paquetes con `web-tree-sitter@0.27.3`; añadir a las suites una validación independiente mediante `WebAssembly.compile()`. Las pruebas existentes siguen cargando cada gramática con `Language.load()` y ejercitando el parseo real mediante Core. |
+| Criterios de aceptación | Las declaraciones ABI coinciden con el runtime bloqueado por Core; ambos módulos pasan la validación WebAssembly del motor Node; las gramáticas se cargan y producen resultados de extracción con web-tree-sitter 0.27.3; la receta Dart no depende de una versión flotante de CLI. |
+| Pruebas | Añadidos tests explícitos de `WebAssembly.compile()` para Dart y Swift; las suites existentes cubren carga de gramática y parseo. Ejecución local pendiente. |
+| Evidencia | Commits `254fbddcbae449024e752f08f08ad8edd7a3748f` y `e3c5d0531e749ac1eae7ee9c634ac0e1fd8a9507` (manifiestos); `59d6ea6205424d080f87d983ce77c2417869b197` y `76ea06af080706306de82eed89de31f0124151cc` (recetas/documentación). |
+| Estado | Implementación incorporada en remoto; validación local pendiente. #465 permanece parcialmente abierto por la discrepancia de licencia ISC/MIT, que requiere evidencia upstream; #468 sigue separado y pendiente porque la procedencia del WASM Swift distribuido no se reproduce todavía desde la fuente fijada. QA independiente y CI pendientes. |
+| Revisión QA | Pendiente |
+
+La compilación con `WebAssembly.compile()` acredita la validación del módulo por el motor WebAssembly de Node, mientras que `Language.load()` y los tests de extracción comprueban su compatibilidad con el runtime Tree-sitter. Estas verificaciones no resuelven la procedencia del artefacto Swift ni la discrepancia legal del paquete Dart. No se declara cerrado el conjunto mientras permanezcan esas limitaciones.
