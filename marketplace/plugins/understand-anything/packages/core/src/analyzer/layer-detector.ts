@@ -236,7 +236,7 @@ export function parseLayerDetectionResponse(
       if (typeof item.name !== "string") continue;
 
       const filePatterns = Array.isArray(item.filePatterns)
-        ? [...new Set(item.filePatterns.map(normalizeLayerPathPrefix).filter((pattern): pattern is string => pattern !== null))]
+        ? [...new Set((item.filePatterns as unknown[]).map(normalizeLayerPathPrefix).filter((pattern: string | null): pattern is string => pattern !== null))]
         : [];
       if (item.name.trim().length === 0 || filePatterns.length === 0) continue;
 
