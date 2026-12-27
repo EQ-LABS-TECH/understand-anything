@@ -349,12 +349,20 @@ def extract_metadata(root: Path) -> dict[str, Any]:
         if filename == "package.json":
             try:
                 pkg = json.loads(content)
+                if not isinstance(pkg, dict):
+                    metadata["package.json"] = content[:500]
+                    continue
+
+                def object_keys(field: str) -> list[str]:
+                    value = pkg.get(field)
+                    return list(value.keys()) if isinstance(value, dict) else []
+
                 metadata["package.json"] = {
                     "name": pkg.get("name"),
                     "description": pkg.get("description"),
-                    "scripts": list((pkg.get("scripts") or {}).keys()),
-                    "dependencies": list((pkg.get("dependencies") or {}).keys()),
-                    "devDependencies": list((pkg.get("devDependencies") or {}).keys()),
+                    "scripts": object_keys("scripts"),
+                    "dependencies": object_keys("dependencies"),
+                    "devDependencies": object_keys("devDependencies"),
                 }
             except json.JSONDecodeError:
                 metadata["package.json"] = content[:500]
