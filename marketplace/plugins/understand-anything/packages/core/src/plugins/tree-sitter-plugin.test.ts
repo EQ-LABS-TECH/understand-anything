@@ -365,6 +365,8 @@ export class Greeter {
       await unavailable.init();
 
       expect(unavailable.getLoadedLanguages()).not.toContain("typescript");
+      expect(unavailable.analyzeFileStrict("broken.ts", "function run() {}").status)
+        .toBe("unsupported");
       expect(() => unavailable.analyzeFile("broken.ts", "function run() {}"))
         .toThrow(/grammar unavailable/);
       expect(() => unavailable.analyzeFileFull("broken.ts", "function run() {}"))
