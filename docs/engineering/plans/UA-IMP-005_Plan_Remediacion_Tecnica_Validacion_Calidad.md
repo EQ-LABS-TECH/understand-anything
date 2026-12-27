@@ -772,3 +772,22 @@ La corrección afecta al teardown de las suites de prueba, no cambia el comporta
 | Revisión QA | Pendiente |
 
 La compilación con `WebAssembly.compile()` acredita la validación del módulo por el motor WebAssembly de Node, mientras que `Language.load()` y los tests de extracción comprueban su compatibilidad con el runtime Tree-sitter. Estas verificaciones no resuelven la procedencia del artefacto Swift ni la discrepancia legal del paquete Dart. No se declara cerrado el conjunto mientras permanezcan esas limitaciones.
+
+
+### 6.27. Contratos de navegación, identidad incremental y precedencia de clasificación (#479, #480, #481 y #483)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-479-480-481-483 |
+| Hallazgos de origen | #479 — los criterios de validación de UA-CON-001 omiten los diez escenarios A1–A10 de las proyecciones globales; #480 — la normalización de nombres cualificados colapsa el carácter literal `#` con `.` en la identidad incremental; #481 — las reglas locales de repositorio pueden imponerse a evidencia semántica de mayor precedencia; #483 — el parser/aplicador de capas LLM acepta prefijos vacíos y coincidencias de ruta sin límite de segmento. |
+| Prioridad original | P2 para los cuatro hallazgos. |
+| Componente | `docs/engineering/specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md`; `skills/understand/validate-incremental-symbols.mjs` y `tests/skill/understand/test_symbol_evidence_matrix.test.mjs`; `packages/core/src/analyzer/architecture-classifier.ts` y su suite; `packages/core/src/analyzer/layer-detector.ts` y su suite. |
+| Causa raíz | UA-CON-001 limita el criterio cuantitativo a los escenarios 4.1–4.5; el comparador convierte `#` en `.` al resolver nombres; el clasificador aplica reglas de repositorio antes de inferir responsabilidad semántica; y el detector usa `startsWith()`/búsqueda de subcadena sin validar prefijos ni límites de segmentos. |
+| Solución implementada | UA-CON-001 exige explícitamente los 34 escenarios 4.1–4.5 y los diez A1–A10 de 4.6 (44 en total). El comparador conserva `#` como carácter literal y mantiene únicamente la normalización de separadores `::`. El clasificador prioriza evidencia semántica; las reglas locales quedan como fallback frente a evidencia desconocida o señales genéricas de extensión/tipo, conservando los overrides de contenedor expresamente justificados. El detector normaliza y filtra prefijos vacíos, absolutos, de traversal o malformados, y compara segmentos completos para evitar falsos positivos entre nombres de directorio similares. |
+| Criterios de aceptación | La matriz de UA-CON-001 incluye todos los escenarios y las diez invariantes sin afirmar que estén ejecutados; `#run` y `.run` permanecen identidades distintas; una regla local no sustituye una clasificación semántica válida, pero puede completar evidencia desconocida o genérica; prefijos vacíos/inseguros no asignan archivos y un prefijo sólo coincide en límites de segmento. |
+| Pruebas | Actualizada la regresión de identidad privada frente a claves runtime con punto; añadida prueba de precedencia semántica frente a una regla local contradictoria; añadidas pruebas de rechazo/normalización de prefijos LLM y de coincidencias en límites de segmento. Ejecución local pendiente de sincronización. |
+| Evidencia | Commits remotos: `fc6d4a64ca250613549cb40803d97f64bd4084fa` (UA-CON-001); `9af90441a9d157642407eff98c0e00cc4e770ea8` y `32895a357178bd92788dd1a40a7465e8b7aff3ed` (identidad incremental); `241c594bf07c067c243bb66f58eb89947ad80e83`, `a8acc2b8af33b12daad746d07b8e7a9dd971606c` y `835daaa4759948a1c7c254cbd3ac6c6eaf1ac233` (clasificación); `152087b482a4cc274da07ef23bb58305ab8601ef`, `ed1b8ede626c0eb21d63d66a23c28f09142429fd`, `a96f2ef174c648b3d4f51e0071030021bc9dd8b9`, `d84ec365ded322178b4043484a7a3bd418789207` y `f370316335edd852dbba75c960b5e2bf3fd9725d` (capas LLM y pruebas). |
+| Estado | Implementación y pruebas incorporadas en remoto; validación local pendiente. QA independiente y CI global pendientes. |
+| Revisión QA | Pendiente |
+
+El hallazgo #482 no se incorpora a este bloque: el informe le atribuye tanto el defecto de reparación ELK de hijos huérfanos anidados como el defecto de prefijos del detector de capas. Se mantiene separado hasta reconciliar esa colisión de trazabilidad; no se modifica UA-VAL-005.
