@@ -105,6 +105,17 @@ describe("PluginRegistry", () => {
     expect(result!.functions).toHaveLength(1);
   });
 
+  it("analyzeFile returns null when a parser reports an analysis failure", () => {
+    const registry = new PluginRegistry();
+    const plugin = createMockPlugin("failing-plugin", ["typescript"]);
+    plugin.analyzeFile = () => {
+      throw new Error("Tree-sitter parse contains syntax errors");
+    };
+    registry.register(plugin);
+
+    expect(registry.analyzeFile("src/broken.ts", "class Broken {")).toBeNull();
+  });
+
   it("analyzeFile returns null for unsupported files", () => {
     const registry = new PluginRegistry();
     registry.register(createMockPlugin("ts-plugin", ["typescript"]));
@@ -128,6 +139,17 @@ describe("PluginRegistry", () => {
     expect(result).not.toBeNull();
     expect(result!.structure.functions).toHaveLength(1);
     expect(result!.callGraph).toHaveLength(1);
+  });
+
+  it("analyzeFileFull returns null when a parser reports an analysis failure", () => {
+    const registry = new PluginRegistry();
+    const plugin = createMockPlugin("failing-plugin", ["typescript"]);
+    plugin.analyzeFileFull = () => {
+      throw new Error("Tree-sitter grammar unavailable");
+    };
+    registry.register(plugin);
+
+    expect(registry.analyzeFileFull("src/broken.ts", "function run() {}")).toBeNull();
   });
 
   it("analyzeFileFull returns null when the plugin lacks the method (caller falls back)", () => {
@@ -202,6 +224,17 @@ describe("PluginRegistry", () => {
 
     const result = registry.resolveImports("src/index.ts", "import './utils'");
     expect(result).toEqual(mockImports);
+  });
+
+  it("resolveImports returns null when parser analysis fails", () => {
+    const registry = new PluginRegistry();
+    const plugin = createMockPlugin("failing-plugin", ["typescript"]);
+    plugin.resolveImports = () => {
+      throw new Error("Tree-sitter parse contains syntax errors");
+    };
+    registry.register(plugin);
+
+    expect(registry.resolveImports("src/broken.ts", "class Broken {")).toBeNull();
   });
 
   it("resolveImports returns null for unsupported files", () => {
