@@ -645,6 +645,43 @@ describe("GraphBuilder", () => {
       warnSpy.mockRestore();
     });
 
+    it("disambiguates homonymous declarations when qualified names are unavailable", () => {
+      const builder = new GraphBuilder("test-project", "abc123");
+      builder.addFileWithAnalysis("src/service.ts", {
+        functions: [
+          { name: "parse", owner: "UserController", lineRange: [1, 5], params: ["id"] },
+          { name: "parse", owner: "OrderController", lineRange: [10, 15], params: ["id"] },
+          { name: "parse", owner: "UserController", lineRange: [20, 25], params: ["payload"] },
+        ],
+        classes: [
+          { name: "Repository", parentQualifiedName: "domain", lineRange: [30, 50], methods: [], properties: [] },
+          { name: "Repository", parentQualifiedName: "infra", lineRange: [60, 80], methods: [], properties: [] },
+        ],
+        imports: [],
+        exports: [],
+      }, {
+        summary: "Service module",
+        tags: [],
+        complexity: "simple",
+        fileSummary: "Service declarations",
+        summaries: {},
+      });
+
+      const graph = builder.build();
+      const functions = graph.nodes.filter((node) => node.type === "function");
+      const classes = graph.nodes.filter((node) => node.type === "class");
+      expect(functions).toHaveLength(3);
+      expect(classes).toHaveLength(2);
+      expect(new Set(functions.map((node) => node.id)).size).toBe(3);
+      expect(new Set(classes.map((node) => node.id)).size).toBe(2);
+      expect(functions.map((node) => node.id)).toContain(
+        "function:src/service.ts:UserController:parse:id:1-5",
+      );
+      expect(classes.map((node) => node.id)).toContain(
+        "class:src/service.ts:domain:Repository:30-50",
+      );
+    });
+
     it("uses nodeType in fileId for contains edges", () => {
       const builder = new GraphBuilder("test", "abc123");
       builder.addNonCodeFileWithAnalysis("docker-compose.yml", {
