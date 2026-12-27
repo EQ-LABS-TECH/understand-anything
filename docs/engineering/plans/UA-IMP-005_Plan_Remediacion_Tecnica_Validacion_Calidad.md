@@ -434,3 +434,21 @@ La regla documental no sustituye controles de ejecución ni convierte el conteni
 | Revisión QA | Pendiente |
 
 El parser conserva el contenido original de los artículos para contexto; la máscara se utiliza solo para detectar estructura. La resolución ambigua no elige un destino arbitrario: el enlace queda sin resolver y se conserva la advertencia existente. No se declara UA-REM-110 validada hasta completar pruebas locales, CI y revisión independiente.
+### 6.9. Resiliencia de la fusión y vigencia del grafo Figma (#112 y #113)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-112 |
+| Hallazgos de origen | #112 — un lote JSON inválido aborta toda la fusión Figma; #113 — el flujo informa `UP_TO_DATE` aunque el grafo persistido falte o sea ilegible. |
+| Prioridad original | P3 en ambos hallazgos. |
+| Componente | `skills/understand-figma/figma-merge.mjs`, `figma-scan.mjs`, nuevo `figma-merge-helpers.mjs` y pruebas Vitest del pipeline. |
+| Vigencia | Confirmada en el tip remoto anterior al bloque: `figma-merge.mjs` parseaba todos los lotes dentro de un `map()` sin aislamiento por archivo; `figma-scan.mjs` aceptaba la versión coincidente antes de verificar el artefacto principal y el refresh best-effort ocultaba errores de lectura/parseo. |
+| Causa raíz | La lectura de lotes no aislaba fallos parciales ni validaba sus estructuras; la condición incremental dependía solo de `meta.json.figmaVersion`, sin comprobar la existencia, el tipo `design` y la validez del grafo persistido. |
+| Solución implementada | Añadir validadores de manifiesto/lote y un cargador que registra y omite cada lote malformado o truncado, conservando los válidos; capturar errores del manifiesto y detenerse con diagnóstico claro; validar con `validateGraph()` el grafo persistido antes de aceptar `UP_TO_DATE`; si falta o es inválido, continuar con la reconstrucción completa. El refresh de thumbnails sigue siendo best-effort solo después de validar el artefacto principal. |
+| Criterios de aceptación | Una mezcla de lotes válidos, JSON truncado, raíz no objeto y arrays inválidos conserva los lotes válidos; el manifiesto inválido detiene la fusión con error claro; grafo ausente, JSON corrupto, tipo incorrecto o validación fallida nunca producen `UP_TO_DATE`; grafo válido permite la ruta incremental aunque falle el renderizado opcional de thumbnails. |
+| Pruebas | Nuevo `tests/skill/understand/test_figma_pipeline.test.mjs`: validación de lotes y manifiesto, tolerancia a archivos inválidos, grafo persistido válido/ausente/truncado y rechazo por esquema. Pendiente ejecutar localmente. |
+| Evidencia | Cambios remotos: `b7e558e27119195480c2febec7bd1aba5cad872f` (helpers), `37fb16228e01cf8da77f77a7a68389763b45af96` (merge tolerante), `45a7186c10481c556fbccf10f7a0a814c695f01e` (validación del grafo incremental), `dd96900391297ffeba41815600e951c40e56ac7f` y `9d89408214983c6ec3f12e5746c17cd87a50f410` (validación y pruebas). No se han ejecutado pruebas locales ni QA. |
+| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Revisión QA | Pendiente |
+
+La ausencia o corrupción del artefacto principal fuerza una reconstrucción aunque la versión Figma coincida; los fallos de thumbnails no invalidan un grafo ya validado. No se declara UA-REM-112 validada hasta completar pruebas locales, CI y revisión independiente.
