@@ -196,8 +196,9 @@ def mask_markdown_nonsemantic(text: str) -> str:
         run_length = run_end - cursor
         search = run_end
         closing_start = -1
+        masked_chars = "".join(chars)
         while search < len(chars):
-            candidate = "".join(chars).find("\x60" * run_length, search)
+            candidate = masked_chars.find("\x60" * run_length, search)
             if candidate < 0:
                 break
             before = candidate > 0 and chars[candidate - 1] == "\x60"
@@ -420,21 +421,20 @@ def resolve_wikilink(
             if node_ids is not None and candidate not in node_ids:
                 return None
             return candidate
-    # Try without directory prefix
+    # Resolve a suffix only when it identifies exactly one article.
+    # This avoids reintroducing ambiguous basenames removed from name_map.
     for k in keys:
-        for stored_key, stored_stem in name_map.items():
-            if stored_key.endswith("/" + k) or stored_key == k:
-                candidates = {
-                stored_stem
-                for stored_key, stored_stem in name_map.items()
-                if stored_key.endswith("/" + k)
-            }
-            if len(candidates) == 1:
-                stem = next(iter(candidates))
-                candidate = f"article:{stem}"
-                if node_ids is not None and candidate not in node_ids:
-                    return None
-                return candidate
+        candidates = {
+            stored_stem
+            for stored_key, stored_stem in name_map.items()
+            if stored_key.endswith("/" + k)
+        }
+        if len(candidates) == 1:
+            stem = next(iter(candidates))
+            candidate = f"article:{stem}"
+            if node_ids is not None and candidate not in node_ids:
+                return None
+            return candidate
     return None
 
 
@@ -551,7 +551,7 @@ def parse_wiki(root: Path) -> dict:
             "id": node_id,
             "type": "article",
             "name": h1 or basename,
-            "filePath": posix_relative_path(rel, Path(".")),
+            "filePath": rel.as_posix(),
             "summary": summary or f"Wiki article: {h1 or basename}",
             "tags": tags,
             "complexity": complexity,
@@ -611,12 +611,12 @@ def parse_wiki(root: Path) -> dict:
                 rel_raw = raw_file.relative_to(root)
                 ext = raw_file.suffix.lower()
                 size_kb = raw_file.stat().st_size / 1024
-                source_id = f"source:{posix_relative_path(raw_file.relative_to(raw_root).with_suffix(''), Path('.'))}"
+                source_id = f"source:{raw_file.relative_to(raw_root).with_suffix('').as_posix()}"
                 nodes.append({
                     "id": source_id,
                     "type": "source",
                     "name": raw_file.name,
-                    "filePath": posix_relative_path(rel_raw, Path(".")),
+                    "filePath": rel_raw.as_posix(),
                     "summary": f"Raw source ({ext or 'unknown'}, {size_kb:.0f} KB)",
                     "tags": ["raw", ext.lstrip(".") or "unknown"],
                     "complexity": "simple",
