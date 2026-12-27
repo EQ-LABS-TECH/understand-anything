@@ -208,8 +208,8 @@ No se deben agrupar hallazgos únicamente para reducir el número de tareas.
 | Solución | Generar los seis tarballs en un directorio temporal, instalarlos con npm en un proyecto temporal fuera del workspace y ejecutar el servidor MCP instalado |
 | Criterios de aceptación | Los seis tarballs se instalan; MCP completa inicialización JSON-RPC y responde a `understand_status`; MCP inicia el Viewer resuelto desde la dependencia instalada; Viewer devuelve HTTP 200 con token y HTTP 403 sin token |
 | Pruebas | Smoke test `scripts/release/test-consumer.mjs` ejecutado en la matriz Ubuntu/Windows del workflow CI |
-| Evidencia | Ejecución del job CI y salida del smoke test; pendiente hasta ejecutar el workflow |
-| Estado | En implementación; no validado |
+| Evidencia | Commit `80f35845477daa5e50cbfefbc416906f45aea06e` corrige el tipado de `validateGraph()` requerido para empaquetar Core. En local, `pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core build` terminó correctamente (`tsc`, código de salida 0). El `scripts/release/test-consumer.mjs` empaquetó los seis tarballs, los instaló en un consumidor npm aislado y superó las comprobaciones JSON-RPC (`initialize`, `understand_status`), resolución del Viewer desde la dependencia instalada y control de acceso HTTP (200 con token, 403 sin token). Salida final: `PASS: all six release tarballs installed and executed from an isolated consumer.` Node `v26.15.1` (según entorno local previamente registrado). |
+| Estado | En validación; smoke test de consumidor aislado superado localmente, CI y revisión QA pendientes |
 | Revisión QA | Pendiente |
 
 El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquetes. Los tarballs y el consumidor se crean bajo el directorio temporal del runner y se eliminan al finalizar. La prueba no sustituye la revisión de los seis manifiestos ni las suites de cada paquete.
