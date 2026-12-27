@@ -107,5 +107,7 @@ describe("Figma manifest validation", () => {
     expect(isValidDesignManifest({ project: {}, nodes: [], edges: [] })).toBe(true);
     expect(isValidDesignManifest({ project: {}, nodes: [], edges: {} })).toBe(false);
     expect(isValidDesignManifest({ nodes: [], edges: [] })).toBe(false);
+    expect(isValidDesignManifest({ project: {}, nodes: [null], edges: [] })).toBe(false);
+    expect(isValidDesignManifest({ project: {}, nodes: [], edges: [{ source: "a" }] })).toBe(false);
   });
 });
