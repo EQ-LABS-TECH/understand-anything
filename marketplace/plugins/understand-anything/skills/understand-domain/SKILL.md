@@ -121,6 +121,8 @@ Ejecuta el script incluido en esta Skill. Resuelve su ruta desde <SKILL_DIR>, no
 
 ~~~bash
 node "$SKILL_DIR/../../scripts/run-python.mjs" "$SKILL_DIR/extract-domain-context.py" "$PROJECT_ROOT"
+
+El runner exige Python 3.10+ y resuelve `py -3`, `python` o `python3` según los ejecutables disponibles.
 ~~~
 
 Genera UA_DIR/intermediate/domain-context.json con:
