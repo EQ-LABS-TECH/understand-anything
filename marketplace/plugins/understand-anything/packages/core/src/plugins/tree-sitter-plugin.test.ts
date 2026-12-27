@@ -335,16 +335,13 @@ export class Greeter {
     });
 
     it("rejects unsupported extensions instead of returning a valid-looking empty result", () => {
-      expect(() => plugin.analyzeFileFull("styles.xyz", "body { color: red; }"))
-        .toThrow(/No Tree-Sitter language configured/);
+      expect(plugin.analyzeFileFull("styles.xyz", "body { color: red; }")).toBeNull();
     });
 
     it("rejects syntax-error trees in both analysis entrypoints", () => {
       const malformed = "class Broken {";
-      expect(() => plugin.analyzeFile("broken.ts", malformed))
-        .toThrow(/syntax errors/);
-      expect(() => plugin.analyzeFileFull("broken.ts", malformed))
-        .toThrow(/syntax errors/);
+      expect(plugin.analyzeFile("broken.ts", malformed)).toBeNull();
+      expect(plugin.analyzeFileFull("broken.ts", malformed)).toBeNull();
     });
 
     it("rejects a configured language whose grammar failed to load", async () => {
@@ -362,8 +359,8 @@ export class Greeter {
       await unavailable.init();
 
       expect(unavailable.getLoadedLanguages()).not.toContain("typescript");
-      expect(() => unavailable.analyzeFileFull("broken.ts", "function run() {}"))
-        .toThrow(/grammar unavailable/);
+      expect(unavailable.analyzeFile("broken.ts", "function run() {}")).toBeNull();
+      expect(unavailable.analyzeFileFull("broken.ts", "function run() {}")).toBeNull();
     });
   });
 
