@@ -11,7 +11,7 @@ export function buildTourGenerationPrompt(graph: KnowledgeGraph): string {
     { project, nodes, edges, layers },
     null,
     2,
-  );
+  ).replace(/</g, "\\u003c");
 
   return `You are a software architecture educator. Generate a guided tour of the supplied project data that helps a newcomer understand the codebase step by step.
 
