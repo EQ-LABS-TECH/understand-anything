@@ -196,6 +196,24 @@ Los hallazgos relacionados pueden compartir una unidad de implementación, pero 
 
 No se deben agrupar hallazgos únicamente para reducir el número de tareas.
 
+### 6.1. Remediación inicial: consumidor limpio (#472)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-472 |
+| Hallazgo de origen | #472 — ausencia de instalación y ejecución desde un consumidor aislado |
+| Prioridad original | P1 |
+| Componente | Distribución npm de Dart WASM, Swift WASM, Core, Skill, Viewer y MCP; workflow CI |
+| Vigencia | Confirmado en el workflow: empaquetado y verificación de tarballs no equivalen a instalación y ejecución desde un consumidor externo |
+| Solución | Generar los seis tarballs en un directorio temporal, instalarlos con npm en un proyecto temporal fuera del workspace y ejecutar el servidor MCP instalado |
+| Criterios de aceptación | Los seis tarballs se instalan; MCP completa inicialización JSON-RPC y responde a `understand_status`; MCP inicia el Viewer resuelto desde la dependencia instalada; Viewer devuelve HTTP 200 con token y HTTP 403 sin token |
+| Pruebas | Smoke test `scripts/release/test-consumer.mjs` ejecutado en la matriz Ubuntu/Windows del workflow CI |
+| Evidencia | Ejecución del job CI y salida del smoke test; pendiente hasta ejecutar el workflow |
+| Estado | En implementación; no validado |
+| Revisión QA | Pendiente |
+
+El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquetes. Los tarballs y el consumidor se crean bajo el directorio temporal del runner y se eliminan al finalizar. La prueba no sustituye la revisión de los seis manifiestos ni las suites de cada paquete.
+
 ## 7. Estrategia de pruebas
 
 La selección de pruebas depende del tipo de cambio y del riesgo que introduce.

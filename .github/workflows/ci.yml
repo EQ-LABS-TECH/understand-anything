@@ -79,3 +79,6 @@ jobs:
       - name: Pack Viewer release distribution
         working-directory: marketplace/plugins/understand-anything/packages/viewer
         run: npm pack --dry-run
+      - name: Test isolated six-package consumer
+        working-directory: marketplace/plugins/understand-anything
+        run: node scripts/release/test-consumer.mjs
