@@ -617,3 +617,23 @@ La resolución por nombre simple no adivina entre clases homónimas; cuando no h
 | Revisión QA | Pendiente |
 
 La validación por realpath, lstatSync() y descriptor reduce la exposición a sustituciones mediante symlinks. Node.js no ofrece una operación portable equivalente a openat() con descriptores de directorio para eliminar todas las carreras entre la inspección de componentes y la apertura; QA debe revisar esta limitación y el comportamiento de O_NOFOLLOW por plataforma. No se declara UA-REM-473 validada hasta completar las pruebas locales, CI y revisión independiente.
+
+
+### 6.19. Validación estructural de los artefactos de la demo estática (#101 y #438)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-101-438 |
+| Hallazgos de origen | #101 distingue incorrectamente un asset opcional ausente de un JSON cuyo valor raíz es null y valida superficialmente dominio/diff; #438 amplía la brecha a la validación estructural del grafo principal y opcional. |
+| Prioridad original | P3 para ambos hallazgos. |
+| Componente | packages/dashboard/scripts/prepare-demo-data.mjs y packages/dashboard/scripts/prepare-demo-data.test.mjs. |
+| Vigencia | Confirmada en la rama de trabajo: readJson() devolvía null tanto para ENOENT como para JSON null; los grafos no se validaban íntegramente y el overlay solo comprobaba que dos propiedades fueran arrays. |
+| Causa raíz | La preparación de la demo usaba comprobaciones locales incompletas en lugar del esquema canónico de Core y representaba dos estados distintos (archivo ausente y documento null) con el mismo valor. |
+| Solución implementada | readJson() devuelve undefined solo para ENOENT; JSON null sigue siendo un documento presente y se rechaza. KnowledgeGraphSchema.safeParse() valida íntegramente knowledge-graph.json y domain-graph.json. El overlay exige arrays de identificadores string no vacíos. Los metadatos y la configuración opcionales distinguen ausencia de JSON null. |
+| Criterios de aceptación | Solo ENOENT permite omitir assets opcionales; los grafos principal y de dominio deben cumplir KnowledgeGraphSchema; los dos arrays del overlay contienen exclusivamente IDs string no vacíos; cualquier asset presente inválido hace fallar la preparación antes de publicar la demo. |
+| Pruebas | Se ampliaron fixtures con metadatos y nodos conformes al esquema compartido. Se añadieron casos para raíz null en dominio y diff, colecciones inválidas en el grafo principal, estructura inválida del dominio y elementos no-string del overlay; el caso previo de overlay mal formado conserva su cobertura. Ejecución local pendiente. |
+| Evidencia | Commits remotos: a8e9e8ff6c7c60a14ab5fd70c5d088d21aa923bd (validación con esquema compartido y distinción ENOENT/null), 4459b367a08a2763c2ec779ac7628508eae6301f (pruebas estructurales), 0672640a09a6118d9f635f531b5edca438873457 (casos de raíz null) y 76f48d5f1095575fa4926d2137c7bb50d382e056 (rechazo de IDs vacíos). |
+| Estado | En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
+| Revisión QA | Pendiente |
+
+La validación estática del esquema no ejecuta el Dashboard ni sustituye la prueba de integración del workflow de publicación. No se declara UA-REM-101-438 validada hasta completar la ejecución local y la revisión independiente; CI queda pendiente según el cierre global autorizado.
