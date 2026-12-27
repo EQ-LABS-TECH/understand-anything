@@ -50,6 +50,18 @@ def posix_relative_path(path: Path, root: Path) -> str:
     """Return a root-relative path with stable POSIX separators on every OS."""
     return path.relative_to(root).as_posix()
 
+
+def clear_analysis_batches(intermediate_dir: Path) -> int:
+    """Remove prior-run analysis batches before agents write results for a new scan."""
+    removed = 0
+    if not intermediate_dir.is_dir():
+        return removed
+    for batch_file in intermediate_dir.glob("analysis-batch-*.json"):
+        if batch_file.is_symlink() or batch_file.is_file():
+            batch_file.unlink()
+            removed += 1
+    return removed
+
 # ---------------------------------------------------------------------------
 # Regex patterns
 # ---------------------------------------------------------------------------
@@ -693,6 +705,9 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "scan-manifest.json"
     out_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    removed_batches = clear_analysis_batches(out_dir)
+    if removed_batches:
+        print(f"[parse] Removed {removed_batches} stale analysis batch(es) from the previous scan.", file=sys.stderr)
 
     # Report to stderr
     s = manifest["stats"]
