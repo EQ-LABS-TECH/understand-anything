@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { dirname, join } from "node:path";
+import { win32 as windowsPath } from "node:path";
 
 function resolveWindowsInvocation(command, args, { execPath, env, fileExists }) {
   if (command === "pnpm") {
@@ -9,7 +9,7 @@ function resolveWindowsInvocation(command, args, { execPath, env, fileExists }) 
     return { command: execPath, args: [pnpmCli, ...args] };
   }
   if (command === "npm") {
-    const npmCli = join(dirname(execPath), "node_modules", "npm", "bin", "npm-cli.js");
+    const npmCli = windowsPath.join(windowsPath.dirname(execPath), "node_modules", "npm", "bin", "npm-cli.js");
     if (!fileExists(npmCli)) throw new Error("Cannot resolve npm CLI next to Node.js: " + npmCli);
     return { command: execPath, args: [npmCli, ...args] };
   }
