@@ -45,6 +45,11 @@ def is_safe_path(path: Path, root: Path, *, directory: bool = False) -> bool:
     except (OSError, ValueError):
         return False
 
+
+def posix_relative_path(path: Path, root: Path) -> str:
+    """Return a root-relative path with stable POSIX separators on every OS."""
+    return path.relative_to(root).as_posix()
+
 # ---------------------------------------------------------------------------
 # Regex patterns
 # ---------------------------------------------------------------------------
@@ -419,7 +424,14 @@ def resolve_wikilink(
     for k in keys:
         for stored_key, stored_stem in name_map.items():
             if stored_key.endswith("/" + k) or stored_key == k:
-                candidate = f"article:{stored_stem}"
+                candidates = {
+                stored_stem
+                for stored_key, stored_stem in name_map.items()
+                if stored_key.endswith("/" + k)
+            }
+            if len(candidates) == 1:
+                stem = next(iter(candidates))
+                candidate = f"article:{stem}"
                 if node_ids is not None and candidate not in node_ids:
                     return None
                 return candidate
@@ -539,7 +551,7 @@ def parse_wiki(root: Path) -> dict:
             "id": node_id,
             "type": "article",
             "name": h1 or basename,
-            "filePath": rel.as_posix(),
+            "filePath": posix_relative_path(rel, Path(".")),
             "summary": summary or f"Wiki article: {h1 or basename}",
             "tags": tags,
             "complexity": complexity,
@@ -599,12 +611,12 @@ def parse_wiki(root: Path) -> dict:
                 rel_raw = raw_file.relative_to(root)
                 ext = raw_file.suffix.lower()
                 size_kb = raw_file.stat().st_size / 1024
-                source_id = f"source:{raw_file.relative_to(raw_root).with_suffix('').as_posix()}"
+                source_id = f"source:{posix_relative_path(raw_file.relative_to(raw_root).with_suffix(''), Path('.'))}"
                 nodes.append({
                     "id": source_id,
                     "type": "source",
                     "name": raw_file.name,
-                    "filePath": rel_raw.as_posix(),
+                    "filePath": posix_relative_path(rel_raw, Path(".")),
                     "summary": f"Raw source ({ext or 'unknown'}, {size_kb:.0f} KB)",
                     "tags": ["raw", ext.lstrip(".") or "unknown"],
                     "complexity": "simple",
