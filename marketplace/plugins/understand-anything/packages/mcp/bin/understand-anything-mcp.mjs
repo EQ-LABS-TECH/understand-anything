@@ -362,7 +362,7 @@ server.registerTool(
     title: "Understand Anything: explain",
     description:
       "Deep-dive on one component: a file path ('src/auth.ts') or a specific " +
-      "function ('src/auth.ts:login'). Returns its summary, complexity, layer, " +
+      "function ('src/auth.ts:login'). Returns its summary, complexity, architectural layers, " +
       "children, connections, and relationships from the knowledge graph.",
     inputSchema: z.object({
       projectPath: projectPathParam,
