@@ -334,6 +334,28 @@ function Get-FileSha256([string]$Path) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
+function Test-Python310Available {
+    $candidates = @(
+        [pscustomobject]@{ Name = 'py'; Prefix = @('-3') },
+        [pscustomobject]@{ Name = 'python'; Prefix = @() },
+        [pscustomobject]@{ Name = 'python3'; Prefix = @() }
+    )
+    foreach ($candidate in $candidates) {
+        if (-not (Get-Command -Name $candidate.Name -ErrorAction SilentlyContinue)) { continue }
+        $invokeArgs = @($candidate.Prefix) + @('--version')
+        try {
+            $versionText = & $candidate.Name @invokeArgs 2>$null
+            if ($LASTEXITCODE -ne 0 -or "$versionText" -notmatch 'Python\s+(\d+)\.(\d+)') { continue }
+            $major = [int]$Matches[1]
+            $minor = [int]$Matches[2]
+            if ($major -gt 3 -or ($major -eq 3 -and $minor -ge 10)) { return $true }
+        } catch {
+            continue
+        }
+    }
+    return $false
+}
+
 function Install-Platform {
     [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
     param([string]$Id)
@@ -392,6 +414,9 @@ function Install-Platform {
 
     Write-Information -InformationAction Continue "`nOK Installed Understand-Anything for $Id"
     Write-Information -InformationAction Continue '  Restart your CLI or IDE to pick up the skills.'
+    if (-not (Test-Python310Available)) {
+        Write-Warning 'Python 3.10+ was not detected. The understand-domain and understand-knowledge Skills require Python 3.10+; their runner checks py -3, python, and python3 when invoked.'
+    }
     if ($Id -eq 'codex') {
         Write-Information -InformationAction Continue "`n  Tip: Codex invokes skills with `$ instead of / - type `$understand, not /understand."
     }
