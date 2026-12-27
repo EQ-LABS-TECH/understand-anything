@@ -25,7 +25,7 @@ export function buildFileAnalysisPrompt(
     { projectContext, filePath, sourceContent: content },
     null,
     2,
-  );
+  ).replace(/</g, "\\u003c");
 
   return `You are a code analysis assistant. Analyze the supplied source data and return a JSON object.
 
