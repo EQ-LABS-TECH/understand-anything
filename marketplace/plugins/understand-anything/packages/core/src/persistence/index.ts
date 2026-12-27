@@ -176,13 +176,29 @@ export function loadConfig(projectRoot: string): ProjectConfig {
 const DOMAIN_GRAPH_FILE = "domain-graph.json";
 
 export function saveDomainGraph(projectRoot: string, graph: KnowledgeGraph): void {
-  const dir = ensureDir(projectRoot);
   const sanitised = sanitiseFilePaths(graph, projectRoot);
-  writeFileSync(
-    join(dir, DOMAIN_GRAPH_FILE),
-    JSON.stringify(sanitised, null, 2),
-    "utf-8",
-  );
+  const validation = validateGraph(sanitised);
+  if (!validation.success) {
+    throw new Error(
+      `Cannot save invalid domain graph: ${validation.fatal ?? "unknown validation error"}`,
+    );
+  }
+
+  const dir = ensureDir(projectRoot);
+  const targetPath = join(dir, DOMAIN_GRAPH_FILE);
+  const temporaryPath = join(dir, `.${DOMAIN_GRAPH_FILE}.${process.pid}.${randomUUID()}.tmp`);
+
+  try {
+    writeFileSync(temporaryPath, JSON.stringify(sanitised, null, 2), "utf-8");
+    renameSync(temporaryPath, targetPath);
+  } catch (error) {
+    try {
+      if (existsSync(temporaryPath)) unlinkSync(temporaryPath);
+    } catch {
+      // Preserve the original write/rename error.
+    }
+    throw error;
+  }
 }
 
 export function loadDomainGraph(
