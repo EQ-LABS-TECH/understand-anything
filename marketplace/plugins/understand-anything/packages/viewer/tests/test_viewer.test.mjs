@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync, existsSync, symlinkSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
@@ -238,6 +238,63 @@ describe.skipIf(!existsSync(VIEWER_DIST))("understand-anything-viewer", () => {
       `${base()}/file-content.json?token=${viewer.token}&path=secret.txt`,
     );
     expect(denied.status).toBe(404);
+  });
+
+  it("sanitises sibling-prefix absolute paths in graph JSON", async () => {
+    const sibling = `${root}-backup/private/config.ts`;
+    writeFileSync(
+      join(root, ".ua", "knowledge-graph.json"),
+      JSON.stringify(fixtureGraph(git(root, "rev-parse", "HEAD"), sibling)),
+    );
+    const response = await fetch(
+      `${base()}/knowledge-graph.json?token=${viewer.token}`,
+    );
+    expect(response.status).toBe(200);
+    const graph = await response.json();
+    expect(graph.nodes[0].filePath).toBe("config.ts");
+  });
+
+  it("rejects a source file replaced by an external symlink", async (context) => {
+    const external = join(dirname(root), `${root.split(/[\\\\/]/).pop()}-secret.ts`);
+    writeFileSync(external, "PRIVATE OUTSIDE CONTENT");
+    try {
+      rmSync(join(root, "src", "a.ts"), { force: true });
+      try {
+        symlinkSync(external, join(root, "src", "a.ts"), "file");
+      } catch {
+        context.skip();
+        return;
+      }
+      const response = await fetch(
+        `${base()}/file-content.json?token=${viewer.token}&path=${encodeURIComponent("src/a.ts")}`,
+      );
+      expect(response.status).toBe(404);
+      expect(await response.text()).not.toContain("PRIVATE OUTSIDE CONTENT");
+    } finally {
+      rmSync(external, { force: true });
+    }
+  });
+
+  it("rejects a parent directory replaced by an external symlink", async (context) => {
+    const externalDir = join(dirname(root), `${root.split(/[\\\\/]/).pop()}-external`);
+    mkdirSync(externalDir, { recursive: true });
+    writeFileSync(join(externalDir, "a.ts"), "PRIVATE PARENT CONTENT");
+    try {
+      rmSync(join(root, "src"), { recursive: true, force: true });
+      try {
+        symlinkSync(externalDir, join(root, "src"), "dir");
+      } catch {
+        context.skip();
+        return;
+      }
+      const response = await fetch(
+        `${base()}/file-content.json?token=${viewer.token}&path=${encodeURIComponent("src/a.ts")}`,
+      );
+      expect(response.status).toBe(404);
+      expect(await response.text()).not.toContain("PRIVATE PARENT CONTENT");
+    } finally {
+      rmSync(externalDir, { recursive: true, force: true });
+    }
   });
 
   it("rejects path traversal in file-content", async () => {
