@@ -149,42 +149,67 @@ def mask_markdown_nonsemantic(text: str) -> str:
             if chars[index] not in "\r\n":
                 chars[index] = " "
 
-    cursor = 0
-    while True:
-        start = text.find("<!--", cursor)
-        if start < 0:
-            break
-        close = text.find("-->", start + 4)
-        end = len(text) if close < 0 else close + 3
-        mask_range(start, end)
-        cursor = end
-
     offset = 0
     in_fence = False
     fence_char = ""
     fence_length = 0
+    in_comment = False
+
     for line in text.splitlines(keepends=True):
         content = line.rstrip("\r\n")
-        if not in_fence:
-            opening = re.match(r"^ {0,3}(\x60{3,}|~{3,})", "".join(chars[offset:offset + len(content)]))
-            if opening:
-                fence_char = opening.group(1)[0]
-                fence_length = len(opening.group(1))
-                in_fence = True
-                mask_range(offset, offset + len(content))
-        else:
-            masked_line = "".join(chars[offset:offset + len(content)])
+
+        if in_fence:
             closing = re.match(
                 rf"^ {{0,3}}{re.escape(fence_char)}{{{fence_length},}}[ \t]*$",
-                masked_line,
+                content,
             )
             mask_range(offset, offset + len(content))
             if closing:
                 in_fence = False
                 fence_char = ""
                 fence_length = 0
+            offset += len(line)
+            continue
+
+        if not in_comment:
+            opening = re.match(r"^ {0,3}(\x60{3,}|~{3,})", content)
+            if opening:
+                fence_char = opening.group(1)[0]
+                fence_length = len(opening.group(1))
+                in_fence = True
+                mask_range(offset, offset + len(content))
+                offset += len(line)
+                continue
+
+        # Mask HTML comments only outside fenced code blocks.
+        cursor = 0
+        while cursor < len(content):
+            if in_comment:
+                close = content.find("-->", cursor)
+                if close < 0:
+                    mask_range(offset + cursor, offset + len(content))
+                    cursor = len(content)
+                else:
+                    mask_range(offset + cursor, offset + close + 3)
+                    cursor = close + 3
+                    in_comment = False
+            else:
+                start_comment = content.find("<!--", cursor)
+                if start_comment < 0:
+                    break
+                close = content.find("-->", start_comment + 4)
+                if close < 0:
+                    mask_range(offset + start_comment, offset + len(content))
+                    in_comment = True
+                    cursor = len(content)
+                else:
+                    mask_range(offset + start_comment, offset + close + 3)
+                    cursor = close + 3
+
         offset += len(line)
 
+    # Mask inline code spans using matching delimiter-run lengths.
+    masked_chars = "".join(chars)
     cursor = 0
     while cursor < len(chars):
         if chars[cursor] != "\x60":
@@ -196,14 +221,13 @@ def mask_markdown_nonsemantic(text: str) -> str:
         run_length = run_end - cursor
         search = run_end
         closing_start = -1
-        masked_chars = "".join(chars)
         while search < len(chars):
             candidate = masked_chars.find("\x60" * run_length, search)
             if candidate < 0:
                 break
-            before = candidate > 0 and chars[candidate - 1] == "\x60"
+            before = candidate > 0 and masked_chars[candidate - 1] == "\x60"
             after_index = candidate + run_length
-            after = after_index < len(chars) and chars[after_index] == "\x60"
+            after = after_index < len(chars) and masked_chars[after_index] == "\x60"
             if not before and not after:
                 closing_start = candidate
                 break
