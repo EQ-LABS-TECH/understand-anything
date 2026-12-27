@@ -214,6 +214,26 @@ No se deben agrupar hallazgos únicamente para reducir el número de tareas.
 
 El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquetes. Los tarballs y el consumidor se crean bajo el directorio temporal del runner y se eliminan al finalizar. La prueba no sustituye la revisión de los seis manifiestos ni las suites de cada paquete.
 
+### 6.2. Preservación del discriminador de grafo (#106)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-106 |
+| Hallazgo de origen | #106 — `validateGraph()` elimina el discriminador `kind` |
+| Prioridad original | P2 |
+| Componente | Core: `schema.ts`, `figma/merge.ts` y pruebas de esquema |
+| Vigencia | Confirmado en el tip previo: el objeto final de validación omitía `kind`, aunque la normalización lo utiliza para elegir alias por tipo de grafo |
+| Causa raíz | La construcción manual del resultado final copiaba las colecciones y metadatos principales, pero no incluía el campo opcional `kind` |
+| Solución implementada | Preservar los valores admitidos (`codebase`, `knowledge`, `design`) en `validateGraph()`; retirar la reasignación compensatoria en `mergeDesignGraph()` |
+| Criterios de aceptación | Conservar los tres valores admitidos; no inventar `kind` cuando no existe; una segunda validación de un grafo `design` conserva `kind`, `page` e `instance_of` |
+| Pruebas | Añadidas comprobaciones para `codebase`, `knowledge`, ausencia de `kind`, `design` y round-trip de diseño en `packages/core/src/__tests__/schema.test.ts` |
+| Evidencia | Commit `2fc5fb542a7a5070b31fc3f910f240f2d11e4eb6` y cobertura round-trip añadida en `888b1305e9e73ec1c155a2a79881bf8a26d751ec`; ejecución de pruebas pendiente |
+| Estado | Corregido; pendiente de validación |
+| Revisión QA | Pendiente |
+
+La corrección está incorporada en la rama de trabajo. No se declara validada hasta ejecutar la suite de Core y revisar el resultado.
+
+
 ## 7. Estrategia de pruebas
 
 La selección de pruebas depende del tipo de cambio y del riesgo que introduce.
