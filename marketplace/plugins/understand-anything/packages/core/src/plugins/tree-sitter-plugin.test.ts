@@ -422,5 +422,10 @@ export class Greeter {
       expect(plugin.languages).toContain("typescript");
       expect(plugin.languages).toContain("javascript");
     });
+
+    it("reports only grammars that were loaded successfully", () => {
+      expect(plugin.getLoadedLanguages()).toContain("typescript");
+      expect(plugin.getLoadedLanguages()).toContain("javascript");
+    });
   });
 });
