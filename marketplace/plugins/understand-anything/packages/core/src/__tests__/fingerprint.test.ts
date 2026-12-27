@@ -53,6 +53,29 @@ describe("buildFingerprintStore", () => {
     expect(store.files["config.json"].hasStructuralAnalysis).toBe(false);
     expect(store.files["config.json"].contentHash).toBe(contentHash('{"enabled":true}'));
   });
+
+  it("uses content-only fingerprints when structural analysis throws", () => {
+    mockedExistsSync.mockReturnValue(true);
+    mockedReadFileSync.mockReturnValue("export const value = 1;");
+    const registry = {
+      analyzeFile: vi.fn(() => {
+        throw new Error("Tree-sitter grammar unavailable");
+      }),
+      getLanguageForFile: vi.fn().mockReturnValue("typescript"),
+    } as any;
+
+    const store = buildFingerprintStore(
+      "/project",
+      ["src/value.ts"],
+      registry,
+      "abc123",
+      { structuralFingerprintLanguages: new Set(["typescript"]) },
+    );
+
+    expect(store.files["src/value.ts"].hasStructuralAnalysis).toBe(false);
+    expect(store.files["src/value.ts"].contentHash)
+      .toBe(contentHash("export const value = 1;"));
+  });
 });
 
 describe("contentHash", () => {
@@ -689,6 +712,27 @@ describe("analyzeChanges", () => {
 
     expect(result.newFiles).toContain("src/new-file.ts");
     expect(result.fileChanges[0].changeLevel).toBe("STRUCTURAL");
+  });
+
+  it("classifies changed files as STRUCTURAL when Tree-sitter analysis throws", () => {
+    mockedExistsSync.mockReturnValue(true);
+    mockedReadFileSync.mockReturnValue("export const value = 2;");
+    mockRegistry.analyzeFile.mockImplementation(() => {
+      throw new Error("Tree-sitter parse contains syntax errors");
+    });
+
+    const result = analyzeChanges(
+      "/project",
+      ["src/utils.ts"],
+      existingStore,
+      mockRegistry,
+    );
+
+    expect(result.structurallyChangedFiles).toContain("src/utils.ts");
+    expect(result.cosmeticOnlyFiles).not.toContain("src/utils.ts");
+    expect(result.fileChanges[0].details).toContain(
+      "no structural analysis available — conservative classification",
+    );
   });
 
   it("classifies deleted files as STRUCTURAL", () => {
