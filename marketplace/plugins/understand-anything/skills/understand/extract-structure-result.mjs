@@ -54,12 +54,16 @@ const STRUCTURE_ENTRY_VALIDATORS = {
     typeof entry.name === 'string' &&
     isLineRange(entry.lineRange) &&
     isStringArray(entry.params) &&
-    hasValidOptionalField(entry, 'returnType', value => typeof value === 'string'),
+    hasValidOptionalField(entry, 'returnType', value => typeof value === 'string') &&
+    hasValidOptionalField(entry, 'qualifiedName', value => typeof value === 'string') &&
+    hasValidOptionalField(entry, 'parentQualifiedName', value => typeof value === 'string'),
   classes: entry =>
     typeof entry.name === 'string' &&
     isLineRange(entry.lineRange) &&
     isStringArray(entry.methods) &&
-    isStringArray(entry.properties),
+    isStringArray(entry.properties) &&
+    hasValidOptionalField(entry, 'qualifiedName', value => typeof value === 'string') &&
+    hasValidOptionalField(entry, 'parentQualifiedName', value => typeof value === 'string'),
   imports: entry =>
     typeof entry.source === 'string' &&
     isStringArray(entry.specifiers) &&
