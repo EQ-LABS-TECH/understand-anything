@@ -42,12 +42,65 @@ function projectRootFromGraphFile(candidate: string): string {
   return path.dirname(path.dirname(candidate));
 }
 
+function isPathWithinRoot(root: string, candidate: string): boolean {
+  const relativePath = path.relative(path.resolve(root), path.resolve(candidate));
+  return relativePath === "" || (
+    relativePath !== ".." &&
+    !relativePath.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relativePath)
+  );
+}
+
+function sanitiseGraphFilePath(filePath: string, projectRoot: string): string {
+  if (path.isAbsolute(filePath)) {
+    if (isPathWithinRoot(projectRoot, filePath)) {
+      return path.relative(path.resolve(projectRoot), path.resolve(filePath))
+        .split(path.sep).join("/");
+    }
+    return path.basename(filePath);
+  }
+  // Graphs can move between hosts. Do not mistake a Windows absolute path
+  // for a relative POSIX path when the dashboard runs on Unix.
+  return path.win32.isAbsolute(filePath) ? path.win32.basename(filePath) : filePath;
+}
+
+function readRegularFileWithinRoot(projectRoot: string, candidate: string) {
+  let descriptor: number | undefined;
+  try {
+    const realRoot = fs.realpathSync(projectRoot);
+    const requestedRelative = path.relative(projectRoot, candidate);
+    const realCandidate = path.resolve(realRoot, requestedRelative);
+    if (!isPathWithinRoot(realRoot, realCandidate)) return null;
+
+    let current = realRoot;
+    for (const segment of path.relative(realRoot, realCandidate).split(path.sep)) {
+      if (!segment || segment === ".") continue;
+      current = path.join(current, segment);
+      if (fs.lstatSync(current).isSymbolicLink()) return null;
+    }
+
+    const realFile = fs.realpathSync(realCandidate);
+    if (!isPathWithinRoot(realRoot, realFile)) return null;
+    const flags = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0);
+    descriptor = fs.openSync(realFile, flags);
+    const stat = fs.fstatSync(descriptor);
+    if (!stat.isFile()) return null;
+    return { stat, buffer: fs.readFileSync(descriptor) };
+  } catch {
+    return null;
+  } finally {
+    if (descriptor !== undefined) fs.closeSync(descriptor);
+  }
+}
+
 function normalizeGraphPath(filePath: string, projectRoot: string): string | null {
   const rawPath = path.isAbsolute(filePath)
-    ? filePath.startsWith(projectRoot)
-      ? path.relative(projectRoot, filePath)
+    ? isPathWithinRoot(projectRoot, filePath)
+      ? path.relative(path.resolve(projectRoot), path.resolve(filePath))
       : null
-    : filePath;
+    : path.win32.isAbsolute(filePath)
+      ? null
+      : filePath;
   if (rawPath === null) return null;
   const normalized = path.normalize(rawPath);
   if (
@@ -159,19 +212,12 @@ function readSourceFile(url: URL) {
     return rejectFileRequest("File is not in the knowledge graph", 404);
   }
 
-  let stat: fs.Stats;
-  try {
-    stat = fs.statSync(absoluteFile);
-  } catch {
-    return rejectFileRequest("File not found", 404);
-  }
-
-  if (!stat.isFile()) return rejectFileRequest("Path is not a file");
+  const file = readRegularFileWithinRoot(projectRoot, absoluteFile);
+  if (!file) return rejectFileRequest("File not found or symbolic links are not allowed", 404);
+  const { stat, buffer } = file;
   if (stat.size > MAX_SOURCE_FILE_BYTES) {
     return rejectFileRequest("File is too large to preview", 413);
   }
-
-  const buffer = fs.readFileSync(absoluteFile);
   if (buffer.includes(0)) return rejectFileRequest("Binary files cannot be previewed", 415);
 
   const content = buffer.toString("utf8");
@@ -535,12 +581,7 @@ export function createDataEndpointsMiddleware(
             const abs = node.filePath;
             // Only relativise paths that actually sit inside projectRoot.
             // Leave external or already-relative paths untouched.
-            const rel = abs.startsWith(projectRoot)
-              ? abs.slice(projectRoot.length).replace(/^[\\/]/, "")
-              : path.isAbsolute(abs)
-              ? path.basename(abs) // absolute but outside root — use filename only
-              : abs;              // already relative — keep as-is
-            return { ...node, filePath: rel };
+            return { ...node, filePath: sanitiseGraphFilePath(abs, projectRoot) };
           });
         }
 
