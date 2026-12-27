@@ -177,7 +177,7 @@ def _gitignore_glob_regex(pattern: str) -> re.Pattern[str]:
                     character_class = "^" + character_class[1:]
                 output.append("[" + character_class + "]")
                 index = close + 1
-        elif char == "\\\\" and index + 1 < len(pattern):
+        elif char == "\\" and index + 1 < len(pattern):
             output.append(re.escape(pattern[index + 1]))
             index += 2
         else:
@@ -193,7 +193,7 @@ def _strip_unescaped_trailing_spaces(line: str) -> str:
     while end > 0 and line[end - 1] == " ":
         backslashes = 0
         index = end - 2
-        while index >= 0 and line[index] == "\\\\":
+        while index >= 0 and line[index] == "\\":
             backslashes += 1
             index -= 1
         if backslashes % 2 == 1:
