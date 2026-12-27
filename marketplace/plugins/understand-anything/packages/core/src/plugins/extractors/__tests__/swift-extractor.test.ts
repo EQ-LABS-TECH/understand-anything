@@ -62,7 +62,7 @@ describe("SwiftExtractor", () => {
   });
 
   it("validates its bundled grammar with the WebAssembly engine", async () => {
-    const module = await WebAssembly.compile(await readFile(swiftWasmPath));
+    const module = await WebAssembly.compile(new Uint8Array(await readFile(swiftWasmPath)));
     expect(module).toBeInstanceOf(WebAssembly.Module);
   });
 
