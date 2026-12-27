@@ -721,6 +721,35 @@ describe('extract-structure analysis outcomes', () => {
     });
   });
 
+  it('records an unavailable full-analysis result as failed', () => {
+    const parser = {
+      analyzeFileFull() {
+        return null;
+      },
+    };
+    const registry = {
+      getPluginForFile() {
+        return parser;
+      },
+      analyzeFileFull(path, content) {
+        return parser.analyzeFileFull(path, content);
+      },
+    };
+
+    expect(
+      extractStructure.analyzeFileWithOutcomes(
+        registry,
+        { path: 'src/unavailable.ts', fileCategory: 'code' },
+        'export const value = 1;\\n',
+      ),
+    ).toEqual({
+      analysis: null,
+      callGraph: null,
+      structureOutcome: 'failed',
+      callGraphOutcome: 'failed',
+    });
+  });
+
   it('does not count missing parser return values as successful analysis', () => {
     const registry = {
       analyzeFileFull() {
