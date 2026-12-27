@@ -716,3 +716,22 @@ La política first-write-wins evita que una segunda incorporación de la misma r
 | Revisión QA | Pendiente |
 
 El caso #422 requiere un sistema de archivos sensible a mayúsculas para crear simultáneamente los dos archivos de prueba; en sistemas case-insensitive la prueba se omite de forma explícita. La remediación no cubre el hallazgo #419, que permanece separado por afectar el contrato de validez del análisis Tree-sitter y fingerprints. No se declara UA-REM-418-420-421-422 validada hasta completar la ejecución local y la revisión independiente; CI queda pendiente según el cierre global autorizado.
+
+
+### 6.24. Propagación de fallos Tree-sitter a extracción y fingerprints (#419)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-419 |
+| Hallazgo de origen | #419 — una gramática WASM no disponible o un árbol con errores de sintaxis se convierte en estructura vacía/parcial aparentemente válida; extracción la marca como succeeded y fingerprints pueden tratar cambios reales como COSMETIC. |
+| Prioridad original | P2. |
+| Componente | `packages/core/src/plugins/tree-sitter-plugin.ts`, `packages/core/src/fingerprint.ts`, `skills/understand/build-fingerprints.mjs`, pruebas de TreeSitterPlugin y fingerprints; consumidor `skills/understand/extract-structure-result.mjs`. |
+| Causa raíz | `analyzeFile()` y `analyzeFileFull()` devolvían colecciones vacías cuando faltaba la gramática o el árbol no existía, y no comprobaban `rootNode.hasError`. La extracción validaba únicamente la forma de esas colecciones. Los fingerprints confiaban en cualquier objeto truthy y el conjunto de lenguajes estructurales se derivaba de las configuraciones declaradas, no de las gramáticas cargadas. |
+| Solución implementada | `TreeSitterPlugin` expone los lenguajes con gramática cargada. `analyzeFile()` y `analyzeFileFull()` dejan de fabricar resultados vacíos ante extensiones no configuradas, gramáticas ausentes, árboles nulos o errores sintácticos; lanzan errores explícitos y liberan el árbol mediante `finally`. `build-fingerprints.mjs` deriva la cobertura estructural de los lenguajes realmente cargados. Core convierte excepciones de análisis en fingerprints content-only, tanto al crear la línea base como al analizar cambios, de modo que la comparación conservadora clasifica cualquier contenido modificado como STRUCTURAL. La extracción completa ya captura el error y lo registra como failed. |
+| Criterios de aceptación | Una gramática configurada cuya carga falla no produce análisis estructural válido; un árbol con `hasError` no produce estructura ni call graph exitosos; los árboles se liberan aunque falle la extracción; el conjunto de lenguajes estructurales contiene sólo gramáticas cargadas; una línea base o análisis incremental sin parser válido queda como content-only y un cambio de contenido se clasifica STRUCTURAL, nunca COSMETIC. |
+| Pruebas | Añadidos casos para extensiones no soportadas, gramática configurada no cargable y sintaxis inválida en `analyzeFile()`/`analyzeFileFull()`; casos de fingerprints para excepción del parser durante creación de línea base y durante análisis incremental. La suite de resultados de extracción ya cubre que las excepciones de análisis completo se registren como failed. Ejecución local pendiente de sincronización. |
+| Evidencia | Commits remotos: `3cea6e805e77eeea9357b6bcd3e4276103cbd0df` y `86a73e4112daff5d547c81b7ebc740fd4ea17999` (propagación y limpieza Tree-sitter); `3a5c34d36fb9922231e90fc95fd7eac7b4b55e2f` (fingerprints conservadores); `a792594687bdfc8a5adb8be7d0e5450368daf6b3` (gramáticas realmente cargadas); `81d9d9d6df0baf88f54bb8cef96b4d7357b17995` (pruebas Tree-sitter); `920dc72c349a712eeac0288f1fe80b1520902e0c` (pruebas de fingerprints). |
+| Estado | En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
+| Revisión QA | Pendiente |
+
+La API estricta existente conserva la distinción `unsupported`/`failed`; las APIs de análisis usadas por extracción y fingerprints ahora propagan la indisponibilidad o el error mediante excepción, sin convertirlo en un resultado estructural válido. La validación local debe confirmar además que los consumidores que esperan estructuras válidas no dependan de los antiguos resultados vacíos. No se declara UA-REM-419 validada hasta completar las suites locales y la revisión independiente; CI queda pendiente según el cierre global autorizado.
