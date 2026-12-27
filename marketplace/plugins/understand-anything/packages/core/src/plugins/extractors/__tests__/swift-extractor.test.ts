@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
+import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { swiftConfig } from "../../../languages/configs/swift.js";
 import { TreeSitterPlugin } from "../../tree-sitter-plugin.js";
@@ -9,50 +10,48 @@ const require = createRequire(import.meta.url);
 let Parser: any;
 let Language: any;
 let swiftLang: any;
+let swiftWasmPath: string;
 
 beforeAll(async () => {
   const mod = await import("web-tree-sitter");
   Parser = mod.Parser;
   Language = mod.Language;
   await Parser.init();
-  const wasmPath = require.resolve(
+  swiftWasmPath = require.resolve(
     "@understand-anything/tree-sitter-swift-wasm/tree-sitter-swift.wasm",
   );
-  swiftLang = await Language.load(wasmPath);
+  swiftLang = await Language.load(swiftWasmPath);
 });
 
-function parse(code: string) {
-  const parser = new Parser();
-  parser.setLanguage(swiftLang);
-  const tree = parser.parse(code);
-  const root = tree.rootNode;
-  return { tree, parser, root };
+function withParsed<T>(code: string, fn: (root: any) => T): T {
+  let parser: any;
+  let tree: any;
+  try {
+    parser = new Parser();
+    parser.setLanguage(swiftLang);
+    tree = parser.parse(code);
+    return fn(tree.rootNode);
+  } finally {
+    try {
+      tree?.delete();
+    } finally {
+      parser?.delete();
+    }
+  }
 }
 
 function withAnalysis<T>(
   code: string,
   fn: (result: ReturnType<SwiftExtractor["extractStructure"]>) => T,
 ): T {
-  const { tree, parser, root } = parse(code);
-  try {
-    return fn(extractor.extractStructure(root));
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
+  return withParsed(code, (root) => fn(extractor.extractStructure(root)));
 }
 
 function withCalls<T>(
   code: string,
   fn: (result: ReturnType<SwiftExtractor["extractCallGraph"]>) => T,
 ): T {
-  const { tree, parser, root } = parse(code);
-  try {
-    return fn(extractor.extractCallGraph(root));
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
+  return withParsed(code, (root) => fn(extractor.extractCallGraph(root)));
 }
 
 const extractor = new SwiftExtractor();
