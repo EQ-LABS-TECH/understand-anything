@@ -696,3 +696,23 @@ La corrección documental no cambia los manifiestos, el runtime ni el script de 
 | Revisión QA | Pendiente |
 
 La política first-write-wins evita que una segunda incorporación de la misma ruta reemplace o mezcle silenciosamente la raíz ya registrada. No se declara UA-REM-415-416-417 validada hasta ejecutar las suites locales y completar QA independiente; CI queda pendiente según el cierre global autorizado.
+
+
+### 6.23. Detección de frameworks, contexto multicapa y semántica de rutas y patrones (#418, #420, #421 y #422)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-418-420-421-422 |
+| Hallazgos de origen | #418 — detección de Express/Next.js sensible al espaciado del JSON; #420 — explain-builder sólo conserva la primera capa de un nodo multicapa; #421 — los parsers de .gitignore eliminan espacios finales escapados; #422 — el resolver de wikilinks fusiona rutas que sólo difieren por mayúsculas. |
+| Prioridad original | #418: P3; #420: P3; #421: P4; #422: P3. |
+| Componente | `packages/core/src/languages/framework-registry.ts` y pruebas; `src/explain-builder.ts` y pruebas; `packages/core/src/ignore-generator.ts`, `skills/understand-domain/extract-domain-context.py` y sus pruebas; `skills/understand-knowledge/parse-knowledge-base.py` y sus pruebas. |
+| Vigencia | Confirmada en la rama: el registro buscaba subcadenas literales en package.json; explain-builder usaba find() y un contrato singular; los dos parsers de .gitignore recortaban espacios sin comprobar escapes; el mapa de wikilinks asignaba rutas normalizadas a minúsculas sin detectar colisiones de casefold. |
+| Causa raíz | Se usaba búsqueda textual en lugar de consultar las claves estructurales del manifiesto; el contrato de explicación modelaba una pertenencia singular; la normalización de patrones ignoraba el escape definido por Git; y la normalización case-insensitive no distinguía coincidencias exactas de rutas ambiguas. |
+| Solución implementada | Para package.json, detectar paquetes consultando las claves de dependencies, devDependencies, optionalDependencies y peerDependencies. Cambiar ExplainContext.layer por layers y presentar todas las capas del nodo en el prompt. En ambos parsers de .gitignore, retirar sólo espacios finales no escapados; el parser de dominio interpreta escapes de caracteres para conservar un espacio final literal. En la resolución de wikilinks, priorizar coincidencias exactas y permitir el fallback case-insensitive sólo cuando la ruta completa o el basename no sean ambiguos. |
+| Criterios de aceptación | Express y Next.js se detectan con JSON compacto o espacios alrededor de los dos puntos; el contexto y el prompt enumeran todas las capas; un patrón `foo\\ ` conserva el espacio final escapado y excluye el archivo correspondiente; dos rutas que sólo difieren por capitalización se resuelven exactamente o quedan sin resolver ante una variante ambigua, sin seleccionar una página arbitraria. |
+| Pruebas | Añadidos casos de package.json con espacios para Express y Next.js; nodo asociado a dos capas; preservación de espacios escapados en el generador de sugerencias y el escáner de dominio; y resolución exacta/ambigua de rutas de wiki diferenciadas por mayúsculas, con omisión explícita en sistemas de archivos case-insensitive. Ejecución local pendiente. |
+| Evidencia | Cambios de implementación y pruebas incorporados en esta rama; commits remotos y validación local pendientes de sincronización. |
+| Estado | En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
+| Revisión QA | Pendiente |
+
+El caso #422 requiere un sistema de archivos sensible a mayúsculas para crear simultáneamente los dos archivos de prueba; en sistemas case-insensitive la prueba se omite de forma explícita. La remediación no cubre el hallazgo #419, que permanece separado por afectar el contrato de validez del análisis Tree-sitter y fingerprints. No se declara UA-REM-418-420-421-422 validada hasta completar la ejecución local y la revisión independiente; CI queda pendiente según el cierre global autorizado.
