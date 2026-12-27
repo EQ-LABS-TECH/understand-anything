@@ -48,7 +48,7 @@ export function symbolKind(node) {
 }
 
 function qualifiedName(name) {
-  return typeof name === 'string' ? name.replaceAll('::', '.').replaceAll('#', '.') : '';
+  return typeof name === 'string' ? name.replaceAll('::', '.') : '';
 }
 
 function symbolKey(symbol) {
