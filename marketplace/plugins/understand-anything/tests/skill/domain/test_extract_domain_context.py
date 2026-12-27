@@ -8,7 +8,7 @@ import shutil
 import sys
 import tempfile
 import unittest
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 _HERE = Path(__file__).resolve().parent
@@ -59,6 +59,29 @@ class TestMetadataSymlinkBoundaries(unittest.TestCase):
     def test_gitignore_symlink_to_external_file_is_ignored(self) -> None:
         self._symlink_or_skip(self.root / ".gitignore")
         self.assertEqual(edc.parse_gitignore(self.root), [])
+
+
+class TestPortablePathSerialization(unittest.TestCase):
+    def test_posix_relative_path_normalizes_windows_separators(self) -> None:
+        self.assertEqual(
+            edc.posix_relative_path(
+                PureWindowsPath(r"C:\repo\src\domain\orders.py"),
+                PureWindowsPath(r"C:\repo"),
+            ),
+            "src/domain/orders.py",
+        )
+
+    def test_file_tree_uses_posix_paths(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-domain-paths-")).resolve()
+        try:
+            nested = root / "src" / "domain"
+            nested.mkdir(parents=True)
+            (nested / "orders.py").write_text("def create_order():\n    pass\n", encoding="utf-8")
+            paths = edc.scan_file_tree(root, [])
+            self.assertIn("src/domain/orders.py", paths)
+            self.assertFalse(any("\\" in item for item in paths))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
 
 
 if __name__ == "__main__":
