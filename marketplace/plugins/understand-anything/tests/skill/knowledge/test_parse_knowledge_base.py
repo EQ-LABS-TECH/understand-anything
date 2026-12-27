@@ -10,6 +10,7 @@ Run from the repo root:
 from __future__ import annotations
 
 import importlib.util
+import json
 import shutil
 import sys
 import tempfile
@@ -352,6 +353,68 @@ class TestAnalysisBatchValidation(unittest.TestCase):
             "nodes": [{"id": "entity:customer", "type": "entity"}],
             "edges": [{"source": "entity:customer", "target": "claim:uses", "type": "related"}],
         }))
+
+
+class TestClaimIdentity(unittest.TestCase):
+    def test_claim_ids_are_scoped_to_source_article_and_edges_are_remapped(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-claim-identity-")).resolve()
+        try:
+            intermediate = root / ".ua" / "intermediate"
+            intermediate.mkdir(parents=True)
+            article_one = "article:guides/one"
+            article_two = "article:guides/two"
+            manifest = {
+                "nodes": [
+                    {"id": article_one, "type": "article", "name": "Shared title", "summary": "", "tags": [], "complexity": "simple"},
+                    {"id": article_two, "type": "article", "name": "Shared title", "summary": "", "tags": [], "complexity": "simple"},
+                ],
+                "edges": [],
+                "categories": [],
+            }
+            (intermediate / "scan-manifest.json").write_text(
+                json.dumps(manifest), encoding="utf-8"
+            )
+            batch = {
+                "nodes": [
+                    {
+                        "id": "claim:shared-title:decision",
+                        "sourceArticleId": article_one,
+                        "type": "claim",
+                        "name": "Decision",
+                        "summary": "First article decision.",
+                        "tags": ["claim"],
+                        "complexity": "simple",
+                    },
+                    {
+                        "id": "claim:shared-title:decision-2",
+                        "sourceArticleId": article_two,
+                        "type": "claim",
+                        "name": "Decision",
+                        "summary": "Second article decision.",
+                        "tags": ["claim"],
+                        "complexity": "simple",
+                    },
+                ],
+                "edges": [
+                    {"source": article_one, "target": "claim:shared-title:decision", "type": "related"},
+                    {"source": article_two, "target": "claim:shared-title:decision-2", "type": "related"},
+                ],
+            }
+            (intermediate / "analysis-batch-1.json").write_text(
+                json.dumps(batch), encoding="utf-8"
+            )
+
+            graph = mkg.merge(root)
+            claim_nodes = [node for node in graph["nodes"] if node["type"] == "claim"]
+            claim_ids = {node["id"] for node in claim_nodes}
+            expected_one = mkg.build_claim_id(article_one, "Decision")
+            expected_two = mkg.build_claim_id(article_two, "Decision")
+            self.assertEqual(claim_ids, {expected_one, expected_two})
+            self.assertTrue(all("sourceArticleId" not in node for node in claim_nodes))
+            edge_targets = {edge["target"] for edge in graph["edges"]}
+            self.assertEqual(edge_targets, {expected_one, expected_two})
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
 
 
 if __name__ == "__main__":
