@@ -105,6 +105,14 @@ const MALFORMED_STRUCTURE_ENTRIES = [
     ...VALID_STRUCTURE_ENTRIES.functions,
     returnType: false,
   }],
+  ['a function with a non-string qualified name', 'functions', {
+    ...VALID_STRUCTURE_ENTRIES.functions,
+    qualifiedName: 42,
+  }],
+  ['a function with a non-string parent qualified name', 'functions', {
+    ...VALID_STRUCTURE_ENTRIES.functions,
+    parentQualifiedName: {},
+  }],
   ['a class with a non-string name', 'classes', {
     ...VALID_STRUCTURE_ENTRIES.classes,
     name: false,
@@ -120,6 +128,14 @@ const MALFORMED_STRUCTURE_ENTRIES = [
   ['a class with non-string properties', 'classes', {
     ...VALID_STRUCTURE_ENTRIES.classes,
     properties: ['value', null],
+  }],
+  ['a class with a non-string qualified name', 'classes', {
+    ...VALID_STRUCTURE_ENTRIES.classes,
+    qualifiedName: 42,
+  }],
+  ['a class with a non-string parent qualified name', 'classes', {
+    ...VALID_STRUCTURE_ENTRIES.classes,
+    parentQualifiedName: {},
   }],
   ['an import with a non-string source', 'imports', {
     ...VALID_STRUCTURE_ENTRIES.imports,
