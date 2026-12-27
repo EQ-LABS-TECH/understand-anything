@@ -24,7 +24,7 @@ describe("runCommand", () => {
     const output = runCommand("npm", ["--version"], {
       capture: true, platform: "win32", spawn, execPath, fileExists: (path) => path === npmCli,
     });
-    expect(spawn).toHaveBeenCalledWith(execPath, [npmCli, "--version], expect.objectContaining({ shell: false }));
+    expect(spawn).toHaveBeenCalledWith(execPath, [npmCli, "--version"], expect.objectContaining({ shell: false }));
     expect(output).toBe("11.15.0");
   });
 
