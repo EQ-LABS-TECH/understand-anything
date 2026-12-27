@@ -1,7 +1,11 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { mergeDesignGraph } from "@understand-anything/core/figma";
+import {
+  isValidDesignManifest,
+  loadAnalysisBatches,
+} from "./figma-merge-helpers.mjs";
 
 // Mirror core's resolveUaDir: the legacy `.understand-anything/` dir wins for
 // both reads and writes when it already exists; otherwise use `.ua/`.
@@ -9,10 +13,18 @@ const uaDir = (root) => { const legacy = join(root, ".understand-anything"); ret
 
 const [, , projectRoot] = process.argv;
 const interDir = join(uaDir(projectRoot), "intermediate");
-const manifest = JSON.parse(readFileSync(join(interDir, "scan-manifest.json"), "utf8"));
-const analyses = readdirSync(interDir)
-  .filter((f) => /^analysis-batch-.*\.json$/.test(f))
-  .map((f) => JSON.parse(readFileSync(join(interDir, f), "utf8")));
+let manifest;
+try {
+  manifest = JSON.parse(readFileSync(join(interDir, "scan-manifest.json"), "utf8"));
+} catch (error) {
+  console.error("Merge failed: scan-manifest.json is missing or invalid:", error.message);
+  process.exit(1);
+}
+if (!isValidDesignManifest(manifest)) {
+  console.error("Merge failed: scan-manifest.json must contain project, nodes[], and edges[].");
+  process.exit(1);
+}
+const analyses = loadAnalysisBatches(interDir);
 
 const result = mergeDesignGraph(
   { nodes: manifest.nodes, edges: manifest.edges },
