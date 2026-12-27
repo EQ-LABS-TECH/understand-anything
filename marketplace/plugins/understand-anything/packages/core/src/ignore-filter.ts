@@ -11,6 +11,8 @@ export const DEFAULT_IGNORE_PATTERNS: string[] = [
   // Dependency directories
   "node_modules/",
   ".git/",
+  ".ua/",
+  ".understand-anything/",
   "vendor/",
   "venv/",
   ".venv/",

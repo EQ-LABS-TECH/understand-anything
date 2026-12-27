@@ -25,6 +25,11 @@ describe("IgnoreFilter", () => {
     it("contains .git", () => {
       expect(DEFAULT_IGNORE_PATTERNS).toContain(".git/");
     });
+    
+    it("contains both current and legacy UA data directories", () => {
+      expect(DEFAULT_IGNORE_PATTERNS).toContain(".ua/");
+      expect(DEFAULT_IGNORE_PATTERNS).toContain(".understand-anything/");
+    });
 
     it("contains the .understandignore control file", () => {
       expect(DEFAULT_IGNORE_PATTERNS).toContain(".understandignore");
@@ -52,6 +57,8 @@ describe("IgnoreFilter", () => {
       expect(filter.isIgnored("node_modules/foo/bar.js")).toBe(true);
       expect(filter.isIgnored("dist/index.js")).toBe(true);
       expect(filter.isIgnored(".git/config")).toBe(true);
+      expect(filter.isIgnored(".ua/knowledge-graph.json")).toBe(true);
+      expect(filter.isIgnored(".understand-anything/meta.json")).toBe(true);
       expect(filter.isIgnored("obj/Release/net8.0/app.dll")).toBe(true);
     });
 

@@ -177,6 +177,105 @@ class TestPortablePathSerialization(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_gitignore_double_star_matches_secrets_at_any_depth(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-domain-double-star-ignore-")).resolve()
+        try:
+            (root / ".gitignore").write_text("**/secrets/**\\n", encoding="utf-8")
+            (root / "secrets").mkdir()
+            nested = root / "src" / "api" / "secrets" / "internal"
+            nested.mkdir(parents=True)
+            (root / "secrets" / "root.py").write_text("", encoding="utf-8")
+            (nested / "keys.py").write_text("", encoding="utf-8")
+            (root / "src" / "public.py").write_text("", encoding="utf-8")
+
+            paths = edc.scan_file_tree(root, edc.parse_gitignore(root))
+
+            self.assertNotIn("secrets/root.py", paths)
+            self.assertNotIn("src/api/secrets/internal/keys.py", paths)
+            self.assertIn("src/public.py", paths)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_gitignore_loads_rules_from_deep_nested_directories(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-domain-deep-ignore-")).resolve()
+        try:
+            nested = root / "src" / "api" / "handlers"
+            nested.mkdir(parents=True)
+            (nested / ".gitignore").write_text("*.secret.ts\\n!keep.secret.ts\\n", encoding="utf-8")
+            (nested / "drop.secret.ts").write_text("", encoding="utf-8")
+            (nested / "keep.secret.ts").write_text("", encoding="utf-8")
+            (nested / "visible.ts").write_text("", encoding="utf-8")
+
+            paths = edc.scan_file_tree(root, edc.parse_gitignore(root))
+
+            self.assertNotIn("src/api/handlers/drop.secret.ts", paths)
+            self.assertIn("src/api/handlers/keep.secret.ts", paths)
+            self.assertIn("src/api/handlers/visible.ts", paths)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_understandignore_merges_ua_and_root_rules_with_negation(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-domain-understandignore-")).resolve()
+        try:
+            (root / ".ua").mkdir()
+            (root / ".ua" / ".understandignore").write_text("src/generated/\\n", encoding="utf-8")
+            (root / ".understandignore").write_text(
+                "src/private/**\\n!src/private/keep.ts\\n",
+                encoding="utf-8",
+            )
+            private = root / "src" / "private"
+            generated = root / "src" / "generated"
+            private.mkdir(parents=True)
+            generated.mkdir(parents=True)
+            (private / "secret.ts").write_text("", encoding="utf-8")
+            (private / "keep.ts").write_text("", encoding="utf-8")
+            (generated / "output.ts").write_text("", encoding="utf-8")
+            (root / "src" / "visible.ts").write_text("", encoding="utf-8")
+
+            git_rules, user_rules = edc.parse_domain_ignore_rules(root)
+            paths = edc.scan_file_tree(root, git_rules, understandignore_patterns=user_rules)
+
+            self.assertNotIn("src/private/secret.ts", paths)
+            self.assertIn("src/private/keep.ts", paths)
+            self.assertNotIn("src/generated/output.ts", paths)
+            self.assertIn("src/visible.ts", paths)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_understandignore_cannot_reinclude_gitignored_files(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-domain-ignore-precedence-")).resolve()
+        try:
+            (root / ".gitignore").write_text("private.ts\\n", encoding="utf-8")
+            (root / ".understandignore").write_text("!private.ts\\n", encoding="utf-8")
+            (root / "private.ts").write_text("", encoding="utf-8")
+            (root / "visible.ts").write_text("", encoding="utf-8")
+
+            git_rules, user_rules = edc.parse_domain_ignore_rules(root)
+            paths = edc.scan_file_tree(root, git_rules, understandignore_patterns=user_rules)
+
+            self.assertNotIn("private.ts", paths)
+            self.assertIn("visible.ts", paths)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_legacy_understandignore_is_loaded(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-domain-legacy-understandignore-")).resolve()
+        try:
+            legacy = root / ".understand-anything"
+            legacy.mkdir()
+            (legacy / ".understandignore").write_text("src/private/\\n", encoding="utf-8")
+            private = root / "src" / "private"
+            private.mkdir(parents=True)
+            (private / "domain.ts").write_text("", encoding="utf-8")
+            (root / "src" / "visible.ts").write_text("", encoding="utf-8")
+
+            paths = edc.scan_file_tree(root, edc.parse_domain_ignore_rules(root))
+
+            self.assertNotIn("src/private/domain.ts", paths)
+            self.assertIn("src/visible.ts", paths)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_file_tree_uses_posix_paths(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="ua-domain-paths-")).resolve()
         try:

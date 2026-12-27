@@ -42,7 +42,7 @@ Si un manifiesto falta o no se puede interpretar, deja el campo correspondiente 
 
 ### Paso B: enumeración determinista
 
-Ejecuta el script incluido scan-project.mjs. Enumera archivos mediante git ls-files cuando sea posible y recurre a un recorrido de directorios si el proyecto no es Git. Aplica exclusiones predeterminadas y .understandignore; asigna language y fileCategory, cuenta líneas y estima complejidad.
+Ejecuta el script incluido scan-project.mjs. Enumera archivos mediante git ls-files cuando sea posible y recurre a un recorrido de directorios si el proyecto no es Git. Aplica exclusiones predeterminadas (incluidos `.ua/` y `.understand-anything/`), `.understandignore` y `--exclude-analysis-data`; asigna language y fileCategory, cuenta líneas y estima complejidad.
 
 Resuelve UA_DIR una sola vez: conserva .understand-anything/ cuando exista; en caso contrario utiliza .ua/.
 
@@ -51,10 +51,11 @@ UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .und
 mkdir -p "$UA_DIR/tmp"
 node "$PLUGIN_ROOT/skills/understand/scan-project.mjs" \
   "$PROJECT_ROOT" \
-  "$UA_DIR/tmp/ua-scan-files.json"
+  "$UA_DIR/tmp/ua-scan-files.json" \
+  --exclude-analysis-data
 ~~~
 
-Si el prompt incluye patrones de exclusión, añade después de la ruta de salida:
+Si el prompt incluye patrones de exclusión, añade `--exclude` junto a `--exclude-analysis-data`:
 
 ~~~bash
 --exclude "tests/*,docs/*"

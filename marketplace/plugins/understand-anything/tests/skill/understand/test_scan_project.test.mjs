@@ -15,6 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const gitAvailable = spawnSync('git', ['--version'], { encoding: 'utf-8' }).status === 0;
 const SCRIPT = resolve(
   __dirname,
   '../../../skills/understand/scan-project.mjs',
@@ -52,11 +53,8 @@ function setupTree(files, { gitInit = true } = {}) {
 /**
  * Tracks every temp output dir created by runScript() so the global
  * cleanup can sweep them between tests. The output file must live
- * OUTSIDE projectRoot because the project's default ignore patterns
- * do NOT exclude `.understand-anything/` (the dir is reserved for
- * persistent state, not transient scratch). If we wrote inside
- * projectRoot, the second call in the determinism test would
- * enumerate the first call's output file and produce drift.
+ * OUTSIDE projectRoot so generated test output can never become scan input.
+ * Persistent UA data directories are excluded by the scanner defaults.
  */
 const _runScriptOutputDirs = [];
 
@@ -524,6 +522,19 @@ describe('scan-project.mjs — data-dir resolution (.ua vs legacy)', () => {
     expect(r.output.filteredByIgnore).toBe(2);
   });
 
+  it('excludes current and legacy UA data directories by default', () => {
+    projectRoot = setupTree({
+      '.ua/knowledge-graph.json': '{ "nodes": [] }\\n',
+      '.understand-anything/meta.json': '{ "version": 1 }\\n',
+      'src/index.ts': 'export const x = 1;\\n',
+    });
+
+    const r = runScript(projectRoot);
+
+    expect(r.status).toBe(0);
+    expect(r.output.files.map(file => file.path)).toEqual(['src/index.ts']);
+  });
+
   it('can exclude persistent analysis data for isolated benchmark scans', () => {
     projectRoot = setupTree({
       '.ua/knowledge-graph.json': '{ "nodes": [] }\n',
@@ -728,6 +739,17 @@ describe('scan-project.mjs — empty repo', () => {
     expect(r.output.files).toEqual([]);
     expect(r.output.filteredByIgnore).toBe(0);
     expect(r.output.estimatedComplexity).toBe('small');
+  });
+
+  it.skipIf(!gitAvailable)('treats a successful empty Git listing as authoritative', () => {
+    projectRoot = setupTree({ 'ignored.ts': 'export const ignored = true;\\n' }, { gitInit: true });
+    writeFileSync(join(projectRoot, '.git', 'info', 'exclude'), 'ignored.ts\\n', 'utf-8');
+
+    const r = runScript(projectRoot);
+
+    expect(r.status).toBe(0);
+    expect(r.output.files).toEqual([]);
+    expect(r.output.totalFiles).toBe(0);
   });
 });
 

@@ -1000,3 +1000,22 @@ La carga externa queda bajo decisión explícita del usuario; las respuestas de 
 | Revisión QA | Pendiente |
 
 El índice conserva compatibilidad con manifiestos históricos sin `analyzerCommitSha`; ese campo sólo es obligatorio al publicar generaciones nuevas.
+
+
+### 6.39. Consistencia de exclusiones y enumeración de archivos (#94, #100, #133, #237 y #373)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-094-100-133-237-373 |
+| Hallazgos de origen | #94 — patrones Gitignore recursivos; #100 — el extractor de dominio no aplicaba `.understandignore`; #133 — reglas `.gitignore` anidadas; #237 — inclusión de datos persistentes UA en inventarios; #373 — una enumeración Git vacía activaba incorrectamente el walker. |
+| Prioridad original | P2 para los cinco hallazgos. |
+| Componente | Core `ignore-filter`, `scan-project.mjs`, agente `project-scanner` y extractor Python de contexto de dominio. |
+| Causa raíz | Las exclusiones no eran uniformes entre los escáneres. El extractor de dominio aplicaba únicamente `.gitignore`; el escáner Core no excluía por defecto ambos directorios de datos UA; y `enumerateViaGit` confundía una salida vacía válida con un fallo de Git. |
+| Solución implementada | El extractor de dominio aplica primero reglas `.gitignore` raíz/anidadas (con negaciones, anclaje y `**`) y después `.understandignore` de UA y raíz; un archivo excluido por Git no se reintroduce mediante una negación de `.understandignore`. Core excluye por defecto `.ua/` y `.understand-anything/`; el agente invoca `--exclude-analysis-data`. Una enumeración Git exitosa devuelve `[]` si no hay archivos, y sólo falla a walker cuando Git falla realmente. |
+| Criterios de aceptación | Reglas root/UA y negaciones se aplican al extractor; `**/secrets/**` y reglas anidadas filtran cualquier profundidad; datos UA quedan excluidos por defecto; una lista Git vacía no activa el walker. |
+| Pruebas | Añadidas regresiones Python para `.understandignore` root/UA/legacy, `**/secrets/**` y `.gitignore` anidados profundos; pruebas Core y scan-project para exclusión UA y enumeración Git vacía. Ejecución local pendiente. |
+| Evidencia | Cambios y pruebas de ambos escáneres, Core, agente y plan agrupados en un único commit remoto. UA-VAL-005 permanece intacto. |
+| Estado | Implementación remota incorporada; validación local y revisión QA pendientes. |
+| Revisión QA | Pendiente |
+
+La enumeración Git sigue siendo autoritativa cuando termina correctamente, incluso sin rutas; el walker queda reservado para errores reales o ausencia de Git.

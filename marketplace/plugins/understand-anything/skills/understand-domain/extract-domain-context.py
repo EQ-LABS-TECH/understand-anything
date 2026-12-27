@@ -338,10 +338,64 @@ def is_ignored(
 
 # ── File tree scanner ──────────────────────────────────────────────────────
 
+def parse_understandignore(project_root: Path) -> list[dict[str, Any]]:
+    """Load the UA data-dir and project-root .understandignore rules."""
+    rules: list[dict[str, Any]] = []
+    ua_dir = resolve_ua_dir(project_root)
+    ignore_files = (ua_dir / ".understandignore", project_root / ".understandignore")
+
+    for ignore_file in ignore_files:
+        if not is_safe_file(ignore_file, project_root):
+            continue
+        for raw_line in ignore_file.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = _strip_unescaped_trailing_spaces(raw_line)
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith(r"\\#"):
+                line = line[1:]
+            negated = line.startswith("!") and not line.startswith(r"\\!")
+            if negated:
+                line = line[1:]
+            elif line.startswith(r"\\!"):
+                line = line[1:]
+            anchored = line.startswith("/")
+            if anchored:
+                line = line[1:]
+            directory_only = line.endswith("/")
+            if directory_only:
+                line = line.rstrip("/")
+            if not line:
+                continue
+            try:
+                rules.append({
+                    "base": "",
+                    "negated": negated,
+                    "directory_only": directory_only,
+                    "has_slash": "/" in line or anchored,
+                    "regex": _gitignore_glob_regex(line),
+                    "source": posix_relative_path(ignore_file, project_root),
+                })
+            except re.error as error:
+                print(
+                    f"Warning: skipping invalid understandignore pattern '{raw_line}': {error}",
+                    file=sys.stderr,
+                )
+    return rules
+
+
+def parse_domain_ignore_rules(
+    project_root: Path,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return Git rules separately from user rules to preserve scanner precedence."""
+    return parse_gitignore(project_root), parse_understandignore(project_root)
+
+
 def scan_file_tree(
     root: Path,
     gitignore_patterns: list[dict[str, Any]],
     max_depth: int = MAX_FILE_TREE_DEPTH,
+    *,
+    understandignore_patterns: list[dict[str, Any]] | None = None,
 ) -> list[str]:
     """Return a flat list of relative file paths (source files only)."""
     result: list[str] = []
@@ -367,6 +421,8 @@ def scan_file_tree(
                     continue
                 if is_ignored(rel, gitignore_patterns, is_dir=True):
                     continue
+                if understandignore_patterns and is_ignored(rel, understandignore_patterns, is_dir=True):
+                    continue
                 _walk(entry, depth + 1)
             elif entry.is_file():
                 if file_count >= MAX_FILES_PER_DIR:
@@ -374,6 +430,8 @@ def scan_file_tree(
                 if entry.suffix not in SOURCE_EXTENSIONS:
                     continue
                 if is_ignored(rel, gitignore_patterns, is_dir=False):
+                    continue
+                if understandignore_patterns and is_ignored(rel, understandignore_patterns, is_dir=False):
                     continue
                 result.append(rel)
                 file_count += 1
@@ -590,8 +648,12 @@ def main() -> None:
 
         print(f"Scanning {project_root} ...", file=sys.stderr)
 
-        gitignore_patterns = parse_gitignore(project_root)
-        file_tree = scan_file_tree(project_root, gitignore_patterns)
+        gitignore_patterns, understandignore_patterns = parse_domain_ignore_rules(project_root)
+        file_tree = scan_file_tree(
+            project_root,
+            gitignore_patterns,
+            understandignore_patterns=understandignore_patterns,
+        )
         print(f"  Found {len(file_tree)} source files", file=sys.stderr)
 
         entry_points = detect_entry_points(project_root, file_tree)
