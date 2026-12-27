@@ -298,6 +298,22 @@ class TestMarkdownSemanticExtraction(unittest.TestCase):
             "article:concepts/index",
         )
 
+    def test_raw_source_ids_and_file_paths_use_posix_separators(self) -> None:
+        wiki = self.tmp / "wiki"
+        wiki.mkdir()
+        (wiki / "index.md").write_text("# Wiki\\n\\n## Sources\\n", encoding="utf-8")
+        (wiki / "log.md").write_text("# Log\\n", encoding="utf-8")
+        (wiki / "article.md").write_text("# Article\\n\\nBody.\\n", encoding="utf-8")
+        raw = self.tmp / "raw" / "references" / "security"
+        raw.mkdir(parents=True)
+        (raw / "policy.pdf").write_bytes(b"%PDF")
+        manifest = pkb.parse_wiki(self.tmp)
+        source = next(node for node in manifest["nodes"] if node["type"] == "source")
+        article = next(node for node in manifest["nodes"] if node["type"] == "article")
+        self.assertEqual(source["id"], "source:references/security/policy")
+        self.assertEqual(source["filePath"], "raw/references/security/policy.pdf")
+        self.assertEqual(article["filePath"], "article.md")
+
     def test_posix_relative_path_normalizes_windows_separators(self) -> None:
         self.assertEqual(
             pkb.posix_relative_path(
