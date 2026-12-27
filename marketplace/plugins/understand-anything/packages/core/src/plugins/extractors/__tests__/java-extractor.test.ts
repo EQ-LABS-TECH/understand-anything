@@ -52,10 +52,12 @@ describe("JavaExtractor", () => {
       expect(result.functions).toHaveLength(2);
 
       expect(result.functions[0].name).toBe("getName");
+      expect(result.functions[0].owner).toBe("Foo");
       expect(result.functions[0].params).toEqual(["id"]);
       expect(result.functions[0].returnType).toBe("String");
 
       expect(result.functions[1].name).toBe("process");
+      expect(result.functions[1].owner).toBe("Foo");
       expect(result.functions[1].params).toEqual(["data", "count"]);
       expect(result.functions[1].returnType).toBe("void");
 
@@ -74,6 +76,7 @@ describe("JavaExtractor", () => {
 
       expect(result.functions).toHaveLength(1);
       expect(result.functions[0].name).toBe("Foo");
+      expect(result.functions[0].owner).toBe("Foo");
       expect(result.functions[0].params).toEqual(["name", "value"]);
       expect(result.functions[0].returnType).toBeUndefined();
 
