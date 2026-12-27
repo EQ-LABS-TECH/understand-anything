@@ -55,6 +55,8 @@ const diagnosticPattern = /^(.+?):\d+(?::\d+)? (?:error|warning) \S+/;
 const groupResults = [];
 const filesWithErrors = new Set();
 let totalIncidences = 0;
+let validatedFiles = 0;
+let pendingFiles = 0;
 let failed = false;
 
 for (const [index, args] of batches.entries()) {
@@ -79,7 +81,11 @@ for (const [index, args] of batches.entries()) {
 
   const incidenceCount = [...diagnosticsByFile.values()]
     .reduce((total, diagnostics) => total + diagnostics.length, 0);
-  const groupFailed = Boolean(lint.error) || lint.status !== 0;
+  const completed = !lint.error && lint.status !== null;
+  const groupFailed = !completed || lint.status !== 0;
+
+  if (completed) validatedFiles += args.length;
+  else pendingFiles += args.length;
 
   for (const file of diagnosticsByFile.keys()) filesWithErrors.add(file);
   totalIncidences += incidenceCount;
@@ -88,6 +94,7 @@ for (const [index, args] of batches.entries()) {
   groupResults.push({
     number: index + 1,
     fileCount: args.length,
+    completed,
     diagnosticsByFile,
     incidenceCount,
     failed: groupFailed,
@@ -98,7 +105,9 @@ for (const [index, args] of batches.entries()) {
 
 for (const group of groupResults) {
   console.log(`Grupo ${group.number}/${batches.length}:`);
-  console.log(`  Archivos analizados: ${group.fileCount}`);
+  console.log(`  Archivos seleccionados: ${group.fileCount}`);
+  console.log(`  Archivos validados: ${group.completed ? group.fileCount : 0}`);
+  console.log(`  Archivos pendientes: ${group.completed ? 0 : group.fileCount}`);
   console.log(`  Archivos con incidencias: ${group.diagnosticsByFile.size}`);
   console.log(`  Incidencias: ${group.incidenceCount}`);
   console.log(`  Estado: ${group.failed ? "ERROR" : "OK"}`);
@@ -120,10 +129,12 @@ for (const group of groupResults) {
 }
 
 console.log("TOTAL:");
-console.log(`  Archivos validados: ${files.length}`);
+console.log(`  Archivos seleccionados: ${files.length}`);
+console.log(`  Archivos validados: ${validatedFiles}`);
+console.log(`  Archivos pendientes: ${pendingFiles}`);
 console.log(`  Archivos con incidencias: ${filesWithErrors.size}`);
 console.log(`  Incidencias: ${totalIncidences}`);
-console.log(`  Archivos sin incidencias: ${files.length - filesWithErrors.size}`);
+console.log(`  Archivos validados sin incidencias: ${validatedFiles - filesWithErrors.size}`);
 console.log(`  Estado: ${failed ? "ERROR" : "OK"}`);
 
 if (failed) process.exit(1);
