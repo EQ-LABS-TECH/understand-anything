@@ -597,3 +597,23 @@ La resolución por nombre simple no adivina entre clases homónimas; cuando no h
 | Estado | En validación; implementación remota y prueba incorporada, ejecución local y CI pendientes. |
 | Revisión QA | Pendiente |
 
+
+
+### 6.18. Contención de rutas y rechazo de symlinks en persistencia y vista previa
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-473 |
+| Hallazgos de origen | Sanitización incompleta de rutas externas por comparación textual de prefijos; endpoints de vista previa de Dashboard y Viewer siguen enlaces simbólicos después de validar únicamente la ruta léxica. |
+| Prioridad original | P2 según la clasificación de los apartados de diagnóstico detallado. |
+| Componente | Core packages/core/src/persistence/index.ts; Dashboard packages/dashboard/vite.config.ts; Viewer packages/viewer/bin/viewer.mjs; pruebas de persistencia, middleware y servidor Viewer. |
+| Vigencia | Confirmada en la rama de trabajo: sanitiseFilePaths() y los serializadores del Dashboard/Viewer utilizaban startsWith(projectRoot); readSourceFile() en ambos servidores usaba statSync() y readFileSync() sobre rutas léxicas, siguiendo symlinks que podían sustituir archivos o directorios después de generar el grafo. |
+| Causa raíz | La contención se infería por prefijo textual en lugar de calcularse con path.relative(); la allowlist del grafo se consideraba suficiente sin volver a comprobar la identidad y ubicación real del archivo al servir la vista previa. |
+| Solución implementada | Sustituir comparaciones de prefijo por comprobaciones de descendencia mediante path.relative(); reconocer rutas absolutas Windows al sanitizar grafos portados entre sistemas; reducir rutas externas al basename. En Dashboard y Viewer, resolver la raíz real, inspeccionar con lstatSync() cada componente, verificar realpath dentro de la raíz, abrir el destino con O_NOFOLLOW cuando la plataforma lo soporte y comprobar el descriptor con fstatSync() antes de leer. |
+| Criterios de aceptación | Una ruta externa con prefijo coincidente no se clasifica como interna ni filtra directorios hermanos; rutas Windows absolutas no se publican completas desde hosts POSIX; la vista previa rechaza symlinks en el archivo y en directorios padres, incluso si la ruta figura en el grafo; archivos regulares internos siguen sirviéndose. |
+| Pruebas | Añadidas pruebas Core para directorios hermanos y rutas Windows absolutas; pruebas Dashboard para sanitización del grafo y symlinks de archivo/directorio; pruebas end-to-end Viewer para los mismos escenarios. Ejecución local pendiente de sincronización. |
+| Evidencia | Commits remotos: 1f879297715e2ff7b86208fa5450de86632bc57a (sanitización Core), de5fafdb9ba0b536de9693f030069678defae237 (prueba Core), df193819ab5ee657862f081a63887c32411015be (Dashboard), 42dde5d317180a5f652bc65cacda714e3ad46d4c (pruebas Dashboard), 6cf13442ea51cb210ddc8feede3490cba375ea6d (Viewer), 8b7e68b96f1c1dc6c64ca024f26f155b5ad4efba, 63686969350de0ab8626c3a0c700c8c224ba808a y 80b353679fc7446157433bd0413ebcf18a39f9ce (pruebas Viewer). |
+| Estado | En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
+| Revisión QA | Pendiente |
+
+La validación por realpath, lstatSync() y descriptor reduce la exposición a sustituciones mediante symlinks. Node.js no ofrece una operación portable equivalente a openat() con descriptores de directorio para eliminar todas las carreras entre la inspección de componentes y la apertura; QA debe revisar esta limitación y el comportamiento de O_NOFOLLOW por plataforma. No se declara UA-REM-473 validada hasta completar las pruebas locales, CI y revisión independiente.
