@@ -234,6 +234,25 @@ El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquete
 La corrección está incorporada en la rama de trabajo y la suite completa de Core pasó en la ejecución local documentada. La validación CI y la revisión independiente de QA siguen pendientes; por tanto, la remediación no se declara `Validado` ni cerrada.
 
 
+### 6.17. Invocación nativa de pnpm y contabilización de Markdownlint en Windows (#139)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-139 |
+| Hallazgo de origen | #139 — el validador Markdown no distingue entre el script JavaScript de pnpm y el ejecutable nativo `pnpm.exe` en Windows; además, informa como validados archivos cuyo proceso no llegó a iniciarse. |
+| Prioridad original | P2. |
+| Componente | `scripts/lib/node-script-invocation.mjs`, `scripts/lint-markdown.mjs` y `infrastructure/test-harness/lint-markdown-invocation.test.mjs`. |
+| Vigencia | Reproducido en Windows: `npm_execpath` apuntaba a `pnpm.exe`, pero el helper construía `node.exe pnpm.exe ...`; Node devolvía `ERR_UNKNOWN_FILE_EXTENSION`. El resumen global contabilizaba todos los archivos seleccionados como validados aunque los tres procesos fallaran al arrancar. |
+| Causa raíz | El helper trataba cualquier ruta de `npm_execpath` como un script JavaScript. El resumen no distinguía entre selección, ejecución completada y fallo de lanzamiento. |
+| Solución implementada | Invocar rutas terminadas en `.exe` directamente con argumentos separados y `shell: false`; continuar ejecutando scripts `.cjs`/JavaScript mediante `process.execPath`. El resumen por grupo y global separa archivos seleccionados, validados y pendientes; un fallo de lanzamiento o proceso interrumpido no cuenta archivos como validados. |
+| Criterios de aceptación | `pnpm.exe` se ejecuta directamente; `pnpm.cjs` sigue ejecutándose mediante Node; rutas con espacios conservan sus límites de argumento; si un grupo no completa la ejecución, sus archivos aparecen como pendientes y no como validados; un lint completado con incidencias sigue contando como validado y devuelve estado de error. |
+| Pruebas | Pruebas unitarias de construcción de invocación para `pnpm.cjs` y `pnpm.exe`; ejecución local de las pruebas y del validador Markdown pendiente tras sincronizar. |
+| Evidencia | Implementación y pruebas incorporadas en esta rama. La ejecución Windows que motivó el cambio informó `ERR_UNKNOWN_FILE_EXTENSION` para `pnpm.exe`; los tres grupos terminaron con error y el informe anterior mostró cero incidencias y todos los archivos como validados, por lo que esa ejecución no constituye validación Markdown. |
+| Estado | En validación; corrección remota incorporada, pruebas locales y ejecución completa del validador pendientes. |
+| Revisión QA | Pendiente |
+
+El contador de archivos validados representa procesos de lint completados, aunque el resultado contenga incidencias. Los archivos de grupos cuyo proceso no pudo arrancar o terminó interrumpido se contabilizan como pendientes. No se declara UA-REM-139 validada hasta completar pruebas locales, CI y revisión independiente.
+
 ## 7. Estrategia de pruebas
 
 La selección de pruebas depende del tipo de cambio y del riesgo que introduce.
