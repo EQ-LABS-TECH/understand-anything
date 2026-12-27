@@ -163,11 +163,61 @@ export class GraphBuilder {
       const candidates = declarationIds.get(qualifiedName);
       return candidates?.length === 1 ? candidates[0] : undefined;
     };
+
+    // Preserve the historical compact ID for unique names. When a file has
+    // homonymous declarations, include their lexical owner/signature/range so
+    // one declaration cannot silently replace another in nodeIds.
+    const fallbackFunctionCounts = new Map<string, number>();
+    for (const fn of analysis.functions) {
+      if (!fn.qualifiedName) {
+        fallbackFunctionCounts.set(fn.name, (fallbackFunctionCounts.get(fn.name) ?? 0) + 1);
+      }
+    }
+    const fallbackFunctionIds = new WeakMap<object, string>();
+    const fallbackFunctionOccurrences = new Map<string, number>();
+    for (const fn of analysis.functions) {
+      if (fn.qualifiedName || (fallbackFunctionCounts.get(fn.name) ?? 0) < 2) continue;
+      const identity = [
+        fn.owner ?? "file",
+        fn.name,
+        fn.params.join(","),
+        `${fn.lineRange[0]}-${fn.lineRange[1]}`,
+      ].join(":");
+      const occurrence = (fallbackFunctionOccurrences.get(identity) ?? 0) + 1;
+      fallbackFunctionOccurrences.set(identity, occurrence);
+      fallbackFunctionIds.set(
+        fn,
+        `function:${filePath}:${identity}${occurrence > 1 ? `:${occurrence}` : ""}`,
+      );
+    }
+
+    const fallbackClassCounts = new Map<string, number>();
+    for (const cls of analysis.classes) {
+      if (!cls.qualifiedName) {
+        fallbackClassCounts.set(cls.name, (fallbackClassCounts.get(cls.name) ?? 0) + 1);
+      }
+    }
+    const fallbackClassIds = new WeakMap<object, string>();
+    const fallbackClassOccurrences = new Map<string, number>();
+    for (const cls of analysis.classes) {
+      if (cls.qualifiedName || (fallbackClassCounts.get(cls.name) ?? 0) < 2) continue;
+      const identity = [
+        cls.parentQualifiedName ?? "file",
+        cls.name,
+        `${cls.lineRange[0]}-${cls.lineRange[1]}`,
+      ].join(":");
+      const occurrence = (fallbackClassOccurrences.get(identity) ?? 0) + 1;
+      fallbackClassOccurrences.set(identity, occurrence);
+      fallbackClassIds.set(
+        cls,
+        `class:${filePath}:${identity}${occurrence > 1 ? `:${occurrence}` : ""}`,
+      );
+    }
     // Create function nodes with qualified identities when available.
     for (const fn of analysis.functions) {
       const funcId = fn.qualifiedName
         ? `function:${filePath}:${fn.qualifiedName}`
-        : `function:${filePath}:${fn.name}`;
+        : fallbackFunctionIds.get(fn) ?? `function:${filePath}:${fn.name}`;
 
       if (this.nodeIds.has(funcId)) {
         console.warn(`[GraphBuilder] Duplicate node ID "${funcId}" — skipping`);
@@ -206,7 +256,7 @@ export class GraphBuilder {
     for (const cls of analysis.classes) {
       const classId = cls.qualifiedName
         ? `class:${filePath}:${cls.qualifiedName}`
-        : `class:${filePath}:${cls.name}`;
+        : fallbackClassIds.get(cls) ?? `class:${filePath}:${cls.name}`;
 
       if (this.nodeIds.has(classId)) {
         console.warn(`[GraphBuilder] Duplicate node ID "${classId}" — skipping`);
