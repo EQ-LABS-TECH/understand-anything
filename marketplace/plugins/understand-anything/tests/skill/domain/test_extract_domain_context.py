@@ -93,7 +93,7 @@ class TestPortablePathSerialization(unittest.TestCase):
     def test_gitignore_supports_negation_component_boundaries_and_anchoring(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="ua-domain-ignore-")).resolve()
         try:
-            (root / ".gitignore").write_text(r"foo\ " + "\n", encoding="utf-8")
+            (root / ".gitignore").write_text(
                 "*.generated.ts\n!important.generated.ts\nbuild/\n/root-only.ts\n",
                 encoding="utf-8",
             )
@@ -118,7 +118,7 @@ class TestPortablePathSerialization(unittest.TestCase):
     def test_gitignore_preserves_escaped_trailing_spaces(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="ua-domain-escaped-space-")).resolve()
         try:
-            (root / ".gitignore").write_text(r"foo\\ " + "\\n", encoding="utf-8")
+            (root / ".gitignore").write_text(r"foo\ " + "\n", encoding="utf-8")
             (root / "foo ").write_text("", encoding="utf-8")
             (root / "foo").write_text("", encoding="utf-8")
             paths = edc.scan_file_tree(root, edc.parse_gitignore(root))
