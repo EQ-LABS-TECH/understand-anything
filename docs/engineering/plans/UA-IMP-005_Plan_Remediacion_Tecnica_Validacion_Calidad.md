@@ -338,3 +338,23 @@ La auditoría solo se reabre mediante autorización explícita y evidencia que j
 | Revisión QA | Pendiente |
 
 No se modifican los lockfiles ni UA-VAL-005. La evidencia local y el cotejo remoto no reproducen la brecha descrita en el hallazgo: los importers y las dependencias directas están registrados y las instalaciones congeladas pasan sin alterar los archivos. La revisión QA independiente sigue pendiente antes del cierre formal de UA-REM-410.
+
+
+### 6.4. Validación de metadatos de nombres cualificados (#471)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-471 |
+| Hallazgo de origen | #471 — los metadatos opcionales `qualifiedName` y `parentQualifiedName` no se validan de forma consistente en los contratos de nodos de grafo y resultados de extracción estructural |
+| Prioridad original | P2 |
+| Componente | Core: `packages/core/src/schema.ts` y `packages/core/src/__tests__/schema.test.ts`; Skill: `skills/understand/extract-structure-result.mjs` y `tests/skill/understand/test_extract_structure_outcomes.test.mjs` |
+| Vigencia | Confirmado antes de la corrección: el esquema de nodos no declaraba ambos campos y los validadores de funciones y clases del Skill no rechazaban valores de tipo incorrecto. |
+| Causa raíz | Los contratos Zod y la validación manual del resultado de extracción no aplicaban el mismo contrato de tipo a los dos metadatos opcionales. |
+| Solución implementada | Se declararon ambos campos como cadenas opcionales en `GraphNodeSchema`; se añadieron pruebas de aceptación y rechazo de tipos inválidos; se incorporó la validación de ambos campos en las estructuras `functions` y `classes` del Skill y sus pruebas negativas correspondientes. |
+| Criterios de aceptación | Aceptar y preservar cadenas válidas; aceptar la ausencia de campos opcionales; rechazar valores no string para ambos campos en el esquema de grafo y en resultados de funciones y clases. |
+| Pruebas | `pnpm --dir marketplace/plugins/understand-anything test`; incluye Core, Dashboard, Viewer, MCP y pruebas del plugin/Skill. Build: `pnpm --dir marketplace/plugins/understand-anything build`. Comprobación adicional: `git diff --check`. |
+| Evidencia | Cambios remotos sincronizados mediante `git pull --ff-only origin docs/ua-val-005-documentary-findings`; avance de `d7dd6029` a `dff7e63a`. En la ejecución local: Core 1.103 aprobados y 1 omitido; Dashboard 311 aprobados; Viewer 12 aprobados; MCP 18 aprobados; plugin/Skill 636 aprobados y 11 omitidos. Total: 2.080 aprobados, 12 omitidos y 0 fallidos. Build de paquetes y compilación TypeScript completadas correctamente. `git diff --check` terminó sin salida de error; `git status --short` mostró únicamente los tres archivos no rastreados preexistentes preservados: `.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`. Se observaron advertencias no bloqueantes de Vite (`__dirname`, importación sin extensión, chunk ELK superior a 500 kB y directiva `use no memo`). |
+| Estado | En validación; pruebas y build locales superadas, revisión QA independiente pendiente. |
+| Revisión QA | Pendiente |
+
+La evidencia acredita la validación técnica local de la implementación, pero no sustituye la revisión independiente de QA ni la validación CI. UA-REM-471 no se declara `Validado` ni cerrada hasta completar ambas revisiones.
