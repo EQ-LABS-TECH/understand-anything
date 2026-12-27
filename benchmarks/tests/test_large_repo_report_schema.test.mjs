@@ -173,6 +173,46 @@ function validReport() {
   };
 }
 
+const schemaBaseUrl = 'https://raw.githubusercontent.com/EQ-LABS-TECH/understand-anything/main/docs/benchmarks';
+
+describe('large repository report schema URLs', () => {
+  it.each([
+    ['large-repo-report-1.0.0.schema.json', '1.0.0'],
+    ['large-repo-report-1.1.0.schema.json', '1.1.0'],
+  ])('keeps %s canonical and internally consistent', (fileName, version) => {
+    const url = `${schemaBaseUrl}/${fileName}`;
+    const currentSchema = JSON.parse(
+      readFileSync(resolve(__dirname, '../../docs/benchmarks', fileName), 'utf-8'),
+    );
+
+    expect(currentSchema.$id).toBe(url);
+    expect(currentSchema.properties.schemaUrl.const).toBe(url);
+    expect(currentSchema.properties.schemaVersion.const).toBe(version);
+  });
+
+  it('keeps the historical sample linked to schema version 1.0.0', () => {
+    const sample = JSON.parse(
+      readFileSync(
+        resolve(__dirname, '../../docs/benchmarks/samples/understand-anything-pr587-full-sample.json'),
+        'utf-8',
+      ),
+    );
+
+    expect(sample.schemaVersion).toBe('1.0.0');
+    expect(sample.schemaUrl).toBe(
+      `${schemaBaseUrl}/large-repo-report-1.0.0.schema.json`,
+    );
+  });
+
+  it('publishes the current producer URL as schema version 1.1.0', async () => {
+    const benchmark = await import('../../scripts/lib/large-repo-benchmark.mjs');
+    expect(benchmark.REPORT_SCHEMA_VERSION).toBe('1.1.0');
+    expect(benchmark.REPORT_SCHEMA_URL).toBe(
+      `${schemaBaseUrl}/large-repo-report-1.1.0.schema.json`,
+    );
+  });
+});
+
 describe('large repository report schema 1.0.0', () => {
   it('accepts a complete ok report and a derived valid degraded report', () => {
     const ok = validReport();

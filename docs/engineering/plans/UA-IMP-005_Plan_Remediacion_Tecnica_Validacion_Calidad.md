@@ -867,3 +867,22 @@ La actualización de UA-IMP-001 no declara conformes sus criterios de aceptació
 | Revisión QA | Pendiente |
 
 Los límites de uso permanecen documentados como bloqueos externos, sin atribuirlos a incompatibilidades del plugin. La corrección de la matriz no altera los resultados técnicos de ninguna plataforma.
+
+
+### 6.32. URL canónica del esquema de benchmark (#478)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-478 |
+| Hallazgo de origen | #478 — el productor y los esquemas de benchmark publicaban una URL de esquema perteneciente a un repositorio ajeno. |
+| Prioridad original | P2. |
+| Componente | `scripts/lib/large-repo-benchmark.mjs`; esquemas `docs/benchmarks/large-repo-report-1.0.0.schema.json` y `large-repo-report-1.1.0.schema.json`; muestra `docs/benchmarks/samples/understand-anything-pr587-full-sample.json`; prueba `benchmarks/tests/test_large_repo_report_schema.test.mjs`. |
+| Causa raíz | El identificador y la constante de publicación conservaron el propietario y repositorio anteriores después de la migración de la fuente de verdad. |
+| Solución implementada | Se actualizó `REPORT_SCHEMA_URL`, los campos `$id` y `properties.schemaUrl.const` de ambas versiones y `schemaUrl` de la muestra histórica a `EQ-LABS-TECH/understand-anything`, conservando sus versiones. Se añadieron pruebas de consistencia entre productor, esquemas y muestra. |
+| Criterios de aceptación | El productor 1.1.0 apunta al esquema canónico 1.1.0; cada esquema tiene `$id` y `schemaUrl` idénticos; la muestra 1.0.0 referencia el esquema 1.0.0; ninguna referencia de estos artefactos apunta al repositorio anterior. |
+| Pruebas | Añadidas pruebas Vitest para ambas versiones, la muestra histórica y la constante exportada del productor. Ejecución local pendiente. |
+| Evidencia | Actualización de productor, esquemas, muestra y regresión automatizada incorporadas en un único commit remoto. |
+| Estado | Implementación y pruebas incorporadas en remoto; ejecución local, CI y QA independiente pendientes. |
+| Revisión QA | Pendiente |
+
+La muestra histórica conserva el contrato 1.0.0 y los informes nuevos continúan utilizando 1.1.0. El cambio corrige la procedencia de las referencias sin alterar la estructura ni la semántica de los esquemas.
