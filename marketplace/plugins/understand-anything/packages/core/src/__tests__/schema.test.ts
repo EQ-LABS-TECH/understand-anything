@@ -907,6 +907,12 @@ describe("kind-aware alias normalization", () => {
     expect(res.data!.kind).toBe("design");
     expect(res.data!.nodes.find((n) => n.id === "page:1:0")!.type).toBe("page");
     expect(res.data!.edges.find((x) => x.source === "instance:5:6")!.type).toBe("instance_of");
+
+    const roundTrip = validateGraph(res.data);
+    expect(roundTrip.success).toBe(true);
+    expect(roundTrip.data!.kind).toBe("design");
+    expect(roundTrip.data!.nodes.find((n) => n.id === "page:1:0")!.type).toBe("page");
+    expect(roundTrip.data!.edges.find((x) => x.source === "instance:5:6")!.type).toBe("instance_of");
   });
 
   it('applies design aliases (styled_by → uses_token) only to design graphs', () => {
