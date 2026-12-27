@@ -393,7 +393,7 @@ La prueba negativa cubre el rechazo previo a la publicación y la preservación 
 | Solución implementada | Añadir validación de rutas regulares sin componentes simbólicos y exigir que el destino resuelto permanezca dentro de la raíz autorizada. Aplicarla a metadatos y `.gitignore` del extractor de dominio, y a la detección de formato, index/log, mapa de nombres, IDs/artículos y fuentes raw del parser de conocimiento. |
 | Criterios de aceptación | No leer ni indexar archivos enlazados fuera del proyecto/wiki; no seguir directorios wiki/raw enlazados fuera de la raíz; conservar la lectura de archivos regulares internos; mantener el comportamiento de detección y parseo para wikis válidas. |
 | Pruebas | Pruebas negativas con README y `.gitignore` enlazados a archivos externos; artículos Markdown y archivos raw enlazados fuera de la raíz; directorio `wiki` enlazado externamente; regresión positiva para metadatos y artículos regulares. La ejecución local queda pendiente de sincronización del bloque. |
-| Evidencia | Cambios de código y pruebas agrupados en un único commit remoto de este bloque. Pendiente de sincronización remoto → local y ejecución de pruebas Python. |
+| Evidencia | Cambios incorporados en el commit inicial `632579b42e4b6e06f2364d959c5a1a9108544286` y un commit de ajuste para completar el filtro del bucle de artículos y corregir los fixtures de symlinks. Pendiente de sincronización remoto → local y ejecución de pruebas Python. |
 | Estado | En validación; implementación y pruebas incorporadas, ejecución local pendiente. |
 | Revisión QA | Pendiente |
 

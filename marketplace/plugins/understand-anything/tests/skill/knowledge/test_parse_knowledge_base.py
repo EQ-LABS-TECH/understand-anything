@@ -199,11 +199,11 @@ class TestSymlinkBoundaries(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="ua-pkb-symlink-"))
         self.wiki = self.tmp / "wiki"
         self.wiki.mkdir()
-        (self.wiki / "index.md").write_text("# Wiki\\n\\n## Articles\\n", encoding="utf-8")
-        (self.wiki / "log.md").write_text("# Log\\n", encoding="utf-8")
-        (self.wiki / "normal.md").write_text("# Normal\\n\\nAllowed article.\\n", encoding="utf-8")
+        (self.wiki / "index.md").write_text("# Wiki\n\n## Articles\n", encoding="utf-8")
+        (self.wiki / "log.md").write_text("# Log\n", encoding="utf-8")
+        (self.wiki / "normal.md").write_text("# Normal\n\nAllowed article.\n", encoding="utf-8")
         self.external = self.tmp.parent / f"{self.tmp.name}-external.md"
-        self.external.write_text("# Secret\\n\\nExternal content.\\n", encoding="utf-8")
+        self.external.write_text("# Secret\n\nExternal content.\n", encoding="utf-8")
 
     def tearDown(self) -> None:
         shutil.rmtree(self.tmp, ignore_errors=True)
@@ -235,10 +235,10 @@ class TestSymlinkBoundaries(unittest.TestCase):
         external_dir = self.tmp.parent / f"{self.tmp.name}-external-wiki"
         external_dir.mkdir()
         try:
-            (external_dir / "index.md").write_text("# External\\n", encoding="utf-8")
-            (external_dir / "one.md").write_text("# One\\n", encoding="utf-8")
-            (external_dir / "two.md").write_text("# Two\\n", encoding="utf-8")
-            (self.tmp / "wiki").rmdir()
+            (external_dir / "index.md").write_text("# External\n", encoding="utf-8")
+            (external_dir / "one.md").write_text("# One\n", encoding="utf-8")
+            (external_dir / "two.md").write_text("# Two\n", encoding="utf-8")
+            shutil.rmtree(self.wiki)
             self._symlink_or_skip(external_dir, self.tmp / "wiki")
             self.assertFalse(pkb.detect_format(self.tmp)["detected"])
         finally:

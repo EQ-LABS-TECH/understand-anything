@@ -402,6 +402,8 @@ def parse_wiki(root: Path) -> dict:
     stats = {"articles": 0, "sources": 0, "topics": 0, "wikilinks": 0, "unresolved": 0}
 
     for md_file in sorted(wiki_root.rglob("*.md")):
+        if not is_safe_path(md_file, wiki_root):
+            continue
         rel = md_file.relative_to(wiki_root)
         stem = rel.with_suffix("").as_posix()
         basename = md_file.stem
