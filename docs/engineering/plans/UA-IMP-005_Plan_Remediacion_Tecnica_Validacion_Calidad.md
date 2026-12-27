@@ -543,3 +543,38 @@ El ID compacto de una declaración sin colisiones se mantiene sin cambios; solo 
 | Revisión QA | Pendiente |
 
 La resolución por nombre simple no adivina entre clases homónimas; cuando no hay un único propietario, la arista permanece conectada al archivo. No se declara UA-REM-136 validada hasta completar las pruebas locales, CI y revisión independiente.
+
+### 6.15. Ejecución segura de comandos del staging de release en Windows (#138)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-138 |
+| Hallazgo de origen | #138 — el wrapper de release permite inyección de comandos en Windows mediante argumentos entrecomillados. |
+| Prioridad original | P2. |
+| Componente | \`scripts/release/run-command.mjs\`, \`run-command.test.mjs\`, \`stage-packages.mjs\` y nuevo \`semver.mjs\` con pruebas. |
+| Vigencia | Confirmada en el tip remoto previo al bloque: el wrapper concatenaba argumentos en una cadena para \`cmd.exe\`, activaba \`shell: true\` y escapaba comillas con barras inversas; el staging interpolaba \`manifest.version\` en el argumento de \`npm view\` sin validación SemVer estricta. |
+| Causa raíz | La ejecución de shims Windows dependía de quoting manual de \`cmd.exe\`, que no neutraliza de forma fiable comillas ni metacaracteres; los metadatos de versión se incorporaban al comando sin validar su gramática. |
+| Solución implementada | Eliminar el shell: ejecutar los CLIs JavaScript de pnpm y npm mediante \`process.execPath\` y pasar cada argumento como elemento independiente; resolver el CLI de pnpm desde \`npm_execpath\` y el CLI de npm junto a Node.js; rechazar si no se puede resolver el ejecutable. Añadir validación SemVer estricta antes de usar la versión del manifiesto en el staging. |
+| Criterios de aceptación | Ningún comando usa \`shell: true\`; comillas, ampersand, pipe, redirecciones, expansión de variables y espacios llegan como argumentos literales; rutas de CLI no resolubles fallan de forma explícita; versiones inválidas se rechazan antes de invocar \`npm view\` o empaquetar. |
+| Pruebas | Pruebas de invocación Windows sin shell para pnpm/npm, argumentos adversariales, resolución ausente de CLI y versiones SemVer válidas/invalidas. Pendiente ejecución local. |
+| Evidencia | Implementación y pruebas incorporadas en commits remotos de la rama; ejecución local pendiente. |
+| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Revisión QA | Pendiente |
+
+### 6.16. Ejecución de pnpm.cjs mediante Node en el validador Markdown de Windows (#139)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-139 |
+| Hallazgo de origen | #139 — el validador Markdown intenta ejecutar directamente el archivo \`pnpm.cjs\` en Windows. |
+| Prioridad original | P2. |
+| Componente | \`scripts/lint-markdown.mjs\`, nuevo \`scripts/lib/node-script-invocation.mjs\`, prueba \`infrastructure/test-harness/lint-markdown-invocation.test.mjs\` y workflow CI existente. |
+| Vigencia | Confirmada en el tip remoto previo al bloque: \`npm_execpath\` se pasaba directamente a \`spawnSync\` como ejecutable, aunque en Windows apunta a un script JavaScript que no puede iniciarse directamente con shell desactivado. |
+| Causa raíz | El validador confundía la ruta al script CLI de pnpm con la ruta de un ejecutable nativo de Windows. |
+| Solución implementada | Invocar \`process.execPath\` con \`npm_execpath\` como primer argumento y el resto de argumentos separados; encapsular la construcción de la invocación en un helper probado; mantener \`shell: false\` y la propagación del código de salida. |
+| Criterios de aceptación | En Windows, Node inicia \`pnpm.cjs\` directamente; rutas con espacios se mantienen como un solo argumento; los argumentos del comando no se interpretan por un shell; el estado de salida de markdownlint sigue determinando el resultado del validador. |
+| Pruebas | Prueba unitaria de construcción de invocación con ruta Windows que contiene espacios y argumentos separados. La matriz CI existente incluye Windows y ejecuta \`pnpm lint:md\`; su ejecución queda pendiente. |
+| Evidencia | Implementación y prueba incorporadas en commits remotos de la rama; ejecución local pendiente. |
+| Estado | En validación; implementación remota y prueba incorporada, ejecución local y CI pendientes. |
+| Revisión QA | Pendiente |
+
