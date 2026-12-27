@@ -47,6 +47,7 @@ function writeGeneration(id: string, commitSha: string, summary: string, complet
     requestedRef: "main",
     commitSha,
     analyzerVersion: "0.1.0",
+    analyzerCommitSha: "a".repeat(40),
     schemaVersion: "1.0.0",
     trigger: "manual",
     mode: "full",
@@ -140,6 +141,7 @@ describe("Dashboard graph generation endpoints", () => {
         repository: string;
         requestedRef: string;
         analyzerVersion: string;
+        analyzerCommitSha: string;
         schemaVersion: string;
         trigger: string;
         mode: string;

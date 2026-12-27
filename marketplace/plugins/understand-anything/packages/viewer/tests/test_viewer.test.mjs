@@ -51,6 +51,7 @@ function writeGeneration(root, generationId, graph, completedAt) {
     requestedRef: "main",
     commitSha: graph.project.gitCommitHash,
     analyzerVersion: "0.1.0",
+    analyzerCommitSha: "a".repeat(40),
     schemaVersion: graph.version,
     trigger: "manual",
     mode: "full",

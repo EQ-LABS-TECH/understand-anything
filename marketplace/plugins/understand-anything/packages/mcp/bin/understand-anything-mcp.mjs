@@ -549,7 +549,7 @@ server.registerTool(
           `- Ref: ${item.requestedRef}`,
           `- Commit: ${item.commitSha}`,
           `- Completed: ${item.completedAt}`,
-          `- Analyzer: ${item.analyzerVersion}; schema: ${item.schemaVersion}`,
+          `- Analyzer: ${item.analyzerVersion} (${item.analyzerCommitSha?.slice(0, 7) ?? "legacy"}); schema: ${item.schemaVersion}`,
           `- Graph: ${item.nodeCount} nodes, ${item.edgeCount} edges`,
         ].join("\n")),
       ].join("\n\n"));
@@ -663,7 +663,7 @@ server.registerTool(
           `- Ref: ${item.requestedRef}`,
           `- Commit: ${item.commitSha}`,
           `- Completed: ${item.completedAt}`,
-          `- Analyzer: ${item.analyzerVersion}; schema: ${item.schemaVersion}`,
+          `- Analyzer: ${item.analyzerVersion} (${item.analyzerCommitSha?.slice(0, 7) ?? "legacy"}); schema: ${item.schemaVersion}`,
           `- Graph: ${item.nodeCount} nodes, ${item.edgeCount} edges`,
         ].join("\n")),
       ].join("\n\n"));

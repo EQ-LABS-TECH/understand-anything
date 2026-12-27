@@ -24,11 +24,11 @@ jobs:
        github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.sha }}
-      - uses: pnpm/action-setup@v6.1.1
-      - uses: actions/setup-node@v7.2.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
@@ -46,7 +46,7 @@ jobs:
         working-directory: marketplace/plugins/understand-anything
         run: pnpm --filter @understand-anything/core build
       - name: Checkout graph storage
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}
           path: graph-storage
@@ -117,7 +117,7 @@ jobs:
         run: |
           mkdir -p homepage/dist/demo
           cp -a marketplace/plugins/understand-anything/packages/dashboard/dist/. homepage/dist/demo/
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: homepage/dist
   deploy:
@@ -128,4 +128,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

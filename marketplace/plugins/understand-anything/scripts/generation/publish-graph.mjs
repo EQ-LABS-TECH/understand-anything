@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve, basename, dirname, join } from "node:path";
 import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { publishGeneration, pruneGenerations, loadLatestGeneration } from "@understand-anything/core";
 
 function git(args, cwd) {
@@ -34,6 +35,8 @@ function repositoryIdentity(projectRoot) {
   }
   return "local:" + basename(projectRoot);
 }
+const analyzerRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../../");
+const analyzerCommitSha = process.env.UA_ANALYZER_COMMIT_SHA || git(["rev-parse", "HEAD"], analyzerRoot);
 const projectRoot = resolve(process.env.UA_PROJECT_ROOT ?? process.env.GITHUB_WORKSPACE ?? process.cwd());
 const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowledge-graph.json");
 const graph = JSON.parse(await readFile(graphPath, "utf8"));
@@ -55,6 +58,7 @@ const manifest = publishGeneration(projectRoot, graph, {
   requestedRef: requestedRef || "HEAD",
   commitSha: commitSha || graph.project.gitCommitHash,
   analyzerVersion: process.env.UA_ANALYZER_VERSION ?? packageJson.version,
+  analyzerCommitSha,
   schemaVersion: process.env.UA_SCHEMA_VERSION ?? graph.version,
   trigger,
   mode: process.env.UA_ANALYSIS_MODE === "incremental" ? "incremental" : "full",

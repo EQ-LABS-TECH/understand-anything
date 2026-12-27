@@ -301,6 +301,7 @@ export async function readGraphFreshness() {
 }
 
 const GENERATION_ID_PATTERN = /^[0-9TZ-]+-[a-f0-9]{12}$/;
+const ANALYZER_COMMIT_SHA_PATTERN = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i;
 
 function stableGenerationJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableGenerationJson).join(",")}]`;
@@ -324,7 +325,9 @@ function readGeneration(graphDir: string, generationId: string) {
   const graphText = fs.readFileSync(graphPath, "utf8");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   const checksum = crypto.createHash("sha256").update(graphText).digest("hex");
-  if (manifest.generationId !== generationId || manifest.graphSha256 !== checksum) {
+  if (manifest.generationId !== generationId || manifest.graphSha256 !== checksum
+    || (manifest.analyzerCommitSha !== undefined
+      && !ANALYZER_COMMIT_SHA_PATTERN.test(manifest.analyzerCommitSha))) {
     throw Object.assign(new Error("Generation checksum or manifest mismatch"), { statusCode: 409 });
   }
   return JSON.parse(graphText) as {
@@ -349,7 +352,9 @@ function readGenerationHistory() {
       const manifestPath = path.join(historyDir, entry.name, "manifest.json");
       if (!fs.existsSync(manifestPath)) return null;
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-      return manifest.generationId === entry.name && manifest.status === "success" ? manifest : null;
+      return manifest.generationId === entry.name && manifest.status === "success"
+        && (manifest.analyzerCommitSha === undefined
+          || ANALYZER_COMMIT_SHA_PATTERN.test(manifest.analyzerCommitSha)) ? manifest : null;
     })
     .filter(Boolean)
     .sort((a, b) => b.completedAt.localeCompare(a.completedAt));

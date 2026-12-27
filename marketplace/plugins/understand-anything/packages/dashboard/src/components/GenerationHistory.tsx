@@ -7,6 +7,7 @@ interface GenerationManifest {
   commitSha: string;
   completedAt: string;
   analyzerVersion: string;
+  analyzerCommitSha?: string;
   schemaVersion: string;
   trigger: string;
   mode: string;
@@ -90,7 +91,7 @@ export default function GenerationHistory({ accessToken }: { accessToken: string
                 {label(item)} · {item.nodeCount} nodes · {item.edgeCount} edges
               </div>
               <div className="text-text-muted truncate">
-                Analyzer {item.analyzerVersion} · schema {item.schemaVersion} · {item.trigger}/{item.mode}
+                Analyzer {item.analyzerVersion} ({item.analyzerCommitSha?.slice(0, 7) ?? "legacy"}) · schema {item.schemaVersion} · {item.trigger}/{item.mode}
               </div>
             </div>
             <span className="text-text-muted font-mono shrink-0">

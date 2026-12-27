@@ -47,6 +47,7 @@ describe("graph generations", () => {
       requestedRef: "refs/heads/main",
       commitSha,
       analyzerVersion: "0.1.0",
+      analyzerCommitSha: "a".repeat(40),
       schemaVersion: "1.0.0",
       trigger: "manual" as const,
       mode: "full" as const,
@@ -61,6 +62,13 @@ describe("graph generations", () => {
   });
 
   afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  it("rejects an abbreviated analyzer commit SHA", () => {
+    expect(() => publishGeneration(root, graph("commit-1"), {
+      ...provenance("commit-1"),
+      analyzerCommitSha: "abc123",
+    })).toThrow(/full Git commit SHA/);
+  });
 
   it("publishes immutable generations and advances latest only after verification", () => {
     const first = publishGeneration(root, graph("commit-1"), provenance("commit-1"));

@@ -41,6 +41,7 @@ const manifest: GenerationManifest = {
   requestedRef: "main",
   commitSha: "abc123",
   analyzerVersion: "0.1.0",
+  analyzerCommitSha: "a".repeat(40),
   schemaVersion: "1.0.0",
   trigger: "push",
   mode: "full",

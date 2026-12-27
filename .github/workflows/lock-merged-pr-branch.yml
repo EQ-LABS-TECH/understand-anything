@@ -21,6 +21,11 @@ jobs:
       github.event.pull_request.head.ref != 'main'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout trusted branch protection helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
       - name: Lock merged branch
         env:
           BRANCH_LOCK_TOKEN: ${{ secrets.BRANCH_LOCK_TOKEN }}
@@ -65,67 +70,9 @@ jobs:
           PROTECTION_STATUS="$(curl --silent --show-error --output "${PROTECTION_FILE}" --write-out '%{http_code}' "${HEADERS[@]}" "${API_ROOT}/branches/${ENCODED_BRANCH}/protection")"
 
           if [ "${PROTECTION_STATUS}" = "200" ]; then
-            jq '
-              . as $p
-              | {
-                  required_status_checks: (
-                    if $p.required_status_checks == null then null
-                    else {
-                      strict: ($p.required_status_checks.strict // false),
-                      contexts: ($p.required_status_checks.contexts // []),
-                      checks: ($p.required_status_checks.checks // [])
-                    } end
-                  ),
-                  enforce_admins: ($p.enforce_admins.enabled // false),
-                  required_pull_request_reviews: (
-                    if $p.required_pull_request_reviews == null then null
-                    else {
-                      dismissal_restrictions: {
-                        users: [($p.required_pull_request_reviews.dismissal_restrictions.users // [])[] | .login],
-                        teams: [($p.required_pull_request_reviews.dismissal_restrictions.teams // [])[] | .slug]
-                      },
-                      dismiss_stale_reviews: ($p.required_pull_request_reviews.dismiss_stale_reviews // false),
-                      require_code_owner_reviews: ($p.required_pull_request_reviews.require_code_owner_reviews // false),
-                      required_approving_review_count: ($p.required_pull_request_reviews.required_approving_review_count // 0),
-                      require_last_push_approval: ($p.required_pull_request_reviews.require_last_push_approval // false),
-                      bypass_pull_request_allowances: {
-                        users: [($p.required_pull_request_reviews.bypass_pull_request_allowances.users // [])[] | .login],
-                        teams: [($p.required_pull_request_reviews.bypass_pull_request_allowances.teams // [])[] | .slug],
-                        apps: [($p.required_pull_request_reviews.bypass_pull_request_allowances.apps // [])[] | .slug]
-                      }
-                    } end
-                  ),
-                  restrictions: (
-                    if $p.restrictions == null then null
-                    else {
-                      users: [$p.restrictions.users[] | .login],
-                      teams: [$p.restrictions.teams[] | .slug],
-                      apps: [$p.restrictions.apps[] | .slug]
-                    } end
-                  ),
-                  required_linear_history: ($p.required_linear_history.enabled // false),
-                  allow_force_pushes: ($p.allow_force_pushes.enabled // false),
-                  allow_deletions: ($p.allow_deletions.enabled // false),
-                  block_creations: ($p.block_creations.enabled // false),
-                  required_conversation_resolution: ($p.required_conversation_resolution.enabled // false),
-                  lock_branch: true,
-                  allow_fork_syncing: ($p.allow_fork_syncing.enabled // false)
-                }
-            ' "${PROTECTION_FILE}" > "${PAYLOAD_FILE}"
+            node scripts/branch-protection-payload.mjs "${PROTECTION_FILE}" "${PAYLOAD_FILE}"
           elif [ "${PROTECTION_STATUS}" = "404" ]; then
-            jq -n '{
-              required_status_checks: null,
-              enforce_admins: false,
-              required_pull_request_reviews: null,
-              restrictions: null,
-              required_linear_history: false,
-              allow_force_pushes: false,
-              allow_deletions: false,
-              block_creations: false,
-              required_conversation_resolution: false,
-              lock_branch: true,
-              allow_fork_syncing: false
-            }' > "${PAYLOAD_FILE}"
+            node scripts/branch-protection-payload.mjs --empty "${PAYLOAD_FILE}"
           else
             echo "::error::Unable to read current branch protection (HTTP ${PROTECTION_STATUS})."
             cat "${PROTECTION_FILE}"

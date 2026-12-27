@@ -25,6 +25,7 @@ export interface GenerationProvenance {
   requestedRef: string;
   commitSha: string;
   analyzerVersion: string;
+  analyzerCommitSha: string;
   schemaVersion: string;
   trigger: "manual" | "push" | "pull_request" | "workflow_dispatch" | "schedule";
   mode: "full" | "incremental";
@@ -32,7 +33,8 @@ export interface GenerationProvenance {
   completedAt: string;
 }
 
-export interface GenerationManifest extends GenerationProvenance {
+export interface GenerationManifest extends Omit<GenerationProvenance, "analyzerCommitSha"> {
+  analyzerCommitSha?: string;
   generationId: string;
   status: "success";
   graphSha256: string;
@@ -92,8 +94,12 @@ export function publishGeneration(
   }
   if (!provenance.repository.trim() || !provenance.requestedRef.trim()
     || !provenance.commitSha.trim() || !provenance.analyzerVersion.trim()
+    || typeof provenance.analyzerCommitSha !== "string" || !provenance.analyzerCommitSha.trim()
     || !provenance.schemaVersion.trim()) {
     throw new Error("Generation provenance is missing required source or version fields");
+  }
+  if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(provenance.analyzerCommitSha)) {
+    throw new Error("Generation provenance analyzerCommitSha must be a full Git commit SHA");
   }
   const startedAt = Date.parse(provenance.startedAt);
   const completedAt = Date.parse(provenance.completedAt);

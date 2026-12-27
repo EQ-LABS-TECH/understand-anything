@@ -924,3 +924,22 @@ La validación reduce la lectura/escritura accidental fuera del proyecto. No eli
 | Revisión QA | Pendiente |
 
 Los cambios de metadatos en aristas paralelas se presentan como diferencias del conjunto asociado a la misma tupla de extremos/tipo; no se colapsan ni se sobrescriben silenciosamente.
+
+
+### 6.35. Endurecimiento de workflows y procedencia del analizador (#7, #10, #443 y #444)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-007-010-443-444 |
+| Hallazgos de origen | #7 — acciones y permisos de workflows; #10 — transformación de branch protection omitía apps en dismissal restrictions; #443 — storage branch podía coincidir con source/default branch; #444 — manifiestos no identificaban el commit exacto del analizador. |
+| Prioridad original | P2 para los cuatro hallazgos. |
+| Componente | Workflows CI, Pages, generación de grafos y bloqueo de ramas; plantilla normativa; manifiestos de generación, dashboard, viewer y MCP. |
+| Causa raíz | Acciones referenciadas por tags mutables; permiso de escritura documentado de forma ambigua; payload de protección reconstruido sin preservar apps; ausencia de una barrera entre source/default branch y storage branch; provenance registraba versión del analizador, pero no su commit exacto. |
+| Solución implementada | Acciones externas fijadas a SHA completos. Permisos de lectura a nivel workflow y escritura limitada al job generador; checkout de source/analyzer sin persistir credenciales. La generación valida formato y separación de storage branch respecto de source/default. El payload de branch protection se construye con helper probado y conserva users/teams/apps en dismissal, bypass y restrictions. Cada generación nueva registra y valida `analyzerCommitSha`, obtenido del checkout real del analizador; dashboard, viewer y MCP lo exponen. Manifiestos históricos sin ese campo siguen siendo legibles y se identifican como legacy. |
+| Criterios de aceptación | No quedan referencias de acciones a tags en workflows cubiertos; no se puede publicar en source/default branch; el payload conserva apps; los manifiestos nuevos contienen SHA completo de 40/64 caracteres; SHA inválidos se rechazan; las generaciones históricas previas siguen accesibles. |
+| Pruebas | Añadida prueba del payload de branch protection; Core rechaza SHA abreviados; fixtures de Core, remote, Dashboard y Viewer incluyen SHA completo. Validación de workflows y suites local pendiente. |
+| Evidencia | Implementación y pruebas agrupadas en un único commit remoto. El token de generación sigue teniendo permiso `contents: write` a nivel de repositorio porque GitHub no ofrece permisos por branch para `GITHUB_TOKEN`; el job valida el destino y la protección de ramas debe seguir restringiendo escrituras. UA-VAL-005 permanece intacto. |
+| Estado | Implementación remota incorporada con riesgo residual documentado; validación local y revisión QA pendientes. |
+| Revisión QA | Pendiente |
+
+El commit del analizador acredita exactamente el código que produjo cada grafo nuevo; no se infiere desde una etiqueta o rama mutable.

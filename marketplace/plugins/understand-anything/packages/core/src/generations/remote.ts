@@ -90,6 +90,10 @@ async function readGeneration(
     || manifest.repository !== repository) {
     throw new Error("Remote generation manifest does not match its repository or identifier");
   }
+  if (manifest.analyzerCommitSha !== undefined
+    && !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(manifest.analyzerCommitSha)) {
+    throw new Error("Remote generation manifest has an invalid analyzer commit SHA");
+  }
   if (sha256(graphText) !== manifest.graphSha256) {
     throw new Error("Remote graph checksum mismatch");
   }
