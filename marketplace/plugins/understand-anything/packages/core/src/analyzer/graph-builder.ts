@@ -164,6 +164,24 @@ export class GraphBuilder {
       return candidates?.length === 1 ? candidates[0] : undefined;
     };
 
+    // Extractors may know the declaring type by its source-level name even
+    // when they cannot emit a fully qualified lexical identity (Java, C#,
+    // and C++). Resolve that owner only when exactly one class matches.
+    const ownerDeclarationIds = new Map<string, string[]>();
+    for (const cls of analysis.classes) {
+      const classId = cls.qualifiedName
+        ? `class:${filePath}:${cls.qualifiedName}`
+        : fallbackClassIds.get(cls) ?? `class:${filePath}:${cls.name}`;
+      const ids = ownerDeclarationIds.get(cls.name) ?? [];
+      ids.push(classId);
+      ownerDeclarationIds.set(cls.name, ids);
+    }
+    const getUniqueOwnerId = (owner: string | null | undefined): string | undefined => {
+      if (!owner) return undefined;
+      const candidates = ownerDeclarationIds.get(owner);
+      return candidates?.length === 1 ? candidates[0] : undefined;
+    };
+
     // Preserve the historical compact ID for unique names. When a file has
     // homonymous declarations, include their lexical owner/signature/range so
     // one declaration cannot silently replace another in nodeIds.
@@ -239,7 +257,8 @@ export class GraphBuilder {
         complexity: meta.complexity,
       });
 
-      const parentId = getUniqueParentId(fn.parentQualifiedName);
+      const parentId =
+        getUniqueParentId(fn.parentQualifiedName) ?? getUniqueOwnerId(fn.owner);
 
       this.edges.push({
         source: parentId ?? fileId,
