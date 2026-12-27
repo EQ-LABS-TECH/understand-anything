@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   validateGraph,
+  GraphNodeSchema,
   sanitizeGraph,
   autoFixGraph,
   NODE_TYPE_ALIASES,
@@ -58,6 +59,32 @@ const validGraph: KnowledgeGraph = {
 };
 
 describe("schema validation", () => {
+  it("accepts and preserves optional qualified node metadata", () => {
+    const result = GraphNodeSchema.safeParse({
+      ...validGraph.nodes[0],
+      qualifiedName: "src/index.ts::run",
+      parentQualifiedName: "src/index.ts::Application",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.qualifiedName).toBe("src/index.ts::run");
+      expect(result.data.parentQualifiedName).toBe("src/index.ts::Application");
+    }
+  });
+
+  it.each([
+    ["qualifiedName", 42],
+    ["parentQualifiedName", {}],
+  ])("rejects a non-string %s", (field, value) => {
+    const result = GraphNodeSchema.safeParse({
+      ...validGraph.nodes[0],
+      [field]: value,
+    });
+
+    expect(result.success).toBe(false);
+  });
+
   it("validates a correct knowledge graph", () => {
     const result = validateGraph(validGraph);
     expect(result.success).toBe(true);
