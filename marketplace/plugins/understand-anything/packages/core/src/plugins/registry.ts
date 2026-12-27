@@ -56,19 +56,31 @@ export class PluginRegistry {
   analyzeFile(filePath: string, content: string): StructuralAnalysis | null {
     const plugin = this.getPluginForFile(filePath);
     if (!plugin) return null;
-    return plugin.analyzeFile(filePath, content);
+    try {
+      return plugin.analyzeFile(filePath, content);
+    } catch {
+      return null;
+    }
   }
 
   resolveImports(filePath: string, content: string): ImportResolution[] | null {
     const plugin = this.getPluginForFile(filePath);
     if (!plugin || !plugin.resolveImports) return null;
-    return plugin.resolveImports(filePath, content);
+    try {
+      return plugin.resolveImports(filePath, content);
+    } catch {
+      return null;
+    }
   }
 
   extractCallGraph(filePath: string, content: string): CallGraphEntry[] | null {
     const plugin = this.getPluginForFile(filePath);
     if (!plugin?.extractCallGraph) return null;
-    return plugin.extractCallGraph(filePath, content);
+    try {
+      return plugin.extractCallGraph(filePath, content);
+    } catch {
+      return null;
+    }
   }
 
   /**
@@ -82,7 +94,11 @@ export class PluginRegistry {
   ): { structure: StructuralAnalysis; callGraph: CallGraphEntry[] } | null {
     const plugin = this.getPluginForFile(filePath);
     if (!plugin?.analyzeFileFull) return null;
-    return plugin.analyzeFileFull(filePath, content);
+    try {
+      return plugin.analyzeFileFull(filePath, content);
+    } catch {
+      return null;
+    }
   }
 
   getPlugins(): AnalyzerPlugin[] {
