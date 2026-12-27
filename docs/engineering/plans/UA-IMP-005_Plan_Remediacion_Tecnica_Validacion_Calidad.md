@@ -227,11 +227,11 @@ El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquete
 | Solución implementada | Preservar los valores admitidos (`codebase`, `knowledge`, `design`) en `validateGraph()`; retirar la reasignación compensatoria en `mergeDesignGraph()` |
 | Criterios de aceptación | Conservar los tres valores admitidos; no inventar `kind` cuando no existe; una segunda validación de un grafo `design` conserva `kind`, `page` e `instance_of` |
 | Pruebas | Añadidas comprobaciones para `codebase`, `knowledge`, ausencia de `kind`, `design` y round-trip de diseño en `packages/core/src/__tests__/schema.test.ts` |
-| Evidencia | Commit `2fc5fb542a7a5070b31fc3f910f240f2d11e4eb6` y cobertura round-trip añadida en `888b1305e9e73ec1c155a2a79881bf8a26d751ec`; ejecución de pruebas pendiente |
-| Estado | Corregido; pendiente de validación |
+| Evidencia | Commits `2fc5fb542a7a5070b31fc3f910f240f2d11e4eb6` y `888b1305e9e73ec1c155a2a79881bf8a26d751ec`. Suite Core ejecutada localmente con Node `v26.15.1`: 51 archivos aprobados; 1.098 tests aprobados, 1 omitido y 0 fallidos. Comando: `pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core test`. Duración: 29,25 s. |
+| Estado | En validación; pruebas técnicas superadas, revisión QA pendiente |
 | Revisión QA | Pendiente |
 
-La corrección está incorporada en la rama de trabajo. No se declara validada hasta ejecutar la suite de Core y revisar el resultado.
+La corrección está incorporada en la rama de trabajo y la suite completa de Core pasó en la ejecución local documentada. La validación CI y la revisión independiente de QA siguen pendientes; por tanto, la remediación no se declara `Validado` ni cerrada.
 
 
 ## 7. Estrategia de pruebas
