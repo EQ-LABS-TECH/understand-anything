@@ -236,6 +236,9 @@ def parse_gitignore(project_root: Path) -> list[dict[str, Any]]:
         for child in children:
             if child.is_symlink() or not child.is_dir() or child.name in SKIP_DIRS:
                 continue
+            child_relative = posix_relative_path(child, project_root)
+            if is_ignored(child_relative, rules, is_dir=True):
+                continue
             load_directory(child)
 
     load_directory(project_root)
