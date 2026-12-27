@@ -135,22 +135,106 @@ def extract_frontmatter(text: str) -> dict:
     return fm
 
 
+def mask_markdown_nonsemantic(text: str) -> str:
+    """Mask fenced/inline code and HTML comments while preserving offsets and newlines."""
+    chars = list(text)
+
+    def mask_range(start: int, end: int) -> None:
+        for index in range(start, end):
+            if chars[index] not in "\r\n":
+                chars[index] = " "
+
+    cursor = 0
+    while True:
+        start = text.find("<!--", cursor)
+        if start < 0:
+            break
+        close = text.find("-->", start + 4)
+        end = len(text) if close < 0 else close + 3
+        mask_range(start, end)
+        cursor = end
+
+    offset = 0
+    in_fence = False
+    fence_char = ""
+    fence_length = 0
+    for line in text.splitlines(keepends=True):
+        content = line.rstrip("\r\n")
+        if not in_fence:
+            opening = re.match(r"^ {0,3}(\x60{3,}|~{3,})", "".join(chars[offset:offset + len(content)]))
+            if opening:
+                fence_char = opening.group(1)[0]
+                fence_length = len(opening.group(1))
+                in_fence = True
+                mask_range(offset, offset + len(content))
+        else:
+            masked_line = "".join(chars[offset:offset + len(content)])
+            closing = re.match(
+                rf"^ {{0,3}}{re.escape(fence_char)}{{{fence_length},}}[ \t]*$",
+                masked_line,
+            )
+            mask_range(offset, offset + len(content))
+            if closing:
+                in_fence = False
+                fence_char = ""
+                fence_length = 0
+        offset += len(line)
+
+    cursor = 0
+    while cursor < len(chars):
+        if chars[cursor] != "\x60":
+            cursor += 1
+            continue
+        run_end = cursor
+        while run_end < len(chars) and chars[run_end] == "\x60":
+            run_end += 1
+        run_length = run_end - cursor
+        search = run_end
+        closing_start = -1
+        while search < len(chars):
+            candidate = "".join(chars).find("\x60" * run_length, search)
+            if candidate < 0:
+                break
+            before = candidate > 0 and chars[candidate - 1] == "\x60"
+            after_index = candidate + run_length
+            after = after_index < len(chars) and chars[after_index] == "\x60"
+            if not before and not after:
+                closing_start = candidate
+                break
+            search = candidate + run_length
+        if closing_start >= 0:
+            mask_range(cursor, closing_start + run_length)
+            cursor = closing_start + run_length
+        else:
+            cursor = run_end
+
+    return "".join(chars)
+
+
 def extract_wikilinks(text: str) -> list[dict]:
-    """Extract all [[target]] and [[target|display]] wikilinks."""
+    """Extract visible [[target]] links, excluding code and HTML comments."""
+    masked = mask_markdown_nonsemantic(text)
     links = []
-    for m in WIKILINK_RE.finditer(text):
-        links.append({
-            "target": m.group(1).strip(),
-            "display": m.group(2).strip() if m.group(2) else None,
-        })
+    for match in WIKILINK_RE.finditer(masked):
+        target = text[match.start(1):match.end(1)].strip()
+        display = (
+            text[match.start(2):match.end(2)].strip()
+            if match.group(2)
+            else None
+        )
+        links.append({"target": target, "display": display})
     return links
 
 
 def extract_headings(text: str) -> list[dict]:
-    """Extract all markdown headings with level and text."""
+    """Extract visible Markdown headings, excluding code and HTML comments."""
+    masked = mask_markdown_nonsemantic(text)
     return [
-        {"level": len(m.group(1)), "text": m.group(2).strip()}
-        for m in HEADING_RE.finditer(text)
+        {
+            "level": len(match.group(1)),
+            "text": text[match.start(2):match.end(2)].strip(),
+        }
+        for match in HEADING_RE.finditer(masked)
     ]
 
 
@@ -205,10 +289,10 @@ def extract_first_paragraph(text: str) -> str:
 
 def extract_h1(text: str) -> str:
     """Extract the first H1 heading."""
-    for m in HEADING_RE.finditer(text):
-        if len(m.group(1)) == 1:
+    for heading in extract_headings(text):
+        if heading["level"] == 1:
             # Strip trailing wiki-style decorations like " — subtitle"
-            return m.group(2).strip()
+            return heading["text"]
     return ""
 
 
@@ -223,22 +307,24 @@ def parse_index(index_path: Path, root: Path | None = None) -> list[dict]:
     text = index_path.read_text(encoding="utf-8", errors="replace")
     categories = []
     current_category = None
+    masked_text = mask_markdown_nonsemantic(text)
 
-    for line in text.split("\n"):
-        # Detect ## section heading
-        sec_match = re.match(r"^##\s+(.+)$", line)
+    for original_line, masked_line in zip(text.splitlines(), masked_text.splitlines()):
+        # Detect only visible ## section headings, not examples in code/comments.
+        sec_match = re.match(r"^##\s+(.+)$", masked_line)
         if sec_match:
             current_category = {
-                "name": sec_match.group(1).strip(),
+                "name": original_line[sec_match.start(1):sec_match.end(1)].strip(),
                 "articles": [],
             }
             categories.append(current_category)
             continue
 
-        # Collect wikilinks under current section
         if current_category:
-            for wl in WIKILINK_RE.finditer(line):
-                current_category["articles"].append(wl.group(1).strip())
+            for match in WIKILINK_RE.finditer(masked_line):
+                current_category["articles"].append(
+                    original_line[match.start(1):match.end(1)].strip()
+                )
 
     return categories
 
@@ -433,7 +519,7 @@ def parse_wiki(root: Path) -> dict:
         if category:
             tag_set.add(category.lower())
         if rel.parent != Path("."):
-            tag_set.add(str(rel.parent))
+            tag_set.add(rel.parent.as_posix())
         fm_tags = frontmatter.get("tags", "")
         if fm_tags:
             tag_set.update(t.strip() for t in fm_tags.split(",") if t.strip())
@@ -453,7 +539,7 @@ def parse_wiki(root: Path) -> dict:
             "id": node_id,
             "type": "article",
             "name": h1 or basename,
-            "filePath": str(rel),
+            "filePath": rel.as_posix(),
             "summary": summary or f"Wiki article: {h1 or basename}",
             "tags": tags,
             "complexity": complexity,
@@ -513,12 +599,12 @@ def parse_wiki(root: Path) -> dict:
                 rel_raw = raw_file.relative_to(root)
                 ext = raw_file.suffix.lower()
                 size_kb = raw_file.stat().st_size / 1024
-                source_id = f"source:{raw_file.relative_to(raw_root).with_suffix('')}"
+                source_id = f"source:{raw_file.relative_to(raw_root).with_suffix('').as_posix()}"
                 nodes.append({
                     "id": source_id,
                     "type": "source",
                     "name": raw_file.name,
-                    "filePath": str(rel_raw),
+                    "filePath": rel_raw.as_posix(),
                     "summary": f"Raw source ({ext or 'unknown'}, {size_kb:.0f} KB)",
                     "tags": ["raw", ext.lstrip(".") or "unknown"],
                     "complexity": "simple",
