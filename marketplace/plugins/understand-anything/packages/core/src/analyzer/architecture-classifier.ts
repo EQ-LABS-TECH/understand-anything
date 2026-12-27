@@ -301,7 +301,11 @@ export function classifyArchitectureNodes<T extends object>(
     }
 
     const inferred = inferFromEvidence(node);
-    if (inferred.category !== "unknown") {
+    // File extensions and generic symbol types are weak fallback signals, not
+    // semantic proof of architectural responsibility.
+    const hasSemanticEvidence = inferred.category !== "unknown"
+      && inferred.reason !== "Executable source or implementation artifact";
+    if (hasSemanticEvidence) {
       const result = {
         ...node,
         architectureCategory: inferred.category,
@@ -325,8 +329,8 @@ export function classifyArchitectureNodes<T extends object>(
 
     const result = {
       ...node,
-      architectureCategory: "unknown" satisfies ArchitectureCategory,
-      classificationSource: "unknown" satisfies ClassificationSource,
+      architectureCategory: inferred.category,
+      classificationSource: inferred.category === "unknown" ? "unknown" : "semantic",
       classificationConfidence: inferred.confidence,
       classificationReason: inferred.reason,
       ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
