@@ -341,7 +341,7 @@ export class Greeter {
 
     it("rejects unsupported extensions instead of returning a valid-looking empty result", () => {
       expect(() => plugin.analyzeFileFull("styles.xyz", "body { color: red; }"))
-        .toThrow(/No Tree-Sitter language configured/);
+        .toThrow(/No Tree-sitter language configured/i);
     });
 
     it("rejects syntax-error trees in both analysis entrypoints", () => {
