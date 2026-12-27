@@ -62,6 +62,11 @@ describe("SwiftExtractor", () => {
     expect(extractor.languageIds).toEqual(["swift"]);
   });
 
+  it("validates its bundled grammar with the WebAssembly engine", async () => {
+    const module = await WebAssembly.compile(await readFile(swiftWasmPath));
+    expect(module).toBeInstanceOf(WebAssembly.Module);
+  });
+
   describe("extractStructure - functions", () => {
     it("extracts a top-level function with params and return type", () => {
       withAnalysis(`func add(_ a: Int, b: Int) -> Int { a + b }\n`, (result) => {
