@@ -136,6 +136,12 @@ def normalize_entity_name(name: str) -> str:
     return re.sub(r'\s+', ' ', name.strip().lower())
 
 
+def build_claim_id(source_article_id: str, name: str) -> str:
+    """Build a claim identity scoped to its unique source article ID."""
+    slug = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
+    return f"claim:{source_article_id}:{slug or 'claim'}"
+
+
 # ---------------------------------------------------------------------------
 # Merge pipeline
 # ---------------------------------------------------------------------------
@@ -152,6 +158,10 @@ def merge(root: Path) -> dict:
     # Load scan manifest (deterministic base)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     nodes = {n["id"]: n for n in manifest["nodes"]}
+    article_ids = {
+        node_id for node_id, node in nodes.items()
+        if node.get("type") == "article"
+    }
     edges = list(manifest["edges"])
 
     report = {"base_nodes": len(nodes), "base_edges": len(edges),
@@ -187,7 +197,26 @@ def merge(root: Path) -> dict:
                 continue
 
             node["type"] = node_type
-            node_id = node.get("id", "")
+            original_node_id = node.get("id", "")
+
+            if node_type == "claim":
+                source_article_id = node.pop("sourceArticleId", None)
+                claim_name = node.get("name", "")
+                if source_article_id not in article_ids or not isinstance(claim_name, str) or not claim_name.strip():
+                    print(
+                        f"[merge] Warning: Skipping claim {original_node_id!r}: sourceArticleId must reference an existing article and name must be non-empty.",
+                        file=sys.stderr,
+                    )
+                    continue
+                node_id = build_claim_id(source_article_id, claim_name)
+                if original_node_id and original_node_id != node_id:
+                    dedup_remap[original_node_id] = node_id
+                if node_id in nodes:
+                    print(f"[merge] Warning: Duplicate claim for {source_article_id}: {claim_name!r} — skipping", file=sys.stderr)
+                    continue
+                node["id"] = node_id
+            else:
+                node_id = original_node_id
 
             # Entity deduplication — track remapping for edge fixup
             if node_type == "entity":
