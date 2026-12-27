@@ -61,6 +61,69 @@ describe("repairElkInput", () => {
     expect(issues.some((i) => i.level === "dropped" && /parent/.test(i.message))).toBe(true);
   });
 
+  it("drops nested orphan children and descendants that reference removed parents", () => {
+    const input: ElkInput = {
+      id: "root",
+      children: [
+        {
+          id: "parent",
+          width: 100,
+          height: 100,
+          children: [
+            {
+              id: "orphan",
+              width: 20,
+              height: 20,
+              parentId: "ghost",
+              children: [
+                { id: "dependent", width: 10, height: 10, parentId: "orphan" },
+                { id: "implicit-descendant", width: 10, height: 10 },
+              ],
+            },
+            { id: "valid", width: 20, height: 20, parentId: "parent" },
+          ],
+        },
+      ],
+      edges: [
+        { id: "to-orphan", sources: ["parent"], targets: ["orphan"] },
+        { id: "valid-edge", sources: ["parent"], targets: ["valid"] },
+      ],
+    };
+
+    const { input: out, issues } = repairElkInput(input);
+    const repairedParent = out.children.find((child) => child.id === "parent");
+
+    expect(repairedParent?.children?.map((child) => child.id)).toEqual(["valid"]);
+    expect(out.edges.map((edge) => edge.id)).toEqual(["valid-edge"]);
+    expect(
+      issues.some(
+        (issue) =>
+          issue.level === "dropped" &&
+          issue.category === "elk-orphan-parent" &&
+          /3 child/.test(issue.message),
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps nested children whose parent reference exists", () => {
+    const input: ElkInput = {
+      id: "root",
+      children: [
+        {
+          id: "parent",
+          width: 100,
+          height: 100,
+          children: [{ id: "child", width: 20, height: 20, parentId: "parent" }],
+        },
+      ],
+      edges: [],
+    };
+
+    const { input: out, issues } = repairElkInput(input);
+    expect(out.children[0].children?.map((child) => child.id)).toEqual(["child"]);
+    expect(issues.some((issue) => issue.category === "elk-orphan-parent")).toBe(false);
+  });
+
   it("strict mode throws on any issue", () => {
     const input: ElkInput = {
       id: "root",

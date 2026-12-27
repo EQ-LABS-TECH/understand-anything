@@ -113,38 +113,70 @@ export function repairElkInput(
     maybeThrow(strict, issue);
   }
 
-  // 3. dropOrphanChildren — children whose parentId references nonexistent parent
+  // 3. dropOrphanChildren — validate parent references at every depth.
   const allIds = new Set<string>();
+  const allNodes: ElkChild[] = [];
   const walk = (children: ElkChild[]) => {
     for (const c of children) {
       allIds.add(c.id);
+      allNodes.push(c);
       if (c.children) walk(c.children);
     }
   };
   walk(childrenB);
-  let orphanChildren = 0;
-  const childrenC = childrenB.filter((c) => {
-    if (c.parentId && !allIds.has(c.parentId)) {
-      orphanChildren++;
-      return false;
+
+  // The root is a valid parent too. Remove invalid nodes to a fixed point so
+  // descendants that reference a node removed in an earlier pass are removed.
+  const validParentIds = new Set([...allIds, input.id]);
+  let invalidated = true;
+  while (invalidated) {
+    invalidated = false;
+    const invalidIds = new Set<string>();
+    for (const node of allNodes) {
+      if (node.parentId && !validParentIds.has(node.parentId)) {
+        invalidIds.add(node.id);
+      }
     }
-    return true;
-  });
+    for (const id of invalidIds) {
+      if (validParentIds.delete(id)) invalidated = true;
+    }
+  }
+
+  // The fixed-point pass above removes nodes whose explicit parent reference
+  // is absent or has itself been removed.
+  const retainedIds = new Set<string>();
+  const retainedNodes = new Set<ElkChild>();
+  const filterOrphanChildren = (children: ElkChild[]): ElkChild[] =>
+    children
+      .filter((child) => validParentIds.has(child.id))
+      .map((child) => {
+        retainedIds.add(child.id);
+        retainedNodes.add(child);
+        return {
+          ...child,
+          children: child.children
+            ? filterOrphanChildren(child.children)
+            : undefined,
+        };
+      });
+  const childrenC = filterOrphanChildren(childrenB);
+  const orphanChildren = allNodes.filter((node) => !retainedNodes.has(node)).length;
+
   if (orphanChildren > 0) {
     const issue = makeIssue(
       "dropped",
       "elk-orphan-parent",
-      `Dropped ${orphanChildren} child(ren) with missing parent reference.`,
+      `Dropped ${orphanChildren} child(ren) with missing or removed parent reference.`,
     );
     issues.push(issue);
     maybeThrow(strict, issue);
   }
 
-  // 4. dropOrphanEdges
+  // 4. dropOrphanEdges — endpoints must survive the hierarchy repair.
   let orphanEdges = 0;
   const edges = input.edges.filter((e) => {
-    const ok = e.sources.every((s) => allIds.has(s)) &&
-      e.targets.every((t) => allIds.has(t));
+    const ok = e.sources.every((s) => retainedIds.has(s)) &&
+      e.targets.every((t) => retainedIds.has(t));
     if (!ok) {
       orphanEdges++;
       return false;

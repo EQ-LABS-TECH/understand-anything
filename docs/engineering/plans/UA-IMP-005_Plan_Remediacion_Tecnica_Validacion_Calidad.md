@@ -791,3 +791,22 @@ La compilación con `WebAssembly.compile()` acredita la validación del módulo 
 | Revisión QA | Pendiente |
 
 El hallazgo #482 no se incorpora a este bloque: el informe le atribuye tanto el defecto de reparación ELK de hijos huérfanos anidados como el defecto de prefijos del detector de capas. Se mantiene separado hasta reconciliar esa colisión de trazabilidad; no se modifica UA-VAL-005.
+
+
+### 6.28. Reparación recursiva de referencias parentId en jerarquías ELK (#482)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-482 |
+| Hallazgo de origen | #482 — `repairElkInput()` valida referencias `parentId` solo entre los hijos directos de la raíz y deja pasar huérfanos en niveles anidados. |
+| Prioridad original | P2. |
+| Componente | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/elk-layout.ts` y `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`; contrato `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md`, sección 4. |
+| Causa raíz | La comprobación de referencias se ejecutaba con un único `filter()` sobre `childrenB`; aunque el inventario de IDs era recursivo, la eliminación no lo era. Además, las aristas se validaban contra el inventario anterior a la reparación. |
+| Solución implementada | Validar referencias en todos los niveles; incluir el ID raíz como padre válido; propagar la eliminación hasta un punto fijo para retirar también descendientes que dependan de un nodo descartado; reconstruir la jerarquía recursivamente y validar los extremos de aristas contra los IDs que sobreviven a la reparación. |
+| Criterios de aceptación | Un huérfano anidado y los descendientes que dependan de él se eliminan; los hijos anidados con padre existente se conservan; las aristas que apunten a nodos descartados también se eliminan; cada descarte genera el diagnóstico correspondiente y el modo estricto conserva el comportamiento de error. |
+| Pruebas | Añadidos casos para huérfano anidado con descendiente dependiente, eliminación de arista hacia el nodo descartado y conservación de hijo anidado válido. Ejecución local pendiente. |
+| Evidencia | Implementación y pruebas incorporadas en esta rama; ejecución local, CI y QA independiente pendientes. |
+| Estado | Implementación remota incorporada; validación técnica local pendiente. |
+| Revisión QA | Pendiente |
+
+La corrección mantiene la jerarquía de los nodos válidos y evita que referencias o aristas hacia nodos descartados sobrevivan a la reparación. El hallazgo #483 corresponde al detector de capas LLM y permanece separado; no se modifica UA-VAL-005.
