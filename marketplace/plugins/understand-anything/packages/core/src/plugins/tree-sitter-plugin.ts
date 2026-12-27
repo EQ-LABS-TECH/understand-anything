@@ -236,21 +236,31 @@ export class TreeSitterPlugin implements AnalyzerPlugin {
   analyzeFile(
     filePath: string,
     content: string,
-  ): StructuralAnalysis | null {
+  ): StructuralAnalysis {
     const langKey = this.languageKeyFromPath(filePath);
     const parser = this.getParser(filePath);
-    if (!parser) return null;
+    if (!parser) {
+      throw new Error(
+        langKey
+          ? `Tree-sitter grammar unavailable for language "${langKey}"`
+          : `No Tree-sitter language configured for "${filePath}"`,
+      );
+    }
 
     const extractor = langKey ? this.getExtractor(langKey) : null;
-    if (!extractor) return null;
+    if (!extractor) {
+      throw new Error(`No Tree-sitter extractor registered for language "${langKey}"`);
+    }
 
     const tree = parser.parse(content);
-    if (!tree || tree.rootNode.hasError) {
-      tree?.delete();
-      return null;
+    if (!tree) {
+      throw new Error(`Tree-sitter returned no syntax tree for "${filePath}"`);
     }
 
     try {
+      if (tree.rootNode.hasError) {
+        throw new Error(`Tree-sitter parse contains syntax errors for "${filePath}"`);
+      }
       return extractor.extractStructure(tree.rootNode);
     } finally {
       tree.delete();
@@ -311,21 +321,31 @@ export class TreeSitterPlugin implements AnalyzerPlugin {
   analyzeFileFull(
     filePath: string,
     content: string,
-  ): { structure: StructuralAnalysis; callGraph: CallGraphEntry[] } | null {
+  ): { structure: StructuralAnalysis; callGraph: CallGraphEntry[] } {
     const langKey = this.languageKeyFromPath(filePath);
     const parser = this.getParser(filePath);
-    if (!parser) return null;
+    if (!parser) {
+      throw new Error(
+        langKey
+          ? `Tree-sitter grammar unavailable for language "${langKey}"`
+          : `No Tree-sitter language configured for "${filePath}"`,
+      );
+    }
 
     const extractor = langKey ? this.getExtractor(langKey) : null;
-    if (!extractor) return null;
+    if (!extractor) {
+      throw new Error(`No Tree-sitter extractor registered for language "${langKey}"`);
+    }
 
     const tree = parser.parse(content);
-    if (!tree || tree.rootNode.hasError) {
-      tree?.delete();
-      return null;
+    if (!tree) {
+      throw new Error(`Tree-sitter returned no syntax tree for "${filePath}"`);
     }
 
     try {
+      if (tree.rootNode.hasError) {
+        throw new Error(`Tree-sitter parse contains syntax errors for "${filePath}"`);
+      }
       return {
         structure: extractor.extractStructure(tree.rootNode),
         callGraph: extractor.extractCallGraph(tree.rootNode),
@@ -342,7 +362,7 @@ export class TreeSitterPlugin implements AnalyzerPlugin {
     const analysis = this.analyzeFile(filePath, content);
     const dir = dirname(filePath);
 
-    return analysis?.imports.map((imp) => {
+    return analysis.imports.map((imp) => {
       let resolvedPath: string;
       if (
         imp.source.startsWith("./") ||
@@ -357,7 +377,7 @@ export class TreeSitterPlugin implements AnalyzerPlugin {
         resolvedPath,
         specifiers: imp.specifiers,
       };
-    }) ?? [];
+    });
   }
 
   extractCallGraph(
