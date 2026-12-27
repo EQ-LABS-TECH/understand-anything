@@ -56,6 +56,25 @@ class TestMetadataSymlinkBoundaries(unittest.TestCase):
         metadata = edc.extract_metadata(self.root)
         self.assertEqual(metadata["README.md"], "Project README")
 
+    def test_package_json_with_non_object_root_or_fields_does_not_abort_metadata(self) -> None:
+        (self.root / "README.md").write_text("Readable project metadata", encoding="utf-8")
+        cases = [
+            "[]",
+            "null",
+            '"text"',
+            '{"scripts": [], "dependencies": null, "devDependencies": "invalid"}',
+        ]
+        for content in cases:
+            with self.subTest(content=content):
+                (self.root / "package.json").write_text(content, encoding="utf-8")
+                metadata = edc.extract_metadata(self.root)
+                self.assertEqual(metadata["README.md"], "Readable project metadata")
+                self.assertIn("package.json", metadata)
+                if content.startswith("{"):
+                    self.assertEqual(metadata["package.json"]["scripts"], [])
+                    self.assertEqual(metadata["package.json"]["dependencies"], [])
+                    self.assertEqual(metadata["package.json"]["devDependencies"], [])
+
     def test_gitignore_symlink_to_external_file_is_ignored(self) -> None:
         self._symlink_or_skip(self.root / ".gitignore")
         self.assertEqual(edc.parse_gitignore(self.root), [])
