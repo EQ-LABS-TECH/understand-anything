@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { join } from "node:path";
+import { win32 as windowsPath } from "node:path";
 import { runCommand } from "./run-command.mjs";
 
 const execPath = "C:\\Program Files\\nodejs\\node.exe";
 const pnpmCli = "C:\\Program Files\\nodejs\\node_modules\\corepack\\dist\\pnpm.cjs";
-const npmCli = join("C:\\Program Files\\nodejs", "node_modules", "npm", "bin", "npm-cli.js");
+const npmCli = windowsPath.join("C:\\Program Files\\nodejs", "node_modules", "npm", "bin", "npm-cli.js");
 
 describe("runCommand", () => {
   it("runs pnpm's JavaScript CLI through Node on Windows without a shell", () => {
