@@ -160,6 +160,23 @@ describe("parseLayerDetectionResponse", () => {
   });
 });
 
+  it("rejects empty and unsafe path prefixes while retaining valid prefixes", () => {
+    const result = parseLayerDetectionResponse(JSON.stringify([{
+      name: " API ",
+      description: "Routes",
+      filePatterns: ["", "   ", "../src", "src//routes", "./src/routes/"],
+    }]));
+    expect(result).toEqual([{
+      name: "API",
+      description: "Routes",
+      filePatterns: ["src/routes"],
+    }]);
+    expect(parseLayerDetectionResponse(JSON.stringify([{
+      name: "API",
+      filePatterns: ["", "../src", "src//routes"],
+    }]))).toBeNull();
+  });
+
 describe("applyLLMLayers", () => {
   it("assigns file nodes to LLM-provided layers and puts unmatched in Other", () => {
     const graph = makeGraph([
@@ -184,5 +201,17 @@ describe("applyLLMLayers", () => {
     const otherLayer = layers.find((l) => l.name === "Other");
     expect(otherLayer).toBeDefined();
     expect(otherLayer!.nodeIds).toContain("f3");
+  });
+  it("matches LLM path prefixes only at segment boundaries and ignores empty prefixes", () => {
+    const graph = makeGraph([
+      makeNode({ id: "app", name: "page.ts", filePath: "src/app/page.ts" }),
+      makeNode({ id: "application", name: "page.ts", filePath: "src/application/page.ts" }),
+      makeNode({ id: "nested-app", name: "page.ts", filePath: "packages/web/src/app/page.ts" }),
+    ]);
+    const layers = applyLLMLayers(graph, [
+      { name: "App", description: "Application routes", filePatterns: ["", "src/app"] },
+    ]);
+    expect(layers.find((layer) => layer.name === "App")?.nodeIds).toEqual(["app", "nested-app"]);
+    expect(layers.find((layer) => layer.name === "Other")?.nodeIds).toEqual(["application"]);
   });
 });
