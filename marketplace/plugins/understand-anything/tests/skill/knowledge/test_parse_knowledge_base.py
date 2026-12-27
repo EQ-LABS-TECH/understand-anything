@@ -299,6 +299,28 @@ class TestMarkdownSemanticExtraction(unittest.TestCase):
             "article:concepts/index",
         )
 
+    def test_case_distinct_full_paths_resolve_only_by_exact_case(self) -> None:
+        if not _fs_is_case_sensitive(self.tmp):
+            self.skipTest("filesystem is case-insensitive; case-distinct paths cannot coexist")
+        wiki = self.tmp / "wiki"
+        (wiki / "guides").mkdir(parents=True)
+        (wiki / "guides" / "API.md").write_text("# Uppercase API\\n", encoding="utf-8")
+        (wiki / "guides" / "api.md").write_text("# Lowercase api\\n", encoding="utf-8")
+
+        name_map = pkb.build_name_to_stem_map(wiki)
+        node_ids = {"article:guides/API", "article:guides/api"}
+        self.assertEqual(
+            pkb.resolve_wikilink("guides/API", name_map, node_ids),
+            "article:guides/API",
+        )
+        self.assertEqual(
+            pkb.resolve_wikilink("guides/api", name_map, node_ids),
+            "article:guides/api",
+        )
+        self.assertIsNone(
+            pkb.resolve_wikilink("GUIDES/Api", name_map, node_ids),
+        )
+
     def test_raw_source_ids_and_file_paths_use_posix_separators(self) -> None:
         wiki = self.tmp / "wiki"
         wiki.mkdir()
