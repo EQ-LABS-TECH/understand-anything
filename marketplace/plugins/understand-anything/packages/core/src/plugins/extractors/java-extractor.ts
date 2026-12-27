@@ -254,6 +254,7 @@ export class JavaExtractor implements LanguageExtractor {
     if (body) {
       this.extractClassBodyMembers(
         body,
+        nameNode.text,
         methods,
         properties,
         functions,
@@ -338,6 +339,7 @@ export class JavaExtractor implements LanguageExtractor {
    */
   private extractClassBodyMembers(
     body: TreeSitterNode,
+    owner: string,
     methods: string[],
     properties: string[],
     functions: StructuralAnalysis["functions"],
@@ -353,6 +355,7 @@ export class JavaExtractor implements LanguageExtractor {
           // node (after the constants); recurse so they are captured.
           this.extractClassBodyMembers(
             child,
+            owner,
             methods,
             properties,
             functions,
@@ -361,11 +364,11 @@ export class JavaExtractor implements LanguageExtractor {
           break;
 
         case "method_declaration":
-          this.extractMethod(child, methods, functions, exports);
+          this.extractMethod(child, owner, methods, functions, exports);
           break;
 
         case "constructor_declaration":
-          this.extractConstructor(child, methods, functions, exports);
+          this.extractConstructor(child, owner, methods, functions, exports);
           break;
 
         case "field_declaration":
@@ -377,6 +380,7 @@ export class JavaExtractor implements LanguageExtractor {
 
   private extractMethod(
     node: TreeSitterNode,
+    owner: string,
     methods: string[],
     functions: StructuralAnalysis["functions"],
     exports: StructuralAnalysis["exports"],
@@ -392,6 +396,7 @@ export class JavaExtractor implements LanguageExtractor {
 
     functions.push({
       name: nameNode.text,
+      owner,
       lineRange: [
         node.startPosition.row + 1,
         node.endPosition.row + 1,
@@ -424,6 +429,7 @@ export class JavaExtractor implements LanguageExtractor {
 
     functions.push({
       name: nameNode.text,
+      owner,
       lineRange: [
         node.startPosition.row + 1,
         node.endPosition.row + 1,
