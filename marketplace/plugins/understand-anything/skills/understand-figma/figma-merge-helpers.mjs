@@ -31,7 +31,14 @@ export function isValidDesignManifest(value) {
   return isRecord(value) &&
     isRecord(value.project) &&
     Array.isArray(value.nodes) &&
-    Array.isArray(value.edges);
+    value.nodes.every((node) => isRecord(node) && typeof node.id === "string" && typeof node.type === "string") &&
+    Array.isArray(value.edges) &&
+    value.edges.every((edge) =>
+      isRecord(edge) &&
+      typeof edge.source === "string" &&
+      typeof edge.target === "string" &&
+      typeof edge.type === "string"
+    );
 }
 
 export function loadAnalysisBatches(
