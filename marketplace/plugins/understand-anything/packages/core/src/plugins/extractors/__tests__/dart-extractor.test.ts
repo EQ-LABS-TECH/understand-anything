@@ -77,8 +77,12 @@ describe("DartExtractor", () => {
   });
 
   it("validates its bundled grammar with the WebAssembly engine", async () => {
-    const module = await WebAssembly.compile(new Uint8Array(await readFile(dartWasmPath)));
-    expect(module).toBeInstanceOf(WebAssembly.Module);
+    const webAssembly = Reflect.get(globalThis, "WebAssembly") as {
+      compile(bytes: Uint8Array): Promise<unknown>;
+      Module: abstract new (...args: never[]) => object;
+    };
+    const module = await webAssembly.compile(new Uint8Array(await readFile(dartWasmPath)));
+    expect(module).toBeInstanceOf(webAssembly.Module);
   });
 
   describe("extractStructure - functions", () => {
