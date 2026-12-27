@@ -749,7 +749,7 @@ La API estricta existente conserva la distinción `unsupported`/`failed`; las AP
 | Solución implementada | Dart registra cada parser y tree creado y los libera desde `afterEach`, incluso si falla una aserción; si `setLanguage()`, `parse()` o la obtención de la raíz lanza, el helper libera inmediatamente los recursos parciales. Swift concentra creación, configuración, parseo y callback de análisis en `withParsed()`; el `finally` anidado libera el parser aunque falle la liberación del tree. |
 | Criterios de aceptación | Los recursos se liberan ante aserciones fallidas y excepciones de inicialización, parseo o extracción; ningún test depende de alcanzar manualmente instrucciones de cleanup al final del caso. |
 | Pruebas | La suite Dart usa teardown por test para todos los casos que crean parser/tree. Los helpers `withAnalysis` y `withCalls` de Swift cubren todo el ciclo de vida mediante `try/finally`. Ejecución local pendiente. |
-| Evidencia | Commits `6cce8fb3fe6e736645425505a554eb4717c64fcf` (Dart) y `cbaf89a52b5d3b97a25f59133a5dc07455c7ee3b` (Swift). |
+| Evidencia | Commits `6cce8fb3fe6e736645425505a554eb4717c64fcf` y `9d799e4491c27c6006c5e12414e6af2a6ed36566` (Dart); `cbaf89a52b5d3b97a25f59133a5dc07455c7ee3b` y `d458c4b018ba83e4b8ae59d611549a9c76bc2662` (Swift). |
 | Estado | Implementación y pruebas incorporadas en remoto; validación local pendiente; QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
@@ -767,7 +767,7 @@ La corrección afecta al teardown de las suites de prueba, no cambia el comporta
 | Solución implementada | Fijar la receta Dart en `tree-sitter-cli@0.26.9`; alinear manifiestos y documentación de ambos paquetes con `web-tree-sitter@0.27.3`; añadir a las suites una validación independiente mediante `WebAssembly.compile()`. Las pruebas existentes siguen cargando cada gramática con `Language.load()` y ejercitando el parseo real mediante Core. |
 | Criterios de aceptación | Las declaraciones ABI coinciden con el runtime bloqueado por Core; ambos módulos pasan la validación WebAssembly del motor Node; las gramáticas se cargan y producen resultados de extracción con web-tree-sitter 0.27.3; la receta Dart no depende de una versión flotante de CLI. |
 | Pruebas | Añadidos tests explícitos de `WebAssembly.compile()` para Dart y Swift; las suites existentes cubren carga de gramática y parseo. Ejecución local pendiente. |
-| Evidencia | Commits `254fbddcbae449024e752f08f08ad8edd7a3748f` y `e3c5d0531e749ac1eae7ee9c634ac0e1fd8a9507` (manifiestos); `59d6ea6205424d080f87d983ce77c2417869b197` y `76ea06af080706306de82eed89de31f0124151cc` (recetas/documentación). |
+| Evidencia | Commits `254fbddcbae449024e752f08f08ad8edd7a3748f` y `e3c5d0531e749ac1eae7ee9c634ac0e1fd8a9507` (manifiestos); `59d6ea6205424d080f87d983ce77c2417869b197` y `76ea06af080706306de82eed89de31f0124151cc` (recetas/documentación); `14dd38da4ffe7bc9ca9736326b23ee9e8472871c`, `9d799e4491c27c6006c5e12414e6af2a6ed36566`, `eba398ac96e8634e535a41168fa20c9c0d12e631` y `d458c4b018ba83e4b8ae59d611549a9c76bc2662` (validación WASM y teardown en pruebas). |
 | Estado | Implementación incorporada en remoto; validación local pendiente. #465 permanece parcialmente abierto por la discrepancia de licencia ISC/MIT, que requiere evidencia upstream; #468 sigue separado y pendiente porque la procedencia del WASM Swift distribuido no se reproduce todavía desde la fuente fijada. QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
