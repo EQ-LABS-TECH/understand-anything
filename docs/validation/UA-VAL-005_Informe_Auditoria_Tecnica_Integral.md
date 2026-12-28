@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.936.0
+version: 1.937.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -2503,7 +2503,7 @@ La documentación de `understand-domain` solo menciona que el árbol respeta `.g
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()`, `scan_file_tree()` y `extract_file_signatures()`; `skills/understand-domain/SKILL.md`, Fase 2; `skills/understand/SKILL.md`, Fase 0.6; `packages/core/src/ignore-filter.ts`, motor de exclusiones utilizado por el análisis principal.
 
 
-### 101. La preparación de la demo acepta o descarta silenciosamente assets opcionales inválidos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 101. La preparación de la demo acepta o descarta silenciosamente assets opcionales inválidos [CORREGIDO]
 
 **Archivo:** `packages/dashboard/scripts/prepare-demo-data.mjs`, funciones `readJson()` y `validateOptionalAssets()`.
 
@@ -9498,7 +9498,7 @@ Además, valores no numéricos se convierten en `NaN` mediante `parseInt` y no g
 **Referencias:** `scripts/generate-large-graph.mjs`, `parseInt(numArg || "3000", 10)`; `edgeCount = Math.floor(NODE_COUNT * EDGE_RATIO)`; `generateEdges()`, bucle `do...while` con selección de `src` y `tgt` posteriores y conjunto `seen`. No se ejecutaron pruebas.
 
 
-### 438. prepare-demo-data acepta grafos opcionales estructuralmente inválidos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 438. prepare-demo-data acepta grafos opcionales estructuralmente inválidos [CORREGIDO]
 
 **Archivos:** `packages/dashboard/scripts/prepare-demo-data.mjs` y `packages/dashboard/scripts/prepare-demo-data.test.mjs`.
 
@@ -9521,7 +9521,7 @@ Un JSON con `nodes: "invalid"` en el grafo de dominio, o con `edges: null` en el
 3. Añadir pruebas para `edges: null`, `nodes` no-array, `project: null`, campos ausentes y elementos no-string en los IDs del overlay.
 4. Hacer que cualquier artefacto inválido falle la preparación del workflow, en lugar de publicar una demo incompleta.
 
-**Referencias:** `packages/dashboard/scripts/prepare-demo-data.mjs`, `prepareDemoData()` y `validateOptionalAssets()`; `packages/dashboard/src/App.tsx`, `validateGraph()` para el grafo principal y el dominio; `packages/dashboard/scripts/prepare-demo-data.test.mjs`, cobertura actual limitada a overlay diff mal formado. No se ejecutaron pruebas.
+**Referencias:** `packages/dashboard/scripts/prepare-demo-data.mjs`, `prepareDemoData()` y `validateOptionalAssets()`; `packages/dashboard/src/App.tsx`, `validateGraph()` para el grafo principal y el dominio; `packages/dashboard/scripts/prepare-demo-data.test.mjs`, cobertura actual limitada a overlay diff mal formado. **Validación local comunicada el 2026-12-28:** `node --test scripts/prepare-demo-data.test.mjs`, ejecutado mediante `pnpm run test:demo-data` desde `marketplace/plugins/understand-anything/packages/dashboard`: 9/9 pruebas aprobadas, 0 fallidas. La suite cubre ausencia de assets opcionales, raíces `null`, colecciones de grafos inválidas, estructura del grafo de dominio y elementos de IDs no string/vacíos en el diff overlay. `pnpm run lint:md` validó 118/118 archivos sin incidencias. CI y QA independiente no ejecutados.
 
 
 ### 439. La guía y el registro de Next.js no contemplan Proxy de Next.js 16+ [PENDIENTE]
