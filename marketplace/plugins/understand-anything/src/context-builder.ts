@@ -40,10 +40,10 @@ export function buildChatContext(
   // Build a set of matched node IDs
   const matchedIds = new Set(searchResults.map((r) => r.nodeId));
 
-  // 2. Expand to connected nodes (1 hop via edges)
-  const expandedIds = new Set(matchedIds);
-  const nodeLimit = Math.max(maxContextNodes, matchedIds.size);
-  let truncatedNodes = false;
+  // 2. Bound seed nodes and their one-hop expansion.
+  const nodeLimit = Math.max(1, maxContextNodes);
+  const expandedIds = new Set([...matchedIds].slice(0, nodeLimit));
+  let truncatedNodes = expandedIds.size < matchedIds.size;
   for (const edge of graph.edges) {
     const neighbours = [
       ...(matchedIds.has(edge.source) ? [edge.target] : []),
@@ -76,9 +76,11 @@ export function buildChatContext(
   }
 
   // 4. Find layers containing any relevant node
-  const relevantLayers = graph.layers.filter((layer) =>
+  const matchingLayers = graph.layers.filter((layer) =>
     layer.nodeIds.some((id) => expandedIds.has(id)),
   );
+  const relevantLayers = matchingLayers.slice(0, nodeLimit);
+  if (matchingLayers.length > relevantLayers.length) truncatedNodes = true;
 
   return {
     projectName: graph.project.name,

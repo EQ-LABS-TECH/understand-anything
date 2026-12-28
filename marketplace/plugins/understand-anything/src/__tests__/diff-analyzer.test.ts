@@ -111,5 +111,4 @@ describe("diff-analyzer", () => {
       expect(ctx.truncatedFiles || ctx.truncatedNodes || ctx.truncatedEdges).toBe(true);
       expect(formatDiffAnalysis(ctx)).toContain("Context limits");
     });
-  });
 });

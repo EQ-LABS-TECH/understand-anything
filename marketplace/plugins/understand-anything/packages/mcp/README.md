@@ -144,6 +144,12 @@ Cualquier cliente que admita el formato estándar mcpServers puede utilizar:
 
 Todas las herramientas devuelven Markdown o texto similar a JSON en un único elemento de contenido text. projectPath es opcional para herramientas que consultan grafos locales. Las herramientas remotas reciben el repositorio GitHub en formato owner/name.
 
+### Límites de salida y paginación
+
+Cada respuesta de texto está limitada a 48 KiB UTF-8. Las herramientas `understand_search`, `understand_explain`, `understand_diff`, `understand_onboard` y `understand_history` aceptan `cursor` y `pageBytes` (entre 1 KiB y 48 KiB). Si una respuesta ocupa varias páginas, el encabezado indica `nextCursor`; repite la misma llamada con ese valor en `cursor` para continuar. El cursor cuenta puntos de código Unicode, no bytes ni unidades UTF-16. Mantén iguales los demás argumentos y el grafo durante la paginación; concatena el contenido de las páginas en orden para reconstruir la salida.
+
+Los límites de contexto son configurables: búsqueda y explicación aceptan `maxNodes`/`maxEdges`; diff acepta `maxNodes`/`maxEdges`/`maxFiles`; onboarding acepta `maxItems`. Cuando un límite del grafo se alcanza, la respuesta incluye una sección `Context limits` u `Output limits`. El historial pagina generaciones con `offset` y `limit`; estos parámetros cuentan generaciones, mientras `cursor` pagina el texto formateado de esa página.
+
 Los repositorios públicos no requieren token. Para repositorios privados, configura UA_GRAPH_READ_TOKEN en el entorno del proceso MCP con permiso de lectura de contenidos del repositorio. El token no se acepta como argumento ni se guarda en los grafos o manifiestos.
 
 | Herramienta | Parámetros | Resultado |

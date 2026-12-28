@@ -104,5 +104,4 @@ describe("explain-builder", () => {
       expect(ctx.truncatedNodes || ctx.truncatedEdges).toBe(true);
       expect(formatExplainPrompt(ctx)).toContain("Context limits");
     });
-  });
 });

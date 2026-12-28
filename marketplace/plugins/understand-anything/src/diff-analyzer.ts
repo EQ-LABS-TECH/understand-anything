@@ -82,9 +82,9 @@ export function buildDiffContext(
   const affectedNodes = nodes.filter((n) => affectedNodeIds.has(n.id));
 
   const allImpactedIds = new Set([...changedNodeIds, ...affectedNodeIds]);
-  const affectedLayers = layers.filter((layer) =>
-    layer.nodeIds.some((id) => allImpactedIds.has(id)),
-  );
+  const matchingLayers = layers.filter((layer) => layer.nodeIds.some((id) => allImpactedIds.has(id)));
+  const affectedLayers = matchingLayers.slice(0, maxNodes);
+  if (matchingLayers.length > affectedLayers.length) truncatedNodes = true;
 
   return {
     projectName: graph.project.name,

@@ -88,9 +88,9 @@ export function buildExplainContext(
   }
   const connectedNodes = nodes.filter((n) => connectedIds.has(n.id));
 
-  const matchedLayers = layers.filter((layer) =>
-    layer.nodeIds.includes(targetNode!.id),
-  );
+  const matchingLayers = layers.filter((layer) => layer.nodeIds.includes(targetNode!.id));
+  const matchedLayers = matchingLayers.slice(0, maxNodes);
+  if (matchingLayers.length > matchedLayers.length) truncatedNodes = true;
 
   return {
     projectName: graph.project.name,
