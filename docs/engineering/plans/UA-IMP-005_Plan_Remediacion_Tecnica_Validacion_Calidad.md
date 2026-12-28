@@ -1056,3 +1056,23 @@ Esta remediación no modifica UA-VAL-005 ni declara cerrado ningún hallazgo ori
 | Revisión QA | Pendiente |
 
 Los tests omitidos se registran como omitidos, no como aprobados. Los warnings de Vite/Rolldown observados en la validación no bloquearon build ni pruebas y no se consideran fallos de esta remediación. UA-VAL-005 permanece intacto.
+
+
+### 6.42. Anotaciones de efectos secundarios del dashboard remoto MCP (#451)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-451 |
+| Hallazgo de origen | #451 — `understand_remote_dashboard` declara `readOnlyHint: true` aunque materializa snapshots en disco y crea un proceso Viewer local. |
+| Prioridad original | P3 |
+| Componente | `packages/mcp/bin/understand-anything-mcp.mjs` y pruebas MCP. |
+| Vigencia | Confirmado en la rama de trabajo: el handler crea un directorio temporal, escribe el grafo y generaciones bajo `.ua/` y arranca un proceso Viewer. La anotación no representa esos efectos sobre el entorno local. |
+| Causa raíz | La anotación confundía la inmutabilidad del grafo remoto con la ausencia de efectos secundarios locales. |
+| Solución implementada | Cambiar la anotación a `readOnlyHint: false` y `destructiveHint: false`. La herramienta sigue sin modificar el repositorio remoto ni el contenido publicado; sí crea recursos locales no destructivos. |
+| Criterios de aceptación | El contrato MCP no declara la herramienta como solo lectura; conserva `destructiveHint: false`; una prueba de regresión verifica ambas propiedades en el registro de la herramienta. |
+| Pruebas | Añadida `packages/mcp/tests/tool-annotations.test.mjs`, que comprueba las anotaciones de `understand_remote_dashboard`. Ejecución local pendiente. |
+| Evidencia | Código y prueba incorporados en el commit de esta remediación. No se ejecutaron suites, build, CI ni QA durante la edición remota. |
+| Estado | Implementación y prueba de regresión incorporadas; validación local, CI y revisión independiente de QA pendientes. |
+| Revisión QA | Pendiente |
+
+La herramienta continúa siendo de solo lectura respecto de los datos publicados, pero no respecto del entorno local donde se ejecuta el servidor MCP.

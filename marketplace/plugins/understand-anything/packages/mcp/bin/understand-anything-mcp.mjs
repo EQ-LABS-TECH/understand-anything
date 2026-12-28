@@ -741,7 +741,7 @@ server.registerTool(
       branch: z.string().optional().describe("Graph storage branch (default: ua-graphs)."),
       port: z.number().int().min(0).max(65535).optional(),
     }),
-    annotations: { readOnlyHint: true },
+    annotations: { readOnlyHint: false, destructiveHint: false },
   },
   async ({ repository, branch, port }) => {
     try {
