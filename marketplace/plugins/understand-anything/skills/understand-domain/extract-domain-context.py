@@ -133,7 +133,7 @@ ENTRY_POINT_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     )),
     # gRPC (only in .proto files — handled by file extension check below)
     ("http", "gRPC service", re.compile(
-        r"""^service\s+(\w+)\s*\{""", re.MULTILINE,
+        r"""^[ \t]*service\s+(\w+)\s*\{""", re.MULTILINE,
     )),
     # Exported handlers (generic)
     ("manual", "Exported handler", re.compile(
