@@ -11,6 +11,8 @@ import unittest
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
+from tests.skill.symlink_utils import symlink_or_skip
+
 _HERE = Path(__file__).resolve().parent
 _REPO_ROOT = _HERE.parent.parent.parent
 _SCRIPT = _REPO_ROOT / "skills" / "understand-domain" / "extract-domain-context.py"
@@ -39,14 +41,8 @@ class TestMetadataSymlinkBoundaries(unittest.TestCase):
         shutil.rmtree(self.root, ignore_errors=True)
         self.external.unlink(missing_ok=True)
 
-    def _symlink_or_skip(self, link: Path) -> None:
-        try:
-            link.symlink_to(self.external)
-        except (OSError, NotImplementedError) as exc:
-            self.skipTest(f"symlink creation is unavailable: {exc}")
-
     def test_metadata_symlink_to_external_file_is_ignored(self) -> None:
-        self._symlink_or_skip(self.root / "README.md")
+        symlink_or_skip(self, self.external, self.root / "README.md")
         metadata = edc.extract_metadata(self.root)
         self.assertNotIn("README.md", metadata)
         self.assertNotIn("PRIVATE OUTSIDE CONTENT", str(metadata))
@@ -56,10 +52,7 @@ class TestMetadataSymlinkBoundaries(unittest.TestCase):
         try:
             for name in (".ua", ".understand-anything"):
                 link = self.root / name
-                try:
-                    link.symlink_to(external, target_is_directory=True)
-                except (OSError, NotImplementedError) as exc:
-                    self.skipTest(f"directory symlink creation is unavailable: {exc}")
+                symlink_or_skip(self, external, link, target_is_directory=True)
                 with self.subTest(name=name):
                     with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
                         edc.resolve_ua_dir(self.root)
@@ -72,11 +65,11 @@ class TestMetadataSymlinkBoundaries(unittest.TestCase):
         data_dir.mkdir()
         external = Path(tempfile.mkdtemp(prefix="ua-domain-intermediate-")).resolve()
         try:
-            (data_dir / "intermediate").symlink_to(external, target_is_directory=True)
+            symlink_or_skip(
+                self, external, data_dir / "intermediate", target_is_directory=True
+            )
             with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
                 edc.resolve_ua_path(self.root, "intermediate", "domain-context.json")
-        except (OSError, NotImplementedError) as exc:
-            self.skipTest(f"directory symlink creation is unavailable: {exc}")
         finally:
             shutil.rmtree(external, ignore_errors=True)
 
@@ -105,7 +98,7 @@ class TestMetadataSymlinkBoundaries(unittest.TestCase):
                     self.assertEqual(metadata["package.json"]["devDependencies"], [])
 
     def test_gitignore_symlink_to_external_file_is_ignored(self) -> None:
-        self._symlink_or_skip(self.root / ".gitignore")
+        symlink_or_skip(self, self.external, self.root / ".gitignore")
         self.assertEqual(edc.parse_gitignore(self.root), [])
 
 

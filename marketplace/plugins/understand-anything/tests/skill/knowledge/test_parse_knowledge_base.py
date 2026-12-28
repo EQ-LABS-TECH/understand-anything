@@ -18,6 +18,8 @@ import unittest
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
+from tests.skill.symlink_utils import symlink_or_skip
+
 
 # ── Module loaders ────────────────────────────────────────────────────────
 # The scripts have hyphens in their names, so we cannot `import` them
@@ -94,10 +96,7 @@ class TestUaDataPathBoundaries(unittest.TestCase):
     def test_resolvers_reject_external_data_directory_links(self) -> None:
         for name in (".ua", ".understand-anything"):
             link = self.root / name
-            try:
-                link.symlink_to(self.external, target_is_directory=True)
-            except (OSError, NotImplementedError) as exc:
-                self.skipTest(f"directory symlink creation is unavailable: {exc}")
+            symlink_or_skip(self, self.external, link, target_is_directory=True)
             with self.subTest(name=name):
                 for module in (pkb, mkg):
                     with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
@@ -108,10 +107,7 @@ class TestUaDataPathBoundaries(unittest.TestCase):
         data_dir = self.root / ".ua"
         data_dir.mkdir()
         intermediate_link = data_dir / "intermediate"
-        try:
-            intermediate_link.symlink_to(self.external, target_is_directory=True)
-        except (OSError, NotImplementedError) as exc:
-            self.skipTest(f"directory symlink creation is unavailable: {exc}")
+        symlink_or_skip(self, self.external, intermediate_link, target_is_directory=True)
         for module in (pkb, mkg):
             with self.subTest(module=module.__name__):
                 with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
@@ -246,14 +242,8 @@ class TestSymlinkBoundaries(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
         self.external.unlink(missing_ok=True)
 
-    def _symlink_or_skip(self, target: Path, link: Path) -> None:
-        try:
-            link.symlink_to(target)
-        except (OSError, NotImplementedError) as exc:
-            self.skipTest(f"symlink creation is unavailable: {exc}")
-
     def test_external_markdown_symlink_is_not_indexed_or_read(self) -> None:
-        self._symlink_or_skip(self.external, self.wiki / "secret.md")
+        symlink_or_skip(self, self.external, self.wiki / "secret.md")
         manifest = pkb.parse_wiki(self.tmp)
         article_ids = {node["id"] for node in manifest["nodes"] if node["type"] == "article"}
         self.assertIn("article:normal", article_ids)
@@ -263,7 +253,7 @@ class TestSymlinkBoundaries(unittest.TestCase):
     def test_external_raw_symlink_is_not_added_as_source(self) -> None:
         raw = self.tmp / "raw"
         raw.mkdir()
-        self._symlink_or_skip(self.external, raw / "secret.md")
+        symlink_or_skip(self, self.external, raw / "secret.md")
         manifest = pkb.parse_wiki(self.tmp)
         source_paths = {node.get("filePath") for node in manifest["nodes"] if node["type"] == "source"}
         self.assertNotIn("raw/secret.md", source_paths)
@@ -276,7 +266,7 @@ class TestSymlinkBoundaries(unittest.TestCase):
             (external_dir / "one.md").write_text("# One\n", encoding="utf-8")
             (external_dir / "two.md").write_text("# Two\n", encoding="utf-8")
             shutil.rmtree(self.wiki)
-            self._symlink_or_skip(external_dir, self.tmp / "wiki")
+            symlink_or_skip(self, external_dir, self.tmp / "wiki", target_is_directory=True)
             self.assertFalse(pkb.detect_format(self.tmp)["detected"])
         finally:
             shutil.rmtree(external_dir, ignore_errors=True)
