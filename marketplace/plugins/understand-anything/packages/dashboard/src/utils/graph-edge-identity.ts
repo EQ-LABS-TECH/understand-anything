@@ -2,7 +2,6 @@ type GraphEdgeIdentity = {
   source: string;
   target: string;
   type: string;
-  [key: string]: unknown;
 };
 
 function stableValue(value: unknown): unknown {
