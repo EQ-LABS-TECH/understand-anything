@@ -2,6 +2,7 @@ name: ua-monorepo
 
 services:
   graph-sync:
+    container_name: ua-graph-sync
     build:
       context: .
       dockerfile: Dockerfile.graph-sync
@@ -31,6 +32,7 @@ services:
         target: /data
 
   dashboard:
+    container_name: ua-dashboard
     build:
       context: .
       dockerfile: Dockerfile.dev

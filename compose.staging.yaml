@@ -2,6 +2,7 @@ name: ua-monorepo-staging
 
 services:
   graph-sync:
+    container_name: ua-staging-graph-sync
     build:
       context: .
       dockerfile: Dockerfile.graph-sync
@@ -31,6 +32,7 @@ services:
         target: /data
 
   viewer:
+    container_name: ua-staging-viewer
     build:
       context: .
       dockerfile: marketplace/plugins/understand-anything/Dockerfile.staging
