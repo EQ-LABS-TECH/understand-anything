@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.935.0
+version: 1.936.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -9411,7 +9411,7 @@ La diferencia es observable en el resultado estructural: una función declarada 
 **Referencias de implementación:** `packages/core/src/plugins/extractors/typescript-extractor.ts`, rama `function_declaration` de `processExportStatement()` (usa `nameNode.text` aun cuando `isDefault` es verdadero) frente a la rama `class_declaration` (usa `isDefault ? "default" : nameNode.text`); `packages/core/src/plugins/extractors/__tests__/typescript-extractor.test.ts`, sin caso de función nombrada exportada por defecto. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 434. loadConfig() acepta configuraciones JSON válidas pero incompatibles con ProjectConfig [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 434. loadConfig() acepta configuraciones JSON válidas pero incompatibles con ProjectConfig [CORREGIDO]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/persistence/index.ts`, función `loadConfig()`.
 
@@ -9428,9 +9428,11 @@ El efecto es observable en la herramienta MCP de estado: consume directamente `c
 3. Añadir pruebas para `null`, arrays, objeto vacío, `autoUpdate` no booleano y `outputLanguage` no string.
 4. Confirmar que la herramienta MCP de estado no falla ante una configuración corrupta estructuralmente.
 
-**Referencias de implementación:** `persistence/index.ts`, `loadConfig()` normaliza el resultado de `JSON.parse()` antes de devolverlo; `types.ts`, `ProjectConfig.autoUpdate` es booleano y `outputLanguage` es string opcional; `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta de estado consume ambos campos; `persistence.test.ts`, pruebas de configuración cubren raíces no objeto, propiedades ausentes y tipos incompatibles. La ejecución local de las nuevas pruebas está pendiente.
+**Referencias de implementación:** `persistence/index.ts`, `loadConfig()` normaliza el resultado de `JSON.parse()` antes de devolverlo; `types.ts`, `ProjectConfig.autoUpdate` es booleano y `outputLanguage` es string opcional; `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta de estado consume ambos campos; `persistence.test.ts`, pruebas de configuración cubren raíces no objeto, propiedades ausentes y tipos incompatibles. Validación local comunicada el 2026-12-28 desde `marketplace/plugins/understand-anything/packages/core`: `pnpm exec vitest run src/persistence/persistence.test.ts`; 1 archivo, 29 pruebas aprobadas, 1 omitida y 0 fallidas. Los seis casos nuevos de normalización pasaron.
 
 **Corrección aplicada en esta actualización:** se añadió `normalizeProjectConfig()` para rechazar raíces que no sean objetos y aplicar defaults independientes por campo: `autoUpdate: false` y `outputLanguage: "en"`. Los valores con tipos incompatibles no se propagan al contrato ni al consumidor MCP; las propiedades válidas del mismo objeto se conservan. Se añadieron seis casos de regresión para `null`, arrays, objeto vacío y tipos incorrectos.
+
+**Validación de la corrección:** la suite focalizada `persistence.test.ts` pasó con 29 pruebas aprobadas, 1 omitida y 0 fallidas; los seis casos de regresión añadidos para estructuras y tipos incompatibles aprobaron. No se declara ejecución de CI ni QA independiente.
 
 
 ### 435. Catálogos coreano y chino tradicional contienen caracteres de otra variante lingüística [PENDIENTE]
