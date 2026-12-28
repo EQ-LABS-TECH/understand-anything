@@ -291,5 +291,55 @@ class TestPortablePathSerialization(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
 
+class TestDomainScannerDeterminismAndEntryPoints(unittest.TestCase):
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp(prefix="ua-domain-entry-points-")).resolve()
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def _write(self, relative: str, content: str) -> None:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    def test_proto_files_are_scanned_and_grpc_pattern_is_proto_only(self) -> None:
+        proto = 'syntax = "proto3";\\nservice Orders {\\n  rpc GetOrder (Request) returns (Response);\\n}\\n'
+        self._write("proto/orders.proto", proto)
+        self._write("src/example.ts", proto)
+
+        paths = edc.scan_file_tree(self.root, [])
+        points = edc.detect_entry_points(self.root, paths)
+        grpc = [point for point in points if point["description"] == "gRPC service"]
+
+        self.assertIn("proto/orders.proto", paths)
+        self.assertEqual([point["file"] for point in grpc], ["proto/orders.proto"])
+        self.assertEqual(grpc[0]["match"], "service Orders {")
+
+    def test_common_test_directories_and_language_suffixes_are_excluded(self) -> None:
+        route = "app.get('/test-only', handler);\\n"
+        self._write("src/routes.ts", route)
+        self._write("tests/routes.ts", route)
+        self._write("src/test/java/Routes.java", route)
+        self._write("internal/api/server_test.go", route)
+
+        paths = edc.scan_file_tree(self.root, [])
+        points = edc.detect_entry_points(self.root, paths)
+
+        self.assertEqual([point["file"] for point in points], ["src/routes.ts"])
+
+    def test_case_distinct_names_have_total_deterministic_order(self) -> None:
+        if sys.platform == "win32":
+            self.skipTest("case-distinct filenames cannot coexist on case-insensitive Windows filesystems")
+        self._write("API.py", "def upper():\\n    pass\\n")
+        self._write("api.py", "def lower():\\n    pass\\n")
+
+        paths = edc.scan_file_tree(self.root, [])
+        signatures = edc.extract_file_signatures(self.root, ["api.py", "API.py"])
+
+        self.assertEqual(paths, ["API.py", "api.py"])
+        self.assertEqual([item["file"] for item in signatures], ["API.py", "api.py"])
+
+
 if __name__ == "__main__":
     unittest.main()

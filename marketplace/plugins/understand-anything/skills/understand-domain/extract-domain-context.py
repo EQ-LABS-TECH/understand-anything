@@ -60,6 +60,7 @@ MAX_OUTPUT_BYTES = 512 * 1024  # 512 KB — keeps output within agent context li
 SOURCE_EXTENSIONS = {
     ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
     ".py", ".pyi",
+    ".proto",
     ".go",
     ".rs",
     ".java", ".kt", ".scala",
@@ -362,7 +363,10 @@ def scan_file_tree(
         if depth > max_depth or len(result) >= MAX_FILES_TOTAL:
             return
         try:
-            entries = sorted(dir_path.iterdir(), key=lambda e: (not e.is_dir(), e.name.lower()))
+            entries = sorted(
+                dir_path.iterdir(),
+                key=lambda entry: (not entry.is_dir(), entry.name.casefold(), entry.name),
+            )
         except PermissionError:
             return
 
@@ -398,19 +402,40 @@ def scan_file_tree(
     return result
 
 
+def is_test_source_file(rel_path: str) -> bool:
+    """Return whether a source path follows common test-file conventions."""
+    path = Path(rel_path)
+    parts = tuple(part.casefold() for part in path.parts[:-1])
+    if any(part in {"test", "tests", "__tests__"} for part in parts):
+        return True
+
+    name = path.name.casefold()
+    suffix = path.suffix.casefold()
+    if ".test." in name or ".spec." in name or "__tests__" in name:
+        return True
+    if suffix == ".py" and (name.endswith("_test.py") or name.startswith("test_")):
+        return True
+    if suffix == ".go" and name.endswith("_test.go"):
+        return True
+    if suffix == ".rs" and name.endswith("_test.rs"):
+        return True
+    if suffix == ".java" and (
+        name.endswith("test.java") or name.endswith("tests.java") or name.endswith("testcase.java")
+    ):
+        return True
+    return name == "extract-domain-context.py"
+
+
 # ── Entry point detection ──────────────────────────────────────────────────
 
 def detect_entry_points(root: Path, file_paths: list[str]) -> list[dict[str, Any]]:
     """Scan source files for entry point patterns."""
     entry_points: list[dict[str, Any]] = []
 
-    # Skip test files and the extraction script itself
-    test_patterns = re.compile(r"(?:\.test\.|\.spec\.|__tests__|_test\.py|test_\w+\.py|extract-domain-context\.py)")
-
     for rel_path in file_paths:
         if len(entry_points) >= MAX_ENTRY_POINTS:
             break
-        if test_patterns.search(rel_path):
+        if is_test_source_file(rel_path):
             continue
         full_path = root / rel_path
         try:
@@ -420,6 +445,8 @@ def detect_entry_points(root: Path, file_paths: list[str]) -> list[dict[str, Any
 
         lines = content.splitlines()
         for entry_type, description, pattern in ENTRY_POINT_PATTERNS:
+            if description == "gRPC service" and Path(rel_path).suffix.casefold() != ".proto":
+                continue
             for match in pattern.finditer(content):
                 # Find line number
                 line_no = content[:match.start()].count("\n") + 1
@@ -468,7 +495,10 @@ def extract_file_signatures(root: Path, file_paths: list[str]) -> list[dict[str,
                 score += 1
         return score
 
-    sorted_paths = sorted(file_paths, key=priority_score, reverse=True)
+    sorted_paths = sorted(
+        file_paths,
+        key=lambda path: (-priority_score(path), path.casefold(), path),
+    )
 
     for rel_path in sorted_paths[:MAX_SAMPLED_FILES]:
         full_path = root / rel_path
