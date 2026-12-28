@@ -332,7 +332,9 @@ Por tanto, el staging comprueba que ambos workspaces declaren la misma versión 
 4. Alinear `UA-ARC-005` y los mensajes de error con el control que realmente se aplique.
 5. Añadir una prueba negativa que demuestre que el staging rechaza un manifiesto sin hash o con un hash incorrecto.
 
-### 4. Sanitización incompleta de rutas externas [CORREGIDO]
+### 4. Sanitización incompleta de rutas externas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+
+**Validación de desarrollo (2026-12-28):** las pruebas específicas de enlaces simbólicos se omitieron porque el entorno Windows no permitió crear symlinks (WinError 1314). La remediación está implementada, pero su validación efectiva queda pendiente.
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `009e7169ef0b8e70067d63dab838aabad8dd7eff`.
 
@@ -458,7 +460,9 @@ Las seis declaraciones permiten concluir que Node 22 es suficiente, aunque los m
 
 **Evidencia:** `package.json` raíz; `marketplace/plugins/understand-anything/package.json`; manifiestos `packages/core`, `packages/mcp` y `packages/viewer`; `docs/development/README.md`; `docs/installation/README.md`; `skills/repository-guide/SKILL.md`; `skills/understand-figma/SKILL.md`; `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` (descripción de Core y contrato del paquete); `CONTRIBUTING.md`; README raíz y README MCP. No se ejecutaron pruebas.
 
-### 9. Los endpoints de vista previa siguen enlaces simbólicos fuera del proyecto [CORREGIDO]
+### 9. Los endpoints de vista previa siguen enlaces simbólicos fuera del proyecto [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+
+**Validación de desarrollo (2026-12-28):** las pruebas específicas de enlaces simbólicos se omitieron porque el entorno Windows no permitió crear symlinks (WinError 1314). La remediación está implementada, pero su validación efectiva queda pendiente.
 
 **Archivos:** `packages/dashboard/vite.config.ts`, función `readSourceFile()`; `packages/viewer/bin/viewer.mjs`, función `readSourceFile()`.
 
@@ -3164,7 +3168,9 @@ El código contiene comentarios explícitos de recuperación para checkout elimi
 **Referencias de implementación:** `install.sh`, fallback de `unlink_skills()` y `is_managed_plugin_target()`/`canonical_existing_dir()`; `install.ps1`, fallback de `Unlink-Skills()` y `Test-ManagedPluginLink()`/`Resolve-Path`.
 
 
-### 132. Los IDs de claims basados en título de artículo colisionan cuando existen títulos duplicados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 132. Los IDs de claims basados en título de artículo colisionan cuando existen títulos duplicados [CORREGIDO]
+
+**Validación de desarrollo (2026-12-28):** prueba `TestClaimIdentity.test_claim_ids_are_scoped_to_source_article_and_edges_are_remapped` superada; suite Python: 25 ejecutadas, 18 aprobadas y 7 omitidas por limitaciones del entorno.
 
 **Archivos:** `agents/article-analyzer.md`, convención de ID para claims; `skills/understand-knowledge/merge-knowledge-graph.py`, inserción de nodos en `nodes`.
 
@@ -3230,7 +3236,9 @@ No se identificó una prueba de instalación/ejecución en Windows que cubra la 
 **Referencias de implementación:** `skills/understand-domain/SKILL.md`, comando `python3 extract-domain-context.py`; `skills/understand-knowledge/SKILL.md`, comandos `python3 parse-knowledge-base.py` y `python3 merge-knowledge-graph.py`; `install.ps1`, ausencia de comprobación Python; `README.md`, soporte de Windows PowerShell.
 
 
-### 135. GraphBuilder colapsa declaraciones homónimas porque sus IDs no incluyen alcance ni firma [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 135. GraphBuilder colapsa declaraciones homónimas porque sus IDs no incluyen alcance ni firma [CORREGIDO]
+
+**Validación de desarrollo (2026-12-28):** `graph-builder.test.ts` superada (28 pruebas); sin fallos.
 
 **Archivos:** `packages/core/src/plugins/extractors/*-extractor.ts`; `packages/core/src/analyzer/graph-builder.ts`, creación de nodos de función.
 
@@ -3263,6 +3271,8 @@ No se identificó una prueba de extractores/GraphBuilder que cubra sobrecargas, 
 
 
 ### 136. GraphBuilder no crea relaciones de contención para métodos extraídos de Java, C# y C++ [CORREGIDO]
+
+**Validación de desarrollo (2026-12-28):** pruebas de extractores Java (27), C# (29) y C++ (30) superadas; sin fallos.
 
 **Archivos:** `packages/core/src/plugins/extractors/java-extractor.ts`, `csharp-extractor.ts` y `cpp-extractor.ts`; `packages/core/src/analyzer/graph-builder.ts`.
 
@@ -9017,7 +9027,9 @@ El README contiene encabezados y texto explicativo en inglés dentro de document
 **Evidencia:** lectura directa del README y de UA-STD-001; no se ejecutaron pruebas.
 
 
-### 415. GraphBuilder puede colapsar aristas distintas por colisión en las claves de deduplicación [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 415. GraphBuilder puede colapsar aristas distintas por colisión en las claves de deduplicación [CORREGIDO]
+
+**Validación de desarrollo (2026-12-28):** `graph-builder.test.ts` y `normalize-graph.test.ts` superadas dentro de la ejecución Core; 115 pruebas aprobadas en los cinco archivos seleccionados.
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/graph-builder.ts`, métodos `addImportEdge()` y `addCallEdge()`.
 
@@ -9036,7 +9048,9 @@ La colisión provoca pérdida silenciosa de relaciones en grafos de repositorios
 **Evidencia:** lectura directa de `addImportEdge()`, `addCallEdge()` y del conjunto `edgeKeys`; no se ejecutaron pruebas.
 
 
-### 416. GraphBuilder no deduplica los nodos raíz de archivo [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 416. GraphBuilder no deduplica los nodos raíz de archivo [CORREGIDO]
+
+**Validación de desarrollo (2026-12-28):** `graph-builder.test.ts` superada (28 pruebas); sin fallos.
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/graph-builder.ts`, métodos `addFile()`, `addFileWithAnalysis()` y `addNonCodeFile()`.
 
@@ -9054,7 +9068,9 @@ El resultado contiene IDs de nodo repetidos. La validación actual no impone uni
 
 **Evidencia:** lectura directa de los métodos de inserción, del conjunto `nodeIds`, de `addChildNode()` y de las pruebas actuales; no se ejecutaron pruebas.
 
-### 417. normalizeBatchOutput puede descartar aristas distintas por colisión en la clave de deduplicación [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 417. normalizeBatchOutput puede descartar aristas distintas por colisión en la clave de deduplicación [CORREGIDO]
+
+**Validación de desarrollo (2026-12-28):** `normalize-graph.test.ts` superada (1 prueba); sin fallos.
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/normalize-graph.ts`, función `normalizeBatchOutput()`.
 
