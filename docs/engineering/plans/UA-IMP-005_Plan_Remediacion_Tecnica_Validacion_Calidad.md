@@ -1037,7 +1037,7 @@ La carga externa queda bajo decisión explícita del usuario; las respuestas de 
 | Pruebas | Añadidas pruebas del índice local, latest en dos solicitudes, paginación, caché/ETag, rate limit y fallback legacy. Ejecución local pendiente. |
 | Evidencia | Cambios de Core, cliente remoto, script de publicación, MCP y plan agrupados en un único commit remoto. UA-VAL-005 permanece intacto. |
 | Estado por hallazgo | #11: [CORREGIDO]. |
-| Estado | [CORREGIDO] Implementación remota incorporada; validación local y revisión QA pendientes. |
+| Estado | [CORREGIDO] Registro anterior de #11; estado y evidencia vigentes consolidados en §6.49. |
 | Revisión QA | Pendiente |
 
 El índice conserva compatibilidad con manifiestos históricos sin `analyzerCommitSha`; ese campo sólo es obligatorio al publicar generaciones nuevas.
