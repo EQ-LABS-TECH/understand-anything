@@ -45,7 +45,7 @@ def resolve_ua_path(root: Path, *parts: str) -> Path:
         or not part
         or Path(part).is_absolute()
         or PureWindowsPath(part).is_absolute()
-    for part in parts):
+        for part in parts):
         raise ValueError("Unsafe UA data path: invalid relative path")
 
     base = resolve_ua_dir(root)
