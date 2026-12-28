@@ -148,7 +148,7 @@ describe("import audit fixtures", () => {
       'type User = import("./types").User;',
       'const schema = require.resolve("./schemas/user.json");',
       'const adapter = module.require("./adapter");',
-    ].join("\\n");
+    ].join("\n");
     const imports = collectTsImports(source, "fixture.ts");
     expect(imports.map(item => [item.source, item.importKind])).toEqual([
       ["./legacy", "commonJsImportEquals"],
