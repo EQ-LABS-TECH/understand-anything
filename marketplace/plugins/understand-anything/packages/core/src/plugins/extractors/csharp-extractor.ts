@@ -503,7 +503,7 @@ export class CSharpExtractor implements LanguageExtractor {
 
     properties.push(nameNode.text);
 
-    if (hasModifier(node, "public")) {
+    if (containerPublic && hasModifier(node, "public")) {
       exports.push({
         name: nameNode.text,
         lineNumber: node.startPosition.row + 1,
@@ -528,7 +528,7 @@ export class CSharpExtractor implements LanguageExtractor {
       if (nameNode) {
         properties.push(nameNode.text);
 
-        if (hasModifier(node, "public")) {
+        if (containerPublic && hasModifier(node, "public")) {
           exports.push({
             name: nameNode.text,
             lineNumber: node.startPosition.row + 1,
