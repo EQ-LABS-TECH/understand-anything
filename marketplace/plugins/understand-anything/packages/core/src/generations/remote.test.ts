@@ -192,14 +192,13 @@ describe("fetchLatestPublishedGraph", () => {
       .rejects.toThrow(/checksum mismatch/);
   });
 
-  it("lists remote generation manifests from the Git tree when the compact index is absent", async () => {
-    const olderId = "2026-12-05T00-00-30-000Z-123456abcdef";
-    const older: GenerationManifest = {
-      ...manifest,
-      generationId: olderId,
-      commitSha: "older",
-      completedAt: "2026-12-05T00:00:30.000Z",
-    };
+  it("paginates more than 1,000 legacy generations through the Git tree", async () => {
+    const manifests = Array.from({ length: 1_005 }, (_, index) => {
+      const completedAt = new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString();
+      const id = `${completedAt.replace(/[^0-9TZ]/g, "-")}-${index.toString(16).padStart(12, "0")}`;
+      return { ...manifest, generationId: id, completedAt, commitSha: `commit-${index}` };
+    });
+    const manifestById = new Map(manifests.map((item) => [item.generationId, item]));
     const calls: string[] = [];
     const fetcher = (async (input: string | URL | Request) => {
       const url = String(input);
@@ -214,24 +213,31 @@ describe("fetchLatestPublishedGraph", () => {
       if (url.includes(`/git/trees/${"b".repeat(40)}?recursive=1`)) {
         return new Response(JSON.stringify({
           truncated: false,
-          tree: [
-            { path: `generations/${generationId}/manifest.json`, type: "blob" },
-            { path: `generations/${olderId}/manifest.json`, type: "blob" },
-            { path: `generations/${generationId}/knowledge-graph.json`, type: "blob" },
-            { path: "generations/not-a-generation/manifest.json", type: "blob" },
-          ],
+          tree: manifests.map((item) => ({
+            path: `generations/${item.generationId}/manifest.json`,
+            type: "blob",
+          })),
         }), { status: 200 });
       }
       const path = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
-      if (path === `generations/${generationId}/manifest.json`) return new Response(JSON.stringify(manifest), { status: 200 });
-      if (path === `generations/${olderId}/manifest.json`) return new Response(JSON.stringify(older), { status: 200 });
-      return new Response("not found", { status: 404 });
+      const match = /^generations\\/([^/]+)\\/manifest\\.json$/.exec(path);
+      const item = match ? manifestById.get(match[1]) : undefined;
+      return new Response(item ? JSON.stringify(item) : "not found", { status: item ? 200 : 404 });
     }) as typeof fetch;
 
-    const result = await listPublishedGenerations("owner/repo", { fetcher, limit: 1 });
-    expect(result).toEqual([manifest]);
-    expect(calls.filter((url) => url.includes("/git/")).length).toBe(3);
-    expect(calls.filter((url) => url.includes("/manifest.json?"))).toHaveLength(1);
+    const firstPage = await listPublishedGenerations("owner/repo", { fetcher, limit: 100 });
+    const secondPage = await listPublishedGenerations("owner/repo", {
+      fetcher,
+      limit: 100,
+      before: firstPage[firstPage.length - 1].generationId,
+    });
+
+    expect(firstPage).toHaveLength(100);
+    expect(secondPage).toHaveLength(100);
+    expect(firstPage[0].generationId).toBe(manifests[1_004].generationId);
+    expect(secondPage[0].generationId).toBe(manifests[904].generationId);
+    expect(calls.filter((url) => url.includes("/git/trees/"))).toHaveLength(2);
+    expect(calls.filter((url) => url.includes("/manifest.json?"))).toHaveLength(200);
   });
 
   it("rejects a truncated Git tree instead of returning incomplete remote history", async () => {
