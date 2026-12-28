@@ -424,7 +424,7 @@ export async function listPublishedGenerations(
 
   let generationIds = [...new Set(treeData.tree
     .filter((entry) => entry.type === "blob" && typeof entry.path === "string")
-    .map((entry) => /^generations\\/([0-9TZ-]+-[a-f0-9]{12})\\/manifest\\.json$/.exec(entry.path!)?.[1])
+    .map((entry) => /^generations\/([0-9TZ-]+-[a-f0-9]{12})\/manifest\.json$/.exec(entry.path!)?.[1])
     .filter((id): id is string => id !== undefined && GENERATION_ID_PATTERN.test(id)))]
     .sort((a, b) => b.localeCompare(a));
   if (options.before) {
