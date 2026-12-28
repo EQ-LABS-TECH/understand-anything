@@ -290,7 +290,6 @@ function collectClassBody(
       }
     }
   }
-}
 
 /**
  * Dart extractor for tree-sitter structural analysis + call graph.

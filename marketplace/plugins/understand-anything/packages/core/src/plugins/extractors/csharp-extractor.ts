@@ -484,7 +484,7 @@ export class CSharpExtractor implements LanguageExtractor {
       // Constructors have no return type
     });
 
-    if (hasModifier(node, "public")) {
+    if (containerPublic && hasModifier(node, "public")) {
       exports.push({
         name: nameNode.text,
         lineNumber: node.startPosition.row + 1,

@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.938.0
+version: 1.939.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -8360,6 +8360,8 @@ La regla de exportación de Go no se limita a las letras ASCII `A-Z`: un identif
 
 El defecto afecta tanto a funciones y métodos como a tipos, porque `extractFunction()`, `extractMethod()` y la extracción de tipos delegan en esta función. El símbolo permanece en las colecciones estructurales que correspondan, pero falta en `exports[]`; los consumidores del grafo que dependan de esa lista reciben una visibilidad incorrecta. Las pruebas de `go-extractor.test.ts` cubren nombres ASCII en mayúsculas y minúsculas, pero no identificadores Unicode.
 
+**Validación focalizada inicial:** **Validación focalizada inicial:** Vitest ejecutó 7 archivos: 4 aprobados (Go 27, Kotlin 23, Rust 36 y C++ 31); Dart y Swift no cargaron por un error de sintaxis en `dart-extractor.ts:293`; C# tuvo 1 fallo porque `Count` y `Field` seguían exportándose desde una clase no pública. Resultado: 146 pruebas aprobadas, 1 fallida y 2 suites sin ejecutar. Se corrigió la llave sobrante de Dart y se propagó `containerPublic` a la exportación de constructores, propiedades y campos C#. La repetición de pruebas está pendiente; no cerrar.
+
 **Remediación implementada:** Se sustituyó la comprobación ASCII por la categoría Unicode `Lu` y se añadió una regresión para un identificador con mayúscula Unicode; validación local pendiente.
 
 **Clasificación:** clasificación incorrecta de visibilidad/exportación en Go, P3.
@@ -8402,6 +8404,8 @@ En Swift, los casos de una enumeración tienen el mismo nivel de acceso que la p
 
 La prueba `extracts enum cases as properties` comprueba únicamente `classes[].properties` y no verifica `exports[]`; las pruebas de visibilidad cubren propiedades y métodos, pero no casos de enum.
 
+**Validación focalizada inicial:** **Validación focalizada inicial:** Vitest ejecutó 7 archivos: 4 aprobados (Go 27, Kotlin 23, Rust 36 y C++ 31); Dart y Swift no cargaron por un error de sintaxis en `dart-extractor.ts:293`; C# tuvo 1 fallo porque `Count` y `Field` seguían exportándose desde una clase no pública. Resultado: 146 pruebas aprobadas, 1 fallida y 2 suites sin ejecutar. Se corrigió la llave sobrante de Dart y se propagó `containerPublic` a la exportación de constructores, propiedades y campos C#. La repetición de pruebas está pendiente; no cerrar.
+
 **Remediación implementada:** Se añadieron las entradas de casos a `exports[]` bajo la visibilidad heredada del enum y una regresión para enums públicos/privados; validación local pendiente.
 
 **Clasificación:** pérdida de símbolos exportados de enumeraciones Swift en el grafo estructural, P3.
@@ -8424,6 +8428,8 @@ Los métodos y propiedades de una clase u objeto se agregan a `exports[]` cuando
 En Kotlin, una declaración superior `private class Hidden { fun reveal() {} }` o `private object Hidden { val token = 1 }` sólo es visible dentro del archivo. Sus miembros no son accesibles desde otros archivos, aunque no tengan un modificador `private` propio. Sin embargo, el extractor omite `Hidden` y agrega `reveal` o `token` a `exports[]` porque sus declaraciones no llevan modificador. Esto produce símbolos exportados huérfanos y una visibilidad incoherente con la del contenedor. El mismo problema afecta a miembros de tipos anidados privados cuando éstos son procesados.
 
 Las pruebas verifican que una clase privada no aparezca en `exports[]`, pero no incluyen miembros sin modificador dentro de clases u objetos privados; por ello no detectan las entradas huérfanas.
+
+**Validación focalizada inicial:** **Validación focalizada inicial:** Vitest ejecutó 7 archivos: 4 aprobados (Go 27, Kotlin 23, Rust 36 y C++ 31); Dart y Swift no cargaron por un error de sintaxis en `dart-extractor.ts:293`; C# tuvo 1 fallo porque `Count` y `Field` seguían exportándose desde una clase no pública. Resultado: 146 pruebas aprobadas, 1 fallida y 2 suites sin ejecutar. Se corrigió la llave sobrante de Dart y se propagó `containerPublic` a la exportación de constructores, propiedades y campos C#. La repetición de pruebas está pendiente; no cerrar.
 
 **Remediación implementada:** Se propagó la visibilidad de clase/objeto al recorrido de miembros y se añadió una regresión para miembros de una clase privada; validación local pendiente.
 
@@ -8448,6 +8454,8 @@ En Rust, un método público de un tipo privado no queda accesible desde fuera d
 
 Las pruebas comprueban métodos `pub` en un `pub struct Config` y que los elementos `pub` de módulos privados no se exporten, pero no cubren un bloque `impl` de un tipo privado situado en un módulo visible.
 
+**Validación focalizada inicial:** **Validación focalizada inicial:** Vitest ejecutó 7 archivos: 4 aprobados (Go 27, Kotlin 23, Rust 36 y C++ 31); Dart y Swift no cargaron por un error de sintaxis en `dart-extractor.ts:293`; C# tuvo 1 fallo porque `Count` y `Field` seguían exportándose desde una clase no pública. Resultado: 146 pruebas aprobadas, 1 fallida y 2 suites sin ejecutar. Se corrigió la llave sobrante de Dart y se propagó `containerPublic` a la exportación de constructores, propiedades y campos C#. La repetición de pruebas está pendiente; no cerrar.
+
 **Remediación implementada:** Se precomputó la visibilidad de tipos del ámbito antes de recorrer `impl` y se añadió una regresión con el `impl` anterior a la declaración del tipo; validación local pendiente.
 
 **Clasificación:** exportación incorrecta de métodos públicos cuyo tipo receptor no es visible, P3.
@@ -8471,6 +8479,8 @@ En C++, un namespace anónimo confiere linkage interno a sus miembros: no son s�
 
 Las pruebas actuales cubren namespaces con nombre y funciones `static`, pero no un namespace anónimo ni su efecto sobre `exports[]`.
 
+**Validación focalizada inicial:** **Validación focalizada inicial:** Vitest ejecutó 7 archivos: 4 aprobados (Go 27, Kotlin 23, Rust 36 y C++ 31); Dart y Swift no cargaron por un error de sintaxis en `dart-extractor.ts:293`; C# tuvo 1 fallo porque `Count` y `Field` seguían exportándose desde una clase no pública. Resultado: 146 pruebas aprobadas, 1 fallida y 2 suites sin ejecutar. Se corrigió la llave sobrante de Dart y se propagó `containerPublic` a la exportación de constructores, propiedades y campos C#. La repetición de pruebas está pendiente; no cerrar.
+
 **Remediación implementada:** Se propagó el contexto no exportable de namespaces anónimos, incluidos los anidados, y se añadió una regresión; validación local pendiente.
 
 **Clasificación:** falsos positivos de símbolos exportados por pérdida del contexto de linkage interno, P3.
@@ -8493,6 +8503,8 @@ La extracción de miembros recibe únicamente el nodo del miembro y decide su ex
 En C#, un miembro declarado `public` dentro de una clase `internal` (o de una clase con accesibilidad implícita no pública a nivel de namespace) no es accesible desde ensamblados externos, porque la accesibilidad efectiva está limitada por la del tipo contenedor. Por ejemplo, `internal class Hidden { public void Reveal() {} public int Value { get; set; } }` no expone `Reveal` ni `Value` fuera del ensamblado; el extractor los agrega, no obstante, a `exports[]` aunque omite `Hidden`. Esto crea símbolos públicos huérfanos y falsea el límite de API del ensamblado.
 
 Las pruebas verifican por separado clases no públicas y miembros públicos dentro de clases públicas, pero no la combinación de miembros públicos con un tipo contenedor no público.
+
+**Validación focalizada inicial:** **Validación focalizada inicial:** Vitest ejecutó 7 archivos: 4 aprobados (Go 27, Kotlin 23, Rust 36 y C++ 31); Dart y Swift no cargaron por un error de sintaxis en `dart-extractor.ts:293`; C# tuvo 1 fallo porque `Count` y `Field` seguían exportándose desde una clase no pública. Resultado: 146 pruebas aprobadas, 1 fallida y 2 suites sin ejecutar. Se corrigió la llave sobrante de Dart y se propagó `containerPublic` a la exportación de constructores, propiedades y campos C#. La repetición de pruebas está pendiente; no cerrar.
 
 **Remediación implementada:** Se propagó la accesibilidad pública del tipo contenedor a métodos, constructores, propiedades y campos, con regresión para una clase no pública; validación local pendiente.
 
@@ -8546,6 +8558,8 @@ class _InternalService {
 La clase `_InternalService` no se exporta, pero `reveal` y `endpoint` sí aparecen como exportaciones. Esos miembros no son accesibles desde otras bibliotecas porque su tipo contenedor es privado. El grafo produce símbolos públicos huérfanos y una representación incorrecta de la API externa.
 
 Las pruebas de visibilidad cubren una clase privada sin miembros y, por separado, miembros privados y públicos dentro de una clase pública. No prueban miembros públicos por nombre dentro de una clase cuyo nombre comienza por guion bajo. El defecto es independiente de los hallazgos análogos de Kotlin y Java, ya que deriva de la regla de privacidad propia de Dart y de este recorrido del extractor.
+
+**Validación focalizada inicial:** **Validación focalizada inicial:** Vitest ejecutó 7 archivos: 4 aprobados (Go 27, Kotlin 23, Rust 36 y C++ 31); Dart y Swift no cargaron por un error de sintaxis en `dart-extractor.ts:293`; C# tuvo 1 fallo porque `Count` y `Field` seguían exportándose desde una clase no pública. Resultado: 146 pruebas aprobadas, 1 fallida y 2 suites sin ejecutar. Se corrigió la llave sobrante de Dart y se propagó `containerPublic` a la exportación de constructores, propiedades y campos C#. La repetición de pruebas está pendiente; no cerrar.
 
 **Remediación implementada:** Se condicionó la exportación de miembros a la visibilidad de clases/mixins, conservando el comportamiento de extensiones, y se añadió una regresión; validación local pendiente.
 
