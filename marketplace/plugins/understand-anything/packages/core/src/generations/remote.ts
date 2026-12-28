@@ -61,7 +61,7 @@ function validateRemoteLocation(repository: string, branch: string): void {
     throw new Error("repository must use owner/name format");
   }
   const branchSegments = branch.split("/");
-  const invalidBranchCharacters = /[\\x00-\\x20\\x7f~^:?*\\[\\]\\\\]/;
+  const invalidBranchCharacters = /[\x00-\x20\x7f~^:?*\[\]\\]/;
   if (!branch || branch === "@" || branch.startsWith("/") || branch.endsWith("/")
     || branch.includes("//") || branch.includes("..") || branch.includes("@{")
     || invalidBranchCharacters.test(branch)
