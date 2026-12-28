@@ -3,12 +3,13 @@ import { spawnSync } from "node:child_process";
 import { win32 as windowsPath } from "node:path";
 
 function resolveWindowsInvocation(command, args, { execPath, env, fileExists }) {
-  if (command === "pnpm") {
+  const commandName = command.toLowerCase();
+  if (commandName === "pnpm" || commandName === "pnpm.cmd") {
     const pnpmCli = env.npm_execpath;
     if (!pnpmCli) throw new Error("Cannot resolve pnpm on Windows: npm_execpath is not set.");
     return { command: execPath, args: [pnpmCli, ...args] };
   }
-  if (command === "npm") {
+  if (commandName === "npm" || commandName === "npm.cmd") {
     const npmCli = windowsPath.join(windowsPath.dirname(execPath), "node_modules", "npm", "bin", "npm-cli.js");
     if (!fileExists(npmCli)) throw new Error("Cannot resolve npm CLI next to Node.js: " + npmCli);
     return { command: execPath, args: [npmCli, ...args] };

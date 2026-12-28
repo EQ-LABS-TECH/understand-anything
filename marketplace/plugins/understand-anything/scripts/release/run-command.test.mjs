@@ -19,6 +19,16 @@ describe("runCommand", () => {
     expect(output).toBe("12.30.1");
   });
 
+  it.each(["pnpm.cmd", "PNPM.CMD"])("normalizes the Windows %s shim before spawning", (command) => {
+    const spawn = vi.fn(() => ({ status: 0, stdout: "12.30.1\\n", stderr: "" }));
+    runCommand(command, ["--version"], {
+      capture: true, platform: "win32", spawn, execPath, env: { npm_execpath: pnpmCli },
+    });
+    expect(spawn).toHaveBeenCalledWith(
+      execPath, [pnpmCli, "--version"], expect.objectContaining({ shell: false }),
+    );
+  });
+
   it("runs npm's JavaScript CLI through Node on Windows without a shell", () => {
     const spawn = vi.fn(() => ({ status: 0, stdout: "11.15.0\n", stderr: "" }));
     const output = runCommand("npm", ["--version"], {
@@ -26,6 +36,16 @@ describe("runCommand", () => {
     });
     expect(spawn).toHaveBeenCalledWith(execPath, [npmCli, "--version"], expect.objectContaining({ shell: false }));
     expect(output).toBe("11.15.0");
+  });
+
+  it("normalizes the Windows npm.cmd shim before spawning", () => {
+    const spawn = vi.fn(() => ({ status: 0, stdout: "11.15.0\\n", stderr: "" }));
+    runCommand("npm.cmd", ["--version"], {
+      capture: true, platform: "win32", spawn, execPath, fileExists: (path) => path === npmCli,
+    });
+    expect(spawn).toHaveBeenCalledWith(
+      execPath, [npmCli, "--version"], expect.objectContaining({ shell: false }),
+    );
   });
 
   it.each([

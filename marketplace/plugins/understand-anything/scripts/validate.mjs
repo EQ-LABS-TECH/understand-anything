@@ -1,24 +1,13 @@
-import { spawnSync } from "node:child_process";
+import { runCommand } from "./release/run-command.mjs";
 
 function run(args) {
-  const isWindows = process.platform === "win32";
-  const command = isWindows
-    ? process.env.ComSpec || "cmd.exe"
-    : "pnpm";
-  const commandArgs = isWindows
-    ? ["/d", "/s", "/c", `pnpm ${args.join(" ")}`]
-    : args;
-
-  const result = spawnSync(command, commandArgs, {
-    stdio: "inherit",
-  });
-
-  if (result.error) {
-    console.error(result.error);
+  try {
+    runCommand("pnpm", args);
+    return 0;
+  } catch (error) {
+    console.error(error);
     return 1;
   }
-
-  return result.status ?? 1;
 }
 
 let exitCode = run(["run", "build"]);
