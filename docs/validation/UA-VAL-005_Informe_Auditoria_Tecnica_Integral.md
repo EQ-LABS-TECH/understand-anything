@@ -244,9 +244,11 @@ El estado global `in-progress` se mantiene porque el informe también registra r
 
 **Estado de remediación (seguimiento; no modifica el diagnóstico):**
 
-- `[CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]`: implementación y pruebas locales completadas; no equivale a cierre por QA independiente.
-- `[PENDIENTE]`: hallazgo abierto; no existe evidencia suficiente de remediación completa y validada. Puede haber avances parciales o implementación pendiente.
-- `[PENDIENTE]`: remediación aún no implementada.
+- `[PENDIENTE]`: hallazgo sin remediación iniciada o sin evidencia suficiente de avance.
+- `[EN IMPLEMENTACIÓN]`: corrección en desarrollo; el seguimiento y los criterios están registrados en UA-IMP-005.
+- `[EN VALIDACIÓN]`: implementación incorporada; se ejecutan o están pendientes las validaciones locales, CI o QA indicadas en UA-IMP-005.
+- `[CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]`: pruebas locales completadas; no equivale a cierre por QA independiente.
+- `[MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]`: existe mitigación técnica, pero persisten dependencias o evidencia histórica/legal pendiente.
 
 
 > **Fuente única del inventario:** los hallazgos numerados y su evidencia detallada se mantienen en esta sección. La sección 4 ofrece la evaluación consolidada por dominio; la sección 5 prioriza remediaciones; las secciones 6 y 7 describen el plan de validación y sus límites. Estas secciones no son un segundo registro ni renumeran los hallazgos. Si una síntesis contradice la evidencia del tip auditado, prevalece el hallazgo individual, que debe actualizarse con el SHA correspondiente.
@@ -3164,7 +3166,7 @@ El código contiene comentarios explícitos de recuperación para checkout elimi
 **Referencias de implementación:** `install.sh`, fallback de `unlink_skills()` y `is_managed_plugin_target()`/`canonical_existing_dir()`; `install.ps1`, fallback de `Unlink-Skills()` y `Test-ManagedPluginLink()`/`Resolve-Path`.
 
 
-### 132. Los IDs de claims basados en título de artículo colisionan cuando existen títulos duplicados [PENDIENTE]
+### 132. Los IDs de claims basados en título de artículo colisionan cuando existen títulos duplicados [EN VALIDACIÓN]
 
 **Archivos:** `agents/article-analyzer.md`, convención de ID para claims; `skills/understand-knowledge/merge-knowledge-graph.py`, inserción de nodos en `nodes`.
 
@@ -3230,7 +3232,7 @@ No se identificó una prueba de instalación/ejecución en Windows que cubra la 
 **Referencias de implementación:** `skills/understand-domain/SKILL.md`, comando `python3 extract-domain-context.py`; `skills/understand-knowledge/SKILL.md`, comandos `python3 parse-knowledge-base.py` y `python3 merge-knowledge-graph.py`; `install.ps1`, ausencia de comprobación Python; `README.md`, soporte de Windows PowerShell.
 
 
-### 135. GraphBuilder colapsa declaraciones homónimas porque sus IDs no incluyen alcance ni firma [PENDIENTE]
+### 135. GraphBuilder colapsa declaraciones homónimas porque sus IDs no incluyen alcance ni firma [EN VALIDACIÓN]
 
 **Archivos:** `packages/core/src/plugins/extractors/*-extractor.ts`; `packages/core/src/analyzer/graph-builder.ts`, creación de nodos de función.
 
@@ -3262,7 +3264,7 @@ No se identificó una prueba de extractores/GraphBuilder que cubra sobrecargas, 
 **Referencias de implementación:** `plugins/extractors/*-extractor.ts`, entradas `analysis.functions` sin `qualifiedName` (y `owner` en C++/Go/Rust); `plugins/extractors/typescript-extractor.ts`, `extractFunction()` sin comprobar `body`; `analyzer/graph-builder.ts`, ID basado solo en `fn.name` y `Duplicate node ID` con `continue`; pruebas de extractores/GraphBuilder sin casos de colisión entre alcances.
 
 
-### 136. GraphBuilder no crea relaciones de contención para métodos extraídos de Java, C# y C++ [PENDIENTE]
+### 136. GraphBuilder no crea relaciones de contención para métodos extraídos de Java, C# y C++ [EN VALIDACIÓN]
 
 **Archivos:** `packages/core/src/plugins/extractors/java-extractor.ts`, `csharp-extractor.ts` y `cpp-extractor.ts`; `packages/core/src/analyzer/graph-builder.ts`.
 
@@ -9017,7 +9019,7 @@ El README contiene encabezados y texto explicativo en inglés dentro de document
 **Evidencia:** lectura directa del README y de UA-STD-001; no se ejecutaron pruebas.
 
 
-### 415. GraphBuilder puede colapsar aristas distintas por colisión en las claves de deduplicación [PENDIENTE]
+### 415. GraphBuilder puede colapsar aristas distintas por colisión en las claves de deduplicación [EN VALIDACIÓN]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/graph-builder.ts`, métodos `addImportEdge()` y `addCallEdge()`.
 
@@ -9036,7 +9038,7 @@ La colisión provoca pérdida silenciosa de relaciones en grafos de repositorios
 **Evidencia:** lectura directa de `addImportEdge()`, `addCallEdge()` y del conjunto `edgeKeys`; no se ejecutaron pruebas.
 
 
-### 416. GraphBuilder no deduplica los nodos raíz de archivo [PENDIENTE]
+### 416. GraphBuilder no deduplica los nodos raíz de archivo [EN VALIDACIÓN]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/graph-builder.ts`, métodos `addFile()`, `addFileWithAnalysis()` y `addNonCodeFile()`.
 
@@ -9054,7 +9056,7 @@ El resultado contiene IDs de nodo repetidos. La validación actual no impone uni
 
 **Evidencia:** lectura directa de los métodos de inserción, del conjunto `nodeIds`, de `addChildNode()` y de las pruebas actuales; no se ejecutaron pruebas.
 
-### 417. normalizeBatchOutput puede descartar aristas distintas por colisión en la clave de deduplicación [PENDIENTE]
+### 417. normalizeBatchOutput puede descartar aristas distintas por colisión en la clave de deduplicación [EN VALIDACIÓN]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/normalize-graph.ts`, función `normalizeBatchOutput()`.
 

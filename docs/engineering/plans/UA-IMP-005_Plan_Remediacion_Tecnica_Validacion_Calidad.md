@@ -30,7 +30,7 @@ Incluye:
 - Validación de regresiones y compatibilidad.
 - Registro de evidencia y revisión independiente de QA.
 
-Quedan fuera del alcance la modificación del diagnóstico original de UA-VAL-005 y la incorporación de hallazgos nuevos a ese informe.
+UA-VAL-005 puede corregirse o ampliarse cuando el cotejo vigente demuestre que el diagnóstico, la clasificación, el alcance o la evidencia deben cambiar. Toda modificación del diagnóstico debe tener su correspondencia en UA-IMP-005; del mismo modo, todo hallazgo seleccionado para remediación debe quedar registrado en UA-IMP-005 con su identificador original de UA-VAL-005.
 
 ## 3. Principios de ejecución
 
@@ -335,9 +335,18 @@ UA-VAL-005 y UA-IMP-005 tienen responsabilidades diferentes:
 | UA-IMP-005 | Planificación, ejecución, trazabilidad y seguimiento de las remediaciones. |
 | Evidencias específicas | Resultados reproducibles de pruebas y validaciones realizadas. |
 
-La resolución de un hallazgo no elimina su registro histórico en UA-VAL-005. Su estado de remediación se consulta en este plan y en la evidencia enlazada.
+La resolución de un hallazgo no elimina su registro histórico en UA-VAL-005. Ambos documentos mantienen sincronizado el mismo universo de hallazgos y el estado vigente de cada uno.
 
-La auditoría solo se reabre mediante autorización explícita y evidencia que justifique una nueva evaluación.
+Reglas obligatorias de sincronización:
+
+1. Todo hallazgo de UA-VAL-005 que se seleccione para un bloque debe figurar en UA-IMP-005 con su ID exacto, bloque, vigencia, causa raíz, solución, criterios, pruebas, evidencia y estado.
+2. Todo cambio de estado registrado en UA-IMP-005 debe reflejarse en la etiqueta de seguimiento del hallazgo correspondiente en UA-VAL-005, sin borrar ni sustituir su diagnóstico histórico.
+3. Toda corrección o ampliación del diagnóstico en UA-VAL-005 debe actualizar el registro relacionado en UA-IMP-005, incluidos alcance, dependencias y criterios afectados.
+4. Si un hallazgo aparece en más de un bloque, UA-IMP-005 debe identificar cuál es el registro vigente y cómo se relacionan los seguimientos anteriores; no puede mantener estados contradictorios.
+5. Un bloque no se considera reconciliado hasta comprobar correspondencia de IDs, estados y evidencia en ambos documentos.
+6. La validación local, CI y QA independiente se registran por separado. `Validado` exige la revisión QA definida en este plan; una prueba local aprobada no se presenta como cierre.
+
+La auditoría puede reabrirse o ampliarse cuando el cotejo y la evidencia lo justifiquen; la actualización coordinada de ambos documentos forma parte de la remediación.
 
 ### 6.3. Integridad de lockfiles de ambos workspaces (#410)
 
