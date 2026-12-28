@@ -704,4 +704,27 @@ describe("CSharpExtractor - modern type declarations", () => {
     tree.delete();
     parser.delete();
   });
+
+  it("does not export public members of a non-public containing class", () => {
+    const { tree, parser, root } = parse(`class Hidden {
+  public void Run() {}
+  public int Count { get; set; }
+  public int Field;
+}
+public class Visible {
+  public void Start() {}
+  public int Value { get; set; }
+}
+`);
+    const result = extractor.extractStructure(root);
+    const names = result.exports.map((entry) => entry.name);
+    expect(names).not.toContain("Run");
+    expect(names).not.toContain("Count");
+    expect(names).not.toContain("Field");
+    expect(names).toContain("Start");
+    expect(names).toContain("Value");
+    tree.delete();
+    parser.delete();
+  });
+
 });

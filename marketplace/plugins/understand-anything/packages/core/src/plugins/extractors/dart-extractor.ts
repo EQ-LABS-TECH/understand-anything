@@ -207,8 +207,8 @@ function collectClassBody(
   properties: string[],
   functions: StructuralAnalysis["functions"],
   exports: StructuralAnalysis["exports"],
+  membersExported: boolean,
 ): void {
-  for (let i = 0; i < body.childCount; i++) {
     const member = body.child(i);
     if (!member) continue;
 
@@ -218,7 +218,7 @@ function collectClassBody(
       if (factory) {
         const name = constructorName(factory);
         if (name) {
-          pushMethod(member, factory, name, methods, functions, exports);
+          pushMethod(member, factory, name, methods, functions, membersExported ? exports : []);
         }
         continue;
       }
@@ -227,7 +227,7 @@ function collectClassBody(
       const getter = findChild(member, "getter_signature");
       if (getter) {
         const name = extractFunctionName(getter);
-        if (name) pushMethod(member, getter, name, methods, functions, exports);
+        if (name) pushMethod(member, getter, name, methods, functions, membersExported ? exports : []);
         continue;
       }
       // Setter (`set value(int x)`) — wrapped in method_signature with a
@@ -236,7 +236,7 @@ function collectClassBody(
       const setter = findChild(member, "setter_signature");
       if (setter) {
         const name = extractFunctionName(setter);
-        if (name) pushMethod(member, setter, name, methods, functions, exports);
+        if (name) pushMethod(member, setter, name, methods, functions, membersExported ? exports : []);
         continue;
       }
       // Concrete method: `method_signature > function_signature`.
@@ -244,14 +244,14 @@ function collectClassBody(
       if (!inner) continue;
       const name = extractFunctionName(inner);
       if (!name) continue;
-      pushMethod(member, inner, name, methods, functions, exports);
+      pushMethod(member, inner, name, methods, functions, membersExported ? exports : []);
     } else if (member.type === "declaration") {
       // Regular constructor: `declaration > constructor_signature`.
       const ctor = findChild(member, "constructor_signature");
       if (ctor) {
         const name = constructorName(ctor);
         if (name) {
-          pushMethod(member, ctor, name, methods, functions, exports);
+          pushMethod(member, ctor, name, methods, functions, membersExported ? exports : []);
         }
         continue;
       }
@@ -259,14 +259,14 @@ function collectClassBody(
       const absGetter = findChild(member, "getter_signature");
       if (absGetter) {
         const name = extractFunctionName(absGetter);
-        if (name) pushMethod(member, absGetter, name, methods, functions, exports);
+        if (name) pushMethod(member, absGetter, name, methods, functions, membersExported ? exports : []);
         continue;
       }
       // Abstract setter (`set width(int w);`) — `declaration > setter_signature`.
       const absSetter = findChild(member, "setter_signature");
       if (absSetter) {
         const name = extractFunctionName(absSetter);
-        if (name) pushMethod(member, absSetter, name, methods, functions, exports);
+        if (name) pushMethod(member, absSetter, name, methods, functions, membersExported ? exports : []);
         continue;
       }
       // Abstract method declarations (e.g. `double area();`) appear as
@@ -275,7 +275,7 @@ function collectClassBody(
       if (fnSig) {
         const name = extractFunctionName(fnSig);
         if (name) {
-          pushMethod(member, fnSig, name, methods, functions, exports);
+          pushMethod(member, fnSig, name, methods, functions, membersExported ? exports : []);
         }
         continue;
       }
@@ -388,10 +388,11 @@ export class DartExtractor implements LanguageExtractor {
 
     const methods: string[] = [];
     const properties: string[] = [];
+    const membersExported = bodyNodeType === "extension_body" || isExported(name);
 
     const body = findChild(declNode, bodyNodeType);
     if (body) {
-      collectClassBody(body, methods, properties, functions, exports);
+      collectClassBody(body, methods, properties, functions, exports, membersExported);
     }
 
     classes.push({

@@ -613,4 +613,16 @@ func helper(x int) string {
       parser.delete();
     });
   });
+
+  it("recognizes Unicode uppercase letters as exported Go identifiers", () => {
+    const { tree, parser, root } = parse(`package p
+func Δelta() {}
+`);
+    expect(root.hasError).toBe(false);
+    const result = extractor.extractStructure(root);
+    expect(result.exports.map((entry) => entry.name)).toContain("Δelta");
+    tree.delete();
+    parser.delete();
+  });
+
 });

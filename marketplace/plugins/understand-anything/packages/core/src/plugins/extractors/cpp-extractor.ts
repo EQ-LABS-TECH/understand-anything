@@ -133,7 +133,7 @@ export class CppExtractor implements LanguageExtractor {
     // Track methods associated with classes via out-of-class definitions
     const methodsByClass = new Map<string, string[]>();
 
-    this.walkTopLevel(rootNode, functions, classes, imports, exports, methodsByClass);
+    this.walkTopLevel(rootNode, functions, classes, imports, exports, methodsByClass, true);
 
     // Attach out-of-class methods to their corresponding classes
     for (const cls of classes) {
@@ -208,6 +208,7 @@ export class CppExtractor implements LanguageExtractor {
     imports: StructuralAnalysis["imports"],
     exports: StructuralAnalysis["exports"],
     methodsByClass: Map<string, string[]>,
+    exportable: boolean,
   ): void {
     for (let i = 0; i < parentNode.childCount; i++) {
       const node = parentNode.child(i);
@@ -219,22 +220,27 @@ export class CppExtractor implements LanguageExtractor {
           break;
 
         case "class_specifier":
-          this.extractClassOrStruct(node, "class", classes, functions, exports);
+          this.extractClassOrStruct(node, "class", classes, functions, exports, exportable);
           break;
 
         case "struct_specifier":
-          this.extractClassOrStruct(node, "struct", classes, functions, exports);
+          this.extractClassOrStruct(node, "struct", classes, functions, exports, exportable);
           break;
 
         case "function_definition":
-          this.extractFunctionDef(node, functions, exports, methodsByClass);
+          this.extractFunctionDef(node, functions, exports, methodsByClass, exportable);
           break;
 
         case "namespace_definition": {
           // Recurse into namespace body (declaration_list)
           const body = findChild(node, "declaration_list");
           if (body) {
-            this.walkTopLevel(body, functions, classes, imports, exports, methodsByClass);
+            const namedNamespace = node.childForFieldName("name")
+              ?? findChild(node, "namespace_identifier");
+            this.walkTopLevel(
+              body, functions, classes, imports, exports, methodsByClass,
+              exportable && namedNamespace !== null,
+            );
           }
           break;
         }
@@ -245,11 +251,11 @@ export class CppExtractor implements LanguageExtractor {
           // declaration in some contexts. Check for nested class/struct specifiers.
           const innerClass = findChild(node, "class_specifier");
           if (innerClass) {
-            this.extractClassOrStruct(innerClass, "class", classes, functions, exports);
+            this.extractClassOrStruct(innerClass, "class", classes, functions, exports, exportable);
           }
           const innerStruct = findChild(node, "struct_specifier");
           if (innerStruct) {
-            this.extractClassOrStruct(innerStruct, "struct", classes, functions, exports);
+            this.extractClassOrStruct(innerStruct, "struct", classes, functions, exports, exportable);
           }
           break;
         }
@@ -320,6 +326,7 @@ export class CppExtractor implements LanguageExtractor {
     classes: StructuralAnalysis["classes"],
     functions: StructuralAnalysis["functions"],
     exports: StructuralAnalysis["exports"],
+    exportable: boolean,
   ): void {
     const nameNode = node.childForFieldName("name");
     if (!nameNode) return;
@@ -353,7 +360,7 @@ export class CppExtractor implements LanguageExtractor {
             const info = extractFuncDeclName(declNode);
             if (info) {
               methods.push(info.name);
-              if (currentAccess === "public") {
+              if (exportable && currentAccess === "public") {
                 exports.push({
                   name: info.name,
                   lineNumber: member.startPosition.row + 1,
@@ -413,10 +420,12 @@ export class CppExtractor implements LanguageExtractor {
     });
 
     // The class/struct name itself is an export (non-anonymous types are always exported in C/C++ headers)
-    exports.push({
-      name: className,
-      lineNumber: node.startPosition.row + 1,
-    });
+    if (exportable) {
+      exports.push({
+        name: className,
+        lineNumber: node.startPosition.row + 1,
+      });
+    }
   }
 
   /**
@@ -434,6 +443,7 @@ export class CppExtractor implements LanguageExtractor {
     functions: StructuralAnalysis["functions"],
     exports: StructuralAnalysis["exports"],
     methodsByClass: Map<string, string[]>,
+    exportable: boolean,
   ): void {
     const funcDecl = node.childForFieldName("declarator");
     if (!funcDecl || funcDecl.type !== "function_declarator") return;
@@ -465,7 +475,7 @@ export class CppExtractor implements LanguageExtractor {
     }
 
     // Non-static top-level functions are exports
-    if (!isStatic(node)) {
+    if (exportable && !isStatic(node)) {
       exports.push({
         name: info.name,
         lineNumber: node.startPosition.row + 1,

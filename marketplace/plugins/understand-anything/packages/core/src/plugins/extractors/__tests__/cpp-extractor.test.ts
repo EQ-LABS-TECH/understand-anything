@@ -746,4 +746,25 @@ int main() {
       parser.delete();
     });
   });
+
+  it("does not export symbols from anonymous namespaces, including nested anonymous namespaces", () => {
+    const { tree, parser, root } = parse(`namespace {
+  void hidden() {}
+  namespace {
+    void nestedHidden() {}
+  }
+}
+namespace api {
+  void visible() {}
+}
+`);
+    const result = extractor.extractStructure(root);
+    const names = result.exports.map((entry) => entry.name);
+    expect(names).not.toContain("hidden");
+    expect(names).not.toContain("nestedHidden");
+    expect(names).toContain("visible");
+    tree.delete();
+    parser.delete();
+  });
+
 });

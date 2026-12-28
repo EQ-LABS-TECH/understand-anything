@@ -64,9 +64,7 @@ function extractReceiverType(receiverNode: TreeSitterNode): string | undefined {
  * Check if a name is exported in Go (starts with an uppercase letter).
  */
 function isExported(name: string): boolean {
-  if (name.length === 0) return false;
-  const first = name.charCodeAt(0);
-  return first >= 65 && first <= 90; // A-Z
+  return /^\p{Lu}/u.test(name);
 }
 
 /**

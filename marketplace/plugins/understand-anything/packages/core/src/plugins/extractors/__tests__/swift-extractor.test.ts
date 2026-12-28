@@ -495,4 +495,15 @@ extension User: Codable where ID == String {
       );
     });
   });
+
+  it("exports enum cases only when the containing enum is public", () => {
+    withAnalysis(`public enum LoadState { case ready; case failed }
+private enum InternalState { case hidden }
+`, (result) => {
+      const names = result.exports.map((entry) => entry.name);
+      expect(names).toEqual(expect.arrayContaining(["LoadState", "ready", "failed"]));
+      expect(names).not.toContain("hidden");
+    });
+  });
+
 });

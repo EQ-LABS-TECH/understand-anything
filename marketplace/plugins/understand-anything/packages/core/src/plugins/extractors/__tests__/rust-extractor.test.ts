@@ -853,4 +853,19 @@ fn format_server(host: String, port: u16) -> String {
       parser.delete();
     });
   });
+
+  it("exports inherent pub methods only when the receiver type is public, independent of declaration order", () => {
+    const { tree, parser, root } = parse(`impl Hidden { pub fn leaked() {} }
+impl Visible { pub fn allowed() {} }
+struct Hidden;
+pub struct Visible;
+`);
+    const result = extractor.extractStructure(root);
+    const names = result.exports.map((entry) => entry.name);
+    expect(names).toContain("allowed");
+    expect(names).not.toContain("leaked");
+    tree.delete();
+    parser.delete();
+  });
+
 });

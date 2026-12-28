@@ -1405,3 +1405,21 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #434: [CORREGIDO]. |
 | Estado | [CORREGIDO] Validación focalizada local aprobada: 29 pruebas aprobadas, 1 omitida y 0 fallidas; los seis casos nuevos de normalización pasaron. CI queda para el cierre de remediaciones y QA independiente para el cierre de desarrollo. |
 | Revisión QA | Pendiente |
+
+### 6.57. Visibilidad efectiva de exportaciones en extractores de lenguajes (#382, #384–#388 y #390)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-382-390 |
+| Hallazgos de origen | #382: exportaciones Go omiten iniciales mayúsculas Unicode; #384: casos Swift no llegan a `exports[]`; #385: miembros de clases/objetos Kotlin privados se exportan; #386: métodos `pub` de tipos Rust privados se exportan; #387: símbolos de namespaces anónimos C++ se exportan; #388: miembros públicos de tipos C# no públicos se exportan; #390: miembros de clases/mixins Dart privados se exportan. |
+| Prioridad original | P3 para los siete hallazgos. |
+| Componente | Los siete extractores y sus pruebas en `packages/core/src/plugins/extractors/` y `packages/core/src/plugins/extractors/__tests__/`: Go, Swift, Kotlin, Rust, C++, C# y Dart. |
+| Vigencia | Confirmada en el tip remoto `84eaaf3fd38cf99e50b03748bde8c9d0ab6e0a26`: las reglas de exportación no incorporaban la visibilidad Unicode o del contenedor correspondiente, y el recorrido C++ perdía el contexto de linkage al entrar en namespaces anónimos. |
+| Causa raíz | Los extractores evaluaban la visibilidad de forma local —carácter ASCII, miembro individual o modificador del miembro— sin propagar las restricciones impuestas por el contenedor o el ámbito del lenguaje. C++ recorría namespaces sin conservar el contexto de linkage interno; Rust evaluaba los métodos `pub` sin resolver previamente la visibilidad del tipo receptor. |
+| Solución implementada | Go: usar `/^\\p{Lu}/u` para la inicial mayúscula Unicode. Swift: agregar los casos de enum a `exports[]` sólo cuando el enum contenedor sea exportable. Kotlin: pasar la visibilidad de clase/objeto a `collectClassBody()`. Rust: precomputar los tipos públicos del ámbito antes de recorrer bloques `impl`, de modo que el orden de declaraciones no altere la exportación de métodos inherentes. C++: propagar un indicador `exportable` por el recorrido y desactivarlo dentro de namespaces anónimos, incluidos los anidados. C#: propagar la accesibilidad del tipo contenedor a los cuatro extractores de miembros. Dart: condicionar los miembros de clases/mixins a la visibilidad de su contenedor y preservar el tratamiento de extensiones. |
+| Criterios de aceptación | Las iniciales Unicode de categoría `Lu` se exportan en Go; los casos de enums Swift heredan la visibilidad del enum; miembros de tipos privados Kotlin/C#/Dart no aparecen en `exports[]`; métodos inherentes Rust sólo se exportan cuando el receptor del ámbito es público, sin depender del orden del `impl`; símbolos dentro de namespaces anónimos C++ no se exportan ni a través de namespaces anónimos anidados; las colecciones estructurales de miembros se conservan. |
+| Pruebas | Se añadieron siete regresiones focalizadas, una por extractor, en sus archivos `__tests__/*-extractor.test.ts`. No se ejecutaron en esta actualización remota; la validación local queda pendiente. |
+| Evidencia | Cambios conjuntos en los siete extractores y sus siete suites de pruebas; UA-VAL-005 actualiza los estados de #382, #384, #385, #386, #387, #388 y #390. No se declara ejecución de Vitest, lint, CI ni QA independiente. |
+| Estado por hallazgo | #382: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #384: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #385: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #386: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #387: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #388: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #390: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La implementación y las regresiones están incorporadas en el bloque; las pruebas de desarrollo y markdownlint aún no se han ejecutado. CI queda para el cierre de remediaciones y QA independiente para el cierre de desarrollo. |
+| Revisión QA | Pendiente |

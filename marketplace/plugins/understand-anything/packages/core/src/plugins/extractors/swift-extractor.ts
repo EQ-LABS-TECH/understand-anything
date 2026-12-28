@@ -555,9 +555,14 @@ export class SwiftExtractor implements LanguageExtractor {
         case "associatedtype_declaration":
           this.collectAssociatedType(member, properties, exports, parentExported);
           break;
-        case "enum_entry":
-          properties.push(...extractEnumCaseNames(member));
+        case "enum_entry": {
+          const caseNames = extractEnumCaseNames(member);
+          properties.push(...caseNames);
+          if (parentExported) {
+            for (const name of caseNames) pushExport(exports, name, member);
+          }
           break;
+        }
         case "class_declaration":
         case "protocol_declaration":
           nested.push(member);

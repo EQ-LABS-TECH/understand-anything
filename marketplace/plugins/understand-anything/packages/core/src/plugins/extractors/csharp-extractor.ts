@@ -309,7 +309,10 @@ export class CSharpExtractor implements LanguageExtractor {
 
     const body = node.childForFieldName("body");
     if (body) {
-      this.extractClassBodyMembers(body, nameNode.text, methods, properties, functions, exports);
+      this.extractClassBodyMembers(
+        body, nameNode.text, methods, properties, functions, exports,
+        hasModifier(node, "public"),
+      );
     }
 
     classes.push({
@@ -392,6 +395,7 @@ export class CSharpExtractor implements LanguageExtractor {
     properties: string[],
     functions: StructuralAnalysis["functions"],
     exports: StructuralAnalysis["exports"],
+    containerPublic: boolean,
   ): void {
     for (let i = 0; i < body.childCount; i++) {
       const child = body.child(i);
@@ -399,19 +403,19 @@ export class CSharpExtractor implements LanguageExtractor {
 
       switch (child.type) {
         case "method_declaration":
-          this.extractMethod(child, owner, methods, functions, exports);
+          this.extractMethod(child, owner, methods, functions, exports, containerPublic);
           break;
 
         case "constructor_declaration":
-          this.extractConstructor(child, owner, methods, functions, exports);
+          this.extractConstructor(child, owner, methods, functions, exports, containerPublic);
           break;
 
         case "property_declaration":
-          this.extractProperty(child, properties, exports);
+          this.extractProperty(child, properties, exports, containerPublic);
           break;
 
         case "field_declaration":
-          this.extractField(child, properties, exports);
+          this.extractField(child, properties, exports, containerPublic);
           break;
       }
     }
@@ -423,6 +427,7 @@ export class CSharpExtractor implements LanguageExtractor {
     methods: string[],
     functions: StructuralAnalysis["functions"],
     exports: StructuralAnalysis["exports"],
+    containerPublic: boolean,
   ): void {
     const nameNode = node.childForFieldName("name");
     if (!nameNode) return;
@@ -444,7 +449,7 @@ export class CSharpExtractor implements LanguageExtractor {
       returnType,
     });
 
-    if (hasModifier(node, "public")) {
+    if (containerPublic && hasModifier(node, "public")) {
       exports.push({
         name: nameNode.text,
         lineNumber: node.startPosition.row + 1,
@@ -458,6 +463,7 @@ export class CSharpExtractor implements LanguageExtractor {
     methods: string[],
     functions: StructuralAnalysis["functions"],
     exports: StructuralAnalysis["exports"],
+    containerPublic: boolean,
   ): void {
     const nameNode = node.childForFieldName("name");
     if (!nameNode) return;
@@ -490,6 +496,7 @@ export class CSharpExtractor implements LanguageExtractor {
     node: TreeSitterNode,
     properties: string[],
     exports: StructuralAnalysis["exports"],
+    containerPublic: boolean,
   ): void {
     const nameNode = node.childForFieldName("name");
     if (!nameNode) return;
@@ -508,6 +515,7 @@ export class CSharpExtractor implements LanguageExtractor {
     node: TreeSitterNode,
     properties: string[],
     exports: StructuralAnalysis["exports"],
+    containerPublic: boolean,
   ): void {
     // field_declaration -> variable_declaration -> variable_declarator(s)
     const varDecl = findChild(node, "variable_declaration");

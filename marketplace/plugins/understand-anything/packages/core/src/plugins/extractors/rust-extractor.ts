@@ -100,6 +100,16 @@ export class RustExtractor implements LanguageExtractor {
     const imports: StructuralAnalysis["imports"] = [];
     const exports: StructuralAnalysis["exports"] = [];
 
+    // Resolve receiver visibility before visiting impl blocks; declaration
+    // order does not affect whether inherent methods are externally visible.
+    const publicTypes = new Set<string>();
+    for (let i = 0; i < rootNode.childCount; i++) {
+      const item = rootNode.child(i);
+      if (!item || (item.type !== "struct_item" && item.type !== "enum_item") || !isPublic(item)) continue;
+      const name = item.childForFieldName("name");
+      if (name) publicTypes.add(name.text);
+    }
+
     // Track methods per impl type so we can attach them to structs/enums
     const methodsByType = new Map<string, string[]>();
 
@@ -125,7 +135,7 @@ export class RustExtractor implements LanguageExtractor {
           break;
 
         case "impl_item":
-          this.extractImpl(node, functions, exports, methodsByType);
+          this.extractImpl(node, functions, exports, methodsByType, publicTypes);
           break;
 
         case "use_declaration":
@@ -400,9 +410,11 @@ export class RustExtractor implements LanguageExtractor {
     functions: StructuralAnalysis["functions"],
     exports: StructuralAnalysis["exports"],
     methodsByType: Map<string, string[]>,
+    publicTypes: Set<string>,
   ): void {
     const typeNode = node.childForFieldName("type");
     const typeName = typeNode ? typeNode.text : null;
+    const receiverName = typeName?.replace(/<.*$/s, "").split("::").pop()?.replace(/^[&*\s]+/, "").trim();
 
     const body = node.childForFieldName("body");
     if (!body) return;
@@ -437,8 +449,10 @@ export class RustExtractor implements LanguageExtractor {
         methodsByType.get(typeName)!.push(nameNode.text);
       }
 
-      // pub methods inside impl blocks are exports
-      if (isPublic(fn)) {
+      // Inherent methods require a public receiver type. Keep trait-impl
+      // export behavior unchanged until trait identity is modeled separately.
+      const traitImpl = node.childForFieldName("trait") !== null;
+      if (isPublic(fn) && (traitImpl || (receiverName && publicTypes.has(receiverName)))) {
         exports.push({
           name: nameNode.text,
           lineNumber: fn.startPosition.row + 1,

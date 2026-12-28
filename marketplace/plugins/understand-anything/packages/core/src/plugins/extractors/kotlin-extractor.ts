@@ -100,6 +100,7 @@ function collectClassBody(
   properties: string[],
   functions: StructuralAnalysis["functions"],
   exports: StructuralAnalysis["exports"],
+  parentExported: boolean,
 ): void {
   for (let i = 0; i < body.childCount; i++) {
     const member = body.child(i);
@@ -115,13 +116,13 @@ function collectClassBody(
         params: extractParams(member),
         returnType: extractReturnType(member),
       });
-      if (isExported(member)) {
+      if (parentExported && isExported(member)) {
         exports.push({ name, lineNumber: member.startPosition.row + 1 });
       }
     } else if (member.type === "property_declaration") {
       const name = extractPropertyName(member);
       if (name) properties.push(name);
-      if (name && isExported(member)) {
+      if (name && parentExported && isExported(member)) {
         exports.push({ name, lineNumber: member.startPosition.row + 1 });
       }
     } else if (member.type === "object_declaration") {
@@ -296,7 +297,7 @@ export class KotlinExtractor implements LanguageExtractor {
     //    (e.g. `class Empty` or `data class Point(...)` without `{}`).
     const body = findChild(declNode, "class_body");
     if (body) {
-      collectClassBody(body, methods, properties, functions, exports);
+      collectClassBody(body, methods, properties, functions, exports, isExported(declNode));
     }
 
     classes.push({

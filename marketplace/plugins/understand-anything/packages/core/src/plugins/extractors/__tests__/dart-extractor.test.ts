@@ -631,4 +631,22 @@ class Public {}
       expect(names).not.toContain("_helper");
     });
   });
+
+    it("does not export members of private classes or mixins", () => {
+      const { root } = parse(`class _PrivateService {
+  void run() {}
+  int get value => 1;
+}
+mixin _PrivateMixin {
+  void mixinMethod() {}
+}
+`);
+      const result = extractor.extractStructure(root);
+      const names = result.exports.map((entry) => entry.name);
+      expect(names).not.toContain("run");
+      expect(names).not.toContain("value");
+      expect(names).not.toContain("mixinMethod");
+      expect(result.classes.find((item) => item.name === "_PrivateService")?.methods).toContain("run");
+    });
+
 });
