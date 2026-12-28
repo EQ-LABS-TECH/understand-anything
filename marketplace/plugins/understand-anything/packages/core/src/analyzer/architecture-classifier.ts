@@ -254,10 +254,17 @@ export function classifyArchitectureNodes<T extends object>(
     }
 
     const inferred = inferFromEvidence(node);
+    // A symbol shares its file path with its containing artifact. Do not treat
+    // that path as proof of the symbol's own responsibility: use its semantic
+    // name, summary, and tags first, then inherit from its containing node.
+    const isSymbol = ["function", "class"].includes(String(node.type));
+    const semanticInference = isSymbol
+      ? inferFromEvidence({ ...node, filePath: "" })
+      : inferred;
     // File extensions and generic symbol types are weak fallback signals, not
     // semantic proof of architectural responsibility.
-    const hasSemanticEvidence = inferred.category !== "unknown"
-      && inferred.reason !== "Executable source or implementation artifact";
+    const hasSemanticEvidence = semanticInference.category !== "unknown"
+      && semanticInference.reason !== "Executable source or implementation artifact";
 
     const overrideRule = repositoryRules.find(
       (rule) => rule.overrideContainer && matchesRepositoryRule(rule, node),
@@ -273,10 +280,10 @@ export function classifyArchitectureNodes<T extends object>(
         ...node,
         classificationRuleId: undefined,
         classificationOverride: undefined,
-        architectureCategory: inferred.category,
+        architectureCategory: semanticInference.category,
         classificationSource: "semantic" satisfies ClassificationSource,
-        classificationConfidence: inferred.confidence,
-        classificationReason: inferred.reason,
+        classificationConfidence: semanticInference.confidence,
+        classificationReason: semanticInference.reason,
         ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
       };
       classified.set(id, result);
