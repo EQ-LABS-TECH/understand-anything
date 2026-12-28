@@ -743,7 +743,7 @@ describe('scan-project.mjs — empty repo', () => {
 
   it.skipIf(!gitAvailable)('treats a successful empty Git listing as authoritative', () => {
     projectRoot = setupTree({ 'ignored.ts': 'export const ignored = true;\\n' }, { gitInit: true });
-    writeFileSync(join(projectRoot, '.git', 'info', 'exclude'), 'ignored.ts\\n', 'utf-8');
+    writeFileSync(join(projectRoot, '.git', 'info', 'exclude'), 'ignored.ts\n', 'utf-8');
 
     const r = runScript(projectRoot);
 

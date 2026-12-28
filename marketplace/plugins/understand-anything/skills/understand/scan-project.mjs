@@ -64,9 +64,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   existsSync,
   lstatSync,
+  mkdtempSync,
   readFileSync,
   readdirSync,
   realpathSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
@@ -609,15 +611,16 @@ function enumerateFiles(projectRoot) {
  * would risk subtle behavior drift from core's matcher.)
  */
 function buildDefaultsOnlyFilter() {
-  // Use the createIgnoreFilter with a path that we KNOW has no .understandignore.
-  // `os.tmpdir()`-based fresh dir guarantees no user patterns leak in.
-  // The directory doesn't need to exist on disk because createIgnoreFilter
-  // only checks existsSync() before reading.
-  const fakeProjectRoot = join(
-    require('node:os').tmpdir(),
-    `ua-scan-defaults-${process.pid}-${Date.now()}`,
+  // resolveUaDir() canonicalizes projectRoot with realpathSync(), so the
+  // isolated project root must exist even though it contains no user patterns.
+  const temporaryProjectRoot = mkdtempSync(
+    join(require('node:os').tmpdir(), 'ua-scan-defaults-'),
   );
-  return createIgnoreFilter(fakeProjectRoot);
+  try {
+    return createIgnoreFilter(temporaryProjectRoot);
+  } finally {
+    rmSync(temporaryProjectRoot, { recursive: true, force: true });
+  }
 }
 
 /**

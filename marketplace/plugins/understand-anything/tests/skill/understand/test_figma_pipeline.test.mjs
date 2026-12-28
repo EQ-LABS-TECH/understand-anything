@@ -68,8 +68,9 @@ describe("Figma analysis batch validation", () => {
 
 describe("Figma persisted graph validation", () => {
   it("requires a design graph with node and edge arrays and successful schema validation", () => {
-    const graphPath = "graph.json";
+    const graphPath = join(createTempDirectory(), "graph.json");
     const graph = { kind: "design", nodes: [], edges: [] };
+    writeFileSync(graphPath, JSON.stringify(graph));
     const valid = loadUsableDesignGraph(graphPath, {
       exists: () => true,
       readFile: () => JSON.stringify(graph),
