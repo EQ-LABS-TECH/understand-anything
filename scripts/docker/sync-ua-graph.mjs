@@ -35,10 +35,24 @@ async function syncOnce() {
 
   try {
     const current = JSON.parse(await readFile(join(targetDir, "latest.json"), "utf8"));
-    await access(join(targetDir, "knowledge-graph.json"));
-    if (current.generationId === latest.generationId) return;
+    if (current.generationId === latest.generationId) {
+      const generationDir = join(targetDir, "generations", latest.generationId);
+      const [localManifestText, localGraphText] = await Promise.all([
+        readFile(join(generationDir, "manifest.json"), "utf8"),
+        readFile(join(targetDir, "knowledge-graph.json"), "utf8"),
+      ]);
+      const localManifest = JSON.parse(localManifestText);
+      const localChecksum = createHash("sha256").update(localGraphText).digest("hex");
+      if (localManifest.status === "success"
+        && localManifest.generationId === latest.generationId
+        && localManifest.commitSha === latest.commitSha
+        && localManifest.graphSha256 === localChecksum) {
+        return;
+      }
+      process.stderr.write("Local graph integrity check failed; restoring the published generation.\\n");
+    }
   } catch {
-    // First sync or incomplete local state: fetch and validate the published generation.
+    // First sync, corrupt pointer, or incomplete local state: fetch and validate the published generation.
   }
 
   const generationPath = `generations/${latest.generationId}/`;
