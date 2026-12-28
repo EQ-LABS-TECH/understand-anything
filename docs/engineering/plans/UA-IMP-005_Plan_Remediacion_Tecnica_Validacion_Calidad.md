@@ -203,7 +203,7 @@ No se deben agrupar hallazgos únicamente para reducir el número de tareas.
 | Pruebas | Smoke test `scripts/release/test-consumer.mjs` ejecutado en la matriz Ubuntu/Windows del workflow CI |
 | Evidencia | Commit `80f35845477daa5e50cbfefbc416906f45aea06e` corrige el tipado de `validateGraph()` requerido para empaquetar Core. En local, `pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core build` terminó correctamente (`tsc`, código de salida 0). El `scripts/release/test-consumer.mjs` empaquetó los seis tarballs, los instaló en un consumidor npm aislado y superó las comprobaciones JSON-RPC (`initialize`, `understand_status`), resolución del Viewer desde la dependencia instalada y control de acceso HTTP (200 con token, 403 sin token). Salida final: `PASS: all six release tarballs installed and executed from an isolated consumer.` Node `v26.15.1` (según entorno local previamente registrado). |
 | Estado por hallazgo | #472: [CORREGIDO]. |
-| Estado | [CORREGIDO] En validación; smoke test de consumidor aislado superado localmente, CI y revisión QA pendientes |
+| Estado | [CORREGIDO] Pruebas de desarrollo superadas; smoke test de consumidor aislado superado localmente, CI y revisión QA pendientes |
 | Revisión QA | Pendiente |
 
 El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquetes. Los tarballs y el consumidor se crean bajo el directorio temporal del runner y se eliminan al finalizar. La prueba no sustituye la revisión de los seis manifiestos ni las suites de cada paquete.
@@ -223,7 +223,7 @@ El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquete
 | Pruebas | Añadidas comprobaciones para `codebase`, `knowledge`, ausencia de `kind`, `design` y round-trip de diseño en `packages/core/src/__tests__/schema.test.ts` |
 | Evidencia | Commits `2fc5fb542a7a5070b31fc3f910f240f2d11e4eb6` y `888b1305e9e73ec1c155a2a79881bf8a26d751ec`. Suite Core ejecutada localmente con Node `v26.15.1`: 51 archivos aprobados; 1.098 tests aprobados, 1 omitido y 0 fallidos. Comando: `pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core test`. Duración: 29,25 s. |
 | Estado por hallazgo | #106: [CORREGIDO]. |
-| Estado | [CORREGIDO] En validación; pruebas técnicas superadas, revisión QA pendiente |
+| Estado | [CORREGIDO] Pruebas de desarrollo superadas; pruebas técnicas superadas, revisión QA pendiente |
 | Revisión QA | Pendiente |
 
 La corrección está incorporada en la rama de trabajo y la suite completa de Core pasó en la ejecución local documentada. La validación CI y la revisión independiente de QA siguen pendientes; por tanto, la remediación no se declara `Validado` ni cerrada.
@@ -380,7 +380,7 @@ No se modifican los lockfiles ni UA-VAL-005. La evidencia local y el cotejo remo
 | Pruebas | `pnpm --dir marketplace/plugins/understand-anything test`; incluye Core, Dashboard, Viewer, MCP y pruebas del plugin/Skill. Build: `pnpm --dir marketplace/plugins/understand-anything build`. Comprobación adicional: `git diff --check`. |
 | Evidencia | Cambios remotos sincronizados mediante `git pull --ff-only origin docs/ua-val-005-documentary-findings`; avance de `d7dd6029` a `dff7e63a`. En la ejecución local: Core 1.103 aprobados y 1 omitido; Dashboard 311 aprobados; Viewer 12 aprobados; MCP 18 aprobados; plugin/Skill 636 aprobados y 11 omitidos. Total: 2.080 aprobados, 12 omitidos y 0 fallidos. Build de paquetes y compilación TypeScript completadas correctamente. `git diff --check` terminó sin salida de error; `git status --short` mostró únicamente los tres archivos no rastreados preexistentes preservados: `.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`. Se observaron advertencias no bloqueantes de Vite (`__dirname`, importación sin extensión, chunk ELK superior a 500 kB y directiva `use no memo`). |
 | Estado por hallazgo | #471: [CORREGIDO]. |
-| Estado | [CORREGIDO] En validación; pruebas y build locales superadas, revisión QA independiente pendiente. |
+| Estado | [CORREGIDO] Pruebas de desarrollo superadas; pruebas y build locales superadas, revisión QA independiente pendiente. |
 | Revisión QA | Pendiente |
 
 La evidencia acredita la validación técnica local de la implementación, pero no sustituye la revisión independiente de QA ni la validación CI. UA-REM-471 no se declara `Validado` ni cerrada hasta completar ambas revisiones.
@@ -401,7 +401,7 @@ La evidencia acredita la validación técnica local de la implementación, pero 
 | Pruebas | Prueba de regresión que persiste un grafo válido, intenta guardar un candidato con `project: null`, espera el error de validación y comprueba que el grafo anterior permanece intacto. Suite Core completa y build TypeScript ejecutadas localmente. |
 | Evidencia | Implementación remota: commit `e40161914a1beb02f507a8f0ef19f0acff9d733e`. Prueba de regresión: commit `4346ec3b9bdde4e646cb9df763fe7ae315bf0581`. Sincronización remoto → local mediante `git pull --ff-only`. Suite Core: 51 archivos aprobados; 1.104 tests aprobados, 1 omitido y 0 fallidos. Build TypeScript completada correctamente. `git diff --check` sin errores visibles y árbol sin cambios rastreados; se preservaron los tres archivos no rastreados preexistentes. |
 | Estado por hallazgo | #32: [CORREGIDO]. |
-| Estado | [CORREGIDO] En validación; pruebas y build locales superadas, revisión QA independiente y CI pendientes. |
+| Estado | [CORREGIDO] Pruebas de desarrollo superadas; pruebas y build locales superadas, revisión QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 La prueba negativa cubre el rechazo previo a la publicación y la preservación del último grafo válido. La revisión QA debe confirmar además la limpieza del temporal ante un fallo de escritura o renombrado; no se declara la remediación `Validada` hasta completar la evidencia local, CI y QA independiente.
@@ -441,7 +441,7 @@ La política de seguridad rechaza los enlaces simbólicos en estas rutas de lect
 | Pruebas | Suite completa del plugin ejecutada localmente: Core 51 archivos y 1.115 aprobados (1 omitido); Dashboard 35 archivos y 311 aprobados; Viewer 1 archivo y 12 aprobados; MCP 3 archivos y 18 aprobados; suite raíz 28 archivos y 675 aprobados (11 omitidos). Pruebas Python de dominio y conocimiento: 8 y 22 ejecutadas, respectivamente; 6 omitidas por limitación de symlinks en Windows; 0 fallidas. |
 | Evidencia | Commits de implementación y regresión registrados arriba. Tras sincronizar hasta `273fa884`, `pnpm --dir marketplace/plugins/understand-anything test` pasó en todos los paquetes. `python tests/skill/domain/test_extract_domain_context.py`: 8 ejecutadas, 2 omitidas, 0 fallidas; `python tests/skill/knowledge/test_parse_knowledge_base.py`: 22 ejecutadas, 4 omitidas, 0 fallidas. Las omisiones corresponden a creación de symlinks no disponible en Windows. `git diff --check` sin errores reportados; status conserva los tres archivos no rastreados preexistentes. |
 | Estado por hallazgo | #108: [CORREGIDO]; #109: [CORREGIDO]. |
-| Estado | [CORREGIDO] En validación; suites locales del plugin y Python superadas; QA independiente y CI pendientes. |
+| Estado | [CORREGIDO] Pruebas de desarrollo superadas; suites locales del plugin y Python superadas; QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 La regla documental no sustituye controles de ejecución ni convierte el contenido adversarial en seguro. La revisión QA deberá verificar que las instrucciones aparecen en todos los puntos de consumo y que las pruebas cubren cada constructor de prompt y las respuestas MCP. No se declara UA-REM-108 validada hasta completar las pruebas locales, CI y revisión independiente.
@@ -460,7 +460,7 @@ La regla documental no sustituye controles de ejecución ni convierte el conteni
 | Pruebas | Ejecutadas dentro de `test_parse_knowledge_base.py`: normalización POSIX con `PureWindowsPath`, rutas raw/anidadas, exclusión de fences de backticks/tildes, spans inline y comentarios HTML, categorías falsas, basename ambiguo y sufijo parcial único. Suite: 22 ejecutadas, 4 omitidas, 0 fallidas. |
 | Evidencia | Cambios remotos: `2d828535d6ac97f41b2bc453b4e1942c9548470e`, `9104ef1450b7c173ab0f330c20a79c7b0fcaca93`, `8bf3e960420e7648d3e9bfed938531d0ed8749d6`, `27bf87687f747c2d2fd6409d540d31242afc706d`, `b1fa8dadc47b9ba9a844ccc0c04915491442e19f`, `e939aba0355f9bf55e9176d4e146fe2a7ef932f1` y `00c52924b3a75c3a128add6fb8782c144e060036`. Validación local tras sincronización: 22 pruebas, 4 omitidas y 0 fallidas. |
 | Estado por hallazgo | #110: [CORREGIDO]; #111: [CORREGIDO]; #114: [CORREGIDO]. |
-| Estado | [CORREGIDO] En validación; pruebas locales superadas; QA independiente y CI pendientes. |
+| Estado | [CORREGIDO] Pruebas de desarrollo superadas; pruebas locales superadas; QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 El parser conserva el contenido original de los artículos para contexto; la máscara se utiliza solo para detectar estructura. La resolución ambigua no elige un destino arbitrario: el enlace queda sin resolver y se conserva la advertencia existente. No se declara UA-REM-110 validada hasta completar pruebas locales, CI y revisión independiente.
@@ -575,7 +575,7 @@ El ID compacto de una declaración sin colisiones se mantiene sin cambios; solo 
 | Pruebas | Suite completa de Core ejecutada localmente tras sincronizar la rama: 51 archivos aprobados; 1.114 tests aprobados, 1 omitido y 0 fallidos. Build TypeScript (`tsc`) completada correctamente. |
 | Evidencia | Commits remotos: `ed804d307808e8b0f713bf3026e6f9a0a7864111`, `4531c3d2a870b8a5e776b58c22845111dff778d4` (Java); `315f27c4e22a943c13723b5dfb522fa83b7bbc01`, `b70175a9c04216da22df7437adb38c170d050d87` (C#); `e86f8ebef439a6a0079d0117ecffca22ac22a27c`, `5eccc8498e48e69200914a13d161c130ae2a7fa8` (GraphBuilder); `ad895f75bc85e1d629cb2e9d1b79944d94d94318`, `98cf655710a151bcd58bb899ef104e3e5f1bac60`, `5d184b3408bac03663d53a7b20c38756ed49fb49`, `f35f76dc62cbe9f5075d5634b3cc6a0651b554a3` (pruebas). Sincronización remoto → local mediante `git pull --ff-only` hasta `d8af4817`; ejecución: `pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core test` (51 archivos, 1.114 aprobados, 1 omitido, 0 fallidos) y `pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core build` (`tsc`, código de salida 0). `git diff --check` no consta en la evidencia recibida y queda pendiente. Los tres archivos no rastreados preexistentes permanecen preservados. |
 | Estado por hallazgo | #136: [CORREGIDO]. |
-| Estado | [CORREGIDO] En validación; pruebas Core y build locales superadas, `git diff --check`, CI y revisión QA independiente pendientes. |
+| Estado | [CORREGIDO] Pruebas de desarrollo superadas; pruebas Core y build locales superadas, `git diff --check`, CI y revisión QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
 La resolución por nombre simple no adivina entre clases homónimas; cuando no hay un único propietario, la arista permanece conectada al archivo. No se declara UA-REM-136 validada hasta completar las pruebas locales, CI y revisión independiente.
@@ -632,8 +632,9 @@ La resolución por nombre simple no adivina entre clases homónimas; cuando no h
 | Criterios de aceptación | Una ruta externa con prefijo coincidente no se clasifica como interna ni filtra directorios hermanos; rutas Windows absolutas no se publican completas desde hosts POSIX; la vista previa rechaza symlinks en el archivo y en directorios padres, incluso si la ruta figura en el grafo; archivos regulares internos siguen sirviéndose. |
 | Pruebas | Añadidas pruebas Core para directorios hermanos y rutas Windows absolutas; pruebas Dashboard para sanitización del grafo y symlinks de archivo/directorio; pruebas end-to-end Viewer para los mismos escenarios. Ejecución local completada: TreeSitterPlugin 27/27; Core 52 archivos, 1.131 aprobados y 1 omitido; Dashboard 36 archivos, 312 aprobados y 2 omitidos; Viewer 13 aprobados y 2 omitidos; MCP 18/18; cero fallos. Las cuatro omisiones de Dashboard/Viewer corresponden a pruebas de symlinks no ejecutables en Windows. |
 | Evidencia | Commits remotos: 1f879297715e2ff7b86208fa5450de86632bc57a (sanitización Core), de5fafdb9ba0b536de9693f030069678defae237 (prueba Core), df193819ab5ee657862f081a63887c32411015be (Dashboard), 42dde5d317180a5f652bc65cacda714e3ad46d4c (pruebas Dashboard), 6cf13442ea51cb210ddc8feede3490cba375ea6d (Viewer), 8b7e68b96f1c1dc6c64ca024f26f155b5ad4efba, 63686969350de0ab8626c3a0c700c8c224ba808a y 80b353679fc7446157433bd0413ebcf18a39f9ce (pruebas Viewer); `4b98da136ed62a1cd099e209744c9a23f501035b` y `1b8da6a68a6ffd02e53b07299b412008655d61d6` (compatibilidad multiplataforma y límite de lectura Dashboard); `5ea2435acd07d023e7d3c5e9cf40e03259bf49f6` y `c86b6d0e4ca3173c5fe5e8b020a8aac2a1159cb7` (compatibilidad multiplataforma y límite de lectura Viewer); `38465cb5541583d46a531695797606585c508897` (tipo de symlink portable en prueba Dashboard). |
-| Estado por hallazgo | Sin IDs de UA-VAL-005; requiere cotejo de origen antes de considerarse reconciliada. |
-| Estado | [PENDIENTE] Trazabilidad pendiente: esta sección no identifica IDs de UA-VAL-005. Validación técnica local completada; QA independiente y CI pendientes. |
+| Hallazgos de origen | #4 — sanitización incompleta de rutas externas por comparación textual de prefijos; #9 — endpoints de vista previa de Dashboard y Viewer siguen enlaces simbólicos fuera del proyecto. |
+| Estado por hallazgo | #4: [CORREGIDO]; #9: [CORREGIDO]. |
+| Estado | [CORREGIDO] Validación técnica local completada para las correcciones de contención de rutas y symlinks. CI se ejecutará al cierre de las remediaciones y QA al cierre de desarrollo. |
 | Revisión QA | Pendiente |
 
 La validación por realpath, lstatSync() y descriptor reduce la exposición a sustituciones mediante symlinks. Node.js no ofrece una operación portable equivalente a openat() con descriptores de directorio para eliminar todas las carreras entre la inspección de componentes y la apertura; QA debe revisar esta limitación y el comportamiento de O_NOFOLLOW por plataforma. No se declara UA-REM-473 validada hasta completar las pruebas locales, CI y revisión independiente.

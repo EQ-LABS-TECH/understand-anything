@@ -332,7 +332,7 @@ Por tanto, el staging comprueba que ambos workspaces declaren la misma versión 
 4. Alinear `UA-ARC-005` y los mensajes de error con el control que realmente se aplique.
 5. Añadir una prueba negativa que demuestre que el staging rechaza un manifiesto sin hash o con un hash incorrecto.
 
-### 4. Sanitización incompleta de rutas externas [PENDIENTE]
+### 4. Sanitización incompleta de rutas externas [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `009e7169ef0b8e70067d63dab838aabad8dd7eff`.
 
@@ -458,7 +458,7 @@ Las seis declaraciones permiten concluir que Node 22 es suficiente, aunque los m
 
 **Evidencia:** `package.json` raíz; `marketplace/plugins/understand-anything/package.json`; manifiestos `packages/core`, `packages/mcp` y `packages/viewer`; `docs/development/README.md`; `docs/installation/README.md`; `skills/repository-guide/SKILL.md`; `skills/understand-figma/SKILL.md`; `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` (descripción de Core y contrato del paquete); `CONTRIBUTING.md`; README raíz y README MCP. No se ejecutaron pruebas.
 
-### 9. Los endpoints de vista previa siguen enlaces simbólicos fuera del proyecto [PENDIENTE]
+### 9. Los endpoints de vista previa siguen enlaces simbólicos fuera del proyecto [CORREGIDO]
 
 **Archivos:** `packages/dashboard/vite.config.ts`, función `readSourceFile()`; `packages/viewer/bin/viewer.mjs`, función `readSourceFile()`.
 
