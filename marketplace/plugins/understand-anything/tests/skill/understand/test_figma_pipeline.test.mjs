@@ -26,6 +26,16 @@ afterEach(() => {
 describe("Figma analysis batch validation", () => {
   it("accepts optional arrays with valid object entries", () => {
     expect(isValidAnalysisBatch({})).toBe(false);
+    expect(isValidAnalysisBatch({ nodes: [], edges: [] })).toBe(false);
+    expect(isValidAnalysisBatch({ nodes: [] })).toBe(false);
+    expect(isValidAnalysisBatch({ edges: [] })).toBe(false);
+    expect(isValidAnalysisBatch({ nodes: [{ id: "   " }] })).toBe(false);
+    expect(isValidAnalysisBatch({
+      edges: [{ source: "a", target: " ", type: "uses" }],
+    })).toBe(false);
+    expect(isValidAnalysisBatch({
+      edges: [{ source: "a", target: "b", type: "  " }],
+    })).toBe(false);
     expect(isValidAnalysisBatch({ nodes: [{ id: "screen:1", summary: "Home" }] })).toBe(true);
     expect(isValidAnalysisBatch({
       edges: [{ source: "screen:1", target: "component:1", type: "uses" }],
@@ -112,6 +122,11 @@ describe("Figma manifest validation", () => {
     expect(isValidDesignManifest({ project: {}, nodes: [], edges: {} })).toBe(false);
     expect(isValidDesignManifest({ nodes: [], edges: [] })).toBe(false);
     expect(isValidDesignManifest({ project: {}, nodes: [null], edges: [] })).toBe(false);
+    expect(isValidDesignManifest({ project: {}, nodes: [{ id: "", type: "screen" }], edges: [] })).toBe(false);
+    expect(isValidDesignManifest({ project: {}, nodes: [{ id: "screen:1", type: " " }], edges: [] })).toBe(false);
     expect(isValidDesignManifest({ project: {}, nodes: [], edges: [{ source: "a" }] })).toBe(false);
+    expect(isValidDesignManifest({ project: {}, nodes: [], edges: [{ source: "", target: "b", type: "uses" }] })).toBe(false);
+    expect(isValidDesignManifest({ project: {}, nodes: [], edges: [{ source: "a", target: " ", type: "uses" }] })).toBe(false);
+    expect(isValidDesignManifest({ project: {}, nodes: [], edges: [{ source: "a", target: "b", type: "" }] })).toBe(false);
   });
 });

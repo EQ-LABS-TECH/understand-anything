@@ -5,12 +5,18 @@ function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isNonEmptyString(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
 export function isValidAnalysisBatch(value) {
   if (!isRecord(value)) return false;
-  if (value.nodes === undefined && value.edges === undefined) return false;
+  const hasNodes = Array.isArray(value.nodes) && value.nodes.length > 0;
+  const hasEdges = Array.isArray(value.edges) && value.edges.length > 0;
+  if (!hasNodes && !hasEdges) return false;
   if (value.nodes !== undefined) {
     if (!Array.isArray(value.nodes)) return false;
-    if (!value.nodes.every((node) => isRecord(node) && typeof node.id === "string" && node.id.length > 0)) {
+    if (!value.nodes.every((node) => isRecord(node) && isNonEmptyString(node.id))) {
       return false;
     }
   }
@@ -18,9 +24,9 @@ export function isValidAnalysisBatch(value) {
     if (!Array.isArray(value.edges)) return false;
     if (!value.edges.every((edge) =>
       isRecord(edge) &&
-      typeof edge.source === "string" && edge.source.length > 0 &&
-      typeof edge.target === "string" && edge.target.length > 0 &&
-      typeof edge.type === "string" && edge.type.length > 0
+      isNonEmptyString(edge.source) &&
+      isNonEmptyString(edge.target) &&
+      isNonEmptyString(edge.type)
     )) {
       return false;
     }
@@ -32,13 +38,13 @@ export function isValidDesignManifest(value) {
   return isRecord(value) &&
     isRecord(value.project) &&
     Array.isArray(value.nodes) &&
-    value.nodes.every((node) => isRecord(node) && typeof node.id === "string" && typeof node.type === "string") &&
+    value.nodes.every((node) => isRecord(node) && isNonEmptyString(node.id) && isNonEmptyString(node.type)) &&
     Array.isArray(value.edges) &&
     value.edges.every((edge) =>
       isRecord(edge) &&
-      typeof edge.source === "string" &&
-      typeof edge.target === "string" &&
-      typeof edge.type === "string"
+      isNonEmptyString(edge.source) &&
+      isNonEmptyString(edge.target) &&
+      isNonEmptyString(edge.type)
     );
 }
 
