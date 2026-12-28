@@ -147,6 +147,22 @@ test("rejects non-string IDs in optional diff assets", async () => {
 });
 
 
+test("rejects blank IDs in both optional diff collections", async () => {
+  const distDir = await createDist();
+  const overlayPath = path.join(distDir, "diff-overlay.json");
+
+  for (const key of ["changedNodeIds", "affectedNodeIds"]) {
+    const overlay = { changedNodeIds: [], affectedNodeIds: [] };
+    overlay[key] = ["   "];
+    await writeFile(overlayPath, JSON.stringify(overlay));
+
+    await assert.rejects(
+      prepareDemoData(distDir),
+      new RegExp(`diff-overlay\\.json must contain an array of string IDs: ${key}`),
+    );
+  }
+});
+
 test("rejects a present diff asset whose JSON root is null", async () => {
   const distDir = await createDist();
   await writeFile(path.join(distDir, "diff-overlay.json"), "null");

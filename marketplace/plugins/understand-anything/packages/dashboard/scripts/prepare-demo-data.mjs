@@ -52,7 +52,7 @@ function validateOptionalAssets(distDir) {
       } else {
         assertObject(value, fileName);
         for (const key of ["changedNodeIds", "affectedNodeIds"]) {
-          if (!Array.isArray(value[key]) || !value[key].every((id) => typeof id === "string" && id.length > 0)) {
+          if (!Array.isArray(value[key]) || !value[key].every((id) => typeof id === "string" && id.trim().length > 0)) {
             throw new Error(`${fileName} must contain an array of string IDs: ${key}`);
           }
         }
