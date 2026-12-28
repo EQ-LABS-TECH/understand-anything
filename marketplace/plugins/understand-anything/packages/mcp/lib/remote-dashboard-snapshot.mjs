@@ -6,11 +6,14 @@ import path from "node:path";
  * covered by its manifest checksum.
  */
 export function writeRemoteGenerationSnapshot(dataDir, generation) {
+  if (typeof generation.graphText !== "string") {
+    throw new TypeError("Remote generation graph text is required to preserve its checksum");
+  }
   const generationDir = path.join(dataDir, "generations", generation.manifest.generationId);
   fs.mkdirSync(generationDir, { recursive: true });
   fs.writeFileSync(
     path.join(generationDir, "knowledge-graph.json"),
-    JSON.stringify(generation.graph, null, 2) + "\n",
+    generation.graphText,
     "utf8",
   );
   fs.writeFileSync(

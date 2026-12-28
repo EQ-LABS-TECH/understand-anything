@@ -1076,3 +1076,23 @@ Los tests omitidos se registran como omitidos, no como aprobados. Los warnings d
 | Revisión QA | Pendiente |
 
 La herramienta continúa siendo de solo lectura respecto de los datos publicados, pero no respecto del entorno local donde se ejecuta el servidor MCP.
+
+
+### 6.43. Conservación del contenido original de generaciones remotas (#452)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-452 |
+| Hallazgo de origen | #452 — MCP reserializa el grafo remoto y altera bytes protegidos por el checksum del manifiesto. |
+| Prioridad original | P3 |
+| Componente | Core `packages/core/src/generations/remote.ts`; MCP `packages/mcp/lib/remote-dashboard-snapshot.mjs`; pruebas Core y MCP. |
+| Vigencia | Confirmado en la rama de trabajo: Core verificaba el SHA-256 del texto descargado, pero devolvía únicamente el objeto parseado; MCP volvía a serializarlo con formato local, lo que podía cambiar bytes de JSON válido no canónico. |
+| Causa raíz | El contrato de lectura descartaba el texto original después de validar su checksum. El materializador no tenía acceso a los bytes que debía preservar. |
+| Solución implementada | Exponer `graphText` junto al objeto validado en `RemoteGeneration`; devolver el texto exacto después de verificar SHA-256 y escribirlo sin reserialización en el snapshot MCP. |
+| Criterios de aceptación | El texto entregado conserva exactamente los bytes UTF-8 descargados; el checksum del snapshot coincide con `manifest.graphSha256`; JSON compacto, CRLF u otro formato JSON válido no se transforma al materializar la generación. |
+| Pruebas | Ampliada la prueba Core para comprobar que `fetchLatestPublishedGraph()` devuelve el texto exacto; modificada la prueba MCP para usar JSON compacto sin salto final y verificar igualdad byte a byte y checksum. Ejecución local pendiente. |
+| Evidencia | Implementación y regresión incorporadas en el commit de esta remediación. No se ejecutaron suites, build, CI ni QA durante la edición remota. |
+| Estado | Implementación y pruebas de regresión incorporadas; validación local, CI y revisión independiente de QA pendientes. |
+| Revisión QA | Pendiente |
+
+El objeto `graph` continúa siendo el resultado validado para los consumidores; `graphText` conserva la representación original únicamente para operaciones que dependen de su integridad criptográfica.

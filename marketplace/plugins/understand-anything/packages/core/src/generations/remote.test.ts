@@ -73,6 +73,7 @@ describe("fetchLatestPublishedGraph", () => {
     const result = await fetchLatestPublishedGraph("owner/repo", { fetcher });
 
     expect(result.graph).toEqual(graph);
+    expect(result.graphText).toBe(graphText);
     expect(result.manifest).toEqual(manifest);
     expect(calls).toHaveLength(4);
     expect(calls[0]).toContain("generations/index.json");

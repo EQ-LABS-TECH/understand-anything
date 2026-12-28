@@ -14,6 +14,7 @@ export interface RemoteGenerationOptions {
 
 export interface RemoteGeneration {
   graph: KnowledgeGraph;
+  graphText: string;
   manifest: GenerationManifest;
   pointer?: GenerationPointer;
   index?: GenerationIndex;
@@ -268,7 +269,7 @@ async function readGeneration(
   if (graph.nodes.length !== manifest.nodeCount || graph.edges.length !== manifest.edgeCount) {
     throw new Error("Remote graph counts do not match generation manifest");
   }
-  return { graph, manifest };
+  return { graph, graphText, manifest };
 }
 
 /**
