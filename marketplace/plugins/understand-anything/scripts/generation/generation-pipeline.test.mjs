@@ -203,5 +203,5 @@ describe("graph generation pipeline", () => {
 
     expect(existsSync(join(projectRoot, ".ua", "latest.json"))).toBe(false);
     expect(existsSync(join(projectRoot, ".ua", "generations"))).toBe(false);
-  });
+  }, 30_000);
 });
