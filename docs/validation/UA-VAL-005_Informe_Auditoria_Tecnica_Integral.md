@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.931.0
+version: 1.932.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11877,3 +11877,30 @@ Se registran las ejecuciones locales comunicadas el 2026-12-28 para el bloque de
 - **Límite:** no se ejecutó la suite completa automática del Dashboard ni la validación integrada del plugin; CI y QA independiente no se ejecutaron. No se añade un hallazgo nuevo ni se cierra la remediación global. La matriz A.3 conserva su alcance histórico de 609 rutas y no se altera con archivos incorporados después del snapshot auditado. El test TSX y los resultados de ejecución actuales se registran en este anexo.
 
 **Resultado:** la validación focalizada de las regresiones del bloque está aprobada con dos omisiones explícitas del Viewer. Se actualiza la trazabilidad en UA-IMP-005 §§6.36–6.37; los hallazgos #6, #23 y #24 conservan su numeración y alcance.
+
+
+#### A.98. Validación focalizada de paginación del historial remoto (#11 y #446)
+
+Se registra la ejecución local comunicada el 2026-12-28 después de sincronizar la rama `docs/ua-val-005-documentary-findings` mediante fast-forward hasta `8a436e6ba219014246952c87fbc197801d995739`.
+
+- **Archivo ejecutado:** `marketplace/plugins/understand-anything/packages/core/src/generations/remote.test.ts`.
+- **Resultado:** 1 archivo aprobado; **18 pruebas aprobadas, 0 fallidas**; duración total 786 ms.
+- **Fallback legado:** la prueba `paginates more than 1,000 legacy generations through the Git tree` valida la enumeración y paginación de 1.005 generaciones sin depender del límite de directorio de Contents API.
+- **Integridad del resultado:** `rejects a truncated Git tree instead of returning incomplete remote history` comprueba que un árbol marcado como truncado se rechaza explícitamente.
+- **Índice compacto:** se mantienen aprobadas las pruebas de paginación del índice, incluida la cobertura que supera el límite de Contents API sin solicitudes adicionales de manifiestos.
+- **Cuota:** la prueba `reports rate-limit reset headers without retrying immediately` verifica el diagnóstico de encabezados de límite y la ausencia de reintento inmediato. Es una prueba controlada; no representa consumo de cuota real contra GitHub.
+- **Resultado agregado:** 18 aprobadas, 0 omitidas y 0 fallidas en el archivo ejecutado.
+- **Límite:** no se ejecutaron la suite completa de Core, la integración MCP, CI ni QA independiente. La prueba de 1.005 entradas usa respuestas simuladas; la verificación de la rama real de almacenamiento y su árbol no truncado se registró durante el cotejo técnico, pero no sustituye una prueba de cuota ni garantiza ausencia de truncamiento para árboles futuros.
+
+**Resultado:** la validación focalizada respalda la corrección del fallback de historial extenso (#446) y las rutas de paginación/manejo de cuota cubiertas por las pruebas (#11). No se declara validada la cuota real ni el cierre global de ambos hallazgos. La trazabilidad de implementación y criterios se registra en UA-IMP-005 §6.49.
+
+| Superficie | Evidencia obtenida | Estado |
+| --- | --- | --- |
+| Índice compacto | Paginación y consulta histórica aprobadas | Validación local aprobada |
+| Fallback Git Trees | Paginación simulada de 1.005 generaciones aprobada | Validación local aprobada |
+| Árbol truncado | Rechazo explícito aprobado | Validación local aprobada |
+| Rate limits | Diagnóstico de encabezados y sin reintento inmediato | Validación simulada aprobada; cuota real pendiente |
+| Integración MCP / suite completa Core | No ejecutadas en este bloque | Pendiente |
+| CI y QA independiente | No ejecutados | Pendiente |
+
+No se incorpora un hallazgo nuevo ni se altera la numeración. La evidencia corresponde exclusivamente a la prueba focalizada ejecutada tras sincronizar el código remoto.

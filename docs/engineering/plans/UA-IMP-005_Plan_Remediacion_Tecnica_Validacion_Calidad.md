@@ -1196,3 +1196,23 @@ Los límites de cinco entradas son límites operativos iniciales, no garantías 
 | Revisión QA | Pendiente |
 
 La eliminación del tip impide que Astro vuelva a publicar esos binarios desde la rama corregida, pero no revoca copias históricas ya descargadas ni elimina los objetos Git accesibles desde commits anteriores. Los hallazgos relacionados se marcan como mitigación parcial, no como cierre legal definitivo. No se concluye que existiera infracción de licencia.
+
+
+### 6.49. Enumeración paginada del historial remoto y fallback Git Trees (#11 y #446)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-011-446 |
+| Hallazgos de origen | #11 — límites operativos y consumo de cuota al consultar generaciones remotas; #446 — el fallback histórico basado en Contents API no podía enumerar de forma fiable más de 1.000 entradas. |
+| Prioridad original | Según los hallazgos de UA-VAL-005. |
+| Componente | Core `packages/core/src/generations/remote.ts` y `remote.test.ts`; consumidores MCP de historial y Dashboard. |
+| Vigencia | Cotejo de la implementación remota: el índice compacto permite paginación sin enumerar directorios mediante Contents API; cuando el índice no existe, el fallback obtiene la referencia y el árbol Git de la rama mediante Git Refs, Commits y Trees API. La rama de almacenamiento inspeccionada tenía un árbol no truncado. |
+| Causa raíz | El fallback legado dependía de la enumeración de Contents API, cuyo límite por directorio no permitía cubrir historiales extensos. Además, las consultas remotas deben limitar lecturas repetidas y exponer los límites de cuota sin reintentos inmediatos que agraven el consumo. |
+| Solución implementada | Mantener el índice compacto como ruta preferente; añadir enumeración recursiva mediante Git Trees cuando no existe índice; ordenar generaciones, aplicar cursor `before` y límite de página, y leer solo los manifiestos solicitados. Rechazar explícitamente árboles con `truncated: true`. Las respuestas conservan caché y revalidación ETag; los errores 403/429 exponen diagnóstico de cuota y `Retry-After` sin reintento inmediato. |
+| Criterios de aceptación | El historial legado con más de 1.000 generaciones se pagina correctamente; el fallback no descarga todos los manifiestos de una vez; las páginas respetan orden, cursor y límite; un árbol truncado no se presenta como historial completo; los límites 403/429 se diagnostican sin reintento inmediato. |
+| Pruebas | `pnpm exec vitest run src/generations/remote.test.ts`, ejecutado desde `marketplace/plugins/understand-anything/packages/core` después de sincronizar el tip remoto `8a436e6ba219014246952c87fbc197801d995739`: 18/18 aprobadas. Incluye paginación del fallback con 1.005 generaciones, rechazo de árbol truncado, paginación del índice por encima del límite de Contents API y diagnóstico de rate limit. |
+| Evidencia | Ejecución local comunicada el 2026-12-28: archivo `src/generations/remote.test.ts`, 1 archivo aprobado, 18 pruebas aprobadas, 0 fallidas; duración total 786 ms. El checkout avanzó por fast-forward de `4b92eb17` a `8a436e6b`. No se ejecutó en esta validación la suite completa de Core, la integración MCP ni una prueba contra cuota real de GitHub. |
+| Estado | **Validación focalizada local aprobada** para paginación, fallback de más de 1.000 generaciones y manejo simulado de rate limits. El límite de árbol truncado falla explícitamente y no devuelve un historial parcial como completo. La cuota real y la integración extremo a extremo permanecen sin validar; CI y QA independiente pendientes para el cierre global. |
+| Revisión QA | Pendiente |
+
+La prueba de 1.005 generaciones valida el algoritmo contra respuestas simuladas de GitHub; no demuestra que un repositorio real mantenga un árbol no truncado para cualquier tamaño. Si GitHub marca el árbol como truncado, el comportamiento deliberado es fallar de forma explícita, no degradar silenciosamente a un resultado incompleto.
