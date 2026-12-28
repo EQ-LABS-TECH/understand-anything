@@ -19,7 +19,6 @@
  *
  * stdout is the JSON-RPC channel — diagnostics go to stderr only.
  */
-import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,6 +51,7 @@ import {
 import { changedFiles } from "../lib/changed-files.mjs";
 import { resolveViewerPaths, getMissingViewerArtifacts } from "../lib/viewer-runtime.mjs";
 import { writeRemoteGenerationSnapshot } from "../lib/remote-dashboard-snapshot.mjs";
+import { createDashboardLifecycle } from "../lib/dashboard-lifecycle.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DASHBOARD_TIMEOUT_MS = 15_000;
@@ -151,95 +151,32 @@ async function stalenessWarning(root, graph) {
 
 // ── Dashboard session management ──────────────────────────────────────────
 
-/** @type {Map<string, { url: string, child: import("node:child_process").ChildProcess }>} */
-const dashboards = new Map();
-/** Every viewer we spawned, including ones still starting up. */
-const viewers = new Set();
-const remoteDashboardRoots = new Map();
-
-// Viewers are tied to this server's lifetime: stop them when the MCP client
-// disconnects (stdin closes) or the server is signalled.
-process.on("exit", () => {
-  for (const child of viewers) child.kill();
-  for (const root of remoteDashboardRoots.values()) {
-    try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* best-effort temp cleanup */ }
-  }
+const dashboardLifecycle = createDashboardLifecycle({
+  timeoutMs: DASHBOARD_TIMEOUT_MS,
 });
+
+// The SDK owns stdio teardown. Signals close its handle first; EOF is handled
+// by the SDK transport and this listener only releases Viewer/snapshot resources.
+let stdioHandle;
+let shutdownPromise;
+function shutdownMcp() {
+  if (shutdownPromise) return shutdownPromise;
+  shutdownPromise = (async () => {
+    try {
+      await stdioHandle?.close();
+    } catch (error) {
+      console.error("[understand-anything-mcp] graceful shutdown failed:", error?.name ?? "Error");
+    }
+    await dashboardLifecycle.closeAll();
+    process.exitCode = 0;
+  })();
+  return shutdownPromise;
+}
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
-  process.on(signal, () => process.exit(0));
+  process.on(signal, () => { void shutdownMcp(); });
 }
-process.stdin.on("close", () => process.exit(0));
-
-function startDashboard(root, port, viewerBin) {
-  const key = `${root}::${port ?? "auto"}`;
-  const existing = dashboards.get(key);
-  if (existing && existing.child.exitCode === null && !existing.child.killed) {
-    return Promise.resolve(existing.url);
-  }
-
-  return new Promise((resolvePromise, rejectPromise) => {
-    const child = spawn(
-      process.execPath,
-      [viewerBin, root, "--port", String(port ?? 0), "--no-open"],
-      { stdio: ["ignore", "pipe", "pipe"] },
-    );
-    viewers.add(child);
-
-    let stdout = "";
-    let stderr = "";
-    let settled = false;
-
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      child.kill();
-      rejectPromise(
-        new Error(
-          `Dashboard did not report a URL within ${DASHBOARD_TIMEOUT_MS / 1000}s.` +
-            (stderr.trim() ? `\nViewer stderr:\n${stderr.trim()}` : ""),
-        ),
-      );
-    }, DASHBOARD_TIMEOUT_MS);
-
-    // Keep draining both pipes after startup so the viewer never blocks on a
-    // full pipe, but stop buffering once the URL has been reported.
-    child.stdout.on("data", (chunk) => {
-      if (settled) return;
-      stdout += chunk.toString();
-      const match = stdout.match(/Dashboard URL:\s*(\S+)/);
-      if (match) {
-        settled = true;
-        clearTimeout(timer);
-        dashboards.set(key, { url: match[1], child });
-        resolvePromise(match[1]);
-      }
-    });
-    child.stderr.on("data", (chunk) => {
-      if (!settled) stderr += chunk.toString();
-    });
-    child.on("error", (err) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      rejectPromise(err);
-    });
-    child.on("exit", (code) => {
-      viewers.delete(child);
-      if (dashboards.get(key)?.child === child) dashboards.delete(key);
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      rejectPromise(
-        new Error(
-          `Viewer exited (code ${code}) before reporting a URL.` +
-            (stderr.trim() ? `\nViewer stderr:\n${stderr.trim()}` : "") +
-            (stdout.trim() ? `\nViewer stdout:\n${stdout.trim()}` : ""),
-        ),
-      );
-    });
-  });
-}
-
+process.stdin.once("end", () => { void dashboardLifecycle.closeAll(); });
+process.stdin.once("close", () => { void dashboardLifecycle.closeAll(); });
 // ── MCP server ─────────────────────────────────────────────────────────────
 
 function createServer() {
@@ -507,7 +444,7 @@ server.registerTool(
         return errorResult(`Viewer distribution not found or incomplete.\n${guidance}`);
       }
 
-      const url = await startDashboard(root, port, viewer.bin);
+      const url = await dashboardLifecycle.startDashboard(root, port, viewer.bin);
       return textResult(
         [
           `Dashboard is running at ${url}`,
@@ -750,8 +687,7 @@ server.registerTool(
         token: process.env.UA_GRAPH_READ_TOKEN,
       });
       const key = `${repository}::${branch ?? "ua-graphs"}::${remote.manifest.generationId}`;
-      let root = remoteDashboardRoots.get(key);
-      if (!root) {
+      const root = await dashboardLifecycle.getOrCreateRemoteRoot(key, async () => {
         const recentManifests = remote.index
           ? [...remote.index.generations].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).slice(0, 2)
           : await listPublishedGenerations(repository, {
@@ -768,21 +704,26 @@ server.registerTool(
             token: process.env.UA_GRAPH_READ_TOKEN,
           }, previousManifest)
           : null;
-        root = fs.mkdtempSync(path.join(os.tmpdir(), "ua-remote-dashboard-"));
-        const dataDir = path.join(root, ".ua");
-        fs.mkdirSync(dataDir, { recursive: true });
-        fs.writeFileSync(
-          path.join(dataDir, "knowledge-graph.json"),
-          JSON.stringify(remote.graph, null, 2) + "\n",
-          "utf8",
-        );
-        writeRemoteGenerationSnapshot(dataDir, remote);
-        if (previousGeneration) writeRemoteGenerationSnapshot(dataDir, previousGeneration);
-        if (remote.pointer) {
-          fs.writeFileSync(path.join(dataDir, "latest.json"), JSON.stringify(remote.pointer, null, 2), "utf8");
+        const createdRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ua-remote-dashboard-"));
+        try {
+          const dataDir = path.join(createdRoot, ".ua");
+          fs.mkdirSync(dataDir, { recursive: true });
+          fs.writeFileSync(
+            path.join(dataDir, "knowledge-graph.json"),
+            JSON.stringify(remote.graph, null, 2) + "\n",
+            "utf8",
+          );
+          writeRemoteGenerationSnapshot(dataDir, remote);
+          if (previousGeneration) writeRemoteGenerationSnapshot(dataDir, previousGeneration);
+          if (remote.pointer) {
+            fs.writeFileSync(path.join(dataDir, "latest.json"), JSON.stringify(remote.pointer, null, 2), "utf8");
+          }
+          return createdRoot;
+        } catch (error) {
+          fs.rmSync(createdRoot, { recursive: true, force: true });
+          throw error;
         }
-        remoteDashboardRoots.set(key, root);
-      }
+      });
 
       const viewer = resolveViewerPaths({
         configuredDir: process.env.UNDERSTAND_ANYTHING_VIEWER_DIR,
@@ -792,7 +733,7 @@ server.registerTool(
       if (missingArtifacts.length > 0) {
         return errorResult(`Viewer distribution is incomplete: ${missingArtifacts.join(", ")}`);
       }
-      const url = await startDashboard(root, port, viewer.bin);
+      const url = await dashboardLifecycle.startDashboard(root, port, viewer.bin);
       return textResult([
         `Published graph dashboard: ${url}`,
         `- Repository: ${repository}`,
@@ -810,5 +751,10 @@ server.registerTool(
   return server;
 }
 
-await serveStdio(() => createServer());
+stdioHandle = serveStdio(() => createServer(), {
+  onerror(error) {
+    const code = typeof error?.code === "string" ? ` (${error.code})` : "";
+    console.error(`[understand-anything-mcp] stdio transport error: ${error?.name ?? "Error"}${code}`);
+  },
+});
 console.error("[understand-anything-mcp] server ready on stdio");

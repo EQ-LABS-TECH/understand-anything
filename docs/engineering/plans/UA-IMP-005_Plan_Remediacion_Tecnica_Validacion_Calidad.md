@@ -1156,3 +1156,23 @@ La detección conservadora considera compartido cualquier destino personalizado 
 | Revisión QA | Pendiente |
 
 La limpieza solo considera enlaces cuyo destino corresponde al árbol del plugin y al estilo solicitado. La detección de enlaces rotos utiliza una comparación léxica restringida a las raíces del checkout configurado; los destinos existentes siguen pasando por resolución física para evitar aceptar rutas que escapen mediante enlaces de directorio.
+
+
+### 6.47. Ciclo de vida acotado y cierre ordenado de sesiones MCP (#18, #19, #20 y #121)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-018-019-020-121 |
+| Hallazgos de origen | #18: procesos Viewer retenidos tras fallos de creación; #19: cierre stdio sin esperar el handle MCP; #20: errores fuera de banda del transporte sin diagnóstico; #121: retención ilimitada de procesos Viewer y snapshots temporales. |
+| Prioridad original | P3 |
+| Componente | `packages/mcp/bin/understand-anything-mcp.mjs`, `packages/mcp/lib/dashboard-lifecycle.mjs` y pruebas MCP. |
+| Vigencia | Confirmada en la rama de trabajo: el entrypoint finalizaba el proceso directamente ante señales/EOF, no configuraba `onerror`, retenía procesos hasta el evento `exit` y conservaba snapshots remotos sin límite durante toda la sesión. |
+| Causa raíz | La gestión de procesos, snapshots y transporte estaba acoplada al entrypoint, dependía de limpieza síncrona en `process.exit` y no tenía deduplicación, política de capacidad ni una ruta de cierre asíncrono coordinada. |
+| Solución implementada | Extraer la gestión de sesiones a `createDashboardLifecycle()`: deduplicar arranques concurrentes por raíz/puerto y materialización de snapshots por generación; retirar procesos en `close` (incluidos fallos de creación); aplicar LRU con máximo de cinco dashboards y cinco snapshots remotos; detener el Viewer y borrar el snapshot al expulsar su raíz; limpiar directorios si falla su materialización; cerrar recursos de forma asíncrona. El entrypoint conserva el handle de `serveStdio`, invoca `close()` ante señales, deja que el SDK procese EOF sin forzar `process.exit()` y registra errores de transporte en stderr mediante `onerror`, sin escribir diagnósticos en stdout ni registrar contenido de mensajes. |
+| Criterios de aceptación | Un fallo de `spawn()` no deja referencias retenidas; las llamadas concurrentes reutilizan una única inicialización/proceso; las sesiones y snapshots no superan los límites configurados; la expulsión detiene el proceso y elimina el directorio; las señales esperan el cierre del handle y la liberación de recursos; EOF no fuerza terminación inmediata; los errores de transporte se diagnostican exclusivamente en stderr. |
+| Pruebas | Añadidas pruebas de deduplicación, error/cierre de procesos, límites LRU, eliminación de snapshots y cleanup global en `tests/dashboard-lifecycle.test.mjs`; añadida comprobación estática de integración stdio en `tests/stdio-lifecycle.test.mjs`. Ejecución local pendiente. |
+| Evidencia | Implementación y pruebas incorporadas en el árbol de trabajo remoto. No se han ejecutado pruebas locales, CI ni QA independiente durante la edición. |
+| Estado | Implementación remota incorporada; validación local de pruebas MCP, suite completa y build pendientes. |
+| Revisión QA | Pendiente |
+
+Los límites de cinco entradas son límites operativos iniciales, no garantías de memoria máxima: el tamaño de cada grafo/snapshot puede variar. La expiración por inactividad no se introduce; la política aplicada es LRU por capacidad. El cierre por EOF queda delegado al transporte stdio del SDK y el entrypoint no lo sustituye por `process.exit()`.
