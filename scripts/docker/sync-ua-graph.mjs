@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const repository = process.env.UA_GRAPH_REPOSITORY ?? "EQ-LABS-TECH/understand-anything";
@@ -31,6 +31,14 @@ async function syncOnce() {
     || !/^[a-f0-9]{40}$/i.test(latest.commitSha)
     || !Number.isFinite(Date.parse(latest.updatedAt))) {
     throw new Error("Invalid latest.json pointer");
+  }
+
+  try {
+    const current = JSON.parse(await readFile(join(targetDir, "latest.json"), "utf8"));
+    await access(join(targetDir, "knowledge-graph.json"));
+    if (current.generationId === latest.generationId) return;
+  } catch {
+    // First sync or incomplete local state: fetch and validate the published generation.
   }
 
   const generationPath = `generations/${latest.generationId}/`;
