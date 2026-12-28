@@ -206,9 +206,22 @@ function collectTsImports(sourceText, filePath) {
       add(node.moduleSpecifier.text, node, "staticImport");
     } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
       add(node.moduleSpecifier.text, node, "reExport");
+    } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)
+      && node.moduleReference.expression && ts.isStringLiteralLike(node.moduleReference.expression)) {
+      add(node.moduleReference.expression.text, node, "commonJsImportEquals");
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)
+      && ts.isStringLiteral(node.argument.literal)) {
+      add(node.argument.literal.text, node, "typeImport");
     } else if (ts.isCallExpression(node) && node.arguments.length > 0 && ts.isStringLiteralLike(node.arguments[0])) {
       if (node.expression.kind === ts.SyntaxKind.ImportKeyword) add(node.arguments[0].text, node, "dynamicImport");
       else if (ts.isIdentifier(node.expression) && node.expression.text === "require") add(node.arguments[0].text, node, "commonJsRequire");
+      else if (ts.isPropertyAccessExpression(node.expression)
+        && ts.isIdentifier(node.expression.expression) && ts.isIdentifier(node.expression.name)) {
+        const owner = node.expression.expression.text;
+        const method = node.expression.name.text;
+        if (owner === "require" && method === "resolve") add(node.arguments[0].text, node, "commonJsResolve");
+        else if (owner === "module" && method === "require") add(node.arguments[0].text, node, "commonJsModuleRequire");
+      }
     }
     ts.forEachChild(node, visit);
   };
@@ -279,12 +292,12 @@ function collectWorkspacePackages(root) {
 function loadTsConfig(filePath, projectRoot) {
   let current = dirname(filePath);
   while (current.startsWith(projectRoot)) {
-    const configPath = join(current, "tsconfig.json");
-    if (existsSync(configPath)) {
+    const configPath = ["tsconfig.json", "jsconfig.json"].map(name => join(current, name)).find(existsSync);
+    if (configPath) {
       const config = ts.readConfigFile(configPath, ts.sys.readFile);
       if (!config.error) {
         const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, dirname(configPath), undefined, configPath);
-        return { options: parsed.options, configPath };
+        return { options: { allowJs: true, ...parsed.options }, configPath };
       }
     }
     const parent = dirname(current);

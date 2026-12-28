@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { collectWorkspacePackages, loadTsConfig, collectTsImports, fileCandidates, isAuditableSourceFile, resolvePythonImport, resolveTypeScriptImport, resolveWorkspaceExport, resolveGeneratedWorkspaceTarget } from "./import-audit-utils.mjs";
 
@@ -141,4 +142,40 @@ describe("import audit fixtures", () => {
     );
     expect(result).toEqual({ classification: "internalResolved", resolvedPath: sourcePath, cause: null });
   });
+  it("collects import-equals, type imports, require.resolve and module.require", () => {
+    const source = [
+      'import legacy = require("./legacy");',
+      'type User = import("./types").User;',
+      'const schema = require.resolve("./schemas/user.json");',
+      'const adapter = module.require("./adapter");',
+    ].join("\\n");
+    const imports = collectTsImports(source, "fixture.ts");
+    expect(imports.map(item => [item.source, item.importKind])).toEqual([
+      ["./legacy", "commonJsImportEquals"],
+      ["./types", "typeImport"],
+      ["./schemas/user.json", "commonJsResolve"],
+      ["./adapter", "commonJsModuleRequire"],
+    ]);
+  });
+
+  it("loads jsconfig.json for JavaScript projects when no tsconfig.json applies", () => {
+    const root = mkdtempSync(join(tmpdir(), "ua-jsconfig-"));
+    try {
+      mkdirSync(join(root, "src"), { recursive: true });
+      writeFileSync(join(root, "jsconfig.json"), JSON.stringify({
+        compilerOptions: { baseUrl: ".", paths: { "@/*": ["src/*"] } },
+      }));
+      const source = join(root, "src", "main.js");
+      writeFileSync(source, "export const value = 1;");
+
+      const config = loadTsConfig(source, root);
+      expect(config.configPath).toBe(join(root, "jsconfig.json"));
+      expect(config.options.baseUrl).toBe(root);
+      expect(config.options.paths["@/*"]).toEqual(["src/*"]);
+      expect(config.options.allowJs).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
 });

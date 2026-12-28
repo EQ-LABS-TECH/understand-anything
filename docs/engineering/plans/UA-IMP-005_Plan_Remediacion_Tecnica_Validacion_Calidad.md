@@ -1349,3 +1349,22 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Revisión QA | Pendiente |
 
 #486 no se incorpora a esta unidad: su registro existente UA-REM-477-486 en la sección 6.31 ya refleja [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] y la evidencia de la corrección de UA-VAL-003. Se conserva sin cambio. #488 también queda fuera: su estado y evidencia existentes no se modifican.
+
+
+### 6.54. Cobertura de sintaxis TypeScript/CommonJS y configuración JavaScript en auditoría de imports (#147, #148, #149 y #150)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-147-150 |
+| Hallazgos de origen | #147: omisión de `jsconfig.json`; #148: omisión de `ImportEqualsDeclaration`; #149: omisión de `ImportTypeNode`; #150: omisión de `require.resolve()` y `module.require()`. |
+| Prioridad original | P3 para los cuatro hallazgos. |
+| Componente | `marketplace/plugins/understand-anything/scripts/generation/import-audit-utils.mjs`, `audit-imports.mjs` y `audit-imports.test.mjs`. |
+| Vigencia | Confirmada en el tip remoto `0cc4dbce83b99daf4457604c7f4bbf077535e350`: `loadTsConfig()` sólo buscaba `tsconfig.json`; `collectTsImports()` sólo registraba imports estáticos, re-exports, llamadas `import()` y `require()` directo. |
+| Causa raíz | La selección de configuración no contemplaba `jsconfig.json`; el recorrido AST no cubría `ImportEqualsDeclaration`/`ImportTypeNode` ni llamadas CommonJS representadas por `PropertyAccessExpression`. |
+| Solución implementada | Buscar `tsconfig.json` y `jsconfig.json` desde el directorio del importador; extraer `import alias = require("...")` como `commonJsImportEquals` y `import("...").Type` como `typeImport`; reconocer `require.resolve("...")` y `module.require("...")` con tipos de registro diferenciados. Ampliar el resumen con contadores separados. |
+| Criterios de aceptación | Los archivos JavaScript heredan opciones de `jsconfig.json`; las cuatro formas de dependencia producen registros con origen, línea y tipo correctos; los tipos de import no se confunden con imports dinámicos; el informe incluye contadores separados. |
+| Pruebas | Añadida prueba focalizada de extracción AST que cubre conjuntamente las cuatro formas. Validación local pendiente; no se declara ejecución de Vitest ni lint en este commit. |
+| Evidencia | Implementación y regresión añadidas en este commit. Validación local pendiente de `scripts/generation/audit-imports.test.mjs`; CI y QA independiente se reservan para sus cierres globales. |
+| Estado por hallazgo | #147: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #148: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #149: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #150: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La implementación y la prueba de regresión están incorporadas; la ejecución local permanece pendiente. |
+| Revisión QA | Pendiente |
