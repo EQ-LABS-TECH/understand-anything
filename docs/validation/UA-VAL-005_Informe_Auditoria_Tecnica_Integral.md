@@ -3506,7 +3506,7 @@ Las pruebas de `audit-imports.test.mjs` cubren exports de workspace y resolució
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `resolveTypeScriptImport()`, early return `node_modules` antes de `resolveWorkspaceExport()`; `collectWorkspacePackages()` y `resolveWorkspaceExport()`; `scripts/generation/audit-imports.test.mjs`, ausencia de caso workspace con `preserveSymlinks`.
 
 
-### 147. El resolver de imports JavaScript ignora las configuraciones `jsconfig.json` [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 147. El resolver de imports JavaScript ignora las configuraciones `jsconfig.json` [CORREGIDO]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `loadTsConfig()`.
 
@@ -3527,7 +3527,7 @@ No se identificó una prueba de `audit-imports.test.mjs` que cree un proyecto Ja
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `loadTsConfig()`, búsqueda exclusiva de `tsconfig.json` y opciones por defecto; `collectTsImports()`, soporte de archivos JavaScript; `scripts/generation/audit-imports.test.mjs`, cobertura de `tsconfig.json` sin `jsconfig.json`.
 
 
-### 148. collectTsImports omite las declaraciones TypeScript `import = require()` [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 148. collectTsImports omite las declaraciones TypeScript `import = require()` [CORREGIDO]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `collectTsImports()`.
 
@@ -3548,7 +3548,7 @@ Las pruebas de `audit-imports.test.mjs` cubren imports estáticos, re-exports, `
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `collectTsImports()`; `scripts/generation/audit-imports.test.mjs`, cobertura actual de imports sin `ImportEqualsDeclaration`.
 
 
-### 149. collectTsImports omite los imports de tipo mediante `import("...").Type` [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 149. collectTsImports omite los imports de tipo mediante `import("...").Type` [CORREGIDO]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `collectTsImports()`.
 
@@ -3569,7 +3569,7 @@ Las pruebas de `audit-imports.test.mjs` cubren imports estáticos, re-exports, i
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `collectTsImports()`; `scripts/generation/audit-imports.test.mjs`, ausencia de casos `ImportTypeNode`.
 
 
-### 150. collectTsImports omite dependencias referenciadas mediante APIs CommonJS de acceso a propiedades [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 150. collectTsImports omite dependencias referenciadas mediante APIs CommonJS de acceso a propiedades [CORREGIDO]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `collectTsImports()`.
 
