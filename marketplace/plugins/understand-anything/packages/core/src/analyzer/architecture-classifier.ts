@@ -268,6 +268,21 @@ export function classifyArchitectureNodes<T extends object>(
       return result;
     }
 
+    if (hasSemanticEvidence) {
+      const result = {
+        ...node,
+        classificationRuleId: undefined,
+        classificationOverride: undefined,
+        architectureCategory: inferred.category,
+        classificationSource: "semantic" satisfies ClassificationSource,
+        classificationConfidence: inferred.confidence,
+        classificationReason: inferred.reason,
+        ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+      };
+      classified.set(id, result);
+      return result;
+    }
+
     const parentIds = parentsByChild.get(id) ?? [];
     if (parentIds.length > 0) {
       const parentResults = parentIds
@@ -308,21 +323,6 @@ export function classifyArchitectureNodes<T extends object>(
         classified.set(id, result);
         return result;
       }
-    }
-
-    if (hasSemanticEvidence) {
-      const result = {
-        ...node,
-        classificationRuleId: undefined,
-        classificationOverride: undefined,
-        architectureCategory: inferred.category,
-        classificationSource: "semantic" satisfies ClassificationSource,
-        classificationConfidence: inferred.confidence,
-        classificationReason: inferred.reason,
-        ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
-      };
-      classified.set(id, result);
-      return result;
     }
 
     // Repository conventions are fallback evidence; they cannot override a
