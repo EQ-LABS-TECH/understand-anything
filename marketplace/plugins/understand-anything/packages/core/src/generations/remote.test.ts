@@ -220,8 +220,10 @@ describe("fetchLatestPublishedGraph", () => {
         }), { status: 200 });
       }
       const path = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
-      const match = /^generations\\/([^/]+)\\/manifest\\.json$/.exec(path);
-      const item = match ? manifestById.get(match[1]) : undefined;
+      const segments = path.split("/");
+      const item = segments.length === 3 && segments[0] === "generations" && segments[2] === "manifest.json"
+        ? manifestById.get(segments[1])
+        : undefined;
       return new Response(item ? JSON.stringify(item) : "not found", { status: item ? 200 : 404 });
     }) as typeof fetch;
 
