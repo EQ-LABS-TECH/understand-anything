@@ -378,4 +378,20 @@ fun caller(): Int {
     parser.delete();
   });
 
+  it("does not export public members of a private object", () => {
+    const { tree, parser, root } = parse(`private object Internal {
+  fun visibleToFile() {}
+  val count: Int = 1
+}
+`);
+    const result = extractor.extractStructure(root);
+    const names = result.exports.map((entry) => entry.name);
+    expect(names).not.toContain("visibleToFile");
+    expect(names).not.toContain("count");
+    expect(result.classes[0].methods).toContain("visibleToFile");
+    expect(result.classes[0].properties).toContain("count");
+    tree.delete();
+    parser.delete();
+  });
+
 });
