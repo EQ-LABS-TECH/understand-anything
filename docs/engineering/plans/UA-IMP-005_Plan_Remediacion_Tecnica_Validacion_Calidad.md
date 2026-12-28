@@ -1309,3 +1309,22 @@ La evidencia no autoriza publicar paquetes ni ejecutar el modo `--confirm-stage`
 | Revisión QA | Pendiente |
 
 La enumeración mantiene la validación de rutas seguras; el cambio no relaja las fronteras frente a symlinks. Los artículos incluidos en más de una categoría conservan todas las categorías en tags y metadatos, mientras que el campo singular `category` sólo se emite cuando hay una categoría inequívoca.
+
+
+### 6.52. Detección y orden determinista de puntos de entrada del dominio (#188, #255 y #425)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-188-255-425 |
+| Hallazgos de origen | #188: orden no determinista de rutas con diferencias de capitalización; #255: exclusión incompleta de archivos de prueba; #425: patrón gRPC inalcanzable al omitir `.proto` del inventario. |
+| Prioridad original | P3 para #188, #255 y #425. |
+| Componente | `skills/understand-domain/extract-domain-context.py` y `tests/skill/domain/test_extract_domain_context.py`. |
+| Vigencia | Confirmada en el tip `defa5bbb4669494a26ac11bb365449bb6728abe0`: `scan_file_tree()` desempata sólo por `name.lower()`; `extract_file_signatures()` conserva el orden de entrada en empates de prioridad; `detect_entry_points()` usa una expresión regular de nombres de prueba que no cubre segmentos `test/`, `tests/`, `_test.go` ni Java; `.proto` no forma parte de `SOURCE_EXTENSIONS`, aunque existe un patrón gRPC. |
+| Causa raíz | El escáner no imponía un orden total para nombres casefold-equivalentes; la detección de pruebas dependía de patrones parciales de nombre y no de convenciones de ruta/lenguaje; el inventario de extensiones no incluía el formato requerido por el detector gRPC. |
+| Solución implementada | Aplicar desempate determinista por tipo, nombre `casefold()` y nombre original durante el recorrido; ordenar las firmas por prioridad y después por ruta normalizada/original. Centralizar la exclusión de pruebas en `is_test_source_file()` con segmentos y convenciones comunes de varios lenguajes. Añadir `.proto` al inventario y restringir el patrón gRPC a archivos `.proto`. |
+| Criterios de aceptación | Nombres diferenciados sólo por mayúsculas producen orden estable en el árbol y las firmas; rutas bajo directorios de pruebas y archivos con convenciones de sufijo no se convierten en puntos de entrada; servicios declarados en `.proto` se detectan y el mismo texto en otros tipos de archivo no activa el patrón gRPC. |
+| Pruebas | Se añadieron regresiones para `.proto`/TypeScript, exclusión de rutas `tests/`, `src/test/java/` y `_test.go`, y orden de `API.py`/`api.py` en inventario y firmas. Pendiente de ejecución local; el caso de capitalización se omite en filesystem case-insensitive. |
+| Evidencia | Implementación y pruebas incorporadas en el commit `c2bddd8d232166981910af6360a533712ead6f6e`. No se declara validación local, CI ni QA. |
+| Estado por hallazgo | #188: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #255: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #425: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Código y regresiones incorporados; falta ejecutar la suite focalizada del extractor de dominio. CI queda para el cierre de remediaciones y QA independiente para el cierre de desarrollo. |
+| Revisión QA | Pendiente |

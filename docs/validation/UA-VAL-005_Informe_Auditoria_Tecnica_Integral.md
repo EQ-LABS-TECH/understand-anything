@@ -4351,7 +4351,7 @@ El parser añade un nodo topic por encabezado, por lo que la colisión genera ID
 **Referencias de implementación:** `parse-knowledge-base.py`, construcción de `topic_id` a partir de `cat['name'].lower().replace(' ', '-')`; `merge-knowledge-graph.py`, repetición de la misma transformación para `topic_id` y `layer_id`, sin control de colisiones. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 188. El escáner de dominio no desempata nombres que solo difieren por mayúsculas [PENDIENTE]
+### 188. El escáner de dominio no desempata nombres que solo difieren por mayúsculas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `scan_file_tree()`.
 
@@ -4367,7 +4367,7 @@ El orden no determinista se propaga a `file_tree` y a `extract_file_signatures()
 2. Aplicar el mismo orden total a las rutas antes de limitar inventarios y seleccionar firmas.
 3. Añadir una prueba con nombres que solo difieran por mayúsculas/minúsculas y verificar que el orden sea idéntico en ejecuciones repetidas y en presencia de límites.
 
-**Referencias de implementación:** `extract-domain-context.py`, `scan_file_tree()`, clave `(not e.is_dir(), e.name.lower())`; `extract_file_signatures()`, ordenación estable por `priority_score` que conserva el orden recibido en empates. No se ejecutaron pruebas durante esta auditoría.
+**Evidencia de remediación:** `scan_file_tree()` aplica un orden total por tipo de entrada, `name.casefold()` y nombre original; `extract_file_signatures()` usa prioridad descendente y desempate por ruta normalizada y ruta original. Se añadió una regresión con `API.py`/`api.py` que verifica el orden del inventario y de las firmas. Validación local pendiente.
 
 
 ### 189. parseTourGenerationResponse acepta órdenes no enteros, negativos y duplicados [PENDIENTE]
@@ -5652,7 +5652,7 @@ Por ejemplo, un fragmento comentado `// app.get('/legacy', handler)`, `# @app.ge
 **Referencias de implementación:** `extract-domain-context.py`, `detect_entry_points()` lee el archivo y ejecuta `pattern.finditer(content)` directamente; `ENTRY_POINT_PATTERNS` contiene patrones para rutas, decoradores, CLI, eventos, cron, GraphQL y handlers exportados sin preprocesamiento léxico. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 255. detect_entry_points no excluye las convenciones de directorio de pruebas para varios lenguajes [PENDIENTE]
+### 255. detect_entry_points no excluye las convenciones de directorio de pruebas para varios lenguajes [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `detect_entry_points()`, patrón `test_patterns`.
 
@@ -5668,7 +5668,7 @@ Por ello, archivos de pruebas con nombres genéricos —por ejemplo, `tests/rout
 2. Centralizar la detección de archivos de prueba para evitar divergencias entre el escáner estructural y el escáner de dominio.
 3. Añadir pruebas con rutas activas en código de producción y rutas simuladas en archivos de prueba de JavaScript, Go, Java y Python.
 
-**Referencias de implementación:** `extract-domain-context.py`, `detect_entry_points()`, regex `test_patterns` sin segmentos `test/` o `tests/`, sin `_test.go` ni convenciones Java; el escáner entrega los archivos fuente al detector sin filtrado adicional de pruebas. No se ejecutaron pruebas durante esta auditoría.
+**Evidencia de remediación:** se centralizó la exclusión en `is_test_source_file()`, que reconoce segmentos `test`, `tests` y `__tests__`, patrones `.test.`/`.spec.`, convenciones Python, sufijos `_test.go`/`_test.rs` y nombres Java `*Test.java`, `*Tests.java` y `*TestCase.java`. Se añadió una regresión que conserva un endpoint de producción y excluye fixtures de `tests/`, `src/test/java/` y `_test.go`. Validación local pendiente.
 
 
 ### 256. extract_file_signatures extrae imports y exports desde comentarios y ejemplos [PENDIENTE]
@@ -9236,7 +9236,7 @@ El resolvedor de wikilinks ya detecta basenames ambiguos en `build_name_to_stem_
 
 **Evidencia de remediación:** el parser prioriza rutas relativas completas, limita el fallback de basename a nombres únicos y conserva varias categorías en `knowledgeMeta.categories`/tags; el merger sólo asigna artículos mediante claves exactas o sufijos delimitados únicos y rechaza coincidencias ambiguas. Se añadieron regresiones para artículos homónimos y `api`/`rapid`. Validación local comunicada el 2026-12-28 desde `marketplace/plugins/understand-anything`: `python -m unittest tests.skill.knowledge.test_parse_knowledge_base -v`, 30 pruebas ejecutadas, 22 aprobadas, 8 omitidas y 0 fallidas. Las omisiones corresponden a tres escenarios no representables en filesystem case-insensitive y cinco pruebas de límites de symlinks bloqueadas por permisos de Windows (`WinError 1314`).
 
-### 425. La detección de servicios gRPC es inalcanzable porque .proto no forma parte del inventario escaneado [PENDIENTE]
+### 425. La detección de servicios gRPC es inalcanzable porque .proto no forma parte del inventario escaneado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, constantes `SOURCE_EXTENSIONS` y `ENTRY_POINT_PATTERNS`; funciones `scan_file_tree()` y `detect_entry_points()`.
 
@@ -9252,7 +9252,7 @@ En proyectos que definen sus servicios exclusivamente en archivos `.proto`, el c
 2. Separar los archivos Protocol Buffers del conjunto de fuentes que se muestrean para firmas si su tratamiento requiere un flujo distinto.
 3. Añadir una prueba con un archivo `.proto` que declare un servicio y comprobar que aparece en `entryPoints`, junto con un control negativo en un archivo no-`.proto`.
 
-**Evidencia:** lectura directa de `SOURCE_EXTENSIONS`, patrón `gRPC service`, `scan_file_tree()` y `detect_entry_points()`; no se ejecutaron pruebas.
+**Evidencia de remediación:** se incorporó `.proto` a `SOURCE_EXTENSIONS` y el patrón `gRPC service` sólo se evalúa sobre archivos con extensión `.proto`, evitando falsos positivos en otros lenguajes. Se añadió una regresión que verifica la detección de `service Orders` en un `.proto` y su exclusión en un archivo TypeScript con el mismo contenido. Validación local pendiente.
 
 
 
