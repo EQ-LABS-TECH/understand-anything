@@ -49,6 +49,7 @@ import {
   computePortals,
   findCrossLayerFileNodes,
 } from "../utils/edgeAggregation";
+import { graphEdgeIdentityKey } from "../utils/graph-edge-identity";
 import { deriveContainers } from "../utils/containers";
 import type { DerivedContainer } from "../utils/containers";
 import { computeLayerStats } from "../utils/layerStats";
@@ -710,7 +711,7 @@ function useProjectSymbolGraph() {
       && matchesEdgeFilters(edge, filters),
     );
     const visibleEdges = selectedSymbolType === "all"
-      ? [...new Map(matchingEdges.map((edge) => [edge.source + "|" + edge.target + "|" + edge.type, edge])).values()]
+      ? [...new Map(matchingEdges.map((edge) => [graphEdgeIdentityKey(edge), edge])).values()]
       : matchingEdges;
     const flowNodes = visibleNodes.map((node) => buildCustomFlowNode(node, {
       diffMode,
@@ -1887,7 +1888,7 @@ function useLayerDetailGraph() {
       for (const m of matching) {
         const realSrc = srcExpanded ? m.source : srcAtom;
         const realTgt = tgtExpanded ? m.target : tgtAtom;
-        const key = `${realSrc}|${realTgt}|${m.type}`;
+        const key = graphEdgeIdentityKey({ ...m, source: realSrc, target: realTgt });
         if (seen.has(key)) continue;
         seen.add(key);
         out.push({
@@ -1910,7 +1911,7 @@ function useLayerDetailGraph() {
     ]);
     for (const e of topo.filteredEdges) {
       if (!renderedNodeIds.has(e.source) || !renderedNodeIds.has(e.target)) continue;
-      const key = `${e.source}|${e.target}|${e.type}`;
+      const key = graphEdgeIdentityKey(e);
       if (seen.has(key)) continue;
       seen.add(key);
       out.push({

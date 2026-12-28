@@ -28,6 +28,7 @@ import type {
 import { useI18n } from "../contexts/I18nContext";
 import type { KnowledgeGraph } from "@understand-anything/core/types";
 import { filterKnowledgeGraph } from "../utils/graphFilters";
+import { graphEdgeIdentityKey } from "../utils/graph-edge-identity";
 
 const nodeTypes = {
   custom: CustomNode,
@@ -314,7 +315,7 @@ function KnowledgeGraphViewInner() {
       }
 
       return {
-        id: `ke-${e.source}-${e.target}-${e.type}`,
+        id: `ke-${graphEdgeIdentityKey(e)}`,
         source: e.source,
         target: e.target,
         style,
