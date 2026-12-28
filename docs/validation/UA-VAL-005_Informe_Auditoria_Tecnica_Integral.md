@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.930.0
+version: 1.931.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10520,7 +10520,7 @@ La matriz de tres columnas se reconstruye contra el árbol Git del commit de có
 
 | Estado | Archivos |
 | --- | ---: |
-| Archivos textuales/estructurados con inspección directa acreditada | 589 |
+| Archivos textuales/estructurados con inspección directa acreditada | 590 |
 | Imágenes estáticas e iconos inspeccionados visualmente | 8 |
 | GIF: todos los fotogramas decodificados y secuencia inspeccionada mediante hojas de contacto y fotogramas ampliados | 2 |
 | Fuentes WOFF2 decodificadas, tablas y checksums verificados; nombres, glifos, ejes y metadatos inspeccionados | 8 |
@@ -10859,8 +10859,8 @@ El informe contiene 487 hallazgos individuales numerados (#1–#487), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/freshness.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/locales.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/store-navigation.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-generations.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-lessons-scope.test.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-generations.test.ts` | Inspección y ejecución focalizada registradas: 6/6 aprobadas (A.97) | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-lessons-scope.test.ts` | Inspección y ejecución focalizada registradas: 2/2 aprobadas (A.97) | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-staleness.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/Breadcrumb.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/CodeViewer.tsx` | Inspección directa registrada | No |
@@ -10897,6 +10897,7 @@ El informe contiene 487 hallazgos individuales numerados (#1–#487), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/TokenGate.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/WarningBanner.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/DiffToggle.test.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/ExternalMarkdownImage.test.tsx` | Inspección y ejecución focalizada registradas: 3/3 aprobadas (A.97) | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/StalenessBanner.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/structuralVisibleTypes.test.ts` | Inspección directa registrada | No |
@@ -10973,7 +10974,7 @@ El informe contiene 487 hallazgos individuales numerados (#1–#487), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/tsconfig.json` | Referencias de proyecto TypeScript cotejadas (A.95) | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/vite.config.demo.ts` | Configuración de build demo y aliases cotejada (A.95) | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/vite.config.ts` | Configuración de desarrollo, middleware y resolución de datos cotejada (A.95) | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/vitest.config.ts` | Inclusión Vitest y prueba Node separada cotejadas (A.95) | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/vitest.config.ts` | Inclusión `.test.{js,mjs,ts,tsx}` cotejada; ejecución TSX focalizada 3/3 (A.97) | No |
 | `marketplace/plugins/understand-anything/packages/mcp/LICENSE` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/mcp/README.md` | Cotejo de instalación, configuración y runtime registrado (A.71) | No |
 | `marketplace/plugins/understand-anything/packages/mcp/bin/understand-anything-mcp.mjs` | Inspección directa registrada | No |
@@ -11000,7 +11001,7 @@ El informe contiene 487 hallazgos individuales numerados (#1–#487), sin huecos
 | `marketplace/plugins/understand-anything/packages/viewer/bin/viewer.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/viewer/build.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/viewer/package.json` | Manifiesto, runtime, binario y scripts cotejados (A.95) | No |
-| `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Inspección y ejecución focalizada registradas: 15 aprobadas, 2 omitidas (A.97) | No |
 | `marketplace/plugins/understand-anything/plugin.json` | Cotejo de metadatos del plugin portable registrado (A.74) | No |
 | `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Importers y dependencias ausentes corroborados (A.95); #410 | No |
 | `marketplace/plugins/understand-anything/pnpm-workspace.yaml` | Workspace, allowBuilds y política de antigüedad cotejados (A.95) | No |
@@ -11862,3 +11863,18 @@ Se ejecutaron las suites de regresión asociadas al bloque UA-REM-007-010-443-44
 | Rulesets / branch protection | Rulesets vacíos; endpoint clásico inaccesible por 403 | Protección efectiva sin verificar |
 
 No se modificaron código, workflows ni pruebas. Este anexo registra exclusivamente la evidencia de ejecución y el límite de acceso a la configuración del repositorio.
+
+
+#### A.97. Validación focalizada del aislamiento de proyectos, privacidad Markdown y caché HTTP (#6, #23 y #24)
+
+Se registran las ejecuciones locales comunicadas el 2026-12-28 para el bloque de remediación UA-REM-006 y UA-REM-023-024. La validación fue focalizada; no equivale a ejecutar la suite completa del Dashboard, Viewer o plugin.
+
+- **Dashboard — sidecars y generaciones:** `vite-generations.test.ts`, 6/6 aprobadas. Se comprueba la resolución de sidecars respecto del grafo seleccionado y las rutas de historial/comparación cubiertas por ese archivo.
+- **Dashboard — lecciones por proyecto:** `vite-lessons-scope.test.ts`, 2/2 aprobadas. Devuelve 404 cuando el proyecto seleccionado no tiene lecciones, aunque otro proyecto en el directorio de trabajo sí las tenga; cuando existen, sirve las lecciones del proyecto seleccionado y no las del alternativo.
+- **Dashboard — imágenes Markdown:** `ExternalMarkdownImage.test.tsx`, 3/3 aprobadas mediante invocación explícita. El renderizado inicial no crea una etiqueta `img` para una imagen externa antes del consentimiento; las imágenes relativas locales se renderizan y los esquemas no HTTP se rechazan.
+- **Descubrimiento Vitest:** la configuración dedicada `packages/dashboard/vitest.config.ts` declara `src/**/*.test.{js,mjs,ts,tsx}`, por lo que incluye archivos TSX. El patrón más estrecho `src/**/__tests__/**/*.test.ts` presente en `vite.config.ts` no representa el patrón de inclusión de la configuración Vitest dedicada. No se confirma una brecha de descubrimiento automático ni se justifica modificar esa configuración. La prueba TSX se ejecutó explícitamente en esta validación; no se afirma que se haya ejecutado la suite completa automática.
+- **Viewer — privacidad y endpoints:** `test_viewer.test.mjs`, 17 tests contabilizados: 15 aprobados y 2 omitidos. Las omisiones son las pruebas de rechazo de symlink externo (archivo fuente y directorio padre); se conservan como omitidas, no aprobadas.
+- **Resultado agregado:** Dashboard, 11 pruebas aprobadas; Viewer, 15 aprobadas y 2 omitidas. Total del bloque: **26 aprobadas, 2 omitidas y 0 fallidas**.
+- **Límite:** no se ejecutó la suite completa automática del Dashboard ni la validación integrada del plugin; CI y QA independiente no se ejecutaron. No se añade un hallazgo nuevo ni se cierra la remediación global. La matriz A.3 incorpora la ruta del nuevo test TSX y actualiza la evidencia de ejecución de los archivos cubiertos.
+
+**Resultado:** la validación focalizada de las regresiones del bloque está aprobada con dos omisiones explícitas del Viewer. Se actualiza la trazabilidad en UA-IMP-005 §§6.36–6.37; los hallazgos #6, #23 y #24 conservan su numeración y alcance.

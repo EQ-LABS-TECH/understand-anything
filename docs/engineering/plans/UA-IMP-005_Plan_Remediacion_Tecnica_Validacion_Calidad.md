@@ -956,9 +956,9 @@ El commit del analizador acredita exactamente el código que produjo cada grafo 
 | Causa raíz | `graphFileCandidates()` recorría `GRAPH_DIR`, `process.cwd()` y el directorio ancestro para cada archivo. Un grafo de un proyecto podía combinarse con metadatos de otro proyecto o de otro directorio UA. |
 | Solución implementada | Se mantiene el fallback multi-raíz exclusivamente para localizar el grafo principal. Los cuatro endpoints laterales derivan su única ruta de `path.dirname(knowledgeGraphSeleccionado)`, igual que `code-lessons.json`. Sin sidecar junto al grafo: configuración usa defaults; los demás endpoints responden 404. |
 | Criterios de aceptación | Con grafo en `.ua` y sidecars obsoletos en `.understand-anything`, sólo se sirven los del directorio seleccionado; si faltan allí, nunca se recuperan desde el directorio alternativo. |
-| Pruebas | Añadida prueba de integración con ambos directorios, valores distintos para los cuatro sidecars y verificación de default/404 cuando faltan junto al grafo. Ejecución local pendiente. |
-| Evidencia | Implementación y prueba agrupadas en un único commit remoto. UA-VAL-005 permanece intacto. |
-| Estado | Implementación remota incorporada; validación local y revisión QA pendientes. |
+| Pruebas | `vite-generations.test.ts`: 6/6 aprobadas; `vite-lessons-scope.test.ts`: 2/2 aprobadas. La segunda prueba cubre 404 sin lecciones junto al grafo seleccionado y entrega exclusiva de las lecciones del proyecto seleccionado cuando existen. |
+| Evidencia | Validación local focalizada comunicada el 2026-12-28: Dashboard, 8/8 pruebas aprobadas en los dos archivos. No se reportaron fallos. |
+| Estado | **Validación local focalizada completada**: 8/8 aprobadas. CI y revisión independiente de QA pendientes para el cierre global. |
 | Revisión QA | Pendiente |
 
 El fallback multi-raíz queda limitado a la selección del grafo; no se utiliza para completar datos laterales de otro proyecto.
@@ -975,9 +975,9 @@ El fallback multi-raíz queda limitado a la selección del grafo; no se utiliza 
 | Causa raíz | El renderer delegaba imágenes externas directamente a `<img>`, provocando conexiones de terceros sin interacción. Los encabezados `Cache-Control` se aplicaban sólo a algunos endpoints, dejando otros datos de proyecto almacenables por navegador o proxy. |
 | Solución implementada | Imágenes HTTP(S) requieren interacción explícita para cargarse; las imágenes cargadas usan `referrerPolicy="no-referrer"` y `loading="lazy"`. Se rechazan esquemas no HTTP. Todos los endpoints protegidos aplican `Cache-Control: no-store, private, max-age=0`, `Pragma: no-cache` y `Expires: 0`, incluso ante respuestas 403/404. |
 | Criterios de aceptación | El render inicial no crea solicitudes para imágenes externas; imágenes locales siguen visibles; ningún endpoint protegido responde sin los encabezados no-cache. |
-| Pruebas | Añadidas pruebas de render inicial de imágenes externas/locales y esquemas no permitidos; pruebas Dashboard y Viewer para todos los endpoints protegidos. Ejecución local pendiente. |
-| Evidencia | Implementación y regresiones agrupadas en un único commit remoto. UA-VAL-005 permanece intacto. |
-| Estado | Implementación remota incorporada; validación local y revisión QA pendientes. |
+| Pruebas | `ExternalMarkdownImage.test.tsx`: 3/3 aprobadas mediante ejecución explícita; cubre ausencia de solicitud externa antes del consentimiento, renderizado de imagen local y rechazo de esquemas no HTTP. `test_viewer.test.mjs`: 17 tests, 15 aprobados y 2 omitidos; las omisiones corresponden a escenarios de symlink externo. |
+| Evidencia | Validación local focalizada comunicada el 2026-12-28: 18 aprobadas, 2 omitidas y 0 fallidas entre Dashboard y Viewer. La prueba TSX está incluida por `packages/dashboard/vitest.config.ts` (`src/**/*.test.{js,mjs,ts,tsx}`); el `vite.config.ts` contiene un patrón más estrecho, pero no sustituye la configuración Vitest dedicada. No se ejecutó la suite completa automática del Dashboard en esta pasada. |
+| Estado | **Validación local focalizada completada**: 18 aprobadas, 2 omitidas y 0 fallidas. Las omisiones permanecen pendientes, no se contabilizan como aprobadas. CI y revisión independiente de QA pendientes para el cierre global. |
 | Revisión QA | Pendiente |
 
 La carga externa queda bajo decisión explícita del usuario; las respuestas de datos de proyecto no se almacenan en cachés HTTP.
