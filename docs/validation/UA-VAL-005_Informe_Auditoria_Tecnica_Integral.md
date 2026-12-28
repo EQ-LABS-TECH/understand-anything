@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.933.0
+version: 1.934.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11919,3 +11919,20 @@ Se registran los resultados locales comunicados el 2026-12-28 desde Windows, des
 - **Límite:** las pruebas de #138 simulan la llamada a `spawn`; no se ejecutó `release:stage`, no se activó `--confirm-stage`, no se consultó ni publicó en npm y no se validó el staging de tarballs. No se ejecutó CI ni QA independiente.
 
 **Resultado:** la evidencia focalizada respalda la corrección de #138 y #139. #139 cuenta además con ejecución real del validador Markdown en Windows. #138 no se considera validado mediante un staging completo; las pruebas demuestran los contratos del wrapper y de SemVer. No se incorpora un hallazgo nuevo ni se altera la numeración. La trazabilidad de implementación y criterios se registra en UA-IMP-005 §6.50.
+
+
+#### A.100. Validación focalizada de identidad compuesta, unicidad de nodos y tokens Figma (#12, #13 y #14)
+
+Se registran los resultados locales comunicados el 2026-12-28 desde Windows, con la rama `docs/ua-val-005-documentary-findings` sincronizada hasta `f6efc4bf3ceba30551aad2e98abca4a004cb1dfd`.
+
+- **Core:** cuatro archivos (`schema.test.ts`, `remote.test.ts`, `tokens.test.ts` y `merge.test.ts`), **113/113 pruebas aprobadas**.
+- **Dashboard:** `src/utils/graph-edge-identity.test.ts`, **3/3 aprobadas**.
+- **Viewer:** `tests/test_viewer.test.mjs`, **15 aprobadas y 2 omitidas**. Las dos omisiones son pruebas de symlink condicionadas a `process.platform !== 'win32'`.
+- **Figma:** `tests/skill/figma/figma-merge-helpers.test.mjs`, **2 omitidas**. Ambas pruebas de límites de archivos con symlink están condicionadas a plataformas distintas de Windows; Vitest las reportó como omitidas, no como aprobadas.
+- **Comparador de grafos:** `infrastructure/qa/graph-comparison.test.mjs`, **6/6 aprobadas** con Vitest. Cubre identidad semántica de nodos, extremos de aristas, omisiones/adiciones/divergencias, extremos no resueltos, identidades duplicadas y metadatos de commit.
+- **Resultado agregado:** **137 aprobadas, 4 omitidas y 0 fallidas** en los archivos focalizados.
+- **Invocación:** los intentos iniciales de ejecutar los archivos Figma y comparador mediante `node --test` no eran válidos porque importan `describe`, `expect` e `it` desde Vitest. Figma se ejecutó posteriormente con Vitest; el comparador también se reintentó con Vitest y aprobó sus seis pruebas.
+- **Integridad del checkout:** `git diff --check` terminó sin error. El estado mostró únicamente los tres archivos no rastreados preexistentes (`.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`), que permanecieron intactos. HEAD local y remoto coincidían en `f6efc4bf3ceba30551aad2e98abca4a004cb1dfd`.
+- **Límite:** las pruebas de symlink omitidas no se validaron en Windows. No se ejecutaron la suite completa del plugin, CI ni QA independiente; no se declara cierre global de los hallazgos.
+
+**Resultado:** la validación focalizada local respalda las regresiones de identidad compuesta, unicidad de nodos y tokens Figma cubiertas por los archivos ejecutados. Las cuatro omisiones se conservan explícitamente como pendientes de plataforma y no se cuentan como aprobaciones. La trazabilidad de implementación y criterios se mantiene en UA-IMP-005 §6.34. No se incorpora un hallazgo nuevo ni se altera la numeración.
