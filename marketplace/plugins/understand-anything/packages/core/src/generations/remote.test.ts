@@ -232,6 +232,47 @@ describe("fetchLatestPublishedGraph", () => {
     expect(calls).toBe(1);
   });
 
+  it("paginates indexed history beyond the GitHub Contents API directory limit", async () => {
+    const manifests = Array.from({ length: 1_005 }, (_, index) => {
+      const completedAt = new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString();
+      const generationId = `${completedAt.replace(/[^0-9TZ]/g, "-")}-${index.toString(16).padStart(12, "0")}`;
+      return {
+        ...manifest,
+        generationId,
+        completedAt,
+        commitSha: `commit-${index}`,
+      };
+    });
+    const latestManifest = manifests[manifests.length - 1];
+    const index: GenerationIndex = {
+      version: 1,
+      latest: {
+        generationId: latestManifest.generationId,
+        commitSha: latestManifest.commitSha,
+        updatedAt: latestManifest.completedAt,
+      },
+      generations: manifests,
+    };
+    let calls = 0;
+    const fetcher = (async () => {
+      calls += 1;
+      return new Response(JSON.stringify(index), { status: 200 });
+    }) as typeof fetch;
+
+    const firstPage = await listPublishedGenerations("owner/repo", { fetcher, limit: 100 });
+    const secondPage = await listPublishedGenerations("owner/repo", {
+      fetcher,
+      limit: 100,
+      before: firstPage[firstPage.length - 1].generationId,
+    });
+
+    expect(firstPage).toHaveLength(100);
+    expect(secondPage).toHaveLength(100);
+    expect(firstPage[0].generationId).toBe(latestManifest.generationId);
+    expect(secondPage[0].generationId).toBe(manifests[904].generationId);
+    expect(calls).toBe(1);
+  });
+
   it("compares two remote generations", async () => {
     const nextGraph: KnowledgeGraph = {
       ...graph,
