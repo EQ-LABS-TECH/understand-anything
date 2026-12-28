@@ -173,7 +173,7 @@ class TestPortablePathSerialization(unittest.TestCase):
     def test_gitignore_double_star_matches_secrets_at_any_depth(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="ua-domain-double-star-ignore-")).resolve()
         try:
-            (root / ".gitignore").write_text("**/secrets/**\\n", encoding="utf-8")
+            (root / ".gitignore").write_text("**/secrets/**\n", encoding="utf-8")
             (root / "secrets").mkdir()
             nested = root / "src" / "api" / "secrets" / "internal"
             nested.mkdir(parents=True)
@@ -194,7 +194,7 @@ class TestPortablePathSerialization(unittest.TestCase):
         try:
             nested = root / "src" / "api" / "handlers"
             nested.mkdir(parents=True)
-            (nested / ".gitignore").write_text("*.secret.ts\\n!keep.secret.ts\\n", encoding="utf-8")
+            (nested / ".gitignore").write_text("*.secret.ts\n!keep.secret.ts\n", encoding="utf-8")
             (nested / "drop.secret.ts").write_text("", encoding="utf-8")
             (nested / "keep.secret.ts").write_text("", encoding="utf-8")
             (nested / "visible.ts").write_text("", encoding="utf-8")
@@ -211,9 +211,9 @@ class TestPortablePathSerialization(unittest.TestCase):
         root = Path(tempfile.mkdtemp(prefix="ua-domain-understandignore-")).resolve()
         try:
             (root / ".ua").mkdir()
-            (root / ".ua" / ".understandignore").write_text("src/generated/\\n", encoding="utf-8")
+            (root / ".ua" / ".understandignore").write_text("src/generated/\n", encoding="utf-8")
             (root / ".understandignore").write_text(
-                "src/private/**\\n!src/private/keep.ts\\n",
+                "src/private/**\n!src/private/keep.ts\n",
                 encoding="utf-8",
             )
             private = root / "src" / "private"
@@ -238,8 +238,8 @@ class TestPortablePathSerialization(unittest.TestCase):
     def test_understandignore_cannot_reinclude_gitignored_files(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="ua-domain-ignore-precedence-")).resolve()
         try:
-            (root / ".gitignore").write_text("private.ts\\n", encoding="utf-8")
-            (root / ".understandignore").write_text("!private.ts\\n", encoding="utf-8")
+            (root / ".gitignore").write_text("private.ts\n", encoding="utf-8")
+            (root / ".understandignore").write_text("!private.ts\n", encoding="utf-8")
             (root / "private.ts").write_text("", encoding="utf-8")
             (root / "visible.ts").write_text("", encoding="utf-8")
 
@@ -256,13 +256,18 @@ class TestPortablePathSerialization(unittest.TestCase):
         try:
             legacy = root / ".understand-anything"
             legacy.mkdir()
-            (legacy / ".understandignore").write_text("src/private/\\n", encoding="utf-8")
+            (legacy / ".understandignore").write_text("src/private/\n", encoding="utf-8")
             private = root / "src" / "private"
             private.mkdir(parents=True)
             (private / "domain.ts").write_text("", encoding="utf-8")
             (root / "src" / "visible.ts").write_text("", encoding="utf-8")
 
-            paths = edc.scan_file_tree(root, edc.parse_domain_ignore_rules(root))
+            gitignore_patterns, understandignore_patterns = edc.parse_domain_ignore_rules(root)
+            paths = edc.scan_file_tree(
+                root,
+                gitignore_patterns,
+                understandignore_patterns=understandignore_patterns,
+            )
 
             self.assertNotIn("src/private/domain.ts", paths)
             self.assertIn("src/visible.ts", paths)
