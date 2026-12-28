@@ -1136,3 +1136,23 @@ La validación cubre el subconjunto de reglas de formato de referencias necesari
 | Revisión QA | Pendiente |
 
 La detección conservadora considera compartido cualquier destino personalizado aplicado globalmente a la tabla de plataformas; no intenta inferir qué plataformas están instaladas porque los instaladores no mantienen un registro de instalaciones activas.
+
+
+### 6.46. Ciclo de vida integral de enlaces y checkout en los instaladores (#99, #131, #335, #336, #442 y #448)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-099-131-335-336-442-448 |
+| Hallazgos de origen | #99 y #131: la desinstalación no limpia enlaces gestionados cuando el checkout falta; #448: enlaces de Skills renombradas/eliminadas quedan huérfanos; #335: Bash no reconoce Git worktrees; #336 y #442: el modo Git de `install.sh` impide la ejecución directa documentada. |
+| Prioridad original | P2/P3 |
+| Componente | `install.sh`, `install.ps1`, harness de instaladores y modo Git del archivo. |
+| Vigencia | Confirmada en la rama de trabajo: Bash comprueba que `.git` sea un directorio; ambos instaladores recorren nombres actuales o verifican destinos mediante resolución que falla para enlaces rotos; el archivo conserva modo no ejecutable. |
+| Causa raíz | El ciclo de vida se basaba en el inventario actual de Skills y en la existencia física del destino, sin una identificación recuperable de enlaces gestionados tras renombrados o eliminación del checkout. La detección Bash de checkout asumía el formato de clon tradicional. |
+| Solución implementada | Bash detecta repositorios y worktrees mediante `git rev-parse --is-inside-work-tree`. Ambos instaladores recorren todos los enlaces del destino al desinstalar, filtran por las rutas esperadas de Understand-Anything y conservan la comprobación de propiedad. La comprobación de propiedad de enlaces rotos usa rutas normalizadas cuando no es posible resolver el destino, manteniendo resolución real para destinos existentes. Se registra `install.sh` con modo Git `100755`. |
+| Criterios de aceptación | Actualizar un worktree sin intentar clonar sobre él; retirar enlaces gestionados de Skills eliminadas/renombradas o de un checkout ausente; conservar enlaces ajenos, archivos y directorios reales; permitir `./install.sh` en clones POSIX. |
+| Pruebas | Añadidas regresiones estáticas al harness para detección de worktrees, recorrido completo de enlaces, resolución de destinos rotos y modo Git `100755`. La ejecución funcional Bash/PowerShell, escenarios con junctions/symlinks y la suite local quedan pendientes. |
+| Evidencia | Código y pruebas incorporados en el commit de esta remediación. El modo de `install.sh` se cambia en el árbol Git. No se ejecutaron pruebas, CI ni QA durante la edición remota. |
+| Estado | Implementación y regresiones estáticas incorporadas; validación local, funcional multiplataforma, CI y revisión independiente de QA pendientes. |
+| Revisión QA | Pendiente |
+
+La limpieza solo considera enlaces cuyo destino corresponde al árbol del plugin y al estilo solicitado. La detección de enlaces rotos utiliza una comparación léxica restringida a las raíces del checkout configurado; los destinos existentes siguen pasando por resolución física para evitar aceptar rutas que escapen mediante enlaces de directorio.

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -165,6 +166,24 @@ describe('installer platform table consistency', () => {
     expect(deployWorkflow).not.toContain("github.event.workflow_run.head_branch == 'main'");
     expect(deployWorkflow).toContain('path: homepage/dist');
     expect(deployWorkflow).not.toContain('source/');
+  });
+
+  it('Bash installer recognizes ordinary repositories and Git worktrees before updating', () => {
+    expect(installSh).toContain("git -C \"$REPO_DIR\" rev-parse --is-inside-work-tree");
+    expect(installSh).toContain('git -C "$REPO_DIR" pull --ff-only');
+  });
+
+  it('both installers scan all managed skill links, including dangling and renamed entries', () => {
+    expect(installSh).toContain('for link in "$target"/* "$target"/.[!.]* "$target"/..?*');
+    expect(installSh).toContain('canonical_existing_dir "$target"');
+    expect(installPs1).toContain('Get-ChildItem -LiteralPath $Target -Force');
+    expect(installPs1).toContain('[System.IO.Path]::GetFullPath($targetCandidate)');
+    expect(installPs1).toContain('Resolve-Path -LiteralPath $targetCandidate');
+  });
+
+  it('install.sh is committed with its executable bit', () => {
+    const entry = execFileSync('git', ['ls-files', '--stage', '--', 'install.sh'], { cwd: repoRoot, encoding: 'utf8' }).trim();
+    expect(entry).toMatch(/^100755\s/);
   });
 
   it('installer resolves canonical targets and preserves shared links unless explicitly forced', () => {

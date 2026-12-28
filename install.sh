@@ -114,7 +114,7 @@ prompt_platform() {
 }
 
 clone_or_update() {
-  if [[ -d "$REPO_DIR/.git" ]]; then
+  if git -C "$REPO_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     printf -- '→ Updating existing checkout at %s\n' "$REPO_DIR"
     git -C "$REPO_DIR" pull --ff-only
   else
@@ -165,15 +165,26 @@ is_managed_plugin_target() {
   if [[ "$target" != /* && -n "$link_path" ]]; then
     target="$(dirname "$link_path")/$target"
   fi
-  resolved="$(canonical_existing_dir "$target")" || return 1
+  if resolved="$(canonical_existing_dir "$target")"; then
+    for root in \
+      "$REPO_DIR/marketplace/plugins/understand-anything" \
+      "$REPO_DIR/source/marketplace/plugins/understand-anything"; do
+      [[ -d "$root" ]] || continue
+      root_real="$(canonical_existing_dir "$root")" || continue
+      case "$resolved" in
+        "$root_real"|"$root_real"/*) return 0 ;;
+      esac
+    done
+    return 1
+  fi
+
+  # A dangling link cannot be canonicalized. Accept only the installer's
+  # exact checkout prefixes and reject traversal before treating it as owned.
+  case "/$target/" in */../*|*/./*) return 1 ;; esac
   for root in \
     "$REPO_DIR/marketplace/plugins/understand-anything" \
     "$REPO_DIR/source/marketplace/plugins/understand-anything"; do
-    [[ -d "$root" ]] || continue
-    root_real="$(canonical_existing_dir "$root")" || continue
-    case "$resolved" in
-      "$root_real"|"$root_real"/*) return 0 ;;
-    esac
+    case "$target" in "$root"|"$root"/*) return 0 ;; esac
   done
   return 1
 }
@@ -250,30 +261,25 @@ unlink_skills() {
     return 0
   fi
   case "$style" in
-    per-skill)
-      if [[ -d "$(skills_root)" ]]; then
-        local skill
-        while IFS= read -r skill; do
-          remove_managed_link "$target/$skill"
-        done < <(list_skills)
-      else
-        # Checkout is gone — scan the target dir for stale links pointing into
-        # our plugin tree so we can still clean up.
-        local link resolved
-        for link in "$target"/*; do
-          [[ -L "$link" ]] || continue
-          resolved="$(readlink "$link" 2>/dev/null || true)"
-          is_managed_plugin_target "$resolved" "$link" || continue
+    per-skill|folder)
+      # Scan every entry, not only current Skill names: renamed/deleted Skills
+      # leave dangling links that must still be recognized as installer-owned.
+      local link resolved
+      for link in "$target"/* "$target"/.[!.]* "$target"/..?*; do
+        [[ -L "$link" ]] || continue
+        resolved="$(readlink "$link" 2>/dev/null || true)"
+        if [[ "$style" == "folder" ]]; then
           case "$resolved" in
-            */marketplace/plugins/understand-anything/skills/*) ;;
-            *) continue ;;
+            */marketplace/plugins/understand-anything) remove_managed_link "$link" ;;
+            *) ;;
           esac
-          rm -f "$link"
-        done
-      fi
-      ;;
-    folder)
-      remove_managed_link "$target/understand-anything"
+        else
+          case "$resolved" in
+            */marketplace/plugins/understand-anything/skills/*) remove_managed_link "$link" ;;
+            *) ;;
+          esac
+        fi
+      done
       ;;
   esac
 }
