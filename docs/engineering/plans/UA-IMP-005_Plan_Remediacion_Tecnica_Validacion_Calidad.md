@@ -1070,9 +1070,9 @@ Los tests omitidos se registran como omitidos, no como aprobados. Los warnings d
 | Causa raíz | La anotación confundía la inmutabilidad del grafo remoto con la ausencia de efectos secundarios locales. |
 | Solución implementada | Cambiar la anotación a `readOnlyHint: false` y `destructiveHint: false`. La herramienta sigue sin modificar el repositorio remoto ni el contenido publicado; sí crea recursos locales no destructivos. |
 | Criterios de aceptación | El contrato MCP no declara la herramienta como solo lectura; conserva `destructiveHint: false`; una prueba de regresión verifica ambas propiedades en el registro de la herramienta. |
-| Pruebas | Añadida `packages/mcp/tests/tool-annotations.test.mjs`, que comprueba las anotaciones de `understand_remote_dashboard`. Ejecución local pendiente. |
-| Evidencia | Código y prueba incorporados en el commit de esta remediación. No se ejecutaron suites, build, CI ni QA durante la edición remota. |
-| Estado | Implementación y prueba de regresión incorporadas; validación local, CI y revisión independiente de QA pendientes. |
+| Pruebas | `pnpm --dir marketplace/plugins/understand-anything run validate`: ejecución local completada el 2026-12-28. Suite MCP: 27/27 aprobadas; suite integrada de Core, Dashboard, Viewer y plugin ejecutada sin fallos. |
+| Evidencia | Validación local del 2026-12-28: `node scripts/validate.mjs` terminó con código 0. Build de paquetes, TypeScript, Dashboard y Viewer completados; suite MCP 27/27 aprobadas. La suite integrada del plugin registró 2.233 pruebas aprobadas, 21 omitidas y 0 fallidas. La suite raíz registró 138 aprobadas y 1 omitida. El harness de instaladores registró 27/27 aprobadas. Warnings de Vite/Rolldown no bloquearon el build. |
+| Estado | **Validación local completada**; build y pruebas integradas aprobados el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
 | Revisión QA | Pendiente |
 
 La herramienta continúa siendo de solo lectura respecto de los datos publicados, pero no respecto del entorno local donde se ejecuta el servidor MCP.
@@ -1090,9 +1090,9 @@ La herramienta continúa siendo de solo lectura respecto de los datos publicados
 | Causa raíz | El contrato de lectura descartaba el texto original después de validar su checksum. El materializador no tenía acceso a los bytes que debía preservar. |
 | Solución implementada | Exponer `graphText` junto al objeto validado en `RemoteGeneration`; devolver el texto exacto después de verificar SHA-256 y escribirlo sin reserialización en el snapshot MCP. |
 | Criterios de aceptación | El texto entregado conserva exactamente los bytes UTF-8 descargados; el checksum del snapshot coincide con `manifest.graphSha256`; JSON compacto, CRLF u otro formato JSON válido no se transforma al materializar la generación. |
-| Pruebas | Ampliada la prueba Core para comprobar que `fetchLatestPublishedGraph()` devuelve el texto exacto; modificada la prueba MCP para usar JSON compacto sin salto final y verificar igualdad byte a byte y checksum. Ejecución local pendiente. |
+| Pruebas | Pruebas Core y MCP incluidas en `pnpm --dir marketplace/plugins/understand-anything run validate`, ejecutado localmente el 2026-12-28. Core: 1.171 aprobadas y 4 omitidas; MCP: 27/27 aprobadas. |
 | Evidencia | Implementación y regresión incorporadas en el commit de esta remediación. No se ejecutaron suites, build, CI ni QA durante la edición remota. |
-| Estado | Implementación y pruebas de regresión incorporadas; validación local, CI y revisión independiente de QA pendientes. |
+| Estado | **Validación local completada**; pruebas de regresión Core/MCP aprobadas el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
 | Revisión QA | Pendiente |
 
 El objeto `graph` continúa siendo el resultado validado para los consumidores; `graphText` conserva la representación original únicamente para operaciones que dependen de su integridad criptográfica.
@@ -1110,9 +1110,9 @@ El objeto `graph` continúa siendo el resultado validado para los consumidores; 
 | Causa raíz | El validador aplicaba una allowlist más restrictiva que las reglas de nombres de referencias de Git. |
 | Solución implementada | Sustituir la allowlist parcial por comprobaciones de las restricciones de Git: caracteres de control/espacio y caracteres prohibidos, secuencias `..` y `@{`, componentes vacíos, componentes que comienzan con punto y sufijos `.lock`. Se conserva `encodeURIComponent()` al construir la URL de GitHub. |
 | Criterios de aceptación | Aceptar `release/v1.2+hotfix` y `feature/@team`; rechazar referencias con barras consecutivas, traversal, `@{`, espacios, caracteres prohibidos, el nombre aislado `@` y componentes `.lock`. |
-| Pruebas | Ampliada `remote.test.ts` con casos positivos para `+` y `@`, comprobación de codificación URL y casos negativos para formatos de referencia prohibidos. Ejecución local pendiente. |
+| Pruebas | `remote.test.ts` quedó cubierta por la suite Core de `pnpm --dir marketplace/plugins/understand-anything run validate`, ejecutada el 2026-12-28: Core 1.171 aprobadas, 4 omitidas y 0 fallidas. |
 | Evidencia | Implementación y pruebas incorporadas en el commit de esta remediación. No se ejecutaron suites, build, CI ni QA durante la edición remota. |
-| Estado | Implementación y pruebas de regresión incorporadas; validación local, CI y revisión independiente de QA pendientes. |
+| Estado | **Validación local completada**; pruebas de regresión Core/MCP aprobadas el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
 | Revisión QA | Pendiente |
 
 La validación cubre el subconjunto de reglas de formato de referencias necesario para nombres de rama remotos; la codificación del parámetro `ref` se mantiene separada de la validación semántica del nombre.
@@ -1130,9 +1130,9 @@ La validación cubre el subconjunto de reglas de formato de referencias necesari
 | Causa raíz | Las funciones de detección enumeraban destinos con `resolve_default_skills_target` / `Resolve-DefaultSkillsTarget`, omitiendo el destino efectivo seleccionado por el override global. |
 | Solución implementada | Hacer que ambas funciones comparen el destino efectivo mediante `resolve_skills_target` / `Resolve-SkillsTarget`. Cuando `UA_SKILLS_DIR` está definido, todas las plataformas resuelven al mismo directorio y la desinstalación lo conserva como compartido, salvo que se indique explícitamente `UA_FORCE_UNINSTALL_SHARED=1`. |
 | Criterios de aceptación | Conservar los enlaces del directorio personalizado al desinstalar una plataforma; mantener el comportamiento previo para destinos predeterminados; permitir la eliminación explícita mediante el override de fuerza. |
-| Pruebas | Actualizada la regresión del harness para exigir que Bash y PowerShell utilicen el destino efectivo y no omitan `UA_SKILLS_DIR`. La prueba es estática; no simula instalaciones concurrentes de plataformas. Ejecución local pendiente. |
-| Evidencia | Cambios de ambos instaladores y regresión del harness incorporados en el commit de esta remediación. No se ejecutaron pruebas, CI ni QA durante la edición remota. |
-| Estado | Implementación y prueba estática de regresión incorporadas; ejecución local, pruebas funcionales multiplataforma, CI y revisión independiente de QA pendientes. |
+| Pruebas | `pnpm exec vitest run infrastructure/test-harness/install/platform-table-consistency.test.mjs`: 27/27 aprobadas el 2026-12-28. La prueba verifica estáticamente la resolución del destino efectivo en Bash y PowerShell; no simula instalaciones concurrentes. |
+| Evidencia | Validación local del 2026-12-28: harness de instaladores 27/27 aprobadas (ejecutado dos veces); suite raíz 138 aprobadas y 1 omitida; validación integrada del plugin con código 0. La compilación y las suites del plugin no reportaron fallos. |
+| Estado | **Validación automatizada local completada**: harness 27/27, suite raíz 138/1 omitida y plugin validate con código 0. No se ejecutó una instalación/desinstalación funcional real ni una prueba de Bash: WSL no dispone de `/bin/bash`. CI y QA independiente quedan reservadas para el cierre global. |
 | Revisión QA | Pendiente |
 
 La detección conservadora considera compartido cualquier destino personalizado aplicado globalmente a la tabla de plataformas; no intenta inferir qué plataformas están instaladas porque los instaladores no mantienen un registro de instalaciones activas.
@@ -1150,9 +1150,9 @@ La detección conservadora considera compartido cualquier destino personalizado 
 | Causa raíz | El ciclo de vida se basaba en el inventario actual de Skills y en la existencia física del destino, sin una identificación recuperable de enlaces gestionados tras renombrados o eliminación del checkout. La detección Bash de checkout asumía el formato de clon tradicional. |
 | Solución implementada | Bash detecta repositorios y worktrees mediante `git rev-parse --is-inside-work-tree`. Ambos instaladores recorren todos los enlaces del destino al desinstalar, filtran por las rutas esperadas de Understand-Anything y conservan la comprobación de propiedad. La comprobación de propiedad de enlaces rotos usa rutas normalizadas cuando no es posible resolver el destino, manteniendo resolución real para destinos existentes. Se registra `install.sh` con modo Git `100755`. |
 | Criterios de aceptación | Actualizar un worktree sin intentar clonar sobre él; retirar enlaces gestionados de Skills eliminadas/renombradas o de un checkout ausente; conservar enlaces ajenos, archivos y directorios reales; permitir `./install.sh` en clones POSIX. |
-| Pruebas | Añadidas regresiones estáticas al harness para detección de worktrees, recorrido completo de enlaces, resolución de destinos rotos y modo Git `100755`. La ejecución funcional Bash/PowerShell, escenarios con junctions/symlinks y la suite local quedan pendientes. |
-| Evidencia | Código y pruebas incorporados en el commit de esta remediación. El modo de `install.sh` se cambia en el árbol Git. No se ejecutaron pruebas, CI ni QA durante la edición remota. |
-| Estado | Implementación y regresiones estáticas incorporadas; validación local, funcional multiplataforma, CI y revisión independiente de QA pendientes. |
+| Pruebas | Harness de instaladores ejecutado dos veces el 2026-12-28: 27/27 aprobadas en cada ejecución. Cubre detección de worktrees, recorrido de enlaces, destinos rotos, modo Git `100755` y consistencia de plataformas. No equivale a una instalación/desinstalación funcional real. |
+| Evidencia | Validación local del 2026-12-28: harness 27/27 (dos ejecuciones), suite raíz 138 aprobadas y 1 omitida, y `node scripts/validate.mjs` con código 0. `install.sh` no pudo analizarse con `bash -n`: WSL devolvió `CreateProcessCommon: execvpe(/bin/bash) failed`; por la interrupción del script PowerShell, el parser de `install.ps1` tampoco llegó a ejecutarse. El harness sí confirmó que `install.sh` está versionado con modo `100755`. |
+| Estado | **Validación automatizada local completada** para las regresiones del harness y las suites del repositorio/plugin. Quedan explícitamente fuera de esta evidencia la ejecución funcional de instalación/desinstalación y el análisis sintáctico Bash/PowerShell; CI y QA independiente se reservan para el cierre global. |
 | Revisión QA | Pendiente |
 
 La limpieza solo considera enlaces cuyo destino corresponde al árbol del plugin y al estilo solicitado. La detección de enlaces rotos utiliza una comparación léxica restringida a las raíces del checkout configurado; los destinos existentes siguen pasando por resolución física para evitar aceptar rutas que escapen mediante enlaces de directorio.
@@ -1171,8 +1171,8 @@ La limpieza solo considera enlaces cuyo destino corresponde al árbol del plugin
 | Solución implementada | Extraer la gestión de sesiones a `createDashboardLifecycle()`: deduplicar arranques concurrentes por raíz/puerto y materialización de snapshots por generación; retirar procesos en `close` (incluidos fallos de creación); aplicar LRU con máximo de cinco dashboards y cinco snapshots remotos; detener el Viewer y borrar el snapshot al expulsar su raíz; limpiar directorios si falla su materialización; cerrar recursos de forma asíncrona. El entrypoint conserva el handle de `serveStdio`, invoca `close()` ante señales, deja que el SDK procese EOF sin forzar `process.exit()` y registra errores de transporte en stderr mediante `onerror`, sin escribir diagnósticos en stdout ni registrar contenido de mensajes. |
 | Criterios de aceptación | Un fallo de `spawn()` no deja referencias retenidas; las llamadas concurrentes reutilizan una única inicialización/proceso; las sesiones y snapshots no superan los límites configurados; la expulsión detiene el proceso y elimina el directorio; las señales esperan el cierre del handle y la liberación de recursos; EOF no fuerza terminación inmediata; los errores de transporte se diagnostican exclusivamente en stderr. |
 | Pruebas | Añadidas pruebas de deduplicación, error/cierre de procesos, límites LRU, eliminación de snapshots y cleanup global en `tests/dashboard-lifecycle.test.mjs`; añadida comprobación estática de integración stdio en `tests/stdio-lifecycle.test.mjs`. Ejecución local completada: suite MCP 27/27. |
-| Evidencia | Commit remoto `20597c035a464e83dea97d16fb5f5b6565073a17`; validación local posterior a la sincronización: pruebas MCP 27/27, suite raíz 138 aprobadas y 1 omitida, `pnpm --dir marketplace/plugins/understand-anything run validate` y `pnpm build` aprobados. CI y QA independiente no ejecutados. |
-| Estado | **Corregido; validación local completada** (pruebas MCP 27/27, suite raíz 138 aprobadas y 1 omitida, validación del plugin y build aprobados). QA independiente y CI pendientes; no se declara cierre formal. |
+| Evidencia | Commit remoto `20597c035a464e83dea97d16fb5f5b6565073a17`; validación integrada local del 2026-12-28: `node scripts/validate.mjs` terminó con código 0; MCP 27/27; suite raíz 138 aprobadas y 1 omitida; harness de instaladores 27/27. CI y QA independiente no ejecutados. |
+| Estado | **Validación local completada** (MCP 27/27, suite raíz 138 aprobadas y 1 omitida, validación integrada del plugin con código 0). QA independiente y CI se reservan para el cierre global. |
 | Revisión QA | Pendiente |
 
 Los límites de cinco entradas son límites operativos iniciales, no garantías de memoria máxima: el tamaño de cada grafo/snapshot puede variar. La expiración por inactividad no se introduce; la política aplicada es LRU por capacidad. El cierre por EOF queda delegado al transporte stdio del SDK y el entrypoint no lo sustituye por `process.exit()`.
