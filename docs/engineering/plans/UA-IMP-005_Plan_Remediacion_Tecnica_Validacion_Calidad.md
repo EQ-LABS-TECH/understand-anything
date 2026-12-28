@@ -5,7 +5,7 @@ version: 0.1.0
 status: proposed
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Plan de remediación técnica y validación de calidad
@@ -465,7 +465,7 @@ El parser conserva el contenido original de los artículos para contexto; la má
 | Causa raíz | La lectura de lotes no aislaba fallos parciales ni validaba sus estructuras; la condición incremental dependía solo de `meta.json.figmaVersion`, sin comprobar la existencia, el tipo `design` y la validez del grafo persistido. |
 | Solución implementada | Añadir validadores de manifiesto/lote y un cargador que registra y omite cada lote malformado o truncado, conservando los válidos; rechazar lotes vacíos (sin nodes ni edges), IDs vacíos y extremos/tipos de arista vacíos; capturar errores del manifiesto y detenerse con diagnóstico claro; validar con `validateGraph()` el grafo persistido antes de aceptar `UP_TO_DATE`; si falta o es inválido, continuar con la reconstrucción completa. El refresh de thumbnails sigue siendo best-effort solo después de validar el artefacto principal. |
 | Criterios de aceptación | Una mezcla de lotes válidos, JSON truncado, raíz no objeto y arrays inválidos conserva los lotes válidos; el manifiesto inválido detiene la fusión con error claro; grafo ausente, JSON corrupto, tipo incorrecto o validación fallida nunca producen `UP_TO_DATE`; grafo válido permite la ruta incremental aunque falle el renderizado opcional de thumbnails. |
-| Pruebas | Nuevo `tests/skill/understand/test_figma_pipeline.test.mjs`: validación de lotes y manifiesto, tolerancia a archivos inválidos, rechazo de lotes sin contenido e identificadores vacíos, grafo persistido válido/ausente/truncado y rechazo por esquema. Ejecución local pendiente. |
+| Pruebas | Nuevo `tests/skill/understand/test_figma_pipeline.test.mjs`: validación de lotes y manifiesto, tolerancia a archivos inválidos, rechazo de lotes sin contenido e identificadores vacíos, grafo persistido válido/ausente/truncado y rechazo por esquema. Ejecución local completada; ver evidencia registrada en esta remediación. |
 | Evidencia | Cambios remotos: `b7e558e27119195480c2febec7bd1aba5cad872f` (helpers), `37fb16228e01cf8da77f77a7a68389763b45af96` (merge tolerante), `45a7186c10481c556fbccf10f7a0a814c695f01e` (validación del grafo incremental), `dd96900391297ffeba41815600e951c40e56ac7f` y `9d89408214983c6ec3f12e5746c17cd87a50f410` (validación y pruebas). No se han ejecutado pruebas locales ni QA. |
 | Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
 | Revisión QA | Pendiente |
@@ -1171,8 +1171,8 @@ La limpieza solo considera enlaces cuyo destino corresponde al árbol del plugin
 | Solución implementada | Extraer la gestión de sesiones a `createDashboardLifecycle()`: deduplicar arranques concurrentes por raíz/puerto y materialización de snapshots por generación; retirar procesos en `close` (incluidos fallos de creación); aplicar LRU con máximo de cinco dashboards y cinco snapshots remotos; detener el Viewer y borrar el snapshot al expulsar su raíz; limpiar directorios si falla su materialización; cerrar recursos de forma asíncrona. El entrypoint conserva el handle de `serveStdio`, invoca `close()` ante señales, deja que el SDK procese EOF sin forzar `process.exit()` y registra errores de transporte en stderr mediante `onerror`, sin escribir diagnósticos en stdout ni registrar contenido de mensajes. |
 | Criterios de aceptación | Un fallo de `spawn()` no deja referencias retenidas; las llamadas concurrentes reutilizan una única inicialización/proceso; las sesiones y snapshots no superan los límites configurados; la expulsión detiene el proceso y elimina el directorio; las señales esperan el cierre del handle y la liberación de recursos; EOF no fuerza terminación inmediata; los errores de transporte se diagnostican exclusivamente en stderr. |
 | Pruebas | Añadidas pruebas de deduplicación, error/cierre de procesos, límites LRU, eliminación de snapshots y cleanup global en `tests/dashboard-lifecycle.test.mjs`; añadida comprobación estática de integración stdio en `tests/stdio-lifecycle.test.mjs`. Ejecución local pendiente. |
-| Evidencia | Implementación y pruebas incorporadas en el árbol de trabajo remoto. No se han ejecutado pruebas locales, CI ni QA independiente durante la edición. |
-| Estado | Implementación remota incorporada; validación local de pruebas MCP, suite completa y build pendientes. |
+| Evidencia | Commit remoto `20597c035a464e83dea97d16fb5f5b6565073a17`; validación local posterior a la sincronización: pruebas MCP 27/27, suite raíz 138 aprobadas y 1 omitida, `pnpm --dir marketplace/plugins/understand-anything run validate` y `pnpm build` aprobados. CI y QA independiente no ejecutados. |
+| Estado | **Corregido; validación local completada** (pruebas MCP 27/27, suite raíz 138 aprobadas y 1 omitida, validación del plugin y build aprobados). QA independiente y CI pendientes; no se declara cierre formal. |
 | Revisión QA | Pendiente |
 
 Los límites de cinco entradas son límites operativos iniciales, no garantías de memoria máxima: el tamaño de cada grafo/snapshot puede variar. La expiración por inactividad no se introduce; la política aplicada es LRU por capacidad. El cierre por EOF queda delegado al transporte stdio del SDK y el entrypoint no lo sustituye por `process.exit()`.

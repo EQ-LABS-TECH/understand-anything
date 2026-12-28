@@ -5,7 +5,7 @@ version: 1.929.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 # Informe de auditoría técnica integral del repositorio
@@ -241,6 +241,13 @@ Los bloqueos prioritarios incluyen la validación de los paquetes distribuidos d
 El estado global `in-progress` se mantiene porque el informe también registra remediaciones y validaciones técnicas/operativas no ejecutadas. La revisión documental queda cerrada en el alcance estático descrito; esto no cierra hallazgos de producto ni las validaciones semánticas Dart/Swift. Cualquier validación posterior debe actualizar este informe con el SHA examinado y evidencia reproducible, sin convertir hallazgos pendientes en resultados exitosos por inferencia.
 
 ## 8. Hallazgos
+
+**Estado de remediación (seguimiento; no modifica el diagnóstico):**
+
+- `[CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]`: implementación y pruebas locales completadas; no equivale a cierre por QA independiente.
+- `[CORREGIDO — VALIDACIÓN PENDIENTE]`: implementación incorporada, con pruebas locales pendientes.
+- `[PENDIENTE]`: remediación aún no implementada.
+
 
 > **Fuente única del inventario:** los hallazgos numerados y su evidencia detallada se mantienen en esta sección. La sección 4 ofrece la evaluación consolidada por dominio; la sección 5 prioriza remediaciones; las secciones 6 y 7 describen el plan de validación y sus límites. Estas secciones no son un segundo registro ni renumeran los hallazgos. Si una síntesis contradice la evidencia del tip auditado, prevalece el hallazgo individual, que debe actualizarse con el SHA correspondiente.
 
@@ -662,7 +669,7 @@ Las pruebas MCP identificadas para snapshots remotos verifican serialización y 
 4. Añadir pruebas con dos invocaciones concurrentes para la misma generación y para la misma sesión local.
 5. Verificar que sólo se crea un proceso Viewer por clave, que todas las llamadas reciben la misma URL y que todos los directorios temporales se eliminan al cerrar o fallar la sesión.
 
-### 18. Los procesos Viewer que fallan al arrancar permanecen retenidos en el registro de sesiones
+### 18. Los procesos Viewer que fallan al arrancar permanecen retenidos en el registro de sesiones [CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `67df17b652b6c76ae1a113372fc4fe8da078ac78`.
 
@@ -683,7 +690,7 @@ No se ha reproducido el escenario ni se ha ejecutado una prueba que fuerce un er
 3. Añadir una prueba que simule un error de creación de `spawn()`, compruebe el rechazo de `startDashboard()` y verifique que el proceso deja de estar registrado.
 4. Añadir una prueba de regresión que confirme que los procesos Viewer iniciados siguen eliminándose del conjunto al cerrar normalmente.
 
-### 19. El cierre por señales omite el cierre ordenado del servidor MCP y del transporte stdio
+### 19. El cierre por señales omite el cierre ordenado del servidor MCP y del transporte stdio [CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c465e5b4cc496dc98c7427f8e81a84edc5d687fb`.
 
@@ -707,7 +714,7 @@ El handler global de `process.on("exit")` intenta terminar los Viewer y eliminar
 
 **Referencia del SDK:** [Serve over stdio — MCP TypeScript SDK v2](https://ts.sdk.modelcontextprotocol.io/v2/serving/stdio).
 
-### 20. Los errores fuera de banda del transporte MCP se descartan sin diagnóstico
+### 20. Los errores fuera de banda del transporte MCP se descartan sin diagnóstico [CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `ea0a3cae763a9800014ccd95137b2d26016ced39`.
 
@@ -2920,7 +2927,7 @@ No se identificó una prueba que aplique filtros de arquitectura/test context a 
 **Referencias de implementación:** `components/FilterPanel.tsx`, secciones Architecture categories/Test context visibles en modo dominio y única condición de ocultación para layers; `utils/graphFilters.ts`, `matchesNodeFilters()` y fallback `unknown`; `components/DomainGraphView.tsx`, aplicación de filtros al `domainGraph`; `agents/domain-analyzer.md`, esquema de nodos domain/flow/step sin esos atributos.
 
 
-### 121. El servidor MCP acumula snapshots temporales de dashboards remotos durante toda la sesión
+### 121. El servidor MCP acumula snapshots temporales de dashboards remotos durante toda la sesión [CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]
 
 **Archivo:** `packages/mcp/bin/understand-anything-mcp.mjs`, mapa `remoteDashboardRoots` y herramienta `understand_remote_dashboard`.
 
