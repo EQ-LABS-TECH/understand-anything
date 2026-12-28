@@ -209,6 +209,7 @@ function collectClassBody(
   exports: StructuralAnalysis["exports"],
   membersExported: boolean,
 ): void {
+  for (let i = 0; i < body.childCount; i++) {
     const member = body.child(i);
     if (!member) continue;
 
@@ -290,6 +291,7 @@ function collectClassBody(
       }
     }
   }
+}
 
 /**
  * Dart extractor for tree-sitter structural analysis + call graph.
