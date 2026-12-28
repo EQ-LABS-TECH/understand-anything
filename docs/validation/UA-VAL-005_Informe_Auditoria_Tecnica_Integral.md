@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.932.0
+version: 1.933.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11904,3 +11904,18 @@ Se registra la ejecución local comunicada el 2026-12-28 después de sincronizar
 | CI y QA independiente | No ejecutados | Pendiente |
 
 No se incorpora un hallazgo nuevo ni se altera la numeración. La evidencia corresponde exclusivamente a la prueba focalizada ejecutada tras sincronizar el código remoto.
+
+
+#### A.99. Validación focalizada de ejecución segura de comandos y lint Markdown en Windows (#138 y #139)
+
+Se registran los resultados locales comunicados el 2026-12-28 desde Windows, después de sincronizar la rama de trabajo hasta `a9e11e4b0ffeda676ae6ff213520203312f89730`.
+
+- **Invocación del validador Markdown:** `infrastructure/test-harness/lint-markdown-invocation.test.mjs`, 2/2 aprobadas. Se cubren la ejecución directa de `pnpm.exe` y la invocación de `pnpm.cjs` mediante Node, preservando argumentos con espacios.
+- **Ejecución real del lint Markdown:** `pnpm run lint:md` completó en Windows los tres grupos de 47, 39 y 32 archivos. Resultado: **118 seleccionados, 118 validados, 0 pendientes, 0 archivos con incidencias y 0 incidencias**.
+- **Wrapper de procesos de release:** `scripts/release/run-command.test.mjs`, 18/18 aprobadas. La suite cubre resolución de pnpm/npm, ejecución sin shell, argumentos con comillas, espacios y metacaracteres, errores de resolución y comportamiento de `allowFailure`.
+- **Validación SemVer:** `scripts/release/semver.test.mjs`, 17/17 aprobadas. Se aceptan versiones válidas y se rechazan formatos inválidos, incluidos valores con metacaracteres.
+- **Resultado agregado:** tres archivos de prueba, **37 pruebas aprobadas, 0 fallidas**. El lint Markdown real validó además 118 archivos sin incidencias.
+- **Estado del checkout:** HEAD local y remoto en `a9e11e4b`; `git diff --check` no interrumpió la secuencia; el estado mostró tres archivos no rastreados preexistentes, que permanecieron intactos.
+- **Límite:** las pruebas de #138 simulan la llamada a `spawn`; no se ejecutó `release:stage`, no se activó `--confirm-stage`, no se consultó ni publicó en npm y no se validó el staging de tarballs. No se ejecutó CI ni QA independiente.
+
+**Resultado:** la evidencia focalizada respalda la corrección de #138 y #139. #139 cuenta además con ejecución real del validador Markdown en Windows. #138 no se considera validado mediante un staging completo; las pruebas demuestran los contratos del wrapper y de SemVer. No se incorpora un hallazgo nuevo ni se altera la numeración. La trazabilidad de implementación y criterios se registra en UA-IMP-005 §6.50.

@@ -1216,3 +1216,23 @@ La eliminación del tip impide que Astro vuelva a publicar esos binarios desde l
 | Revisión QA | Pendiente |
 
 La prueba de 1.005 generaciones valida el algoritmo contra respuestas simuladas de GitHub; no demuestra que un repositorio real mantenga un árbol no truncado para cualquier tamaño. Si GitHub marca el árbol como truncado, el comportamiento deliberado es fallar de forma explícita, no degradar silenciosamente a un resultado incompleto.
+
+
+### 6.50. Ejecución segura de comandos de release y lanzamiento del validador Markdown en Windows (#138 y #139)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-138-139 |
+| Hallazgos de origen | #138: el wrapper de release construía una línea de comandos para `cmd.exe` con argumentos derivados de metadatos del paquete; #139: el validador Markdown intentaba iniciar `pnpm.cjs` como ejecutable nativo en Windows. |
+| Prioridad original | P2 para ambos hallazgos. |
+| Componente | `marketplace/plugins/understand-anything/scripts/release/run-command.mjs`, `run-command.test.mjs`, `semver.mjs`, `semver.test.mjs`; `scripts/lib/node-script-invocation.mjs`, `infrastructure/test-harness/lint-markdown-invocation.test.mjs` y `scripts/lint-markdown.mjs`. |
+| Vigencia | Cotejo del tip remoto: el wrapper de release ya normaliza pnpm/npm en Windows y ejecuta procesos con `shell: false`; las versiones de paquetes pasan por `assertSemVer()` antes de construir el argumento de consulta al registry. El validador Markdown resuelve la invocación mediante `buildNodeScriptInvocation()`, que usa `process.execPath` para scripts JavaScript y ejecuta directamente archivos `.exe`. |
+| Causa raíz | #138: la construcción manual de una cadena para el shell mezclaba argumentos de datos con sintaxis de comandos y la validación de versión ocurría demasiado tarde. #139: se confundía la ruta del script JavaScript devuelta por `npm_execpath` con la ruta de un ejecutable nativo de Windows. |
+| Solución implementada | #138: sustituir el shell por invocaciones de proceso con argumentos separados y `shell: false`; resolver las CLI JavaScript de pnpm/npm mediante Node; validar SemVer antes de usar la versión del manifiesto en argumentos externos. #139: centralizar la resolución de invocación Node/ejecutable y usarla en el validador Markdown, conservando cada ruta con espacios como un argumento independiente. |
+| Criterios de aceptación | Los argumentos con comillas, espacios y metacaracteres se transmiten como datos sin interpretación de shell; pnpm/npm se resuelven de forma compatible con Windows; versiones inválidas se rechazan antes de consultar el registry; `pnpm lint:md` puede iniciar markdownlint en Windows y valida todos los archivos seleccionados. |
+| Pruebas | `infrastructure/test-harness/lint-markdown-invocation.test.mjs`: 2/2 aprobadas. `scripts/release/run-command.test.mjs`: 18/18 aprobadas. `scripts/release/semver.test.mjs`: 17/17 aprobadas. Ejecución comunicada el 2026-12-28 desde Windows, con Vitest 5.1.2. |
+| Evidencia | Checkout en `a9e11e4b0ffeda676ae6ff213520203312f89730`. El validador real `pnpm run lint:md` completó en Windows sus tres grupos: 47 + 39 + 32 archivos, **118/118 validados, 0 incidencias y 0 pendientes**. Las pruebas focalizadas suman **37/37 aprobadas**. `git diff --check` no produjo error; el estado mostró únicamente los tres archivos no rastreados preexistentes y HEAD local/remoto en `a9e11e4b`. |
+| Estado | **Validación focalizada local aprobada** para ambos hallazgos. #139 además cuenta con ejecución satisfactoria del validador real en Windows. Para #138, las pruebas de invocación y validación SemVer usan un doble de `spawn`; no se ejecutó el staging real, ni `npm stage publish`, ni se consultó/publicó en npm. CI y QA independiente permanecen pendientes. |
+| Revisión QA | Pendiente |
+
+La evidencia no autoriza publicar paquetes ni ejecutar el modo `--confirm-stage`. El staging de release y la aprobación en npm son operaciones separadas y no forman parte de esta validación.
