@@ -164,7 +164,6 @@ function Test-ManagedPluginLink([string]$Path) {
     $linkTarget = @($item.Target) -join ''
     if ([string]::IsNullOrWhiteSpace($linkTarget)) { return $false }
 
-    # Resolve relative targets and reparse points before checking ownership.
     $linkParent = Split-Path -Parent $Path
     try {
         $targetCandidate = if ([System.IO.Path]::IsPathRooted($linkTarget)) {
@@ -172,12 +171,22 @@ function Test-ManagedPluginLink([string]$Path) {
         } else {
             Join-Path $linkParent $linkTarget
         }
-        $targetFullPath = (Resolve-Path -LiteralPath $targetCandidate -ErrorAction Stop).ProviderPath.TrimEnd([char[]]@('\', '/'))
+        # Existing targets are physically resolved to reject paths escaping
+        # through junctions. Dangling targets use normalized lexical paths.
+        $targetFullPath = [System.IO.Path]::GetFullPath($targetCandidate).TrimEnd([char[]]@('\', '/'))
+        if (Test-Path -LiteralPath $targetCandidate) {
+            $targetFullPath = (Resolve-Path -LiteralPath $targetCandidate -ErrorAction Stop).ProviderPath.TrimEnd([char[]]@('\', '/'))
+        }
         $managedRoots = @(
             (Join-Path $RepoDir 'marketplace\plugins\understand-anything'),
             (Join-Path $RepoDir 'source\marketplace\plugins\understand-anything')
-        ) | Where-Object { Test-Path -LiteralPath $_ } |
-            ForEach-Object { (Resolve-Path -LiteralPath $_ -ErrorAction Stop).ProviderPath.TrimEnd([char[]]@('\', '/')) }
+        ) | ForEach-Object {
+            $rootPath = [System.IO.Path]::GetFullPath($_)
+            if (Test-Path -LiteralPath $_) {
+                $rootPath = (Resolve-Path -LiteralPath $_ -ErrorAction Stop).ProviderPath
+            }
+            $rootPath.TrimEnd([char[]]@('\', '/'))
+        }
         foreach ($root in $managedRoots) {
             if ($targetFullPath.Equals($root, [System.StringComparison]::OrdinalIgnoreCase) -or
                 $targetFullPath.StartsWith($root + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) -or
@@ -286,13 +295,21 @@ function Remove-SkillLink {
         return
     }
     if ($Style -notin @('per-skill', 'folder')) { throw "Unknown link style: $Style" }
-    # Scan all links, including names no longer present in the checkout. The
-    # ownership check preserves user links and handles dangling managed links.
+
+    # Scan all links, including names no longer present in the checkout.
+    # Resolve ownership independently of whether the link destination exists.
     Get-ChildItem -LiteralPath $Target -Force | ForEach-Object {
         if ($_.LinkType -ne 'Junction' -and $_.LinkType -ne 'SymbolicLink') { return }
         $linkTarget = @($_.Target) -join ''
         if ($Style -eq 'folder') {
-            $isExpectedTarget = $linkTarget -match 'marketplace[\\/]+plugins[\\/]+understand-anything[\\/]*
+            $isExpectedTarget = $linkTarget -match 'marketplace[\\/]+plugins[\\/]+understand-anything[\\/]*$'
+        } else {
+            $isExpectedTarget = $linkTarget -match 'marketplace[\\/]+plugins[\\/]+understand-anything[\\/]+skills[\\/]+'
+        }
+        if ($isExpectedTarget -and (Test-ManagedPluginLink $_.FullName)) {
+            Remove-Reparse $_.FullName -Confirm:$false | Out-Null
+        }
+    }
 }
 
 function New-PluginRootLink {
