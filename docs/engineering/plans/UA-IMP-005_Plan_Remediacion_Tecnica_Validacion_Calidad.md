@@ -1091,7 +1091,7 @@ La herramienta continúa siendo de solo lectura respecto de los datos publicados
 | Solución implementada | Exponer `graphText` junto al objeto validado en `RemoteGeneration`; devolver el texto exacto después de verificar SHA-256 y escribirlo sin reserialización en el snapshot MCP. |
 | Criterios de aceptación | El texto entregado conserva exactamente los bytes UTF-8 descargados; el checksum del snapshot coincide con `manifest.graphSha256`; JSON compacto, CRLF u otro formato JSON válido no se transforma al materializar la generación. |
 | Pruebas | Pruebas Core y MCP incluidas en `pnpm --dir marketplace/plugins/understand-anything run validate`, ejecutado localmente el 2026-12-28. Core: 1.171 aprobadas y 4 omitidas; MCP: 27/27 aprobadas. |
-| Evidencia | Implementación y regresión incorporadas en el commit de esta remediación. No se ejecutaron suites, build, CI ni QA durante la edición remota. |
+| Evidencia | Validación local del 2026-12-28 mediante `node scripts/validate.mjs` (código 0): Core 1.171 aprobadas y 4 omitidas; MCP 27/27 aprobadas; build de paquetes, TypeScript, Dashboard y Viewer completados. CI y QA independiente no ejecutados. |
 | Estado | **Validación local completada**; pruebas de regresión Core/MCP aprobadas el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
 | Revisión QA | Pendiente |
 
@@ -1111,7 +1111,7 @@ El objeto `graph` continúa siendo el resultado validado para los consumidores; 
 | Solución implementada | Sustituir la allowlist parcial por comprobaciones de las restricciones de Git: caracteres de control/espacio y caracteres prohibidos, secuencias `..` y `@{`, componentes vacíos, componentes que comienzan con punto y sufijos `.lock`. Se conserva `encodeURIComponent()` al construir la URL de GitHub. |
 | Criterios de aceptación | Aceptar `release/v1.2+hotfix` y `feature/@team`; rechazar referencias con barras consecutivas, traversal, `@{`, espacios, caracteres prohibidos, el nombre aislado `@` y componentes `.lock`. |
 | Pruebas | `remote.test.ts` quedó cubierta por la suite Core de `pnpm --dir marketplace/plugins/understand-anything run validate`, ejecutada el 2026-12-28: Core 1.171 aprobadas, 4 omitidas y 0 fallidas. |
-| Evidencia | Implementación y pruebas incorporadas en el commit de esta remediación. No se ejecutaron suites, build, CI ni QA durante la edición remota. |
+| Evidencia | Validación local del 2026-12-28 mediante `node scripts/validate.mjs` (código 0): Core 1.171 aprobadas y 4 omitidas; MCP 27/27 aprobadas; build de paquetes, TypeScript, Dashboard y Viewer completados. CI y QA independiente no ejecutados. |
 | Estado | **Validación local completada**; pruebas de regresión Core/MCP aprobadas el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
 | Revisión QA | Pendiente |
 
