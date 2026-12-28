@@ -254,29 +254,15 @@ export function classifyArchitectureNodes<T extends object>(
     }
 
     const inferred = inferFromEvidence(node);
-    // Semantic responsibility outranks repository conventions, including rules
-    // that are otherwise allowed to bypass container inheritance.
+    // File extensions and generic symbol types are weak fallback signals, not
+    // semantic proof of architectural responsibility.
     const hasSemanticEvidence = inferred.category !== "unknown"
       && inferred.reason !== "Executable source or implementation artifact";
-    if (hasSemanticEvidence) {
-      const result = {
-        ...node,
-        classificationRuleId: undefined,
-        classificationOverride: undefined,
-        architectureCategory: inferred.category,
-        classificationSource: "semantic" satisfies ClassificationSource,
-        classificationConfidence: inferred.confidence,
-        classificationReason: inferred.reason,
-        ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
-      };
-      classified.set(id, result);
-      return result;
-    }
 
     const overrideRule = repositoryRules.find(
       (rule) => rule.overrideContainer && matchesRepositoryRule(rule, node),
     );
-    if (overrideRule) {
+    if (overrideRule && !hasSemanticEvidence) {
       const result = applyRepositoryRule(node, overrideRule);
       classified.set(id, result);
       return result;
@@ -322,6 +308,21 @@ export function classifyArchitectureNodes<T extends object>(
         classified.set(id, result);
         return result;
       }
+    }
+
+    if (hasSemanticEvidence) {
+      const result = {
+        ...node,
+        classificationRuleId: undefined,
+        classificationOverride: undefined,
+        architectureCategory: inferred.category,
+        classificationSource: "semantic" satisfies ClassificationSource,
+        classificationConfidence: inferred.confidence,
+        classificationReason: inferred.reason,
+        ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+      };
+      classified.set(id, result);
+      return result;
     }
 
     // Repository conventions are fallback evidence; they cannot override a

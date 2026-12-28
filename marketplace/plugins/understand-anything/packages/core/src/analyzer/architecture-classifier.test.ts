@@ -99,8 +99,8 @@ describe("portable architectural classification", () => {
 
   it("allows an explicit repository rule to override container inheritance", () => {
     const nodes = [
-      makeNode("infra-file", "file", "infrastructure/mixed.ts"),
-      makeNode("domain-handler", "function", "infrastructure/mixed.ts"),
+      makeNode("infra-file", "file", "src/mixed.ts"),
+      makeNode("domain-handler", "function", "src/mixed.ts"),
     ];
     const result = classifyArchitectureNodes(nodes, [
       { source: "infra-file", target: "domain-handler", type: "contains" },
@@ -144,8 +144,8 @@ describe("portable architectural classification", () => {
 
   it("does not let an override-container repository rule overrule semantic evidence", () => {
     const nodes = [
-      makeNode("infra-file", "file", "infrastructure/business.ts"),
-      makeNode("business-handler", "function", "infrastructure/business.ts", "Implements a business rule and domain policy"),
+      makeNode("infra-file", "file", "infrastructure/parent.ts"),
+      makeNode("business-handler", "function", "src/business.ts", "Implements a business rule and domain policy"),
     ];
     const result = classifyArchitectureNodes(nodes, [
       { source: "infra-file", target: "business-handler", type: "contains" },
