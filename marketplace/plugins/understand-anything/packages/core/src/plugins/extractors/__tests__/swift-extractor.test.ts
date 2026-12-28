@@ -100,7 +100,7 @@ describe("SwiftExtractor", () => {
     });
 
     it("extracts parameters with the sending modifier", () => {
-      withAnalysis(`func transfer(_ value: sending String) {}\\n`, (result) => {
+      withAnalysis(`func transfer(_ value: sending String) {}\n`, (result) => {
         expect(result.functions[0].name).toBe("transfer");
         expect(result.functions[0].params).toEqual(["value"]);
       });
@@ -209,7 +209,7 @@ extension User: Codable where ID == String {
     });
 
     it("extracts actor properties with nonisolated unsafe modifiers", () => {
-      withAnalysis(`actor Cache { nonisolated(unsafe) var shared = 0 }\\n`, (result) => {
+      withAnalysis(`actor Cache { nonisolated(unsafe) var shared = 0 }\n`, (result) => {
         expect(result.classes[0].name).toBe("Cache");
         expect(result.classes[0].properties).toContain("shared");
       });
@@ -374,13 +374,13 @@ extension User: Codable where ID == String {
 
   describe("extractCallGraph", () => {
     it("extracts calls nested in unsafe expressions", () => {
-      withCalls(`func read() { unsafe perform() }\\n`, (calls) => {
+      withCalls(`func read() { unsafe perform() }\n`, (calls) => {
         expect(calls).toContainEqual({ caller: "read", callee: "perform", lineNumber: 1 });
       });
     });
 
     it("extracts generic function calls without type arguments in the callee name", () => {
-      withCalls(`func run() { identity<Int>(1) }\\n`, (calls) => {
+      withCalls(`func run() { identity<Int>(1) }\n`, (calls) => {
         expect(calls).toContainEqual({ caller: "run", callee: "identity", lineNumber: 1 });
       });
     });
