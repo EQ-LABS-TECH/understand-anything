@@ -103,4 +103,13 @@ describe("diff-analyzer", () => {
       expect(analysis).toContain("src/unknown.ts");
     });
   });
+    it("caps files, related nodes and relationships and reports truncation", () => {
+      const ctx = buildDiffContext(sampleGraph, ["src/service.ts", "src/index.ts", "src/unknown.ts"], 1, 1, 2);
+      expect(ctx.changedFiles.length).toBeLessThanOrEqual(2);
+      expect(ctx.changedNodes.length).toBeLessThanOrEqual(1);
+      expect(ctx.impactedEdges.length).toBeLessThanOrEqual(1);
+      expect(ctx.truncatedFiles || ctx.truncatedNodes || ctx.truncatedEdges).toBe(true);
+      expect(formatDiffAnalysis(ctx)).toContain("Context limits");
+    });
+  });
 });

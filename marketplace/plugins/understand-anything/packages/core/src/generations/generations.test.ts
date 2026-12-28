@@ -6,6 +6,7 @@ import type { KnowledgeGraph } from "../types.js";
 import {
   compareGenerations,
   listGenerations,
+  listGenerationManifestPage,
   loadGeneration,
   loadLatestGeneration,
   pruneGenerations,
@@ -337,5 +338,14 @@ describe("graph generations", () => {
 
   it("rejects malformed generation identifiers", () => {
     expect(() => loadGeneration(root, "../latest.json")).toThrow(/Invalid generation ID/);
+  });
+  it("pages manifests without reading historical graph files", () => {
+    const first = publishGeneration(root, graph("commit-1"), provenance("commit-1"));
+    publishGeneration(root, graph("commit-2"), provenance("commit-2"));
+    rmSync(join(root, ".ua", "generations", first.generationId, "knowledge-graph.json"));
+    const page = listGenerationManifestPage(root, { offset: 1, limit: 1 });
+    expect(page.total).toBe(2);
+    expect(page.items.map((item) => item.generationId)).toEqual([first.generationId]);
+    expect(page.nextOffset).toBeNull();
   });
 });

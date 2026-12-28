@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.942.0
+version: 1.943.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -743,7 +743,7 @@ El entrypoint sí envía el mensaje de disponibilidad a `console.error`, por lo 
 
 **Referencias del SDK:** [Opciones de serveStdio](https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/serveStdio.html), [implementación de stdio en v2.6.0](https://github.com/modelcontextprotocol/typescript-sdk/blob/v2.6.0/packages/server/src/server/stdio.ts) y [notas de versión 2.6.0](https://github.com/modelcontextprotocol/typescript-sdk/blob/v2.6.0/packages/server/CHANGELOG.md).
 
-### 21. Las respuestas de herramientas MCP no tienen límite de tamaño [PENDIENTE]
+### 21. Las respuestas de herramientas MCP no tienen límite de tamaño [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e376f2d21cd2d14287013772ee67876eb96b7e96`.
 
@@ -764,14 +764,9 @@ Las pruebas existentes de Skill verifican el contenido y los casos funcionales c
 
 **Clasificación:** defecto confirmado de ausencia de límites de salida y paginación en las herramientas MCP de onboarding, explicación, diff, historial y búsqueda, P3; el impacto en disponibilidad y usabilidad depende del tamaño del grafo y del cliente.
 
-**Acciones propuestas:**
+**Implementación incorporada (2026-12-28, pendiente de validación local):** todas las respuestas `textResult()` pasan por un paginador UTF-8 con presupuesto máximo de 48 KiB; búsqueda, explicación, diff, onboarding e historial admiten `cursor` y `pageBytes` para continuar la salida. El cursor cuenta puntos de código Unicode y la respuesta comunica `nextCursor` y el total, de modo que concatenar páginas reconstruye el texto original. `understand_search` limita nodos y aristas expandidos; `understand_explain` limita nodos relacionados y aristas; `understand_diff` limita archivos, nodos y relaciones; `understand_onboard` limita entradas por sección y reporta las omitidas. `understand_history` pagina generaciones y utiliza lectura validada de manifiestos sin cargar los JSON completos de cada grafo histórico. Se añadieron pruebas para paginación UTF-8, límites de contexto y listado de manifiestos sin grafo. No se han ejecutado pruebas en esta sesión.
 
-1. Definir un presupuesto explícito de salida para todas las herramientas MCP, medido en bytes o caracteres, y aplicarlo antes de devolver el resultado.
-2. Incorporar paginación o parámetros de límite para onboarding, explicación, diff e historial; devolver metadatos de truncado y una forma de solicitar la siguiente página.
-3. Acotar también la expansión de vecinos y relaciones de `understand_search`; el límite actual de nodos semilla no limita la expansión ni el número de aristas.
-4. Hacer que `understand_history` lea manifiestos sin cargar y validar todos los grafos históricos, y limitar/paginar las generaciones devueltas.
-5. Añadir pruebas con grafos sintéticos grandes, nodos de alta conectividad, muchos archivos y numerosos historiales; verificar que cada respuesta respeta el presupuesto y que la paginación no omite ni duplica elementos.
-6. Documentar los límites de respuesta del servidor y el comportamiento de truncado para los clientes MCP.
+**Acciones pendientes:** ejecutar las suites focalizadas de Skill, Core y MCP; corregir fallos; comprobar con grafos sintéticos de alta conectividad y volumen que los presupuestos y cursores se mantienen estables.
 
 **Referencias de implementación:** `packages/mcp/bin/understand-anything-mcp.mjs`, `packages/core/src/generations/index.ts`, `src/context-builder.ts`, `src/explain-builder.ts`, `src/diff-analyzer.ts` y `src/onboard-builder.ts`.
 

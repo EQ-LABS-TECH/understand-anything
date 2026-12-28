@@ -1424,20 +1424,20 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] Las siete suites focalizadas aprobaron con 244/244 pruebas y 0 fallos. La validación de desarrollo queda satisfecha. CI se reserva para el cierre global de remediaciones y QA independiente para el cierre de desarrollo. |
 | Revisión QA | Pendiente |
 
-### 6.58. Cancelación de evaluaciones de frescura al desconectar el cliente (#21 y #22)
+### 6.58. Límites de salida MCP y cancelación de evaluaciones de frescura (#21 y #22)
 
 | Campo | Registro |
 | --- | --- |
 | ID de remediación | UA-REM-021-022 |
 | Hallazgos de origen | #21 — las herramientas MCP generan respuestas sin presupuesto de salida ni paginación; #22 — las peticiones de frescura abortadas no cancelan los procesos Git del servidor. |
 | Prioridad original | P3 para #21 y #22. |
-| Componente | #21: `packages/mcp/bin/understand-anything-mcp.mjs`, `packages/core/src/generations/index.ts` y builders de `src/`; #22: `packages/core/src/staleness.ts`, `packages/dashboard/vite.config.ts`, `packages/viewer/bin/viewer.mjs` y pruebas focalizadas. |
-| Vigencia | #21 permanece pendiente. #22 fue cotejado en el tip anterior: el cliente abortaba `fetch()`, pero el endpoint no transmitía la señal a los procesos Git. |
-| Causa raíz | #22: la cancelación terminaba en la capa HTTP del cliente; `getGraphFreshnessBatch()` y `runGit()` no recibían ni propagaban `AbortSignal`, y los endpoints Vite/Viewer no vinculaban el cálculo con el cierre de la conexión. |
-| Solución implementada | #22: propagar `AbortSignal` desde cada endpoint HTTP a `getGraphFreshnessBatch()` y a cada `execFile()`; propagar el error de cancelación; abortar el controlador al recibir `aborted` o `close` antes de completar la respuesta; no escribir en una respuesta desconectada. Se conserva el timeout Git de cinco segundos. #21 permanece pendiente. |
-| Criterios de aceptación | #22: la señal llega a cada comando Git; abortar termina el proceso y rechaza el cálculo con `AbortError`; Vite y Viewer cancelan al desconectarse el cliente; una respuesta completada normalmente no se aborta. #21: presupuesto de bytes, paginación estable, límites de expansión, historial basado en manifiestos y pruebas de grandes volúmenes, pendientes. |
-| Pruebas | Añadida prueba unitaria en `packages/core/src/__tests__/graph-freshness-timeout.test.ts` y prueba HTTP en `packages/dashboard/src/__tests__/vite-staleness.test.ts`. Pendientes de ejecución local. No se ha añadido aún una regresión E2E específica del Viewer. |
-| Evidencia | Cambios de Core, middleware Vite, Viewer y pruebas focalizadas incorporados en esta actualización remota. No se declara ejecución de pruebas. #21 no ha sido implementado. |
-| Estado por hallazgo | #21: [PENDIENTE]; #22: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La cancelación de frescura está implementada en Core, Vite y Viewer, pero las pruebas nuevas aún no se han ejecutado. El bloque UA-REM-021-022 no puede cerrarse hasta completar #21 y validar #22. CI y QA independiente se reservan para los cierres globales. |
+| Componente | #21: `packages/mcp/bin/understand-anything-mcp.mjs`, `packages/mcp/lib/output-pagination.mjs`, builders de `src/`, `packages/core/src/generations/index.ts` y pruebas MCP/Core/Skill; #22: `packages/core/src/staleness.ts`, `packages/dashboard/vite.config.ts`, `packages/viewer/bin/viewer.mjs` y pruebas focalizadas. |
+| Vigencia | #21 confirmado en el tip: handlers y builders generaban contenido completo, la expansión de búsqueda no tenía límite efectivo y el historial cargaba cada grafo para leer metadatos. #22 confirmado: el cliente abortaba `fetch()`, pero el endpoint no transmitía la señal a los procesos Git. |
+| Causa raíz | #21: no existía presupuesto común de salida ni cursor de continuación; los builders materializaban listas completas y `listGenerations()` cargaba y validaba cada grafo histórico. #22: la cancelación terminaba en la capa HTTP del cliente; `getGraphFreshnessBatch()` y `runGit()` no recibían ni propagaban `AbortSignal`, y los endpoints Vite/Viewer no vinculaban el cálculo con el cierre de la conexión. |
+| Solución implementada | #21: paginador UTF-8 de 48 KiB, `cursor`/`pageBytes`, límites explícitos de nodos/aristas/archivos/entradas, avisos de truncado y listado paginado de manifiestos sin cargar grafos históricos. #22: propagar `AbortSignal` desde cada endpoint HTTP a `getGraphFreshnessBatch()` y a cada `execFile()`; propagar el error de cancelación; abortar el controlador al recibir `aborted` o `close` antes de completar la respuesta; no escribir en una respuesta desconectada. Se conserva el timeout Git de cinco segundos. |
+| Criterios de aceptación | #21: cada respuesta respeta 48 KiB; concatenar páginas reconstruye el texto sin huecos ni duplicados; los builders anuncian truncados; historial devuelve páginas de manifiestos sin leer grafos completos. #22: la señal llega a cada comando Git; abortar termina el proceso y rechaza el cálculo con `AbortError`; Vite y Viewer cancelan al desconectarse el cliente; una respuesta completada normalmente no se aborta. |
+| Pruebas | #21: pruebas añadidas para paginación UTF-8, límites de búsqueda/explicación/diff/onboarding y lectura de manifiestos sin grafo; ejecución pendiente. #22: prueba unitaria en `packages/core/src/__tests__/graph-freshness-timeout.test.ts` y prueba HTTP en `packages/dashboard/src/__tests__/vite-staleness.test.ts`; ejecución pendiente. No se ha añadido aún una regresión E2E específica del Viewer. |
+| Evidencia | Implementación #22 en `2b381aca8b29646dbc39755eb38804a937489041`; implementación #21 y pruebas asociadas incluidas en el commit del bloque. No se declara ejecución de pruebas. |
+| Estado por hallazgo | #21: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #22: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Ambos hallazgos tienen implementación y pruebas de regresión añadidas; falta ejecutar validación focalizada local. CI y QA independiente se reservan para los cierres globales. |
 | Revisión QA | Pendiente |

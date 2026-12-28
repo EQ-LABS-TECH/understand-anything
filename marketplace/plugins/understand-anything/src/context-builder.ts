@@ -15,6 +15,8 @@ export interface ChatContext {
   relevantEdges: GraphEdge[];
   relevantLayers: Layer[];
   query: string;
+  truncatedNodes: boolean;
+  truncatedEdges: boolean;
 }
 
 /**
@@ -26,6 +28,8 @@ export function buildChatContext(
   graph: KnowledgeGraph,
   query: string,
   maxNodes?: number,
+  maxContextNodes = 100,
+  maxContextEdges = 250,
 ): ChatContext {
   const limit = maxNodes ?? 15;
 
@@ -38,12 +42,17 @@ export function buildChatContext(
 
   // 2. Expand to connected nodes (1 hop via edges)
   const expandedIds = new Set(matchedIds);
+  const nodeLimit = Math.max(maxContextNodes, matchedIds.size);
+  let truncatedNodes = false;
   for (const edge of graph.edges) {
-    if (matchedIds.has(edge.source)) {
-      expandedIds.add(edge.target);
-    }
-    if (matchedIds.has(edge.target)) {
-      expandedIds.add(edge.source);
+    const neighbours = [
+      ...(matchedIds.has(edge.source) ? [edge.target] : []),
+      ...(matchedIds.has(edge.target) ? [edge.source] : []),
+    ];
+    for (const id of neighbours) {
+      if (expandedIds.has(id)) continue;
+      if (expandedIds.size < nodeLimit) expandedIds.add(id);
+      else truncatedNodes = true;
     }
   }
 
@@ -58,9 +67,13 @@ export function buildChatContext(
   }
 
   // 3. Collect edges where both endpoints are in the relevant set
-  const relevantEdges = graph.edges.filter(
-    (e) => expandedIds.has(e.source) && expandedIds.has(e.target),
-  );
+  const relevantEdges: GraphEdge[] = [];
+  let truncatedEdges = false;
+  for (const edge of graph.edges) {
+    if (!expandedIds.has(edge.source) || !expandedIds.has(edge.target)) continue;
+    if (relevantEdges.length < maxContextEdges) relevantEdges.push(edge);
+    else truncatedEdges = true;
+  }
 
   // 4. Find layers containing any relevant node
   const relevantLayers = graph.layers.filter((layer) =>
@@ -76,6 +89,8 @@ export function buildChatContext(
     relevantEdges,
     relevantLayers,
     query,
+    truncatedNodes,
+    truncatedEdges,
   };
 }
 
@@ -143,5 +158,13 @@ export function formatContextForPrompt(context: ChatContext): string {
     lines.push("");
   }
 
+  if (context.truncatedNodes || context.truncatedEdges) {
+    lines.push("## Context limits");
+    lines.push("");
+    lines.push("This context was capped to keep the response bounded. Narrow the query or raise maxNodes/maxEdges to inspect more graph context.");
+    if (context.truncatedNodes) lines.push("- Neighbour-node limit reached.");
+    if (context.truncatedEdges) lines.push("- Relationship limit reached.");
+    lines.push("");
+  }
   return lines.join("\n");
 }

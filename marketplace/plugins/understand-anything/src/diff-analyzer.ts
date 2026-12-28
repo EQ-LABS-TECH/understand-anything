@@ -13,6 +13,9 @@ export interface DiffContext {
   impactedEdges: GraphEdge[];
   affectedLayers: Layer[];
   unmappedFiles: string[];
+  truncatedNodes: boolean;
+  truncatedEdges: boolean;
+  truncatedFiles: boolean;
 }
 
 /**
@@ -22,17 +25,23 @@ export interface DiffContext {
 export function buildDiffContext(
   graph: KnowledgeGraph,
   changedFiles: string[],
+  maxNodes = 200,
+  maxEdges = 400,
+  maxFiles = 200,
 ): DiffContext {
   const { nodes, edges, layers } = graph;
-
+  const boundedFiles = changedFiles.slice(0, maxFiles);
+  const truncatedFiles = changedFiles.length > boundedFiles.length;
+  let truncatedNodes = false;
+  let truncatedEdges = false;
   const changedNodeIds = new Set<string>();
   const unmappedFiles: string[] = [];
-
-  for (const file of changedFiles) {
+  for (const file of boundedFiles) {
     let mapped = false;
     for (const node of nodes) {
       if (node.filePath === file) {
-        changedNodeIds.add(node.id);
+        if (changedNodeIds.size < maxNodes) changedNodeIds.add(node.id);
+        else truncatedNodes = true;
         mapped = true;
       }
     }
@@ -43,8 +52,9 @@ export function buildDiffContext(
 
   // Also include "contains" children of changed file nodes
   for (const edge of edges) {
-    if (edge.type === "contains" && changedNodeIds.has(edge.source)) {
-      changedNodeIds.add(edge.target);
+    if (edge.type === "contains" && changedNodeIds.has(edge.source) && !changedNodeIds.has(edge.target)) {
+      if (changedNodeIds.size < maxNodes) changedNodeIds.add(edge.target);
+      else truncatedNodes = true;
     }
   }
 
@@ -59,12 +69,12 @@ export function buildDiffContext(
     const targetChanged = changedNodeIds.has(edge.target);
 
     if (sourceChanged || targetChanged) {
-      impactedEdges.push(edge);
-      if (sourceChanged && !changedNodeIds.has(edge.target)) {
-        affectedNodeIds.add(edge.target);
-      }
-      if (targetChanged && !changedNodeIds.has(edge.source)) {
-        affectedNodeIds.add(edge.source);
+      if (impactedEdges.length < maxEdges) impactedEdges.push(edge);
+      else truncatedEdges = true;
+      const neighbour = sourceChanged ? edge.target : edge.source;
+      if (!changedNodeIds.has(neighbour) && !affectedNodeIds.has(neighbour)) {
+        if (affectedNodeIds.size < maxNodes) affectedNodeIds.add(neighbour);
+        else truncatedNodes = true;
       }
     }
   }
@@ -78,12 +88,15 @@ export function buildDiffContext(
 
   return {
     projectName: graph.project.name,
-    changedFiles,
+    changedFiles: boundedFiles,
     changedNodes,
     affectedNodes,
     impactedEdges,
     affectedLayers,
     unmappedFiles,
+    truncatedNodes,
+    truncatedEdges,
+    truncatedFiles,
   };
 }
 
@@ -194,5 +207,13 @@ export function formatDiffAnalysis(ctx: DiffContext): string {
   }
   lines.push("");
 
+  if (ctx.truncatedNodes || ctx.truncatedEdges || ctx.truncatedFiles) {
+    lines.push("## Context limits");
+    if (ctx.truncatedFiles) lines.push("- Changed-file limit reached.");
+    if (ctx.truncatedNodes) lines.push("- Changed/affected-node limit reached.");
+    if (ctx.truncatedEdges) lines.push("- Impacted-relationship limit reached.");
+    lines.push("Raise maxFiles/maxNodes/maxEdges or split the change set to inspect more results.");
+    lines.push("");
+  }
   return lines.join("\n");
 }

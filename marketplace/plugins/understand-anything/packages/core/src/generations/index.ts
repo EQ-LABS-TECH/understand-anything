@@ -62,6 +62,14 @@ export interface GenerationDiff {
   edges: { added: string[]; removed: string[]; changed: string[] };
 }
 
+export interface GenerationManifestPage {
+  items: GenerationManifest[];
+  total: number;
+  offset: number;
+  limit: number;
+  nextOffset: number | null;
+}
+
 function stableJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
   if (value && typeof value === "object") {
@@ -233,6 +241,40 @@ export function loadGeneration(
     throw new Error(`Generation provenance or counts mismatch: ${generationId}`);
   }
   return { graph, manifest };
+}
+
+export function listGenerationManifestPage(projectRoot: string, options: { offset?: number; limit?: number } = {}): GenerationManifestPage {
+  const offset = options.offset ?? 0;
+  const limit = options.limit ?? 25;
+  if (!Number.isSafeInteger(offset) || offset < 0) throw new Error("offset must be a non-negative safe integer");
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error("limit must be an integer between 1 and 100");
+  const root = generationsPath(projectRoot);
+  if (!existsSync(root)) return { items: [], total: 0, offset, limit, nextOffset: null };
+  const manifests = readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && /^[0-9TZ-]+-[a-f0-9]{12}$/.test(entry.name))
+    .map((entry) => {
+      const manifestPath = resolveUaPath(projectRoot, GENERATIONS_DIR, entry.name, "manifest.json");
+      if (!existsSync(manifestPath)) return null;
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf-8")) as GenerationManifest;
+      const requiredStrings: Array<keyof GenerationManifest> = ["repository", "requestedRef", "commitSha", "analyzerVersion", "schemaVersion", "startedAt", "completedAt", "graphSha256"];
+      if (manifest.generationId !== entry.name || manifest.status !== "success"
+        || requiredStrings.some((key) => typeof manifest[key] !== "string")
+        || !Number.isFinite(Date.parse(manifest.startedAt)) || !Number.isFinite(Date.parse(manifest.completedAt))
+        || Date.parse(manifest.completedAt) < Date.parse(manifest.startedAt)
+        || !/^[a-f0-9]{64}$/i.test(manifest.graphSha256)
+        || !Number.isSafeInteger(manifest.nodeCount) || manifest.nodeCount < 0
+        || !Number.isSafeInteger(manifest.edgeCount) || manifest.edgeCount < 0
+        || (manifest.analyzerCommitSha !== undefined && !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(manifest.analyzerCommitSha))) {
+        throw new Error(`Generation manifest is invalid: ${entry.name}`);
+      }
+      return manifest;
+    })
+    .filter((manifest): manifest is GenerationManifest => manifest !== null)
+    .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  if (offset > manifests.length) throw new Error("offset exceeds the generation count");
+  const items = manifests.slice(offset, offset + limit);
+  const nextOffset = offset + items.length < manifests.length ? offset + items.length : null;
+  return { items, total: manifests.length, offset, limit, nextOffset };
 }
 
 export function listGenerations(projectRoot: string): GenerationManifest[] {

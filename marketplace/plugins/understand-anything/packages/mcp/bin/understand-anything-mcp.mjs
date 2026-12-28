@@ -31,7 +31,7 @@ import {
   loadConfig,
   resolveUaDir,
   getGraphFreshnessBatch,
-  listGenerations,
+  listGenerationManifestPage,
   loadLatestGeneration,
   compareGenerations,
   fetchLatestPublishedGraph,
@@ -52,6 +52,7 @@ import { changedFiles } from "../lib/changed-files.mjs";
 import { resolveViewerPaths, getMissingViewerArtifacts } from "../lib/viewer-runtime.mjs";
 import { writeRemoteGenerationSnapshot } from "../lib/remote-dashboard-snapshot.mjs";
 import { createDashboardLifecycle } from "../lib/dashboard-lifecycle.mjs";
+import { paginateText } from "../lib/output-pagination.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DASHBOARD_TIMEOUT_MS = 15_000;
@@ -73,8 +74,8 @@ function resolveProjectRoot(projectPath) {
   return fs.realpathSync(resolved);
 }
 
-function textResult(text) {
-  return { content: [{ type: "text", text }] };
+function textResult(text, page = {}) {
+  return { content: [{ type: "text", text: paginateText(text, page).text }] };
 }
 
 function errorResult(message) {
@@ -208,6 +209,11 @@ const projectPathParam = z
     "Project directory. Defaults to DEVIN_PROJECT_DIR or the server's working directory.",
   );
 
+const outputPageParams = {
+  cursor: z.number().int().min(0).optional().describe("Unicode code-point offset for the next text page."),
+  pageBytes: z.number().int().min(1024).max(48 * 1024).optional().describe("Maximum response size in UTF-8 bytes (default 49152)."),
+};
+
 server.registerTool(
   "understand_status",
   {
@@ -268,25 +274,22 @@ server.registerTool(
         .string()
         .min(1)
         .describe("What to look for, e.g. 'authentication flow' or 'database schema'."),
-      limit: z
-        .number()
-        .int()
-        .min(1)
-        .max(50)
-        .optional()
-        .describe("Max seed nodes to match before 1-hop expansion (default 15)."),
+      limit: z.number().int().min(1).max(50).optional().describe("Max seed nodes to match before 1-hop expansion (default 15)."),
+      maxNodes: z.number().int().min(1).max(250).optional().describe("Maximum total context nodes after neighbour expansion (default 100)."),
+      maxEdges: z.number().int().min(1).max(1000).optional().describe("Maximum relationships included in context (default 250)."),
+      ...outputPageParams,
     }),
     annotations: { readOnlyHint: true },
   },
-  async ({ projectPath, query, limit }) => {
+  async ({ projectPath, query, limit, maxNodes, maxEdges, cursor, pageBytes }) => {
     try {
       const root = resolveProjectRoot(projectPath);
       const { graph, error } = requireGraph(root);
       if (error) return error;
 
-      const context = buildChatContext(graph, query, limit);
+      const context = buildChatContext(graph, query, limit, maxNodes, maxEdges);
       const warning = await stalenessWarning(root, graph);
-      return textResult(warning + formatContextForPrompt(context));
+      return textResult(warning + formatContextForPrompt(context), { offset: cursor, pageBytes });
     } catch (err) {
       return errorResult(err.message);
     }
@@ -303,22 +306,22 @@ server.registerTool(
       "children, connections, and relationships from the knowledge graph.",
     inputSchema: z.object({
       projectPath: projectPathParam,
-      path: z
-        .string()
-        .min(1)
-        .describe("Project-relative file path, optionally suffixed with :functionName."),
+      path: z.string().min(1).describe("Project-relative file path, optionally suffixed with :functionName."),
+      maxNodes: z.number().int().min(1).max(250).optional().describe("Maximum related nodes (default 100)."),
+      maxEdges: z.number().int().min(1).max(1000).optional().describe("Maximum relationships (default 250)."),
+      ...outputPageParams,
     }),
     annotations: { readOnlyHint: true },
   },
-  async ({ projectPath, path: target }) => {
+  async ({ projectPath, path: target, maxNodes, maxEdges, cursor, pageBytes }) => {
     try {
       const root = resolveProjectRoot(projectPath);
       const { graph, error } = requireGraph(root);
       if (error) return error;
 
-      const context = buildExplainContext(graph, target);
+      const context = buildExplainContext(graph, target, maxNodes, maxEdges);
       const warning = await stalenessWarning(root, graph);
-      return textResult(warning + formatExplainPrompt(context));
+      return textResult(warning + formatExplainPrompt(context), { offset: cursor, pageBytes });
     } catch (err) {
       return errorResult(err.message);
     }
@@ -340,14 +343,15 @@ server.registerTool(
         .boolean()
         .optional()
         .describe("Analyze staged changes only (default: working tree + staged + untracked)."),
-      base: z
-        .string()
-        .optional()
-        .describe("Git ref to compare against HEAD, e.g. 'main' or 'HEAD~3'."),
+      base: z.string().optional().describe("Git ref to compare against HEAD, e.g. 'main' or 'HEAD~3'."),
+      maxNodes: z.number().int().min(1).max(500).optional().describe("Maximum changed and affected nodes (default 200 per group)."),
+      maxEdges: z.number().int().min(1).max(2000).optional().describe("Maximum impacted relationships (default 400)."),
+      maxFiles: z.number().int().min(1).max(1000).optional().describe("Maximum changed files processed (default 200)."),
+      ...outputPageParams,
     }),
     annotations: { readOnlyHint: true },
   },
-  async ({ projectPath, staged, base }) => {
+  async ({ projectPath, staged, base, maxNodes, maxEdges, maxFiles, cursor, pageBytes }) => {
     try {
       const root = resolveProjectRoot(projectPath);
       const { graph, error } = requireGraph(root);
@@ -370,9 +374,9 @@ server.registerTool(
         return textResult(`No changed files found ${scope} for this project.`);
       }
 
-      const context = buildDiffContext(graph, files);
+      const context = buildDiffContext(graph, files, maxNodes, maxEdges, maxFiles);
       const warning = await stalenessWarning(root, graph);
-      return textResult(warning + formatDiffAnalysis(context));
+      return textResult(warning + formatDiffAnalysis(context), { offset: cursor, pageBytes });
     } catch (err) {
       return errorResult(err.message);
     }
@@ -387,17 +391,17 @@ server.registerTool(
       "Generate a standalone markdown onboarding guide from the knowledge graph: " +
       "project overview, architectural layers, key concepts, guided tour, file map, " +
       "and complexity hotspots.",
-    inputSchema: z.object({ projectPath: projectPathParam }),
+    inputSchema: z.object({ projectPath: projectPathParam, maxItems: z.number().int().min(1).max(500).optional().describe("Maximum entries per onboarding section (default 100)."), ...outputPageParams }),
     annotations: { readOnlyHint: true },
   },
-  async ({ projectPath }) => {
+  async ({ projectPath, maxItems, cursor, pageBytes }) => {
     try {
       const root = resolveProjectRoot(projectPath);
       const { graph, error } = requireGraph(root);
       if (error) return error;
 
       const warning = await stalenessWarning(root, graph);
-      return textResult(warning + buildOnboardingGuide(graph));
+      return textResult(warning + buildOnboardingGuide(graph, maxItems), { offset: cursor, pageBytes });
     } catch (err) {
       return errorResult(err.message);
     }
@@ -467,20 +471,23 @@ server.registerTool(
     description:
       "List immutable graph generations for a project, including commit provenance, " +
       "analyzer version, timestamps, and the generation currently referenced by latest.",
-    inputSchema: z.object({ projectPath: projectPathParam }),
+    inputSchema: z.object({ projectPath: projectPathParam, offset: z.number().int().min(0).optional().describe("Generation offset (default 0)."), limit: z.number().int().min(1).max(100).optional().describe("Generations per page (default 25)."), ...outputPageParams }),
     annotations: { readOnlyHint: true },
   },
-  async ({ projectPath }) => {
+  async ({ projectPath, offset, limit, cursor, pageBytes }) => {
     try {
       const root = resolveProjectRoot(projectPath);
-      const generations = listGenerations(root);
+      const page = listGenerationManifestPage(root, { offset, limit });
       const latest = loadLatestGeneration(root)?.manifest.generationId;
-      if (generations.length === 0) return textResult("No graph generations have been recorded for this project.");
+      if (page.total === 0) return textResult("No graph generations have been recorded for this project.");
 
       return textResult([
         "# Understand Anything graph history",
         "",
-        ...generations.map((item) => [
+        `Showing generations ${page.offset + 1}-${page.offset + page.items.length} of ${page.total}.`,
+        ...(page.nextOffset === null ? [] : [`Next generation page: call understand_history with offset=${page.nextOffset} and limit=${page.limit}.`]),
+        "",
+        ...page.items.map((item) => [
           `## ${item.generationId}${item.generationId === latest ? " (latest)" : ""}`,
           `- Repository: ${item.repository}`,
           `- Ref: ${item.requestedRef}`,
@@ -489,7 +496,7 @@ server.registerTool(
           `- Analyzer: ${item.analyzerVersion} (${item.analyzerCommitSha?.slice(0, 7) ?? "legacy"}); schema: ${item.schemaVersion}`,
           `- Graph: ${item.nodeCount} nodes, ${item.edgeCount} edges`,
         ].join("\n")),
-      ].join("\n\n"));
+      ].join("\n\n"), { offset: cursor, pageBytes });
     } catch (err) {
       return errorResult(err.message);
     }

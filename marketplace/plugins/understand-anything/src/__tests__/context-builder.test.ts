@@ -231,4 +231,14 @@ describe("formatContextForPrompt", () => {
     expect(formatted).toContain("complex");
     expect(formatted).toContain("class");
   });
+  it("caps one-hop nodes and relationships and reports truncation", () => {
+    const extraNodes = Array.from({ length: 8 }, (_, index) => makeNode({ id: `extra-${index}`, name: `Extra${index}` }));
+    const extraEdges = extraNodes.map((node) => ({ source: "auth-ctrl", target: node.id, type: "calls" as const, direction: "forward" as const, weight: 1 }));
+    const graph = { ...sampleGraph, nodes: [...sampleGraph.nodes, ...extraNodes], edges: [...sampleGraph.edges, ...extraEdges] };
+    const ctx = buildChatContext(graph, "AuthenticationController", 1, 2, 1);
+    expect(ctx.relevantNodes.length).toBeLessThanOrEqual(2);
+    expect(ctx.relevantEdges.length).toBeLessThanOrEqual(1);
+    expect(ctx.truncatedNodes || ctx.truncatedEdges).toBe(true);
+    expect(formatContextForPrompt(ctx)).toContain("Context limits");
+  });
 });

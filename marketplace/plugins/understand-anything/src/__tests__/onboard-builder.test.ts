@@ -84,4 +84,9 @@ describe("onboard-builder", () => {
     const guide = buildOnboardingGuide(noTour);
     expect(guide).toContain("# test-project");
   });
+  it("caps large sections and reports omitted items", () => {
+    const guide = buildOnboardingGuide(sampleGraph, 1);
+    expect(guide).toContain("Output limits");
+    expect(guide).toContain("Omitted entries");
+  });
 });

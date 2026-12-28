@@ -138,6 +138,7 @@ export {
   loadLatestGeneration,
   loadGeneration,
   listGenerations,
+  listGenerationManifestPage,
   compareGenerations,
   pruneGenerations,
   writeGenerationIndex,

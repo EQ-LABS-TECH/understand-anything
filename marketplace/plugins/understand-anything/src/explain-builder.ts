@@ -13,6 +13,8 @@ export interface ExplainContext {
   connectedNodes: GraphNode[];
   relevantEdges: GraphEdge[];
   layers: Layer[];
+  truncatedNodes: boolean;
+  truncatedEdges: boolean;
 }
 
 /**
@@ -22,6 +24,8 @@ export interface ExplainContext {
 export function buildExplainContext(
   graph: KnowledgeGraph,
   path: string,
+  maxNodes = 100,
+  maxEdges = 250,
 ): ExplainContext {
   const { nodes, edges, layers } = graph;
 
@@ -52,18 +56,16 @@ export function buildExplainContext(
       connectedNodes: [],
       relevantEdges: [],
       layers: [],
+      truncatedNodes: false,
+      truncatedEdges: false,
     };
   }
 
   // Find child nodes (contained by this node via "contains" edges)
-  const childNodes = nodes.filter((n) =>
-    edges.some(
-      (e) =>
-        e.source === targetNode!.id &&
-        e.target === n.id &&
-        e.type === "contains",
-    ),
-  );
+  const childIds = new Set(edges.filter((edge) => edge.source === targetNode!.id && edge.type === "contains").map((edge) => edge.target));
+  const allChildNodes = nodes.filter((node) => childIds.has(node.id));
+  const childNodes = allChildNodes.slice(0, maxNodes);
+  let truncatedNodes = allChildNodes.length > childNodes.length;
 
   const allRelatedIds = new Set([
     targetNode.id,
@@ -73,19 +75,17 @@ export function buildExplainContext(
   // Find connected nodes (1-hop neighbors, excluding children and self)
   const connectedIds = new Set<string>();
   const relevantEdges: GraphEdge[] = [];
-
+  let truncatedEdges = false;
+  const remainingNodes = Math.max(0, maxNodes - childNodes.length);
   for (const edge of edges) {
-    if (allRelatedIds.has(edge.source) || allRelatedIds.has(edge.target)) {
-      relevantEdges.push(edge);
-      if (allRelatedIds.has(edge.source) && !allRelatedIds.has(edge.target)) {
-        connectedIds.add(edge.target);
-      }
-      if (allRelatedIds.has(edge.target) && !allRelatedIds.has(edge.source)) {
-        connectedIds.add(edge.source);
-      }
-    }
+    if (!allRelatedIds.has(edge.source) && !allRelatedIds.has(edge.target)) continue;
+    if (relevantEdges.length < maxEdges) relevantEdges.push(edge);
+    else truncatedEdges = true;
+    const neighbour = allRelatedIds.has(edge.source) ? edge.target : edge.source;
+    if (allRelatedIds.has(neighbour) || connectedIds.has(neighbour)) continue;
+    if (connectedIds.size < remainingNodes) connectedIds.add(neighbour);
+    else truncatedNodes = true;
   }
-
   const connectedNodes = nodes.filter((n) => connectedIds.has(n.id));
 
   const matchedLayers = layers.filter((layer) =>
@@ -100,6 +100,8 @@ export function buildExplainContext(
     connectedNodes,
     relevantEdges,
     layers: matchedLayers,
+    truncatedNodes,
+    truncatedEdges,
   };
 }
 
@@ -186,6 +188,13 @@ export function formatExplainPrompt(ctx: ExplainContext): string {
     lines.push("");
   }
 
+  if (ctx.truncatedNodes || ctx.truncatedEdges) {
+    lines.push("## Context limits");
+    if (ctx.truncatedNodes) lines.push("- Related-node limit reached.");
+    if (ctx.truncatedEdges) lines.push("- Relationship limit reached.");
+    lines.push("Narrow the target or raise maxNodes/maxEdges to inspect more context.");
+    lines.push("");
+  }
   lines.push("## Instructions");
   lines.push("Provide a thorough explanation of this component:");
   lines.push("1. What it does and why it exists in the project");

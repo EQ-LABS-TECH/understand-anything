@@ -97,4 +97,12 @@ describe("explain-builder", () => {
       expect(prompt).toContain("not found");
     });
   });
+    it("caps related nodes and edges and reports truncation", () => {
+      const ctx = buildExplainContext(sampleGraph, "src/auth.ts", 1, 1);
+      expect(ctx.childNodes.length + ctx.connectedNodes.length).toBeLessThanOrEqual(1);
+      expect(ctx.relevantEdges.length).toBeLessThanOrEqual(1);
+      expect(ctx.truncatedNodes || ctx.truncatedEdges).toBe(true);
+      expect(formatExplainPrompt(ctx)).toContain("Context limits");
+    });
+  });
 });
