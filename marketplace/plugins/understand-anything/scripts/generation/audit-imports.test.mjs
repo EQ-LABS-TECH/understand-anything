@@ -170,7 +170,7 @@ describe("import audit fixtures", () => {
 
       const config = loadTsConfig(source, root);
       expect(config.configPath).toBe(join(root, "jsconfig.json"));
-      expect(config.options.baseUrl).toBe(root);
+      expect(resolve(config.options.baseUrl)).toBe(root);
       expect(config.options.paths["@/*"]).toEqual(["src/*"]);
       expect(config.options.allowJs).toBe(true);
     } finally {
