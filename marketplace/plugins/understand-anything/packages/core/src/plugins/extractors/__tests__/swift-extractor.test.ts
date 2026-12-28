@@ -99,6 +99,13 @@ describe("SwiftExtractor", () => {
       );
     });
 
+    it("extracts parameters with the sending modifier", () => {
+      withAnalysis(`func transfer(_ value: sending String) {}\\n`, (result) => {
+        expect(result.functions[0].name).toBe("transfer");
+        expect(result.functions[0].params).toEqual(["value"]);
+      });
+    });
+
     it("uses local parameter names instead of external labels", () => {
       withAnalysis(`func update(_ value: Int = 0, forKey key: String) {}\n`, (result) => {
         expect(result.functions[0].params).toEqual(["value", "key"]);
@@ -198,6 +205,13 @@ extension User: Codable where ID == String {
       withAnalysis(`extension String { var trimmed: String { self.trimmingCharacters(in: .whitespaces) } }\n`, (result) => {
         expect(result.classes[0].name).toBe("extension String");
         expect(result.classes[0].properties).toContain("trimmed");
+      });
+    });
+
+    it("extracts actor properties with nonisolated unsafe modifiers", () => {
+      withAnalysis(`actor Cache { nonisolated(unsafe) var shared = 0 }\\n`, (result) => {
+        expect(result.classes[0].name).toBe("Cache");
+        expect(result.classes[0].properties).toContain("shared");
       });
     });
 
@@ -359,6 +373,18 @@ extension User: Codable where ID == String {
   });
 
   describe("extractCallGraph", () => {
+    it("extracts calls nested in unsafe expressions", () => {
+      withCalls(`func read() { unsafe perform() }\\n`, (calls) => {
+        expect(calls).toContainEqual({ caller: "read", callee: "perform", lineNumber: 1 });
+      });
+    });
+
+    it("extracts generic function calls without type arguments in the callee name", () => {
+      withCalls(`func run() { identity<Int>(1) }\\n`, (calls) => {
+        expect(calls).toContainEqual({ caller: "run", callee: "identity", lineNumber: 1 });
+      });
+    });
+
     it("attributes a bare call to its enclosing function", () => {
       withCalls(`func helper() {}\nfunc caller() { helper() }\n`, (calls) => {
         expect(calls).toContainEqual({ caller: "caller", callee: "helper", lineNumber: 2 });

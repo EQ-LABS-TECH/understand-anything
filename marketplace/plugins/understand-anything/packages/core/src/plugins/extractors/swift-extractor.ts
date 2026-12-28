@@ -714,7 +714,10 @@ export class SwiftExtractor implements LanguageExtractor {
 
   private extractConstructedType(node: TreeSitterNode): string | null {
     const constructedType = findChild(node, "constructed_type") ?? node.childForFieldName("type");
-    if (constructedType) return normalizeWhitespace(constructedType.text);
+    if (constructedType) {
+      const normalized = normalizeWhitespace(constructedType.text);
+      return normalized.replace(/<.*>$/, "").trim();
+    }
 
     const identifier = findFirstIdentifier(node);
     return identifier?.text ?? null;
