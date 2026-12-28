@@ -1,35 +1,53 @@
-# WebAssembly de tree-sitter-swift (incluido en el repositorio)
+# WebAssembly de tree-sitter-swift
 
-Este directorio distribuye un archivo tree-sitter-swift.wasm precompilado porque el paquete npm `tree-sitter-swift@0.7.1` publica binarios nativos .node y código C, pero no un artefacto WASM.
+Este paquete distribuye el artefacto WebAssembly oficial de la gramática Swift. Se conserva dentro del workspace porque Core lo carga mediante `web-tree-sitter` y necesita una gramática compatible con el runtime publicado por el proyecto.
 
-## Motivo de incluir el binario
+## Procedencia del artefacto
 
-El analizador Core carga gramáticas mediante ``web-tree-sitter@0.27.3``, que espera módulos WASM modernos con dylink.0. Incluir la gramática Swift mantiene coherente la carga en tiempo de ejecución con el paquete de gramática Dart del workspace y evita depender de un bundle externo que incluya muchas gramáticas no relacionadas.
+- Proyecto upstream: [alex-pinkus/tree-sitter-swift](https://github.com/alex-pinkus/tree-sitter-swift).
+- Release: [release-0.7.6](https://github.com/alex-pinkus/tree-sitter-swift/releases/tag/release-0.7.6).
+- Commit exacto de la gramática: `f6f054343c4fcac573bf9a10af980ca62a9e393c`, registrado en `.swift-grammar-pin`.
+- Artefacto oficial: [tree-sitter-swift.wasm](https://github.com/alex-pinkus/tree-sitter-swift/releases/download/release-0.7.6/tree-sitter-swift.wasm).
+- SHA-256 del artefacto: `1e80e378d38e24240e2c343b3b86d14b784c5942ecff7e1ce5c9ebea07845c01`.
+- Licencia upstream: MIT.
+
+El binario versionado corresponde al artefacto de la release, no a una compilación obtenida de un paquete npm de terceros.
 
 ## Reconstrucción
 
-~~~bash
-git clone https://github.com/alex-pinkus/tree-sitter-swift.git /tmp/tree-sitter-swift
-cd /tmp/tree-sitter-swift
-git checkout d42e9bb24646c4dbf1f5ec476a35b96d817da448
-npx -y tree-sitter-cli@0.26.9 build --wasm --output tree-sitter-swift.wasm .
-cp tree-sitter-swift.wasm {PLUGIN_ROOT}/packages/tree-sitter-swift-wasm/
-~~~
+La release upstream fija `tree-sitter-cli@0.26.9`, genera la gramática con ABI 14 y construye el WASM. Desde un checkout limpio del commit fijado:
 
-Verifica el binario resultante:
+```powershell
+git clone https://github.com/alex-pinkus/tree-sitter-swift.git tree-sitter-swift
+Set-Location tree-sitter-swift
+git checkout f6f054343c4fcac573bf9a10af980ca62a9e393c
 
-~~~bash
-node -e "const b=require('fs').readFileSync('tree-sitter-swift.wasm'); console.log(b.toString('latin1').includes('dylink.0'))"
-# Resultado esperado: true
-~~~
+npx --yes tree-sitter-cli@0.26.9 generate --abi 14
+npx --yes tree-sitter-cli@0.26.9 build --wasm --output tree-sitter-swift.wasm
+```
 
-## Procedencia
+La comprobación upstream utiliza `web-tree-sitter@0.26.9`. El workflow de publicación ejecuta `scripts/build-wasm.sh`, que instala ese runtime en un directorio temporal y llama a `scripts/check-wasm.js`:
 
-- Fuente de la gramática: alex-pinkus/tree-sitter-swift en el commit d42e9bb24646c4dbf1f5ec476a35b96d817da448, registrado en .swift-grammar-pin.
-- Fuente del artefacto actual: extraído de `@plurnk/plurnk-mimetypes-text-swift@0.2.3`, que incluye un tree-sitter-swift.wasm compatible con esta revisión de la gramática.
-- El artefacto versionado se verificó con el runtime `web-tree-sitter@0.27.3` de este repositorio y contiene la sección personalizada dylink.0.
-- Licencia: MIT, heredada de tree-sitter-swift.
+```powershell
+$runtimeDir = Join-Path $env:TEMP "tree-sitter-swift-runtime"
+npm install --prefix $runtimeDir --no-save web-tree-sitter@0.26.9
+node scripts/check-wasm.js $runtimeDir tree-sitter-swift.wasm
+```
 
-## Cuándo retirar este paquete
+La aplicación de este repositorio consume el artefacto con `web-tree-sitter@0.27.3`; esa combinación se validó por separado con Node `v26.15.1`. No se debe confundir la versión de runtime usada por el workflow upstream con la versión del runtime consumidor de Understand-Anything.
 
-Si tree-sitter-swift publica un paquete npm actualizado con un tree-sitter-swift.wasm compatible, este paquete del workspace puede eliminarse y @understand-anything/core podrá depender directamente del paquete de gramática upstream.
+## Verificación del artefacto distribuido
+
+En PowerShell:
+
+```powershell
+(Get-FileHash .\tree-sitter-swift.wasm -Algorithm SHA256).Hash.ToLowerInvariant()
+```
+
+El resultado esperado es:
+
+```text
+1e80e378d38e24240e2c343b3b86d14b784c5942ecff7e1ce5c9ebea07845c01
+```
+
+Cualquier actualización de la gramática debe cambiar conjuntamente el artefacto, el pin de procedencia y esta documentación. No se debe modificar la versión del paquete contenedor únicamente por actualizar el binario, salvo que cambie su contrato de distribución.

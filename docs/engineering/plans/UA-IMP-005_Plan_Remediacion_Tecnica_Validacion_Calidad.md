@@ -1038,3 +1038,21 @@ La enumeración Git sigue siendo autoritativa cuando termina correctamente, incl
 | Revisión QA | Pendiente |
 
 Esta remediación no modifica UA-VAL-005 ni declara cerrado ningún hallazgo original. La política de caché y la serialización JSON de claves se mantienen como contratos de implementación.
+
+### 6.41. Actualización de la gramática Swift WASM (#468)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-468 |
+| Hallazgo de origen | #468 — el paquete distribuía una gramática Swift basada en un commit upstream anterior y no reflejaba la release estable fijada para el parser. |
+| Prioridad original | Se conserva la prioridad registrada en UA-VAL-005; no se recalifica en este plan. |
+| Componente | `packages/tree-sitter-swift-wasm/tree-sitter-swift.wasm`, `.swift-grammar-pin`, `BUILD.md` y configuración Swift de Core. |
+| Causa raíz | El pin anterior `d42e9bb24646c4dbf1f5ec476a35b96d817da448` precedía a la release upstream `release-0.7.6`; la gramática anterior interpretaba incorrectamente sintaxis Swift reciente, incluida la expresión `unsafe`. La documentación describía una procedencia indirecta del binario y un procedimiento de reconstrucción que no correspondían a la release adoptada. |
+| Solución implementada | Sustituir el WASM por el artefacto oficial de `release-0.7.6`; fijar el commit upstream `f6f054343c4fcac573bf9a10af980ca62a9e393c`; documentar URL, SHA-256, licencia y procedimiento de reconstrucción upstream. No se modifica la versión del paquete contenedor. |
+| Criterios de aceptación | El pin coincide con el commit de la release; el WASM distribuido tiene SHA-256 `1e80e378d38e24240e2c343b3b86d14b784c5942ecff7e1ce5c9ebea07845c01`; la gramática carga y analiza fixtures Swift con `web-tree-sitter@0.27.3`; la suite de regresión Swift y las suites afectadas no presentan fallos. |
+| Pruebas | Con Node `v26.15.1` y `web-tree-sitter@0.27.3`, el WASM candidato cargó y analizó el fixture Swift. Suite focalizada Swift con el candidato: 47/47 aprobadas. Suite Core: 52 archivos, 1.168 aprobadas, 4 omitidas y 0 fallidas. Dashboard: 38 archivos, 322 aprobadas, 2 omitidas y 0 fallidas. Viewer: 15 aprobadas y 2 omitidas. MCP: 18 aprobadas. Suite global del plugin: 32 archivos aprobados, 2 omitidos; 693 pruebas aprobadas, 13 omitidas y 0 fallidas. Build de paquetes, TypeScript, Dashboard y Viewer correctos; `pnpm --dir marketplace/plugins/understand-anything run validate` terminó con código 0. Las pruebas integrales usaron un preload silencioso para dirigir la carga al WASM candidato antes de incorporarlo al paquete; la ejecución integrada sin preload queda pendiente. |
+| Evidencia | El commit `a87bccb7562e65b41bf2bf52aee901b290c69462` incorpora el binario. La lectura del archivo desde la rama remota confirmó 7.908.306 bytes y SHA-256 idéntico al esperado. El pin y `BUILD.md` quedan actualizados en el commit documental de este bloque. La release upstream declara MIT y fija `tree-sitter-cli@0.26.9` y `web-tree-sitter@0.26.9` para construir/comprobar el artefacto; la compatibilidad del consumidor se probó por separado con `web-tree-sitter@0.27.3`. |
+| Estado | Artefacto incorporado y hash remoto verificado; pruebas técnicas ejecutadas contra el binario candidato. Pendientes la validación integrada sin preload, revisión independiente de QA y CI autorizada. No se declara validada ni cerrada la remediación. |
+| Revisión QA | Pendiente |
+
+Los tests omitidos se registran como omitidos, no como aprobados. Los warnings de Vite/Rolldown observados en la validación no bloquearon build ni pruebas y no se consideran fallos de esta remediación. UA-VAL-005 permanece intacto.
