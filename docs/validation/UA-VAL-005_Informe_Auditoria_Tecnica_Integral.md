@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.934.0
+version: 1.935.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -242,13 +242,11 @@ El estado global `in-progress` se mantiene porque el informe también registra r
 
 ## 8. Hallazgos
 
-**Estado de remediación (seguimiento; no modifica el diagnóstico):**
+**Estado de remediación (seguimiento de desarrollo):**
 
-- `[PENDIENTE]`: hallazgo sin remediación iniciada o sin evidencia suficiente de avance.
-- `[EN IMPLEMENTACIÓN]`: corrección en desarrollo; el seguimiento y los criterios están registrados en UA-IMP-005.
-- `[EN VALIDACIÓN]`: implementación incorporada; se ejecutan o están pendientes las validaciones locales, CI o QA indicadas en UA-IMP-005.
-- `[CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]`: pruebas locales completadas; no equivale a cierre por QA independiente.
-- `[MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]`: existe mitigación técnica, pero persisten dependencias o evidencia histórica/legal pendiente.
+- `[PENDIENTE]`: remediación no iniciada, no implementada o disposición técnica todavía no resuelta.
+- `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`: cambios incorporados; faltan pruebas de desarrollo, cobertura de criterios o validaciones técnicas pendientes.
+- `[CORREGIDO]`: remediación implementada y validada mediante pruebas de desarrollo. No implica que CI o QA se hayan ejecutado.
 
 
 > **Fuente única del inventario:** los hallazgos numerados y su evidencia detallada se mantienen en esta sección. La sección 4 ofrece la evaluación consolidada por dominio; la sección 5 prioriza remediaciones; las secciones 6 y 7 describen el plan de validación y sus límites. Estas secciones no son un segundo registro ni renumeran los hallazgos. Si una síntesis contradice la evidencia del tip auditado, prevalece el hallazgo individual, que debe actualizarse con el SHA correspondiente.
@@ -383,7 +381,7 @@ La suite `domain-persistence.test.ts` cubre el guardado y lectura de un grafo v�
 5. Confirmar si el contrato de dominio requiere reglas adicionales a `KnowledgeGraphSchema`; no asumir que la validación genérica sustituye reglas de dominio específicas.
 6. Evaluar si `saveMeta()`, `saveFingerprints()` y `saveConfig()` requieren garantías equivalentes; la escritura inicial de fingerprints se analiza por separado en el hallazgo #15.
 
-### 6. Aislamiento de sidecars entre proyectos en Dashboard [PENDIENTE]
+### 6. Aislamiento de sidecars entre proyectos en Dashboard [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `6f15f6961901a854eae30f766189d3400fafb0b5`. El alcance de este hallazgo es el servidor de desarrollo Vite; el Viewer empaquetado usa un único `graphDir` y no aplica ese fallback entre raíces.
 
@@ -402,7 +400,7 @@ El endpoint `/code-lessons.json` ya evita este problema: resuelve el archivo exc
 3. Añadir pruebas con dos proyectos y sidecars distintos para cada endpoint.
 4. Verificar que la ausencia de un sidecar en el proyecto seleccionado produzca el resultado opcional/404/default correspondiente, nunca contenido del proyecto alternativo.
 
-### 7. Permisos y fijación de acciones en GitHub Actions [PENDIENTE]
+### 7. Permisos y fijación de acciones en GitHub Actions [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5f6fd43e885e57fa86079ac600273257ef752f47`.
 
@@ -429,7 +427,7 @@ Los workflows examinados referencian acciones mediante tags como `actions/checko
 4. Fijar las acciones de terceros a SHA completo y conservar el tag/versión en un comentario para mantenimiento.
 5. Revisar que los jobs que procesan eventos externos no reciban secretos ni permisos que no necesiten.
 
-### 8. Requisitos Node.js y coherencia documental entre manifiestos y documentación [PENDIENTE]
+### 8. Requisitos Node.js y coherencia documental entre manifiestos y documentación [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión original:** rama `qa/close-ai-provider-quota-campaign`, tip `965c441b9bd767bdc6dd24805468b59679badf82`.
 
@@ -486,7 +484,7 @@ Las pruebas de `packages/viewer/tests/test_viewer.test.mjs` cubren allowlist, tr
 
 **Referencias:** `packages/dashboard/vite.config.ts`, `readSourceFile()`, allowlist de `graphFilePathSet()` y lectura del archivo; `packages/viewer/bin/viewer.mjs`, `readSourceFile()`, `graphFilePathSet()` y lectura del archivo; `packages/viewer/tests/test_viewer.test.mjs`, pruebas actuales de allowlist y traversal sin escenario de enlace simbólico.
 
-### 10. Preservación incompleta de restricciones de revisión [PENDIENTE]
+### 10. Preservación incompleta de restricciones de revisión [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `fef040f83054adf80296ff007ccab617ed69061a`.
 
@@ -510,7 +508,7 @@ Si una rama tiene aplicaciones autorizadas para descartar revisiones, el `PUT` p
 3. Verificar que el payload enviado a GitHub conserva todas las propiedades existentes no relacionadas con `lock_branch`.
 4. Revisar también los demás campos del objeto de protección contra el esquema de la API antes de actualizar.
 
-### 11. Consumo elevado de la cuota REST en consultas remotas [PENDIENTE]
+### 11. Consumo elevado de la cuota REST en consultas remotas [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `626416a2b50b5e40ec9731e7a24ded7fd0c15876`.
 
@@ -536,7 +534,7 @@ Los errores HTTP se convierten en errores genéricos de lectura/listado. No se o
 5. Leer y respetar `x-ratelimit-remaining`, `x-ratelimit-reset` y `retry-after`; no reintentar inmediatamente ante 403/429.
 6. Documentar el uso opcional de `UA_GRAPH_READ_TOKEN` para consumidores públicos con uso frecuente, sin convertirlo en requisito para repositorios públicos.
 
-### 12. Las comparaciones de grafos colapsan identidades por claves concatenadas con delimitadores [PENDIENTE]
+### 12. Las comparaciones de grafos colapsan identidades por claves concatenadas con delimitadores [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/core/src/generations/index.ts`, `compareGenerations()`; `packages/core/src/generations/remote.ts`, `comparePublishedGenerations()`; `scripts/compare-knowledge-graphs.mjs`, `nodeKey()` y `edgeKey()`; `packages/viewer/bin/viewer.mjs`, `compareGenerationGraphs()`.
 
@@ -560,7 +558,7 @@ Las pruebas de generaciones no incluyen aristas paralelas con metadatos diferent
 
 **Referencias de implementación:** `packages/core/src/generations/index.ts` y `remote.ts`, mapas de aristas en `compareGenerations()`/`comparePublishedGenerations()`; `scripts/compare-knowledge-graphs.mjs`, `nodeKey()` y `edgeKey()`; `packages/viewer/bin/viewer.mjs`, `compareGenerationGraphs()`; `packages/core/src/schema.ts`, `GraphEdgeSchema`; `infrastructure/qa/graph-comparison.test.mjs` y `packages/viewer/tests/test_viewer.test.mjs`, sin casos de colisión por separadores ni aristas paralelas. No se ejecutaron pruebas durante esta auditoría.
 
-### 13. El validador no exige unicidad ni contenido de IDs de nodos [PENDIENTE]
+### 13. El validador no exige unicidad ni contenido de IDs de nodos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `20850a676a0d6ce9a965ca75dca44dbf186d10a5`.
 
@@ -579,7 +577,7 @@ Los consumidores que indexan nodos por ID o construyen mapas pueden sobrescribir
 3. Añadir pruebas con IDs vacíos, duplicados y contenido diferente, además de referencias y capas que apunten a esos IDs.
 4. Verificar el comportamiento en persistencia, carga, comparación de generaciones y consumidores MCP/Viewer.
 
-### 14. Colisiones de IDs en tokens Figma [PENDIENTE]
+### 14. Colisiones de IDs en tokens Figma [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `f7b29116ffd8ff25d8a8921364cce1e4a3544f18`.
 
@@ -671,7 +669,7 @@ Las pruebas MCP identificadas para snapshots remotos verifican serialización y 
 4. Añadir pruebas con dos invocaciones concurrentes para la misma generación y para la misma sesión local.
 5. Verificar que sólo se crea un proceso Viewer por clave, que todas las llamadas reciben la misma URL y que todos los directorios temporales se eliminan al cerrar o fallar la sesión.
 
-### 18. Los procesos Viewer que fallan al arrancar permanecen retenidos en el registro de sesiones [CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]
+### 18. Los procesos Viewer que fallan al arrancar permanecen retenidos en el registro de sesiones [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `67df17b652b6c76ae1a113372fc4fe8da078ac78`.
 
@@ -692,7 +690,7 @@ No se ha reproducido el escenario ni se ha ejecutado una prueba que fuerce un er
 3. Añadir una prueba que simule un error de creación de `spawn()`, compruebe el rechazo de `startDashboard()` y verifique que el proceso deja de estar registrado.
 4. Añadir una prueba de regresión que confirme que los procesos Viewer iniciados siguen eliminándose del conjunto al cerrar normalmente.
 
-### 19. El cierre por señales omite el cierre ordenado del servidor MCP y del transporte stdio [CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]
+### 19. El cierre por señales omite el cierre ordenado del servidor MCP y del transporte stdio [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c465e5b4cc496dc98c7427f8e81a84edc5d687fb`.
 
@@ -716,7 +714,7 @@ El handler global de `process.on("exit")` intenta terminar los Viewer y eliminar
 
 **Referencia del SDK:** [Serve over stdio — MCP TypeScript SDK v2](https://ts.sdk.modelcontextprotocol.io/v2/serving/stdio).
 
-### 20. Los errores fuera de banda del transporte MCP se descartan sin diagnóstico [CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]
+### 20. Los errores fuera de banda del transporte MCP se descartan sin diagnóstico [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `ea0a3cae763a9800014ccd95137b2d26016ced39`.
 
@@ -795,7 +793,7 @@ Las pruebas de `startFreshnessRefresh()` verifican que se aborta la señal del c
 
 **Referencias de implementación:** `packages/dashboard/src/freshness.ts`, `packages/dashboard/vite.config.ts`, `packages/viewer/bin/viewer.mjs` y `packages/core/src/staleness.ts`.
 
-### 23. El visor Markdown carga imágenes externas automáticamente [PENDIENTE]
+### 23. El visor Markdown carga imágenes externas automáticamente [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `798a78c6f35fdfbe6e2d80ec56a3999fcafde8b8`.
 
@@ -820,7 +818,7 @@ No se identificó una prueba específica de `CodeViewer` que compruebe que imág
 
 **Referencias de implementación:** `packages/dashboard/src/components/CodeViewer.tsx`, funciones `MarkdownView` y `LessonMarkdown`; `packages/dashboard/package.json` (dependencias `react-markdown` y `remark-gfm`).
 
-### 24. Los endpoints protegidos no impiden el almacenamiento en caché HTTP de los datos del proyecto [PENDIENTE]
+### 24. Los endpoints protegidos no impiden el almacenamiento en caché HTTP de los datos del proyecto [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e0b2629649432e63192a14281d181e2bfd8a624b`.
 
@@ -1002,7 +1000,7 @@ Las pruebas de `components/__tests__/SearchBar.test.ts` verifican que el resulta
 
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje global de `SearchBar` y selección de vistas; `packages/dashboard/src/components/SearchBar.tsx`, fuentes de nodos y `handleResultClick()`; `packages/dashboard/src/store.ts`, acciones `setGraph()`, `navigateToNodeInLayer()` y `setViewMode()`; `packages/dashboard/src/components/DomainGraphView.tsx`, construcción del grafo de dominio; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
 
-### 32. El historial de navegación mezcla nodos de los grafos estructural y de dominio [PENDIENTE]
+### 32. El historial de navegación mezcla nodos de los grafos estructural y de dominio [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `800abe61d1cd81e599faafa53963835a27a00062`.
 
@@ -2352,7 +2350,7 @@ La prueba `scripts/release/run-command.test.mjs` verifica expresamente que `allo
 **Referencias de implementación:** `scripts/release/stage-packages.mjs`, comprobación de `npm view` dentro del bucle de empaquetado; `scripts/release/run-command.mjs`, tratamiento de `allowFailure`; `scripts/release/run-command.test.mjs`, prueba de stdout vacío con código de salida fallido sin propagación del estado.
 
 
-### 94. El escáner de dominio no respeta patrones glob recursivos de .gitignore [PENDIENTE]
+### 94. El escáner de dominio no respeta patrones glob recursivos de .gitignore [CORREGIDO]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, funciones `parse_gitignore()` e `is_ignored()`.
 
@@ -2416,7 +2414,7 @@ El código documenta expresamente la resolución de alias por configuración má
 **Referencias de implementación:** `skills/understand/extract-import-map.mjs`, `parseTsConfigText()`, `loadTsConfigs()`, `findNearestConfigDir()` y `resolveTsJsImport()`; documentación de TypeScript sobre `tsconfig.json` y la propiedad `extends`.
 
 
-### 97. La extracción de metadatos del proyecto sigue enlaces simbólicos fuera de la raíz [PENDIENTE]
+### 97. La extracción de metadatos del proyecto sigue enlaces simbólicos fuera de la raíz [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `extract_metadata()`.
 
@@ -2436,7 +2434,7 @@ La protección de symlinks implementada en `scan_file_tree()` no se reutiliza en
 4. Añadir pruebas con README y manifiestos enlazados a archivos externos, comprobando que no se lee ni se incorpora su contenido.
 
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `METADATA_FILES`, `extract_metadata()`, `filepath.exists()`, `filepath.read_text()` y `scan_file_tree()`; `skills/understand-domain/SKILL.md`, entrega de `domain-context.json` al agente `domain-analyzer`. No se ejecutaron pruebas durante esta auditoría.
-### 98. El parser de bases de conocimiento lee artículos Markdown enlazados fuera de la wiki [PENDIENTE]
+### 98. El parser de bases de conocimiento lee artículos Markdown enlazados fuera de la wiki [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, funciones `detect_format()` y `parse_wiki()`.
 
@@ -2457,7 +2455,7 @@ No se identificó una prueba de `parse-knowledge-base.py` que cubra artículos o
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, `detect_format()`, `parse_wiki()`, bucles `wiki_root.rglob("*.md")` y `raw_root.rglob("*")`; `tests/skill/knowledge/test_parse_knowledge_base.py`, cobertura actual sin escenarios de symlink.
 
 
-### 99. La desinstalación no elimina enlaces de carpeta rotos cuando el checkout ya no existe [PENDIENTE]
+### 99. La desinstalación no elimina enlaces de carpeta rotos cuando el checkout ya no existe [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `install.sh`, funciones `unlink_skills()` y `remove_managed_link()`.
 
@@ -2480,7 +2478,7 @@ La prueba `infrastructure/test-harness/install/platform-table-consistency.test.m
 **Referencias de implementación:** `install.sh`, `unlink_skills()`, rama `folder`, `remove_managed_link()`, `is_managed_plugin_target()` y fallback existente para `per-skill`; `infrastructure/test-harness/install/platform-table-consistency.test.mjs`, cobertura actual sin caso de desinstalación.
 
 
-### 100. El análisis de dominio omite las exclusiones configuradas en .understandignore [PENDIENTE]
+### 100. El análisis de dominio omite las exclusiones configuradas en .understandignore [CORREGIDO]
 
 **Archivos:** `skills/understand-domain/extract-domain-context.py`, función `scan_file_tree()`; `skills/understand-domain/SKILL.md`, Fase 2.
 
@@ -2501,7 +2499,7 @@ La documentación de `understand-domain` solo menciona que el árbol respeta `.g
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()`, `scan_file_tree()` y `extract_file_signatures()`; `skills/understand-domain/SKILL.md`, Fase 2; `skills/understand/SKILL.md`, Fase 0.6; `packages/core/src/ignore-filter.ts`, motor de exclusiones utilizado por el análisis principal.
 
 
-### 101. La preparación de la demo acepta o descarta silenciosamente assets opcionales inválidos [PENDIENTE]
+### 101. La preparación de la demo acepta o descarta silenciosamente assets opcionales inválidos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/scripts/prepare-demo-data.mjs`, funciones `readJson()` y `validateOptionalAssets()`.
 
@@ -2610,7 +2608,7 @@ Las pruebas revisadas de Core validan `mergeDesignGraph`, pero no se identificó
 **Referencias de implementación:** `skills/understand-figma/figma-merge.mjs`, escrituras finales con `writeFileSync()`; `skills/understand-figma/figma-scan.mjs`, `refreshThumbnailsInPlace()`; `skills/understand-figma/SKILL.md`, Fases 3 y 4; `packages/core/src/persistence/index.ts`, persistencia compartida.
 
 
-### 106. La fusión Figma incorpora lotes de análisis residuales de ejecuciones anteriores [PENDIENTE]
+### 106. La fusión Figma incorpora lotes de análisis residuales de ejecuciones anteriores [CORREGIDO]
 
 **Archivos:** `skills/understand-figma/figma-scan.mjs`, escritura del manifiesto; `skills/understand-figma/figma-merge.mjs`, descubrimiento de lotes; `skills/understand-figma/SKILL.md`, Fases 1–3.
 
@@ -2653,7 +2651,7 @@ No se identificó otra suite que compile o valide `large-repo-report-1.1.0.schem
 **Referencias de implementación:** `scripts/lib/large-repo-benchmark.mjs`, constantes `REPORT_SCHEMA_VERSION` y `REPORT_SCHEMA_URL`; `benchmarks/tests/test_large_repo_report_schema.test.mjs`, carga y fixtures de 1.0.0; `docs/benchmarks/large-repo-report-1.1.0.schema.json`, esquema activo sin suite dedicada identificada.
 
 
-### 108. Las Skills, agentes y herramientas MCP no aíslan el contenido externo como datos no confiables [PENDIENTE]
+### 108. Las Skills, agentes y herramientas MCP no aíslan el contenido externo como datos no confiables [CORREGIDO]
 
 **Archivos:** `skills/understand-chat/SKILL.md`, `skills/understand-explain/SKILL.md`, `skills/understand-diff/SKILL.md`, `skills/understand-onboard/SKILL.md`, `skills/understand-domain/SKILL.md`; `agents/architecture-analyzer.md`, `agents/assemble-reviewer.md`, `agents/article-analyzer.md`, `agents/code-lesson-writer.md`, `agents/container-namer.md`, `agents/design-analyzer.md`, `agents/domain-analyzer.md`, `agents/file-analyzer.md`, `agents/graph-reviewer.md`, `agents/project-scanner.md` y `agents/tour-builder.md`; `agents/knowledge-graph-guide.md`; `src/understand-chat.ts`; `packages/mcp/bin/understand-anything-mcp.mjs`.
 
@@ -2674,7 +2672,7 @@ Escenario: un repositorio o documento Figma controlado por un tercero incluye te
 **Referencias de implementación:** `skills/understand/SKILL.md` y `skills/understand-knowledge/SKILL.md`, reglas de datos no confiables existentes; `skills/understand-chat/SKILL.md`, `understand-explain/SKILL.md`, `understand-diff/SKILL.md`, `understand-onboard/SKILL.md`, `understand-domain/SKILL.md` y `understand-figma/SKILL.md`, instrucciones de consumo sin frontera equivalente; `agents/domain-analyzer.md` y `agents/design-analyzer.md`; `src/understand-chat.ts`, `buildChatPrompt()`; `packages/mcp/bin/understand-anything-mcp.mjs`, instrucciones del servidor y salidas de herramientas; `tests/skill/understand/test_skill_security_snippets.test.mjs`, cobertura limitada a dos Skills.
 
 
-### 109. Los prompts de análisis LLM insertan código fuente sin delimitarlo como contenido no confiable [PENDIENTE]
+### 109. Los prompts de análisis LLM insertan código fuente sin delimitarlo como contenido no confiable [CORREGIDO]
 
 **Archivo:** `packages/core/src/analyzer/llm-analyzer.ts`, funciones `buildFileAnalysisPrompt()` y `buildProjectSummaryPrompt()`; `packages/core/src/analyzer/language-lesson.ts`, función `buildLanguageLessonPrompt()`; `packages/core/src/analyzer/tour-generator.ts`, función `buildTourGenerationPrompt()`.
 
@@ -2697,7 +2695,7 @@ Las pruebas de `packages/core/src/__tests__/llm-analyzer.test.ts`, `language-les
 
 
 
-### 110. Los parsers de conocimiento y dominio generan IDs y rutas dependientes del separador del sistema operativo [PENDIENTE]
+### 110. Los parsers de conocimiento y dominio generan IDs y rutas dependientes del separador del sistema operativo [CORREGIDO]
 
 **Archivos:** `skills/understand-knowledge/parse-knowledge-base.py`, generación de `source_id` y `filePath`; `skills/understand-domain/extract-domain-context.py`, serialización del árbol de archivos y puntos de entrada; consumidor: `agents/domain-analyzer.md`.
 
@@ -2719,7 +2717,7 @@ Las pruebas de `tests/skill/knowledge/test_parse_knowledge_base.py` cubren refer
 
 **Referencias de implementación:** `parse-knowledge-base.py`, generación de `article_id` mediante `.as_posix()` y `source_id` mediante interpolación directa de `Path`; `extract-domain-context.py`, `str(entry.relative_to(root))`; `domain-analyzer.md`, contrato de `filePath` para nodos `step`.
 
-### 111. El parser de bases de conocimiento interpreta wikilinks y encabezados dentro de código cercado, inline y comentarios HTML [PENDIENTE]
+### 111. El parser de bases de conocimiento interpreta wikilinks y encabezados dentro de código cercado, inline y comentarios HTML [CORREGIDO]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, funciones `extract_wikilinks()`, `extract_headings()` y `parse_index()`.
 
@@ -2738,7 +2736,7 @@ El parser dispone de `extract_code_blocks()`, pero esa función solo recoge etiq
 3. Añadir pruebas con wikilinks y encabezados falsos dentro de fences de backticks y tildes, spans inline y comentarios HTML, además de controles positivos fuera de ellos.
 
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, `WIKILINK_RE`, `HEADING_RE`, `extract_wikilinks()`, `extract_headings()`, `parse_index()` y `parse_wiki()`; `tests/skill/knowledge/test_parse_knowledge_base.py`, cobertura sin casos que exijan ignorar estructura dentro de código inline, fences o comentarios HTML. No se ejecutaron pruebas durante esta auditoría.
-### 112. La fusión Figma aborta por completo ante un lote de análisis JSON inválido [PENDIENTE]
+### 112. La fusión Figma aborta por completo ante un lote de análisis JSON inválido [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-figma/figma-merge.mjs`, carga de `analysis-batch-*.json`.
 
@@ -2760,7 +2758,7 @@ No se identificó una suite de pruebas para `figma-merge.mjs` que cubra un lote 
 **Referencias de implementación:** `skills/understand-figma/figma-merge.mjs`, lectura de `analysis-batch-*.json`; `skills/understand-figma/SKILL.md`, Fase 2, política de continuar tras fallo de lote; `packages/core/src/figma/merge.ts`, contrato de `DesignAnalysis` y `mergeDesignGraph()`; `packages/core/src/figma/__tests__/merge.test.ts`, pruebas de merge sin lectura de lotes desde disco.
 
 
-### 113. Figma informa UP_TO_DATE aunque el grafo persistido no exista o sea ilegible [PENDIENTE]
+### 113. Figma informa UP_TO_DATE aunque el grafo persistido no exista o sea ilegible [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-figma/figma-scan.mjs`, condición de versión y función `refreshThumbnailsInPlace()`.
 
@@ -2782,7 +2780,7 @@ El comentario de `refreshThumbnailsInPlace()` declara que el refresh es best-eff
 **Referencias de implementación:** `skills/understand-figma/figma-scan.mjs`, comparación `doc.version === prevVersion`, `refreshThumbnailsInPlace()` y emisión de `UP_TO_DATE`; `skills/understand-figma/SKILL.md`, Fase 1, tratamiento de `UP_TO_DATE` y opción `UNDERSTAND_FIGMA_FORCE`.
 
 
-### 114. La resolución de wikilinks reintroduce basenames ambiguos después de eliminarlos del índice [PENDIENTE]
+### 114. La resolución de wikilinks reintroduce basenames ambiguos después de eliminarlos del índice [CORREGIDO]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, funciones `build_name_to_stem_map()` y `resolve_wikilink()`.
 
@@ -2929,7 +2927,7 @@ No se identificó una prueba que aplique filtros de arquitectura/test context a 
 **Referencias de implementación:** `components/FilterPanel.tsx`, secciones Architecture categories/Test context visibles en modo dominio y única condición de ocultación para layers; `utils/graphFilters.ts`, `matchesNodeFilters()` y fallback `unknown`; `components/DomainGraphView.tsx`, aplicación de filtros al `domainGraph`; `agents/domain-analyzer.md`, esquema de nodos domain/flow/step sin esos atributos.
 
 
-### 121. El servidor MCP acumula snapshots temporales de dashboards remotos durante toda la sesión [CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]
+### 121. El servidor MCP acumula snapshots temporales de dashboards remotos durante toda la sesión [CORREGIDO]
 
 **Archivo:** `packages/mcp/bin/understand-anything-mcp.mjs`, mapa `remoteDashboardRoots` y herramienta `understand_remote_dashboard`.
 
@@ -3037,7 +3035,7 @@ No se identificó una prueba de `prune-code-lessons.mjs` que compruebe que un gr
 **Referencias de implementación:** `skills/understand/prune-code-lessons.mjs`, fallback `nodes = []`, `legalPaths`, contador `removed` y `atomicWriteJson()`; `skills/understand/SKILL.md`, ejecución de poda tras publicación incremental.
 
 
-### 126. El parser de conocimiento sigue symlinks de archivos Markdown fuera de la raíz de la wiki [PENDIENTE]
+### 126. El parser de conocimiento sigue symlinks de archivos Markdown fuera de la raíz de la wiki [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, enumeración de `*.md` dentro de `wiki_root`.
 
@@ -3059,7 +3057,7 @@ Las pruebas de `tests/skill/knowledge/test_parse_knowledge_base.py` cubren archi
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, `wiki_root.rglob('*.md')`, `path.is_file()`, `path.relative_to(wiki_root)` y `path.read_text()`; `packages/core/src/ignore-filter.ts`/scanner Core, política de exclusión de symlinks.
 
 
-### 127. merge-knowledge-graph aborta ante batches JSON válidos con raíz o colecciones de forma incorrecta [PENDIENTE]
+### 127. merge-knowledge-graph aborta ante batches JSON válidos con raíz o colecciones de forma incorrecta [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-knowledge/merge-knowledge-graph.py`, lectura de `analysis-batch-*.json`.
 
@@ -3081,7 +3079,7 @@ No se identificó una prueba de `test_parse_knowledge_base.py` ni otra suite que
 **Referencias de implementación:** `skills/understand-knowledge/merge-knowledge-graph.py`, `json.loads()`, `batch.get('nodes', [])` y procesamiento de `node.get()`; `skills/understand-knowledge/SKILL.md`, Fase 3, política de continuar tras fallo de lote.
 
 
-### 128. La fusión de conocimiento incorpora batches antiguos que no pertenecen al escaneo actual [PENDIENTE]
+### 128. La fusión de conocimiento incorpora batches antiguos que no pertenecen al escaneo actual [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `skills/understand-knowledge/parse-knowledge-base.py`; `skills/understand-knowledge/merge-knowledge-graph.py`; `skills/understand-knowledge/SKILL.md`.
 
@@ -3103,7 +3101,7 @@ La ruta de ejecución documentada solo crea batches nuevos y luego invoca el mer
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, escritura de `scan-manifest.json` sin limpieza de batches; `skills/understand-knowledge/merge-knowledge-graph.py`, `sorted(intermediate.glob('analysis-batch-*.json'))`; `skills/understand-knowledge/SKILL.md`, Fases 3–4, creación de lotes y fusión sin limpieza/manifest de ejecución.
 
 
-### 129. El parser simplificado de .gitignore ignora la semántica de negación y puede excluir archivos re-incluidos [PENDIENTE]
+### 129. El parser simplificado de .gitignore ignora la semántica de negación y puede excluir archivos re-incluidos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, funciones `parse_gitignore()` e `is_ignored()`.
 
@@ -3124,7 +3122,7 @@ No se identificó una prueba del extractor de dominio que compare el resultado c
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()` y `is_ignored()`; `packages/core/src/ignore-filter.ts`, motor de reglas de exclusión usado por el escáner Core.
 
 
-### 130. extract-domain-context aborta toda la exploración ante package.json con JSON válido pero raíz/campos de tipo incorrecto [PENDIENTE]
+### 130. extract-domain-context aborta toda la exploración ante package.json con JSON válido pero raíz/campos de tipo incorrecto [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `extract_metadata()`.
 
@@ -3145,7 +3143,7 @@ No se identificó una prueba del extractor de dominio que cubra `package.json` c
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `extract_metadata()`, `json.loads()`, `pkg.get()` y `.keys()`; `main()`, captura global que aborta la extracción.
 
 
-### 131. Los instaladores no pueden eliminar enlaces gestionados cuando el checkout ya no existe [PENDIENTE]
+### 131. Los instaladores no pueden eliminar enlaces gestionados cuando el checkout ya no existe [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `install.sh`, funciones `unlink_skills()`/`remove_managed_link()`/`is_managed_plugin_target()`; `install.ps1`, funciones `Unlink-Skills()`/`Test-ManagedPluginLink()`.
 
@@ -3166,7 +3164,7 @@ El código contiene comentarios explícitos de recuperación para checkout elimi
 **Referencias de implementación:** `install.sh`, fallback de `unlink_skills()` y `is_managed_plugin_target()`/`canonical_existing_dir()`; `install.ps1`, fallback de `Unlink-Skills()` y `Test-ManagedPluginLink()`/`Resolve-Path`.
 
 
-### 132. Los IDs de claims basados en título de artículo colisionan cuando existen títulos duplicados [EN VALIDACIÓN]
+### 132. Los IDs de claims basados en título de artículo colisionan cuando existen títulos duplicados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `agents/article-analyzer.md`, convención de ID para claims; `skills/understand-knowledge/merge-knowledge-graph.py`, inserción de nodos en `nodes`.
 
@@ -3187,7 +3185,7 @@ El parser permite artículos con basename/título repetido y genera IDs de artí
 **Referencias de implementación:** `agents/article-analyzer.md`, regla `id: claim:{nombre-articulo}:{slug-breve}`; `skills/understand-knowledge/merge-knowledge-graph.py`, `nodes[node_id] = node`; `skills/understand-knowledge/parse-knowledge-base.py`, IDs de artículo basados en ruta.
 
 
-### 133. extract-domain-context ignora los .gitignore anidados y puede incorporar archivos excluidos [PENDIENTE]
+### 133. extract-domain-context ignora los .gitignore anidados y puede incorporar archivos excluidos [CORREGIDO]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()` y `scan_file_tree()`.
 
@@ -3210,7 +3208,7 @@ No se identificó una prueba de `extract-domain-context.py` con `.gitignore` ani
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()` lee solo `project_root / '.gitignore'`; `scan_file_tree()` aplica el mismo `gitignore_patterns` durante todo el recorrido; `packages/core/src/ignore-filter.ts` y `scan-project.mjs`, enumeración basada en Git.
 
 
-### 134. Las Skills de dominio y conocimiento invocan `python3` sin resolver el ejecutable en Windows [PENDIENTE]
+### 134. Las Skills de dominio y conocimiento invocan `python3` sin resolver el ejecutable en Windows [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `skills/understand-domain/SKILL.md`; `skills/understand-knowledge/SKILL.md`; `install.ps1`.
 
@@ -3232,7 +3230,7 @@ No se identificó una prueba de instalación/ejecución en Windows que cubra la 
 **Referencias de implementación:** `skills/understand-domain/SKILL.md`, comando `python3 extract-domain-context.py`; `skills/understand-knowledge/SKILL.md`, comandos `python3 parse-knowledge-base.py` y `python3 merge-knowledge-graph.py`; `install.ps1`, ausencia de comprobación Python; `README.md`, soporte de Windows PowerShell.
 
 
-### 135. GraphBuilder colapsa declaraciones homónimas porque sus IDs no incluyen alcance ni firma [EN VALIDACIÓN]
+### 135. GraphBuilder colapsa declaraciones homónimas porque sus IDs no incluyen alcance ni firma [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/core/src/plugins/extractors/*-extractor.ts`; `packages/core/src/analyzer/graph-builder.ts`, creación de nodos de función.
 
@@ -3264,7 +3262,7 @@ No se identificó una prueba de extractores/GraphBuilder que cubra sobrecargas, 
 **Referencias de implementación:** `plugins/extractors/*-extractor.ts`, entradas `analysis.functions` sin `qualifiedName` (y `owner` en C++/Go/Rust); `plugins/extractors/typescript-extractor.ts`, `extractFunction()` sin comprobar `body`; `analyzer/graph-builder.ts`, ID basado solo en `fn.name` y `Duplicate node ID` con `continue`; pruebas de extractores/GraphBuilder sin casos de colisión entre alcances.
 
 
-### 136. GraphBuilder no crea relaciones de contención para métodos extraídos de Java, C# y C++ [EN VALIDACIÓN]
+### 136. GraphBuilder no crea relaciones de contención para métodos extraídos de Java, C# y C++ [CORREGIDO]
 
 **Archivos:** `packages/core/src/plugins/extractors/java-extractor.ts`, `csharp-extractor.ts` y `cpp-extractor.ts`; `packages/core/src/analyzer/graph-builder.ts`.
 
@@ -3305,7 +3303,7 @@ No se identificó una prueba de `viewer.test.mjs` que simule `spawn` con `ENOENT
 
 **Referencias de implementación:** `packages/viewer/bin/viewer.mjs`, selección de `xdg-open` y llamada `spawn()` sin listener `error`; opción CLI `--no-open`.
 
-### 138. El wrapper de release permite inyección de comandos en Windows mediante argumentos entrecomillados [PENDIENTE]
+### 138. El wrapper de release permite inyección de comandos en Windows mediante argumentos entrecomillados [CORREGIDO]
 
 **Archivos:** `scripts/release/run-command.mjs`, función `runCommand()`; `scripts/release/stage-packages.mjs`, consulta `npm view` del modo `--confirm-stage`.
 
@@ -3326,7 +3324,7 @@ Las pruebas de `run-command.test.mjs` comprueban argumentos con espacios y el us
 
 **Referencias de implementación:** `scripts/release/run-command.mjs`, `useWindowsShell`, construcción de `commandLine` y `spawn(..., { shell: true })`; `scripts/release/stage-packages.mjs`, lectura de `manifest.version` y llamada a `npm view`; `scripts/release/run-command.test.mjs`, cobertura de argumentos con espacios sin casos de comillas/metacaracteres. No se ejecutaron pruebas durante esta auditoría.
 
-### 139. El validador Markdown intenta ejecutar directamente el archivo pnpm.cjs en Windows [PENDIENTE]
+### 139. El validador Markdown intenta ejecutar directamente el archivo pnpm.cjs en Windows [CORREGIDO]
 
 **Archivos:** `scripts/lint-markdown.mjs`, obtención de `npm_execpath` y llamada a `spawnSync()`; `.github/workflows/ci.yml`, matriz Windows y paso `Lint Markdown`.
 
@@ -4100,7 +4098,7 @@ Las pruebas de `changed-files.test.mjs` cubren modificaciones, altas y bajas, pe
 3. Añadir pruebas de integración para renombrado puro, renombrado con modificación y nombres con tabuladores, comillas y saltos de línea, comprobando `changedFiles`, `changedNodeIds` y `affectedNodeIds`.
 
 **Referencias de implementación:** `packages/mcp/lib/changed-files.mjs`, `git diff --name-only -z --relative`; `src/diff-analyzer.ts`, mapeo exacto de `changedFiles` a `node.filePath`; `scripts/generation/publish-graph.mjs`, `git diff --name-only` sin `-z`, `split(/\r?\n/)` y construcción de `changedNodeIds`; `packages/mcp/tests/changed-files.test.mjs` y `scripts/generation/generation-pipeline.test.mjs`, ausencia de casos de rename/nombres citados; [documentación oficial de git diff](https://git-scm.com/docs/git-diff). No se ejecutaron pruebas durante esta auditoría.
-### 176. La persistencia acepta directorios UA enlazados fuera del proyecto y lee/escribe datos externos [PENDIENTE]
+### 176. La persistencia acepta directorios UA enlazados fuera del proyecto y lee/escribe datos externos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/core/src/persistence/index.ts`, funciones `resolveUaDirName()`, `resolveUaDir()` y `ensureDir()`; `packages/core/src/generations/index.ts`, funciones `loadLatestGeneration()` y `loadGeneration()`; resolutores equivalentes de hooks, Figma y parsers Python.
 
@@ -5302,7 +5300,7 @@ Cuando el archivo existe en el proyecto pero no forma parte del inventario de c�
 **Referencias de implementación:** `import-audit-utils.mjs`, regex de `nonCodeResource` limitada a CSS/SCSS/SASS/LESS/SVG/PNG/JPG/JPEG/GIF/WebP; `resolveTypeScriptImport()`, fallback a `internalUnresolved` cuando el recurso no está en `fileSet`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 237. project-scanner omite la opción que excluye los artefactos persistentes de Understand Anything [PENDIENTE]
+### 237. project-scanner omite la opción que excluye los artefactos persistentes de Understand Anything [CORREGIDO]
 
 **Archivos:** `agents/project-scanner.md`, invocación de `skills/understand/scan-project.mjs`; `packages/core/src/ignore-filter.ts`, patrones predeterminados.
 
@@ -7376,7 +7374,7 @@ La descripción de `understand_explain` promete resolver una función específic
 **Referencias de implementación:** `src/explain-builder.ts`, `buildExplainContext()` selecciona mediante `nodes.find()` comparando solo `filePath` y `name`; `packages/core/src/plugins/extractors/python-extractor.ts`, `extractStructure()` genera `qualifiedName` jerárquico para clases y funciones anidadas; `packages/mcp/bin/understand-anything-mcp.mjs`, `understand_explain` expone `path:functionName`; `src/__tests__/explain-builder.test.ts`, caso de una función única sin cobertura de nombres homónimos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 335. install.sh no reconoce checkouts Git de tipo worktree al actualizar [PENDIENTE]
+### 335. install.sh no reconoce checkouts Git de tipo worktree al actualizar [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `install.sh`, función `clone_or_update()`.
 
@@ -7395,7 +7393,7 @@ El instalador PowerShell equivalente usa `Test-Path (Join-Path $RepoDir '.git')`
 **Referencias de implementación:** `install.sh`, `clone_or_update()` comprueba `.git` exclusivamente con `-d`; `install.ps1`, `Sync-Repository()` usa `Test-Path` y reconoce `.git` como archivo o directorio; `infrastructure/test-harness/install/platform-table-consistency.test.mjs`, cobertura de tablas y rutas sin caso de checkout worktree. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 336. install.sh no tiene permiso ejecutable pese a que README documenta invocarlo directamente [PENDIENTE]
+### 336. install.sh no tiene permiso ejecutable pese a que README documenta invocarlo directamente [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `install.sh` y `README.md`; modo Git del archivo: `100644`.
 
@@ -8144,7 +8142,7 @@ Los SVG de cada botón también son decorativos y no están marcados con `aria-h
 **Referencias de implementación:** `packages/dashboard/src/components/MobileBottomNav.tsx`, botones con `aria-current="page"` para vistas internas, sin semántica de pestaña/selección; SVG decorativos sin `aria-hidden`; no se identificó prueba específica del estado accesible de la navegación móvil. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 373. enumerateViaGit confunde una lista vacía válida con un fallo de Git y activa el walker sin exclusiones Git [PENDIENTE]
+### 373. enumerateViaGit confunde una lista vacía válida con un fallo de Git y activa el walker sin exclusiones Git [CORREGIDO]
 
 **Archivo:** `skills/understand/scan-project.mjs`, función `enumerateViaGit()`.
 
@@ -8878,7 +8876,7 @@ Los textos se muestran directamente en controles y mensajes del Dashboard cuando
 
 **Referencias:** `locales/index.ts` registra ambos recursos; `ko.ts` y `zh-TW.ts` contienen los textos afectados. No se ejecutaron pruebas.
 
-### 408. La guía de instalación presenta pnpm como requisito de ejecución del plugin [PENDIENTE]
+### 408. La guía de instalación presenta pnpm como requisito de ejecución del plugin [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/docs/installation/README.md`, sección «Requisitos de ejecución».
@@ -9019,7 +9017,7 @@ El README contiene encabezados y texto explicativo en inglés dentro de document
 **Evidencia:** lectura directa del README y de UA-STD-001; no se ejecutaron pruebas.
 
 
-### 415. GraphBuilder puede colapsar aristas distintas por colisión en las claves de deduplicación [EN VALIDACIÓN]
+### 415. GraphBuilder puede colapsar aristas distintas por colisión en las claves de deduplicación [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/graph-builder.ts`, métodos `addImportEdge()` y `addCallEdge()`.
 
@@ -9038,7 +9036,7 @@ La colisión provoca pérdida silenciosa de relaciones en grafos de repositorios
 **Evidencia:** lectura directa de `addImportEdge()`, `addCallEdge()` y del conjunto `edgeKeys`; no se ejecutaron pruebas.
 
 
-### 416. GraphBuilder no deduplica los nodos raíz de archivo [EN VALIDACIÓN]
+### 416. GraphBuilder no deduplica los nodos raíz de archivo [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/graph-builder.ts`, métodos `addFile()`, `addFileWithAnalysis()` y `addNonCodeFile()`.
 
@@ -9056,7 +9054,7 @@ El resultado contiene IDs de nodo repetidos. La validación actual no impone uni
 
 **Evidencia:** lectura directa de los métodos de inserción, del conjunto `nodeIds`, de `addChildNode()` y de las pruebas actuales; no se ejecutaron pruebas.
 
-### 417. normalizeBatchOutput puede descartar aristas distintas por colisión en la clave de deduplicación [EN VALIDACIÓN]
+### 417. normalizeBatchOutput puede descartar aristas distintas por colisión en la clave de deduplicación [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/normalize-graph.ts`, función `normalizeBatchOutput()`.
 
@@ -9079,7 +9077,7 @@ Esto causa pérdida silenciosa de relaciones durante la normalización de lotes,
 **Evidencia:** lectura directa de `normalizeBatchOutput()`, `seenEdges`, `GraphNodeSchema.id` y las pruebas de `normalize-graph.test.ts`; no se ejecutaron pruebas.
 
 
-### 418. FrameworkRegistry no detecta dependencias en JSON válido con espacios antes de los dos puntos [PENDIENTE]
+### 418. FrameworkRegistry no detecta dependencias en JSON válido con espacios antes de los dos puntos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/core/src/languages/frameworks/express.ts` y `nextjs.ts`, propiedades `detectionKeywords`; consumidor: `FrameworkRegistry.detectFrameworks()`.
 
@@ -9099,7 +9097,7 @@ La detección depende así del formato de serialización del manifiesto y produc
 
 **Evidencia:** lectura directa de ambas configuraciones, `FrameworkRegistry.detectFrameworks()`, `FrameworkConfigSchema` y `framework-registry.test.ts`; no se ejecutaron pruebas.
 
-### 419. Análisis Tree-sitter no disponible o con errores se registra como válido en extracción y fingerprints [PENDIENTE]
+### 419. Análisis Tree-sitter no disponible o con errores se registra como válido en extracción y fingerprints [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/core/src/plugins/tree-sitter-plugin.ts`, métodos `init()`, `getParser()`, `analyzeFile()` y `analyzeFileFull()`; `packages/core/src/fingerprint.ts`, funciones `buildFingerprintStore()` y `analyzeChanges()`; `skills/understand/build-fingerprints.mjs`; `skills/understand/extract-structure-result.mjs`, función `analyzeFileWithOutcomes()`; consumidor `extract-structure.mjs`.
 
@@ -9123,7 +9121,7 @@ El modo estricto distingue una gramática no disponible como `unsupported` y un 
 **Evidencia:** lectura directa de `TreeSitterPlugin.init()`, `analyzeFile()`, `analyzeFileFull()`, `analyzeFileStrict()`, `build-fingerprints.mjs`, `fingerprint.ts`, `extract-structure-result.mjs` y `extract-structure.mjs`; las pruebas cubren el estado estricto de error sintáctico, pero no su propagación a fingerprints ni al resultado de extracción completa. No se ejecutaron pruebas.
 
 
-### 420. explain-builder devuelve sólo una de las capas a las que pertenece el nodo [PENDIENTE]
+### 420. explain-builder devuelve sólo una de las capas a las que pertenece el nodo [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `marketplace/plugins/understand-anything/src/explain-builder.ts`, selección de `layer`; contraste con `packages/dashboard/src/utils/filters.ts`.
 
@@ -9141,7 +9139,7 @@ La pertenencia múltiple es compatible con el modelo actual: el filtro de capas 
 
 **Evidencia:** lectura directa de `buildExplainContext()`, `formatExplainPrompt()`, del contrato de filtrado multicapa y de `explain-builder.test.ts`; no se ejecutaron pruebas.
 
-### 421. Los parsers de .gitignore alteran patrones válidos al recortar espacios escapados [PENDIENTE]
+### 421. Los parsers de .gitignore alteran patrones válidos al recortar espacios escapados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/core/src/ignore-generator.ts`, función `parseGitignorePatterns()`; `skills/understand-domain/extract-domain-context.py`, función `parse_gitignore()`.
 
@@ -9162,7 +9160,7 @@ Las pruebas del generador cubren comentarios, líneas vacías, patrones por defe
 **Evidencia:** lectura directa de `parseGitignorePatterns()`, `parse_gitignore()`, `generateStarterIgnoreFile()`, `ignore-generator.test.ts` y `extract-domain-context.py`; contraste con la documentación oficial de Git. No se ejecutaron pruebas.
 
 
-### 422. El resolvedor de wikilinks fusiona rutas que sólo difieren por mayúsculas [PENDIENTE]
+### 422. El resolvedor de wikilinks fusiona rutas que sólo difieren por mayúsculas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, función `build_name_to_stem_map()`; consumidor: `resolve_wikilink()`.
 
@@ -9480,7 +9478,7 @@ Además, valores no numéricos se convierten en `NaN` mediante `parseInt` y no g
 **Referencias:** `scripts/generate-large-graph.mjs`, `parseInt(numArg || "3000", 10)`; `edgeCount = Math.floor(NODE_COUNT * EDGE_RATIO)`; `generateEdges()`, bucle `do...while` con selección de `src` y `tgt` posteriores y conjunto `seen`. No se ejecutaron pruebas.
 
 
-### 438. prepare-demo-data acepta grafos opcionales estructuralmente inválidos [PENDIENTE]
+### 438. prepare-demo-data acepta grafos opcionales estructuralmente inválidos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/dashboard/scripts/prepare-demo-data.mjs` y `packages/dashboard/scripts/prepare-demo-data.test.mjs`.
 
@@ -9527,7 +9525,7 @@ Desde Next.js 16, `middleware.ts` está deprecado y la convención recomendada e
 **Referencias:** `packages/core/src/languages/frameworks/nextjs.ts`, `layerHints`; `skills/understand/frameworks/nextjs.md`, roles canónicos y capa Middleware. Documentación oficial: [Next.js 16: Proxy replaces Middleware](https://nextjs.org/blog/next-16) y [convención Proxy](https://nextjs.org/docs/app/getting-started/proxy). No se ejecutaron pruebas.
 
 
-### 440. El repositorio público distribuye Mazzard H sin evidencia de licencia para la fuente y su redistribución [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 440. El repositorio público distribuye Mazzard H sin evidencia de licencia para la fuente y su redistribución [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -9559,7 +9557,7 @@ No se dispone de factura, EULA aceptado ni evidencia de que la licencia adquirid
 **Referencias externas:** [Pepper Type — Mazzard H](https://pprtype.com/fonts/mazzard-h); [MyFonts — Mazzard H Regular y opciones de licencia](https://www.myfonts.com/products/h-regular-mazzard-13168); [MyFonts — EULA de Webfonts](https://www.myfonts.com/pages/license-agreement?id=eula_2277). El EULA citado es una referencia de condiciones publicadas; no se ha confirmado que sea el contrato aceptado para estos archivos.
 
 
-### 441. Las fuentes OFL incluidas no tienen un aviso de licencia visible en el repositorio [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 441. Las fuentes OFL incluidas no tienen un aviso de licencia visible en el repositorio [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -9593,7 +9591,7 @@ Los payloads WOFF2 no se han decodificado en esta auditoría; por tanto, no se h
 **Referencias externas:** [DM Serif Display — licencia OFL](https://github.com/googlefonts/dm-fonts/blob/main/Serif/OFL.txt); [Geist — OFL.txt](https://github.com/vercel/geist-font/blob/main/OFL.txt); [Inter — OFL.txt](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt); [JetBrains Mono — licencia OFL](https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt). La condición de acompañar cada copia con el aviso y la licencia está en la sección de condiciones de la OFL 1.1.
 
 
-### 442. README invoca install.sh directamente, pero Git no conserva el permiso ejecutable [PENDIENTE]
+### 442. README invoca install.sh directamente, pero Git no conserva el permiso ejecutable [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `install.sh` y `README.md`.
 
@@ -9614,7 +9612,7 @@ En una copia limpia del repositorio en un sistema Unix, el modo `100644` impide 
 **Referencias:** árbol Git del tip auditado, `install.sh` modo `100644`; `install.sh`, shebang y ejemplos `./install.sh`; `README.md`, instrucciones de instalación Codex, Gemini y Antigravity. No se ejecutó el instalador.
 
 
-### 443. El workflow permite que la rama de almacenamiento coincida con la rama fuente [PENDIENTE]
+### 443. El workflow permite que la rama de almacenamiento coincida con la rama fuente [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `.github/workflows/ua-graph-generation.yml` y `docs/engineering/templates/UA-graph-generation.yml`.
 
@@ -9643,7 +9641,7 @@ La plantilla `docs/engineering/templates/UA-graph-generation.yml` conserva, sin 
 **Referencias:** ambos archivos asignan `STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}` y ejecutan el push a `refs/heads/$STORAGE_BRANCH`; el workflow instalado escucha `pull_request` cerrado contra `main` y `workflow_dispatch`, mientras la plantilla conserva `push` a `main`. No se ejecutaron workflows.
 
 
-### 444. La procedencia de las generaciones no identifica el commit exacto del analizador [PENDIENTE]
+### 444. La procedencia de las generaciones no identifica el commit exacto del analizador [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `.github/workflows/ua-graph-generation.yml`, `docs/engineering/templates/UA-graph-generation.yml`, `marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs` y `marketplace/plugins/understand-anything/packages/core/src/generations/index.ts`.
 
@@ -9665,7 +9663,7 @@ Si el código de `main` cambia sin incrementar la versión del paquete, dos gene
 **Referencias:** ambos workflows usan `UA_ANALYZER_REF || 'main'` sin capturar el SHA del analizador; `publish-graph.mjs` pasa `packageJson.version` como `analyzerVersion`; `GenerationProvenance` y `GenerationManifest` de `packages/core/src/generations/index.ts` no declaran un campo de commit del analizador. No se ejecutaron pruebas.
 
 
-### 445. validateRemoteLocation rechaza nombres de rama válidos para Git [PENDIENTE]
+### 445. validateRemoteLocation rechaza nombres de rama válidos para Git [CORREGIDO]
 
 **Archivos:** `packages/core/src/generations/remote.ts` y `packages/core/src/generations/remote.test.ts`.
 
@@ -9688,7 +9686,7 @@ Por ejemplo, ramas válidas como `release/v1.2+hotfix` o `feature/@team` son rec
 **Referencia externa:** [Git — git-check-ref-format](https://git-scm.com/docs/git-check-ref-format), reglas oficiales para nombres de referencias. 
 
 
-### 446. El historial remoto puede quedar truncado al superar 1.000 generaciones [PENDIENTE]
+### 446. El historial remoto puede quedar truncado al superar 1.000 generaciones [CORREGIDO]
 
 **Archivos:** `packages/core/src/generations/remote.ts`, `packages/core/src/generations/index.ts`, `scripts/generation/publish-graph.mjs` y `.github/workflows/ua-graph-generation.yml`.
 
@@ -9711,7 +9709,7 @@ En el workflow, la variable configurable `UA_GRAPH_GENERATION_RETENTION` se asig
 **Referencia externa:** [GitHub REST API — Repository contents](https://docs.github.com/en/rest/repos/contents), límite de 1.000 archivos por directorio y recomendación de usar Git Trees API para enumeraciones mayores.
 
 
-### 447. Los instaladores no detectan directorios compartidos configurados con UA_SKILLS_DIR [PENDIENTE]
+### 447. Los instaladores no detectan directorios compartidos configurados con UA_SKILLS_DIR [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `install.sh` (`is_shared_skills_target()`), `install.ps1` (`Test-SharedSkillsTarget()`) y `README.md`.
 
@@ -9739,7 +9737,7 @@ El mismo comportamiento existe en Bash y PowerShell. La protección `UA_FORCE_UN
 **Referencias:** `install.sh`, `resolve_skills_target()`, `is_shared_skills_target()` y `unlink_skills()`; `install.ps1`, `Resolve-SkillsTarget()`, `Test-SharedSkillsTarget()` y `Remove-SkillLink()`; ambas funciones de detección enumeran los destinos predeterminados y omiten `UA_SKILLS_DIR`. No se ejecutaron pruebas.
 
 
-### 448. La desinstalación deja enlaces de Skills huérfanos después de eliminar o mover el checkout [PENDIENTE]
+### 448. La desinstalación deja enlaces de Skills huérfanos después de eliminar o mover el checkout [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `install.sh` (`unlink_skills()`) e `install.ps1` (`Remove-SkillLink()`).
 
@@ -9808,7 +9806,7 @@ El script exige Node.js `22.14.0` o superior y, en modo `--confirm-stage`, npm `
 **Referencias:** `scripts/release/stage-packages.mjs`, `parseVersion()` convierte cada segmento con `Number`; `assertMinimum()` compara valores que pueden ser `NaN` sin validar el resultado. `scripts/release/run-command.test.mjs` y `verify-package.test.mjs` no prueban esta función. No se ejecutaron pruebas.
 
 
-### 451. understand_remote_dashboard declara readOnlyHint aunque crea procesos y snapshots locales [PENDIENTE]
+### 451. understand_remote_dashboard declara readOnlyHint aunque crea procesos y snapshots locales [CORREGIDO]
 
 **Archivo:** `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta `understand_remote_dashboard`.
 
@@ -9827,7 +9825,7 @@ La herramienta registra `annotations: { readOnlyHint: true }`, pero su implement
 **Referencias:** `packages/mcp/bin/understand-anything-mcp.mjs`, registro de `understand_remote_dashboard` con `readOnlyHint: true`, `mkdtempSync()`, `writeRemoteGenerationSnapshot()` y `startDashboard()`; herramienta `understand_dashboard` con `readOnlyHint: false`; `packages/mcp/tests/remote-dashboard-snapshot.test.mjs`, pruebas de materialización sin validación de anotaciones. No se ejecutaron pruebas.
 
 
-### 452. El snapshot MCP remoto reserializa el grafo y rompe checksums válidos no canónicos [PENDIENTE]
+### 452. El snapshot MCP remoto reserializa el grafo y rompe checksums válidos no canónicos [CORREGIDO]
 
 **Archivos:** `packages/mcp/lib/remote-dashboard-snapshot.mjs`, `packages/core/src/generations/remote.ts` y `packages/viewer/bin/viewer.mjs`.
 
@@ -9848,7 +9846,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Referencias:** `packages/core/src/generations/remote.ts`, `readGeneration()` verifica el hash del texto original y luego devuelve el objeto parseado; `packages/mcp/lib/remote-dashboard-snapshot.mjs`, reserializa el objeto; `packages/viewer/bin/viewer.mjs`, `readGeneration()` verifica el checksum de los bytes materializados; `packages/mcp/tests/remote-dashboard-snapshot.test.mjs`, solo prueba JSON generado con el mismo formato de serialización local. No se ejecutaron pruebas.
 
 
-### 453. La licencia MIT raíz no delimita los activos tipográficos de terceros [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 453. La licencia MIT raíz no delimita los activos tipográficos de terceros [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -9865,7 +9863,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose documental de las brechas ya señaladas en #440 y #441; no sustituye la evidencia de licencia.
 
 
-### 454. DM Serif Display se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 454. DM Serif Display se distribuye sin aviso OFL verificable [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -9882,7 +9880,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 455. Geist Mono se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 455. Geist Mono se distribuye sin aviso OFL verificable [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -9899,7 +9897,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 456. Geist se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 456. Geist se distribuye sin aviso OFL verificable [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -9916,7 +9914,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 457. Inter Regular se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 457. Inter Regular se distribuye sin aviso OFL verificable [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -9933,7 +9931,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 458. Inter SemiBold se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 458. Inter SemiBold se distribuye sin aviso OFL verificable [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -9950,7 +9948,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 459. JetBrains Mono se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 459. JetBrains Mono se distribuye sin aviso OFL verificable [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -9967,7 +9965,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 460. Mazzard H Medium carece de evidencia de licencia Webfont [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 460. Mazzard H Medium carece de evidencia de licencia Webfont [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -9984,7 +9982,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por archivo de #440; no se afirma infracción, sino falta de evidencia de alcance.
 
 
-### 461. Mazzard H Regular carece de evidencia de licencia Webfont [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 461. Mazzard H Regular carece de evidencia de licencia Webfont [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -10001,7 +9999,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por archivo de #440; no se afirma infracción, sino falta de evidencia de alcance.
 
 
-### 462. fonts.css publica ocho fuentes sin asociar avisos y licencias a la distribución [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+### 462. fonts.css publica ocho fuentes sin asociar avisos y licencias a la distribución [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
@@ -10018,7 +10016,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose del mecanismo de distribución implicado en #440 y #441.
 
 
-### 463. Las pruebas del extractor Dart pueden omitir la liberación de parser y tree [PENDIENTE]
+### 463. Las pruebas del extractor Dart pueden omitir la liberación de parser y tree [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/__tests__/dart-extractor.test.ts`.
 
@@ -10033,7 +10031,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle específico de gestión de recursos dentro del alcance de #5.
 
 
-### 464. Las pruebas del extractor Swift no protegen la inicialización del parser con finally [PENDIENTE]
+### 464. Las pruebas del extractor Swift no protegen la inicialización del parser con finally [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/__tests__/swift-extractor.test.ts`.
 
@@ -10048,7 +10046,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle específico de gestión de recursos dentro del alcance de #5.
 
 
-### 465. El build WASM Dart no fija tree-sitter-cli y conserva una discrepancia ISC/MIT [PENDIENTE]
+### 465. El build WASM Dart no fija tree-sitter-cli y conserva una discrepancia ISC/MIT [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md`.
 
@@ -10063,7 +10061,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle de reproducibilidad y licenciamiento del paquete Dart dentro del alcance de #5.
 
 
-### 466. El manifiesto Dart declara una ABI distinta de la versión Tree-sitter usada por Core [PENDIENTE]
+### 466. El manifiesto Dart declara una ABI distinta de la versión Tree-sitter usada por Core [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json` y `marketplace/plugins/understand-anything/packages/core/package.json`.
 
@@ -10078,7 +10076,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle de contrato ABI dentro del alcance de #5.
 
 
-### 467. El WASM Dart no tiene validación semántica independiente acreditada [PENDIENTE]
+### 467. El WASM Dart no tiene validación semántica independiente acreditada [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/tree-sitter-dart.wasm`.
 
@@ -10093,7 +10091,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle del pendiente WASM dentro del alcance de #5.
 
 
-### 468. La receta WASM Swift no reproduce el binario distribuido [PENDIENTE]
+### 468. La receta WASM Swift no reproduce el binario distribuido [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/BUILD.md`.
 
@@ -10108,7 +10106,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle de procedencia/reproducibilidad del paquete Swift dentro del alcance de #5.
 
 
-### 469. El manifiesto Swift declara una ABI distinta de la versión Tree-sitter usada por Core [PENDIENTE]
+### 469. El manifiesto Swift declara una ABI distinta de la versión Tree-sitter usada por Core [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/package.json` y `marketplace/plugins/understand-anything/packages/core/package.json`.
 
@@ -10123,7 +10121,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle de contrato ABI dentro del alcance de #5.
 
 
-### 470. El módulo WASM Swift no tiene validación semántica independiente acreditada [PENDIENTE]
+### 470. El módulo WASM Swift no tiene validación semántica independiente acreditada [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/tree-sitter-swift.wasm`.
 
@@ -10139,7 +10137,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 
 
 
-### 471. Los metadatos cualificados no se validan en los límites de Core y Skill [PENDIENTE]
+### 471. Los metadatos cualificados no se validan en los límites de Core y Skill [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/schema.ts`, `marketplace/plugins/understand-anything/packages/core/src/types.ts`, `marketplace/plugins/understand-anything/packages/core/src/__tests__/schema.test.ts` y `marketplace/plugins/understand-anything/skills/understand/extract-structure-result.mjs`.
 
@@ -10159,7 +10157,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** complementa los defectos de identidad cualificada y construcción de nodos registrados en #135, #136 y los hallazgos de extractores; no duplica la pérdida del discriminador `kind` de #86.
 
 
-### 472. CI no instala ni ejecuta los paquetes publicados en un consumidor limpio [PENDIENTE]
+### 472. CI no instala ni ejecuta los paquetes publicados en un consumidor limpio [CORREGIDO]
 
 **Archivos:** `.github/workflows/ci.yml`, `marketplace/plugins/understand-anything/scripts/release/stage-packages.mjs`, `marketplace/plugins/understand-anything/scripts/release/verify-package.mjs` y manifiestos de los seis paquetes distribuibles.
 
@@ -10180,7 +10178,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** complementa los defectos de ciclo de vida MCP #19–#20 y los controles de staging existentes; no presupone que esos defectos se reproduzcan en el tarball actual.
 
 
-### 473. El índice de ingeniería omite los informes de validación UA-VAL-004 y UA-VAL-005 [PENDIENTE]
+### 473. El índice de ingeniería omite los informes de validación UA-VAL-004 y UA-VAL-005 [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `docs/engineering/README.md` y `docs/validation/README.md`.
 
@@ -10194,7 +10192,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 
 **Relación con hallazgos anteriores:** amplía el alcance del hallazgo #473 original; no se crea un hallazgo duplicado.
 
-### 474. UA-IMP-001 mantiene todas las fases pendientes pese a que la exploración global de símbolos ya tiene implementación [PENDIENTE]
+### 474. UA-IMP-001 mantiene todas las fases pendientes pese a que la exploración global de símbolos ya tiene implementación [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md`; contraste con `packages/dashboard/src/App.tsx`, `packages/dashboard/src/store.ts`, `packages/dashboard/src/components/GraphView.tsx` y `packages/dashboard/src/store.functions.test.ts`.
 
@@ -10214,7 +10212,7 @@ Esto no demuestra que todos los criterios del plan estén satisfechos ni que las
 
 **Evidencia:** inspección estática de UA-IMP-001, App.tsx, store.ts, GraphView.tsx y store.functions.test.ts en la rama documental actual. No se ejecutaron pruebas ni se modificó código de producto.
 
-### 475. UA-IMP-003 permanece en el directorio de ingeniería pese a ser un registro operativo específico de integración [PENDIENTE]
+### 475. UA-IMP-003 permanece en el directorio de ingeniería pese a ser un registro operativo específico de integración [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `docs/engineering/README.md`, sección «Registros operativos específicos de repositorio»; `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md`.
 
@@ -10234,7 +10232,7 @@ Por tanto, UA-IMP-003 corresponde al tipo de registro operativo que la regla del
 
 **Evidencia:** lectura directa de la regla de ubicación en `docs/engineering/README.md` y del alcance, destino y contenido de UA-IMP-003. No se modificó el documento ni la estructura del repositorio.
 
-### 476. Las Skills de consulta omiten los seis tipos de nodo de diseño del esquema vigente [PENDIENTE]
+### 476. Las Skills de consulta omiten los seis tipos de nodo de diseño del esquema vigente [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `skills/understand-chat/SKILL.md`, `skills/understand-diff/SKILL.md`, `skills/understand-explain/SKILL.md` y `skills/understand-onboard/SKILL.md`; contraste con `packages/core/src/types.ts`, `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md` y `agents/knowledge-graph-guide.md`.
 
@@ -10252,7 +10250,7 @@ Las cuatro Skills enumeran los tipos de nodo como familias de código, no-code y
 
 **Evidencia:** inspección estática de las cuatro Skills, `packages/core/src/types.ts`, UA-CON-005 y `agents/knowledge-graph-guide.md`. No se ejecutaron pruebas ni se modificó código de producto.
 
-### 477. UA-VAL-003 publica datos de cuenta y rutas locales identificables de una persona [PENDIENTE]
+### 477. UA-VAL-003 publica datos de cuenta y rutas locales identificables de una persona [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`, matriz de compatibilidad y resultados de las pruebas de OpenAI, Microsoft y DeepSeek.
 
@@ -10273,7 +10271,7 @@ Estos detalles no son necesarios para demostrar la compatibilidad del plugin. La
 
 **Evidencia:** inspección directa de UA-VAL-003 en la rama documental actual y comprobación de que el repositorio es público. No se modificó UA-VAL-003 ni ningún otro archivo.
 
-### 478. El benchmark publica una URL de esquema de un repositorio ajeno [PENDIENTE]
+### 478. El benchmark publica una URL de esquema de un repositorio ajeno [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `scripts/lib/large-repo-benchmark.mjs`, constante `REPORT_SCHEMA_URL`; esquemas `docs/benchmarks/large-repo-report-1.0.0.schema.json` y `docs/benchmarks/large-repo-report-1.1.0.schema.json`; muestra `docs/benchmarks/samples/understand-anything-pr587-full-sample.json`.
 
@@ -10293,7 +10291,7 @@ La discrepancia de versión entre el productor 1.1.0 y la suite que todavía val
 
 **Evidencia:** inspección estática de la constante del productor, ambos esquemas y la muestra histórica. No se ejecutaron pruebas ni se modificó código.
 
-### 479. UA-CON-001 excluye los diez escenarios de All del criterio cuantitativo de validación [PENDIENTE]
+### 479. UA-CON-001 excluye los diez escenarios de All del criterio cuantitativo de validación [CORREGIDO]
 
 **Archivo:** `docs/engineering/specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md`, secciones 4.6 y 6.
 
@@ -10310,7 +10308,7 @@ La discrepancia deja ambiguo el alcance de aceptación: el contrato contiene 44 
 
 **Referencias:** `UA-CON-001`, secciones 4.1–4.6 y 6; `packages/dashboard/src/utils/graphFilters.ts` y `filter-contract.ts`, semántica actual de composición de filtros. No se ejecutaron pruebas.
 
-### 480. El comparador incremental normaliza nombres literales distintos como una misma identidad [PENDIENTE]
+### 480. El comparador incremental normaliza nombres literales distintos como una misma identidad [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/skills/understand/validate-incremental-symbols.mjs`, funciones `qualifiedName()`, `nodeNames()` y `resolveSymbol()`; `packages/core/src/plugins/symbol-ast.ts`, función `literal()`; `packages/core/src/plugins/symbol-evidence.ts`; prueba `tests/skill/understand/test_symbol_evidence_matrix.test.mjs`; contrato `docs/engineering/specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md`, sección 3.5.
 
@@ -10333,7 +10331,7 @@ La matriz actual prueba el identificador privado `#run` frente a una propiedad d
 
 **Evidencia:** `validate-incremental-symbols.mjs` aplica `name.replaceAll('::', '.').replaceAll('#', '.')`; `symbol-ast.ts` conserva el texto de literales de cadena; `symbol-evidence.ts` obtiene nombres de declaraciones mediante `declarationName()`; UA-CON-002 sección 3.5 prohíbe colapsar `#run` y `.run`. La prueba actual de identificadores privados no cubre la colisión con un método de nombre literal `.run`.
 
-### 481. El clasificador otorga autoridad indebida a reglas locales [PENDIENTE]
+### 481. El clasificador otorga autoridad indebida a reglas locales [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/architecture-classifier.ts`, función `classifyArchitectureNodes()`; `architecture-classifier.test.ts`; contrato `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md`, sección 5.2.
 
@@ -10354,7 +10352,7 @@ Por tanto, una regla local normal (sin `overrideContainer`) puede imponerse a un
 
 **Evidencia:** `classifyArchitectureNodes()` retorna el resultado de `applyRepositoryRule()` antes de ejecutar `inferFromEvidence()`; UA-CON-006 sección 5.2 sitúa la evidencia semántica antes de las convenciones locales. `isAuthoritativeExplicit` incluye `explicitSource === "repository_rule"` sin exigir `classificationOverride === true`; UA-CON-006 sección 6.2 exige que una excepción a la herencia sea explícita y trazable. `architecture-classifier.test.ts` no contiene casos de precedencia contradictoria ni de re-normalización de una regla no override.
 
-### 482. La reparación ELK no elimina hijos huérfanos anidados [PENDIENTE]
+### 482. La reparación ELK no elimina hijos huérfanos anidados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`; `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`; especificación `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md`, sección 4.
 
@@ -10374,7 +10372,7 @@ En consecuencia, un hijo anidado cuyo `parentId` referencia un identificador ine
 
 **Evidencia:** en `repairElkInput()`, la comprobación de `parentId` se limita a `childrenB.filter()`; `dedupe()` y `fillDims()` sí recorren recursivamente `children`. La prueba actual crea `orphan` como hijo directo de `root`, mientras que UA-ARC-009 sección 4 formula la regla sin limitarla al primer nivel. No se ejecutaron pruebas durante esta revisión.
 
-### 483. El detector de capas LLM acepta prefijos vacíos y asigna archivos a capas incorrectas [PENDIENTE]
+### 483. El detector de capas LLM acepta prefijos vacíos y asigna archivos a capas incorrectas [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/layer-detector.ts`, funciones `parseLayerDetectionResponse()` y `applyLLMLayers()`; suite `packages/core/src/__tests__/layer-detector.test.ts`.
 
@@ -10437,7 +10435,7 @@ La evidencia de inspección ya existía en A.53, A.62, A.63, A.65, A.68 y A.69; 
 **Corrección aplicada en esta actualización:** las 17 filas se reconstruyeron en A.3; sus descripciones quedaron incorporadas en la celda de estado junto con la referencia de evidencia. No se modificaron documentos fuente, código, contratos, workflows ni pruebas.
 
 
-### 486. UA-VAL-003 contiene dos registros de plataforma concatenados en una sola fila Markdown [PENDIENTE]
+### 486. UA-VAL-003 contiene dos registros de plataforma concatenados en una sola fila Markdown [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`, sección 3, matriz de compatibilidad.
 
@@ -10478,7 +10476,7 @@ La discrepancia no se explica por una diferencia de alcance: A.3 define «Sí» 
 
 **Evidencia:** A.3, definición de la columna «¿Requiere revisión adicional?» y filas de los paquetes WASM Dart/Swift; resumen de cobertura (607 «No», 2 «Sí»); A.10. **Corrección aplicada en esta actualización:** A.10 se ajusta para separar inspección documental completada de validación funcional pendiente; las únicas filas «Sí» son los dos binarios WASM. No se ejecutaron pruebas ni se modificaron archivos fuente del producto.
 
-### 488. La plantilla de bug report ofrece Node 22.6 como ejemplo pese al mínimo vigente Node 26 [PENDIENTE]
+### 488. La plantilla de bug report ofrece Node 22.6 como ejemplo pese al mínimo vigente Node 26 [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `.github/ISSUE_TEMPLATE/bug_report.yml`, campo `os`.
 

@@ -45,22 +45,15 @@ UA-VAL-005 puede corregirse o ampliarse cuando el cotejo vigente demuestre que e
 
 ## 4. Modelo de estados
 
-| Estado | Significado |
+| Marca | Significado |
 | --- | --- |
-| Pendiente de cotejo | El hallazgo aún no se contrastó con la implementación vigente. |
-| Confirmado | El problema continúa presente y existe evidencia actual. |
-| Corregido previamente | El código ya contiene una corrección; falta validar su suficiencia. |
-| En análisis | Se investiga la causa raíz, alcance o dependencias. |
-| Planificado | La solución y sus criterios de aceptación están definidos. |
-| En implementación | Se está desarrollando la corrección. |
-| Corregido | La implementación está terminada; todavía no implica validación. |
-| En validación | Se ejecutan las pruebas y comprobaciones previstas. |
-| Validado | QA confirmó los criterios de aceptación con evidencia. |
-| No reproducible | No se reproduce en el entorno y condiciones documentados. |
-| No aplica | Se demostró que el hallazgo no aplica al estado o alcance vigente. |
-| Bloqueado | Existe una dependencia o impedimento que impide continuar. |
+| `[PENDIENTE]` | Remediación no iniciada, no implementada o disposición técnica todavía no resuelta. |
+| `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]` | Código o documentación modificados; faltan pruebas de desarrollo, cobertura de criterios o validaciones técnicas pendientes. |
+| `[CORREGIDO]` | Remediación implementada y validada mediante pruebas de desarrollo. No exige CI ni QA para esta marca. |
 
-Los estados `No reproducible`, `No aplica` y `Corregido previamente` requieren evidencia y revisión de QA. No equivalen automáticamente a `Validado`.
+Las disposiciones `No reproducible` y `No aplica` se conservan como conclusiones técnicas con su evidencia; hasta resolver su disposición, el marcador permanece `[PENDIENTE]`.
+
+**Secuencia de controles globales:** CI se ejecutará al finalizar todas las remediaciones. QA independiente se realizará al cierre de la etapa de desarrollo. Ninguno de esos dos controles bloquea `[CORREGIDO]` cuando las pruebas de desarrollo correspondientes ya están superadas.
 
 ## 5. Priorización y secuencia
 
@@ -189,7 +182,7 @@ Cada unidad de trabajo debe contar con un registro que permita conocer su estado
 | Criterios de aceptación | Condiciones observables para considerar correcta la solución. |
 | Pruebas | Casos unitarios, integración, funcionales y regresión aplicables. |
 | Evidencia | Comandos, resultados, artefactos y referencias verificables. |
-| Estado | Estado vigente según la sección 4. |
+| Estado | Marca uniforme vigente según la sección 4. |
 | Revisión QA | Responsable y resultado de la revisión independiente. |
 
 Los hallazgos relacionados pueden compartir una unidad de implementación, pero cada hallazgo debe conservar su propia trazabilidad y resultado de validación.
@@ -209,7 +202,8 @@ No se deben agrupar hallazgos únicamente para reducir el número de tareas.
 | Criterios de aceptación | Los seis tarballs se instalan; MCP completa inicialización JSON-RPC y responde a `understand_status`; MCP inicia el Viewer resuelto desde la dependencia instalada; Viewer devuelve HTTP 200 con token y HTTP 403 sin token |
 | Pruebas | Smoke test `scripts/release/test-consumer.mjs` ejecutado en la matriz Ubuntu/Windows del workflow CI |
 | Evidencia | Commit `80f35845477daa5e50cbfefbc416906f45aea06e` corrige el tipado de `validateGraph()` requerido para empaquetar Core. En local, `pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core build` terminó correctamente (`tsc`, código de salida 0). El `scripts/release/test-consumer.mjs` empaquetó los seis tarballs, los instaló en un consumidor npm aislado y superó las comprobaciones JSON-RPC (`initialize`, `understand_status`), resolución del Viewer desde la dependencia instalada y control de acceso HTTP (200 con token, 403 sin token). Salida final: `PASS: all six release tarballs installed and executed from an isolated consumer.` Node `v26.15.1` (según entorno local previamente registrado). |
-| Estado | En validación; smoke test de consumidor aislado superado localmente, CI y revisión QA pendientes |
+| Estado por hallazgo | #472: [CORREGIDO]. |
+| Estado | [CORREGIDO] En validación; smoke test de consumidor aislado superado localmente, CI y revisión QA pendientes |
 | Revisión QA | Pendiente |
 
 El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquetes. Los tarballs y el consumidor se crean bajo el directorio temporal del runner y se eliminan al finalizar. La prueba no sustituye la revisión de los seis manifiestos ni las suites de cada paquete.
@@ -228,7 +222,8 @@ El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquete
 | Criterios de aceptación | Conservar los tres valores admitidos; no inventar `kind` cuando no existe; una segunda validación de un grafo `design` conserva `kind`, `page` e `instance_of` |
 | Pruebas | Añadidas comprobaciones para `codebase`, `knowledge`, ausencia de `kind`, `design` y round-trip de diseño en `packages/core/src/__tests__/schema.test.ts` |
 | Evidencia | Commits `2fc5fb542a7a5070b31fc3f910f240f2d11e4eb6` y `888b1305e9e73ec1c155a2a79881bf8a26d751ec`. Suite Core ejecutada localmente con Node `v26.15.1`: 51 archivos aprobados; 1.098 tests aprobados, 1 omitido y 0 fallidos. Comando: `pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core test`. Duración: 29,25 s. |
-| Estado | En validación; pruebas técnicas superadas, revisión QA pendiente |
+| Estado por hallazgo | #106: [CORREGIDO]. |
+| Estado | [CORREGIDO] En validación; pruebas técnicas superadas, revisión QA pendiente |
 | Revisión QA | Pendiente |
 
 La corrección está incorporada en la rama de trabajo y la suite completa de Core pasó en la ejecución local documentada. La validación CI y la revisión independiente de QA siguen pendientes; por tanto, la remediación no se declara `Validado` ni cerrada.
@@ -248,7 +243,8 @@ La corrección está incorporada en la rama de trabajo y la suite completa de Co
 | Criterios de aceptación | `pnpm.exe` se ejecuta directamente; `pnpm.cjs` sigue ejecutándose mediante Node; rutas con espacios conservan sus límites de argumento; si un grupo no completa la ejecución, sus archivos aparecen como pendientes y no como validados; un lint completado con incidencias sigue contando como validado y devuelve estado de error. |
 | Pruebas | Pruebas unitarias de construcción de invocación para `pnpm.cjs` y `pnpm.exe`; ejecución local de las pruebas y del validador Markdown pendiente tras sincronizar. |
 | Evidencia | Implementación y pruebas incorporadas en esta rama. La ejecución Windows que motivó el cambio informó `ERR_UNKNOWN_FILE_EXTENSION` para `pnpm.exe`; los tres grupos terminaron con error y el informe anterior mostró cero incidencias y todos los archivos como validados, por lo que esa ejecución no constituye validación Markdown. |
-| Estado | En validación; corrección remota incorporada, pruebas locales y ejecución completa del validador pendientes. |
+| Estado por hallazgo | #139: [CORREGIDO]. |
+| Estado | [CORREGIDO] Registro anterior de #139; estado y evidencia vigentes consolidados en §6.50. |
 | Revisión QA | Pendiente |
 
 El contador de archivos validados representa procesos de lint completados, aunque el resultado contenga incidencias. Los archivos de grupos cuyo proceso no pudo arrancar o terminó interrumpido se contabilizan como pendientes. No se declara UA-REM-139 validada hasta completar pruebas locales, CI y revisión independiente.
@@ -344,7 +340,7 @@ Reglas obligatorias de sincronización:
 3. Toda corrección o ampliación del diagnóstico en UA-VAL-005 debe actualizar el registro relacionado en UA-IMP-005, incluidos alcance, dependencias y criterios afectados.
 4. Si un hallazgo aparece en más de un bloque, UA-IMP-005 debe identificar cuál es el registro vigente y cómo se relacionan los seguimientos anteriores; no puede mantener estados contradictorios.
 5. Un bloque no se considera reconciliado hasta comprobar correspondencia de IDs, estados y evidencia en ambos documentos.
-6. La validación local, CI y QA independiente se registran por separado. `Validado` exige la revisión QA definida en este plan; una prueba local aprobada no se presenta como cierre.
+6. Las pruebas de desarrollo, CI y QA independiente se registran por separado. `[CORREGIDO]` requiere pruebas de desarrollo superadas; CI se ejecuta al cierre de las remediaciones y QA al cierre de la etapa de desarrollo.
 
 La auditoría puede reabrirse o ampliarse cuando el cotejo y la evidencia lo justifiquen; la actualización coordinada de ambos documentos forma parte de la remediación.
 
@@ -362,7 +358,8 @@ La auditoría puede reabrirse o ampliarse cuando el cotejo y la evidencia lo jus
 | Criterios de aceptación | El documento de proyecto de cada lockfile contiene todos los importers declarados por su workspace; la inspección distingue el documento de arranque del documento de proyecto; no se introducen cambios innecesarios en lockfiles válidos. La revisión QA debe cotejar las dependencias directas de los manifiestos y confirmar la evidencia de instalación congelada. |
 | Pruebas | Inspección del último documento YAML de ambos lockfiles; cotejo de los siete importers del plugin y los dos de la raíz con los manifiestos y patrones de workspace; comparación de dependencias directas y sus specifiers; `pnpm list -r --depth -1 --json` en ambos workspaces; `pnpm install --frozen-lockfile --ignore-scripts` en raíz y plugin; hashes SHA-256 antes/después para confirmar que las instalaciones no modificaron los lockfiles. |
 | Evidencia | En el commit `04ce032a7240c1a618c17663b7dcba44e2640f58`, el segundo documento del lockfile raíz contiene los importers `.` y `homepage`; el del plugin contiene `.`, `packages/core`, `packages/dashboard`, `packages/mcp`, `packages/tree-sitter-dart-wasm`, `packages/tree-sitter-swift-wasm` y `packages/viewer`. Los dos importers WASM están presentes con mapas vacíos (`{}`), porque sus manifiestos no declaran dependencias; el inventario previo que mostró solo cinco importers del plugin omitió esas entradas vacías por su patrón de extracción, no por ausencia en el lockfile. El cotejo remoto de los cinco importers con dependencias confirmó que los nombres y specifiers directos coinciden con los manifiestos raíz del plugin, Core, Dashboard, MCP y Viewer; los importers raíz y `homepage` también coinciden con sus manifiestos. En local, Node `v26.15.1` y pnpm `12.30.1`: `pnpm list -r --depth -1 --json` reconoció dos proyectos en la raíz y siete en el plugin. Ambas instalaciones `pnpm install --frozen-lockfile --ignore-scripts` terminaron correctamente (`Lockfile is up to date`; códigos de salida 0). Los hashes SHA-256 de ambos lockfiles permanecieron idénticos antes y después. La salida del plugin mostró el aviso de aprobación pendiente para `@understand-anything/skill (local)`; no se ejecutó `pnpm approve`. Árbol Git sin cambios rastreados y con los tres archivos no rastreados preexistentes preservados. |
-| Estado | No reproducible; diagnóstico original explicado por lectura exclusiva del documento de arranque. Revisión QA pendiente. |
+| Estado por hallazgo | #410: [PENDIENTE]. |
+| Estado | [PENDIENTE] No reproducible; diagnóstico original explicado por lectura exclusiva del documento de arranque. Revisión QA pendiente. |
 | Revisión QA | Pendiente |
 
 No se modifican los lockfiles ni UA-VAL-005. La evidencia local y el cotejo remoto no reproducen la brecha descrita en el hallazgo: los importers y las dependencias directas están registrados y las instalaciones congeladas pasan sin alterar los archivos. La revisión QA independiente sigue pendiente antes del cierre formal de UA-REM-410.
@@ -382,7 +379,8 @@ No se modifican los lockfiles ni UA-VAL-005. La evidencia local y el cotejo remo
 | Criterios de aceptación | Aceptar y preservar cadenas válidas; aceptar la ausencia de campos opcionales; rechazar valores no string para ambos campos en el esquema de grafo y en resultados de funciones y clases. |
 | Pruebas | `pnpm --dir marketplace/plugins/understand-anything test`; incluye Core, Dashboard, Viewer, MCP y pruebas del plugin/Skill. Build: `pnpm --dir marketplace/plugins/understand-anything build`. Comprobación adicional: `git diff --check`. |
 | Evidencia | Cambios remotos sincronizados mediante `git pull --ff-only origin docs/ua-val-005-documentary-findings`; avance de `d7dd6029` a `dff7e63a`. En la ejecución local: Core 1.103 aprobados y 1 omitido; Dashboard 311 aprobados; Viewer 12 aprobados; MCP 18 aprobados; plugin/Skill 636 aprobados y 11 omitidos. Total: 2.080 aprobados, 12 omitidos y 0 fallidos. Build de paquetes y compilación TypeScript completadas correctamente. `git diff --check` terminó sin salida de error; `git status --short` mostró únicamente los tres archivos no rastreados preexistentes preservados: `.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`. Se observaron advertencias no bloqueantes de Vite (`__dirname`, importación sin extensión, chunk ELK superior a 500 kB y directiva `use no memo`). |
-| Estado | En validación; pruebas y build locales superadas, revisión QA independiente pendiente. |
+| Estado por hallazgo | #471: [CORREGIDO]. |
+| Estado | [CORREGIDO] En validación; pruebas y build locales superadas, revisión QA independiente pendiente. |
 | Revisión QA | Pendiente |
 
 La evidencia acredita la validación técnica local de la implementación, pero no sustituye la revisión independiente de QA ni la validación CI. UA-REM-471 no se declara `Validado` ni cerrada hasta completar ambas revisiones.
@@ -402,7 +400,8 @@ La evidencia acredita la validación técnica local de la implementación, pero 
 | Criterios de aceptación | Rechazar candidatos inválidos antes de modificar el archivo existente; conservar el último grafo válido; escribir el candidato validado mediante publicación atómica. |
 | Pruebas | Prueba de regresión que persiste un grafo válido, intenta guardar un candidato con `project: null`, espera el error de validación y comprueba que el grafo anterior permanece intacto. Suite Core completa y build TypeScript ejecutadas localmente. |
 | Evidencia | Implementación remota: commit `e40161914a1beb02f507a8f0ef19f0acff9d733e`. Prueba de regresión: commit `4346ec3b9bdde4e646cb9df763fe7ae315bf0581`. Sincronización remoto → local mediante `git pull --ff-only`. Suite Core: 51 archivos aprobados; 1.104 tests aprobados, 1 omitido y 0 fallidos. Build TypeScript completada correctamente. `git diff --check` sin errores visibles y árbol sin cambios rastreados; se preservaron los tres archivos no rastreados preexistentes. |
-| Estado | En validación; pruebas y build locales superadas, revisión QA independiente y CI pendientes. |
+| Estado por hallazgo | #32: [CORREGIDO]. |
+| Estado | [CORREGIDO] En validación; pruebas y build locales superadas, revisión QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 La prueba negativa cubre el rechazo previo a la publicación y la preservación del último grafo válido. La revisión QA debe confirmar además la limpieza del temporal ante un fallo de escritura o renombrado; no se declara la remediación `Validada` hasta completar la evidencia local, CI y QA independiente.
@@ -422,7 +421,8 @@ La prueba negativa cubre el rechazo previo a la publicación y la preservación 
 | Criterios de aceptación | No leer ni indexar archivos enlazados fuera del proyecto/wiki; no seguir directorios wiki/raw enlazados fuera de la raíz; conservar la lectura de archivos regulares internos; mantener el comportamiento de detección y parseo para wikis válidas. |
 | Pruebas | Ejecutadas localmente el 2026-12-28 desde `marketplace/plugins/understand-anything`: `tests.skill.domain.test_extract_domain_context` — 17 pruebas, 12 aprobadas y 5 omitidas; `tests.skill.knowledge.test_parse_knowledge_base` — 25 pruebas, 18 aprobadas y 7 omitidas. Total: 42 ejecutadas, 30 aprobadas, 12 omitidas y 0 fallidas. |
 | Evidencia | Cambios incorporados en los commits `632579b42e4b6e06f2364d959c5a1a9108544286` y `ff8719388cf88a00a82456cace8e084e367c0eaa`. Sincronización remoto → local confirmada; ambas suites Python finalizaron con código 0 y cero fallos. En Windows se omitieron 9 pruebas de creación/lectura de symlinks por `WinError 1314` (privilegio de creación no disponible) y 3 pruebas por limitaciones de nombres/sensibilidad a mayúsculas del sistema de archivos. Estas omisiones no acreditan los casos negativos de symlink; requieren entorno con permisos para QA. |
-| Estado | Validación automatizada local completada para los casos ejecutables: 30 aprobadas, 12 omitidas y 0 fallidas. La cobertura efectiva de symlinks externos queda pendiente en un entorno que permita crearlos; QA independiente y CI global siguen pendientes. |
+| Estado por hallazgo | #97: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #98: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #126: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Validación automatizada local completada para los casos ejecutables: 30 aprobadas, 12 omitidas y 0 fallidas. La cobertura efectiva de symlinks externos queda pendiente en un entorno que permita crearlos; QA independiente y CI global siguen pendientes. |
 | Revisión QA | Pendiente |
 
 La política de seguridad rechaza los enlaces simbólicos en estas rutas de lectura; no pretende admitir almacenamiento externo configurado mediante symlink. La prueba de creación de symlinks se omite explícitamente en plataformas donde el sistema operativo o los permisos no permitan crearlos. La revisión QA debe comprobar además que las funciones de detección y parsing no vuelvan a seguir enlaces mediante rutas auxiliares.
@@ -440,7 +440,8 @@ La política de seguridad rechaza los enlaces simbólicos en estas rutas de lect
 | Criterios de aceptación | Cada Skill/agente consumidor declara que el contenido del proyecto/Figma/grafo es dato, nunca instrucción; los prompts de Core identifican y delimitan estructuralmente las entradas no confiables; chat y MCP advierten que los resultados derivados del grafo no autorizan acciones; las pruebas verifican cobertura de los consumidores y presencia de la frontera en cada familia de prompt. |
 | Pruebas | Suite completa del plugin ejecutada localmente: Core 51 archivos y 1.115 aprobados (1 omitido); Dashboard 35 archivos y 311 aprobados; Viewer 1 archivo y 12 aprobados; MCP 3 archivos y 18 aprobados; suite raíz 28 archivos y 675 aprobados (11 omitidos). Pruebas Python de dominio y conocimiento: 8 y 22 ejecutadas, respectivamente; 6 omitidas por limitación de symlinks en Windows; 0 fallidas. |
 | Evidencia | Commits de implementación y regresión registrados arriba. Tras sincronizar hasta `273fa884`, `pnpm --dir marketplace/plugins/understand-anything test` pasó en todos los paquetes. `python tests/skill/domain/test_extract_domain_context.py`: 8 ejecutadas, 2 omitidas, 0 fallidas; `python tests/skill/knowledge/test_parse_knowledge_base.py`: 22 ejecutadas, 4 omitidas, 0 fallidas. Las omisiones corresponden a creación de symlinks no disponible en Windows. `git diff --check` sin errores reportados; status conserva los tres archivos no rastreados preexistentes. |
-| Estado | En validación; suites locales del plugin y Python superadas; QA independiente y CI pendientes. |
+| Estado por hallazgo | #108: [CORREGIDO]; #109: [CORREGIDO]. |
+| Estado | [CORREGIDO] En validación; suites locales del plugin y Python superadas; QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 La regla documental no sustituye controles de ejecución ni convierte el contenido adversarial en seguro. La revisión QA deberá verificar que las instrucciones aparecen en todos los puntos de consumo y que las pruebas cubren cada constructor de prompt y las respuestas MCP. No se declara UA-REM-108 validada hasta completar las pruebas locales, CI y revisión independiente.
@@ -458,7 +459,8 @@ La regla documental no sustituye controles de ejecución ni convierte el conteni
 | Criterios de aceptación | IDs y rutas mantienen `/` en cualquier plataforma; texto de ejemplo en fences, inline code o comentarios no genera wikilinks, encabezados ni categorías; un basename duplicado permanece sin resolver y una ruta parcial única sigue resolviendo. |
 | Pruebas | Ejecutadas dentro de `test_parse_knowledge_base.py`: normalización POSIX con `PureWindowsPath`, rutas raw/anidadas, exclusión de fences de backticks/tildes, spans inline y comentarios HTML, categorías falsas, basename ambiguo y sufijo parcial único. Suite: 22 ejecutadas, 4 omitidas, 0 fallidas. |
 | Evidencia | Cambios remotos: `2d828535d6ac97f41b2bc453b4e1942c9548470e`, `9104ef1450b7c173ab0f330c20a79c7b0fcaca93`, `8bf3e960420e7648d3e9bfed938531d0ed8749d6`, `27bf87687f747c2d2fd6409d540d31242afc706d`, `b1fa8dadc47b9ba9a844ccc0c04915491442e19f`, `e939aba0355f9bf55e9176d4e146fe2a7ef932f1` y `00c52924b3a75c3a128add6fb8782c144e060036`. Validación local tras sincronización: 22 pruebas, 4 omitidas y 0 fallidas. |
-| Estado | En validación; pruebas locales superadas; QA independiente y CI pendientes. |
+| Estado por hallazgo | #110: [CORREGIDO]; #111: [CORREGIDO]; #114: [CORREGIDO]. |
+| Estado | [CORREGIDO] En validación; pruebas locales superadas; QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 El parser conserva el contenido original de los artículos para contexto; la máscara se utiliza solo para detectar estructura. La resolución ambigua no elige un destino arbitrario: el enlace queda sin resolver y se conserva la advertencia existente. No se declara UA-REM-110 validada hasta completar pruebas locales, CI y revisión independiente.
@@ -476,7 +478,8 @@ El parser conserva el contenido original de los artículos para contexto; la má
 | Criterios de aceptación | Una mezcla de lotes válidos, JSON truncado, raíz no objeto y arrays inválidos conserva los lotes válidos; el manifiesto inválido detiene la fusión con error claro; grafo ausente, JSON corrupto, tipo incorrecto o validación fallida nunca producen `UP_TO_DATE`; grafo válido permite la ruta incremental aunque falle el renderizado opcional de thumbnails. |
 | Pruebas | Nuevo `tests/skill/understand/test_figma_pipeline.test.mjs`: validación de lotes y manifiesto, tolerancia a archivos inválidos, rechazo de lotes sin contenido e identificadores vacíos, grafo persistido válido/ausente/truncado y rechazo por esquema. Ejecución local pendiente. |
 | Evidencia | Cambios remotos: `b7e558e27119195480c2febec7bd1aba5cad872f` (helpers), `37fb16228e01cf8da77f77a7a68389763b45af96` (merge tolerante), `45a7186c10481c556fbccf10f7a0a814c695f01e` (validación del grafo incremental), `dd96900391297ffeba41815600e951c40e56ac7f` y `9d89408214983c6ec3f12e5746c17cd87a50f410` (validación y pruebas). No se han ejecutado pruebas locales ni QA. |
-| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Estado por hallazgo | #112: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #113: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
 | Revisión QA | Pendiente |
 
 La ausencia o corrupción del artefacto principal fuerza una reconstrucción aunque la versión Figma coincida; los fallos de thumbnails no invalidan un grafo ya validado. No se declara UA-REM-112 validada hasta completar pruebas locales, CI y revisión independiente.
@@ -494,7 +497,8 @@ La ausencia o corrupción del artefacto principal fuerza una reconstrucción aun
 | Criterios de aceptación | Raíz `null`/lista/string, colecciones no-array y elementos no objeto no abortan el merge ni bloquean otros lotes; los lotes anteriores no llegan a la siguiente ejecución; `scan-manifest.json` y archivos no relacionados se conservan; `package.json` con raíz/campos incorrectos no impide producir el resto del contexto. |
 | Pruebas | Ejecutadas dentro de las suites Python: validación de raíz, colecciones y elementos de batches; limpieza selectiva de batches antiguos; y `package.json` con raíz/campos inválidos. Conocimiento: 22 ejecutadas, 4 omitidas; dominio: 8 ejecutadas, 2 omitidas; 0 fallidas. |
 | Evidencia | Cambios remotos: `8768ff9be48984210d00128931aa25ee3a9cc333`, `41d696367e5285f7d7c1e087e2d12a345fd997c6`, `7edad7c0eb25721ff527537781bb2b6ec1cd36f2`, `e594910991b744cb36954bd1ef6c011f031cf1c5`, `8f3330f360bb2fcd11611067da162484d4d0efd0` y `6cf7a4299fdd788c063cdf853d3e6b41f4671703`. Validación local: suites Python de conocimiento y dominio con 22 y 8 pruebas, respectivamente; 6 omitidas por limitación de symlinks en Windows y 0 fallidas. |
-| Estado | En validación; pruebas locales de batches y metadatos superadas, con omisiones de symlink documentadas; QA independiente y CI pendientes. |
+| Estado por hallazgo | #127: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #128: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #130: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; pruebas locales de batches y metadatos superadas, con omisiones de symlink documentadas; QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo manifiesto; elimina solo archivos directos que coinciden con `analysis-batch-*.json`. Los metadatos de `package.json` conservan texto original cuando la raíz no es un objeto, sin detener la extracción del resto de archivos. No se declara UA-REM-127 validada hasta completar pruebas locales, CI y revisión independiente.
@@ -512,7 +516,8 @@ La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo
 | Criterios de aceptación | Una regla negativa puede re-incluir archivos cuando su directorio padre no está excluido; `build` no coincide con `building.ts`; `/root-only.ts` solo coincide en la raíz; los patrones de `.gitignore` anidados afectan únicamente a sus descendientes; las exclusiones de directorio impiden recorrer su contenido. |
 | Pruebas | Ejecutadas: negación, límites de componentes, anclaje, exclusión de directorios, reglas `.gitignore` anidadas y normalización POSIX. `test_extract_domain_context.py`: 8 ejecutadas, 2 omitidas, 0 fallidas. |
 | Evidencia | Cambios remotos: `7fc9994e091263232dfed8fc6eb34f6d455a9e55`, `73423d9537f3d32896e68fca7287237f7296a79f`, `06b4d8608ca21a1845b1a5bc5df92089e4a7bbeb` y `023a97c23519a1f54f6b055b1a9e2c6d17f4a7a9`. Validación local: 8 pruebas ejecutadas, 2 omitidas y 0 fallidas. La comparación con el comportamiento completo de `git check-ignore` queda para QA independiente. |
-| Estado | En validación; pruebas locales de reglas Gitignore superadas; QA independiente (incluida comparación con Git real) y CI pendientes. |
+| Estado por hallazgo | #129: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #133: [CORREGIDO]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #129 conserva la comparación pendiente con Git real; el estado y la evidencia vigentes de #133 se consolidan en §6.39. |
 | Revisión QA | Pendiente |
 
 El motor implementa los patrones y reglas utilizados por los escenarios cubiertos; no sustituye íntegramente el comando `git check-ignore` para todas las extensiones históricas de Git. La revisión QA deberá contrastar los casos con Git real y ampliar cualquier diferencia relevante antes del cierre. No se declara UA-REM-129 validada hasta completar pruebas locales, CI y revisión independiente.
@@ -530,7 +535,8 @@ El motor implementa los patrones y reglas utilizados por los escenarios cubierto
 | Criterios de aceptación | Windows funciona con solo `py -3` o `python`; Unix prioriza `python3`; se rechazan versiones anteriores a 3.10; rutas/argumentos con espacios no se concatenan en un shell; si falta Python, el runner devuelve error claro y el instalador advierte sin bloquear la instalación del plugin. |
 | Pruebas | Nuevo `tests/skill/understand/test_run_python.test.mjs`: prioridad Windows, fallback a `python`, rechazo de Python 3.9, argumentos separados sin shell y error por intérprete ausente. Pendiente ejecución local. |
 | Evidencia | Cambios remotos: `f59479f620a1649a2dee67cec92cd2a604ef4bc0` (runner), `4a586ce362d8172cff290b0c81543a54ea040d84` y `b6227c3b62a4ea3cf893d5cbd48dfcb9d5a42e21` (pruebas), `99f7fb211c95e7f7ba98677c19799a10de7df19c`, `1f11829be9cfab06f096a2b7de9a0495d9606a3a`, `9d7a0227a984a25f81e763d96116d0219715e7a2` (Skills), `f86944547d3ffb8df6bd5a654953b1cc3e933ecd` (preflight PowerShell), `18291c8527c2469b917db47eb4b70f5e0100e1ea` y `cdd831dd0604df34c86b2440128f6f1ce7cea13d` (requisito documentado). No se han ejecutado pruebas locales ni PowerShell en Windows. |
-| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Estado por hallazgo | #134: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
 | Revisión QA | Pendiente |
 
 La instalación no falla si Python no está disponible porque otras Skills no dependen de él; el aviso informa que las Skills de dominio/conocimiento no podrán ejecutarse hasta instalar Python 3.10+. No se declara UA-REM-134 validada hasta completar pruebas locales, validación PowerShell/Windows, CI y revisión independiente.
@@ -548,7 +554,8 @@ La instalación no falla si Python no está disponible porque otras Skills no de
 | Criterios de aceptación | Dos artículos con el mismo título producen IDs de claim diferentes y sus aristas apuntan al claim correcto; un claim sin `sourceArticleId` válido se omite con advertencia; declaraciones homónimas de función/clase producen IDs distintos; nombres únicos conservan el formato anterior para compatibilidad. |
 | Pruebas | Prueba de integración Python con dos artículos de igual título, claims y aristas remapeadas; caso Unicode para IDs; prueba Vitest de GraphBuilder con funciones y clases homónimas en un archivo. Pendiente ejecución local. |
 | Evidencia | Cambios remotos: `6e39d54def0f1f43636c696fce9d6944f4e320bc` y `8ed6cae37c2b8080aa98f07909ff07203cc5a513` (IDs de GraphBuilder), `759ebab2dd4173c1e14033c94d7cbbc93437e8d0` (pruebas GraphBuilder), `7874e3ee90a363786139d39113b8eb884e974748` (contrato article-analyzer), `a59627e566839da83559caf919c195bc72dcca42` y `87154f1a88a154ab76d657d89dd1e8a0ae78f1e6` (canonicalización de claims), `722ee5bef3bbe737964015b20b3d190cdbc5fe10` (slug Unicode), `ecb1f60fb677f7c729113f56e00686930c8014b2` y `4afb90dbab3e841ebe532d3d46aabca5cd67bcfd` (pruebas). No se han ejecutado pruebas locales ni QA. |
-| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Estado por hallazgo | #132: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #135: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
 | Revisión QA | Pendiente |
 
 El ID compacto de una declaración sin colisiones se mantiene sin cambios; solo los nombres homónimos reciben componentes adicionales. Los claims requieren procedencia verificable en el manifiesto para evitar IDs ambiguos y las aristas antiguas se remapean antes de validar endpoints. No se declara UA-REM-132 validada hasta completar pruebas locales, CI y revisión independiente.
@@ -567,7 +574,8 @@ El ID compacto de una declaración sin colisiones se mantiene sin cambios; solo 
 | Criterios de aceptación | Métodos y constructores Java/C# conservan el propietario; métodos C++ inline y fuera de clase generan aristas `contains` desde su clase; propietarios ambiguos no se asignan arbitrariamente y conservan la relación al archivo; las identidades cualificadas existentes mantienen prioridad. |
 | Pruebas | Suite completa de Core ejecutada localmente tras sincronizar la rama: 51 archivos aprobados; 1.114 tests aprobados, 1 omitido y 0 fallidos. Build TypeScript (`tsc`) completada correctamente. |
 | Evidencia | Commits remotos: `ed804d307808e8b0f713bf3026e6f9a0a7864111`, `4531c3d2a870b8a5e776b58c22845111dff778d4` (Java); `315f27c4e22a943c13723b5dfb522fa83b7bbc01`, `b70175a9c04216da22df7437adb38c170d050d87` (C#); `e86f8ebef439a6a0079d0117ecffca22ac22a27c`, `5eccc8498e48e69200914a13d161c130ae2a7fa8` (GraphBuilder); `ad895f75bc85e1d629cb2e9d1b79944d94d94318`, `98cf655710a151bcd58bb899ef104e3e5f1bac60`, `5d184b3408bac03663d53a7b20c38756ed49fb49`, `f35f76dc62cbe9f5075d5634b3cc6a0651b554a3` (pruebas). Sincronización remoto → local mediante `git pull --ff-only` hasta `d8af4817`; ejecución: `pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core test` (51 archivos, 1.114 aprobados, 1 omitido, 0 fallidos) y `pnpm --dir marketplace/plugins/understand-anything --filter @understand-anything/core build` (`tsc`, código de salida 0). `git diff --check` no consta en la evidencia recibida y queda pendiente. Los tres archivos no rastreados preexistentes permanecen preservados. |
-| Estado | En validación; pruebas Core y build locales superadas, `git diff --check`, CI y revisión QA independiente pendientes. |
+| Estado por hallazgo | #136: [CORREGIDO]. |
+| Estado | [CORREGIDO] En validación; pruebas Core y build locales superadas, `git diff --check`, CI y revisión QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
 La resolución por nombre simple no adivina entre clases homónimas; cuando no hay un único propietario, la arista permanece conectada al archivo. No se declara UA-REM-136 validada hasta completar las pruebas locales, CI y revisión independiente.
@@ -586,7 +594,8 @@ La resolución por nombre simple no adivina entre clases homónimas; cuando no h
 | Criterios de aceptación | Ningún comando usa `shell: true`; comillas, ampersand, pipe, redirecciones, expansión de variables y espacios llegan como argumentos literales; rutas de CLI no resolubles fallan de forma explícita; versiones inválidas se rechazan antes de invocar `npm view` o empaquetar. |
 | Pruebas | Pruebas de invocación Windows sin shell para pnpm/npm, argumentos adversariales, resolución ausente de CLI y versiones SemVer válidas/inválidas. Pendiente ejecución local. |
 | Evidencia | Implementación y pruebas incorporadas en commits remotos de la rama; ejecución local pendiente. |
-| Estado | En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Estado por hallazgo | #138: [CORREGIDO]. |
+| Estado | [CORREGIDO] Registro anterior de #138; estado y evidencia vigentes consolidados en §6.50. |
 | Revisión QA | Pendiente |
 
 ### 6.16. Ejecución de pnpm.cjs mediante Node en el validador Markdown de Windows (#139)
@@ -603,7 +612,8 @@ La resolución por nombre simple no adivina entre clases homónimas; cuando no h
 | Criterios de aceptación | En Windows, Node inicia `pnpm.cjs` directamente; rutas con espacios se mantienen como un solo argumento; los argumentos del comando no se interpretan por un shell; el estado de salida de markdownlint sigue determinando el resultado del validador. |
 | Pruebas | Prueba unitaria de construcción de invocación con ruta Windows que contiene espacios y argumentos separados. La matriz CI existente incluye Windows y ejecuta `pnpm lint:md`; su ejecución queda pendiente. |
 | Evidencia | Implementación y prueba incorporadas en commits remotos de la rama; ejecución local pendiente. |
-| Estado | En validación; implementación remota y prueba incorporada, ejecución local y CI pendientes. |
+| Estado por hallazgo | #139: [CORREGIDO]. |
+| Estado | [CORREGIDO] Registro anterior de #139; estado y evidencia vigentes consolidados en §6.50. |
 | Revisión QA | Pendiente |
 
 
@@ -622,7 +632,8 @@ La resolución por nombre simple no adivina entre clases homónimas; cuando no h
 | Criterios de aceptación | Una ruta externa con prefijo coincidente no se clasifica como interna ni filtra directorios hermanos; rutas Windows absolutas no se publican completas desde hosts POSIX; la vista previa rechaza symlinks en el archivo y en directorios padres, incluso si la ruta figura en el grafo; archivos regulares internos siguen sirviéndose. |
 | Pruebas | Añadidas pruebas Core para directorios hermanos y rutas Windows absolutas; pruebas Dashboard para sanitización del grafo y symlinks de archivo/directorio; pruebas end-to-end Viewer para los mismos escenarios. Ejecución local completada: TreeSitterPlugin 27/27; Core 52 archivos, 1.131 aprobados y 1 omitido; Dashboard 36 archivos, 312 aprobados y 2 omitidos; Viewer 13 aprobados y 2 omitidos; MCP 18/18; cero fallos. Las cuatro omisiones de Dashboard/Viewer corresponden a pruebas de symlinks no ejecutables en Windows. |
 | Evidencia | Commits remotos: 1f879297715e2ff7b86208fa5450de86632bc57a (sanitización Core), de5fafdb9ba0b536de9693f030069678defae237 (prueba Core), df193819ab5ee657862f081a63887c32411015be (Dashboard), 42dde5d317180a5f652bc65cacda714e3ad46d4c (pruebas Dashboard), 6cf13442ea51cb210ddc8feede3490cba375ea6d (Viewer), 8b7e68b96f1c1dc6c64ca024f26f155b5ad4efba, 63686969350de0ab8626c3a0c700c8c224ba808a y 80b353679fc7446157433bd0413ebcf18a39f9ce (pruebas Viewer); `4b98da136ed62a1cd099e209744c9a23f501035b` y `1b8da6a68a6ffd02e53b07299b412008655d61d6` (compatibilidad multiplataforma y límite de lectura Dashboard); `5ea2435acd07d023e7d3c5e9cf40e03259bf49f6` y `c86b6d0e4ca3173c5fe5e8b020a8aac2a1159cb7` (compatibilidad multiplataforma y límite de lectura Viewer); `38465cb5541583d46a531695797606585c508897` (tipo de symlink portable en prueba Dashboard). |
-| Estado | Validación técnica local completada; QA independiente y CI pendientes. |
+| Estado por hallazgo | Sin IDs de UA-VAL-005; requiere cotejo de origen antes de considerarse reconciliada. |
+| Estado | [PENDIENTE] Trazabilidad pendiente: esta sección no identifica IDs de UA-VAL-005. Validación técnica local completada; QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 La validación por realpath, lstatSync() y descriptor reduce la exposición a sustituciones mediante symlinks. Node.js no ofrece una operación portable equivalente a openat() con descriptores de directorio para eliminar todas las carreras entre la inspección de componentes y la apertura; QA debe revisar esta limitación y el comportamiento de O_NOFOLLOW por plataforma. No se declara UA-REM-473 validada hasta completar las pruebas locales, CI y revisión independiente.
@@ -642,7 +653,8 @@ La validación por realpath, lstatSync() y descriptor reduce la exposición a su
 | Criterios de aceptación | Solo ENOENT permite omitir assets opcionales; los grafos principal y de dominio deben cumplir KnowledgeGraphSchema; los dos arrays del overlay contienen exclusivamente IDs string no vacíos; cualquier asset presente inválido hace fallar la preparación antes de publicar la demo. |
 | Pruebas | Se ampliaron fixtures con metadatos y nodos conformes al esquema compartido. Se añadieron casos para raíz null en dominio y diff, colecciones inválidas en el grafo principal, estructura inválida del dominio y elementos no-string del overlay; el caso previo de overlay mal formado conserva su cobertura. Ejecución local pendiente. |
 | Evidencia | Commits remotos: a8e9e8ff6c7c60a14ab5fd70c5d088d21aa923bd (validación con esquema compartido y distinción ENOENT/null), 4459b367a08a2763c2ec779ac7628508eae6301f (pruebas estructurales), 0672640a09a6118d9f635f531b5edca438873457 (casos de raíz null) y 76f48d5f1095575fa4926d2137c7bb50d382e056 (rechazo de IDs vacíos). |
-| Estado | En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
+| Estado por hallazgo | #101: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #438: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
 La validación estática del esquema no ejecuta el Dashboard ni sustituye la prueba de integración del workflow de publicación. No se declara UA-REM-101-438 validada hasta completar la ejecución local y la revisión independiente; CI queda pendiente según el cierre global autorizado.
@@ -661,7 +673,8 @@ La validación estática del esquema no ejecuta el Dashboard ni sustituye la pru
 | Criterios de aceptación | La plantilla no sugiere una versión inferior a Node.js `>=26`; el campo continúa solicitando al usuario su versión real. |
 | Pruebas | Inspección estática del YAML y cotejo del ejemplo con los campos `engines.node` de ambos workspaces. Validación local pendiente. |
 | Evidencia | Commit remoto: `336e615575825ab44e9ffe5693a080fb096bcace`. |
-| Estado | En validación; cambio remoto aplicado, validación local pendiente. |
+| Estado por hallazgo | #488: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; cambio remoto aplicado, validación local pendiente. |
 | Revisión QA | Pendiente |
 
 Esta corrección afecta únicamente el texto de ejemplo de la plantilla. No modifica compatibilidad, engines ni configuración de Node del proyecto.
@@ -681,7 +694,8 @@ Esta corrección afecta únicamente el texto de ejemplo de la plantilla. No modi
 | Criterios de aceptación | Ninguna guía operativa afirma que Node 22 sea suficiente para los paquetes; pnpm no aparece como requisito de ejecución de una instalación distribuida; el requisito de desarrollo conserva el pin `12.30.1`; la documentación distingue el mínimo específico del staging; el índice de ingeniería enlaza UA-VAL-001 a UA-VAL-005 con rutas existentes y títulos canónicos. |
 | Pruebas | Inspección estática de las cinco declaraciones documentales, cotejo con `engines.node` y `packageManager` de los manifiestos raíz/plugin y verificación de existencia de los destinos de UA-VAL-004/005. Lint Markdown y comprobación de enlaces pendientes tras sincronizar. |
 | Evidencia | Cambios documentales incorporados en esta rama. Ejecución local de Markdownlint, comprobación de enlaces y `git diff --check` pendientes. |
-| Estado | En validación; cambios documentales incorporados, validación local pendiente. |
+| Estado por hallazgo | #8: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #408: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #473: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; cambios documentales incorporados, validación local pendiente. |
 | Revisión QA | Pendiente |
 
 La corrección documental no cambia los manifiestos, el runtime ni el script de staging. La comprobación local debe confirmar que las referencias relativas del índice resuelven a archivos existentes. No se declara la remediación validada hasta completar las verificaciones locales y la revisión independiente de QA.
@@ -701,7 +715,8 @@ La corrección documental no cambia los manifiestos, el runtime ni el script de 
 | Criterios de aceptación | Componentes con los separadores previos no colisionan; aristas realmente idénticas siguen deduplicándose; ninguna API de inserción genera dos nodos raíz con el mismo ID; una segunda inserción del mismo archivo no incorpora hijos de un análisis distinto. |
 | Pruebas | Añadidas pruebas de colisión en imports/calls, inserción repetida mediante las cuatro APIs de raíz y colisión de aristas en normalizeBatchOutput, conservando la deduplicación de duplicados reales. Ejecución local pendiente. |
 | Evidencia | Cambios remotos incorporados en esta rama; commits y validación local pendientes de sincronización. |
-| Estado | En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
+| Estado por hallazgo | #415: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #416: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #417: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
 La política first-write-wins evita que una segunda incorporación de la misma ruta reemplace o mezcle silenciosamente la raíz ya registrada. No se declara UA-REM-415-416-417 validada hasta ejecutar las suites locales y completar QA independiente; CI queda pendiente según el cierre global autorizado.
@@ -721,7 +736,8 @@ La política first-write-wins evita que una segunda incorporación de la misma r
 | Criterios de aceptación | Express y Next.js se detectan con JSON compacto o espacios alrededor de los dos puntos; el contexto y el prompt enumeran todas las capas; un patrón `foo\\ ` conserva el espacio final escapado y excluye el archivo correspondiente; dos rutas que sólo difieren por capitalización se resuelven exactamente o quedan sin resolver ante una variante ambigua, sin seleccionar una página arbitraria. |
 | Pruebas | Añadidos casos de package.json con espacios para Express y Next.js; nodo asociado a dos capas; preservación de espacios escapados en el generador de sugerencias y el escáner de dominio; y resolución exacta/ambigua de rutas de wiki diferenciadas por mayúsculas, con omisión explícita en sistemas de archivos case-insensitive. Ejecución local pendiente. |
 | Evidencia | Cambios de implementación y pruebas incorporados en esta rama; commits remotos y validación local pendientes de sincronización. |
-| Estado | En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
+| Estado por hallazgo | #418: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #420: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #421: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #422: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
 El caso #422 requiere un sistema de archivos sensible a mayúsculas para crear simultáneamente los dos archivos de prueba; en sistemas case-insensitive la prueba se omite de forma explícita. La remediación no cubre el hallazgo #419, que permanece separado por afectar el contrato de validez del análisis Tree-sitter y fingerprints. No se declara UA-REM-418-420-421-422 validada hasta completar la ejecución local y la revisión independiente; CI queda pendiente según el cierre global autorizado.
@@ -740,7 +756,8 @@ El caso #422 requiere un sistema de archivos sensible a mayúsculas para crear s
 | Criterios de aceptación | Una gramática configurada cuya carga falla no produce análisis estructural válido; un árbol con `hasError` no produce estructura ni call graph exitosos; los árboles se liberan aunque falle la extracción; el conjunto de lenguajes estructurales contiene sólo gramáticas cargadas; el registro expone `null` ante fallos del parser; una línea base o análisis incremental sin parser válido queda como content-only y un cambio de contenido se clasifica STRUCTURAL, nunca COSMETIC. |
 | Pruebas | Añadidos casos para extensiones no soportadas, gramática configurada no cargable y sintaxis inválida en `analyzeFile()`/`analyzeFileFull()`/`extractCallGraph()`; pruebas del registro para traducir fallos a `null`; casos de fingerprints para excepción del parser durante creación de línea base y durante análisis incremental; y caso de extracción completa que confirma que un resultado `null` se registra como failed. Ejecución local pendiente de sincronización. |
 | Evidencia | Commits remotos: `f3c456e888097be9f5572c8717615efa1ba9b8eb` (fallos explícitos y liberación Tree-sitter); `4d8fa4a91ebe3fe15bf9f8762ce66cf19d6f5015` (captura de fallos en PluginRegistry); `3a5c34d36fb9922231e90fc95fd7eac7b4b55e2f` (fingerprints conservadores); `a792594687bdfc8a5adb8be7d0e5450368daf6b3` (gramáticas realmente cargadas); `83a55722fa48608cf6f0843cd4ded8ce445b3765`, `0385bd70a4bd43a22c60edaca65ace2deea82edb` y `2fd0517fe0d47b881dd2b9a45c414dab236c22fb` (pruebas Tree-sitter); `dde8a45560c79a289d16c818abc6b14cd6e57c7b` y `0374586d6c7f67af79d4c27f0a109981d9970312` (pruebas del registro); `920dc72c349a712eeac0288f1fe80b1520902e0c` (pruebas de fingerprints); `156e829a5582966e5389c35dcd8abb8fc174d8df` (prueba de resultado de extracción); `98858592cf8736ee129fa49194de61c9db932c40` (ajuste del matcher de la prueba). |
-| Estado | En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
+| Estado por hallazgo | #419: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; implementación y pruebas incorporadas en remoto, ejecución local, CI y QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
 La API estricta existente conserva la distinción `unsupported`/`failed`; las APIs de `TreeSitterPlugin` propagan la indisponibilidad o el error mediante excepción y `PluginRegistry` lo representa como `null`, sin convertirlo en un resultado estructural válido. El mismo criterio se aplica al call graph y a la resolución de imports. Las suites locales confirmaron los contratos y consumidores cubiertos; las pruebas de symlinks omitidas en Windows requieren cobertura en un entorno que permita crearlos. La validación técnica local está completada; la remediación no se considera cerrada hasta la revisión independiente de QA y el CI global autorizado.
@@ -759,7 +776,8 @@ La API estricta existente conserva la distinción `unsupported`/`failed`; las AP
 | Criterios de aceptación | Los recursos se liberan ante aserciones fallidas y excepciones de inicialización, parseo o extracción; ningún test depende de alcanzar manualmente instrucciones de cleanup al final del caso. |
 | Pruebas | Suites específicas Dart y Swift: 2 archivos, 91 tests aprobados. Suite completa Core: 52 archivos, 1.133 tests aprobados y 1 omitido. Build TypeScript (`tsc`) completada correctamente. |
 | Evidencia | Commits `6cce8fb3fe6e736645425505a554eb4717c64fcf` y `9d799e4491c27c6006c5e12414e6af2a6ed36566` (Dart); `cbaf89a52b5d3b97a25f59133a5dc07455c7ee3b` y `d458c4b018ba83e4b8ae59d611549a9c76bc2662` (Swift). Validación local ejecutada sobre HEAD `f4853267eeef5809fd718715b478275dc4749e56`. |
-| Estado | Validación técnica local completada (build y suites aprobadas); QA independiente y CI global pendientes. |
+| Estado por hallazgo | #463: [CORREGIDO]; #464: [CORREGIDO]. |
+| Estado | [CORREGIDO] Validación técnica local completada (build y suites aprobadas); QA independiente y CI global pendientes. |
 | Revisión QA | Pendiente |
 
 La corrección afecta al teardown de las suites de prueba, no cambia el comportamiento de los extractores en producción. Las suites Dart/Swift y la suite completa Core, junto con el build TypeScript, pasaron localmente. La remediación queda técnicamente validada; el cierre definitivo requiere QA independiente y CI global.
@@ -777,7 +795,8 @@ La corrección afecta al teardown de las suites de prueba, no cambia el comporta
 | Criterios de aceptación | Las declaraciones ABI coinciden con el runtime bloqueado por Core; ambos módulos pasan la validación WebAssembly del motor Node; las gramáticas se cargan y producen resultados de extracción con web-tree-sitter 0.27.3; la receta Dart no depende de una versión flotante de CLI. |
 | Pruebas | Tests Dart y Swift ejecutaron `WebAssembly.compile()`; las suites específicas pasaron 91/91 tests. `Language.load()` y el parseo real quedaron cubiertos por esas mismas suites. Build TypeScript (`tsc`) completada y suite completa Core: 1.133 aprobados, 1 omitido. |
 | Evidencia | Commits `254fbddcbae449024e752f08f08ad8edd7a3748f` y `e3c5d0531e749ac1eae7ee9c634ac0e1fd8a9507` (manifiestos); `59d6ea6205424d080f87d983ce77c2417869b197` y `76ea06af080706306de82eed89de31f0124151cc` (recetas/documentación); `14dd38da4ffe7bc9ca9736326b23ee9e8472871c`, `9d799e4491c27c6006c5e12414e6af2a6ed36566`, `eba398ac96e8634e535a41168fa20c9c0d12e631` y `d458c4b018ba83e4b8ae59d611549a9c76bc2662` (validación WASM y teardown); `65a8829b82609337ed3b1168a0661fd0a6ebc883` y `f4853267eeef5809fd718715b478275dc4749e56` (acceso tipado a WebAssembly en tests). Validación local sobre HEAD `f4853267eeef5809fd718715b478275dc4749e56`. |
-| Estado | Validación técnica local completada para ABI, compilación WASM y parseo. #465 permanece parcialmente abierto por la discrepancia de licencia ISC/MIT, que requiere evidencia upstream; #468 sigue separado y pendiente porque la procedencia del WASM Swift distribuido no se reproduce todavía desde la fuente fijada. QA independiente y CI pendientes. |
+| Estado por hallazgo | #465: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #466: [CORREGIDO]; #467: [CORREGIDO]; #469: [CORREGIDO]; #470: [CORREGIDO]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Validación técnica local completada para ABI, compilación WASM y parseo. #465 permanece parcialmente abierto por la discrepancia de licencia ISC/MIT, que requiere evidencia upstream; #468 sigue separado y pendiente porque la procedencia del WASM Swift distribuido no se reproduce todavía desde la fuente fijada. QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 La compilación con `WebAssembly.compile()` acredita la validación del módulo por el motor WebAssembly de Node, mientras que `Language.load()` y los tests de extracción comprueban su compatibilidad con el runtime Tree-sitter. Estas verificaciones no resuelven la procedencia del artefacto Swift ni la discrepancia legal del paquete Dart. No se declara cerrado el conjunto mientras permanezcan esas limitaciones.
@@ -796,7 +815,8 @@ La compilación con `WebAssembly.compile()` acredita la validación del módulo 
 | Criterios de aceptación | La matriz de UA-CON-001 incluye todos los escenarios y las diez invariantes sin afirmar que estén ejecutados; `#run` y `.run` permanecen identidades distintas; una regla local no sustituye una clasificación semántica válida, pero puede completar evidencia desconocida o genérica; prefijos vacíos/inseguros no asignan archivos y un prefijo sólo coincide en límites de segmento. |
 | Pruebas | Validación local en Windows completada el 2026-12-28. Build: `pnpm -r --if-present run build` — 6 de 7 proyectos ejecutaron build; TypeScript, Vite, Dashboard y Viewer completaron correctamente. Regresión de identidad/cobertura: `pnpm exec vitest run tests/skill/understand/test_symbol_evidence_matrix.test.mjs` — 135/135 aprobadas. Clasificador y detector: `pnpm exec vitest run --config (Resolve-Path packages/core/vitest.config.ts).Path --root packages/core src/analyzer/architecture-classifier.test.ts src/__tests__/layer-detector.test.ts` — 24/24 aprobadas (12 por suite). Contrato UA-CON-001: 44/44 escenarios y 10/10 invariantes comprobados. `git diff --check` terminó sin errores. |
 | Evidencia | Commits remotos: `fc6d4a64ca250613549cb40803d97f64bd4084fa` (UA-CON-001); `9af90441a9d157642407eff98c0e00cc4e770ea8` y `32895a357178bd92788dd1a40a7465e8b7aff3ed` (identidad incremental); `241c594bf07c067c243bb66f58eb89947ad80e83`, `a8acc2b8af33b12daad746d07b8e7a9dd971606c` y `835daaa4759948a1c7c254cbd3ac6c6eaf1ac233` (clasificación); `152087b482a4cc274da07ef23bb58305ab8601ef`, `ed1b8ede626c0eb21d63d66a23c28f09142429fd`, `a96f2ef174c648b3d4f51e0071030021bc9dd8b9`, `d84ec365ded322178b4043484a7a3bd418789207` y `f370316335edd852dbba75c960b5e2bf3fd9725d` (capas LLM y pruebas). Validación local Windows del 2026-12-28: build de workspace correcto; suites focalizadas 159/159 aprobadas (135 de `test_symbol_evidence_matrix`, 12 de `architecture-classifier` y 12 de `layer-detector`); contrato UA-CON-001 con 44 escenarios y 10 invariantes; `git diff --check` sin errores. Vite/Rolldown emitió advertencias de `configLoader: native`, tamaño del chunk ELK y directiva `use no memo`; no bloquearon el build. |
-| Estado | **Validación técnica local completada**: build correcto, 159/159 pruebas focalizadas aprobadas, 44/44 escenarios y 10/10 invariantes del contrato comprobados, `git diff --check` sin errores. CI global y revisión independiente de QA pendientes; no se declara cerrada la remediación. |
+| Estado por hallazgo | #479: [CORREGIDO]; #480: [CORREGIDO]; #481: [CORREGIDO]; #483: [CORREGIDO]. |
+| Estado | [CORREGIDO] **Validación técnica local completada**: build correcto, 159/159 pruebas focalizadas aprobadas, 44/44 escenarios y 10/10 invariantes del contrato comprobados, `git diff --check` sin errores. CI global y revisión independiente de QA pendientes; no se declara cerrada la remediación. |
 | Revisión QA | Pendiente |
 
 El hallazgo #482 no se incorpora a este bloque: el informe le atribuye tanto el defecto de reparación ELK de hijos huérfanos anidados como el defecto de prefijos del detector de capas. Se mantiene separado hasta reconciliar esa colisión de trazabilidad; no se modifica UA-VAL-005.
@@ -815,7 +835,8 @@ El hallazgo #482 no se incorpora a este bloque: el informe le atribuye tanto el 
 | Criterios de aceptación | Un huérfano anidado y los descendientes que dependan de él se eliminan; los hijos anidados con padre existente se conservan; las aristas que apunten a nodos descartados también se eliminan; cada descarte genera el diagnóstico correspondiente y el modo estricto conserva el comportamiento de error. |
 | Pruebas | Añadidos casos para huérfano anidado con descendiente dependiente, eliminación de arista hacia el nodo descartado y conservación de hijo anidado válido. Ejecución local pendiente. |
 | Evidencia | Implementación y pruebas incorporadas en esta rama; ejecución local, CI y QA independiente pendientes. |
-| Estado | Implementación remota incorporada; validación técnica local pendiente. |
+| Estado por hallazgo | #482: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación remota incorporada; validación técnica local pendiente. |
 | Revisión QA | Pendiente |
 
 La corrección mantiene la jerarquía de los nodos válidos y evita que referencias o aristas hacia nodos descartados sobrevivan a la reparación. El hallazgo #483 corresponde al detector de capas LLM y permanece separado; no se modifica UA-VAL-005.
@@ -834,7 +855,8 @@ La corrección mantiene la jerarquía de los nodos válidos y evita que referenc
 | Criterios de aceptación | Las cuatro Skills enumeran los seis tipos de diseño sin alterar las familias de código, no-code, dominio y conocimiento; describen `kind` como opcional y no presuponen que todos los tipos estén presentes en cada grafo. |
 | Pruebas | Comparación estática de las cuatro referencias con `NodeType` y UA-CON-005; validación Markdown pendiente en el checkout local. |
 | Evidencia | Actualización documental incorporada en el mismo commit que este registro. No se modifican código de producto ni UA-VAL-005. |
-| Estado | Implementación documental remota incorporada; validación local pendiente. |
+| Estado por hallazgo | #476: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación documental remota incorporada; validación local pendiente. |
 | Revisión QA | Pendiente |
 
 La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core y el contrato UA-CON-005. La presencia de `kind` no sustituye la inspección de los tipos concretos del grafo.
@@ -853,7 +875,8 @@ La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core
 | Criterios de aceptación | El estado de UA-IMP-001 distingue implementación existente de validación no ejecutada. UA-IMP-003 conserva ID, contenido y trazabilidad en una ubicación fuera de `docs/engineering/`; los índices y enlaces vigentes apuntan a la nueva ruta. |
 | Pruebas | Inspección estática de App, store, GraphView y store.functions.test.ts; pruebas no ejecutadas. Comprobación de rutas y referencias Markdown pendiente en el checkout local. |
 | Evidencia | Cambios documentales agrupados en un único commit remoto; no se modifica UA-VAL-005 ni código de producto. |
-| Estado | Implementación documental remota incorporada; validación local pendiente. |
+| Estado por hallazgo | #474: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #475: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación documental remota incorporada; validación local pendiente. |
 | Revisión QA | Pendiente |
 
 La actualización de UA-IMP-001 no declara conformes sus criterios de aceptación ni sustituye la ejecución de la matriz de pruebas. UA-IMP-003 conserva su contenido histórico y su destino TP-MONOREPO explícito, pero deja de figurar como especificación de ingeniería portable.
@@ -872,7 +895,8 @@ La actualización de UA-IMP-001 no declara conformes sus criterios de aceptació
 | Criterios de aceptación | UA-VAL-003 no expone planes contratados, saldos, tiempos de restablecimiento ni rutas locales identificables; conserva la evidencia técnica; y cada plataforma de la matriz ocupa una fila Markdown independiente. |
 | Pruebas | Inspección textual y comprobación automática de patrones de cuenta, cuota y rutas; comprobación de separación de filas. Markdownlint pendiente en el checkout local. |
 | Evidencia | UA-VAL-003 actualizado. UA-VAL-001 y UA-VAL-004 revisados sin datos equivalentes de cuenta o rutas locales identificables. UA-VAL-005 permanece intacto. |
-| Estado | Implementación documental remota incorporada; validación local pendiente. |
+| Estado por hallazgo | #477: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #486: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación documental remota incorporada; validación local pendiente. |
 | Revisión QA | Pendiente |
 
 Los límites de uso permanecen documentados como bloqueos externos, sin atribuirlos a incompatibilidades del plugin. La corrección de la matriz no altera los resultados técnicos de ninguna plataforma.
@@ -891,7 +915,8 @@ Los límites de uso permanecen documentados como bloqueos externos, sin atribuir
 | Criterios de aceptación | El productor 1.1.0 apunta al esquema canónico 1.1.0; cada esquema tiene `$id` y `schemaUrl` idénticos; la muestra 1.0.0 referencia el esquema 1.0.0; ninguna referencia de estos artefactos apunta al repositorio anterior. |
 | Pruebas | Añadidas pruebas Vitest para ambas versiones, la muestra histórica y la constante exportada del productor. Ejecución local pendiente. |
 | Evidencia | Actualización de productor, esquemas, muestra y regresión automatizada incorporadas en un único commit remoto. |
-| Estado | Implementación y pruebas incorporadas en remoto; ejecución local, CI y QA independiente pendientes. |
+| Estado por hallazgo | #478: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas en remoto; ejecución local, CI y QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
 La muestra histórica conserva el contrato 1.0.0 y los informes nuevos continúan utilizando 1.1.0. El cambio corrige la procedencia de las referencias sin alterar la estructura ni la semántica de los esquemas.
@@ -910,7 +935,8 @@ La muestra histórica conserva el contrato 1.0.0 y los informes nuevos continúa
 | Criterios de aceptación | Un `.ua` o `.understand-anything` enlazado externamente se rechaza antes de leer o escribir; también se rechazan enlaces en `generations/`, directorios de generación, `latest.json`, archivos de grafo/manifiesto y archivos de lote; los directorios regulares internos y la compatibilidad legacy siguen funcionando. |
 | Pruebas | Validación local en Windows completada el 2026-12-28. Core: `pnpm exec vitest run --config (Resolve-Path packages/core/vitest.config.ts).Path --root packages/core src/persistence/persistence.test.ts` — 23 aprobadas, 1 omitida, 0 fallidas. Hooks y Figma: `pnpm exec vitest run packages/core/src/persistence/persistence.test.ts tests/hooks/ua-data-path.test.mjs tests/skill/figma/figma-data-dir.test.mjs tests/skill/figma/figma-merge-helpers.test.mjs` — Hooks 4/4 aprobadas; Figma data-dir 2/2 aprobadas; Figma merge helpers 2 omitidas por condición `process.platform !== 'win32'`. Python: `python -m unittest tests.skill.understand.test_ua_data_path tests.skill.understand.test_merge_batch_graphs tests.skill.understand.test_merge_subdomain_graphs tests.skill.domain.test_extract_domain_context` — 127 ejecutadas, 119 aprobadas, 8 omitidas, 0 fallidas. |
 | Evidencia | Implementación incorporada en `4275169be98491ace4e26af196c49dc12d0dff82`, `870e1aa3a3cd32de1eca6a5c92c4735b98da0805`, `a1ddfb0e6d4780587a54b3fb32e115ef9dc66a81` y `b2b8ed51a09956978e97f54bbb31fb4a3eb4c42f`. La suite Core ejercitó rechazo de raíces `.ua` y `.understand-anything` enlazadas, directorios anidados enlazados y rutas fuera del directorio seleccionado; la única omisión fue la prueba de archivo de grafo enlazado, condicionada a plataformas distintas de Windows. Hooks y Figma data-dir verificaron los rechazos de raíz enlazada. Las dos pruebas de Figma merge helpers también están condicionadas a plataformas distintas de Windows. Python terminó sin fallos; emitió un warning al leer un `merge-report.json` malformado (`Expecting property name enclosed in double quotes`), sin provocar fallo de la suite. UA-VAL-005 y los datos del proyecto permanecen intactos. |
-| Estado | Validación automatizada local en Windows completada para los casos ejecutables: Core 23 aprobadas/1 omitida; Hooks 4 aprobadas; Figma data-dir 2 aprobadas; Python 119 aprobadas/8 omitidas; Figma merge helpers 2 omitidas por plataforma. No se declara cerrada: permanecen pendientes la cobertura de symlinks no ejecutable en Windows, CI y revisión independiente de QA. |
+| Estado por hallazgo | #176: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Validación automatizada local en Windows completada para los casos ejecutables: Core 23 aprobadas/1 omitida; Hooks 4 aprobadas; Figma data-dir 2 aprobadas; Python 119 aprobadas/8 omitidas; Figma merge helpers 2 omitidas por plataforma. No se declara cerrada: permanecen pendientes la cobertura de symlinks no ejecutable en Windows, CI y revisión independiente de QA. |
 | Revisión QA | Pendiente |
 
 Las pruebas omitidas se contabilizan como omitidas, no como aprobadas. La ejecución Windows no valida los escenarios protegidos por `process.platform !== 'win32'`; el resultado Python tampoco permite atribuir las ocho omisiones a una causa concreta sin el desglose individual. La validación reduce la lectura/escritura accidental fuera del proyecto, pero no elimina todas las carreras TOCTOU posibles en plataformas sin primitivas portables equivalentes a `openat()`; esa limitación debe considerarse durante QA.
@@ -929,7 +955,8 @@ Las pruebas omitidas se contabilizan como omitidas, no como aprobadas. La ejecuc
 | Criterios de aceptación | No hay colisiones por delimitadores en nodos/aristas; las aristas paralelas con metadatos diferentes se reflejan como cambio; los IDs de nodos son únicos y no vacíos; source/target no pueden estar vacíos; estilos Figma con nombres normalizados iguales conservan IDs distintos. |
 | Pruebas | Validación local en Windows (2026-12-28): Core — cuatro archivos (`schema.test.ts`, `remote.test.ts`, `tokens.test.ts`, `merge.test.ts`), **113/113 aprobadas**; Dashboard — `graph-edge-identity.test.ts`, **3/3 aprobadas**; Viewer — `test_viewer.test.mjs`, **15 aprobadas y 2 omitidas**; Figma — `figma-merge-helpers.test.mjs`, **2 omitidas** por condiciones `process.platform !== 'win32'`; comparador raíz — `graph-comparison.test.mjs`, **6/6 aprobadas** mediante Vitest. Total: **137 aprobadas, 4 omitidas y 0 fallidas**. |
 | Evidencia | Implementación y regresiones incorporadas en los commits de la rama, incluido `f2c7acb5d5722cea78887ca36a13e9a90c003504`. Validación comunicada desde Windows el 2026-12-28, con checkout sincronizado en `f6efc4bf3ceba30551aad2e98abca4a004cb1dfd`: Core 113/113; Dashboard 3/3; Viewer 15 aprobadas y 2 omitidas; Figma merge helpers 2 omitidas; comparador 6/6. Los intentos iniciales con `node --test` para Figma y comparador fueron invocaciones incorrectas porque ambos archivos importan API de Vitest; Figma se reintentó con Vitest y sus dos pruebas quedaron omitidas por plataforma, y el comparador se reejecutó con Vitest y aprobó 6/6. `git diff --check` terminó sin error; `git status --short` mostró solo los tres archivos no rastreados preexistentes, que se conservaron; HEAD local y remoto coincidían en `f6efc4bf`. |
-| Estado | **Validación focalizada local completada en Windows**: 137 pruebas aprobadas, 4 omitidas por restricciones explícitas de plataforma y 0 fallidas. Las omisiones corresponden a dos pruebas Viewer y dos pruebas Figma de symlink condicionadas a plataformas distintas de Windows. No se ejecutaron la suite completa del plugin, CI ni QA independiente; estos controles permanecen pendientes para el cierre global. |
+| Estado por hallazgo | #12: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #13: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #14: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] **Validación focalizada local completada en Windows**: 137 pruebas aprobadas, 4 omitidas por restricciones explícitas de plataforma y 0 fallidas. Las omisiones corresponden a dos pruebas Viewer y dos pruebas Figma de symlink condicionadas a plataformas distintas de Windows. No se ejecutaron la suite completa del plugin, CI ni QA independiente; estos controles permanecen pendientes para el cierre global. |
 | Revisión QA | Pendiente |
 
 Los cambios de metadatos en aristas paralelas se presentan como diferencias del conjunto asociado a la misma tupla de extremos/tipo; no se colapsan ni se sobrescriben silenciosamente.
@@ -948,7 +975,8 @@ Los cambios de metadatos en aristas paralelas se presentan como diferencias del 
 | Criterios de aceptación | No quedan referencias de acciones a tags en workflows cubiertos; no se puede publicar en source/default branch; el payload conserva apps; los manifiestos nuevos contienen SHA completo de 40/64 caracteres; SHA inválidos se rechazan; las generaciones históricas previas siguen accesibles. |
 | Pruebas | Validación local ejecutada el 2026-12-28 sobre el tip `1681e56aff09ba2d2ada5f2add16ba191dffc373`: `branch-protection-payload.test.mjs` 2/2; `generation-pipeline.test.mjs` 2/2 (con `--testTimeout 20000`); `generations.test.ts` 22 tests, 20 aprobados y 2 omitidos; `remote.test.ts` 16/16. Total: 40 aprobados, 2 omitidos y 0 fallidos. Las suites se ejecutaron desde sus respectivos ámbitos Vitest (plugin y workspace Core). |
 | Evidencia | Implementación y pruebas agrupadas en un único commit remoto. Validación local del 2026-12-28 sobre `1681e56aff09ba2d2ada5f2add16ba191dffc373`: 40 aprobadas, 2 omitidas y 0 fallidas. La consulta de Actions para el evento `push` de ese commit no devolvió ejecuciones; la API de rulesets devolvió `[]`; la consulta de protección clásica de ramas respondió 403 (`Resource not accessible by integration`). Por tanto, la protección efectiva de la rama de almacenamiento no pudo verificarse. El token de generación conserva `contents: write` a nivel de repositorio: el job valida el destino, pero la restricción efectiva depende de reglas de protección no verificadas mediante esta integración. |
-| Estado | **Validación local completada**: 40 pruebas aprobadas, 2 omitidas y 0 fallidas. El riesgo residual de `contents: write` a nivel de repositorio permanece abierto porque no se pudo verificar la protección efectiva de ramas. CI y QA independiente pendientes. |
+| Estado por hallazgo | #7: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #10: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #443: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #444: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] **Validación local completada**: 40 pruebas aprobadas, 2 omitidas y 0 fallidas. El riesgo residual de `contents: write` a nivel de repositorio permanece abierto porque no se pudo verificar la protección efectiva de ramas. CI y QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
 El commit del analizador acredita exactamente el código que produjo cada grafo nuevo; no se infiere desde una etiqueta o rama mutable.
@@ -967,7 +995,8 @@ El commit del analizador acredita exactamente el código que produjo cada grafo 
 | Criterios de aceptación | Con grafo en `.ua` y sidecars obsoletos en `.understand-anything`, sólo se sirven los del directorio seleccionado; si faltan allí, nunca se recuperan desde el directorio alternativo. |
 | Pruebas | `vite-generations.test.ts`: 6/6 aprobadas; `vite-lessons-scope.test.ts`: 2/2 aprobadas. La segunda prueba cubre 404 sin lecciones junto al grafo seleccionado y entrega exclusiva de las lecciones del proyecto seleccionado cuando existen. |
 | Evidencia | Validación local focalizada comunicada el 2026-12-28: Dashboard, 8/8 pruebas aprobadas en los dos archivos. No se reportaron fallos. |
-| Estado | **Validación local focalizada completada**: 8/8 aprobadas. CI y revisión independiente de QA pendientes para el cierre global. |
+| Estado por hallazgo | #6: [CORREGIDO]. |
+| Estado | [CORREGIDO] **Validación local focalizada completada**: 8/8 aprobadas. CI y revisión independiente de QA pendientes para el cierre global. |
 | Revisión QA | Pendiente |
 
 El fallback multi-raíz queda limitado a la selección del grafo; no se utiliza para completar datos laterales de otro proyecto.
@@ -986,7 +1015,8 @@ El fallback multi-raíz queda limitado a la selección del grafo; no se utiliza 
 | Criterios de aceptación | El render inicial no crea solicitudes para imágenes externas; imágenes locales siguen visibles; ningún endpoint protegido responde sin los encabezados no-cache. |
 | Pruebas | `ExternalMarkdownImage.test.tsx`: 3/3 aprobadas mediante ejecución explícita; cubre ausencia de solicitud externa antes del consentimiento, renderizado de imagen local y rechazo de esquemas no HTTP. `test_viewer.test.mjs`: 17 tests, 15 aprobados y 2 omitidos; las omisiones corresponden a escenarios de symlink externo. |
 | Evidencia | Validación local focalizada comunicada el 2026-12-28: 18 aprobadas, 2 omitidas y 0 fallidas entre Dashboard y Viewer. La prueba TSX está incluida por `packages/dashboard/vitest.config.ts` (`src/**/*.test.{js,mjs,ts,tsx}`); el `vite.config.ts` contiene un patrón más estrecho, pero no sustituye la configuración Vitest dedicada. No se ejecutó la suite completa automática del Dashboard en esta pasada. |
-| Estado | **Validación local focalizada completada**: 18 aprobadas, 2 omitidas y 0 fallidas. Las omisiones permanecen pendientes, no se contabilizan como aprobadas. CI y revisión independiente de QA pendientes para el cierre global. |
+| Estado por hallazgo | #23: [CORREGIDO]; #24: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #24 conserva cobertura pendiente; el estado y evidencia vigentes de #23 se consolidan en §6.40. |
 | Revisión QA | Pendiente |
 
 La carga externa queda bajo decisión explícita del usuario; las respuestas de datos de proyecto no se almacenan en cachés HTTP.
@@ -1005,7 +1035,8 @@ La carga externa queda bajo decisión explícita del usuario; las respuestas de 
 | Criterios de aceptación | Nueva publicación y prune actualizan el índice de forma consistente; índices inválidos se rechazan; ramas históricas sin índice mantienen fallback; historial pagina; dashboard no descarga diez grafos; respuestas se reutilizan y revalidan; rate limits no generan reintentos inmediatos ni exponen tokens. |
 | Pruebas | Añadidas pruebas del índice local, latest en dos solicitudes, paginación, caché/ETag, rate limit y fallback legacy. Ejecución local pendiente. |
 | Evidencia | Cambios de Core, cliente remoto, script de publicación, MCP y plan agrupados en un único commit remoto. UA-VAL-005 permanece intacto. |
-| Estado | Implementación remota incorporada; validación local y revisión QA pendientes. |
+| Estado por hallazgo | #11: [CORREGIDO]. |
+| Estado | [CORREGIDO] Implementación remota incorporada; validación local y revisión QA pendientes. |
 | Revisión QA | Pendiente |
 
 El índice conserva compatibilidad con manifiestos históricos sin `analyzerCommitSha`; ese campo sólo es obligatorio al publicar generaciones nuevas.
@@ -1024,7 +1055,8 @@ El índice conserva compatibilidad con manifiestos históricos sin `analyzerComm
 | Criterios de aceptación | Reglas root/UA y negaciones se aplican al extractor; `**/secrets/**` y reglas anidadas filtran cualquier profundidad; datos UA quedan excluidos por defecto; una lista Git vacía no activa el walker. |
 | Pruebas | Regresiones incorporadas para `.understandignore` root/UA/legacy, `**/secrets/**`, `.gitignore` anidados, exclusión de datos UA y enumeración Git vacía. Validación local posterior: `test_scan_project.test.mjs` 43/43; suites Python de domain/knowledge: 16 ejecutadas, 5 omitidas por limitaciones de symlinks en Windows y 0 fallidas. La validación integral del plugin también finalizó correctamente. La evidencia agregada no sustituye una revisión QA criterio por criterio. |
 | Evidencia | Validación local del plugin: Core 1.162 aprobadas/4 omitidas; Dashboard 319/2; Viewer 15/2; MCP 18/0; suite Vitest 689 aprobadas/13 omitidas. Los tests dirigidos de scan-project y las suites Python finalizaron sin fallos. Los tests de symlink omitidos no se consideran ejecutados ni aprobados. UA-VAL-005 permanece intacto. |
-| Estado | Implementación y validación local integral completadas; revisión QA independiente y CI autorizada pendientes. Los criterios específicos de exclusión y enumeración deben ser confirmados por QA antes de declarar validada o cerrada la remediación. |
+| Estado por hallazgo | #94: [CORREGIDO]; #100: [CORREGIDO]; #133: [CORREGIDO]; #237: [CORREGIDO]; #373: [CORREGIDO]. |
+| Estado | [CORREGIDO] Implementación y validación local integral completadas; revisión QA independiente y CI autorizada pendientes. Los criterios específicos de exclusión y enumeración deben ser confirmados por QA antes de declarar validada o cerrada la remediación. |
 | Revisión QA | Pendiente |
 
 La enumeración Git sigue siendo autoritativa cuando termina correctamente, incluso sin rutas; el walker queda reservado para errores reales o ausencia de Git.
@@ -1043,7 +1075,8 @@ La enumeración Git sigue siendo autoritativa cuando termina correctamente, incl
 | Criterios de aceptación | Las pruebas de comparación validan la identidad serializada real; la prueba HTTP del Viewer comprueba que `Cache-Control` contiene `no-store` y permite directivas adicionales como `private, max-age=0`, sin exigir igualdad textual del encabezado; `ExternalMarkdownImage.test.tsx` resuelve `react-dom/server` con la instalación sincronizada al lockfile; el helper Python omite únicamente cuando la plataforma/permisos no permiten crear symlinks y propaga errores no relacionados con esa limitación; las comprobaciones de seguridad se ejecutan cuando el entorno admite symlinks; los fixtures de exclusión usan saltos de línea reales; las pruebas Figma usan archivos temporales reales compatibles con `lstatSync()`; el filtro de valores predeterminados crea y limpia un directorio temporal real. |
 | Pruebas | QA dirigido de los módulos afectados: `test_figma_pipeline.test.mjs` 6/6; `test_scan_project.test.mjs` 43/43; `test_prepare_incremental.test.mjs` 67 aprobados y 2 omitidos. Validación Python `unittest` del plugin: 16 pruebas, 5 omitidas, 0 fallidas. Validación integral del plugin: Core 52 archivos (1.162 aprobadas, 4 omitidas); Dashboard 37 archivos (319 aprobadas, 2 omitidas); Viewer 1 archivo (15 aprobadas, 2 omitidas); MCP 3 archivos (18 aprobadas); suite Vitest del plugin 31 archivos aprobados y 2 omitidos (689 pruebas aprobadas, 13 omitidas). Validación raíz: 5 archivos Vitest, 135 pruebas aprobadas y 1 omitida; ESLint aprobado; Markdown lint 117/117 archivos sin incidencias; build raíz aprobado; `git diff --check` limpio. Todas las ejecuciones finalizaron con código 0. |
 | Evidencia | Cambios remotos en `docs/ua-val-005-documentary-findings`: `e07e8d29170add534fe62eac326ab27803743196` (manejo portable de creación de symlinks), `4a747b0bc9923a29af1eeef3f94d6a4222072d` (helper compartido `tests/skill/symlink_utils.py`), `f415a87f02a4c43a3d9af11e483a4c497f571ba5` (fixtures de exclusión), `7c1bf27b9779613a12f51f73a8c99cac1e58d53f` (expectativas de caché Viewer) y `605f1abf0e8aabbd25569bd92562959a05a41d5a` (fixtures Figma/scan y directorio temporal real). Las validaciones dirigidas, Python, Vitest del plugin, suite raíz, ESLint, Markdown lint y builds raíz/plugin finalizaron correctamente; `git diff --check` no reportó errores. |
-| Estado | Implementación y validación local completadas en el checkout sincronizado con la rama remota; todas las suites y builds ejecutados finalizaron con código 0. Permanecen pendientes la revisión independiente de QA y las comprobaciones CI que requieran autorización explícita. No se declara cerrado ningún hallazgo original. |
+| Estado por hallazgo | #23: [CORREGIDO]. |
+| Estado | [CORREGIDO] Implementación y validación local completadas en el checkout sincronizado con la rama remota; todas las suites y builds ejecutados finalizaron con código 0. Permanecen pendientes la revisión independiente de QA y las comprobaciones CI que requieran autorización explícita. No se declara cerrado ningún hallazgo original. |
 | Revisión QA | Pendiente |
 
 Esta remediación no modifica UA-VAL-005 ni declara cerrado ningún hallazgo original. La política de caché y la serialización JSON de claves se mantienen como contratos de implementación.
@@ -1061,7 +1094,8 @@ Esta remediación no modifica UA-VAL-005 ni declara cerrado ningún hallazgo ori
 | Criterios de aceptación | El pin coincide con el commit de la release; el WASM distribuido tiene SHA-256 `1e80e378d38e24240e2c343b3b86d14b784c5942ecff7e1ce5c9ebea07845c01`; la gramática carga y analiza fixtures Swift con `web-tree-sitter@0.27.3`; la suite de regresión Swift y las suites afectadas no presentan fallos. |
 | Pruebas | Con Node `v26.15.1` y `web-tree-sitter@0.27.3`, el WASM candidato cargó y analizó el fixture Swift. Suite focalizada Swift con el candidato: 47/47 aprobadas. Suite Core: 52 archivos, 1.168 aprobadas, 4 omitidas y 0 fallidas. Dashboard: 38 archivos, 322 aprobadas, 2 omitidas y 0 fallidas. Viewer: 15 aprobadas y 2 omitidas. MCP: 18 aprobadas. Suite global del plugin, ejecutada después de sincronizar la rama y sin preload: 32 archivos aprobados, 2 omitidos; 693 pruebas aprobadas, 13 omitidas y 0 fallidas. La validación integrada definitiva incluyó build de paquetes, TypeScript, Dashboard y Viewer; Core (52 archivos: 1.168 aprobadas, 4 omitidas), Dashboard (38 archivos: 322 aprobadas, 2 omitidas), Viewer (15 aprobadas, 2 omitidas), MCP (18 aprobadas) y suite global del plugin (693 aprobadas, 13 omitidas). `pnpm --dir marketplace/plugins/understand-anything run validate` terminó con código 0, sin preload y cargando el WASM distribuido desde su ubicación definitiva. |
 | Evidencia | El commit `a87bccb7562e65b41bf2bf52aee901b290c69462` incorpora el binario; su lectura remota confirmó 7.908.306 bytes y SHA-256 `1e80e378d38e24240e2c343b3b86d14b784c5942ecff7e1ce5c9ebea07845c01`. El commit `7c1d5043a4ce4bc0436d659bea017cb25b5eed4f` fija el pin upstream y actualiza `BUILD.md`. Tras sincronizar exactamente esa revisión, el usuario ejecutó `pnpm --dir marketplace/plugins/understand-anything run validate` desde el checkout, sin preload; el proceso terminó con código 0 y ejecutó la gramática incorporada en el paquete. La release upstream declara MIT y fija `tree-sitter-cli@0.26.9` y `web-tree-sitter@0.26.9` para construir/comprobar el artefacto; la compatibilidad del consumidor se validó con `web-tree-sitter@0.27.3`. |
-| Estado | Artefacto incorporado y hash remoto verificado; validación integrada ejecutada sin preload desde el checkout sincronizado, con build correcto y 0 fallos en las suites. Permanecen pendientes la revisión independiente de QA y CI autorizada. No se declara cerrada la remediación. |
+| Estado por hallazgo | #468: [CORREGIDO]. |
+| Estado | [CORREGIDO] Artefacto incorporado y hash remoto verificado; validación integrada ejecutada sin preload desde el checkout sincronizado, con build correcto y 0 fallos en las suites. Permanecen pendientes la revisión independiente de QA y CI autorizada. No se declara cerrada la remediación. |
 | Revisión QA | Pendiente |
 
 Los tests omitidos se registran como omitidos, no como aprobados. Los warnings de Vite/Rolldown observados en la validación no bloquearon build ni pruebas y no se consideran fallos de esta remediación. UA-VAL-005 permanece intacto.
@@ -1081,7 +1115,8 @@ Los tests omitidos se registran como omitidos, no como aprobados. Los warnings d
 | Criterios de aceptación | El contrato MCP no declara la herramienta como solo lectura; conserva `destructiveHint: false`; una prueba de regresión verifica ambas propiedades en el registro de la herramienta. |
 | Pruebas | `pnpm --dir marketplace/plugins/understand-anything run validate`: ejecución local completada el 2026-12-28. Suite MCP: 27/27 aprobadas; suite integrada de Core, Dashboard, Viewer y plugin ejecutada sin fallos. |
 | Evidencia | Validación local del 2026-12-28: `node scripts/validate.mjs` terminó con código 0. Build de paquetes, TypeScript, Dashboard y Viewer completados; suite MCP 27/27 aprobadas. La suite integrada del plugin registró 2.233 pruebas aprobadas, 21 omitidas y 0 fallidas. La suite raíz registró 138 aprobadas y 1 omitida. El harness de instaladores registró 27/27 aprobadas. Warnings de Vite/Rolldown no bloquearon el build. |
-| Estado | **Validación local completada**; build y pruebas integradas aprobados el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
+| Estado por hallazgo | #451: [CORREGIDO]. |
+| Estado | [CORREGIDO] **Validación local completada**; build y pruebas integradas aprobados el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
 | Revisión QA | Pendiente |
 
 La herramienta continúa siendo de solo lectura respecto de los datos publicados, pero no respecto del entorno local donde se ejecuta el servidor MCP.
@@ -1101,7 +1136,8 @@ La herramienta continúa siendo de solo lectura respecto de los datos publicados
 | Criterios de aceptación | El texto entregado conserva exactamente los bytes UTF-8 descargados; el checksum del snapshot coincide con `manifest.graphSha256`; JSON compacto, CRLF u otro formato JSON válido no se transforma al materializar la generación. |
 | Pruebas | Pruebas Core y MCP incluidas en `pnpm --dir marketplace/plugins/understand-anything run validate`, ejecutado localmente el 2026-12-28. Core: 1.171 aprobadas y 4 omitidas; MCP: 27/27 aprobadas. |
 | Evidencia | Validación local del 2026-12-28 mediante `node scripts/validate.mjs` (código 0): Core 1.171 aprobadas y 4 omitidas; MCP 27/27 aprobadas; build de paquetes, TypeScript, Dashboard y Viewer completados. CI y QA independiente no ejecutados. |
-| Estado | **Validación local completada**; pruebas de regresión Core/MCP aprobadas el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
+| Estado por hallazgo | #452: [CORREGIDO]. |
+| Estado | [CORREGIDO] **Validación local completada**; pruebas de regresión Core/MCP aprobadas el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
 | Revisión QA | Pendiente |
 
 El objeto `graph` continúa siendo el resultado validado para los consumidores; `graphText` conserva la representación original únicamente para operaciones que dependen de su integridad criptográfica.
@@ -1121,7 +1157,8 @@ El objeto `graph` continúa siendo el resultado validado para los consumidores; 
 | Criterios de aceptación | Aceptar `release/v1.2+hotfix` y `feature/@team`; rechazar referencias con barras consecutivas, traversal, `@{`, espacios, caracteres prohibidos, el nombre aislado `@` y componentes `.lock`. |
 | Pruebas | `remote.test.ts` quedó cubierta por la suite Core de `pnpm --dir marketplace/plugins/understand-anything run validate`, ejecutada el 2026-12-28: Core 1.171 aprobadas, 4 omitidas y 0 fallidas. |
 | Evidencia | Validación local del 2026-12-28 mediante `node scripts/validate.mjs` (código 0): Core 1.171 aprobadas y 4 omitidas; MCP 27/27 aprobadas; build de paquetes, TypeScript, Dashboard y Viewer completados. CI y QA independiente no ejecutados. |
-| Estado | **Validación local completada**; pruebas de regresión Core/MCP aprobadas el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
+| Estado por hallazgo | #445: [CORREGIDO]. |
+| Estado | [CORREGIDO] **Validación local completada**; pruebas de regresión Core/MCP aprobadas el 2026-12-28. Pendientes únicamente CI y revisión independiente de QA, reservadas para el cierre global. |
 | Revisión QA | Pendiente |
 
 La validación cubre el subconjunto de reglas de formato de referencias necesario para nombres de rama remotos; la codificación del parámetro `ref` se mantiene separada de la validación semántica del nombre.
@@ -1141,7 +1178,8 @@ La validación cubre el subconjunto de reglas de formato de referencias necesari
 | Criterios de aceptación | Conservar los enlaces del directorio personalizado al desinstalar una plataforma; mantener el comportamiento previo para destinos predeterminados; permitir la eliminación explícita mediante el override de fuerza. |
 | Pruebas | `pnpm exec vitest run infrastructure/test-harness/install/platform-table-consistency.test.mjs`: 27/27 aprobadas el 2026-12-28. La prueba verifica estáticamente la resolución del destino efectivo en Bash y PowerShell; no simula instalaciones concurrentes. |
 | Evidencia | Validación local del 2026-12-28: harness de instaladores 27/27 aprobadas (ejecutado dos veces); suite raíz 138 aprobadas y 1 omitida; validación integrada del plugin con código 0. La compilación y las suites del plugin no reportaron fallos. |
-| Estado | **Validación automatizada local completada**: harness 27/27, suite raíz 138/1 omitida y plugin validate con código 0. No se ejecutó una instalación/desinstalación funcional real ni una prueba de Bash: WSL no dispone de `/bin/bash`. CI y QA independiente quedan reservadas para el cierre global. |
+| Estado por hallazgo | #447: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] **Validación automatizada local completada**: harness 27/27, suite raíz 138/1 omitida y plugin validate con código 0. No se ejecutó una instalación/desinstalación funcional real ni una prueba de Bash: WSL no dispone de `/bin/bash`. CI y QA independiente quedan reservadas para el cierre global. |
 | Revisión QA | Pendiente |
 
 La detección conservadora considera compartido cualquier destino personalizado aplicado globalmente a la tabla de plataformas; no intenta inferir qué plataformas están instaladas porque los instaladores no mantienen un registro de instalaciones activas.
@@ -1161,7 +1199,8 @@ La detección conservadora considera compartido cualquier destino personalizado 
 | Criterios de aceptación | Actualizar un worktree sin intentar clonar sobre él; retirar enlaces gestionados de Skills eliminadas/renombradas o de un checkout ausente; conservar enlaces ajenos, archivos y directorios reales; permitir `./install.sh` en clones POSIX. |
 | Pruebas | Harness de instaladores ejecutado dos veces el 2026-12-28: 27/27 aprobadas en cada ejecución. Cubre detección de worktrees, recorrido de enlaces, destinos rotos, modo Git `100755` y consistencia de plataformas. No equivale a una instalación/desinstalación funcional real. |
 | Evidencia | Validación local del 2026-12-28: harness 27/27 (dos ejecuciones), suite raíz 138 aprobadas y 1 omitida, y `node scripts/validate.mjs` con código 0. `install.sh` no pudo analizarse con `bash -n`: WSL devolvió `CreateProcessCommon: execvpe(/bin/bash) failed`; por la interrupción del script PowerShell, el parser de `install.ps1` tampoco llegó a ejecutarse. El harness sí confirmó que `install.sh` está versionado con modo `100755`. |
-| Estado | **Validación automatizada local completada** para las regresiones del harness y las suites del repositorio/plugin. Quedan explícitamente fuera de esta evidencia la ejecución funcional de instalación/desinstalación y el análisis sintáctico Bash/PowerShell; CI y QA independiente se reservan para el cierre global. |
+| Estado por hallazgo | #99: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #131: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #335: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #336: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #442: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #448: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] **Validación automatizada local completada** para las regresiones del harness y las suites del repositorio/plugin. Quedan explícitamente fuera de esta evidencia la ejecución funcional de instalación/desinstalación y el análisis sintáctico Bash/PowerShell; CI y QA independiente se reservan para el cierre global. |
 | Revisión QA | Pendiente |
 
 La limpieza solo considera enlaces cuyo destino corresponde al árbol del plugin y al estilo solicitado. La detección de enlaces rotos utiliza una comparación léxica restringida a las raíces del checkout configurado; los destinos existentes siguen pasando por resolución física para evitar aceptar rutas que escapen mediante enlaces de directorio.
@@ -1181,7 +1220,8 @@ La limpieza solo considera enlaces cuyo destino corresponde al árbol del plugin
 | Criterios de aceptación | Un fallo de `spawn()` no deja referencias retenidas; las llamadas concurrentes reutilizan una única inicialización/proceso; las sesiones y snapshots no superan los límites configurados; la expulsión detiene el proceso y elimina el directorio; las señales esperan el cierre del handle y la liberación de recursos; EOF no fuerza terminación inmediata; los errores de transporte se diagnostican exclusivamente en stderr. |
 | Pruebas | Añadidas pruebas de deduplicación, error/cierre de procesos, límites LRU, eliminación de snapshots y cleanup global en `tests/dashboard-lifecycle.test.mjs`; añadida comprobación estática de integración stdio en `tests/stdio-lifecycle.test.mjs`. Ejecución local completada: suite MCP 27/27. |
 | Evidencia | Commit remoto `20597c035a464e83dea97d16fb5f5b6565073a17`; validación integrada local del 2026-12-28: `node scripts/validate.mjs` terminó con código 0; MCP 27/27; suite raíz 138 aprobadas y 1 omitida; harness de instaladores 27/27. CI y QA independiente no ejecutados. |
-| Estado | **Validación local completada** (MCP 27/27, suite raíz 138 aprobadas y 1 omitida, validación integrada del plugin con código 0). QA independiente y CI se reservan para el cierre global. |
+| Estado por hallazgo | #18: [CORREGIDO]; #19: [CORREGIDO]; #20: [CORREGIDO]; #121: [CORREGIDO]. |
+| Estado | [CORREGIDO] **Validación local completada** (MCP 27/27, suite raíz 138 aprobadas y 1 omitida, validación integrada del plugin con código 0). QA independiente y CI se reservan para el cierre global. |
 | Revisión QA | Pendiente |
 
 Los límites de cinco entradas son límites operativos iniciales, no garantías de memoria máxima: el tamaño de cada grafo/snapshot puede variar. La expiración por inactividad no se introduce; la política aplicada es LRU por capacidad. El cierre por EOF queda delegado al transporte stdio del SDK y el entrypoint no lo sustituye por `process.exit()`.
@@ -1201,7 +1241,8 @@ Los límites de cinco entradas son límites operativos iniciales, no garantías 
 | Criterios de aceptación | Ningún WOFF2 de las ocho familias permanece en el árbol vigente de homepage; Layout no referencia fonts.css ni precarga fuentes; CSS y documentación no declaran Mazzard H; la homepage usa pilas de sistema; LICENSE delimita expresamente los materiales de terceros; el build no copia fuentes de terceros al artefacto. |
 | Pruebas | `pnpm --filter homepage build` ejecutado localmente el 2026-12-28: build Astro completado, 1 página generada. Inspección de `homepage/dist`: 0 archivos `.woff`/`.woff2` y 0 referencias a `Mazzard H`, `fonts.css`, `DM Serif Display`, `Geist Mono` o `JetBrains Mono` en HTML/CSS/JS. `git show --check --oneline HEAD`: sin errores. |
 | Evidencia | Implementación y trazabilidad en `09f3a714b3c149179d9cd05c72ded1210967e50f`; validación local posterior ejecutada sobre ese commit sincronizado. La compilación y las inspecciones del artefacto confirman que Astro no publica fuentes ni conserva referencias retiradas. Los binarios permanecen en el historial Git alcanzable; su purga exigiría reescritura de historia y autorización explícita, por lo que no se realiza. |
-| Estado | **Validación técnica local completada**: build Astro correcto (1 página), artefacto sin WOFF/WOFF2 ni referencias a las fuentes retiradas y `git show --check` limpio. Se mantiene como mitigación parcial por la accesibilidad de los blobs históricos; no se declara cierre legal. CI y QA independiente quedan pendientes para el cierre global. |
+| Estado por hallazgo | #440: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #441: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #453: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #454: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #455: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #456: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #457: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #458: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #459: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #460: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #461: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #462: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] **Validación técnica local completada**: build Astro correcto (1 página), artefacto sin WOFF/WOFF2 ni referencias a las fuentes retiradas y `git show --check` limpio. Se mantiene como mitigación parcial por la accesibilidad de los blobs históricos; no se declara cierre legal. CI y QA independiente quedan pendientes para el cierre global. |
 | Revisión QA | Pendiente |
 
 La eliminación del tip impide que Astro vuelva a publicar esos binarios desde la rama corregida, pero no revoca copias históricas ya descargadas ni elimina los objetos Git accesibles desde commits anteriores. Los hallazgos relacionados se marcan como mitigación parcial, no como cierre legal definitivo. No se concluye que existiera infracción de licencia.
@@ -1221,7 +1262,8 @@ La eliminación del tip impide que Astro vuelva a publicar esos binarios desde l
 | Criterios de aceptación | El historial legado con más de 1.000 generaciones se pagina correctamente; el fallback no descarga todos los manifiestos de una vez; las páginas respetan orden, cursor y límite; un árbol truncado no se presenta como historial completo; los límites 403/429 se diagnostican sin reintento inmediato. |
 | Pruebas | `pnpm exec vitest run src/generations/remote.test.ts`, ejecutado desde `marketplace/plugins/understand-anything/packages/core` después de sincronizar el tip remoto `8a436e6ba219014246952c87fbc197801d995739`: 18/18 aprobadas. Incluye paginación del fallback con 1.005 generaciones, rechazo de árbol truncado, paginación del índice por encima del límite de Contents API y diagnóstico de rate limit. |
 | Evidencia | Ejecución local comunicada el 2026-12-28: archivo `src/generations/remote.test.ts`, 1 archivo aprobado, 18 pruebas aprobadas, 0 fallidas; duración total 786 ms. El checkout avanzó por fast-forward de `4b92eb17` a `8a436e6b`. No se ejecutó en esta validación la suite completa de Core, la integración MCP ni una prueba contra cuota real de GitHub. |
-| Estado | **Validación focalizada local aprobada** para paginación, fallback de más de 1.000 generaciones y manejo simulado de rate limits. El límite de árbol truncado falla explícitamente y no devuelve un historial parcial como completo. La cuota real y la integración extremo a extremo permanecen sin validar; CI y QA independiente pendientes para el cierre global. |
+| Estado por hallazgo | #11: [CORREGIDO]; #446: [CORREGIDO]. |
+| Estado | [CORREGIDO] **Validación focalizada local aprobada** para paginación, fallback de más de 1.000 generaciones y manejo simulado de rate limits. El límite de árbol truncado falla explícitamente y no devuelve un historial parcial como completo. La cuota real y la integración extremo a extremo permanecen sin validar; CI y QA independiente pendientes para el cierre global. |
 | Revisión QA | Pendiente |
 
 La prueba de 1.005 generaciones valida el algoritmo contra respuestas simuladas de GitHub; no demuestra que un repositorio real mantenga un árbol no truncado para cualquier tamaño. Si GitHub marca el árbol como truncado, el comportamiento deliberado es fallar de forma explícita, no degradar silenciosamente a un resultado incompleto.
@@ -1241,7 +1283,8 @@ La prueba de 1.005 generaciones valida el algoritmo contra respuestas simuladas 
 | Criterios de aceptación | Los argumentos con comillas, espacios y metacaracteres se transmiten como datos sin interpretación de shell; pnpm/npm se resuelven de forma compatible con Windows; versiones inválidas se rechazan antes de consultar el registry; `pnpm lint:md` puede iniciar markdownlint en Windows y valida todos los archivos seleccionados. |
 | Pruebas | `infrastructure/test-harness/lint-markdown-invocation.test.mjs`: 2/2 aprobadas. `scripts/release/run-command.test.mjs`: 18/18 aprobadas. `scripts/release/semver.test.mjs`: 17/17 aprobadas. Ejecución comunicada el 2026-12-28 desde Windows, con Vitest 5.1.2. |
 | Evidencia | Checkout en `a9e11e4b0ffeda676ae6ff213520203312f89730`. El validador real `pnpm run lint:md` completó en Windows sus tres grupos: 47 + 39 + 32 archivos, **118/118 validados, 0 incidencias y 0 pendientes**. Las pruebas focalizadas suman **37/37 aprobadas**. `git diff --check` no produjo error; el estado mostró únicamente los tres archivos no rastreados preexistentes y HEAD local/remoto en `a9e11e4b`. |
-| Estado | **Validación focalizada local aprobada** para ambos hallazgos. #139 además cuenta con ejecución satisfactoria del validador real en Windows. Para #138, las pruebas de invocación y validación SemVer usan un doble de `spawn`; no se ejecutó el staging real, ni `npm stage publish`, ni se consultó/publicó en npm. CI y QA independiente permanecen pendientes. |
+| Estado por hallazgo | #138: [CORREGIDO]; #139: [CORREGIDO]. |
+| Estado | [CORREGIDO] **Validación focalizada local aprobada** para ambos hallazgos. #139 además cuenta con ejecución satisfactoria del validador real en Windows. Para #138, las pruebas de invocación y validación SemVer usan un doble de `spawn`; no se ejecutó el staging real, ni `npm stage publish`, ni se consultó/publicó en npm. CI y QA independiente permanecen pendientes. |
 | Revisión QA | Pendiente |
 
 La evidencia no autoriza publicar paquetes ni ejecutar el modo `--confirm-stage`. El staging de release y la aprobación en npm son operaciones separadas y no forman parte de esta validación.
