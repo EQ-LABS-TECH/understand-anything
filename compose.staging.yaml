@@ -19,6 +19,12 @@ services:
       UA_GRAPH_BRANCH: ua-graphs
       UA_GRAPH_DIR: /data
       UA_GRAPH_POLL_SECONDS: ${UA_GRAPH_POLL_SECONDS:-60}
+    healthcheck:
+      test: ["CMD", "node", "-e", "const fs = require('node:fs'); process.exit(fs.existsSync('/data/knowledge-graph.json') ? 0 : 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
     volumes:
       - type: bind
         source: ${UA_STAGING_GRAPH_DIR:-./.ua-staging}
