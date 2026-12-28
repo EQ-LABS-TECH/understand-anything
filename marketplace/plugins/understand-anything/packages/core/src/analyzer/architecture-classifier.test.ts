@@ -118,6 +118,52 @@ describe("portable architectural classification", () => {
     expect(result[1].classificationSource).toBe("repository_rule");
   });
 
+  it("re-evaluates persisted repository rules without overriding stronger semantic evidence", () => {
+    const [result] = classifyArchitectureNodes([
+      {
+        ...makeNode("business-handler", "file", "src/handler.ts", "Implements a business rule and domain policy"),
+        architectureCategory: "infra",
+        classificationSource: "repository_rule",
+        classificationConfidence: 0.97,
+        classificationRuleId: "stale-infrastructure-rule",
+        classificationOverride: true,
+      },
+    ], [], {
+      repositoryRules: [{
+        id: "broad-infrastructure-path",
+        category: "infra",
+        pathPattern: "^src/",
+        reason: "Repository convention for infrastructure files",
+      }],
+    });
+    expect(result.architectureCategory).toBe("domain");
+    expect(result.classificationSource).toBe("semantic");
+    expect(result.classificationRuleId).toBeUndefined();
+    expect(result.classificationOverride).toBeUndefined();
+  });
+
+  it("does not let an override-container repository rule overrule semantic evidence", () => {
+    const nodes = [
+      makeNode("infra-file", "file", "infrastructure/business.ts"),
+      makeNode("business-handler", "function", "infrastructure/business.ts", "Implements a business rule and domain policy"),
+    ];
+    const result = classifyArchitectureNodes(nodes, [
+      { source: "infra-file", target: "business-handler", type: "contains" },
+    ], {
+      repositoryRules: [{
+        id: "broad-domain-override",
+        category: "infra",
+        type: "function",
+        namePattern: "business-handler",
+        overrideContainer: true,
+        reason: "Repository-specific override",
+      }],
+    });
+    expect(result[1].architectureCategory).toBe("domain");
+    expect(result[1].classificationSource).toBe("semantic");
+    expect(result[1].classificationOverride).toBeUndefined();
+  });
+
   it("prefers semantic responsibility over a conflicting repository path rule", () => {
     const [result] = classifyArchitectureNodes([
       makeNode("business-handler", "file", "src/handler.ts", "Implements a business rule and domain policy"),

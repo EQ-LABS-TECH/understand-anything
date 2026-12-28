@@ -164,7 +164,6 @@ function applyRepositoryRule(
       ? Math.max(0, Math.min(1, rule.confidence)) : 0.95,
     classificationReason: rule.reason,
     classificationRuleId: rule.id,
-    ...(rule.overrideContainer ? { classificationOverride: true } : {}),
     ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
   };
 }
@@ -226,13 +225,18 @@ export function classifyArchitectureNodes<T extends object>(
     const nextVisiting = new Set(visiting).add(id);
     const explicit = node.architectureCategory;
     const explicitSource = node.classificationSource;
-    const isAuthoritativeExplicit = node.classificationOverride === true
-      || explicitSource === undefined
-      || explicitSource === "explicit"
-      || explicitSource === "repository_rule";
+    // Repository-rule output is derived metadata, not an explicit user override.
+    // Re-evaluate it on every pass so newer semantic evidence can take precedence.
+    if (explicitSource === "repository_rule") {
+      node = { ...node, classificationRuleId: undefined, classificationOverride: undefined };
+    }
+    const isAuthoritativeExplicit = explicitSource !== "repository_rule"
+      && (node.classificationOverride === true
+        || explicitSource === undefined
+        || explicitSource === "explicit");
     if (preserveExplicit && isAuthoritativeExplicit
       && typeof explicit === "string" && CATEGORIES.has(explicit as ArchitectureCategory)
-      && (explicit !== "unknown" || explicitSource === "explicit" || explicitSource === "repository_rule"
+      && (explicit !== "unknown" || explicitSource === "explicit"
         || node.classificationOverride === true)) {
       const result = {
         ...node,
@@ -243,6 +247,26 @@ export function classifyArchitectureNodes<T extends object>(
           ? Math.max(0, Math.min(1, node.classificationConfidence)) : 1,
         classificationReason: typeof node.classificationReason === "string"
           ? node.classificationReason : "Explicit classification supplied by graph producer",
+        ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
+      };
+      classified.set(id, result);
+      return result;
+    }
+
+    const inferred = inferFromEvidence(node);
+    // Semantic responsibility outranks repository conventions, including rules
+    // that are otherwise allowed to bypass container inheritance.
+    const hasSemanticEvidence = inferred.category !== "unknown"
+      && inferred.reason !== "Executable source or implementation artifact";
+    if (hasSemanticEvidence) {
+      const result = {
+        ...node,
+        classificationRuleId: undefined,
+        classificationOverride: undefined,
+        architectureCategory: inferred.category,
+        classificationSource: "semantic" satisfies ClassificationSource,
+        classificationConfidence: inferred.confidence,
+        classificationReason: inferred.reason,
         ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
       };
       classified.set(id, result);
@@ -298,24 +322,6 @@ export function classifyArchitectureNodes<T extends object>(
         classified.set(id, result);
         return result;
       }
-    }
-
-    const inferred = inferFromEvidence(node);
-    // File extensions and generic symbol types are weak fallback signals, not
-    // semantic proof of architectural responsibility.
-    const hasSemanticEvidence = inferred.category !== "unknown"
-      && inferred.reason !== "Executable source or implementation artifact";
-    if (hasSemanticEvidence) {
-      const result = {
-        ...node,
-        architectureCategory: inferred.category,
-        classificationSource: "semantic" satisfies ClassificationSource,
-        classificationConfidence: inferred.confidence,
-        classificationReason: inferred.reason,
-        ...(inferTestContext(node) ? { testContext: inferTestContext(node) } : {}),
-      };
-      classified.set(id, result);
-      return result;
     }
 
     // Repository conventions are fallback evidence; they cannot override a
