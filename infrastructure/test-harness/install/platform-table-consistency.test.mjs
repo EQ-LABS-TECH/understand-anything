@@ -177,8 +177,8 @@ describe('installer platform table consistency', () => {
   });
 
   it('shared-target detection includes the effective UA_SKILLS_DIR override', () => {
-    const shSharedTarget = installSh.match(/is_shared_skills_target\\(\\)\\s*\\{([\\s\\S]*?)\\n\\}/)?.[1] ?? '';
-    const psSharedTarget = installPs1.match(/function Test-SharedSkillsTarget\\([\\s\\S]*?\\n\\}/)?.[0] ?? '';
+    const shSharedTarget = installSh.match(/is_shared_skills_target\(\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+    const psSharedTarget = installPs1.match(/function Test-SharedSkillsTarget\([\s\S]*?\n\}/)?.[0] ?? '';
 
     expect(shSharedTarget).toContain('resolve_skills_target');
     expect(shSharedTarget).not.toContain('resolve_default_skills_target');
