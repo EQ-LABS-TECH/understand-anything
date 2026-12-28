@@ -1328,3 +1328,24 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #188: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #255: [CORREGIDO]; #425: [CORREGIDO]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Validación focalizada local aprobada para exclusión de archivos de prueba y detección gRPC. #188 conserva validación pendiente porque su regresión de nombres diferenciados por capitalización fue omitida en Windows. CI queda para el cierre de remediaciones y QA independiente para el cierre de desarrollo. |
 | Revisión QA | Pendiente |
+
+
+### 6.53. Reconciliación de integridad de la matriz de cobertura y sus anexos (#484, #485 y #487)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-484-485-487 |
+| Hallazgos de origen | #484 — A.3 mantenía como pendientes documentos cuyo cotejo ya estaba acreditado en A.53, A.62, A.63, A.65, A.68 y A.69; #485 — 17 filas de arquitectura y contratos no respetaban la estructura de tres columnas de A.3; #487 — A.10 atribuía seis filas «Sí» a A.3 cuando sólo los dos binarios WASM conservaban ese estado. |
+| Prioridad original | P3 para los tres hallazgos. |
+| Componente | `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, anexos A.3, A.10, A.78 y A.79. |
+| Vigencia | Cotejo remoto del contenido actual: A.3 ya referencia los anexos de inspección de los contratos y especificaciones; las 17 filas identificadas en #485 están representadas como filas Markdown con tres columnas; A.10 declara que las únicas filas «Sí» son los binarios WASM Dart y Swift, separando inspección documental de validación semántica pendiente. |
+| Causa raíz | Las reconciliaciones históricas actualizaron partes de la matriz y sus anexos, pero los encabezados de tres hallazgos conservaron el estado anterior; además, el seguimiento de remediación no tenía una unidad que reflejara conjuntamente esas correcciones documentales ya incorporadas. |
+| Solución implementada | Registrar los tres hallazgos en una unidad de remediación; alinear sus estados en UA-VAL-005 con el estado de implementación documental; conservar las referencias y límites de evidencia de A.78/A.79 y A.10; no alterar los estados funcionales ni las filas WASM que continúan pendientes de validación semántica. |
+| Criterios de aceptación | A.3 refleja los cotejos acreditados en los anexos; las 17 filas afectadas tienen estructura Markdown válida de tres columnas; A.10 y el resumen de A.3 coinciden en que sólo los dos binarios WASM requieren revisión adicional; los tres hallazgos tienen estado y trazabilidad correspondientes en ambos documentos. |
+| Pruebas | Pendientes de validación local. Comprobar estructura de las 17 filas, consistencia de las dos filas «Sí» entre A.3 y A.10, y ejecutar markdownlint sobre UA-VAL-005 y UA-IMP-005. No se declara ninguna prueba ejecutada en esta actualización remota. |
+| Evidencia | UA-VAL-005: A.3 (matriz completa), A.10 (compatibilidad WASM), A.78 (reconciliación de contratos/arquitectura) y A.79 (inspección documental); estados de #484, #485 y #487 alineados con esta unidad. |
+| Estado por hallazgo | #484: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #485: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #487: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Las correcciones documentales están presentes en UA-VAL-005 y la trazabilidad queda incorporada; la comprobación estructural y markdownlint local siguen pendientes. CI y QA independiente quedan reservados para los cierres globales. |
+| Revisión QA | Pendiente |
+
+#486 no se incorpora a esta unidad: su registro existente UA-REM-477-486 en la sección 6.31 ya refleja [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] y la evidencia de la corrección de UA-VAL-003. Se conserva sin cambio. #488 también queda fuera: su estado y evidencia existentes no se modifican.

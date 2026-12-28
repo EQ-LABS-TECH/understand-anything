@@ -10409,7 +10409,7 @@ Un patrón vacío satisface `startsWith("")` para cualquier ruta. Si aparece en 
 
 **Evidencia:** inspección estática de `parseLayerDetectionResponse()` y `applyLLMLayers()`; no se ejecutaron pruebas ni se modificó código.
 
-### 484. La matriz de cobertura mantuvo pendientes documentos ya cotejados en anexos anteriores [PENDIENTE]
+### 484. La matriz de cobertura mantuvo pendientes documentos ya cotejados en anexos anteriores [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, matriz de cobertura A.3 y su versión intermedia; evidencia previa en A.53, A.62, A.63, A.65, A.68 y A.69.
 
@@ -10430,7 +10430,7 @@ La matriz de esa revisión conservaba esos documentos como pendientes pese a que
 **Evidencia:** tablas de A.53, A.62, A.63, A.65, A.68 y A.69, contrastadas con la versión intermedia de la matriz de cobertura y su reconciliación posterior en A.78/A.79. No se modificaron documentos fuente, contratos, implementación ni pruebas.
 
 
-### 485. La matriz A.3 contiene filas de arquitectura y contratos fuera de la estructura tabular [PENDIENTE]
+### 485. La matriz A.3 contiene filas de arquitectura y contratos fuera de la estructura tabular [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, anexo A.3.
 
@@ -10472,7 +10472,7 @@ La discrepancia se confirma en el contenido versionado: la secuencia escapada ap
 **Evidencia:** sección 3 de UA-VAL-003; la secuencia literal aparece entre las dos filas y no se encontraron otras secuencias `\\n` en ese documento. No se modificó el documento fuente.
 
 
-### 487. El anexo A.10 contradice los estados de cobertura de la matriz A.3 [PENDIENTE]
+### 487. El anexo A.10 contradice los estados de cobertura de la matriz A.3 [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, anexos A.3 y A.10.
 
