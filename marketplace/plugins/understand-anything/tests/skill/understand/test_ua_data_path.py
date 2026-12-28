@@ -32,6 +32,10 @@ class TestUaDataPath(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid relative path"):
             resolve_ua_path(self.root, "..", "outside.json")
 
+    def test_rejects_embedded_parent_segments(self) -> None:
+        with self.assertRaisesRegex(ValueError, "invalid relative path"):
+            resolve_ua_path(self.root, "nested/../outside.json")
+
     def test_rejects_absolute_path_outside_data_directory(self) -> None:
         outside = self.root.parent / "outside.json"
         with self.assertRaisesRegex(ValueError, "path escapes the UA data directory"):
