@@ -356,6 +356,6 @@ describe("fetchLatestPublishedGraph", () => {
       await expect(fetchLatestPublishedGraph("owner/repo", { branch }))
         .rejects.toThrow(/valid branch name/);
     }
-    await expect(fetchLatestPublishedGraph("../repo")).rejects.toThrow(/owner\\/name/);
+    await expect(fetchLatestPublishedGraph("../repo")).rejects.toThrow(/owner\/name/);
   });
 });
