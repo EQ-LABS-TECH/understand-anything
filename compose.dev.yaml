@@ -37,11 +37,12 @@ services:
     init: true
     working_dir: /workspace/marketplace/plugins/understand-anything
     entrypoint: ["/bin/sh", "-lc"]
-    command: >-
-      pnpm install --frozen-lockfile --filter '@understand-anything/dashboard...'
-      --store-dir /pnpm/store &&
-      pnpm --filter @understand-anything/core build &&
-      pnpm --filter @understand-anything/dashboard dev -- --host 0.0.0.0
+    command:
+      - >-
+        pnpm install --frozen-lockfile --filter '@understand-anything/dashboard...'
+        --store-dir /pnpm/store &&
+        pnpm --filter @understand-anything/core build &&
+        pnpm --filter @understand-anything/dashboard dev -- --host 0.0.0.0
     environment:
       GRAPH_DIR: /workspace
     ports:
