@@ -160,7 +160,7 @@ describe(
       await expect(requestJson(baseUrl, "/staleness.json")).resolves.toEqual({
         status: 403,
         body: { error: "Forbidden: missing or invalid token" },
-        cacheControl: "no-store",
+        cacheControl: "no-store, private, max-age=0",
       });
     });
 
@@ -176,7 +176,7 @@ describe(
         );
 
         expect(response.status).toBe(200);
-        expect(response.cacheControl).toBe("no-store");
+        expect(response.cacheControl).toBe("no-store, private, max-age=0");
         expect(isDashboardFreshnessReport(response.body)).toBe(true);
         expect(response.body).toMatchObject({
           graphs: {
@@ -234,7 +234,7 @@ describe(
       ).resolves.toEqual({
         status: 404,
         body: { error: "No knowledge graph found. Run /understand first." },
-        cacheControl: "no-store",
+        cacheControl: "no-store, private, max-age=0",
       });
     });
 
@@ -251,7 +251,7 @@ describe(
       ).resolves.toEqual({
         status: 500,
         body: { error: "Failed to read graph file" },
-        cacheControl: "no-store",
+        cacheControl: "no-store, private, max-age=0",
       });
     });
 
@@ -269,7 +269,7 @@ describe(
       ).resolves.toEqual({
         status: 500,
         body: { error: "Failed to read graph file" },
-        cacheControl: "no-store",
+        cacheControl: "no-store, private, max-age=0",
       });
     });
   },

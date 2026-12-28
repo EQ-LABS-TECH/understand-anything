@@ -1019,3 +1019,22 @@ El índice conserva compatibilidad con manifiestos históricos sin `analyzerComm
 | Revisión QA | Pendiente |
 
 La enumeración Git sigue siendo autoritativa cuando termina correctamente, incluso sin rutas; el walker queda reservado para errores reales o ausencia de Git.
+
+
+### 6.40. Alineación de pruebas y validación local de contratos (#23 y comparación de grafos)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-QA-023-COMPARE |
+| Hallazgos de origen | #23 — política de no caché; se relaciona además con la validación de comparación semántica de grafos ya cubierta por las pruebas de infraestructura. |
+| Prioridad original | Se conserva la prioridad de los hallazgos de origen. |
+| Componente | Pruebas de comparación de grafos en `infrastructure/qa`; pruebas del endpoint de frescura en Dashboard; procedimiento local de validación Python. |
+| Causa raíz | Dos suites conservaban expectativas incompatibles con contratos vigentes: el comparador serializa las identidades semánticas como arrays JSON para evitar colisiones por delimitadores, mientras que las pruebas esperaban claves concatenadas con `|`; el endpoint establece `Cache-Control: no-store, private, max-age=0`, mientras que las pruebas esperaban únicamente `no-store`. La prueba SSR de `ExternalMarkdownImage` importa `react-dom/server`, dependencia que ya está declarada tanto en el manifiesto como en el lockfile del Dashboard; el error local apunta a una instalación/symlink incompleto y no justifica duplicar la dependencia. |
+| Solución implementada | Alinear las expectativas de comparación con `JSON.stringify(["function", "src/config.ts", "loadConfig"])` y las expectativas HTTP con el encabezado completo documentado. Para React DOM, conservar manifiesto y lockfile y reparar la instalación local mediante instalación congelada, sin cambios de dependencias. |
+| Criterios de aceptación | Las pruebas de comparación validan la identidad serializada real; las pruebas HTTP verifican el encabezado completo y uniforme; `ExternalMarkdownImage.test.tsx` resuelve `react-dom/server` después de sincronizar la instalación con el lockfile. |
+| Pruebas | Ejecutar las suites root y Dashboard. La validación Python debe usar los módulos `unittest` declarados por CI (`tests.skill.understand.test_merge_batch_graphs`, `tests.skill.understand.test_merge_subdomain_graphs` y `tests.skill.knowledge.test_parse_knowledge_base`), no `pytest`; la ejecución local anterior no llegó a ejecutar pruebas porque el intérprete no tenía instalado pytest. |
+| Evidencia | Diagnóstico remoto del código y manifiestos en la rama `docs/ua-val-005-documentary-findings`. La suite de Core pasó (52 archivos; 1.162 pruebas aprobadas y 4 omitidas). ESLint, Markdown lint, `git diff --check`, build raíz y build del plugin pasaron en la ejecución local comunicada. La validación integral permanece fallida hasta repetir las pruebas después de sincronizar la instalación. |
+| Estado | Correcciones de expectativas incorporadas; validación local pendiente. La suite SSR permanece bloqueada por la instalación local de React DOM hasta ejecutar instalación congelada. |
+| Revisión QA | Pendiente |
+
+Esta remediación no modifica UA-VAL-005 ni declara cerrado ningún hallazgo original. La política de caché y la serialización JSON de claves se mantienen como contratos de implementación.

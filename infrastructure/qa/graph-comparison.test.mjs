@@ -67,7 +67,7 @@ describe("knowledge graph comparison", () => {
     const report = compareGraphs(baseline, candidate, "b", "c");
     expect(report.metrics.nodes).toMatchObject({ matched: 1, omitted: 1, added: 1 });
     expect(report.metrics.nodeAttributeDifferences).toEqual([
-      { key: "function|src/config.ts|loadConfig", fields: ["summary"] },
+      { key: JSON.stringify(["function", "src/config.ts", "loadConfig"]), fields: ["summary"] },
     ]);
   });
 
