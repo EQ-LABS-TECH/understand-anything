@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.929.0
+version: 1.930.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11836,3 +11836,29 @@ Esta síntesis conserva las conclusiones que afectan la interpretación de los c
 - **Build y despliegue:** las configuraciones Vite distinguen el servidor de desarrollo del modo demo, y Astro declara los valores de sitio/base para GitHub Pages. Son contratos de configuración; no prueban builds correctos, artefactos completos ni despliegues funcionales.
 - **Resultado y límite:** no se identifica un defecto independiente adicional. Las discrepancias ya tienen trazabilidad en #101, #139, #404, #410, #436 y #438. No se instalaron dependencias ni se ejecutaron pruebas, builds, validadores o workflows. Esta síntesis no cambia el estado de esos hallazgos ni cierra brechas de validación.
 
+
+#### A.96. Validación local de workflows y procedencia de generaciones (#7, #10, #443 y #444)
+
+Se ejecutaron las suites de regresión asociadas al bloque UA-REM-007-010-443-444 en el checkout sincronizado con el commit `1681e56aff09ba2d2ada5f2add16ba191dffc373`. Las ejecuciones se realizaron desde los ámbitos Vitest correspondientes; la configuración raíz del monorepo no incluye las suites del plugin ni las de Core.
+
+- **Payload de protección de ramas:** `tests/skill/understand/branch-protection-payload.test.mjs`, 2/2 aprobadas. Se valida la preservación de usuarios, equipos y aplicaciones en las restricciones del payload.
+- **Pipeline de generación:** `scripts/generation/generation-pipeline.test.mjs`, 2/2 aprobadas con límite de 20 segundos. Se cubrieron la generación/validación estructural de un repositorio arbitrario y la publicación con identidad canónica de GitHub y procedencia incremental. La primera ejecución con el límite predeterminado de 5 segundos agotó el timeout; la repetición ampliada pasó, por lo que el resultado inicial se clasifica como timeout de prueba, no como fallo funcional reproducido.
+- **Core: generaciones:** `generations.test.ts`, 22 tests contabilizados: 20 aprobados y 2 omitidos.
+- **Core: generaciones remotas:** `remote.test.ts`, 16/16 aprobadas.
+- **Resultado agregado:** 40 aprobadas, 2 omitidas y 0 fallidas. Las dos omisiones de Core permanecen explícitamente como omitidas; no se consideran aprobadas.
+- **Ejecución CI:** la consulta de GitHub Actions para el evento `push` del commit inspeccionado no devolvió ejecuciones. No se atribuye validación CI a este bloque.
+- **Protección efectiva:** la API de rulesets devolvió una lista vacía. Las consultas de protección clásica de ramas no fueron autorizadas por la integración (HTTP 403, `Resource not accessible by integration`). Esto no demuestra ausencia de protección: su configuración efectiva permanece sin verificar.
+- **Riesgo residual:** `GITHUB_TOKEN` conserva `contents: write` a nivel de repositorio; el YAML no limita criptográficamente ese permiso a una rama concreta. La validación del destino en el job reduce el riesgo de error de configuración, pero no sustituye una regla efectiva de protección de la rama de almacenamiento ni una identidad con alcance más estrecho.
+
+**Resultado:** las pruebas locales del bloque pasan salvo dos casos omitidos; no se añade un hallazgo nuevo ni se duplica #7, #10, #443 o #444. La implementación y la validación local quedan acreditadas en UA-IMP-005 §6.35. La verificación de reglas efectivas, CI y QA independiente continúa pendiente.
+
+| Superficie | Evidencia obtenida | Estado |
+| --- | --- | --- |
+| Payload de branch protection | 2/2 pruebas aprobadas | Validación local aprobada |
+| Pipeline de generación | 2/2 pruebas aprobadas con timeout ampliado | Validación local aprobada |
+| Core: generations | 20 aprobadas, 2 omitidas | Validación parcial por omisiones |
+| Core: remote | 16/16 pruebas aprobadas | Validación local aprobada |
+| GitHub Actions | Sin ejecuciones asociadas al evento push consultado | CI pendiente |
+| Rulesets / branch protection | Rulesets vacíos; endpoint clásico inaccesible por 403 | Protección efectiva sin verificar |
+
+No se modificaron código, workflows ni pruebas. Este anexo registra exclusivamente la evidencia de ejecución y el límite de acceso a la configuración del repositorio.
