@@ -245,13 +245,13 @@ El estado global `in-progress` se mantiene porque el informe también registra r
 **Estado de remediación (seguimiento; no modifica el diagnóstico):**
 
 - `[CORREGIDO — VALIDACIÓN LOCAL COMPLETADA; QA/CI PENDIENTES]`: implementación y pruebas locales completadas; no equivale a cierre por QA independiente.
-- `[CORREGIDO — VALIDACIÓN PENDIENTE]`: implementación incorporada, con pruebas locales pendientes.
+- `[PENDIENTE]`: hallazgo abierto; no existe evidencia suficiente de remediación completa y validada. Puede haber avances parciales o implementación pendiente.
 - `[PENDIENTE]`: remediación aún no implementada.
 
 
 > **Fuente única del inventario:** los hallazgos numerados y su evidencia detallada se mantienen en esta sección. La sección 4 ofrece la evaluación consolidada por dominio; la sección 5 prioriza remediaciones; las secciones 6 y 7 describen el plan de validación y sus límites. Estas secciones no son un segundo registro ni renumeran los hallazgos. Si una síntesis contradice la evidencia del tip auditado, prevalece el hallazgo individual, que debe actualizarse con el SHA correspondiente.
 
-### 1. Revisión complementaria: licencias de paquetes WASM
+### 1. Revisión complementaria: licencias de paquetes WASM [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1ec8940ecb6e1fa5a1fec8407b080af3003779bb`. Esta comprobación complementa la inspección del código y manifiestos; no implica que se haya ejecutado el staging ni que exista aprobación legal.
 
@@ -286,7 +286,7 @@ Por tanto, que un tarball pase las comprobaciones estructurales no demuestra que
 3. Incorporar al staging una comprobación explícita de metadatos y archivos de licencia, sin sustituir la aprobación legal por una validación automática.
 4. Mantener ambos paquetes bloqueados para publicación hasta registrar la evidencia de aprobación correspondiente.
 
-### 2. Reproducibilidad de la reconstrucción WASM Dart
+### 2. Reproducibilidad de la reconstrucción WASM Dart [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `2ce5031bbd8c9b4e10798ef60b1c1e5e1b4fa4fb`.
 
@@ -308,7 +308,7 @@ El procedimiento Dart puede cambiar de resultado si cambia la versión publicada
 4. Documentar los pasos y entorno necesarios para reconstruirlo de forma determinista.
 5. Añadir una verificación reproducible o una evidencia de build que permita detectar cambios no intencionados del binario.
 
-### 3. Pin de pnpm sin hash de integridad
+### 3. Pin de pnpm sin hash de integridad [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `0a06094d916f9273554eb39d67d0bc9e857181c5`.
 
@@ -332,7 +332,7 @@ Por tanto, el staging comprueba que ambos workspaces declaren la misma versión 
 4. Alinear `UA-ARC-005` y los mensajes de error con el control que realmente se aplique.
 5. Añadir una prueba negativa que demuestre que el staging rechaza un manifiesto sin hash o con un hash incorrecto.
 
-### 4. Sanitización incompleta de rutas externas
+### 4. Sanitización incompleta de rutas externas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `009e7169ef0b8e70067d63dab838aabad8dd7eff`.
 
@@ -358,7 +358,7 @@ El sanitizador se utiliza tanto desde `saveGraph()` como desde `saveDomainGraph(
 4. Aplicar la misma comprobación de contención en `Viewer.serveGraphJson()`, `Dashboard.createDataEndpointsMiddleware()` y ambos `normalizeGraphPath()`.
 5. Verificar el comportamiento en `saveGraph()`, `saveDomainGraph()` y las respuestas JSON del Viewer.
 
-### 5. Persistencia no simétrica del grafo de dominio
+### 5. Persistencia no simétrica del grafo de dominio [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1c02a7b1134662c5d6aa5565f53e9c0ee5adc5bf`.
 
@@ -381,7 +381,7 @@ La suite `domain-persistence.test.ts` cubre el guardado y lectura de un grafo v�
 5. Confirmar si el contrato de dominio requiere reglas adicionales a `KnowledgeGraphSchema`; no asumir que la validación genérica sustituye reglas de dominio específicas.
 6. Evaluar si `saveMeta()`, `saveFingerprints()` y `saveConfig()` requieren garantías equivalentes; la escritura inicial de fingerprints se analiza por separado en el hallazgo #15.
 
-### 6. Aislamiento de sidecars entre proyectos en Dashboard
+### 6. Aislamiento de sidecars entre proyectos en Dashboard [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `6f15f6961901a854eae30f766189d3400fafb0b5`. El alcance de este hallazgo es el servidor de desarrollo Vite; el Viewer empaquetado usa un único `graphDir` y no aplica ese fallback entre raíces.
 
@@ -400,7 +400,7 @@ El endpoint `/code-lessons.json` ya evita este problema: resuelve el archivo exc
 3. Añadir pruebas con dos proyectos y sidecars distintos para cada endpoint.
 4. Verificar que la ausencia de un sidecar en el proyecto seleccionado produzca el resultado opcional/404/default correspondiente, nunca contenido del proyecto alternativo.
 
-### 7. Permisos y fijación de acciones en GitHub Actions
+### 7. Permisos y fijación de acciones en GitHub Actions [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5f6fd43e885e57fa86079ac600273257ef752f47`.
 
@@ -427,7 +427,7 @@ Los workflows examinados referencian acciones mediante tags como `actions/checko
 4. Fijar las acciones de terceros a SHA completo y conservar el tag/versión en un comentario para mantenimiento.
 5. Revisar que los jobs que procesan eventos externos no reciban secretos ni permisos que no necesiten.
 
-### 8. Requisitos Node.js y coherencia documental entre manifiestos y documentación
+### 8. Requisitos Node.js y coherencia documental entre manifiestos y documentación [PENDIENTE]
 
 **Referencia de revisión original:** rama `qa/close-ai-provider-quota-campaign`, tip `965c441b9bd767bdc6dd24805468b59679badf82`.
 
@@ -458,7 +458,7 @@ Las seis declaraciones permiten concluir que Node 22 es suficiente, aunque los m
 
 **Evidencia:** `package.json` raíz; `marketplace/plugins/understand-anything/package.json`; manifiestos `packages/core`, `packages/mcp` y `packages/viewer`; `docs/development/README.md`; `docs/installation/README.md`; `skills/repository-guide/SKILL.md`; `skills/understand-figma/SKILL.md`; `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` (descripción de Core y contrato del paquete); `CONTRIBUTING.md`; README raíz y README MCP. No se ejecutaron pruebas.
 
-### 9. Los endpoints de vista previa siguen enlaces simbólicos fuera del proyecto
+### 9. Los endpoints de vista previa siguen enlaces simbólicos fuera del proyecto [PENDIENTE]
 
 **Archivos:** `packages/dashboard/vite.config.ts`, función `readSourceFile()`; `packages/viewer/bin/viewer.mjs`, función `readSourceFile()`.
 
@@ -484,7 +484,7 @@ Las pruebas de `packages/viewer/tests/test_viewer.test.mjs` cubren allowlist, tr
 
 **Referencias:** `packages/dashboard/vite.config.ts`, `readSourceFile()`, allowlist de `graphFilePathSet()` y lectura del archivo; `packages/viewer/bin/viewer.mjs`, `readSourceFile()`, `graphFilePathSet()` y lectura del archivo; `packages/viewer/tests/test_viewer.test.mjs`, pruebas actuales de allowlist y traversal sin escenario de enlace simbólico.
 
-### 10. Preservación incompleta de restricciones de revisión
+### 10. Preservación incompleta de restricciones de revisión [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `fef040f83054adf80296ff007ccab617ed69061a`.
 
@@ -508,7 +508,7 @@ Si una rama tiene aplicaciones autorizadas para descartar revisiones, el `PUT` p
 3. Verificar que el payload enviado a GitHub conserva todas las propiedades existentes no relacionadas con `lock_branch`.
 4. Revisar también los demás campos del objeto de protección contra el esquema de la API antes de actualizar.
 
-### 11. Consumo elevado de la cuota REST en consultas remotas
+### 11. Consumo elevado de la cuota REST en consultas remotas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `626416a2b50b5e40ec9731e7a24ded7fd0c15876`.
 
@@ -534,7 +534,7 @@ Los errores HTTP se convierten en errores genéricos de lectura/listado. No se o
 5. Leer y respetar `x-ratelimit-remaining`, `x-ratelimit-reset` y `retry-after`; no reintentar inmediatamente ante 403/429.
 6. Documentar el uso opcional de `UA_GRAPH_READ_TOKEN` para consumidores públicos con uso frecuente, sin convertirlo en requisito para repositorios públicos.
 
-### 12. Las comparaciones de grafos colapsan identidades por claves concatenadas con delimitadores
+### 12. Las comparaciones de grafos colapsan identidades por claves concatenadas con delimitadores [PENDIENTE]
 
 **Archivos:** `packages/core/src/generations/index.ts`, `compareGenerations()`; `packages/core/src/generations/remote.ts`, `comparePublishedGenerations()`; `scripts/compare-knowledge-graphs.mjs`, `nodeKey()` y `edgeKey()`; `packages/viewer/bin/viewer.mjs`, `compareGenerationGraphs()`.
 
@@ -558,7 +558,7 @@ Las pruebas de generaciones no incluyen aristas paralelas con metadatos diferent
 
 **Referencias de implementación:** `packages/core/src/generations/index.ts` y `remote.ts`, mapas de aristas en `compareGenerations()`/`comparePublishedGenerations()`; `scripts/compare-knowledge-graphs.mjs`, `nodeKey()` y `edgeKey()`; `packages/viewer/bin/viewer.mjs`, `compareGenerationGraphs()`; `packages/core/src/schema.ts`, `GraphEdgeSchema`; `infrastructure/qa/graph-comparison.test.mjs` y `packages/viewer/tests/test_viewer.test.mjs`, sin casos de colisión por separadores ni aristas paralelas. No se ejecutaron pruebas durante esta auditoría.
 
-### 13. El validador no exige unicidad ni contenido de IDs de nodos
+### 13. El validador no exige unicidad ni contenido de IDs de nodos [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `20850a676a0d6ce9a965ca75dca44dbf186d10a5`.
 
@@ -577,7 +577,7 @@ Los consumidores que indexan nodos por ID o construyen mapas pueden sobrescribir
 3. Añadir pruebas con IDs vacíos, duplicados y contenido diferente, además de referencias y capas que apunten a esos IDs.
 4. Verificar el comportamiento en persistencia, carga, comparación de generaciones y consumidores MCP/Viewer.
 
-### 14. Colisiones de IDs en tokens Figma
+### 14. Colisiones de IDs en tokens Figma [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `f7b29116ffd8ff25d8a8921364cce1e4a3544f18`.
 
@@ -598,7 +598,7 @@ La suite `figma/__tests__/tokens.test.ts` cubre el puente entre IDs locales y cl
 3. Añadir pruebas para `A B` frente a `A-B`, nombres no latinos, nombres sólo con símbolos y estilos de igual nombre en categorías distintas.
 4. Comprobar que cada clave publicada produce exactamente un nodo y que las relaciones `uses_token` apuntan al token correcto.
 
-### 15. Escritura no atómica de fingerprints puede bloquear el análisis incremental
+### 15. Escritura no atómica de fingerprints puede bloquear el análisis incremental [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `20380dc6b592fa392ae7daa6c5c55a9e22c7e804`.
 
@@ -620,7 +620,7 @@ La ruta de finalización incremental aplica escrituras atómicas al actualizar f
 4. Añadir una prueba de integración que verifique el comportamiento de `prepare-incremental.mjs` cuando la línea base está corrupta y documente el procedimiento de recuperación.
 5. Mantener la lectura estricta en el flujo incremental o definir una recuperación explícita que no avance el baseline con datos incompletos.
 
-### 16. El hook de actualización automática oculta metadatos corruptos
+### 16. El hook de actualización automática oculta metadatos corruptos [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `3abe10c36a36c14e12b85e991987c0b8d6159f9a`.
 
@@ -639,7 +639,7 @@ La suite `tests/hooks/session-start-stale-check.test.mjs` comprueba metadatos au
 3. Añadir pruebas para JSON malformado, objeto vacío y ausencia de `gitCommitHash`, con `autoUpdate: true` y grafo existente.
 4. Alinear el comportamiento del hook con la política de fallback de `/understand` cuando no existe una línea base utilizable.
 
-### 17. Condición de carrera en la creación de dashboards remotos
+### 17. Condición de carrera en la creación de dashboards remotos [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `cc6d8b15e292efad9c4c14d66e39af9d2a4ed69b`.
 
@@ -737,7 +737,7 @@ El entrypoint sí envía el mensaje de disponibilidad a `console.error`, por lo 
 
 **Referencias del SDK:** [Opciones de serveStdio](https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/serveStdio.html), [implementación de stdio en v2.6.0](https://github.com/modelcontextprotocol/typescript-sdk/blob/v2.6.0/packages/server/src/server/stdio.ts) y [notas de versión 2.6.0](https://github.com/modelcontextprotocol/typescript-sdk/blob/v2.6.0/packages/server/CHANGELOG.md).
 
-### 21. Las respuestas de herramientas MCP no tienen límite de tamaño
+### 21. Las respuestas de herramientas MCP no tienen límite de tamaño [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e376f2d21cd2d14287013772ee67876eb96b7e96`.
 
@@ -769,7 +769,7 @@ Las pruebas existentes de Skill verifican el contenido y los casos funcionales c
 
 **Referencias de implementación:** `packages/mcp/bin/understand-anything-mcp.mjs`, `packages/core/src/generations/index.ts`, `src/context-builder.ts`, `src/explain-builder.ts`, `src/diff-analyzer.ts` y `src/onboard-builder.ts`.
 
-### 22. Las peticiones de frescura abortadas no cancelan los procesos Git del servidor
+### 22. Las peticiones de frescura abortadas no cancelan los procesos Git del servidor [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `895a4ce699e03b7a5b998a7dd153d95801419a04`.
 
@@ -793,7 +793,7 @@ Las pruebas de `startFreshnessRefresh()` verifican que se aborta la señal del c
 
 **Referencias de implementación:** `packages/dashboard/src/freshness.ts`, `packages/dashboard/vite.config.ts`, `packages/viewer/bin/viewer.mjs` y `packages/core/src/staleness.ts`.
 
-### 23. El visor Markdown carga imágenes externas automáticamente
+### 23. El visor Markdown carga imágenes externas automáticamente [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `798a78c6f35fdfbe6e2d80ec56a3999fcafde8b8`.
 
@@ -818,7 +818,7 @@ No se identificó una prueba específica de `CodeViewer` que compruebe que imág
 
 **Referencias de implementación:** `packages/dashboard/src/components/CodeViewer.tsx`, funciones `MarkdownView` y `LessonMarkdown`; `packages/dashboard/package.json` (dependencias `react-markdown` y `remark-gfm`).
 
-### 24. Los endpoints protegidos no impiden el almacenamiento en caché HTTP de los datos del proyecto
+### 24. Los endpoints protegidos no impiden el almacenamiento en caché HTTP de los datos del proyecto [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e0b2629649432e63192a14281d181e2bfd8a624b`.
 
@@ -844,7 +844,7 @@ Las pruebas del Viewer verifican explícitamente `Cache-Control: no-store` para 
 
 **Referencias de implementación:** `packages/viewer/bin/viewer.mjs`, función `createServer()`; `packages/dashboard/vite.config.ts`, funciones `createDashboardDataMiddleware()` y `createDataEndpointsMiddleware()`; `packages/viewer/tests/test_viewer.test.mjs`.
 
-### 25. La agrupación por carpetas puede generar IDs de contenedor duplicados
+### 25. La agrupación por carpetas puede generar IDs de contenedor duplicados [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `85788d1a73c1137c2ee31a2be8f364b43fc410c3`.
 
@@ -866,7 +866,7 @@ Los tests de `containers.test.ts` comprueban el bucket `~` para nodos sin ruta, 
 
 **Referencias de implementación:** `packages/dashboard/src/utils/containers.ts`, funciones `groupByFolder()` y `buildContainers()`; `packages/dashboard/src/components/GraphView.tsx`, construcción de `containerFlowNodes`; `packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`; `packages/dashboard/src/utils/__tests__/containers.test.ts`.
 
-### 26. La proyección global de símbolos conserva vecinos conectados sólo por categorías de aristas excluidas
+### 26. La proyección global de símbolos conserva vecinos conectados sólo por categorías de aristas excluidas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `8088e3889fb0d68483d4cbee7935bde1c3eef203`.
 
@@ -887,7 +887,7 @@ El contrato compartido de filtros en `utils/filter-contract.ts` establece que ca
 
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, hook `useProjectSymbolGraph()`; `packages/dashboard/src/utils/graphFilters.ts`, función `matchesEdgeFilters()`; `packages/dashboard/src/utils/filter-contract.ts`; `packages/dashboard/src/__tests__/edgeCategories.test.ts`.
 
-### 27. El historial de navegación restaura la selección sin restaurar su proyección
+### 27. El historial de navegación restaura la selección sin restaurar su proyección [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `4deb89426573be3cdb542bdf567e9ca9ebc31108`.
 
@@ -910,7 +910,7 @@ Las pruebas de `__tests__/store-navigation.test.ts` cubren la restauración de s
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acciones `navigateToNodeInLayer()`, `navigateToHistoryIndex()` y `goBackNode()`; `packages/dashboard/src/components/GraphView.tsx`, construcción de la proyección de capa; `packages/dashboard/src/__tests__/store-navigation.test.ts`.
 
-### 28. Desactivar el modo de foco también elimina la selección del nodo
+### 28. Desactivar el modo de foco también elimina la selección del nodo [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `a66b6f509b84bc7e02019517ea52419a5abd1fca`.
 
@@ -933,7 +933,7 @@ Las pruebas existentes de `store.functions.test.ts` verifican que varias transic
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acción `setFocusNode()`; `packages/dashboard/src/components/NodeInfo.tsx`, botón `Focus/Unfocus` y resolución del nodo desde `selectedNodeId`; `packages/dashboard/src/components/GraphView.tsx`, filtrado de vecindario y expansión por `focusNodeId`; `packages/dashboard/src/store.functions.test.ts`.
 
-### 29. Los resultados de búsqueda de nodos sin capa no se pueden localizar en el canvas
+### 29. Los resultados de búsqueda de nodos sin capa no se pueden localizar en el canvas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c6ba023e1dd2874ee405d52e70de820e164f72b7`.
 
@@ -956,7 +956,7 @@ Las pruebas de `store-navigation.test.ts` cubren resultados de funciones anidada
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, inicialización de `SearchEngine`, acción `setSearchQuery()` y acción `navigateToNodeInLayer()`; `packages/dashboard/src/components/SearchBar.tsx`, función `handleResultClick()`; `packages/dashboard/src/components/GraphView.tsx`, hook `useOverviewGraph()`; `packages/core/src/types.ts`, interfaces `KnowledgeGraph` y `Layer`; `packages/dashboard/src/__tests__/store-navigation.test.ts`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
 
-### 30. La búsqueda permite navegar a nodos excluidos por filtros activos
+### 30. La búsqueda permite navegar a nodos excluidos por filtros activos [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5cbe8bb8189e50d20c59a42b22538e98dbecb695`.
 
@@ -977,7 +977,7 @@ La proyección del Dashboard aplica `filterKnowledgeGraph()`, cuya función `mat
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, inicialización de `SearchEngine`, acciones `setSearchQuery()`, `setSearchMode()` y `navigateToNodeInLayer()`; `packages/dashboard/src/components/SearchBar.tsx`, función `handleResultClick()`; `packages/dashboard/src/utils/graphFilters.ts`, funciones `matchesNodeFilters()` y `filterKnowledgeGraph()`; `packages/dashboard/src/components/GraphView.tsx`, construcción de la proyección Overview; `packages/dashboard/src/__tests__/store-navigation.test.ts`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
 
-### 31. La búsqueda estructural no navega en la vista de dominio
+### 31. La búsqueda estructural no navega en la vista de dominio [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `bdcf0fb6b32d63bfd488b50fc2e6d79fe71d1fc3`.
 
@@ -1000,7 +1000,7 @@ Las pruebas de `components/__tests__/SearchBar.test.ts` verifican que el resulta
 
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje global de `SearchBar` y selección de vistas; `packages/dashboard/src/components/SearchBar.tsx`, fuentes de nodos y `handleResultClick()`; `packages/dashboard/src/store.ts`, acciones `setGraph()`, `navigateToNodeInLayer()` y `setViewMode()`; `packages/dashboard/src/components/DomainGraphView.tsx`, construcción del grafo de dominio; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
 
-### 32. El historial de navegación mezcla nodos de los grafos estructural y de dominio
+### 32. El historial de navegación mezcla nodos de los grafos estructural y de dominio [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `800abe61d1cd81e599faafa53963835a27a00062`.
 
@@ -1023,7 +1023,7 @@ Las pruebas de `store-navigation.test.ts` cubren el historial y el retroceso ent
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acciones `setViewMode()`, `navigateToDomain()`, `goBackNode()` y `navigateToHistoryIndex()`; `packages/dashboard/src/components/DomainClusterNode.tsx`, selección y entrada al detalle de dominio; `packages/dashboard/src/components/NodeInfo.tsx`, selección de flujos, resolución de `activeGraph` y restauración de historial; `packages/dashboard/src/App.tsx`, controles de cambio de modo y panel lateral; `packages/dashboard/src/__tests__/store-navigation.test.ts`.
 
-### 33. Abrir un flujo desde el panel de dominio duplica el dominio en el historial
+### 33. Abrir un flujo desde el panel de dominio duplica el dominio en el historial [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c82094c4d2c64ff5129014a480848d8773e0eea9`.
 
@@ -1046,7 +1046,7 @@ Las pruebas de `store-navigation.test.ts` cubren el historial estructural y el r
 
 **Referencias de implementación:** `packages/dashboard/src/components/DomainClusterNode.tsx`, selección y doble clic del dominio; `packages/dashboard/src/components/NodeInfo.tsx`, manejador de selección de flujos y breadcrumb; `packages/dashboard/src/store.ts`, acciones `selectNode()` y `navigateToDomain()`; `packages/dashboard/src/__tests__/store-navigation.test.ts`.
 
-### 34. La exportación PNG/SVG utiliza la instancia del grafo estructural en la vista de dominio
+### 34. La exportación PNG/SVG utiliza la instancia del grafo estructural en la vista de dominio [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `dcc83487ab7b61421e542d570c2cf6c9af015b8b`.
 
@@ -1069,7 +1069,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Exp
 
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje global de `ExportMenu` y selección de vistas; `packages/dashboard/src/components/GraphView.tsx`, registro de instancia mediante `onInit`; `packages/dashboard/src/components/DomainGraphView.tsx`, instancia React Flow independiente sin registro en el store; `packages/dashboard/src/components/ExportMenu.tsx`, lectura de `reactFlowInstance` en `buildCleanSvg()`, `exportPNG()` y `exportSVG()`; `packages/dashboard/src/store.ts`, estado `reactFlowInstance` y acción `setReactFlowInstance()`.
 
-### 35. El drawer móvil cerrado mantiene controles accesibles mediante teclado
+### 35. El drawer móvil cerrado mantiene controles accesibles mediante teclado [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1d2a5c850463dc1f116727d8cfb28b18180fdc2e`.
 
@@ -1090,7 +1090,7 @@ El recorrido de montaje está confirmado en `MobileLayout.tsx`: `MobileDrawer` s
 
 **Referencias de implementación:** `packages/dashboard/src/components/MobileLayout.tsx`, montaje persistente de `MobileDrawer` y estado `drawerOpen`; `packages/dashboard/src/components/MobileDrawer.tsx`, atributos `aria-hidden`, `pointer-events-none`, panel `role="dialog"` y controles descendientes.
 
-### 36. Path Finder no gestiona el foco ni expone semántica de diálogo accesible
+### 36. Path Finder no gestiona el foco ni expone semántica de diálogo accesible [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `9b25c1e5d14b977cb229bf059532069d96a75a99`.
 
@@ -1113,7 +1113,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Pat
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje condicional de `PathFinderModal` mediante `pathFinderOpen`; `packages/dashboard/src/components/PathFinderModal.tsx`, contenedor visual, manejadores de Escape y clic exterior, controles internos y acciones de cierre.
 
 
-### 37. El modal ampliado de Code Viewer no expone semántica de diálogo ni gestiona el foco
+### 37. El modal ampliado de Code Viewer no expone semántica de diálogo ni gestiona el foco [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `ed0c3597eed6edc85f5b40c52eceb073ba28923f`.
 
@@ -1136,7 +1136,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Cod
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje del modal ampliado y cierre mediante backdrop; `packages/dashboard/src/components/CodeViewer.tsx`, presentación modal, botón de cierre y ausencia de gestión de foco; `packages/dashboard/src/App.tsx`, atajo Escape y acción `collapseCodeViewer()`.
 
 
-### 38. La ayuda de atajos de teclado no expone semántica de diálogo ni gestiona el foco
+### 38. La ayuda de atajos de teclado no expone semántica de diálogo ni gestiona el foco [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5d1e7a9ea07b1af390e6aa99f2fc158399727ee6`.
 
@@ -1159,7 +1159,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Key
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, estado `showKeyboardHelp`, acción del atajo `Shift+?` y montaje condicional; `packages/dashboard/src/components/KeyboardShortcutsHelp.tsx`, backdrop, panel, encabezado, botón de cierre y lista de atajos.
 
 
-### 39. El campo de búsqueda carece de nombre accesible
+### 39. El campo de búsqueda carece de nombre accesible [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `4f2abb1b426c02ec50670d5a669ee63a50ae2a06`.
 
@@ -1180,7 +1180,7 @@ Existe `components/__tests__/SearchBar.test.ts`, que cubre navegación con flech
 **Referencias de implementación:** `packages/dashboard/src/components/SearchBar.tsx`, campo `input[role="combobox"]` y lista `role="listbox"`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`, cobertura actual de interacción sin aserción del nombre accesible.
 
 
-### 40. El onboarding modal no gestiona el ciclo de foco
+### 40. El onboarding modal no gestiona el ciclo de foco [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `768b0081ef6218ba06c177fcfa2e270550531a09`.
 
@@ -1205,7 +1205,7 @@ Este hallazgo es independiente de los hallazgos 55, 56 y 57: corresponde al over
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, decisión de montaje de `OnboardingOverlay` y callback `dismissOnboarding`; `packages/dashboard/src/components/OnboardingOverlay.tsx`, semántica `role="dialog"`, `aria-modal`, `aria-labelledby`, manejador de Escape, controles de pasos y ausencia de gestión de foco.
 
 
-### 41. El campo de token de acceso carece de nombre accesible
+### 41. El campo de token de acceso carece de nombre accesible [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `7e40097b85d5b725084b6af5cd34522a7393eb24`.
 
@@ -1227,7 +1227,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Tok
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, renderizado de `TokenGate` cuando `accessToken === null`; `packages/dashboard/src/components/TokenGate.tsx`, input de token, estado `error`, párrafo de error y formulario de validación.
 
 
-### 42. GenerationHistory oculta permanentemente el historial tras un error de consulta
+### 42. GenerationHistory oculta permanentemente el historial tras un error de consulta [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `b41aec3b745b0767831ff34e8379b4a5cb3a44db`.
 
@@ -1249,7 +1249,7 @@ La inspección del árbol de pruebas identificó cobertura para los endpoints de
 **Referencias de implementación:** `packages/dashboard/src/components/ProjectOverview.tsx`, montaje de `GenerationHistory`; `packages/dashboard/src/components/GenerationHistory.tsx`, efectos de carga y comparación, estado compartido `error`, estado `diff` y condiciones de renderizado; `packages/dashboard/src/__tests__/vite-generations.test.ts`, pruebas de integración de los endpoints, no del ciclo de estado del componente.
 
 
-### 43. Los nodos interactivos del grafo sólo activan sus acciones mediante puntero
+### 43. Los nodos interactivos del grafo sólo activan sus acciones mediante puntero [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5a910bc4027eebf0fd2de77d7555e098e7a878d2`.
 
@@ -1270,7 +1270,7 @@ La limitación afecta tanto a la navegación estructural como a la vista de domi
 
 **Referencias de implementación:** `packages/dashboard/src/components/CustomNode.tsx`, selección mediante `onClick`; `LayerClusterNode.tsx`, drill-in mediante `onClick`; `PortalNode.tsx`, navegación mediante `onClick`; `DomainClusterNode.tsx`, selección mediante `onClick` y navegación mediante `onDoubleClick`; `FlowNode.tsx` y `StepNode.tsx`, selección mediante `onClick`; `ContainerNode.tsx`, implementación de referencia con `role="button"`, `tabIndex={0}` y Enter/Espacio.
 
-### 44. FilterPanel mezcla inglés fijo con los idiomas seleccionados
+### 44. FilterPanel mezcla inglés fijo con los idiomas seleccionados [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `464997b12d1cf9684ea7a96a84d41fdeeb0fd428`.
 
@@ -1290,7 +1290,7 @@ Existe `src/__tests__/locales.test.ts`, que comprueba la resolución de locales 
 
 **Referencias de implementación:** `packages/dashboard/src/components/FilterPanel.tsx`, encabezados y acciones literales del panel; `packages/dashboard/src/locales/index.ts`, locales admitidos y resolución; `packages/dashboard/src/locales/en.ts`, catálogo base; `packages/dashboard/src/locales/ja.ts`, `ko.ts`, `ru.ts`, `vi.ts`, `zh.ts` y `zh-TW.ts`, catálogos sin las claves citadas; `packages/dashboard/src/__tests__/locales.test.ts`, pruebas actuales de resolución y forma de claves.
 
-### 45. La agregación de aristas entre capas descarta pertenencias múltiples y oculta portales
+### 45. La agregación de aristas entre capas descarta pertenencias múltiples y oculta portales [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1e9bab5b8bfcd4ad12cca340c0853866b64ad0b2`.
 
@@ -1313,7 +1313,7 @@ La inspección de `edgeAggregation.test.ts` identificó pruebas para `aggregateC
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, `buildGraphIndexes()` y los índices `nodeIdToLayerId`/`nodeIdToLayerIds`; `packages/dashboard/src/utils/graphFilters.ts`, `filterKnowledgeGraph()`; `packages/dashboard/src/utils/edgeAggregation.ts`, `aggregateLayerEdges()`; `packages/dashboard/src/components/GraphView.tsx`, `useOverviewGraph()` y su llamada a `aggregateLayerEdges(filteredGraph)`; `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` y `packages/dashboard/src/utils/graphFilters.test.ts`, cobertura actual sin caso de pertenencia múltiple.
 
-### 46. LearnPanel mezcla textos fijos en inglés con los idiomas seleccionados
+### 46. LearnPanel mezcla textos fijos en inglés con los idiomas seleccionados [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `dfa306a7a3b11fe6f5de12c11724dbc9827fc328`.
 
@@ -1331,7 +1331,7 @@ Los siete catálogos contienen el bloque `learnPanel` con las etiquetas generale
 
 **Referencias de implementación:** `packages/dashboard/src/components/LearnPanel.tsx`, encabezados literales y atributo `aria-label` de los botones de pasos; `packages/dashboard/src/locales/en.ts`, `zh.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts`, `ru.ts` y `vi.ts`, bloques `learnPanel` sin las claves requeridas; `packages/dashboard/src/__tests__/locales.test.ts`, cobertura actual de resolución y forma de claves.
 
-### 47. La vista de capas mantiene etiquetas fijas en inglés
+### 47. La vista de capas mantiene etiquetas fijas en inglés [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `42f86a3e5e90c0c657e4afb2fbbe90833bb2743f`.
 
@@ -1352,7 +1352,7 @@ Los catálogos admitidos contienen claves para los detalles generales de nodos, 
 
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, construcción de nodos de capa y conexión de `drillIntoLayer`; `packages/dashboard/src/components/LayerClusterNode.tsx`, etiquetas y textos literales de la tarjeta; `packages/dashboard/src/components/NodeInfo.tsx`, rama de inspector de capa y nombres accesibles; `packages/dashboard/src/locales/en.ts`, bloque `nodeInfo` y catálogos equivalentes; `packages/dashboard/src/__tests__/locales.test.ts`, cobertura actual de forma de claves sin validación de contenido.
 
-### 48. Los banners de diagnóstico no respetan el idioma seleccionado
+### 48. Los banners de diagnóstico no respetan el idioma seleccionado [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `b0df7f1dcd21a301aa7988cdb5b443765821ddb1`.
 
@@ -1375,7 +1375,7 @@ La prueba `components/__tests__/StalenessBanner.test.ts` cubre la lógica de sel
 
 **Referencias de implementación:** `packages/dashboard/src/components/WarningBanner.tsx`, resumen, categorías, acciones y texto de copia; `packages/dashboard/src/components/StalenessBanner.tsx`, generación y presentación de mensajes de frescura; `packages/dashboard/src/App.tsx` y `components/MobileLayout.tsx`, montaje de ambos banners; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, cobertura parcial de `warningBanner` y ausencia de `stalenessBanner`; `packages/dashboard/src/components/__tests__/StalenessBanner.test.ts`, pruebas actuales de lógica con mensajes fijos en inglés; `packages/dashboard/src/__tests__/locales.test.ts`, validación estructural de catálogos sin verificación de contenido localizado.
 
-### 49. Los controles móviles y la ayuda de FileExplorer mezclan inglés con el idioma seleccionado
+### 49. Los controles móviles y la ayuda de FileExplorer mezclan inglés con el idioma seleccionado [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `f623c6a9e665049994791d0ec01e69f1de7ad50d`.
 
@@ -1396,7 +1396,7 @@ Los siete catálogos contienen el bloque `fileExplorer`, pero ninguno declara un
 
 **Referencias de implementación:** `packages/dashboard/src/components/MobileLayout.tsx`, controles superiores y selector de origen; `packages/dashboard/src/components/FileExplorer.tsx`, atributo `title` de los archivos; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, claves reutilizables de `ariaLabels` y bloque `fileExplorer`; `packages/dashboard/src/__tests__/locales.test.ts`, validación estructural sin detección de literales en componentes.
 
-### 50. Los errores de exportación se muestran siempre en inglés
+### 50. Los errores de exportación se muestran siempre en inglés [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `ecf7be539e5d9303c90d15e05cac8c6bfd4395fd`.
 
@@ -1415,7 +1415,7 @@ El catálogo `export` ya contiene claves localizadas para el título y los forma
 **Referencias de implementación:** `packages/dashboard/src/components/ExportMenu.tsx`, funciones `exportPNG`, `exportSVG` y `exportJSON`; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, bloque `export` sin claves de error; árbol de pruebas de `packages/dashboard/src/components/__tests__`, sin prueba específica de `ExportMenu`.
 
 
-### 51. ThemePicker no comunica su estado ni devuelve el foco al cerrar con Escape
+### 51. ThemePicker no comunica su estado ni devuelve el foco al cerrar con Escape [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `08a19350a7bd6aec41bcdfcde4b8e500e9fd79aa`.
 
@@ -1433,7 +1433,7 @@ Al pulsar Escape mientras el foco está en uno de los botones del panel, el list
 
 **Referencias de implementación:** `packages/dashboard/src/components/ThemePicker.tsx`, disparador, renderizado condicional del panel y listener Escape; `packages/dashboard/src/App.tsx`, montaje de `ThemePicker` en la cabecera de escritorio; `packages/dashboard/src/components/__tests__`, ausencia de pruebas específicas del selector.
 
-### 52. DiffToggle mezcla etiquetas inglesas con el idioma seleccionado
+### 52. DiffToggle mezcla etiquetas inglesas con el idioma seleccionado [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `387e29f3d24ff7afd92840c87bd9b59cba4c38f9`.
 
@@ -1451,7 +1451,7 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 
 **Referencias de implementación:** packages/dashboard/src/components/DiffToggle.tsx, constante NODE_GROUPS, región de resultados, contador, botón de cierre y estado vacío; packages/dashboard/src/App.tsx y components/MobileDrawer.tsx, callsites de escritorio y móvil; packages/dashboard/src/locales/en.ts y los seis catálogos restantes, bloque diffToggle sin las claves necesarias; packages/dashboard/src/components/__tests__/DiffToggle.test.ts, cobertura estructural sin renderizado localizado.
 
-### 53. PersonaSelector no comunica la persona seleccionada a tecnologías de asistencia
+### 53. PersonaSelector no comunica la persona seleccionada a tecnologías de asistencia [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1767b0cd92b76c910dfe14885a557235f9c573b5`.
 
@@ -1468,7 +1468,7 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 
 **Referencias de implementación:** `packages/dashboard/src/components/PersonaSelector.tsx`, botones de selección y clases visuales; `packages/dashboard/src/App.tsx`, montaje del selector y consumidores del estado `persona`; `packages/dashboard/src/components/__tests__`, sin prueba específica del selector.
 
-### 54. ProjectOverview mantiene en inglés las métricas Files, Classes y Functions
+### 54. ProjectOverview mantiene en inglés las métricas Files, Classes y Functions [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `2e263b4211d1c612bd86d5317c6b49016ddb22b8`.
 
@@ -1486,7 +1486,7 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 **Referencias de implementación:** `packages/dashboard/src/components/ProjectOverview.tsx`, tarjetas de resumen y etiquetas literales; `packages/dashboard/src/App.tsx`, montaje de `ProjectOverview` en la pestaña Info; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, bloque `projectOverview` sin claves para estas métricas; `packages/dashboard/src/components/__tests__`, sin prueba específica de `ProjectOverview`.
 
 
-### 55. Los atajos globales interfieren con controles de formulario enfocados
+### 55. Los atajos globales interfieren con controles de formulario enfocados [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `d75df019a1c886dc76ab79c7f8a3a8d18515cd9e`.
 
@@ -1507,7 +1507,7 @@ El árbol del Dashboard no contiene pruebas específicas para `useKeyboardShortc
 **Referencias de implementación:** `packages/dashboard/src/hooks/useKeyboardShortcuts.ts`, filtro inicial del evento y comparación de atajos; `packages/dashboard/src/App.tsx`, registro global y definición de atajos `d/f/e/p`, `ArrowLeft` y `ArrowRight`; `packages/dashboard/src/components/PathFinderModal.tsx`, selectores nativos; árbol de `packages/dashboard/src`, sin pruebas específicas del hook.
 
 
-### 56. KnowledgeGraphView asigna IDs duplicados a aristas paralelas
+### 56. KnowledgeGraphView asigna IDs duplicados a aristas paralelas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `f26e8b1bca5f0a41dca7d4fd5452fbac8174bf4f`.
 
@@ -1527,7 +1527,7 @@ React Flow requiere IDs de arista únicos para gestionar cada elemento de forma 
 
 **Referencias de implementación:** `packages/dashboard/src/components/KnowledgeGraphView.tsx`, construcción de `rfEdges` e ID `ke-${e.source}-${e.target}-${e.type}`; `packages/core/src/schema.ts`, `GraphEdgeSchema`, `KnowledgeGraphSchema` y bucle de validación de aristas en `validateGraph()`; árbol de pruebas de `packages/dashboard/src`, sin prueba específica de relaciones paralelas en `KnowledgeGraphView`.
 
-### 57. computeLayerStats cuenta varias veces los nodos repetidos de una capa
+### 57. computeLayerStats cuenta varias veces los nodos repetidos de una capa [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `456ac8d31f9429db36ce3bdc2cdf88708596c867`.
 
@@ -1547,7 +1547,7 @@ El contrato Core no prohíbe duplicados: `LayerSchema.nodeIds` es un `z.array(z.
 
 **Referencias de implementación:** `packages/dashboard/src/utils/layerStats.ts`, bucle de `computeLayerStats()`; `packages/dashboard/src/components/GraphView.tsx`, consumidor de `aggregateComplexity` al construir `LayerClusterFlowNode`; `packages/core/src/schema.ts`, `LayerSchema` y normalización de `nodeIds` en `validateGraph()`; `packages/dashboard/src/utils/__tests__/layerStats.test.ts`, sin caso de IDs repetidos.
 
-### 58. aggregateLayerEdges fusiona pares de capas cuando sus IDs contienen el separador
+### 58. aggregateLayerEdges fusiona pares de capas cuando sus IDs contienen el separador [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1e6bbf702ea282d2ce03308c3e7078357d14fd3d`.
 
@@ -1569,7 +1569,7 @@ El defecto de clave compuesta se produce incluso cuando cada nodo pertenece a un
 
 **Referencias de implementación:** `packages/dashboard/src/utils/edgeAggregation.ts`, función `aggregateLayerEdges()` y clave `${a}|${b}`; `packages/dashboard/src/components/GraphView.tsx`, construcción de aristas del overview y llamada a `computePortals()`; `packages/core/src/schema.ts`, `LayerSchema.id` como cadena sin restricción de separadores; `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts`, cobertura actual de `aggregateContainerEdges()` sin casos de `aggregateLayerEdges()`.
 
-### 59. Un fallo de ELK Stage 2 deja el contenedor pendiente y bloquea el ajuste del viewport
+### 59. Un fallo de ELK Stage 2 deja el contenedor pendiente y bloquea el ajuste del viewport [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `3360c3e5bf5eb243b6d17c111c420f6beacfd8ea`.
 
@@ -1589,7 +1589,7 @@ El flujo está confirmado por `applyElkLayout()`, la validación de posiciones a
 
 **Referencias de implementación:** `packages/dashboard/src/utils/elk-layout.ts`, fallback no estricto de `applyElkLayout()`; `packages/dashboard/src/components/GraphView.tsx`, efecto Stage 2, comprobación de `missingPositionIds`, `catch` local y bloqueo del viewport mediante `stage2Pending`; `packages/dashboard/src/utils/stage2-layout.ts`, `hasPendingStage2Layouts()`; `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`, prueba del fallback sin cobertura de la integración Stage 2.
 
-### 60. Un fallo de ELK Stage 1 confirma una topología sin posiciones calculadas
+### 60. Un fallo de ELK Stage 1 confirma una topología sin posiciones calculadas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `fd742c0a117511216e61e93782de3a711a048f49`.
 
@@ -1614,7 +1614,7 @@ Las pruebas de `elk-layout.test.ts` comprueban que el fallback contiene una inci
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, construcción de `ungroupedFlowNodes` y nodos Stage 1 con posición inicial `{ x: 0, y: 0 }`, llamada a `applyElkLayout()`, `mergeElkPositions()` y `catch` de Stage 1; `packages/dashboard/src/components/DomainGraphView.tsx`, efecto ELK de `DomainGraphViewInner`, confirmación de `layoutFor` y ausencia de validación de posiciones; `packages/dashboard/src/utils/elk-layout.ts`, fallback no estricto de `applyElkLayout()`; `packages/dashboard/src/utils/layout.ts`, conservación de la posición previa en `mergeElkPositions()`; `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`, cobertura del fallback sin integración con Stage 1.
 
 
-### 61. Cambiar a la persona Overview conserva activa la proyección global de símbolos
+### 61. Cambiar a la persona Overview conserva activa la proyección global de símbolos [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1d31730e76eca3f0d0e19a1a14914ea7d90ee552`.
 
@@ -1632,7 +1632,7 @@ El contrato funcional de `UA-IMP-001` distingue expresamente la persona Overview
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acción `setPersona()`; `packages/dashboard/src/components/GraphView.tsx`, selección entre `useProjectSymbolGraph()` y `useOverviewGraph()` mediante `projectSymbolViewActive`; `packages/dashboard/src/App.tsx`, disponibilidad de Files/Classes/FN/All según `persona`; `packages/dashboard/src/store.functions.test.ts`, pruebas de disponibilidad y transiciones globales sin cobertura del cambio de persona desde una proyección activa; `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md`, secciones 2 y 4.1–4.2.
 
-### 62. Los endpoints de configuración y metadatos pueden mezclar sidecars de proyectos distintos
+### 62. Los endpoints de configuración y metadatos pueden mezclar sidecars de proyectos distintos [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1d31730e76eca3f0d0e19a1a14914ea7d90ee552`.
 
@@ -1652,7 +1652,7 @@ La propia implementación ya aplica el criterio correcto a `/code-lessons.json`:
 
 **Referencias de implementación:** `packages/dashboard/vite.config.ts`, `graphFileCandidates()`, `findGraphFile()`, endpoint `/config.json` y resolución genérica de `/meta.json`; `packages/dashboard/src/App.tsx`, consumo de `config.outputLanguage` y `meta.theme`; `packages/dashboard/vite.config.ts`, resolución de `/code-lessons.json` junto al grafo seleccionado; `packages/viewer/bin/viewer.mjs`, lectura de `config.json` desde `graphDir`; `packages/dashboard/src/__tests__/vite-generations.test.ts`, sin casos de aislamiento de sidecars.
 
-### 63. La exportación de nodos hijos de contenedores usa coordenadas relativas como absolutas
+### 63. La exportación de nodos hijos de contenedores usa coordenadas relativas como absolutas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e66c00de70824d8bab218d43038eff268ff48c47`.
 
@@ -1672,7 +1672,7 @@ Este defecto es distinto del hallazgo 53: aquel trata de utilizar la instancia R
 
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, construcción de `containerFlowNodes` y `expandedChildNodes` con `parentId`, `extent: "parent"` y posiciones Stage 2 relativas; `packages/dashboard/src/components/ExportMenu.tsx`, `buildCleanSvg()`, cálculo de límites y dibujo mediante `node.position`; no se identificaron pruebas específicas de exportación SVG/PNG con nodos anidados.
 
-### 64. La generación del diff omite el impacto de archivos eliminados
+### 64. La generación del diff omite el impacto de archivos eliminados [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `9bd032ce6dedcb4799c9a9e37ae1ce83070a4766`.
 
@@ -1693,7 +1693,7 @@ El publicador conserva generaciones inmutables y conoce la generación anterior 
 **Referencias de implementación:** `scripts/generation/publish-graph.mjs`, cálculo de `changedFiles`, `changedNodeIds` y `affectedNodeIds` sólo desde `graph.nodes` y `graph.edges` actuales; `packages/core`, almacenamiento de grafos inmutables por generación y `loadLatestGeneration()`; `packages/dashboard/src/App.tsx`, carga del overlay a partir de los arrays de IDs; `packages/dashboard/src/components/DiffToggle.tsx`, `hasDiff` basado en `changedNodeIds.size` y listado limitado a nodos del grafo actual; `scripts/generation/generation-pipeline.test.mjs`, cobertura de modificación de contenido sin casos de eliminación o renombre.
 
 
-### 65. Viewer no valida la coherencia de los manifiestos de generaciones históricas
+### 65. Viewer no valida la coherencia de los manifiestos de generaciones históricas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1ae8ac0bdcf831247716b042872ca0d5dd270e80`.
 
@@ -1716,7 +1716,7 @@ Las pruebas `packages/viewer/tests/test_viewer.test.mjs` y `packages/dashboard/s
 **Referencias de implementación:** `packages/viewer/bin/viewer.mjs`, funciones `readGenerationHistory()`, `readGeneration()` y `compareGenerationGraphs()`; `packages/dashboard/src/components/GenerationHistory.tsx`, presentación de contadores y procedencia; `packages/core/src/generations/index.ts`, función `loadGeneration()` y sus verificaciones de integridad y procedencia; `packages/viewer/tests/test_viewer.test.mjs` y `packages/dashboard/src/__tests__/vite-generations.test.ts`, cobertura actual sin casos de manifiestos incoherentes.
 
 
-### 66. El historial remoto de MCP publica manifiestos sin validar el grafo de cada generación
+### 66. El historial remoto de MCP publica manifiestos sin validar el grafo de cada generación [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `53c13393192ab77a40d67269a18a4b3ddb274f31`.
 
@@ -1737,7 +1737,7 @@ Las pruebas `packages/core/src/generations/remote.test.ts` comprueban que el lis
 **Referencias de implementación:** `packages/core/src/generations/remote.ts`, función `listPublishedGenerations()` frente a `readGeneration()`; `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta `understand_remote_history` y presentación de `nodeCount`, `edgeCount`, `commitSha` y `schemaVersion`; `packages/core/src/generations/remote.test.ts`, prueba de listado sin casos de manifiestos inconsistentes.
 
 
-### 67. El parser GraphQL atribuye a las uniones el bloque de la siguiente definición
+### 67. El parser GraphQL atribuye a las uniones el bloque de la siguiente definición [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `d5654eece75a879fa39e5ff41b85e877ef7a99a8`.
 
@@ -1758,7 +1758,7 @@ Las pruebas `packages/core/src/__tests__/parsers.test.ts` cubren tipos, inputs, 
 **Referencias de implementación:** `packages/core/src/plugins/parsers/graphql-parser.ts`, `extractDefinitions()`, `extractFields()`; `skills/understand/extract-structure.mjs`, registro de parsers; `skills/understand/extract-structure-result.mjs`, serialización de `definitions`; `packages/core/src/__tests__/parsers.test.ts`, cobertura GraphQL sin casos de uniones/escalares consecutivos.
 
 
-### 68. El parser YAML asigna el rango completo del archivo a cada entrada de un array raíz
+### 68. El parser YAML asigna el rango completo del archivo a cada entrada de un array raíz [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `a82ec07307689892af67a9244ce07cf4a18fc814`.
 
@@ -1777,7 +1777,7 @@ La prueba existente `packages/core/src/__tests__/parsers.test.ts` (`emits one se
 **Referencias de implementación:** `packages/core/src/plugins/parsers/yaml-parser.ts`, rama `Array.isArray(doc)` de `extractSections()`; `packages/core/src/__tests__/parsers.test.ts`, prueba de array raíz; `skills/understand/extract-structure-result.mjs`, serialización de `sections`.
 
 
-### 69. El parser Terraform cuenta llaves dentro de cadenas HCL al delimitar bloques
+### 69. El parser Terraform cuenta llaves dentro de cadenas HCL al delimitar bloques [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `7b04ecb3f024ab6e4e39f1a30962f815d47e2f9e`.
 
@@ -1796,7 +1796,7 @@ El rango calculado se consume en producción: `registerAllParsers()` registra `T
 **Referencias de implementación:** `packages/core/src/plugins/parsers/terraform-parser.ts`, `findClosingBrace()` y sus cinco familias de bloques; `packages/core/src/__tests__/parsers.test.ts`, pruebas `TerraformParser`; `packages/core/src/plugins/parsers/index.ts`, `registerAllParsers()`; `skills/understand/extract-structure-result.mjs`, serialización de `resources` y `definitions`.
 
 
-### 70. El parser Protobuf cuenta llaves dentro de comentarios y cadenas al delimitar definiciones
+### 70. El parser Protobuf cuenta llaves dentro de comentarios y cadenas al delimitar definiciones [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `8a289237e1056d53f76fc6f01a8c63e6c6cb856d`.
 
@@ -1818,7 +1818,7 @@ El parser está registrado por `registerAllParsers()` y se ejecuta desde `skills
 
 
 
-### 71. El parser Shell cuenta llaves dentro de comentarios, cadenas y heredocs
+### 71. El parser Shell cuenta llaves dentro de comentarios, cadenas y heredocs [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c08bd309c282a20b447c9faffd0b1b4e365cfb00`.
 
@@ -1839,7 +1839,7 @@ El defecto llega al resultado de producción: `registerAllParsers()` registra `S
 **Referencias de implementación:** `packages/core/src/plugins/parsers/shell-parser.ts`, `extractFunctions()` y recorrido de líneas/caracteres; `packages/core/src/__tests__/parsers.test.ts`, pruebas `ShellParser` y `ShellParser edge cases`; `packages/core/src/plugins/parsers/index.ts`, registro mediante `registerAllParsers()`; `skills/understand/extract-structure.mjs`, consumidor de Core; `skills/understand/extract-structure-result.mjs`, validación y serialización de `functions`.
 
 
-### 72. El parser SQL reconoce declaraciones CREATE dentro de comentarios y literales
+### 72. El parser SQL reconoce declaraciones CREATE dentro de comentarios y literales [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `cd8fdbeed3e7492fa3cc27c45a3094e174e170b5`.
 
@@ -1859,7 +1859,7 @@ La suite `packages/core/src/__tests__/parsers.test.ts` cubre la extracción de t
 
 **Referencias de implementación:** `packages/core/src/plugins/parsers/sql-parser.ts`, `extractDefinitions()`, `tableRegex`, `viewRegex` e `indexRegex`; `packages/core/src/__tests__/parsers.test.ts`, bloque `SQLParser`; `packages/core/src/plugins/parsers/index.ts`, registro de `SQLParser`; `skills/understand/extract-structure.mjs`, ejecución del registro; `skills/understand/extract-structure-result.mjs`, validación y serialización de `definitions`.
 
-### 73. El parser TOML calcula mal el nivel de secciones con componentes entrecomillados
+### 73. El parser TOML calcula mal el nivel de secciones con componentes entrecomillados [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `75b50bf006697844bd03738e28a8bbc3ad2557d4`.
 
@@ -1877,7 +1877,7 @@ El dato incorrecto se conserva en el resultado de extracción: `extract-structur
 
 **Referencias de implementación:** `packages/core/src/plugins/parsers/toml-parser.ts`, expresión regular de encabezados y cálculo `name.split(".").length`; `packages/core/src/__tests__/parsers.test.ts`, bloque `TOMLParser`; `packages/core/src/languages/configs/toml.ts`, conceptos declarados; `skills/understand/extract-structure-result.mjs`, validación y serialización de `sections.level`.
 
-### 74. El parser Dockerfile interpreta líneas de continuación como instrucciones independientes
+### 74. El parser Dockerfile interpreta líneas de continuación como instrucciones independientes [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `7532a0064a464299b6342ffd38df3292051a8f3b`.
 
@@ -1905,7 +1905,7 @@ El defecto alcanza el flujo de extracción: `registerAllParsers()` registra `Doc
 
 **Referencias de implementación:** `packages/core/src/plugins/parsers/dockerfile-parser.ts`, recorridos por líneas de `extractStages()` y `extractSteps()`; `packages/core/src/__tests__/parsers.test.ts`, bloques `DockerfileParser` y `DockerfileParser edge cases`; `packages/core/src/plugins/parsers/index.ts`, registro de `DockerfileParser`; `skills/understand/extract-structure-result.mjs`, serialización de `services` y `steps`.
 
-### 75. MarkdownParser cierra bloques cercados con delimitadores inválidos
+### 75. MarkdownParser cierra bloques cercados con delimitadores inválidos [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `97dbd708c98311fe64e13fe845e4bfe9272172da`.
 
@@ -1926,7 +1926,7 @@ El defecto afecta al resultado estructural producido por `MarkdownParser.analyze
 **Referencias de implementación:** `packages/core/src/plugins/parsers/markdown-parser.ts`, estado `fenceMarker` y condición `lines[i].startsWith(fenceMarker)` en `extractSections()`; `packages/core/src/plugins/registry.ts`, despacho de `analyzeFile()`; `packages/core/src/__tests__/parsers.test.ts`, pruebas `ignores headings inside fenced code blocks` y `re-enters heading detection after the fence closes`, sin casos de validación del delimitador de cierre.
 
 
-### 76. Fingerprint no asocia correctamente una clase exportada por defecto cuando hay declaraciones posteriores
+### 76. Fingerprint no asocia correctamente una clase exportada por defecto cuando hay declaraciones posteriores [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `18964afe8638796b0ce8ff00b88afb596539f1d9`.
 
@@ -1954,7 +1954,7 @@ El error se propaga a `extractFileFingerprint()`, que genera `ClassFingerprint.e
 **Referencias de implementación:** `packages/core/src/plugins/extractors/typescript-extractor.ts`, `processExportStatement()`, ramas `class_declaration` / `abstract_class_declaration` que registran `name: "default"`; `packages/core/src/fingerprint.ts`, `getExportedDeclarations()`, selección de candidatas y condición `candidates.length === 1`; `buildFingerprintStore()` y `analyzeChanges()`, consumidores del fingerprint; `packages/core/src/__tests__/fingerprint.test.ts`, pruebas de asociación de default export sin declaraciones posteriores adicionales. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 77. applyLLMLayers no interpreta los patrones glob anunciados por el analizador
+### 77. applyLLMLayers no interpreta los patrones glob anunciados por el analizador [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `ff712abe4ea0276a8fb1b1abf0fb5eb74b069393`.
 
@@ -1974,7 +1974,7 @@ Por ejemplo, un patrón válido según el prompt como `src/**/*.ts` no coincide 
 **Referencias de implementación:** `packages/core/src/analyzer/llm-analyzer.ts`, contrato de `LLMProjectSummary.layers[].filePatterns` y prompt `buildProjectSummaryPrompt()`; `packages/core/src/analyzer/layer-detector.ts`, `applyLLMLayers()`, comparaciones literales `startsWith()` / `includes()`; `packages/core/src/index.ts`, exportación pública de `applyLLMLayers()`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 78. Los ciclos de contención hacen que la clasificación arquitectónica dependa del orden de los nodos
+### 78. Los ciclos de contención hacen que la clasificación arquitectónica dependa del orden de los nodos [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `efad1ca2d34b076e1833fb9439f768e39cfda73b`.
 
@@ -1995,7 +1995,7 @@ El impacto alcanza tanto a `GraphBuilder.build()`, que invoca directamente el cl
 **Referencias de implementación:** `packages/core/src/analyzer/architecture-classifier.ts`, detección de ciclos y herencia recursiva en `classify()`; `packages/core/src/analyzer/graph-builder.ts`, llamada desde `GraphBuilder.build()`; `packages/core/src/schema.ts`, `normalizeGraph()` y `validateGraph()`, que clasifican por defecto y validan referencias sin comprobar aciclicidad de `contains`; `packages/core/src/analyzer/architecture-classifier.test.ts`, cobertura sin caso cíclico. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 79. Las rutas Windows impiden detectar configuraciones identificadas por nombre de archivo
+### 79. Las rutas Windows impiden detectar configuraciones identificadas por nombre de archivo [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `08ecab278a6df13262c449776b0f358782d9bfb0`.
 
@@ -2016,7 +2016,7 @@ Las pruebas de `language-registry.test.ts` cubren nombres de archivo y rutas con
 **Referencias de implementación:** `packages/core/src/languages/language-registry.ts`, `getForFile()`; `packages/core/src/analyzer/graph-builder.ts`, `detectLanguage()` y `basename()`; `packages/core/src/__tests__/language-registry.test.ts` y `packages/core/src/analyzer/graph-builder.test.ts`, cobertura sin rutas Windows. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 80. Las excepciones de extracción omiten la liberación de árboles Tree-sitter
+### 80. Las excepciones de extracción omiten la liberación de árboles Tree-sitter [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5fc6913f5424cd9422dbe6eace6cc0b882eff598`.
 
@@ -2036,7 +2036,7 @@ El árbol de Tree-sitter mantiene recursos del runtime WASM y requiere su libera
 **Referencias de implementación:** `packages/core/src/plugins/tree-sitter-plugin.ts`, métodos `analyzeFile()`, `analyzeFileFull()`, `extractCallGraph()` y `analyzeFileStrict()`; `packages/core/src/plugins/registry.ts`, consumidores de los métodos; `packages/core/src/plugins/tree-sitter-plugin.test.ts`, cobertura sin excepciones de extractor. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 81. Los métodos de implementaciones Rust genéricas no se asocian a su tipo
+### 81. Los métodos de implementaciones Rust genéricas no se asocian a su tipo [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `9362a095df7f55afc9488c7bd21319065d36aee8`.
 
@@ -2068,7 +2068,7 @@ El extractor sí conserva el método en `functions`, pero pierde la relación es
 **Referencias de implementación:** `packages/core/src/plugins/extractors/rust-extractor.ts`, `extractImpl()`, `extractStruct()` y asociación final mediante `methodsByType.get(cls.name)`; `packages/core/src/plugins/extractors/__tests__/rust-extractor.test.ts`, pruebas de implementaciones y asociación sin cobertura de tipos genéricos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 82. Kotlin exporta miembros de clases privadas
+### 82. Kotlin exporta miembros de clases privadas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `38c787961dc0e561e35033cb349bc8b893fa324b`.
 
@@ -2097,7 +2097,7 @@ El resultado es un conjunto de exportaciones con falsos positivos: consumidores 
 **Referencias de implementación:** `packages/core/src/plugins/extractors/kotlin-extractor.ts`, `extractClassDeclaration()`, `extractObjectDeclaration()`, `collectClassBody()` e `isExported()`; `packages/core/src/plugins/extractors/__tests__/kotlin-extractor.test.ts`, pruebas de visibilidad sin cobertura de miembros dentro de contenedores privados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 83. Java exporta miembros públicos de tipos no públicos
+### 83. Java exporta miembros públicos de tipos no públicos [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e9fc7f0d5ee6c6c748e1edb6fd5f285fb6d9ae49`.
 
@@ -2126,7 +2126,7 @@ El resultado introduce falsos positivos en el inventario de API pública y en lo
 **Referencias de implementación:** `packages/core/src/plugins/extractors/java-extractor.ts`, `extractClass()`, `extractInterface()`, `extractClassBodyMembers()`, `extractMethod()`, `extractConstructor()` y `extractField()`; `packages/core/src/plugins/extractors/__tests__/java-extractor.test.ts`, prueba `does not export non-public classes` sin miembros explícitamente públicos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 84. La búsqueda semántica calcula similitud entre vectores de dimensiones distintas
+### 84. La búsqueda semántica calcula similitud entre vectores de dimensiones distintas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `7eae35aca472cef776978e82cb0352ef3373b140`.
 
@@ -2154,7 +2154,7 @@ Las pruebas actuales usan exclusivamente vectores de cuatro dimensiones y no cub
 **Referencias de implementación:** `packages/core/src/embedding-search.ts`, `cosineSimilarity()`, `cosineSimilarityWithQueryMag()`, constructor, `addEmbedding()` y `search()`; `packages/core/src/index.ts`, exportaciones públicas; `packages/core/src/__tests__/embedding-search.test.ts`, vectores de prueba homogéneos de cuatro dimensiones. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 85. Figma fusiona estilos distintos cuando sus nombres generan el mismo identificador de token
+### 85. Figma fusiona estilos distintos cuando sus nombres generan el mismo identificador de token [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `fae971bf7125d951939caad7dce27698e0740808`.
 
@@ -2174,7 +2174,7 @@ El caso afecta a estilos con claves publicadas distintas cuyos nombres colisiona
 **Referencias de implementación:** `packages/core/src/figma/parse/tokens.ts`, `slug()`, generación de `id`, `tokenByStyleKey` y deduplicación de nodos; `packages/core/src/figma/__tests__/tokens.test.ts`, cobertura actual de un estilo individual. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 86. validateGraph elimina el discriminador kind y corrompe la normalización posterior de grafos de diseño
+### 86. validateGraph elimina el discriminador kind y corrompe la normalización posterior de grafos de diseño [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `d02a6098a69f63f6d6444ced4d1f75d95f649466`.
 
@@ -2198,7 +2198,7 @@ La API `validateGraph()` se exporta desde `packages/core/src/index.ts`. Las prue
 **Referencias de implementación:** `packages/core/src/schema.ts`, `KnowledgeGraphSchema`, `normalizeGraph()` y objeto final de `validateGraph()`; `packages/core/src/figma/merge.ts`, re-adjunción manual de `kind`; `packages/core/src/index.ts`, exportación pública de `validateGraph()`; `packages/core/src/__tests__/schema.test.ts` y `packages/core/src/figma/__tests__/merge.test.ts`, cobertura actual. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 87. La detección de conceptos activa patrones por subcadenas ambiguas
+### 87. La detección de conceptos activa patrones por subcadenas ambiguas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `b0b5c6c122b5aedcd2a6363f057f25dd1a6720ce`.
 
@@ -2223,7 +2223,7 @@ Las pruebas de `language-lesson.test.ts` comprueban detecciones positivas de asy
 
 **Referencias de implementación:** `packages/core/src/analyzer/language-lesson.ts`, `BASE_CONCEPT_PATTERNS` y `detectLanguageConcepts()`; `packages/core/src/__tests__/language-lesson.test.ts`, cobertura actual de detección de conceptos sin casos de falsos positivos por `is`, `di` o `@`. No se ejecutaron pruebas durante esta auditoría.
 
-### 88. El instalador de Windows informa éxito aunque falle la actualización Git
+### 88. El instalador de Windows informa éxito aunque falle la actualización Git [PENDIENTE]
 
 **Archivo:** `install.ps1`, funciones `Update-Repository()` y `Sync-Repository()`.
 
@@ -2244,7 +2244,7 @@ La revisión del archivo no encontró una prueba que ejecute `Update-Repository(
 **Referencias de implementación:** `install.ps1`, configuración de `$ErrorActionPreference` y funciones `Update-Repository()`/`Sync-Repository()`; `install.sh`, función `cmd_update()` y `set -euo pipefail`; `infrastructure/test-harness/install/platform-table-consistency.test.mjs`, cobertura existente de consistencia sin escenario de fallo de actualización.
 
 
-### 89. El hook de inicio marca como obsoleto un grafo por cambios en otros proyectos del monorepo
+### 89. El hook de inicio marca como obsoleto un grafo por cambios en otros proyectos del monorepo [PENDIENTE]
 
 **Archivo:** `hooks/session-start-stale-check.mjs`, función `stale()`.
 
@@ -2267,7 +2267,7 @@ Las pruebas de `tests/hooks/session-start-stale-check.test.mjs` cubren diferenci
 **Referencias de implementación:** `hooks/session-start-stale-check.mjs`, función `stale()`; `packages/core/src/staleness.ts`, `createProjectGitSnapshot()`, `PROJECT_PATHSPEC` y `evaluateGraphFreshness()`; `skills/understand/prepare-incremental.mjs`, diff limitado al proyecto; `tests/hooks/session-start-stale-check.test.mjs`, cobertura actual sin escenario de monorepo.
 
 
-### 90. El generador de grafos no valida NODE_COUNT: puede bloquearse o sobrescribir el grafo con un resultado vacío
+### 90. El generador de grafos no valida NODE_COUNT: puede bloquearse o sobrescribir el grafo con un resultado vacío [PENDIENTE]
 
 **Archivo:** `scripts/generate-large-graph.mjs`, parseo de `NODE_COUNT`, función `generateEdges()` y escritura de `knowledge-graph.json`.
 
@@ -2287,7 +2287,7 @@ Con `NODE_COUNT=1`, `2` o `3`, la cantidad de aristas solicitada supera la capac
 4. Añadir pruebas para 0, 1, 2, 3, 4, valores negativos y argumentos no numéricos, comprobando error explícito, terminación y preservación del archivo previo.
 
 **Referencias de implementación:** `scripts/generate-large-graph.mjs`, `parseInt()` de `NODE_COUNT`, cálculo de `EDGE_RATIO`, bucle `do/while` de `generateEdges()`, selección de `uaDir(process.cwd())` y `writeFileSync(outPath, ...)`. No se ejecutaron pruebas durante esta auditoría.
-### 91. El merge de lotes no tolera documentos JSON cuyo valor raíz no sea un objeto
+### 91. El merge de lotes no tolera documentos JSON cuyo valor raíz no sea un objeto [PENDIENTE]
 
 **Archivo:** `skills/understand/merge-batch-graphs.py`, función `load_batch()`.
 
@@ -2307,7 +2307,7 @@ Las pruebas de `tests/skill/understand/test_merge_batch_graphs.py` cubren lotes 
 **Referencias de implementación:** `skills/understand/merge-batch-graphs.py`, `load_batch()` y bucle principal de carga de lotes; `tests/skill/understand/test_merge_batch_graphs.py`, cobertura existente de entradas de lote sin casos de raíz JSON no objeto.
 
 
-### 92. Los mergers de grafos de dominio y conocimiento también fallan ante raíces JSON no objeto
+### 92. Los mergers de grafos de dominio y conocimiento también fallan ante raíces JSON no objeto [PENDIENTE]
 
 **Archivos:** `skills/understand/merge-subdomain-graphs.py`, funciones `load_graph()` y `load_pending_structural_edges()`; `skills/understand-knowledge/merge-knowledge-graph.py`, función `merge()`.
 
@@ -2329,7 +2329,7 @@ Las pruebas de `test_merge_subdomain_graphs.py` comprueban que un informe ausent
 **Referencias de implementación:** `skills/understand/merge-subdomain-graphs.py`, `load_graph()`, `load_pending_structural_edges()` y carga principal de subgrafos; `skills/understand-knowledge/merge-knowledge-graph.py`, carga de `analysis-batch-*.json`; `tests/skill/understand/test_merge_subdomain_graphs.py`, cobertura actual de JSON corrupto; `tests/skill/knowledge/test_parse_knowledge_base.py`, cobertura actual del parser y helpers sin casos de raíz JSON no objeto en el merger.
 
 
-### 93. La comprobación de versiones npm existentes falla de forma permisiva durante el staging
+### 93. La comprobación de versiones npm existentes falla de forma permisiva durante el staging [PENDIENTE]
 
 **Archivos:** `scripts/release/stage-packages.mjs`, comprobación `npm view`; `scripts/release/run-command.mjs`, opción `allowFailure`.
 
@@ -2350,7 +2350,7 @@ La prueba `scripts/release/run-command.test.mjs` verifica expresamente que `allo
 **Referencias de implementación:** `scripts/release/stage-packages.mjs`, comprobación de `npm view` dentro del bucle de empaquetado; `scripts/release/run-command.mjs`, tratamiento de `allowFailure`; `scripts/release/run-command.test.mjs`, prueba de stdout vacío con código de salida fallido sin propagación del estado.
 
 
-### 94. El escáner de dominio no respeta patrones glob recursivos de .gitignore
+### 94. El escáner de dominio no respeta patrones glob recursivos de .gitignore [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, funciones `parse_gitignore()` e `is_ignored()`.
 
@@ -2372,7 +2372,7 @@ La exclusión de directorios fijos (`SKIP_DIRS`) no cubre nombres arbitrarios co
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()`, `is_ignored()`, `scan_file_tree()` y `extract_file_signatures()`; `skills/understand-domain/SKILL.md`, flujo que entrega `domain-context.json` al agente `domain-analyzer`; `packages/core/src/ignore-filter.ts`, implementación compartida de exclusiones basada en el paquete `ignore`.
 
 
-### 95. Los mergers no validan los elementos individuales de los arrays de nodos y aristas
+### 95. Los mergers no validan los elementos individuales de los arrays de nodos y aristas [PENDIENTE]
 
 **Archivos:** `skills/understand/merge-batch-graphs.py`, función `merge_and_normalize()`; `skills/understand/merge-subdomain-graphs.py`, función `merge_graphs()`; `skills/understand-knowledge/merge-knowledge-graph.py`, función `merge()`.
 
@@ -2393,7 +2393,7 @@ Las pruebas de `test_merge_batch_graphs.py` cubren nodos malformados en el helpe
 **Referencias de implementación:** `skills/understand/merge-batch-graphs.py`, validación de `load_batch()` y bucles de `merge_and_normalize()`; `skills/understand/merge-subdomain-graphs.py`, `load_graph()` y `merge_graphs()`; `skills/understand-knowledge/merge-knowledge-graph.py`, carga y recorrido de `analysis-batch-*.json`; suites `test_merge_batch_graphs.py`, `test_merge_subdomain_graphs.py` y `test_parse_knowledge_base.py`.
 
 
-### 96. El resolver TypeScript ignora los alias heredados mediante tsconfig extends
+### 96. El resolver TypeScript ignora los alias heredados mediante tsconfig extends [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, funciones `parseTsConfigText()`, `loadTsConfigs()` y `resolveTsJsImport()`.
 
@@ -2414,7 +2414,7 @@ El código documenta expresamente la resolución de alias por configuración má
 **Referencias de implementación:** `skills/understand/extract-import-map.mjs`, `parseTsConfigText()`, `loadTsConfigs()`, `findNearestConfigDir()` y `resolveTsJsImport()`; documentación de TypeScript sobre `tsconfig.json` y la propiedad `extends`.
 
 
-### 97. La extracción de metadatos del proyecto sigue enlaces simbólicos fuera de la raíz
+### 97. La extracción de metadatos del proyecto sigue enlaces simbólicos fuera de la raíz [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `extract_metadata()`.
 
@@ -2434,7 +2434,7 @@ La protección de symlinks implementada en `scan_file_tree()` no se reutiliza en
 4. Añadir pruebas con README y manifiestos enlazados a archivos externos, comprobando que no se lee ni se incorpora su contenido.
 
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `METADATA_FILES`, `extract_metadata()`, `filepath.exists()`, `filepath.read_text()` y `scan_file_tree()`; `skills/understand-domain/SKILL.md`, entrega de `domain-context.json` al agente `domain-analyzer`. No se ejecutaron pruebas durante esta auditoría.
-### 98. El parser de bases de conocimiento lee artículos Markdown enlazados fuera de la wiki
+### 98. El parser de bases de conocimiento lee artículos Markdown enlazados fuera de la wiki [PENDIENTE]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, funciones `detect_format()` y `parse_wiki()`.
 
@@ -2455,7 +2455,7 @@ No se identificó una prueba de `parse-knowledge-base.py` que cubra artículos o
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, `detect_format()`, `parse_wiki()`, bucles `wiki_root.rglob("*.md")` y `raw_root.rglob("*")`; `tests/skill/knowledge/test_parse_knowledge_base.py`, cobertura actual sin escenarios de symlink.
 
 
-### 99. La desinstalación no elimina enlaces de carpeta rotos cuando el checkout ya no existe
+### 99. La desinstalación no elimina enlaces de carpeta rotos cuando el checkout ya no existe [PENDIENTE]
 
 **Archivo:** `install.sh`, funciones `unlink_skills()` y `remove_managed_link()`.
 
@@ -2478,7 +2478,7 @@ La prueba `infrastructure/test-harness/install/platform-table-consistency.test.m
 **Referencias de implementación:** `install.sh`, `unlink_skills()`, rama `folder`, `remove_managed_link()`, `is_managed_plugin_target()` y fallback existente para `per-skill`; `infrastructure/test-harness/install/platform-table-consistency.test.mjs`, cobertura actual sin caso de desinstalación.
 
 
-### 100. El análisis de dominio omite las exclusiones configuradas en .understandignore
+### 100. El análisis de dominio omite las exclusiones configuradas en .understandignore [PENDIENTE]
 
 **Archivos:** `skills/understand-domain/extract-domain-context.py`, función `scan_file_tree()`; `skills/understand-domain/SKILL.md`, Fase 2.
 
@@ -2499,7 +2499,7 @@ La documentación de `understand-domain` solo menciona que el árbol respeta `.g
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()`, `scan_file_tree()` y `extract_file_signatures()`; `skills/understand-domain/SKILL.md`, Fase 2; `skills/understand/SKILL.md`, Fase 0.6; `packages/core/src/ignore-filter.ts`, motor de exclusiones utilizado por el análisis principal.
 
 
-### 101. La preparación de la demo acepta o descarta silenciosamente assets opcionales inválidos
+### 101. La preparación de la demo acepta o descarta silenciosamente assets opcionales inválidos [PENDIENTE]
 
 **Archivo:** `packages/dashboard/scripts/prepare-demo-data.mjs`, funciones `readJson()` y `validateOptionalAssets()`.
 
@@ -2523,7 +2523,7 @@ Las pruebas de `prepare-demo-data.test.mjs` verifican un diff overlay con campo 
 **Referencias de implementación:** `packages/dashboard/scripts/prepare-demo-data.mjs`, `readJson()`, `assertObject()` y `validateOptionalAssets()`; `packages/dashboard/scripts/prepare-demo-data.test.mjs`, prueba existente de campo diff inválido sin casos de raíz nula ni estructura de dominio.
 
 
-### 102. El comparador de grafos puede sobrescribir uno de sus archivos de entrada
+### 102. El comparador de grafos puede sobrescribir uno de sus archivos de entrada [PENDIENTE]
 
 **Archivo:** `scripts/compare-knowledge-graphs.mjs`, función `main()`.
 
@@ -2544,7 +2544,7 @@ Impacto: pérdida del artefacto de entrada y contradicción directa con el contr
 **Referencias de implementación:** `scripts/compare-knowledge-graphs.mjs`, `parseArgs()`, `readGraph()` y escritura final en `main()`; encabezado de uso que declara que los grafos de entrada no se modifican. No se identificó suite de pruebas dedicada al comparador.
 
 
-### 103. El hook de autoactualización detecta comandos Git por subcadena y genera activaciones falsas
+### 103. El hook de autoactualización detecta comandos Git por subcadena y genera activaciones falsas [PENDIENTE]
 
 **Archivo:** `hooks/post-tool-use-auto-update.mjs`, constante `COMMIT_COMMAND`.
 
@@ -2565,7 +2565,7 @@ Existe `tests/hooks/post-tool-use-auto-update.test.mjs`, que verifica comandos G
 **Referencias de implementación:** `hooks/post-tool-use-auto-update.mjs`, `COMMIT_COMMAND`, lectura de `tool_input.command` y emisión de `additionalContext`; `hooks/hooks.json`, registro del evento PostToolUse.
 
 
-### 104. Los resolvers de UA_DIR tratan cualquier entrada .understand-anything como si fuera un directorio
+### 104. Los resolvers de UA_DIR tratan cualquier entrada .understand-anything como si fuera un directorio [PENDIENTE]
 
 **Archivos:** `packages/core/src/persistence/index.ts`, `resolveUaDirName()`; `hooks/post-tool-use-auto-update.mjs`, función `findDataDir()`; `hooks/session-start-stale-check.mjs`, constante `UA_DIR`; `skills/understand-figma/figma-scan.mjs` y `figma-merge.mjs`, función `uaDir()`; `skills/understand-domain/extract-domain-context.py` y `skills/understand-knowledge/parse-knowledge-base.py`, función `resolve_ua_dir()`.
 
@@ -2586,7 +2586,7 @@ No se identificaron pruebas que cubran simultáneamente un archivo `.understand-
 **Referencias de implementación:** `packages/core/src/persistence/index.ts`, `resolveUaDirName()` y `ensureDir()`; `hooks/post-tool-use-auto-update.mjs`, `findDataDir()`; `hooks/session-start-stale-check.mjs`, `UA_DIR`; `skills/understand-figma/figma-scan.mjs` y `figma-merge.mjs`, `uaDir()`; `skills/understand-domain/extract-domain-context.py` y `skills/understand-knowledge/parse-knowledge-base.py`, `resolve_ua_dir()`; `skills/understand/SKILL.md`, Fase 0.2, selección heredada mediante prueba de directorio.
 
 
-### 105. Los scripts Figma sobrescriben el grafo y sus metadatos sin publicación atómica
+### 105. Los scripts Figma sobrescriben el grafo y sus metadatos sin publicación atómica [PENDIENTE]
 
 **Archivos:** `skills/understand-figma/figma-merge.mjs`, publicación de `knowledge-graph.json` y `meta.json`; `skills/understand-figma/figma-scan.mjs`, `refreshThumbnailsInPlace()`.
 
@@ -2608,7 +2608,7 @@ Las pruebas revisadas de Core validan `mergeDesignGraph`, pero no se identificó
 **Referencias de implementación:** `skills/understand-figma/figma-merge.mjs`, escrituras finales con `writeFileSync()`; `skills/understand-figma/figma-scan.mjs`, `refreshThumbnailsInPlace()`; `skills/understand-figma/SKILL.md`, Fases 3 y 4; `packages/core/src/persistence/index.ts`, persistencia compartida.
 
 
-### 106. La fusión Figma incorpora lotes de análisis residuales de ejecuciones anteriores
+### 106. La fusión Figma incorpora lotes de análisis residuales de ejecuciones anteriores [PENDIENTE]
 
 **Archivos:** `skills/understand-figma/figma-scan.mjs`, escritura del manifiesto; `skills/understand-figma/figma-merge.mjs`, descubrimiento de lotes; `skills/understand-figma/SKILL.md`, Fases 1–3.
 
@@ -2630,7 +2630,7 @@ El borrado de intermedios descrito en la Fase 4 ocurre después de la fusión co
 **Referencias de implementación:** `skills/understand-figma/figma-scan.mjs`, generación del manifiesto sin limpieza de lotes; `skills/understand-figma/figma-merge.mjs`, `readdirSync()` y filtro de todos los `analysis-batch-*.json`; `packages/core/src/figma/merge.ts`, aplicación de parches a IDs existentes y adición de todas las aristas de análisis; `skills/understand-figma/SKILL.md`, limpieza posterior a la fusión.
 
 
-### 107. La suite de esquema del benchmark sigue validando la versión 1.0.0 mientras el CLI emite 1.1.0
+### 107. La suite de esquema del benchmark sigue validando la versión 1.0.0 mientras el CLI emite 1.1.0 [PENDIENTE]
 
 **Archivos:** `benchmarks/tests/test_large_repo_report_schema.test.mjs`; `scripts/lib/large-repo-benchmark.mjs`; `docs/benchmarks/large-repo-report-1.1.0.schema.json`.
 
@@ -2651,7 +2651,7 @@ No se identificó otra suite que compile o valide `large-repo-report-1.1.0.schem
 **Referencias de implementación:** `scripts/lib/large-repo-benchmark.mjs`, constantes `REPORT_SCHEMA_VERSION` y `REPORT_SCHEMA_URL`; `benchmarks/tests/test_large_repo_report_schema.test.mjs`, carga y fixtures de 1.0.0; `docs/benchmarks/large-repo-report-1.1.0.schema.json`, esquema activo sin suite dedicada identificada.
 
 
-### 108. Las Skills, agentes y herramientas MCP no aíslan el contenido externo como datos no confiables
+### 108. Las Skills, agentes y herramientas MCP no aíslan el contenido externo como datos no confiables [PENDIENTE]
 
 **Archivos:** `skills/understand-chat/SKILL.md`, `skills/understand-explain/SKILL.md`, `skills/understand-diff/SKILL.md`, `skills/understand-onboard/SKILL.md`, `skills/understand-domain/SKILL.md`; `agents/architecture-analyzer.md`, `agents/assemble-reviewer.md`, `agents/article-analyzer.md`, `agents/code-lesson-writer.md`, `agents/container-namer.md`, `agents/design-analyzer.md`, `agents/domain-analyzer.md`, `agents/file-analyzer.md`, `agents/graph-reviewer.md`, `agents/project-scanner.md` y `agents/tour-builder.md`; `agents/knowledge-graph-guide.md`; `src/understand-chat.ts`; `packages/mcp/bin/understand-anything-mcp.mjs`.
 
@@ -2672,7 +2672,7 @@ Escenario: un repositorio o documento Figma controlado por un tercero incluye te
 **Referencias de implementación:** `skills/understand/SKILL.md` y `skills/understand-knowledge/SKILL.md`, reglas de datos no confiables existentes; `skills/understand-chat/SKILL.md`, `understand-explain/SKILL.md`, `understand-diff/SKILL.md`, `understand-onboard/SKILL.md`, `understand-domain/SKILL.md` y `understand-figma/SKILL.md`, instrucciones de consumo sin frontera equivalente; `agents/domain-analyzer.md` y `agents/design-analyzer.md`; `src/understand-chat.ts`, `buildChatPrompt()`; `packages/mcp/bin/understand-anything-mcp.mjs`, instrucciones del servidor y salidas de herramientas; `tests/skill/understand/test_skill_security_snippets.test.mjs`, cobertura limitada a dos Skills.
 
 
-### 109. Los prompts de análisis LLM insertan código fuente sin delimitarlo como contenido no confiable
+### 109. Los prompts de análisis LLM insertan código fuente sin delimitarlo como contenido no confiable [PENDIENTE]
 
 **Archivo:** `packages/core/src/analyzer/llm-analyzer.ts`, funciones `buildFileAnalysisPrompt()` y `buildProjectSummaryPrompt()`; `packages/core/src/analyzer/language-lesson.ts`, función `buildLanguageLessonPrompt()`; `packages/core/src/analyzer/tour-generator.ts`, función `buildTourGenerationPrompt()`.
 
@@ -2695,7 +2695,7 @@ Las pruebas de `packages/core/src/__tests__/llm-analyzer.test.ts`, `language-les
 
 
 
-### 110. Los parsers de conocimiento y dominio generan IDs y rutas dependientes del separador del sistema operativo
+### 110. Los parsers de conocimiento y dominio generan IDs y rutas dependientes del separador del sistema operativo [PENDIENTE]
 
 **Archivos:** `skills/understand-knowledge/parse-knowledge-base.py`, generación de `source_id` y `filePath`; `skills/understand-domain/extract-domain-context.py`, serialización del árbol de archivos y puntos de entrada; consumidor: `agents/domain-analyzer.md`.
 
@@ -2717,7 +2717,7 @@ Las pruebas de `tests/skill/knowledge/test_parse_knowledge_base.py` cubren refer
 
 **Referencias de implementación:** `parse-knowledge-base.py`, generación de `article_id` mediante `.as_posix()` y `source_id` mediante interpolación directa de `Path`; `extract-domain-context.py`, `str(entry.relative_to(root))`; `domain-analyzer.md`, contrato de `filePath` para nodos `step`.
 
-### 111. El parser de bases de conocimiento interpreta wikilinks y encabezados dentro de código cercado, inline y comentarios HTML
+### 111. El parser de bases de conocimiento interpreta wikilinks y encabezados dentro de código cercado, inline y comentarios HTML [PENDIENTE]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, funciones `extract_wikilinks()`, `extract_headings()` y `parse_index()`.
 
@@ -2736,7 +2736,7 @@ El parser dispone de `extract_code_blocks()`, pero esa función solo recoge etiq
 3. Añadir pruebas con wikilinks y encabezados falsos dentro de fences de backticks y tildes, spans inline y comentarios HTML, además de controles positivos fuera de ellos.
 
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, `WIKILINK_RE`, `HEADING_RE`, `extract_wikilinks()`, `extract_headings()`, `parse_index()` y `parse_wiki()`; `tests/skill/knowledge/test_parse_knowledge_base.py`, cobertura sin casos que exijan ignorar estructura dentro de código inline, fences o comentarios HTML. No se ejecutaron pruebas durante esta auditoría.
-### 112. La fusión Figma aborta por completo ante un lote de análisis JSON inválido
+### 112. La fusión Figma aborta por completo ante un lote de análisis JSON inválido [PENDIENTE]
 
 **Archivo:** `skills/understand-figma/figma-merge.mjs`, carga de `analysis-batch-*.json`.
 
@@ -2758,7 +2758,7 @@ No se identificó una suite de pruebas para `figma-merge.mjs` que cubra un lote 
 **Referencias de implementación:** `skills/understand-figma/figma-merge.mjs`, lectura de `analysis-batch-*.json`; `skills/understand-figma/SKILL.md`, Fase 2, política de continuar tras fallo de lote; `packages/core/src/figma/merge.ts`, contrato de `DesignAnalysis` y `mergeDesignGraph()`; `packages/core/src/figma/__tests__/merge.test.ts`, pruebas de merge sin lectura de lotes desde disco.
 
 
-### 113. Figma informa UP_TO_DATE aunque el grafo persistido no exista o sea ilegible
+### 113. Figma informa UP_TO_DATE aunque el grafo persistido no exista o sea ilegible [PENDIENTE]
 
 **Archivo:** `skills/understand-figma/figma-scan.mjs`, condición de versión y función `refreshThumbnailsInPlace()`.
 
@@ -2780,7 +2780,7 @@ El comentario de `refreshThumbnailsInPlace()` declara que el refresh es best-eff
 **Referencias de implementación:** `skills/understand-figma/figma-scan.mjs`, comparación `doc.version === prevVersion`, `refreshThumbnailsInPlace()` y emisión de `UP_TO_DATE`; `skills/understand-figma/SKILL.md`, Fase 1, tratamiento de `UP_TO_DATE` y opción `UNDERSTAND_FIGMA_FORCE`.
 
 
-### 114. La resolución de wikilinks reintroduce basenames ambiguos después de eliminarlos del índice
+### 114. La resolución de wikilinks reintroduce basenames ambiguos después de eliminarlos del índice [PENDIENTE]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, funciones `build_name_to_stem_map()` y `resolve_wikilink()`.
 
@@ -2801,7 +2801,7 @@ Las pruebas de `tests/skill/knowledge/test_parse_knowledge_base.py` cubren enlac
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, `build_name_to_stem_map()` y `resolve_wikilink()`; `tests/skill/knowledge/test_parse_knowledge_base.py`, casos de resolución por ruta y basename único sin cobertura de duplicados.
 
 
-### 115. El drawer móvil no gestiona el foco al abrirse ni lo retira al cerrarse
+### 115. El drawer móvil no gestiona el foco al abrirse ni lo retira al cerrarse [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/MobileDrawer.tsx`, contenedor del drawer.
 
@@ -2823,7 +2823,7 @@ No se identificó una prueba de `MobileDrawer` que compruebe orden de tabulació
 **Referencias de implementación:** `packages/dashboard/src/components/MobileDrawer.tsx`, `aria-hidden`, `pointer-events-none`, `role="dialog"` y efectos de Escape/scroll; `packages/dashboard/src/components/MobileLayout.tsx`, montaje persistente y control `drawerOpen`; no se identificó suite específica del drawer.
 
 
-### 116. Escape cierra overlays y también ejecuta la acción global de navegación
+### 116. Escape cierra overlays y también ejecuta la acción global de navegación [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/components/MobileDrawer.tsx`, `ThemePicker.tsx` y `PathFinderModal.tsx`, listeners locales de Escape; `packages/dashboard/src/App.tsx`, acción global Escape en `useKeyboardShortcuts`.
 
@@ -2844,7 +2844,7 @@ No se identificó una prueba que verifique la interacción entre Escape local de
 **Referencias de implementación:** `MobileDrawer.tsx`, listener `document.addEventListener('keydown', handler)`; `ThemePicker.tsx`, listener `document.addEventListener('keydown', handleKey)`; `PathFinderModal.tsx`, listener local y `onClose` basado en toggle; `App.tsx`, definición de la acción global Escape; `hooks/useKeyboardShortcuts.ts`, despacho de shortcuts globales; `OnboardingOverlay.tsx`, ejemplo de listener capture para evitar doble manejo.
 
 
-### 117. La configuración de tema persistida no valida preset ni accent contra los catálogos actuales
+### 117. La configuración de tema persistida no valida preset ni accent contra los catálogos actuales [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/themes/ThemeContext.tsx`, función `loadFromLocalStorage()`; `packages/dashboard/src/themes/presets.ts`, `getPreset()`/`getAccent()`; `packages/dashboard/src/components/ThemePicker.tsx`.
 
@@ -2865,7 +2865,7 @@ No se identificó una suite de pruebas para `ThemeContext` que cubra IDs descono
 **Referencias de implementación:** `themes/ThemeContext.tsx`, `loadFromLocalStorage()` y `resolveInitialTheme()`; `themes/presets.ts`, fallbacks de `getPreset()`/`getAccent()`; `components/ThemePicker.tsx`, marcadores activos basados en igualdad exacta de IDs; no se identificó suite específica de ThemeContext.
 
 
-### 118. Cambiar el preset de tema descarta la preferencia de tipografía de encabezados
+### 118. Cambiar el preset de tema descarta la preferencia de tipografía de encabezados [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/themes/ThemeContext.tsx`, callback `setPreset()`.
 
@@ -2885,7 +2885,7 @@ No se identificó una prueba de `ThemeContext` que verifique la conservación de
 **Referencias de implementación:** `themes/ThemeContext.tsx`, `setPreset()` y `setHeadingFont()`; `themes/theme-engine.ts`, aplicación de `--font-heading`; `components/ThemePicker.tsx`, selector de preset y tipografía.
 
 
-### 119. SearchBar y PathFinder siguen consultando el grafo estructural en Domain Graph
+### 119. SearchBar y PathFinder siguen consultando el grafo estructural en Domain Graph [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/components/SearchBar.tsx` y `PathFinderModal.tsx`; `packages/dashboard/src/store.ts`, `setDomainGraph()` y `navigateToNodeInLayer()`; `packages/dashboard/src/App.tsx`, montaje persistente de SearchBar y PathFinder.
 
@@ -2906,7 +2906,7 @@ No se identificó una prueba que cambie a `viewMode: 'domain'` y compruebe que S
 **Referencias de implementación:** `components/SearchBar.tsx`, lectura de `graph`/`searchResults` y `navigateToNodeInLayer()`; `components/PathFinderModal.tsx`, lectura exclusiva de `s.graph`; `store.ts`, `setDomainGraph()` sin actualización de `searchEngine` y `navigateToNodeInLayer()` sobre `nodesById`; `App.tsx`, controles renderizados independientemente de `viewMode`.
 
 
-### 120. FilterPanel aplica filtros arquitectónicos y de test context a nodos de dominio que no tienen esos atributos
+### 120. FilterPanel aplica filtros arquitectónicos y de test context a nodos de dominio que no tienen esos atributos [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/components/FilterPanel.tsx`; `packages/dashboard/src/utils/graphFilters.ts`; `packages/dashboard/src/components/DomainGraphView.tsx`.
 
@@ -2949,7 +2949,7 @@ Impacto: acumulación de almacenamiento temporal y riesgo de agotar el volumen t
 **Referencias de implementación:** `packages/mcp/bin/understand-anything-mcp.mjs`, `dashboards`, `viewers`, `remoteDashboardRoots`, `startDashboard()`, `understand_dashboard()`, `understand_remote_dashboard()`, `mkdtempSync()` y limpieza exclusiva en `process.on('exit')`.
 
 
-### 122. El finalizador incremental convierte layers/tour malformados en arrays vacíos y avanza el baseline
+### 122. El finalizador incremental convierte layers/tour malformados en arrays vacíos y avanza el baseline [PENDIENTE]
 
 **Archivo:** `skills/understand/finalize-incremental.mjs`, funciones `normalizeLayerShape()` y `normalizeTour()`.
 
@@ -2970,7 +2970,7 @@ No se identificó una prueba de `finalize-incremental.mjs` que suministre JSON v
 **Referencias de implementación:** `skills/understand/finalize-incremental.mjs`, `unwrap()`, `normalizeLayerShape()`, `normalizeTour()` y condiciones de existencia de `layers.json`/`tour.json`; `validate-incremental-symbols.mjs`, validación independiente de símbolos sin esquema de layers/tour.
 
 
-### 123. El finalizador descarta referencias de layers/tour no resueltas sin bloquear la publicación
+### 123. El finalizador descarta referencias de layers/tour no resueltas sin bloquear la publicación [PENDIENTE]
 
 **Archivo:** `skills/understand/finalize-incremental.mjs`, funciones `normalizeLayerShape()` y `normalizeTour()`.
 
@@ -2992,7 +2992,7 @@ Impacto: pérdida silenciosa de estructura arquitectónica o contenido pedagógi
 **Referencias de implementación:** `skills/understand/finalize-incremental.mjs`, `resolveNodeRef()`, `normalizeLayerShape()`, `normalizeTour()` y `assignLayers()`; `skills/understand/normalize-tour.mjs`, escritura del resultado normalizado sin validar mínimo de pasos; `skills/understand/SKILL.md`, fases 4/5, requisitos de IDs y rango de 5–15 pasos.
 
 
-### 124. El finalizador incremental no valida el esquema completo antes de persistir y avanzar el baseline
+### 124. El finalizador incremental no valida el esquema completo antes de persistir y avanzar el baseline [PENDIENTE]
 
 **Archivos:** `skills/understand/finalize-incremental.mjs`; `skills/understand/validate-incremental-symbols.mjs`; `skills/understand/merge-batch-graphs.py`.
 
@@ -3014,7 +3014,7 @@ Escenario: un batch incremental contiene un nodo con `type` desconocido o una ar
 **Referencias de implementación:** `skills/understand/finalize-incremental.mjs`, `normalizeAssembled()` y escritura/avance de metadatos; `skills/understand/validate-incremental-symbols.mjs`, validación limitada a arrays/símbolos; `skills/understand/merge-batch-graphs.py`, `unknown_node_types` y conservación de tipos no reconocidos; `packages/core/src/schema.ts`, `GraphNodeSchema`, `GraphEdgeSchema` y `validateGraph()`.
 
 
-### 125. prune-code-lessons interpreta un grafo sin `nodes` válido como inventario vacío y elimina todas las lecciones
+### 125. prune-code-lessons interpreta un grafo sin `nodes` válido como inventario vacío y elimina todas las lecciones [PENDIENTE]
 
 **Archivo:** `skills/understand/prune-code-lessons.mjs`, construcción de `legalPaths`.
 
@@ -3035,7 +3035,7 @@ No se identificó una prueba de `prune-code-lessons.mjs` que compruebe que un gr
 **Referencias de implementación:** `skills/understand/prune-code-lessons.mjs`, fallback `nodes = []`, `legalPaths`, contador `removed` y `atomicWriteJson()`; `skills/understand/SKILL.md`, ejecución de poda tras publicación incremental.
 
 
-### 126. El parser de conocimiento sigue symlinks de archivos Markdown fuera de la raíz de la wiki
+### 126. El parser de conocimiento sigue symlinks de archivos Markdown fuera de la raíz de la wiki [PENDIENTE]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, enumeración de `*.md` dentro de `wiki_root`.
 
@@ -3057,7 +3057,7 @@ Las pruebas de `tests/skill/knowledge/test_parse_knowledge_base.py` cubren archi
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, `wiki_root.rglob('*.md')`, `path.is_file()`, `path.relative_to(wiki_root)` y `path.read_text()`; `packages/core/src/ignore-filter.ts`/scanner Core, política de exclusión de symlinks.
 
 
-### 127. merge-knowledge-graph aborta ante batches JSON válidos con raíz o colecciones de forma incorrecta
+### 127. merge-knowledge-graph aborta ante batches JSON válidos con raíz o colecciones de forma incorrecta [PENDIENTE]
 
 **Archivo:** `skills/understand-knowledge/merge-knowledge-graph.py`, lectura de `analysis-batch-*.json`.
 
@@ -3079,7 +3079,7 @@ No se identificó una prueba de `test_parse_knowledge_base.py` ni otra suite que
 **Referencias de implementación:** `skills/understand-knowledge/merge-knowledge-graph.py`, `json.loads()`, `batch.get('nodes', [])` y procesamiento de `node.get()`; `skills/understand-knowledge/SKILL.md`, Fase 3, política de continuar tras fallo de lote.
 
 
-### 128. La fusión de conocimiento incorpora batches antiguos que no pertenecen al escaneo actual
+### 128. La fusión de conocimiento incorpora batches antiguos que no pertenecen al escaneo actual [PENDIENTE]
 
 **Archivos:** `skills/understand-knowledge/parse-knowledge-base.py`; `skills/understand-knowledge/merge-knowledge-graph.py`; `skills/understand-knowledge/SKILL.md`.
 
@@ -3101,7 +3101,7 @@ La ruta de ejecución documentada solo crea batches nuevos y luego invoca el mer
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, escritura de `scan-manifest.json` sin limpieza de batches; `skills/understand-knowledge/merge-knowledge-graph.py`, `sorted(intermediate.glob('analysis-batch-*.json'))`; `skills/understand-knowledge/SKILL.md`, Fases 3–4, creación de lotes y fusión sin limpieza/manifest de ejecución.
 
 
-### 129. El parser simplificado de .gitignore ignora la semántica de negación y puede excluir archivos re-incluidos
+### 129. El parser simplificado de .gitignore ignora la semántica de negación y puede excluir archivos re-incluidos [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, funciones `parse_gitignore()` e `is_ignored()`.
 
@@ -3122,7 +3122,7 @@ No se identificó una prueba del extractor de dominio que compare el resultado c
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()` y `is_ignored()`; `packages/core/src/ignore-filter.ts`, motor de reglas de exclusión usado por el escáner Core.
 
 
-### 130. extract-domain-context aborta toda la exploración ante package.json con JSON válido pero raíz/campos de tipo incorrecto
+### 130. extract-domain-context aborta toda la exploración ante package.json con JSON válido pero raíz/campos de tipo incorrecto [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `extract_metadata()`.
 
@@ -3143,7 +3143,7 @@ No se identificó una prueba del extractor de dominio que cubra `package.json` c
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `extract_metadata()`, `json.loads()`, `pkg.get()` y `.keys()`; `main()`, captura global que aborta la extracción.
 
 
-### 131. Los instaladores no pueden eliminar enlaces gestionados cuando el checkout ya no existe
+### 131. Los instaladores no pueden eliminar enlaces gestionados cuando el checkout ya no existe [PENDIENTE]
 
 **Archivos:** `install.sh`, funciones `unlink_skills()`/`remove_managed_link()`/`is_managed_plugin_target()`; `install.ps1`, funciones `Unlink-Skills()`/`Test-ManagedPluginLink()`.
 
@@ -3164,7 +3164,7 @@ El código contiene comentarios explícitos de recuperación para checkout elimi
 **Referencias de implementación:** `install.sh`, fallback de `unlink_skills()` y `is_managed_plugin_target()`/`canonical_existing_dir()`; `install.ps1`, fallback de `Unlink-Skills()` y `Test-ManagedPluginLink()`/`Resolve-Path`.
 
 
-### 132. Los IDs de claims basados en título de artículo colisionan cuando existen títulos duplicados
+### 132. Los IDs de claims basados en título de artículo colisionan cuando existen títulos duplicados [PENDIENTE]
 
 **Archivos:** `agents/article-analyzer.md`, convención de ID para claims; `skills/understand-knowledge/merge-knowledge-graph.py`, inserción de nodos en `nodes`.
 
@@ -3185,7 +3185,7 @@ El parser permite artículos con basename/título repetido y genera IDs de artí
 **Referencias de implementación:** `agents/article-analyzer.md`, regla `id: claim:{nombre-articulo}:{slug-breve}`; `skills/understand-knowledge/merge-knowledge-graph.py`, `nodes[node_id] = node`; `skills/understand-knowledge/parse-knowledge-base.py`, IDs de artículo basados en ruta.
 
 
-### 133. extract-domain-context ignora los .gitignore anidados y puede incorporar archivos excluidos
+### 133. extract-domain-context ignora los .gitignore anidados y puede incorporar archivos excluidos [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()` y `scan_file_tree()`.
 
@@ -3208,7 +3208,7 @@ No se identificó una prueba de `extract-domain-context.py` con `.gitignore` ani
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()` lee solo `project_root / '.gitignore'`; `scan_file_tree()` aplica el mismo `gitignore_patterns` durante todo el recorrido; `packages/core/src/ignore-filter.ts` y `scan-project.mjs`, enumeración basada en Git.
 
 
-### 134. Las Skills de dominio y conocimiento invocan `python3` sin resolver el ejecutable en Windows
+### 134. Las Skills de dominio y conocimiento invocan `python3` sin resolver el ejecutable en Windows [PENDIENTE]
 
 **Archivos:** `skills/understand-domain/SKILL.md`; `skills/understand-knowledge/SKILL.md`; `install.ps1`.
 
@@ -3230,7 +3230,7 @@ No se identificó una prueba de instalación/ejecución en Windows que cubra la 
 **Referencias de implementación:** `skills/understand-domain/SKILL.md`, comando `python3 extract-domain-context.py`; `skills/understand-knowledge/SKILL.md`, comandos `python3 parse-knowledge-base.py` y `python3 merge-knowledge-graph.py`; `install.ps1`, ausencia de comprobación Python; `README.md`, soporte de Windows PowerShell.
 
 
-### 135. GraphBuilder colapsa declaraciones homónimas porque sus IDs no incluyen alcance ni firma
+### 135. GraphBuilder colapsa declaraciones homónimas porque sus IDs no incluyen alcance ni firma [PENDIENTE]
 
 **Archivos:** `packages/core/src/plugins/extractors/*-extractor.ts`; `packages/core/src/analyzer/graph-builder.ts`, creación de nodos de función.
 
@@ -3262,7 +3262,7 @@ No se identificó una prueba de extractores/GraphBuilder que cubra sobrecargas, 
 **Referencias de implementación:** `plugins/extractors/*-extractor.ts`, entradas `analysis.functions` sin `qualifiedName` (y `owner` en C++/Go/Rust); `plugins/extractors/typescript-extractor.ts`, `extractFunction()` sin comprobar `body`; `analyzer/graph-builder.ts`, ID basado solo en `fn.name` y `Duplicate node ID` con `continue`; pruebas de extractores/GraphBuilder sin casos de colisión entre alcances.
 
 
-### 136. GraphBuilder no crea relaciones de contención para métodos extraídos de Java, C# y C++
+### 136. GraphBuilder no crea relaciones de contención para métodos extraídos de Java, C# y C++ [PENDIENTE]
 
 **Archivos:** `packages/core/src/plugins/extractors/java-extractor.ts`, `csharp-extractor.ts` y `cpp-extractor.ts`; `packages/core/src/analyzer/graph-builder.ts`.
 
@@ -3283,7 +3283,7 @@ Las pruebas de extractores Java/C#/C++ verifican la extracción de métodos, per
 **Referencias de implementación:** `plugins/extractors/java-extractor.ts` y `csharp-extractor.ts`, métodos agregados a `analysis.functions` y `cls.methods`; `plugins/extractors/cpp-extractor.ts`, `functions.push({ owner: className })`/`owner: info.qualifier`; `analyzer/graph-builder.ts`, `getUniqueParentId(fn.parentQualifiedName)`, ausencia de consumo de `fn.owner`/`cls.methods` y fallback a `fileId`.
 
 
-### 137. El Viewer puede terminar el proceso si no existe el abridor de navegador en Linux
+### 137. El Viewer puede terminar el proceso si no existe el abridor de navegador en Linux [PENDIENTE]
 
 **Archivo:** `packages/viewer/bin/viewer.mjs`, apertura automática del navegador después de `server.listen()`.
 
@@ -3303,7 +3303,7 @@ No se identificó una prueba de `viewer.test.mjs` que simule `spawn` con `ENOENT
 
 **Referencias de implementación:** `packages/viewer/bin/viewer.mjs`, selección de `xdg-open` y llamada `spawn()` sin listener `error`; opción CLI `--no-open`.
 
-### 138. El wrapper de release permite inyección de comandos en Windows mediante argumentos entrecomillados
+### 138. El wrapper de release permite inyección de comandos en Windows mediante argumentos entrecomillados [PENDIENTE]
 
 **Archivos:** `scripts/release/run-command.mjs`, función `runCommand()`; `scripts/release/stage-packages.mjs`, consulta `npm view` del modo `--confirm-stage`.
 
@@ -3324,7 +3324,7 @@ Las pruebas de `run-command.test.mjs` comprueban argumentos con espacios y el us
 
 **Referencias de implementación:** `scripts/release/run-command.mjs`, `useWindowsShell`, construcción de `commandLine` y `spawn(..., { shell: true })`; `scripts/release/stage-packages.mjs`, lectura de `manifest.version` y llamada a `npm view`; `scripts/release/run-command.test.mjs`, cobertura de argumentos con espacios sin casos de comillas/metacaracteres. No se ejecutaron pruebas durante esta auditoría.
 
-### 139. El validador Markdown intenta ejecutar directamente el archivo pnpm.cjs en Windows
+### 139. El validador Markdown intenta ejecutar directamente el archivo pnpm.cjs en Windows [PENDIENTE]
 
 **Archivos:** `scripts/lint-markdown.mjs`, obtención de `npm_execpath` y llamada a `spawnSync()`; `.github/workflows/ci.yml`, matriz Windows y paso `Lint Markdown`.
 
@@ -3345,7 +3345,7 @@ No se identificó una prueba unitaria de `lint-markdown.mjs` que simule `npm_exe
 
 **Referencias de implementación:** `scripts/lint-markdown.mjs`, `process.env.npm_execpath` y `spawnSync(pnpmCli, ["dlx", ...])` sin `process.execPath`; `.github/workflows/ci.yml`, matriz `ubuntu-latest/windows-latest` y paso `Lint Markdown`. No se ejecutaron pruebas ni workflows durante esta auditoría.
 
-### 140. Un bloqueo de informes abandonado puede impedir permanentemente nuevas ejecuciones del benchmark
+### 140. Un bloqueo de informes abandonado puede impedir permanentemente nuevas ejecuciones del benchmark [PENDIENTE]
 
 **Archivo:** `scripts/lib/large-repo-benchmark.mjs`, función `deliverBenchmarkReports()` y creación del archivo en `reportPairLockPath()`.
 
@@ -3363,7 +3363,7 @@ En las siguientes ejecuciones, `openSync(lockPath, 'wx')` falla porque el archiv
 
 **Referencias de implementación:** `scripts/lib/large-repo-benchmark.mjs`, `reportPairLockPath()`, `openSync(lockPath, 'wx')` y liberación en `finally`; `benchmarks/tests/test_large_repo_benchmark.test.mjs`, pruebas de exclusión de escritor concurrente sin escenario de terminación inesperada y recuperación de lock huérfano. No se ejecutaron pruebas durante esta auditoría.
 
-### 141. El resolver Swift interpreta declaraciones SwiftPM comentadas como targets activos
+### 141. El resolver Swift interpreta declaraciones SwiftPM comentadas como targets activos [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, funciones `parseSwiftPackageTargets()`, `loadSwiftPackageTargets()` y `buildSwiftModuleIndex()`.
 
@@ -3383,7 +3383,7 @@ Las pruebas del resolver Swift cubren targets activos, rutas personalizadas y ex
 
 **Referencias de implementación:** `skills/understand/extract-import-map.mjs`, `parseSwiftPackageTargets()`, `loadSwiftPackageTargets()`, `buildSwiftModuleIndex()` y `resolveSwiftImport()`; `tests/skill/understand/test_extract_import_map.test.mjs`, suite Swift con cobertura de targets activos y rutas personalizadas, sin casos de comentarios o cadenas. No se ejecutaron pruebas durante esta auditoría.
 
-### 142. Los extractores regex JavaScript, Kotlin, Ruby y Rust confunden contenido literal con imports/declaraciones
+### 142. Los extractores regex JavaScript, Kotlin, Ruby y Rust confunden contenido literal con imports/declaraciones [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, funciones `stripJsLikeComments()`, `extractRequireSources()`, `extractKotlinSources()`, `extractRustModSources()`, `stripRubyComments()` y `parseRubyImports()`.
 
@@ -3404,7 +3404,7 @@ Las pruebas de import-map cubren `require()`, `mod` e `import` en código ejecut
 **Referencias de implementación:** `skills/understand/extract-import-map.mjs`, `REQUIRE_LITERAL_RE`, `stripJsLikeComments()`, `extractRequireSources()`, `RUBY_REQUIRE_RE`, `stripRubyComments()`, `parseRubyImports()`, `RUST_MOD_RE`, `extractRustModSources()`, `KOTLIN_IMPORT_RE` y `extractKotlinSources()`; `tests/skill/understand/test_extract_import_map.test.mjs`, ausencia de casos con contenido `require`/comentarios dentro de strings JavaScript y Ruby. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 143. El parser de imports Kotlin no reconoce identificadores escapados con backticks
+### 143. El parser de imports Kotlin no reconoce identificadores escapados con backticks [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, constante `KOTLIN_IMPORT_RE` y función `extractKotlinSources()`.
 
@@ -3432,7 +3432,7 @@ No se identificó una prueba de `test_extract_import_map.test.mjs` con identific
 **Referencias de implementación:** `skills/understand/extract-import-map.mjs`, `KOTLIN_IMPORT_RE` y `extractKotlinSources()`; `tests/skill/understand/test_extract_import_map.test.mjs`, ausencia de imports con identificadores backtick.
 
 
-### 144. publish-graph calcula el diff overlay con rutas relativas al repositorio y no al projectRoot
+### 144. publish-graph calcula el diff overlay con rutas relativas al repositorio y no al projectRoot [PENDIENTE]
 
 **Archivo:** `scripts/generation/publish-graph.mjs`, cálculo de `changedFiles` y `changedNodeIds`.
 
@@ -3453,7 +3453,7 @@ Escenario: el usuario analiza `apps/web` dentro de un monorepo cuyo root Git es 
 **Referencias de implementación:** `scripts/generation/publish-graph.mjs`, `git diff --name-only` sin `--relative`/pathspec y comparación con `node.filePath`; `packages/mcp/lib/changed-files.mjs`, uso de `--relative` y `PROJECT_PATHSPEC` como implementación de referencia.
 
 
-### 145. El resolver de workspace no interpreta arrays ni patrones de subpath en `package.json#exports`
+### 145. El resolver de workspace no interpreta arrays ni patrones de subpath en `package.json#exports` [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `selectExportTarget()`.
 
@@ -3475,7 +3475,7 @@ No se identificó una prueba de `audit-imports.test.mjs` para el shorthand de ca
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `selectExportTarget()` y `resolveWorkspaceExport()`; `scripts/generation/audit-imports.test.mjs`, ausencia de casos con shorthand de cadena, arrays y patrones de exports.
 
 
-### 146. El resolver clasifica como externos los paquetes workspace resueltos mediante symlinks de node_modules
+### 146. El resolver clasifica como externos los paquetes workspace resueltos mediante symlinks de node_modules [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `resolveTypeScriptImport()`.
 
@@ -3496,7 +3496,7 @@ Las pruebas de `audit-imports.test.mjs` cubren exports de workspace y resolució
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `resolveTypeScriptImport()`, early return `node_modules` antes de `resolveWorkspaceExport()`; `collectWorkspacePackages()` y `resolveWorkspaceExport()`; `scripts/generation/audit-imports.test.mjs`, ausencia de caso workspace con `preserveSymlinks`.
 
 
-### 147. El resolver de imports JavaScript ignora las configuraciones `jsconfig.json`
+### 147. El resolver de imports JavaScript ignora las configuraciones `jsconfig.json` [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `loadTsConfig()`.
 
@@ -3517,7 +3517,7 @@ No se identificó una prueba de `audit-imports.test.mjs` que cree un proyecto Ja
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `loadTsConfig()`, búsqueda exclusiva de `tsconfig.json` y opciones por defecto; `collectTsImports()`, soporte de archivos JavaScript; `scripts/generation/audit-imports.test.mjs`, cobertura de `tsconfig.json` sin `jsconfig.json`.
 
 
-### 148. collectTsImports omite las declaraciones TypeScript `import = require()`
+### 148. collectTsImports omite las declaraciones TypeScript `import = require()` [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `collectTsImports()`.
 
@@ -3538,7 +3538,7 @@ Las pruebas de `audit-imports.test.mjs` cubren imports estáticos, re-exports, `
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `collectTsImports()`; `scripts/generation/audit-imports.test.mjs`, cobertura actual de imports sin `ImportEqualsDeclaration`.
 
 
-### 149. collectTsImports omite los imports de tipo mediante `import("...").Type`
+### 149. collectTsImports omite los imports de tipo mediante `import("...").Type` [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `collectTsImports()`.
 
@@ -3559,7 +3559,7 @@ Las pruebas de `audit-imports.test.mjs` cubren imports estáticos, re-exports, i
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `collectTsImports()`; `scripts/generation/audit-imports.test.mjs`, ausencia de casos `ImportTypeNode`.
 
 
-### 150. collectTsImports omite dependencias referenciadas mediante APIs CommonJS de acceso a propiedades
+### 150. collectTsImports omite dependencias referenciadas mediante APIs CommonJS de acceso a propiedades [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `collectTsImports()`.
 
@@ -3580,7 +3580,7 @@ Las pruebas de `audit-imports.test.mjs` cubren `require()` directo, pero no `req
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `collectTsImports()`, condición `ts.isIdentifier(node.expression) && node.expression.text === 'require'`; `scripts/generation/audit-imports.test.mjs`, ausencia de `require.resolve()`/`module.require()`.
 
 
-### 151. El resolver Python no contempla layouts `src/` ni raíces de importación configuradas
+### 151. El resolver Python no contempla layouts `src/` ni raíces de importación configuradas [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `resolvePythonImport()`.
 
@@ -3601,7 +3601,7 @@ No se identificó una prueba de `audit-imports.test.mjs` con un proyecto Python 
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `resolvePythonImport()`, `base = projectRoot` y candidatos `.py`/`__init__.py`; `scripts/generation/audit-imports.test.mjs`, fixtures Python sin layout `src/`.
 
 
-### 152. resolvePythonImport omite submódulos de `from package import ...` en paquetes regulares y namespace
+### 152. resolvePythonImport omite submódulos de `from package import ...` en paquetes regulares y namespace [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, funciones `resolvePythonImport()` y `resolvePythonProbe()`.
 
@@ -3621,7 +3621,7 @@ Las pruebas de `audit-imports.test.mjs` cubren imports relativos simples, pero n
 4. Añadir pruebas con imports absolutos y relativos en paquetes regulares y namespace, con uno y varios submódulos importados.
 
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `resolvePythonImport()`, `resolvePythonProbe()`, comprobación `packageInit` y uso exclusivo de `record.specifiers[0]`; `scripts/generation/audit-imports.test.mjs`, ausencia de casos `from package import ...` y `from . import ...` con múltiples specifiers y namespace packages. No se ejecutaron pruebas durante esta auditoría.
-### 153. LanguageRegistry y el generador omiten los módulos TypeScript `.mts` y `.cts`
+### 153. LanguageRegistry y el generador omiten los módulos TypeScript `.mts` y `.cts` [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/configs/typescript.ts`; `scripts/generation/import-audit-utils.mjs`, constante `TS_EXTENSIONS`.
 
@@ -3642,7 +3642,7 @@ No se identificó una prueba de `language-registry.test.ts` ni de `audit-imports
 **Referencias de implementación:** `languages/configs/typescript.ts`, `extensions: ['.ts', '.tsx']`; `languages/configs/javascript.ts`, extensiones JS sin `.mts`/`.cts`; `scripts/generation/import-audit-utils.mjs`, `TS_EXTENSIONS`; `scripts/generation/generate-graph.mjs`, filtro `plugins.getPluginForFile()`.
 
 
-### 154. generate-graph y audit-imports no aplican reglas `.gitignore` al recorrer el proyecto
+### 154. generate-graph y audit-imports no aplican reglas `.gitignore` al recorrer el proyecto [PENDIENTE]
 
 **Archivos:** `scripts/generation/generate-graph.mjs`, función `walk()`; `scripts/generation/audit-imports.mjs`, función `walk()`; `packages/core/src/ignore-filter.ts`, función `createIgnoreFilter()`.
 
@@ -3663,7 +3663,7 @@ No se identificaron pruebas de `generate-graph.mjs` ni de `audit-imports.mjs` qu
 3. Añadir pruebas para ambos scripts con archivos TS/Python ignorados por reglas `.gitignore` raíz y anidadas, verificando que no se analicen ni publiquen.
 
 **Referencias de implementación:** `scripts/generation/generate-graph.mjs`, `walk()` y `createIgnoreFilter(projectRoot)`; `scripts/generation/audit-imports.mjs`, `walk()`, `createIgnoreFilter(projectRoot)` y construcción de `fileSet`; `packages/core/src/ignore-filter.ts`, `createIgnoreFilter()` carga defaults y `.understandignore` pero no `.gitignore`; `packages/core/src/scan-project.mjs`, `enumerateViaGit()` respeta `.gitignore` mientras `enumerateViaWalk()` no lo hace. No se ejecutaron pruebas durante esta auditoría.
-### 155. Un fallo al consultar estilos Figma se interpreta como una respuesta vacía y elimina tokens del siguiente grafo
+### 155. Un fallo al consultar estilos Figma se interpreta como una respuesta vacía y elimina tokens del siguiente grafo [PENDIENTE]
 
 **Archivos:** `skills/understand-figma/figma-scan.mjs`, carga de estilos mediante `fetchStyles()`; `packages/core/src/figma/source/api-source.ts`, implementación HTTP de `fetchStyles()`; `skills/understand-figma/figma-merge.mjs`, publicación del grafo fusionado.
 
@@ -3684,7 +3684,7 @@ La suite `figma/__tests__/api-source.test.ts` verifica la solicitud del document
 
 **Referencias de implementación:** `skills/understand-figma/figma-scan.mjs`, fallback `source.fetchStyles().catch(() => ({ meta: { styles: [] } }))`, llamada a `extractTokens()` y escritura de `scan-manifest.json`; `packages/core/src/figma/source/api-source.ts`, `get()` y `fetchStyles()`; `skills/understand-figma/figma-merge.mjs`, publicación directa del grafo resultante; `packages/core/src/figma/__tests__/api-source.test.ts` y `tokens.test.ts`, ausencia de cobertura de errores del endpoint. No se ejecutaron pruebas durante esta auditoría.
 
-### 156. El parser Figma omite nodos y relaciones de instancia en subárboles de componentes
+### 156. El parser Figma omite nodos y relaciones de instancia en subárboles de componentes [PENDIENTE]
 
 **Archivos:** `packages/core/src/figma/parse/parse-document.ts`, funciones `handlePageChild()` y `collectInstances()`; `packages/core/src/schema.ts`, validación de integridad referencial de aristas.
 
@@ -3707,7 +3707,7 @@ Las pruebas de `parse-document.test.ts` cubren una instancia cuyo componente est
 
 **Referencias:** [Figma REST API — GET file](https://developers.figma.com/docs/rest-api/file-endpoints/), [Figma REST API — node types (INSTANCE.componentId)](https://developers.figma.com/docs/rest-api/file-node-types/); `packages/core/src/figma/parse/parse-document.ts`, `collectInstances()` y `handlePageChild()`; `packages/core/src/schema.ts`, validación de `source`/`target` y descarte de aristas con referencias inexistentes; `packages/core/src/figma/__tests__/parse-document.test.ts`, fixture con componente local presente. No se ejecutaron pruebas durante esta auditoría.
 
-### 157. FrameworkRegistry solo examina el primer manifiesto coincidente y omite frameworks en monorepos
+### 157. FrameworkRegistry solo examina el primer manifiesto coincidente y omite frameworks en monorepos [PENDIENTE]
 
 **Archivo:** `packages/core/src/languages/framework-registry.ts`, método `detectFrameworks()`.
 
@@ -3727,7 +3727,7 @@ Las pruebas de `framework-registry.test.ts` cubren un único `package.json` o `r
 
 **Referencias de implementación:** `packages/core/src/languages/framework-registry.ts`, `detectFrameworks()`, `Object.entries(manifests).find()` y coincidencia por basename; `packages/core/src/__tests__/framework-registry.test.ts`, pruebas de detección con un único manifiesto por nombre. No se ejecutaron pruebas durante esta auditoría.
 
-### 158. El detector de FastAPI confunde Starlette o Uvicorn independientes con FastAPI
+### 158. El detector de FastAPI confunde Starlette o Uvicorn independientes con FastAPI [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/frameworks/fastapi.ts`, `detectionKeywords`; `packages/core/src/languages/framework-registry.ts`, método `detectFrameworks()`.
 
@@ -3747,7 +3747,7 @@ Las pruebas de `framework-registry.test.ts` verifican detecciones positivas de D
 
 **Referencias de implementación:** `packages/core/src/languages/frameworks/fastapi.ts`, palabras clave `fastapi`, `uvicorn` y `starlette`; `packages/core/src/languages/framework-registry.ts`, detección mediante coincidencia de cualquiera de las palabras clave; `packages/core/src/__tests__/framework-registry.test.ts`, ausencia de caso negativo Starlette/Uvicorn. No se ejecutaron pruebas durante esta auditoría.
 
-### 159. parsePluginConfig devuelve una copia superficial que permite contaminar el DEFAULT_PLUGIN_CONFIG global
+### 159. parsePluginConfig devuelve una copia superficial que permite contaminar el DEFAULT_PLUGIN_CONFIG global [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/discovery.ts`, constante `DEFAULT_PLUGIN_CONFIG` y función `parsePluginConfig()`.
 
@@ -3767,7 +3767,7 @@ Las pruebas de `plugin-discovery.test.ts` comprueban que entradas vacías e inv�
 
 **Referencias de implementación:** `packages/core/src/plugins/discovery.ts`, `DEFAULT_PLUGIN_CONFIG` y retornos `{ ...DEFAULT_PLUGIN_CONFIG }` en las ramas de entrada vacía, JSON inválido y estructura inválida; `packages/core/src/__tests__/plugin-discovery.test.ts`, pruebas de fallback sin comprobaciones de aislamiento de referencias. No se ejecutaron pruebas durante esta auditoría.
 
-### 160. LanguageRegistry conserva extensiones y nombres de archivo obsoletos al volver a registrar un ID
+### 160. LanguageRegistry conserva extensiones y nombres de archivo obsoletos al volver a registrar un ID [PENDIENTE]
 
 **Archivo:** `packages/core/src/languages/language-registry.ts`, método `register()`.
 
@@ -3787,7 +3787,7 @@ Las pruebas de `language-registry.test.ts` verifican que las configuraciones bui
 
 **Referencias de implementación:** `packages/core/src/languages/language-registry.ts`, `register()`, `byId.set()`, `byExtension.set()` y `byFilename.set()`; `packages/core/src/__tests__/language-registry.test.ts`, pruebas de extensiones built-in sin caso de reemplazo de un ID registrado. No se ejecutaron pruebas durante esta auditoría.
 
-### 161. LanguageRegistry registra extensiones sin normalizar mayúsculas aunque las búsquedas sí las normalizan
+### 161. LanguageRegistry registra extensiones sin normalizar mayúsculas aunque las búsquedas sí las normalizan [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/language-registry.ts`, métodos `register()` y `getByExtension()`; `packages/core/src/languages/types.ts`, `LanguageConfigSchema`.
 
@@ -3807,7 +3807,7 @@ Las pruebas de `language-registry.test.ts` verifican extensiones built-in en min
 
 **Referencias de implementación:** `packages/core/src/languages/language-registry.ts`, clave de `byExtension` en `register()` frente a `getByExtension()`; `packages/core/src/languages/types.ts`, `LanguageConfigSchema.extensions` sin restricción de casing; `packages/core/src/__tests__/language-registry.test.ts`, cobertura actual solo con extensiones built-in en minúsculas. No se ejecutaron pruebas durante esta auditoría.
 
-### 162. parseChangedFileList confunde rutas newline-delimited que comienzan por corchete con JSON
+### 162. parseChangedFileList confunde rutas newline-delimited que comienzan por corchete con JSON [PENDIENTE]
 
 **Archivo:** `skills/understand/compute-batches.mjs`, función `parseChangedFileList()`.
 
@@ -3827,7 +3827,7 @@ El flujo actual `prepare-incremental.mjs` escribe `changed-files.json`, por lo q
 
 **Referencias de implementación:** `skills/understand/compute-batches.mjs`, `parseChangedFileList()` y la condición `content.trimStart().startsWith('[')`; `skills/understand/prepare-incremental.mjs`, escritura del formato nuevo `changed-files.json`; `tests/skill/understand/test_compute_batches.test.mjs`, pruebas de lista newline-delimited y JSON sin ruta heredada con corchete inicial. No se ejecutaron pruebas durante esta auditoría.
 
-### 163. FrameworkConfigSchema acepta keywords vacíos que hacen que un framework coincida con cualquier manifiesto
+### 163. FrameworkConfigSchema acepta keywords vacíos que hacen que un framework coincida con cualquier manifiesto [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/types.ts`, `FrameworkConfigSchema`; `packages/core/src/languages/framework-registry.ts`, método `detectFrameworks()`.
 
@@ -3847,7 +3847,7 @@ Las pruebas de `framework-registry.test.ts` cubren registro, detección positiva
 
 **Referencias de implementación:** `packages/core/src/languages/types.ts`, `FrameworkConfigSchema.detectionKeywords`; `packages/core/src/languages/framework-registry.ts`, `register()` y `detectFrameworks()`; `packages/core/src/__tests__/framework-registry.test.ts`, ausencia de casos para keywords vacíos. No se ejecutaron pruebas durante esta auditoría.
 
-### 164. El redireccionamiento de worktrees calcula mal la raíz cuando el repositorio es un submódulo
+### 164. El redireccionamiento de worktrees calcula mal la raíz cuando el repositorio es un submódulo [PENDIENTE]
 
 **Archivos:** `skills/understand/SKILL.md` y `skills/understand-domain/SKILL.md`, snippet de redireccionamiento de worktrees; `src/__tests__/worktree-redirect.test.mjs`, pruebas del snippet.
 
@@ -3868,7 +3868,7 @@ Las pruebas de `worktree-redirect.test.mjs` crean un repositorio principal norma
 
 **Referencias de implementación:** `skills/understand/SKILL.md` y `skills/understand-domain/SKILL.md`, `git rev-parse --git-common-dir`, `git rev-parse --git-dir` y `MAIN_ROOT=$(dirname "$COMMON_ABS")`; `src/__tests__/worktree-redirect.test.mjs`, fixture de worktree convencional sin submódulo. No se ejecutaron pruebas durante esta auditoría.
 
-### 165. buildExplainContext recorre todas las aristas por cada nodo para encontrar hijos
+### 165. buildExplainContext recorre todas las aristas por cada nodo para encontrar hijos [PENDIENTE]
 
 **Archivo:** `src/explain-builder.ts`, función `buildExplainContext()`; consumidor: `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta `understand_explain`.
 
@@ -3888,7 +3888,7 @@ Las pruebas de `explain-builder.test.ts` validan el contenido y la selección de
 
 **Referencias de implementación:** `src/explain-builder.ts`, expresión `nodes.filter((n) => edges.some(...))` para `childNodes`; `packages/mcp/bin/understand-anything-mcp.mjs`, llamada a `buildExplainContext(graph, target)` en `understand_explain`; `src/__tests__/explain-builder.test.ts`, fixtures pequeños sin cobertura de escalabilidad. No se ejecutaron pruebas ni benchmarks durante esta auditoría.
 
-### 166. buildDiffContext vuelve a recorrer todos los nodos por cada archivo modificado
+### 166. buildDiffContext vuelve a recorrer todos los nodos por cada archivo modificado [PENDIENTE]
 
 **Archivo:** `src/diff-analyzer.ts`, función `buildDiffContext()`; consumidor: `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta `understand_diff`.
 
@@ -3908,7 +3908,7 @@ Las pruebas de `diff-analyzer.test.ts` verifican mapeo, expansión de relaciones
 
 **Referencias de implementación:** `src/diff-analyzer.ts`, bucle `for (const file of changedFiles)` anidado con `for (const node of nodes)`; `packages/mcp/bin/understand-anything-mcp.mjs`, llamada desde `understand_diff`; `src/__tests__/diff-analyzer.test.ts`, cobertura funcional con fixtures pequeños sin prueba de escalabilidad. No se ejecutaron pruebas ni benchmarks durante esta auditoría.
 
-### 167. buildOnboardingGuide vuelve a buscar linealmente cada nodo por cada referencia de capa y tour
+### 167. buildOnboardingGuide vuelve a buscar linealmente cada nodo por cada referencia de capa y tour [PENDIENTE]
 
 **Archivo:** `src/onboard-builder.ts`, función `buildOnboardingGuide()`; consumidor: `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta `understand_onboard`.
 
@@ -3928,7 +3928,7 @@ Las pruebas de `onboard-builder.test.ts` validan las secciones generadas con gra
 
 **Referencias de implementación:** `src/onboard-builder.ts`, `nodes.find()` dentro de los mapeos de `layer.nodeIds` y `step.nodeIds`; `packages/mcp/bin/understand-anything-mcp.mjs`, llamada desde `understand_onboard`; `src/__tests__/onboard-builder.test.ts`, fixtures pequeños sin cobertura de escalabilidad. No se ejecutaron pruebas ni benchmarks durante esta auditoría.
 
-### 168. StrictLanguageConfigSchema acepta extensiones y filenames vacíos como si fueran detectores válidos
+### 168. StrictLanguageConfigSchema acepta extensiones y filenames vacíos como si fueran detectores válidos [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/types.ts`, `LanguageConfigSchema` y `StrictLanguageConfigSchema`; `packages/core/src/languages/language-registry.ts`, método `register()`.
 
@@ -3948,7 +3948,7 @@ Las pruebas de `config-schema.test.ts` verifican que los arrays estén vacíos o
 
 **Referencias de implementación:** `packages/core/src/languages/types.ts`, arrays `extensions` y `filenames` sin restricciones por elemento y refinamiento de longitud de `StrictLanguageConfigSchema`; `packages/core/src/languages/language-registry.ts`, normalización de la clave de extensión; `packages/core/src/__tests__/config-schema.test.ts`, casos de arrays vacíos sin elementos vacíos. No se ejecutaron pruebas durante esta auditoría.
 
-### 169. TreeSitterConfigSchema acepta rutas WASM vacías que fallan al cargar la gramática
+### 169. TreeSitterConfigSchema acepta rutas WASM vacías que fallan al cargar la gramática [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/types.ts`, `TreeSitterConfigSchema`; `packages/core/src/plugins/tree-sitter-plugin.ts`, resolución de `wasmPackage` y `wasmFile`.
 
@@ -3968,7 +3968,7 @@ Las pruebas de `config-schema.test.ts` verifican campos ausentes y valores de ti
 
 **Referencias de implementación:** `packages/core/src/languages/types.ts`, `TreeSitterConfigSchema`; `packages/core/src/plugins/tree-sitter-plugin.ts`, resolución de `wasmPackage` y `wasmFile` durante la carga de gramáticas; `packages/core/src/__tests__/config-schema.test.ts`, pruebas de campos ausentes y tipos incorrectos sin casos de strings vacíos. No se ejecutaron pruebas durante esta auditoría.
 
-### 170. La generación automática de grafos deja frameworks vacío y no ejecuta FrameworkRegistry
+### 170. La generación automática de grafos deja frameworks vacío y no ejecuta FrameworkRegistry [PENDIENTE]
 
 **Archivos:** `packages/core/src/analyzer/graph-builder.ts`, método `build()`; `scripts/generation/generate-graph.mjs`, ensamblado y publicación del grafo; contrato `docs/engineering/specs/UA-ARC-006_Arquitectura_Analisis_Multilenguaje.md`.
 
@@ -3989,7 +3989,7 @@ El contrato `UA-ARC-006` define `FrameworkRegistry` como el mecanismo que detect
 
 **Referencias de implementación:** `packages/core/src/analyzer/graph-builder.ts`, `build()` asigna `frameworks: []`; `scripts/generation/generate-graph.mjs`, instancia `GraphBuilder` y usa `builder.build()` sin detección posterior; `packages/core/src/languages/framework-registry.ts`, `FrameworkRegistry.createDefault()`/`detectFrameworks()` no invocados por el generador; `docs/engineering/specs/UA-ARC-006_Arquitectura_Analisis_Multilenguaje.md`, sección 4. No se ejecutaron pruebas durante esta auditoría.
 
-### 171. project-scanner limita la detección de frameworks a manifiestos de la raíz y omite los paquetes del monorepo
+### 171. project-scanner limita la detección de frameworks a manifiestos de la raíz y omite los paquetes del monorepo [PENDIENTE]
 
 **Archivos:** `agents/project-scanner.md`, Fase 1 Paso A; `skills/understand/SKILL.md`, invocación de `project-scanner`; `skills/understand/merge-subdomain-graphs.py`, agregación de `project.frameworks`.
 
@@ -4011,7 +4011,7 @@ Las instrucciones del agente no incluyen una fase de descubrimiento de manifiest
 
 **Referencias de implementación:** `agents/project-scanner.md`, restricción de lectura exclusiva de manifiestos raíz; `skills/understand/SKILL.md`, invocación de `project-scanner`; `skills/understand/merge-subdomain-graphs.py`, agregación de `project.frameworks` sin detección adicional. No se ejecutaron pruebas durante esta auditoría.
 
-### 172. Los generadores de grafo y auditoría atribuyen cambios locales al HEAD sin registrar la instantánea sucia
+### 172. Los generadores de grafo y auditoría atribuyen cambios locales al HEAD sin registrar la instantánea sucia [PENDIENTE]
 
 **Archivos:** `scripts/generation/generate-graph.mjs` y `scripts/generation/audit-imports.mjs`, validación de `--commit` y recorrido de archivos; `scripts/generation/publish-graph.mjs`, cálculo de `changedFiles`/`changedNodeIds`; consumidores: `packages/core/src/staleness.ts` y Dashboard.
 
@@ -4033,7 +4033,7 @@ Las pruebas de `generation-pipeline.test.mjs` y `audit-imports.test.mjs` comprue
 
 **Referencias de implementación:** `scripts/generation/generate-graph.mjs` y `audit-imports.mjs`, comprobación de `HEAD === --commit` seguida de `walk()` sin validar estado Git; `scripts/generation/publish-graph.mjs`, diff entre commits y construcción del overlay sin cambios del árbol de trabajo; `packages/core/src/analyzer/graph-builder.ts`, `project.gitCommitHash`; `packages/core/src/staleness.ts`, clasificación `dirty` y comparación entre graph commit y HEAD; `scripts/generation/generation-pipeline.test.mjs` y `audit-imports.test.mjs`, pruebas con checkout limpio. No se ejecutaron pruebas durante esta auditoría.
 
-### 173. La actualización incremental conserva metadata narrativa obsoleta del proyecto
+### 173. La actualización incremental conserva metadata narrativa obsoleta del proyecto [PENDIENTE]
 
 **Archivos:** `skills/understand/prepare-incremental.mjs`, construcción de `refreshedScan`; `skills/understand/finalize-incremental.mjs`, función `projectMetadata()`.
 
@@ -4054,7 +4054,7 @@ Las pruebas de `test_prepare_incremental.test.mjs` incluyen fixtures con `framew
 
 **Referencias de implementación:** `skills/understand/prepare-incremental.mjs`, `refreshedScan = { ...oldScan, ... }` y fallback que conserva `frameworks`; `skills/understand/finalize-incremental.mjs`, `projectMetadata()` conserva `previousProject.name`, `previousProject.description` y `previousProject.frameworks`; `tests/skill/understand/test_prepare_incremental.test.mjs`, fixtures con frameworks vacíos sin escenarios de cambio. No se ejecutaron pruebas durante esta auditoría.
 
-### 174. Las Skills no cargan los fragmentos de contexto específicos de idioma y framework
+### 174. Las Skills no cargan los fragmentos de contexto específicos de idioma y framework [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/frameworks/*.ts`, propiedad `promptSnippetPath`; `packages/core/src/languages/framework-registry.ts`; `skills/understand/SKILL.md`; recursos `skills/understand/frameworks/*.md`.
 
@@ -4077,7 +4077,7 @@ Las pruebas de `framework-registry.test.ts` verifican detección y recuperación
 
 **Referencias de implementación:** `packages/core/src/languages/frameworks/*.ts`, `promptSnippetPath`; `packages/core/src/languages/framework-registry.ts`, sin cargador de fragmentos; `skills/understand/frameworks/*.md` y `skills/understand/languages/*.md`, recursos sin referencias de carga desde Skills o agentes; `skills/understand/SKILL.md`, sin referencia a esos directorios; `docs/engineering/specs/UA-ARC-006_Arquitectura_Analisis_Multilenguaje.md`, secciones 5 y 6. No se ejecutaron pruebas durante esta auditoría.
 
-### 175. Los generadores de diff pierden rutas de origen y nombres citados al usar git diff --name-only
+### 175. Los generadores de diff pierden rutas de origen y nombres citados al usar git diff --name-only [PENDIENTE]
 
 **Archivos:** `packages/mcp/lib/changed-files.mjs`, función `gitPaths()`; `scripts/generation/publish-graph.mjs`, cálculo de `changedFiles`; `skills/understand-diff/SKILL.md`, paso 2; consumidores: `src/diff-analyzer.ts` y Dashboard `diff-overlay.json`.
 
@@ -4098,7 +4098,7 @@ Las pruebas de `changed-files.test.mjs` cubren modificaciones, altas y bajas, pe
 3. Añadir pruebas de integración para renombrado puro, renombrado con modificación y nombres con tabuladores, comillas y saltos de línea, comprobando `changedFiles`, `changedNodeIds` y `affectedNodeIds`.
 
 **Referencias de implementación:** `packages/mcp/lib/changed-files.mjs`, `git diff --name-only -z --relative`; `src/diff-analyzer.ts`, mapeo exacto de `changedFiles` a `node.filePath`; `scripts/generation/publish-graph.mjs`, `git diff --name-only` sin `-z`, `split(/\r?\n/)` y construcción de `changedNodeIds`; `packages/mcp/tests/changed-files.test.mjs` y `scripts/generation/generation-pipeline.test.mjs`, ausencia de casos de rename/nombres citados; [documentación oficial de git diff](https://git-scm.com/docs/git-diff). No se ejecutaron pruebas durante esta auditoría.
-### 176. La persistencia acepta directorios UA enlazados fuera del proyecto y lee/escribe datos externos
+### 176. La persistencia acepta directorios UA enlazados fuera del proyecto y lee/escribe datos externos [PENDIENTE]
 
 **Archivos:** `packages/core/src/persistence/index.ts`, funciones `resolveUaDirName()`, `resolveUaDir()` y `ensureDir()`; `packages/core/src/generations/index.ts`, funciones `loadLatestGeneration()` y `loadGeneration()`; resolutores equivalentes de hooks, Figma y parsers Python.
 
@@ -4119,7 +4119,7 @@ Este problema no queda cubierto por la comprobación de symlinks del escáner: a
 
 **Referencias de implementación:** `packages/core/src/persistence/index.ts`, `resolveUaDirName()`, `resolveUaDir()`, `ensureDir()`, `loadGraph()` y `saveGraph()`; `packages/core/src/generations/index.ts`, `generationsPath()`, `loadLatestGeneration()` y `loadGeneration()`; `hooks/post-tool-use-auto-update.mjs`, `findDataDir()`; `hooks/session-start-stale-check.mjs`, `UA_DIR`; `skills/understand-figma/figma-scan.mjs`/`figma-merge.mjs`, `uaDir()`; `skills/understand-domain/extract-domain-context.py` y `skills/understand-knowledge/parse-knowledge-base.py`, `resolve_ua_dir()`; pruebas de persistencia y generaciones sin fixtures de enlaces simbólicos. No se ejecutaron pruebas durante esta auditoría.
 
-### 177. buildCleanSvg busca los extremos de cada arista recorriendo linealmente todos los nodos
+### 177. buildCleanSvg busca los extremos de cada arista recorriendo linealmente todos los nodos [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/ExportMenu.tsx`, función `buildCleanSvg()`.
 
@@ -4139,7 +4139,7 @@ Las pruebas de Dashboard incluyen cobertura de la exportación JSON y de tipos d
 
 **Referencias de implementación:** `packages/dashboard/src/components/ExportMenu.tsx`, `buildCleanSvg()`, `edges.forEach()` y las dos llamadas `nodes.find()` para `edge.source` y `edge.target`; `packages/dashboard/src/__tests__/allNodeTypes.test.ts`, cobertura de exportación JSON sin benchmark SVG/PNG. No se ejecutaron pruebas ni benchmarks durante esta auditoría.
 
-### 178. El Dashboard aplica diff-overlay sin verificar que corresponda al commit del grafo cargado
+### 178. El Dashboard aplica diff-overlay sin verificar que corresponda al commit del grafo cargado [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/App.tsx`, efecto de carga de `diff-overlay.json`; `scripts/generation/publish-graph.mjs`, escritura del overlay con `commitSha`; `skills/understand/finalize-incremental.mjs`, publicación del grafo incremental.
 
@@ -4159,7 +4159,7 @@ Las pruebas `vite-generations.test.ts` cubren las rutas de historial y comparaci
 
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, `dataUrl("diff-overlay.json", ...)`, efecto de carga y `setDiffOverlay()` sin validación de `commitSha`; `packages/dashboard/src/store.ts`, `setDiffOverlay()` activa `diffMode: true`; `packages/dashboard/vite.config.ts`, endpoint local `/diff-overlay.json`; `scripts/generation/publish-graph.mjs`, `commitSha: manifest.commitSha` y escritura de `diff-overlay.json`; `skills/understand/finalize-incremental.mjs`, actualización de `knowledge-graph.json` sin invalidación del sidecar; `packages/dashboard/src/__tests__/vite-generations.test.ts`, pruebas de endpoints sin cobertura de correspondencia commit/overlay. No se ejecutaron pruebas durante esta auditoría.
 
-### 179. El parser de conocimiento ignora encabezados Markdown del estilo setext
+### 179. El parser de conocimiento ignora encabezados Markdown del estilo setext [PENDIENTE]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, funciones `extract_headings()` y `parse_index()`.
 
@@ -4180,7 +4180,7 @@ Las pruebas de `test_parse_knowledge_base.py` cubren encabezados ATX simples (`#
 
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, `HEADING_RE`, `extract_headings()` y reconocimiento de categoría `line.startswith("## ")` en `parse_index()`; `tests/skill/knowledge/test_parse_knowledge_base.py`, cobertura ATX sin casos setext. No se ejecutaron pruebas durante esta auditoría.
 
-### 180. La canalización de análisis lee archivos fuente sin límite de tamaño
+### 180. La canalización de análisis lee archivos fuente sin límite de tamaño [PENDIENTE]
 
 **Archivos:** `scripts/generation/generate-graph.mjs`, bucle de análisis; `packages/core/src/plugins/tree-sitter-plugin.ts`, `analyzeFile()`; `scripts/generation/audit-imports.mjs`; Skills `scan-project.mjs`, `prepare-incremental.mjs`, `compute-batches.mjs`, `extract-structure.mjs` y `extract-domain-context.py`.
 
@@ -4202,7 +4202,7 @@ No se identificó un límite configurable de tamaño por archivo ni de memoria a
 
 **Referencias de implementación:** `scripts/generation/generate-graph.mjs`, `readFileSync(file.absolute, "utf8")`; `packages/core/src/plugins/tree-sitter-plugin.ts`, `analyzeFile()`/`parser.parse(content)`; `scripts/generation/audit-imports.mjs`, lectura completa; `skills/understand/scan-project.mjs`, `readAndCountLines()`; `skills/understand/prepare-incremental.mjs`, lectura para fingerprint; `skills/understand/compute-batches.mjs`, `IO_PARALLELISM = 64` y `readFile()` concurrente; `skills/understand/extract-structure.mjs`, lectura completa por archivo. No se ejecutaron pruebas durante esta auditoría.
 
-### 181. architecture-analyzer exige tres capas incluso cuando no hay suficientes archivos
+### 181. architecture-analyzer exige tres capas incluso cuando no hay suficientes archivos [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/agents/architecture-analyzer.md`, secciones «Selección y asignación» y «Restricciones críticas».
 
@@ -4221,7 +4221,7 @@ El escáner admite proyectos con cualquier cantidad de archivos y el agente no d
 **Referencias de implementación:** `agents/architecture-analyzer.md`, reglas «Selecciona de 3 a 10 capas», «Para proyectos de menos de 10 archivos bastan 3», `nodeIds` no vacío y asignación exactamente una vez; `agents/project-scanner.md`, salida `totalFiles`/ `files` sin mínimo de archivos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 182. tour-builder exige cinco pasos incluso cuando el grafo tiene menos de cinco nodos
+### 182. tour-builder exige cinco pasos incluso cuando el grafo tiene menos de cinco nodos [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/agents/tour-builder.md`, secciones «Formato de salida» y «Restricciones críticas».
 
@@ -4240,7 +4240,7 @@ El contrato de entrada no garantiza un mínimo de cinco nodos. Los grafos pueden
 **Referencias de implementación:** `agents/tour-builder.md`, rango obligatorio de 5–15 pasos, `nodeIds` de 1–5 IDs existentes y prohibición de IDs ausentes; el propio agente recibe `nodes` sin declarar un mínimo de cinco. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 183. domain-analyzer redondea el orden de los pasos a una precisión insuficiente
+### 183. domain-analyzer redondea el orden de los pasos a una precisión insuficiente [PENDIENTE]
 
 **Archivo:** `agents/domain-analyzer.md`, regla 1 de las aristas `flow_step`.
 
@@ -4261,7 +4261,7 @@ Las pruebas de `domain-types.test.ts` validan el tipo `flow_step` y el rango de 
 **Referencias de implementación:** `agents/domain-analyzer.md`, regla de cálculo `i / N` con redondeo a una cifra decimal y ausencia de límite máximo; `packages/core/src/schema.ts`, `GraphEdgeSchema.weight` sólo valida [0, 1] y no unicidad/orden; `packages/core/src/__tests__/domain-types.test.ts`, cobertura de un solo edge `flow_step`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 184. code-lesson-writer exige dos secciones incluso para archivos vacíos o de una sola línea
+### 184. code-lesson-writer exige dos secciones incluso para archivos vacíos o de una sola línea [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/agents/code-lesson-writer.md`, sección «Lecciones detalladas».
 
@@ -4280,7 +4280,7 @@ La Skill `understand` selecciona archivos de código relevantes para el tour, pe
 **Referencias de implementación:** `agents/code-lesson-writer.md`, requisito de 2–10 secciones, rangos reales y no solapados; `skills/understand/SKILL.md`, selección de archivos de código relevantes para el tour sin restricción de longitud mínima. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 185. parseTourGenerationResponse conserva pasos cuyo nodeIds queda vacío tras filtrar tipos inválidos
+### 185. parseTourGenerationResponse conserva pasos cuyo nodeIds queda vacío tras filtrar tipos inválidos [PENDIENTE]
 
 **Archivo:** `packages/core/src/analyzer/tour-generator.ts`, función `parseTourGenerationResponse()`.
 
@@ -4302,7 +4302,7 @@ Las pruebas de `tour-generator.test.ts` comprueban campos ausentes y arrays vál
 
 
 
-### 186. extract-domain-context trunca el contexto del proyecto sin informar la cobertura perdida
+### 186. extract-domain-context trunca el contexto del proyecto sin informar la cobertura perdida [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, constantes de límites, funciones `scan_file_tree()`, `detect_entry_points()`, `extract_file_signatures()` y `_truncate_to_fit()`.
 
@@ -4322,7 +4322,7 @@ El campo `fileCount` representa solo los archivos retenidos. El agente `domain-a
 **Referencias de implementación:** `extract-domain-context.py`, `MAX_FILES_PER_DIR = 50`, `MAX_FILES_TOTAL = 5000`, `MAX_SAMPLED_FILES = 40`, `MAX_ENTRY_POINTS = 200`, `MAX_LINES_PER_FILE = 80`, `MAX_OUTPUT_BYTES = 512 * 1024`, retornos tempranos de `scan_file_tree()`/ `detect_entry_points()`/ `extract_file_signatures()` y recortes de `_truncate_to_fit()`; `skills/understand-domain/SKILL.md`, Fase 2, entrega del contexto al agente sin advertencia de límites. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 187. Las categorías de la wiki pueden colisionar al generar IDs de topic y layer
+### 187. Las categorías de la wiki pueden colisionar al generar IDs de topic y layer [PENDIENTE]
 
 **Archivos:** `skills/understand-knowledge/parse-knowledge-base.py`, construcción de `topic_id`; `skills/understand-knowledge/merge-knowledge-graph.py`, construcción de `cat_slug`, `layer_id` y `topic_id`.
 
@@ -4341,7 +4341,7 @@ El parser añade un nodo topic por encabezado, por lo que la colisión genera ID
 **Referencias de implementación:** `parse-knowledge-base.py`, construcción de `topic_id` a partir de `cat['name'].lower().replace(' ', '-')`; `merge-knowledge-graph.py`, repetición de la misma transformación para `topic_id` y `layer_id`, sin control de colisiones. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 188. El escáner de dominio no desempata nombres que solo difieren por mayúsculas
+### 188. El escáner de dominio no desempata nombres que solo difieren por mayúsculas [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `scan_file_tree()`.
 
@@ -4360,7 +4360,7 @@ El orden no determinista se propaga a `file_tree` y a `extract_file_signatures()
 **Referencias de implementación:** `extract-domain-context.py`, `scan_file_tree()`, clave `(not e.is_dir(), e.name.lower())`; `extract_file_signatures()`, ordenación estable por `priority_score` que conserva el orden recibido en empates. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 189. parseTourGenerationResponse acepta órdenes no enteros, negativos y duplicados
+### 189. parseTourGenerationResponse acepta órdenes no enteros, negativos y duplicados [PENDIENTE]
 
 **Archivos:** `packages/core/src/analyzer/tour-generator.ts`, función `parseTourGenerationResponse()`; `packages/core/src/schema.ts`, `TourStepSchema`; `agents/tour-builder.md`.
 
@@ -4379,7 +4379,7 @@ El finalizador `normalizeTour()` conserva cualquier valor numérico finito y sol
 **Referencias de implementación:** `tour-generator.ts`, comprobación de tipo numérico sin restricciones de entero/positividad/unicidad; `schema.ts`, `TourStepSchema.order: z.number()`; `finalize-incremental.mjs`, `normalizeTour()` conserva órdenes finitos y ordena sin normalizar; `agents/tour-builder.md`, requisito de orden entero secuencial desde 1. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 190. ArchitectureClassifier no detecta el directorio de pruebas convencional `__tests__`
+### 190. ArchitectureClassifier no detecta el directorio de pruebas convencional `__tests__` [PENDIENTE]
 
 **Archivo:** `packages/core/src/analyzer/architecture-classifier.ts`, función `inferTestContext()`; pruebas en `packages/core/src/analyzer/architecture-classifier.test.ts`.
 
@@ -4398,7 +4398,7 @@ Un archivo como `src/__tests__/parser.ts` sin sufijo `.test.` ni `.spec.` no sat
 **Referencias de implementación:** `architecture-classifier.ts`, expresión `isTest` basada en `tests?` sin `__tests__`; `architecture-classifier.test.ts`, casos para directorios `tests/unit`, `tests/int`, `tests/e2e` y sufijos `.test.` sin cobertura de `__tests__`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 191. Los validadores de posiciones de línea aceptan valores no positivos y rangos invertidos
+### 191. Los validadores de posiciones de línea aceptan valores no positivos y rangos invertidos [PENDIENTE]
 
 **Archivos:** `packages/core/src/schema.ts`, `GraphNodeSchema.lineRange`; `skills/understand/extract-structure-result.mjs`, función `isLineRange()` y validadores de estructuras.
 - `marketplace/plugins/understand-anything/tests/skill/understand/test_extract_structure_outcomes.test.mjs`, casos de rangos no positivos y límites invertidos aceptados como válidos.
@@ -4418,7 +4418,7 @@ Por tanto, entradas como `[0, 0]`, `[-2, 4]` o `[20, 10]` superan las validacion
 **Referencias de implementación:** `schema.ts`, `GraphNodeSchema.lineRange: z.tuple([z.number(), z.number()])`; `extract-structure-result.mjs`, `isLineRange()` solo comprueba longitud y enteros finitos y se reutiliza para functions, classes, sections y definitions; `isFiniteInteger()` permite cero y negativos para `imports.lineNumber` y `exports.lineNumber`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 192. normalizeCodeLessons acepta tourOrder cero y negativo
+### 192. normalizeCodeLessons acepta tourOrder cero y negativo [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/utils/codeLessons.ts`, función `normalizeSection()`; contrato en `packages/core/src/types.ts`, `CodeLessonSection`.
 
@@ -4437,7 +4437,7 @@ Una sección con `tourOrder: 0` o `tourOrder: -1` supera la normalización y se 
 **Referencias de implementación:** `packages/dashboard/src/utils/codeLessons.ts`, `normalizeSection()` solo aplica `Number.isInteger()`; `packages/core/src/types.ts`, `CodeLessonSection.tourOrder` enlaza con el `TourStep` del mismo orden; `agents/code-lesson-writer.md`, instrucciones de asociación de secciones con pasos del tour. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 193. normalizeCodeLessons conserva overview y explanation vacíos
+### 193. normalizeCodeLessons conserva overview y explanation vacíos [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/utils/codeLessons.ts`, función `normalizeCodeLessons()` y helper `normalizeSection()`; contrato en `agents/code-lesson-writer.md`.
 
@@ -4456,7 +4456,7 @@ El contrato del agente exige un overview de 2–5 frases y una explicación de 2
 **Referencias de implementación:** `codeLessons.ts`, `normalizeCodeLessons()` valida `typeof overview === "string"`; `normalizeSection()` valida `typeof explanation === "string"` pero no su contenido; `agents/code-lesson-writer.md`, exige overview de 2–5 frases y explanation de 2–6 frases. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 194. Las Skills Figma y Knowledge utilizan comandos POSIX incompatibles con Windows PowerShell
+### 194. Las Skills Figma y Knowledge utilizan comandos POSIX incompatibles con Windows PowerShell [PENDIENTE]
 
 **Archivos:** `skills/understand-figma/SKILL.md`, Fase 4; `skills/understand-knowledge/SKILL.md`, limpieza de archivos intermedios.
 
@@ -4475,7 +4475,7 @@ Ninguna de las dos Skills declara una limitación a macOS/Linux ni ofrece una al
 **Referencias de implementación:** `skills/understand-figma/SKILL.md`, Fase 4, comando `find ... -exec rm -rf`; `skills/understand-knowledge/SKILL.md`, comando `rm -rf "$UA_DIR/intermediate"`; el repositorio distribuye el plugin y ejecuta CI en `windows-latest`, sin declarar estas Skills como exclusivas de sistemas POSIX. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 195. normalizeCodeLessons no detecta secciones con rangos de líneas solapados
+### 195. normalizeCodeLessons no detecta secciones con rangos de líneas solapados [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/utils/codeLessons.ts`, función `normalizeCodeLessons()`; contrato en `agents/code-lesson-writer.md`.
 
@@ -4494,7 +4494,7 @@ El contrato del agente prohíbe explícitamente que las secciones de un archivo 
 **Referencias de implementación:** `codeLessons.ts`, `normalizeSection()` valida cada rango individualmente y `normalizeCodeLessons()` los agrega sin comparar intervalos; `agents/code-lesson-writer.md`, requisito explícito de rangos inclusivos y no solapados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 196. Los parsers LLM aceptan raíces y mapas con formas incompatibles
+### 196. Los parsers LLM aceptan raíces y mapas con formas incompatibles [PENDIENTE]
 
 **Archivo:** `packages/core/src/analyzer/llm-analyzer.ts`, funciones `parseFileAnalysisResponse()` y `parseProjectSummaryResponse()`.
 
@@ -4513,7 +4513,7 @@ Además, `parseFileAnalysisResponse()` valida `functionSummaries` y `classSummar
 **Referencias de implementación:** `llm-analyzer.ts`, `parseFileAnalysisResponse()` no valida la forma de la raíz, acepta arrays para `functionSummaries`/`classSummaries` y no valida sus valores; `parseProjectSummaryResponse()` tampoco valida la forma de la raíz; `packages/core/src/__tests__/llm-analyzer.test.ts`, sin casos para esas formas JSON incompatibles. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 197. LanguageConfigSchema permite conceptos vacíos que se detectan en todos los nodos
+### 197. LanguageConfigSchema permite conceptos vacíos que se detectan en todos los nodos [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/types.ts`, `LanguageConfigSchema`; `packages/core/src/analyzer/language-lesson.ts`, `buildConceptPatterns()` y `detectLanguageConcepts()`.
 
@@ -4532,7 +4532,7 @@ Al construir patrones, `buildConceptPatterns()` utiliza cada concepto como clave
 **Referencias de implementación:** `types.ts`, `LanguageConfigSchema.concepts: z.array(z.string())`; `language-lesson.ts`, `buildConceptPatterns()` y `detectLanguageConcepts()`; `language-registry.ts`, `register()` valida mediante `LanguageConfigSchema`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 198. Los grupos semánticos no-code A–D pueden generar lotes sin límite de tamaño
+### 198. Los grupos semánticos no-code A–D pueden generar lotes sin límite de tamaño [PENDIENTE]
 
 **Archivo:** `skills/understand/compute-batches.mjs`, función `buildNonCodeBatches()`; consumidor: agente `agents/file-analyzer.md`.
 
@@ -4551,7 +4551,7 @@ El agente `file-analyzer` recibe la lista completa de `batchFiles` y su contexto
 **Referencias de implementación:** `compute-batches.mjs`, Grupos A–D en `buildNonCodeBatches()` y flags `mergeable: false`; `MAX_COMMUNITY_SIZE = 35` aplicado únicamente a comunidades Louvain; `MAX_E = 20` aplicado únicamente al Grupo E; `agents/file-analyzer.md`, recepción de `batchFiles` completos y partición posterior por `nodeCount`/`edgeCount`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 199. Group A omite variantes Dockerfile y nombres Compose canónicos al agrupar infraestructura
+### 199. Group A omite variantes Dockerfile y nombres Compose canónicos al agrupar infraestructura [PENDIENTE]
 
 **Archivo:** `skills/understand/compute-batches.mjs`, función `buildNonCodeBatches()`, Group A.
 
@@ -4570,7 +4570,7 @@ Como resultado, el Dockerfile principal queda en el Grupo A, mientras que las va
 **Referencias de implementación:** `skills/understand/scan-project.mjs`, `detectCategory()` clasifica `Dockerfile.*`, `compose.yml` y `compose.yaml` como `infra`; `skills/understand/compute-batches.mjs`, Group A detecta solo el nombre exacto `Dockerfile` y agrupa solo `Dockerfile`, `.dockerignore` y `docker-compose.*`, mientras Group E recoge las variantes y los archivos restantes por directorio. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 200. Group D no reconoce migraciones SQL en subdirectorios de migrations/
+### 200. Group D no reconoce migraciones SQL en subdirectorios de migrations/ [PENDIENTE]
 
 **Archivo:** `skills/understand/compute-batches.mjs`, función `buildNonCodeBatches()`, Group D.
 
@@ -4589,7 +4589,7 @@ Esos archivos terminan en el Grupo E, agrupados por su directorio inmediato y en
 **Referencias de implementación:** `compute-batches.mjs`, Group D, `dirOf(p)` devuelve solo el padre inmediato y la expresión `/(^|\/)migrations?$/` exige que ese padre sea el directorio de migraciones; los archivos no detectados pasan a Group E. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 201. scan-project subcuenta una línea cuando el archivo no termina en LF
+### 201. scan-project subcuenta una línea cuando el archivo no termina en LF [PENDIENTE]
 
 **Archivo:** `skills/understand/scan-project.mjs`, función `readAndCountLines()`.
 
@@ -4608,7 +4608,7 @@ El contrato del escáner expone `sizeLines` como cantidad de líneas del archivo
 **Referencias de implementación:** `scan-project.mjs`, `readAndCountLines()`, bucle que cuenta exclusivamente bytes `0x0a` y retorno de `sizeLines: count`; `agents/project-scanner.md`, contrato de salida que declara `sizeLines` como cantidad de líneas. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 202. Los cambios de package.json no fuerzan la reconstrucción completa del mapa de imports incremental
+### 202. Los cambios de package.json no fuerzan la reconstrucción completa del mapa de imports incremental [PENDIENTE]
 
 **Archivo:** `skills/understand/prepare-incremental.mjs`, función `isImportResolverConfig()` y cálculo de `importResolutionContextChanged`; consumidor: `skills/understand/extract-import-map.mjs`.
 
@@ -4627,7 +4627,7 @@ Cuando cambia un `package.json` existente, el archivo aparece en `currentChanged
 **Referencias de implementación:** `prepare-incremental.mjs`, `isImportResolverConfig()` omite `package.json` y `importResolutionContextChanged` solo fuerza el mapa completo para los nombres enumerados; `extract-import-map.mjs`, resolución de paquetes/workspaces y campos `package.json#exports`/`imports`; hallazgos #145 y #146 documentan la dependencia del resolver respecto de esos campos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 203. resolveGoImport ignora los módulos locales declarados mediante replace en go.mod
+### 203. resolveGoImport ignora los módulos locales declarados mediante replace en go.mod [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, funciones `loadGoModules()` y `resolveGoImport()`.
 
@@ -4646,7 +4646,7 @@ En monorepos Go con módulos locales reemplazados, se pierden las aristas entre 
 **Referencias de implementación:** `extract-import-map.mjs`, `loadGoModules()` solo almacena `moduleName`; `resolveGoImport()` solo resuelve imports con prefijo del módulo más cercano y devuelve vacío para otros módulos, sin consultar `replace`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 204. DockerfileParser interpreta el flag --platform de FROM como nombre de imagen
+### 204. DockerfileParser interpreta el flag --platform de FROM como nombre de imagen [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/dockerfile-parser.ts`, función `extractStages()`.
 
@@ -4665,7 +4665,7 @@ Con una instrucción válida como `FROM --platform=$BUILDPLATFORM node:20 AS bui
 **Referencias de implementación:** `dockerfile-parser.ts`, regex de `extractStages()` que captura el primer token posterior a `FROM` como imagen; `packages/core/src/types.ts`, `ServiceInfo.image/name`; `packages/core/src/__tests__/parsers.test.ts`, casos de Dockerfile sin cobertura de opciones `FROM --platform`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 205. DockerfileParser no reconoce instrucciones válidas con indentación inicial
+### 205. DockerfileParser no reconoce instrucciones válidas con indentación inicial [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/dockerfile-parser.ts`, funciones `extractStages()` y `extractSteps()`.
 
@@ -4684,7 +4684,7 @@ La sintaxis Dockerfile admite espacios iniciales antes de las instrucciones, que
 **Referencias de implementación:** `dockerfile-parser.ts`, patrones anclados a `^` sin `\s*` inicial en `extractStages()` y `extractSteps()`; `packages/core/src/__tests__/parsers.test.ts`, casos de Dockerfile sin cobertura de indentación inicial. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 206. MakefileParser omite todos los destinos salvo el primero en reglas multi-target
+### 206. MakefileParser omite todos los destinos salvo el primero en reglas multi-target [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/makefile-parser.ts`, función `extractTargets()`.
 
@@ -4703,7 +4703,7 @@ El grafo resultante pierde objetivos válidos del Makefile y no refleja que comp
 **Referencias de implementación:** `makefile-parser.ts`, regex `/^([a-zA-Z_.][a-zA-Z0-9_.-]*)(?:\s+.*)?:/` captura solo el primer token; `extractTargets()` agrega un único `StepInfo` por coincidencia. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 207. ProtobufParser omite declaraciones válidas con indentación inicial
+### 207. ProtobufParser omite declaraciones válidas con indentación inicial [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/protobuf-parser.ts`, funciones `extractDefinitions()` y `extractServiceMethods()`.
 
@@ -4722,7 +4722,7 @@ Un archivo válido con declaraciones indentadas, por ejemplo `  message User {`,
 **Referencias de implementación:** `protobuf-parser.ts`, regex de `extractDefinitions()` y `extractServiceMethods()` ancladas a `^` sin espacios opcionales; `packages/core/src/__tests__/parsers.test.ts`, casos Protobuf sin cobertura de indentación inicial. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 208. MarkdownParser no extrae encabezados Setext válidos
+### 208. MarkdownParser no extrae encabezados Setext válidos [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/markdown-parser.ts`, función `extractSections()`.
 
@@ -4741,7 +4741,7 @@ El defecto afecta especialmente a documentación tradicional y README que emplea
 **Referencias de implementación:** `markdown-parser.ts`, `extractSections()`, única regex de encabezados ATX; `packages/core/src/__tests__/parsers.test.ts`, cobertura de encabezados ATX sin casos Setext. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 209. MarkdownParser conserva los marcadores de cierre ATX como parte del título
+### 209. MarkdownParser conserva los marcadores de cierre ATX como parte del título [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/markdown-parser.ts`, función `extractSections()`.
 
@@ -4760,7 +4760,7 @@ Un encabezado válido como `## Architecture ##` queda registrado con el título 
 **Referencias de implementación:** `markdown-parser.ts`, `extractSections()`, captura `(.+)$` utilizada directamente como título; `packages/core/src/__tests__/parsers.test.ts`, pruebas de encabezados sin casos de cierre ATX. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 210. MarkdownParser no reconoce encabezados ATX con la indentación permitida por CommonMark
+### 210. MarkdownParser no reconoce encabezados ATX con la indentación permitida por CommonMark [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/markdown-parser.ts`, función `extractSections()`.
 
@@ -4779,7 +4779,7 @@ El contenido posterior queda asociado al encabezado anterior o fuera de la estru
 **Referencias de implementación:** `markdown-parser.ts`, `extractSections()`, regex `^(#{1,6})\s+(.+)$` sin prefijo de espacios; `packages/core/src/__tests__/parsers.test.ts`, cobertura de encabezados ATX en columna inicial. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 211. SQLParser captura el esquema como nombre de tabla en sentencias cualificadas
+### 211. SQLParser captura el esquema como nombre de tabla en sentencias cualificadas [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/sql-parser.ts`, regex `tableRegex` y `extractDefinitions()`.
 
@@ -4798,7 +4798,7 @@ En el caso de tablas, `extractColumns()` continúa buscando el primer paréntesi
 **Referencias de implementación:** `sql-parser.ts`, `tableRegex`, `viewRegex` e `indexRegex` capturan un único `\w+` sin procesar componentes separados por punto; el comentario de `SQLParser` declara explícitamente que no maneja nombres cualificados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 212. TerraformParser omite bloques HCL con espacios iniciales
+### 212. TerraformParser omite bloques HCL con espacios iniciales [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/terraform-parser.ts`, funciones `extractResources()` y `extractVariablesAndOutputs()`.
 
@@ -4817,7 +4817,7 @@ Un archivo válido con declaraciones como `  resource "aws_s3_bucket" "assets" {
 **Referencias de implementación:** `terraform-parser.ts`, regex de `resourceRegex`, `dataRegex`, `moduleRegex`, `varRegex` y `outputRegex` ancladas a `^` sin whitespace opcional; `packages/core/src/__tests__/parsers.test.ts`, pruebas Terraform sin cobertura de indentación inicial. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 213. GraphQLParser omite definiciones y raíces con indentación inicial
+### 213. GraphQLParser omite definiciones y raíces con indentación inicial [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/graphql-parser.ts`, funciones `extractDefinitions()` y `extractEndpoints()`.
 
@@ -4836,7 +4836,7 @@ Un esquema válido con `  type User {`, `    input CreateUserInput {` o `  type 
 **Referencias de implementación:** `graphql-parser.ts`, regex de `extractDefinitions()` y `extractEndpoints()` ancladas a `^` sin whitespace opcional; `packages/core/src/__tests__/parsers.test.ts`, casos GraphQL sin cobertura de indentación inicial. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 214. GraphQLParser cuenta llaves dentro de comentarios y descripciones como delimitadores de tipo
+### 214. GraphQLParser cuenta llaves dentro de comentarios y descripciones como delimitadores de tipo [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/graphql-parser.ts`, funciones `extractFields()` y `extractEndpoints()`.
 
@@ -4856,7 +4856,7 @@ Un comentario válido como `# } this is not the end` o una descripción block st
 
 
 
-### 215. ProtobufParser extrae métodos RPC mencionados en comentarios como endpoints reales
+### 215. ProtobufParser extrae métodos RPC mencionados en comentarios como endpoints reales [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/protobuf-parser.ts`, función `extractServiceMethods()`.
 
@@ -4875,7 +4875,7 @@ El grafo registra operaciones inexistentes, con rutas `ServiceName.DeprecatedCal
 **Referencias de implementación:** `protobuf-parser.ts`, `extractServiceMethods()`, `rpcRegex` se ejecuta directamente sobre `body` sin filtrar comentarios; `packages/core/src/__tests__/parsers.test.ts`, pruebas RPC sin casos de texto RPC dentro de comentarios. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 216. TerraformParser registra bloques de recursos que aparecen dentro de comentarios multilínea
+### 216. TerraformParser registra bloques de recursos que aparecen dentro de comentarios multilínea [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/terraform-parser.ts`, funciones `extractResources()` y `extractVariablesAndOutputs()`.
 
@@ -4904,7 +4904,7 @@ hace que `resourceRegex` registre `aws_s3_bucket.example` como recurso real. El 
 **Referencias de implementación:** `terraform-parser.ts`, `resourceRegex`, `dataRegex`, `moduleRegex`, `varRegex` y `outputRegex` se ejecutan sobre `content` sin filtrar comentarios; `packages/core/src/__tests__/parsers.test.ts`, pruebas Terraform sin casos de bloques comentados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 217. MakefileParser omite destinos válidos que contienen rutas o patrones
+### 217. MakefileParser omite destinos válidos que contienen rutas o patrones [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/makefile-parser.ts`, expresión `targetRegex`.
 
@@ -4923,7 +4923,7 @@ La omisión reduce el inventario de objetivos de compilación y artefactos, espe
 **Referencias de implementación:** `makefile-parser.ts`, `targetRegex` restringe los caracteres del destino y excluye `/` y `%`; `packages/core/src/__tests__/parsers.test.ts`, bloque `MakefileParser`, sin cobertura de rutas ni reglas de patrón. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 218. GraphBuilder genera prefijos de ID a partir del subtipo y no del NodeType canónico
+### 218. GraphBuilder genera prefijos de ID a partir del subtipo y no del NodeType canónico [PENDIENTE]
 
 **Archivo:** `packages/core/src/analyzer/graph-builder.ts`, función `addNonCodeFileWithAnalysis()` y mapa `KIND_TO_NODE_TYPE`.
 
@@ -4942,7 +4942,7 @@ El resultado contiene nodos cuyo prefijo de ID no corresponde a su `NodeType` de
 **Referencias de implementación:** `graph-builder.ts`, `KIND_TO_NODE_TYPE`, IDs de definiciones generados con `def.kind` y pasos con prefijo `step:` pese a `type: "pipeline"`; `agents/graph-reviewer.md`, sección «Coherencia de tipo e ID (advertencia)»; `scripts/generation/generate-graph.mjs`, valida el grafo pero serializa `graph` sin normalizarlo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 219. Los generadores estructural y Figma crean pasos de tour con más de cinco nodos
+### 219. Los generadores estructural y Figma crean pasos de tour con más de cinco nodos [PENDIENTE]
 
 **Archivo:** `scripts/generation/generate-graph.mjs`, construcción de `graph.tour`.
 
@@ -4961,7 +4961,7 @@ Los recorridos publicados por ambos flujos pueden exceder el tamaño de selecci�
 **Referencias de implementación:** `scripts/generation/generate-graph.mjs`, `graph.tour` utiliza `layer.nodeIds.slice(0, 12)`; `packages/core/src/figma/merge.ts`, pasos de tour utilizan `ds.slice(0, 8)` y `l.nodeIds.slice(0, 8)`; `agents/tour-builder.md` y `agents/knowledge-graph-guide.md`, rango de 1–5 IDs por paso; `packages/core/src/schema.ts`, `TourStepSchema.nodeIds` sin límite máximo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 220. GraphBuilder ignora las secciones recibidas en NonCodeFileAnalysisMeta
+### 220. GraphBuilder ignora las secciones recibidas en NonCodeFileAnalysisMeta [PENDIENTE]
 
 **Archivo:** `packages/core/src/analyzer/graph-builder.ts`, interfaz `NonCodeFileAnalysisMeta` y método `addNonCodeFileWithAnalysis()`.
 
@@ -4979,7 +4979,7 @@ El archivo no-code se conserva como nodo padre, pero no se generan nodos para su
 
 **Referencias de implementación:** `graph-builder.ts`, `NonCodeFileAnalysisMeta.sections` está declarada pero `addNonCodeFileWithAnalysis()` no la consume; `packages/core/src/plugins/parsers/markdown-parser.ts`, `yaml-parser.ts` y `toml-parser.ts`, generan `analysis.sections`; `packages/core/src/analyzer/graph-builder.test.ts`, sin cobertura de secciones no-code. No se ejecutaron pruebas durante esta auditoría.
 
-### 221. Los generadores estructural y LLM pueden producir IDs de capa duplicados por colisiones de normalización
+### 221. Los generadores estructural y LLM pueden producir IDs de capa duplicados por colisiones de normalización [PENDIENTE]
 
 **Archivos:** `scripts/generation/generate-graph.mjs`, función `slug()`; `packages/core/src/analyzer/layer-detector.ts`, `toLayerId()` y `applyLLMLayers()`; `packages/core/src/analyzer/llm-analyzer.ts`, `parseProjectSummaryResponse()`.
 
@@ -5000,7 +5000,7 @@ El mismo defecto aparece en la asignación de capas del LLM. `applyLLMLayers()` 
 **Referencias de implementación:** `generate-graph.mjs`, `slug()` y el mapeo de `grouped.entries()` a `id: layer:${slug(name)}`; `packages/core/src/schema.ts`, `LayerSchema.id` no impone unicidad; `generate-graph.mjs`, valida el grafo sin comprobar IDs de capa duplicados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 222. SQLParser no reconoce sentencias PostgreSQL CREATE MATERIALIZED VIEW
+### 222. SQLParser no reconoce sentencias PostgreSQL CREATE MATERIALIZED VIEW [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/sql-parser.ts`, regex `viewRegex`.
 
@@ -5019,7 +5019,7 @@ En proyectos que utilizan vistas materializadas para consultas agregadas, report
 **Referencias de implementación:** `sql-parser.ts`, `viewRegex` solo admite `CREATE [OR REPLACE] VIEW`; `SQLParser.analyzeFile()` no dispone de otra rama para `MATERIALIZED VIEW`; `packages/core/src/__tests__/parsers.test.ts`, sin casos de vistas materializadas. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 223. JSONConfigParser no elimina el BOM UTF-8 antes de parsear archivos JSON/JSONC
+### 223. JSONConfigParser no elimina el BOM UTF-8 antes de parsear archivos JSON/JSONC [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/json-parser.ts`, función `stripJsoncSyntax()` y `JSONConfigParser.extractSections()`.
 
@@ -5038,7 +5038,7 @@ Los archivos JSON con BOM aparecen con frecuencia en herramientas y editores de 
 **Referencias de implementación:** `json-parser.ts`, `stripJsoncSyntax()` no contempla `U+FEFF`; `extractSections()` captura el error de `JSON.parse()` y devuelve `[]`; `packages/core/src/__tests__/parsers.test.ts`, casos JSON/JSONC sin cobertura de BOM UTF-8. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 224. MarkdownParser omite el primer encabezado cuando el archivo comienza con BOM UTF-8
+### 224. MarkdownParser omite el primer encabezado cuando el archivo comienza con BOM UTF-8 [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/markdown-parser.ts`, función `extractSections()`.
 
@@ -5057,7 +5057,7 @@ En documentos que contienen únicamente un encabezado principal, el resultado es
 **Referencias de implementación:** `markdown-parser.ts`, `extractSections()`, regex ATX aplicada directamente a la primera línea sin retirar `U+FEFF`; `packages/core/src/__tests__/parsers.test.ts`, casos Markdown sin cobertura de BOM. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 225. El escaneo Figma solicita todas las miniaturas en una única petición sin lotes
+### 225. El escaneo Figma solicita todas las miniaturas en una única petición sin lotes [PENDIENTE]
 
 **Archivos:** `packages/core/src/figma/source/api-source.ts`, método `renderImages()`; `skills/understand-figma/figma-scan.mjs`, escaneo inicial y ruta `UP_TO_DATE`.
 
@@ -5076,7 +5076,7 @@ Si el archivo Figma contiene muchas pantallas, la URL y la carga de renderizado 
 **Referencias de implementación:** `figma-scan.mjs`, ambas rutas llaman una sola vez a `renderImages(screens.map(...))` y silencian el error; `api-source.ts`, `renderImages()` serializa todos los IDs en una única URL sin partición ni límite. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 226. El mensaje de configuración de FIGMA_TOKEN solo ofrece sintaxis POSIX
+### 226. El mensaje de configuración de FIGMA_TOKEN solo ofrece sintaxis POSIX [PENDIENTE]
 
 **Archivo:** `packages/core/src/figma/source/api-source.ts`, constructor de `FigmaApiSource`.
 
@@ -5095,7 +5095,7 @@ El plugin declara compatibilidad multiplataforma y su flujo Figma requiere que l
 **Referencias de implementación:** `packages/core/src/figma/source/api-source.ts`, mensaje de error de `FigmaApiSource` contiene únicamente `export FIGMA_TOKEN=<token>`; `skills/understand-figma/SKILL.md`, requisito de variable de entorno sin instrucciones específicas de PowerShell; CI y distribución del plugin contemplan Windows. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 227. La Skill Figma no documenta el scope de lectura requerido por la API
+### 227. La Skill Figma no documenta el scope de lectura requerido por la API [PENDIENTE]
 
 **Archivos:** `skills/understand-figma/SKILL.md`, requisitos previos; `packages/core/src/figma/source/api-source.ts`, llamadas `fetchDocument()`, `fetchStyles()` y `renderImages()`.
 
@@ -5114,7 +5114,7 @@ La documentación incompleta hace que un token aparentemente válido sea insufic
 **Referencias de implementación:** `skills/understand-figma/SKILL.md`, requisito de token personal sin scopes; `api-source.ts`, llamadas a `/files/:key`, `/files/:key/styles` y `/images/:key`; [documentación oficial de endpoints Figma](https://developers.figma.com/docs/rest-api/file-endpoints/), que identifica `file_content:read` como scope requerido para GET file y GET image. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 228. isStale interpreta los errores de Git como un grafo actualizado
+### 228. isStale interpreta los errores de Git como un grafo actualizado [PENDIENTE]
 
 **Archivo:** `packages/core/src/staleness.ts`, funciones `getChangedFiles()` e `isStale()`.
 
@@ -5133,7 +5133,7 @@ El mismo módulo ya incorpora `getGraphFreshness()`, que representa explícitame
 **Referencias de implementación:** `staleness.ts`, `getChangedFiles()` retorna `[]` en el `catch` y `isStale()` deriva `stale` exclusivamente de `changedFiles.length`; `packages/core/src/__tests__/staleness.test.ts`, sin cobertura de errores de Git para `isStale()`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 229. Los fingerprints omiten callGraph y clasifican cambios de llamadas como cosméticos
+### 229. Los fingerprints omiten callGraph y clasifican cambios de llamadas como cosméticos [PENDIENTE]
 
 **Archivos:** `packages/core/src/fingerprint.ts`, `extractFileFingerprint()` y `compareFingerprints()`; `skills/understand/build-fingerprints.mjs`; consumidor: `skills/understand/prepare-incremental.mjs`.
 
@@ -5152,7 +5152,7 @@ Si cambia una llamada dentro de una función —por ejemplo, `validateOrder()` p
 **Referencias de implementación:** `fingerprint.ts`, `FileFingerprint` no contiene callGraph y `compareFingerprints()` no compara llamadas; `build-fingerprints.mjs`, genera fingerprints desde `registry.analyzeFile()`; `extract-structure-result.mjs`, extrae y conserva `callGraph` por separado; `prepare-incremental.mjs`, reanaliza únicamente los archivos estructurales y omite los cosméticos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 230. file-analyzer divide los lotes por cantidad de archivos y no garantiza los límites de tamaño de cada parte
+### 230. file-analyzer divide los lotes por cantidad de archivos y no garantiza los límites de tamaño de cada parte [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/agents/file-analyzer.md`, sección «Escritura de resultados: uno o varios archivos».
 
@@ -5174,7 +5174,7 @@ Escenario: un lote contiene un archivo generado o un módulo muy grande con más
 **Referencias de implementación:** `agents/file-analyzer.md`, fórmula `ceil(max(nodeCount / 60, edgeCount / 120))`, división por archivos alfabéticos en partes secuenciales de tamaño `ceil(N / parts)` y asignación completa de los nodos por `filePath`; la validación posterior comprueba referencias resolubles, pero el contrato no define cómo garantizar ni recuperar los límites de tamaño. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 231. pathInside rechaza rutas internas cuyo primer segmento comienza con dos puntos
+### 231. pathInside rechaza rutas internas cuyo primer segmento comienza con dos puntos [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `pathInside()`.
 
@@ -5199,7 +5199,7 @@ Esta función participa en la resolución de imports TypeScript y de paquetes wo
 **Referencias de implementación:** `scripts/generation/import-audit-utils.mjs`, `pathInside(root, path)`; llamadas desde `resolveTypeScriptImport()`, `resolveWorkspaceExport()`, `resolveGeneratedWorkspaceTarget()` y `resolvePythonImport()`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 232. build-fingerprints ignora los gaps de cobertura de declaraciones y marca cambios no representados como cosméticos
+### 232. build-fingerprints ignora los gaps de cobertura de declaraciones y marca cambios no representados como cosméticos [PENDIENTE]
 
 **Archivos:** `skills/understand/build-fingerprints.mjs`; `packages/core/src/fingerprint.ts`, `buildFingerprintStore()` y `compareFingerprints()`; `packages/core/src/plugins/symbol-evidence.ts` y `symbol-coverage.ts`.
 
@@ -5220,7 +5220,7 @@ Este problema es distinto de la omisión de `callGraph` documentada en el hallaz
 **Referencias de implementación:** `build-fingerprints.mjs`, usa `registry.analyzeFile()` sin evidencia de cobertura; `symbol-coverage.ts`, `OPAQUE_DECLARATIONS` y `COVERAGE_LANGUAGES`; `symbol-evidence.ts`, genera `coverage.gaps`; `fingerprint.ts`, `FileFingerprint` y `compareFingerprints()` no conservan ni evalúan esos gaps. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 233. La plantilla de generación remota no restaura el puntero anterior ni publica el diff overlay
+### 233. La plantilla de generación remota no restaura el puntero anterior ni publica el diff overlay [PENDIENTE]
 
 **Archivo:** `docs/engineering/templates/UA-graph-generation.yml`, pasos «Restore previous generations into the source workspace» y «Commit graph history to the dedicated storage branch».
 
@@ -5243,7 +5243,7 @@ El workflow canónico `.github/workflows/ua-graph-generation.yml` sí restaura `
 
 **Referencias de implementación:** `docs/engineering/templates/UA-graph-generation.yml`, restauración que copia únicamente `generations/` y publicación que copia únicamente `generations/` y `latest.json`; `.github/workflows/ua-graph-generation.yml`, pasos equivalentes que sí restauran `latest.json` y copian `diff-overlay.json`; `scripts/generation/publish-graph.mjs`, uso de `loadLatestGeneration()` para construir el diff y escritura del overlay. No se ejecutaron pruebas durante esta auditoría.
 
-### 234. collectWorkspacePackages ignora los patrones de workspace fuera de packages/ y los subdirectorios anidados
+### 234. collectWorkspacePackages ignora los patrones de workspace fuera de packages/ y los subdirectorios anidados [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `collectWorkspacePackages()`.
 
@@ -5262,7 +5262,7 @@ En un monorepo válido cuyo `pnpm-workspace.yaml` declare, por ejemplo, `apps/*`
 **Referencias de implementación:** `import-audit-utils.mjs`, `collectWorkspacePackages()` comprueba `pnpm-workspace.yaml` pero recorre únicamente `join(parentDir, "packages")` y sus directorios inmediatos; `resolveWorkspaceExport()` depende de ese mapa para resolver nombres de paquetes workspace. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 235. resolveWorkspaceExport prioriza el destino types sobre el destino de ejecución
+### 235. resolveWorkspaceExport prioriza el destino types sobre el destino de ejecución [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, funciones `selectExportTarget()` y `resolveWorkspaceExport()`.
 
@@ -5281,7 +5281,7 @@ En un paquete workspace que declara destinos separados, por ejemplo `types: "./t
 **Referencias de implementación:** `import-audit-utils.mjs`, `selectExportTarget()` ordena `types` antes de `import`; `resolveWorkspaceExport()` selecciona un solo target y devuelve `workspace_package_unresolved` si no encuentra candidatos; `sourceCandidatesForTarget()` solo mapea de forma especial rutas cuyo primer segmento es `dist`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 236. El resolver TypeScript clasifica como imports internos no resueltos recursos estáticos no incluidos en su allowlist
+### 236. El resolver TypeScript clasifica como imports internos no resueltos recursos estáticos no incluidos en su allowlist [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `resolveTypeScriptImport()`, detección de `nonCodeResource`.
 
@@ -5300,7 +5300,7 @@ Cuando el archivo existe en el proyecto pero no forma parte del inventario de c�
 **Referencias de implementación:** `import-audit-utils.mjs`, regex de `nonCodeResource` limitada a CSS/SCSS/SASS/LESS/SVG/PNG/JPG/JPEG/GIF/WebP; `resolveTypeScriptImport()`, fallback a `internalUnresolved` cuando el recurso no está en `fileSet`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 237. project-scanner omite la opción que excluye los artefactos persistentes de Understand Anything
+### 237. project-scanner omite la opción que excluye los artefactos persistentes de Understand Anything [PENDIENTE]
 
 **Archivos:** `agents/project-scanner.md`, invocación de `skills/understand/scan-project.mjs`; `packages/core/src/ignore-filter.ts`, patrones predeterminados.
 
@@ -5318,7 +5318,7 @@ En repositorios no Git, o repositorios donde las carpetas de datos no estén ign
 
 **Referencias de implementación:** `agents/project-scanner.md`, bloque de ejecución de `scan-project.mjs` sin `--exclude-analysis-data`; `skills/understand/scan-project.mjs`, filtrado condicional de ambos directorios sólo cuando se activa la opción; `packages/core/src/ignore-filter.ts`, `DEFAULT_IGNORE_PATTERNS` sin exclusión de esas carpetas. No se ejecutaron pruebas durante esta auditoría.
 
-### 238. resolveRustImport calcula incorrectamente self/super para módulos declarados como archivos .rs
+### 238. resolveRustImport calcula incorrectamente self/super para módulos declarados como archivos .rs [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, funciones `resolveRustImport()`, `findRustCrateSrc()` y `probeRustModule()`.
 
@@ -5337,7 +5337,7 @@ En una estructura habitual `src/lib.rs` → `src/foo.rs` → `src/foo/bar.rs`, u
 **Referencias de implementación:** `extract-import-map.mjs`, `resolveRustImport()` usa `importerDir` directamente para `self` y lo asciende una vez para `super`; `probeRustModule()` solo prueba `<base>.rs` y `<base>/mod.rs`; `findRustCrateSrc()` determina la raíz del crate pero no la ruta lógica del módulo importador. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 239. El linker de pruebas C# no elimina el punto de los sufijos .Test/.Tests
+### 239. El linker de pruebas C# no elimina el punto de los sufijos .Test/.Tests [PENDIENTE]
 
 **Archivo:** `skills/understand/merge-batch-graphs.py`, función `production_candidates()`, rama C#.
 
@@ -5355,7 +5355,7 @@ Para `Foo.Tests.cs`, `stem` es `Foo.Tests`; al retirar `Tests`, `base_stem` qued
 
 **Referencias de implementación:** `merge-batch-graphs.py`, `_TEST_NAME_PATTERNS[".cs"]` y rama `elif ext == ".cs"` de `production_candidates()`; la rama genera `f"{base_stem}.cs"` después de retirar `Test(s)` sin normalizar el separador. No se ejecutaron pruebas durante esta auditoría.
 
-### 240. El resolver Rust ignora atributos #[path] en declaraciones mod
+### 240. El resolver Rust ignora atributos #[path] en declaraciones mod [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, funciones `extractRustModSources()` y `resolveRustImport()`.
 
@@ -5374,7 +5374,7 @@ Una declaración válida como `#[path = "platform/linux.rs"] mod platform;` no s
 **Referencias de implementación:** `extract-import-map.mjs`, `extractRustModSources()` solo captura `mod <name>;` y sintetiza `self::<name>`; `probeRustModule()` prueba exclusivamente `<base>.rs` y `<base>/mod.rs`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 241. findRustCrateSrc no reconoce las raíces de binarios, ejemplos y pruebas Cargo
+### 241. findRustCrateSrc no reconoce las raíces de binarios, ejemplos y pruebas Cargo [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, función `findRustCrateSrc()` y rama `head === "crate"` de `resolveRustImport()`.
 
@@ -5393,7 +5393,7 @@ En un paquete válido que solo declara `src/bin/worker.rs`, `findRustCrateSrc()`
 **Referencias de implementación:** `extract-import-map.mjs`, `findRustCrateSrc()` solo prueba `src/lib.rs` y `src/main.rs`; `resolveRustImport()` devuelve vacío cuando no encuentra esas rutas y usa la misma raíz para cualquier archivo del paquete. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 242. El índice Swift mezcla targets homónimos de Package.swift distintos
+### 242. El índice Swift mezcla targets homónimos de Package.swift distintos [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, funciones `loadSwiftPackageTargets()`, `buildSwiftModuleIndex()` y `resolveSwiftImport()`.
 
@@ -5412,7 +5412,7 @@ En un monorepo con dos paquetes que declaran un target `Core`, un `import Core` 
 **Referencias de implementación:** `extract-import-map.mjs`, `loadSwiftPackageTargets()` agrega rutas de todos los `Package.swift` bajo `targets.get(target.name)`; `buildSwiftModuleIndex()` combina todas las rutas por nombre; `resolveSwiftImport()` devuelve el conjunto global sin filtrar por paquete. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 243. El resolver Java no elimina el miembro final de los imports estáticos
+### 243. El resolver Java no elimina el miembro final de los imports estáticos [PENDIENTE]
 
 **Archivos:** `packages/core/src/plugins/extractors/java-extractor.ts`, función `extractImport()`; `skills/understand/extract-import-map.mjs`, función `resolveJavaImport()`.
 
@@ -5433,7 +5433,7 @@ Las pruebas del extractor cubren imports ordinarios y wildcard, pero no declarac
 **Referencias de implementación:** `java-extractor.ts`, `extractImport()` obtiene `fullPath` de `scoped_identifier` y solo distingue wildcard mediante `asterisk`; `extract-import-map.mjs`, `resolveJavaImport()` pasa `rawImport` completo a `resolveDottedFqn(rawImport, '.java', ctx.javaIndex)`; `java-extractor.test.ts`, cobertura de imports regulares y wildcard sin casos `static`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 244. El resolver C# trata los namespaces como nombres de archivo exactos
+### 244. El resolver C# trata los namespaces como nombres de archivo exactos [PENDIENTE]
 
 **Archivos:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, función `extractUsing()`; `skills/understand/extract-import-map.mjs`, función `resolveCSharpImport()`.
 
@@ -5452,7 +5452,7 @@ En la organización habitual de C#, un namespace contiene varios tipos distribui
 **Referencias de implementación:** `csharp-extractor.ts`, `extractUsing()` conserva el namespace completo como `source`; `extract-import-map.mjs`, `resolveCSharpImport()` lo transforma en una ruta exacta mediante `resolveDottedFqn(..., '.cs', ctx.csIndex)`; el índice `csIndex` se construye a partir de rutas de archivo y no de declaraciones `namespace`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 245. Los resolvers Java y Kotlin descartan los imports wildcard de paquetes
+### 245. Los resolvers Java y Kotlin descartan los imports wildcard de paquetes [PENDIENTE]
 
 **Archivos:** `packages/core/src/plugins/extractors/java-extractor.ts`, función `extractImport()`; `skills/understand/extract-import-map.mjs`, funciones `resolveJavaImport()`, `resolveKotlinImport()` y `resolveDottedFqn()`.
 
@@ -5470,7 +5470,7 @@ Un paquete Java/Kotlin normalmente contiene múltiples archivos de tipos y no un
 
 **Referencias de implementación:** `java-extractor.ts`, `extractImport()` emite `specifiers: ["*"]` para imports Java wildcard; `extract-import-map.mjs`, dispatcher `resolveImport()` llama `resolveJavaImport(src, file, ctx)` sin specifiers; `KOTLIN_IMPORT_RE` captura el sufijo `.*`; `resolveJavaImport()` y `resolveKotlinImport()` llaman a `resolveDottedFqn()`, que elimina el comodín y busca una ruta exacta terminada en `.java` o `.kt`. Las pruebas Java/Kotlin cubren la extracción, pero no la expansión de paquetes wildcard. No se ejecutaron pruebas durante esta auditoría.
 
-### 246. El resolver Kotlin asume que cada declaración importada tiene un archivo con el mismo nombre
+### 246. El resolver Kotlin asume que cada declaración importada tiene un archivo con el mismo nombre [PENDIENTE]
 
 **Archivos:** `skills/understand/extract-import-map.mjs`, funciones `extractKotlinSources()` y `resolveKotlinImport()`.
 
@@ -5489,7 +5489,7 @@ Kotlin permite importar funciones y propiedades de nivel superior declaradas en 
 **Referencias de implementación:** `extract-import-map.mjs`, `extractKotlinSources()` captura el FQN textual y `resolveKotlinImport()` lo entrega sin interpretación a `resolveDottedFqn()`; `resolveDottedFqn()` construye una ruta exacta con el último segmento como basename; la suite Kotlin no cubre declaraciones top-level agrupadas bajo un nombre de archivo diferente. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 247. El resolver Go no incorpora los módulos locales declarados en go.work
+### 247. El resolver Go no incorpora los módulos locales declarados en go.work [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, funciones `loadGoModules()` y `resolveGoImport()`.
 
@@ -5510,7 +5510,7 @@ Go permite declarar workspaces multi-módulo en `go.work` mediante directivas `u
 **Referencias de implementación:** `extract-import-map.mjs`, `loadGoModules()` solo carga `go.mod`; `resolveGoImport()` exige que el import comience por el module path del `go.mod` ancestro y descarta cualquier otro prefijo; no hay lectura de `go.work`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 248. El resolver PHP ignora las asignaciones PSR-4 de autoload-dev
+### 248. El resolver PHP ignora las asignaciones PSR-4 de autoload-dev [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, funciones `parseComposerAutoloadText()` y `resolvePhpImport()`.
 
@@ -5528,7 +5528,7 @@ El escáner incluye archivos de pruebas PHP en el inventario y el resolver inten
 
 **Referencias de implementación:** `extract-import-map.mjs`, `parseComposerAutoloadText()` accede únicamente a `parsed?.autoload?.['psr-4']`; `loadPhpAutoloads()` almacena ese mapa; `resolvePhpImport()` consulta el mapa del `composer.json` ancestro sin una entrada alternativa de desarrollo. No se ejecutaron pruebas durante esta auditoría.
 
-### 249. resolveRustImport clasifica las dependencias Cargo locales como crates externos
+### 249. resolveRustImport clasifica las dependencias Cargo locales como crates externos [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, función `resolveRustImport()` y contexto de resolución Cargo.
 
@@ -5547,7 +5547,7 @@ En un workspace Cargo con crates locales, por ejemplo `apps/api` que depende de 
 **Referencias de implementación:** `extract-import-map.mjs`, `resolveRustImport()` devuelve vacío para cualquier primer segmento distinto de `crate`, `super` o `self`; `resolveImport()` envía los imports Rust a esa función; no existe un índice Cargo de dependencias locales. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 250. resolveDottedFqn no resuelve imports de tipos anidados Java/Kotlin declarados en otro archivo
+### 250. resolveDottedFqn no resuelve imports de tipos anidados Java/Kotlin declarados en otro archivo [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, funciones `resolveJavaImport()`, `resolveKotlinImport()` y `resolveDottedFqn()`.
 
@@ -5566,7 +5566,7 @@ En esos escenarios, `resolveDottedFqn()` busca `com/example/Outer/Inner.java` o 
 **Referencias de implementación:** `extract-import-map.mjs`, `resolveJavaImport()` y `resolveKotlinImport()` delegan en `resolveDottedFqn()`; esta función reemplaza todos los puntos por separadores de ruta y busca un único sufijo `.java`/`.kt`, sin consultar declaraciones de tipos anidados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 251. La fusión de conocimiento deduplica entidades homónimas sin considerar su identidad semántica
+### 251. La fusión de conocimiento deduplica entidades homónimas sin considerar su identidad semántica [PENDIENTE]
 
 **Archivo:** `skills/understand-knowledge/merge-knowledge-graph.py`, funciones `normalize_entity_name()` y `merge()`.
 
@@ -5585,7 +5585,7 @@ Los nombres homónimos no garantizan identidad. Por ejemplo, una wiki puede cont
 **Referencias de implementación:** `merge-knowledge-graph.py`, `normalize_entity_name()` reduce la identidad a nombre en minúsculas y espacios; `merge()` usa ese valor como clave global de `entity_name_map` y remapea los IDs posteriores sin comparar metadata ni contexto. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 252. Los IDs de fuentes raw colisionan cuando dos archivos comparten ruta sin extensión
+### 252. Los IDs de fuentes raw colisionan cuando dos archivos comparten ruta sin extensión [PENDIENTE]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, función `parse_wiki()`, generación de `source_id`.
 
@@ -5604,7 +5604,7 @@ El manifiesto conserva inicialmente ambos objetos en la lista de nodos, pero `me
 **Referencias de implementación:** `parse-knowledge-base.py`, `source_id` elimina la extensión con `with_suffix('')`; `merge-knowledge-graph.py`, el diccionario `nodes` sobrescribe nodos con IDs repetidos; `test_parse_knowledge_base.py`, cobertura de fuentes sin colisión de basename entre extensiones. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 253. El resolver C/C++ no considera los directorios de inclusión configurados por el proyecto
+### 253. El resolver C/C++ no considera los directorios de inclusión configurados por el proyecto [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, función `resolveCppImport()`.
 
@@ -5623,7 +5623,7 @@ En proyectos C/C++ es habitual declarar un directorio de inclusión específico,
 **Referencias de implementación:** `extract-import-map.mjs`, `resolveCppImport()` prueba solo el directorio del importador, `include/`, `src/` y la raíz; no carga bases de compilación ni directorios de inclusión de CMake/compilador. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 254. detect_entry_points reconoce rutas y handlers escritos dentro de comentarios
+### 254. detect_entry_points reconoce rutas y handlers escritos dentro de comentarios [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `detect_entry_points()` y constante `ENTRY_POINT_PATTERNS`.
 
@@ -5642,7 +5642,7 @@ Por ejemplo, un fragmento comentado `// app.get('/legacy', handler)`, `# @app.ge
 **Referencias de implementación:** `extract-domain-context.py`, `detect_entry_points()` lee el archivo y ejecuta `pattern.finditer(content)` directamente; `ENTRY_POINT_PATTERNS` contiene patrones para rutas, decoradores, CLI, eventos, cron, GraphQL y handlers exportados sin preprocesamiento léxico. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 255. detect_entry_points no excluye las convenciones de directorio de pruebas para varios lenguajes
+### 255. detect_entry_points no excluye las convenciones de directorio de pruebas para varios lenguajes [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `detect_entry_points()`, patrón `test_patterns`.
 
@@ -5661,7 +5661,7 @@ Por ello, archivos de pruebas con nombres genéricos —por ejemplo, `tests/rout
 **Referencias de implementación:** `extract-domain-context.py`, `detect_entry_points()`, regex `test_patterns` sin segmentos `test/` o `tests/`, sin `_test.go` ni convenciones Java; el escáner entrega los archivos fuente al detector sin filtrado adicional de pruebas. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 256. extract_file_signatures extrae imports y exports desde comentarios y ejemplos
+### 256. extract_file_signatures extrae imports y exports desde comentarios y ejemplos [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `extract_file_signatures()`.
 
@@ -5679,7 +5679,7 @@ Estas firmas se incluyen en `domain-context.json` y se entregan al agente como e
 
 **Referencias de implementación:** `extract-domain-context.py`, `extract_file_signatures()` ejecuta `re.findall()` sobre `truncated` para exports JS/TS, declaraciones Python e imports, sin retirar comentarios ni cadenas; el resultado se incorpora a cada entrada de `signatures`. No se ejecutaron pruebas durante esta auditoría.
 
-### 257. resolveGoImport incluye archivos _test.go en las dependencias de paquetes normales
+### 257. resolveGoImport incluye archivos _test.go en las dependencias de paquetes normales [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-import-map.mjs`, construcción de `goFilesByDir` en `buildResolutionContext()` y función `resolveGoImport()`.
 
@@ -5698,7 +5698,7 @@ Por tanto, una importación desde código de producción hacia un paquete que co
 **Referencias de implementación:** `extract-import-map.mjs`, `buildResolutionContext()` agrega todos los `.go` a `goFilesByDir` sin filtrar `_test.go`; `resolveGoImport()` devuelve el array completo del directorio. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 258. El resolver JavaScript/TypeScript ignora los alias internos de package.json#imports
+### 258. El resolver JavaScript/TypeScript ignora los alias internos de package.json#imports [PENDIENTE]
 
 **Archivo:** `scripts/generation/import-audit-utils.mjs`, función `resolveTypeScriptImport()` y carga de metadatos de workspace.
 
@@ -5716,7 +5716,7 @@ El resolver actual procesa imports relativos, aliases de `tsconfig`, dependencia
 
 **Referencias de implementación:** `import-audit-utils.mjs`, `resolveTypeScriptImport()` y carga de metadatos de workspace; el código no lee `packageJson.imports` ni construye un índice de specifiers `#...`. No se ejecutaron pruebas durante esta auditoría.
 
-### 259. PhpExtractor omite traits, enums y su composición en clases
+### 259. PhpExtractor omite traits, enums y su composición en clases [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/php-extractor.ts`, métodos `walkStatements()`, `extractClass()` y `extractDeclarationList()`.
 
@@ -5734,7 +5734,7 @@ Un proyecto que declare `trait HasTimestamps`, `enum OrderStatus` o que use `use
 
 **Referencias de implementación:** `php-extractor.ts`, `walkStatements()` no incluye `trait_declaration`/`enum_declaration`; `extractDeclarationList()` no procesa `trait_use_clause`; `packages/core/src/plugins/extractors/__tests__/php-extractor.test.ts`, sin cobertura de esos nodos. No se ejecutaron pruebas durante esta auditoría.
 
-### 260. PhpExtractor descarta el contexto de namespace y colisiona clases homónimas del mismo archivo
+### 260. PhpExtractor descarta el contexto de namespace y colisiona clases homónimas del mismo archivo [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/php-extractor.ts`, método `walkStatements()` y extractores `extractClass()`/`extractFunction()`.
 
@@ -5753,7 +5753,7 @@ En un archivo válido con `namespace App\\A { class User {} }` y `namespace App\
 **Referencias de implementación:** `php-extractor.ts`, `walkStatements()` recorre el cuerpo de `namespace_definition` sin transportar su nombre; `extractClass()`/`extractFunction()` solo devuelven nombres cortos y no establecen `qualifiedName`; `graph-builder.ts`, IDs de símbolos basados en `qualifiedName ?? name` y deduplicación por ID. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 261. merge-subdomain-graphs pierde el orden determinista de nodeIds al unir capas
+### 261. merge-subdomain-graphs pierde el orden determinista de nodeIds al unir capas [PENDIENTE]
 
 **Archivo:** `skills/understand/merge-subdomain-graphs.py`, función `merge_graphs()`, bloque «Layers: merge by id, union nodeIds».
 
@@ -5777,7 +5777,7 @@ El orden de iteración de un conjunto de strings depende de la semilla de hash d
 
 **Referencias de implementación:** `merge-subdomain-graphs.py`, bloque «Layers: merge by id, union nodeIds», conversión a `set` y posterior `list(existing_ids)`; no se ejecutaron pruebas durante esta auditoría.
 
-### 262. El resolver PHP no expande imports agrupados representados por namespace_use_group
+### 262. El resolver PHP no expande imports agrupados representados por namespace_use_group [PENDIENTE]
 
 **Archivos:** `packages/core/src/plugins/extractors/php-extractor.ts`, método `extractUseDeclaration()`; `skills/understand/extract-import-map.mjs`, función `resolvePhpImport()`.
 
@@ -5795,7 +5795,7 @@ Como resultado, el resolver intenta localizar una ruta equivalente a `Models/{Us
 
 **Referencias de implementación:** `php-extractor.ts`, `extractUseDeclaration()` crea `source` con `\\{...}` y `specifiers`; `extract-import-map.mjs`, `resolvePhpImport()` recibe solo `rawImport` y lo transforma directamente en una única ruta PSR-4 sin expandir grupos. No se ejecutaron pruebas durante esta auditoría.
 
-### 263. JavaExtractor no recorre tipos anidados declarados dentro de clases
+### 263. JavaExtractor no recorre tipos anidados declarados dentro de clases [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/java-extractor.ts`, método `extractClassBodyMembers()`.
 
@@ -5813,7 +5813,7 @@ Una declaración válida como `class Outer { static class Builder { ... } }` o `
 
 **Referencias de implementación:** `java-extractor.ts`, `extractClassBodyMembers()` no incluye nodos de declaración de tipos; `extractStructure()` solo procesa tipos en el nivel superior del `rootNode`; `packages/core/src/plugins/extractors/__tests__/java-extractor.test.ts`, sin cobertura de tipos anidados. No se ejecutaron pruebas durante esta auditoría.
 
-### 264. JavaExtractor omite las declaraciones de tipos annotation (@interface)
+### 264. JavaExtractor omite las declaraciones de tipos annotation (@interface) [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/java-extractor.ts`, método `extractStructure()` y extracción de tipos.
 
@@ -5832,7 +5832,7 @@ Una anotación propia como `public @interface Audited { String value(); }` no ge
 **Referencias de implementación:** `java-extractor.ts`, `extractStructure()` no incluye `annotation_type_declaration` y `extractClassBodyMembers()` tampoco lo procesa como tipo anidado; `packages/core/src/plugins/extractors/__tests__/java-extractor.test.ts`, sin casos `@interface`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 265. merge-subdomain-graphs sobrescribe el grafo principal sin validar el esquema resultante
+### 265. merge-subdomain-graphs sobrescribe el grafo principal sin validar el esquema resultante [PENDIENTE]
 
 **Archivo:** `skills/understand/merge-subdomain-graphs.py`, funciones `load_graph()` y `main()`.
 
@@ -5851,7 +5851,7 @@ Un grafo de subdominio con JSON válido pero campos inválidos —por ejemplo, u
 
 **Referencias de implementación:** `merge-subdomain-graphs.py`, `load_graph()` solo exige arrays `nodes`/`edges`; `merge_graphs()` no valida el esquema y `main()` sobrescribe `knowledge-graph.json` con `Path.write_text()`; `packages/core/src/schema.ts`, `validateGraph()` define las restricciones aplicadas por las lecturas posteriores. No se ejecutaron pruebas durante esta auditoría.
 
-### 266. GraphQLParser solo reconoce Query/Mutation/Subscription y omite los roots personalizados del schema
+### 266. GraphQLParser solo reconoce Query/Mutation/Subscription y omite los roots personalizados del schema [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/graphql-parser.ts`, función `extractEndpoints()` y extracción de definiciones.
 
@@ -5869,7 +5869,7 @@ En un esquema válido con roots personalizados, `extractEndpoints()` no reconoce
 
 **Referencias de implementación:** `graphql-parser.ts`, `extractEndpoints()` busca exclusivamente `type Query`, `type Mutation` y `type Subscription`; no existe una rama para `schema_definition` ni para sus asignaciones de root operation. No se ejecutaron pruebas durante esta auditoría.
 
-### 267. GraphQLParser ignora las extensiones `extend type` y pierde campos añadidos a tipos existentes
+### 267. GraphQLParser ignora las extensiones `extend type` y pierde campos añadidos a tipos existentes [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/graphql-parser.ts`, regex de definiciones en `extractDefinitions()` y extracción de campos.
 
@@ -5887,7 +5887,7 @@ En esquemas modulares, los campos añadidos mediante `extend type` no se incorpo
 
 **Referencias de implementación:** `graphql-parser.ts`, regex de `extractDefinitions()` no contempla el prefijo `extend`; `extractFields()` solo se ejecuta sobre los bloques reconocidos por esa regex; `packages/core/src/__tests__/parsers.test.ts`, sin casos de extensiones SDL. No se ejecutaron pruebas durante esta auditoría.
 
-### 268. GraphQLParser extrae solo el primer campo de cada línea y pierde campos SDL en una misma línea
+### 268. GraphQLParser extrae solo el primer campo de cada línea y pierde campos SDL en una misma línea [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/graphql-parser.ts`, métodos `extractFields()` y `extractEndpoints()`.
 
@@ -5906,7 +5906,7 @@ En un esquema válido como `type Query { health: Boolean version: String user(id
 **Referencias de implementación:** `graphql-parser.ts`, `extractFields()` y `extractEndpoints()` recorren `split("\\n")` y ejecutan un solo `match(/^\\w+/)` por línea; `packages/core/src/__tests__/parsers.test.ts`, sin casos de múltiples campos en una misma línea. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 269. El merger de conocimiento no valida los valores de enum ni los rangos de aristas antes de publicar
+### 269. El merger de conocimiento no valida los valores de enum ni los rangos de aristas antes de publicar [PENDIENTE]
 
 **Archivos:** `skills/understand-knowledge/merge-knowledge-graph.py`, normalización de nodos/aristas; `skills/understand-knowledge/SKILL.md`, Fase 5 «guardar».
 
@@ -5925,7 +5925,7 @@ El esquema compartido de Core exige `complexity` en `simple|moderate|complex`, `
 
 **Referencias de implementación:** `merge-knowledge-graph.py`, `node.setdefault()` y `edge.setdefault()` solo completan campos ausentes; no validan los valores existentes; `understand-knowledge/SKILL.md`, Fase 5 comprueba presencia de campos y endpoints pero no enum/rangos; `packages/core/src/schema.ts`, restricciones de `GraphNodeSchema` y `GraphEdgeSchema`. No se ejecutaron pruebas durante esta auditoría.
 
-### 270. YAMLConfigParser no conserva los límites de documentos múltiples separados por ---
+### 270. YAMLConfigParser no conserva los límites de documentos múltiples separados por --- [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/yaml-parser.ts`, método `extractSections()`.
 
@@ -5944,7 +5944,7 @@ En manifiestos Kubernetes o Docker Compose multi-documento, el fallback produce 
 **Referencias de implementación:** `yaml-parser.ts`, `extractSections()` llama a `parseYAML(content)` para un documento y el fallback regex no reconoce los separadores `---` ni reinicia los rangos entre documentos; `packages/core/src/__tests__/parsers.test.ts`, sin cobertura multi-documento. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 271. GraphQLParser confunde argumentos multilínea con campos y endpoints independientes
+### 271. GraphQLParser confunde argumentos multilínea con campos y endpoints independientes [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/graphql-parser.ts`, métodos `extractFields()` y `extractEndpoints()`.
 
@@ -5973,7 +5973,7 @@ el parser registra `user`, pero también `id` e `includePosts` como campos/endpo
 
 **Referencias de implementación:** `graphql-parser.ts`, `extractFields()` y `extractEndpoints()` aplican `line.trim().match(/^(\\w+)/)` a cada línea sin distinguir argumentos; `packages/core/src/__tests__/parsers.test.ts`, sin casos de argumentos multilínea. No se ejecutaron pruebas durante esta auditoría.
 
-### 272. RubyExtractor omite clases y módulos anidados dentro de clases/módulos contenedores
+### 272. RubyExtractor omite clases y módulos anidados dentro de clases/módulos contenedores [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/ruby-extractor.ts`, métodos `extractClassBody()` y `extractModule()`.
 
@@ -5991,7 +5991,7 @@ En esa estructura solo se crea el nodo de `A`; `B`, `C` y los métodos declarado
 
 **Referencias de implementación:** `ruby-extractor.ts`, `extractClassBody()` solo procesa métodos/singleton methods/`attr_*`; `extractClass()` y `extractModule()` delegan en ese método sin recorrer clases/módulos hijos; `packages/core/src/plugins/extractors/__tests__/ruby-extractor.test.ts`, sin cobertura de declaraciones anidadas. No se ejecutaron pruebas durante esta auditoría.
 
-### 273. RubyExtractor confunde lecturas de variables locales con llamadas a métodos sin argumentos
+### 273. RubyExtractor confunde lecturas de variables locales con llamadas a métodos sin argumentos [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/ruby-extractor.ts`, método `extractCallGraph()`.
 
@@ -6010,7 +6010,7 @@ En un método como `def total; result = calculate; result; end`, la lectura de `
 **Referencias de implementación:** `ruby-extractor.ts`, `extractCallGraph()` añade llamadas para cualquier `identifier` cuyo padre sea `body_statement`; no consulta asignaciones ni parámetros del ámbito; `packages/core/src/plugins/extractors/__tests__/ruby-extractor.test.ts`, sin casos que distingan variables locales de llamadas bare. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 274. TOMLParser interpreta encabezados dentro de cadenas multilínea como tablas reales
+### 274. TOMLParser interpreta encabezados dentro de cadenas multilínea como tablas reales [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/toml-parser.ts`, método `extractSections()`.
 
@@ -6037,7 +6037,7 @@ Las líneas dentro del valor de `description` coinciden con la regex de `[sectio
 
 **Referencias de implementación:** `toml-parser.ts`, `extractSections()` ejecuta `lines[i].match(/^s*[([?)([^]]+)]?]/)` sin filtrar contenido de strings; el rango final de cada sección se calcula usando todas las coincidencias detectadas. No se ejecutaron pruebas durante esta auditoría.
 
-### 275. CSharpExtractor descarta el namespace y colisiona tipos homónimos en un mismo archivo
+### 275. CSharpExtractor descarta el namespace y colisiona tipos homónimos en un mismo archivo [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, métodos `walkTopLevel()`, `walkNamespaceBody()`, `extractClass()` y `extractInterface()`.
 
@@ -6055,7 +6055,7 @@ C# permite declarar tipos homónimos en namespaces distintos dentro del mismo ar
 
 **Referencias de implementación:** `csharp-extractor.ts`, `walkNamespaceBody()` recorre cuerpos sin propagar el nombre del namespace; `walkTopLevel()` recurre ahora sobre `file_scoped_namespace_declaration`, pero no transmite el nombre del namespace; `extractClass()`/`extractInterface()` siguen registrando el nombre corto; `graph-builder.ts` construye IDs a partir de `qualifiedName ?? name` y deduplica por ID. La prueba `extracts declarations alongside file-scoped namespace` confirma que las declaraciones se visitan, pero no comprueba FQN ni tipos homónimos en namespaces distintos. No se ejecutaron pruebas durante esta auditoría.
 
-### 276. CSharpExtractor ignora using directives declarados dentro de namespaces block-scoped
+### 276. CSharpExtractor ignora using directives declarados dentro de namespaces block-scoped [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, método `walkNamespaceBody()`.
 
@@ -6073,7 +6073,7 @@ En código válido como `namespace App.Services { using App.Domain; class OrderS
 
 **Referencias de implementación:** `csharp-extractor.ts`, `walkTopLevel()` procesa `using_directive`; `walkNamespaceBody()` no incluye ese tipo de nodo en su `switch`. No se ejecutaron pruebas durante esta auditoría.
 
-### 277. CSharpExtractor no extrae declaraciones enum ni sus miembros
+### 277. CSharpExtractor no extrae declaraciones enum ni sus miembros [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, métodos `walkTopLevel()` y `walkNamespaceBody()`.
 
@@ -6091,7 +6091,7 @@ Los enums son tipos de dominio habituales en C# y se utilizan para estados, perm
 
 **Referencias de implementación:** `csharp-extractor.ts`, `walkTopLevel()` y `walkNamespaceBody()` no incluyen `enum_declaration`; `packages/core/src/plugins/extractors/__tests__/csharp-extractor.test.ts`, sin cobertura de enums. No se ejecutaron pruebas durante esta auditoría.
 
-### 278. CSharpExtractor omite tipos anidados declarados dentro de clases y structs
+### 278. CSharpExtractor omite tipos anidados declarados dentro de clases y structs [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, método `extractClassBodyMembers()`.
 
@@ -6109,7 +6109,7 @@ En una estructura válida como `class Outer { public class Builder { public void
 
 **Referencias de implementación:** `csharp-extractor.ts`, `extractClassBodyMembers()` no contempla nodos de declaración de tipos; `packages/core/src/plugins/extractors/__tests__/csharp-extractor.test.ts`, sin cobertura de tipos anidados. No se ejecutaron pruebas durante esta auditoría.
 
-### 279. CSharpExtractor omite instanciaciones cuyo tipo está cualificado por namespace
+### 279. CSharpExtractor omite instanciaciones cuyo tipo está cualificado por namespace [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, método `extractCallGraph()` y manejo de `object_creation_expression`.
 
@@ -6128,7 +6128,7 @@ Una expresión válida como `new Company.Domain.OrderService()` o `new Company.C
 **Referencias de implementación:** `csharp-extractor.ts`, rama `object_creation_expression` de `extractCallGraph()` usa `findChild(identifier) ?? findChild(generic_name)` y no contempla `qualified_name`; `packages/core/src/plugins/extractors/__tests__/csharp-extractor.test.ts`, sin cobertura de instanciaciones cualificadas. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 280. KotlinExtractor omite clases e interfaces anidadas dentro de cuerpos de tipos
+### 280. KotlinExtractor omite clases e interfaces anidadas dentro de cuerpos de tipos [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/kotlin-extractor.ts`, función `collectClassBody()`.
 
@@ -6147,7 +6147,7 @@ Kotlin permite tipos anidados habituales, como `class Outer { class Builder { fu
 **Referencias de implementación:** `kotlin-extractor.ts`, `collectClassBody()` no incluye `class_declaration` ni interfaces; `extractClassDeclaration()` y `extractObjectDeclaration()` solo delegan en el recorrido de miembros; `packages/core/src/plugins/extractors/__tests__/kotlin-extractor.test.ts`, sin cobertura de tipos anidados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 281. GoExtractor omite todos los tipos declarados dentro de bloques type agrupados
+### 281. GoExtractor omite todos los tipos declarados dentro de bloques type agrupados [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/go-extractor.ts`, método `extractTypeDeclaration()`.
 
@@ -6176,7 +6176,7 @@ En este formato, los `type_spec` son hijos del nodo contenedor `type_spec_list`,
 **Referencias de implementación:** `go-extractor.ts`, `extractTypeDeclaration()` llama a `findChild(node, "type_spec")` y retorna cuando no encuentra un hijo directo; no procesa `type_spec_list`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 282. GoExtractor descarta los tipos definidos que no son structs ni interfaces
+### 282. GoExtractor descarta los tipos definidos que no son structs ni interfaces [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/go-extractor.ts`, método `extractTypeDeclaration()`.
 
@@ -6203,7 +6203,7 @@ Estas declaraciones representan tipos nominales o aliases usados por el resto de
 **Referencias de implementación:** `go-extractor.ts`, `extractTypeDeclaration()` procesa exclusivamente `struct_type` e `interface_type` y no crea ningún nodo para otros tipos subyacentes; `go-extractor.test.ts`, cobertura de structs e interfaces sin casos de tipos definidos/aliases escalares o compuestos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 283. GoExtractor omite los campos embebidos de structs
+### 283. GoExtractor omite los campos embebidos de structs [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/go-extractor.ts`, método `extractStruct()`.
 
@@ -6232,7 +6232,7 @@ solo registra `Name`; se pierden `http.Server` y `Logger`. El grafo no refleja l
 **Referencias de implementación:** `go-extractor.ts`, `extractStruct()` solo agrega hijos `field_identifier` de cada `field_declaration`; `go-extractor.test.ts`, cobertura de campos nombrados sin casos de embedding. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 284. GoExtractor omite las interfaces embebidas dentro de otras interfaces
+### 284. GoExtractor omite las interfaces embebidas dentro de otras interfaces [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/go-extractor.ts`, método `extractInterface()`.
 
@@ -6259,7 +6259,7 @@ solo registra `Close`; no representa los contratos `io.Reader` ni `io.Writer` qu
 **Referencias de implementación:** `go-extractor.ts`, `extractInterface()` solo consulta nodos `method_elem` y no procesa los elementos de tipo embebido; `go-extractor.test.ts`, cobertura de métodos explícitos sin interfaces embebidas. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 285. CSharpExtractor omite las declaraciones de eventos de los tipos
+### 285. CSharpExtractor omite las declaraciones de eventos de los tipos [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, método `extractClassBodyMembers()`.
 
@@ -6278,7 +6278,7 @@ Una API C# habitual como `public event EventHandler? Changed;` o un evento con b
 **Referencias de implementación:** `csharp-extractor.ts`, `extractClassBodyMembers()` no incluye los tipos de nodo de evento; `packages/core/src/plugins/extractors/__tests__/csharp-extractor.test.ts`, sin cobertura de eventos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 286. CSharpExtractor omite los indexadores de las clases
+### 286. CSharpExtractor omite los indexadores de las clases [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, método `extractClassBodyMembers()`.
 
@@ -6297,7 +6297,7 @@ Una declaración válida como `public string this[int index] { get; set; }` no s
 **Referencias de implementación:** `csharp-extractor.ts`, `extractClassBodyMembers()` no procesa `indexer_declaration`; `packages/core/src/plugins/extractors/__tests__/csharp-extractor.test.ts`, sin cobertura de indexadores. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 287. CSharpExtractor omite las sobrecargas de operadores y conversiones
+### 287. CSharpExtractor omite las sobrecargas de operadores y conversiones [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, método `extractClassBodyMembers()`.
 
@@ -6316,7 +6316,7 @@ En tipos de dominio C# es habitual definir operadores como `public static Money 
 **Referencias de implementación:** `csharp-extractor.ts`, `extractClassBodyMembers()` no incluye nodos de operadores ni conversiones; `packages/core/src/plugins/extractors/__tests__/csharp-extractor.test.ts`, sin cobertura de estas declaraciones. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 288. CSharpExtractor no extrae las propiedades sintetizadas de records posicionales
+### 288. CSharpExtractor no extrae las propiedades sintetizadas de records posicionales [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, método `extractClass()`.
 
@@ -6335,7 +6335,7 @@ Una declaración habitual como `public record Person(string Name, int Age);` pro
 **Referencias de implementación:** `csharp-extractor.ts`, `extractClass()` solo consulta `body` y no procesa parámetros de `record_declaration`; `packages/core/src/plugins/extractors/__tests__/csharp-extractor.test.ts`, sin cobertura de records posicionales. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 289. JavaExtractor no extrae los componentes de los records como propiedades
+### 289. JavaExtractor no extrae los componentes de los records como propiedades [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/java-extractor.ts`, método `extractClass()`.
 
@@ -6354,7 +6354,7 @@ Una declaración válida como `public record User(String name, int age) {}` gene
 **Referencias de implementación:** `java-extractor.ts`, `extractStructure()` enruta `record_declaration` a `extractClass()`; `extractClass()` solo procesa `class_body` y no consulta la lista de parámetros/componentes del record; `java-extractor.test.ts`, sin cobertura de componentes de records. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 290. JavaExtractor omite las constantes de los enums
+### 290. JavaExtractor omite las constantes de los enums [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/java-extractor.ts`, método `extractClassBodyMembers()`.
 
@@ -6373,7 +6373,7 @@ Una declaración como `enum Status { PENDING, ACTIVE, CLOSED }` produce un nodo 
 **Referencias de implementación:** `java-extractor.ts`, `extractClassBodyMembers()` maneja `enum_body_declarations`, métodos, constructores y campos, pero no `enum_constant`; `java-extractor.test.ts`, sin cobertura de valores de enum. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 291. TypeScriptExtractor omite interfaces, aliases y enums
+### 291. TypeScriptExtractor omite interfaces, aliases y enums [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/typescript-extractor.ts`, métodos `processTopLevelNode()` y `processExportStatement()`.
 
@@ -6393,7 +6393,7 @@ Ejemplos como `interface Repository { find(id: string): User }`, `type UserId = 
 
 **Referencias de implementación:** `typescript-extractor.ts`, `processTopLevelNode()` carece de ramas para `interface_declaration`/`type_alias_declaration`/`enum_declaration`; `processExportStatement()` no las procesa; `packages/core/src/plugins/extractors/__tests__/typescript-extractor.test.ts`, sin cobertura de estas declaraciones como nodos estructurales. No se ejecutaron pruebas durante esta auditoría.
 
-### 292. RustExtractor omite los aliases de tipo declarados mediante type_item
+### 292. RustExtractor omite los aliases de tipo declarados mediante type_item [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/rust-extractor.ts`, método `extractStructure()`.
 
@@ -6412,7 +6412,7 @@ Una declaración habitual como `pub type UserId = u64;` o `pub type Handler = Bo
 **Referencias de implementación:** `rust-extractor.ts`, `extractStructure()` no contiene una rama para `type_item`; `packages/core/src/plugins/extractors/__tests__/rust-extractor.test.ts`, sin cobertura de aliases de tipo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 293. RustExtractor omite los campos de las tuple structs
+### 293. RustExtractor omite los campos de las tuple structs [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/rust-extractor.ts`, método `extractStruct()`.
 
@@ -6431,7 +6431,7 @@ Declaraciones válidas como `pub struct UserId(u64);` o `pub struct Point(f64, f
 **Referencias de implementación:** `rust-extractor.ts`, `extractStruct()` solo procesa `field_declaration_list` y omite `ordered_field_declaration_list`; `rust-extractor.test.ts`, sin cobertura de tuple structs. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 294. RustExtractor registra los nombres de variantes enum pero omite sus payloads
+### 294. RustExtractor registra los nombres de variantes enum pero omite sus payloads [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/rust-extractor.ts`, método `extractEnum()`.
 
@@ -6460,7 +6460,7 @@ el grafo registra `Text`, `Move` y `Quit`, pero pierde que `Text` transporta un 
 **Referencias de implementación:** `rust-extractor.ts`, `extractEnum()` solo consulta `variantName` y agrega su texto a `properties[]`; no procesa campos de variantes; `rust-extractor.test.ts`, sin cobertura de payloads enum. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 295. CppExtractor no recorre template_declaration y omite clases y funciones templadas
+### 295. CppExtractor no recorre template_declaration y omite clases y funciones templadas [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/cpp-extractor.ts`, método `walkTopLevel()`.
 
@@ -6489,7 +6489,7 @@ no generan nodos de clase ni función para `Repository` o `identity`. En proyect
 **Referencias de implementación:** `cpp-extractor.ts`, `walkTopLevel()` no contiene una rama para `template_declaration` ni un recorrido genérico de sus declaraciones hijas; `packages/core/src/plugins/extractors/__tests__/cpp-extractor.test.ts`, sin cobertura de templates. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 296. CppExtractor omite las declaraciones enum y sus enumeradores
+### 296. CppExtractor omite las declaraciones enum y sus enumeradores [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/cpp-extractor.ts`, método `walkTopLevel()`.
 
@@ -6508,7 +6508,7 @@ Una declaración válida como `enum class Status { Pending, Active, Closed };` d
 **Referencias de implementación:** `cpp-extractor.ts`, `walkTopLevel()` solo maneja `class_specifier` y `struct_specifier`; no existe extracción de `enum_specifier`; `cpp-extractor.test.ts`, sin cobertura de enums. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 297. CppExtractor omite las declaraciones union de C++
+### 297. CppExtractor omite las declaraciones union de C++ [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/cpp-extractor.ts`, método `walkTopLevel()`.
 
@@ -6527,7 +6527,7 @@ Una declaración como `union Value { int number; float ratio; };` desaparece del
 **Referencias de implementación:** `cpp-extractor.ts`, `walkTopLevel()` y la rama de `declaration` no incluyen `union_specifier`; `cpp-extractor.test.ts`, sin cobertura de unions. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 298. CppExtractor no recorre tipos anidados dentro de clases y structs
+### 298. CppExtractor no recorre tipos anidados dentro de clases y structs [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/cpp-extractor.ts`, método `extractClassOrStruct()`.
 
@@ -6558,7 +6558,7 @@ produce el nodo `Connection`, pero omite `Options` y sus miembros. Se pierde la 
 **Referencias de implementación:** `cpp-extractor.ts`, `extractClassOrStruct()` solo maneja `field_declaration` y `function_definition`; `cpp-extractor.test.ts`, sin cobertura de tipos anidados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 299. KotlinExtractor omite las entradas de las enum class
+### 299. KotlinExtractor omite las entradas de las enum class [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/kotlin-extractor.ts`, función `collectClassBody()`.
 
@@ -6577,7 +6577,7 @@ Una declaración como `enum class Direction { NORTH, SOUTH, EAST, WEST }` produc
 **Referencias de implementación:** `kotlin-extractor.ts`, `collectClassBody()` no contempla `enum_entry`; `packages/core/src/plugins/extractors/__tests__/kotlin-extractor.test.ts`, sin cobertura de valores de enum. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 300. CppExtractor omite los aliases y typedefs de C++
+### 300. CppExtractor omite los aliases y typedefs de C++ [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/cpp-extractor.ts`, método `walkTopLevel()`.
 
@@ -6596,7 +6596,7 @@ Declaraciones comunes como `using StringMap = std::unordered_map<std::string, st
 **Referencias de implementación:** `cpp-extractor.ts`, `walkTopLevel()` y la rama `declaration` no procesan `alias_declaration` ni `type_definition`; `cpp-extractor.test.ts`, sin cobertura de aliases/typedefs. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 301. SwiftExtractor omite las declaraciones typealias
+### 301. SwiftExtractor omite las declaraciones typealias [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/swift-extractor.ts`, función `processNode()`.
 
@@ -6615,7 +6615,7 @@ Declaraciones comunes como `public typealias UserID = UUID`, `typealias Completi
 **Referencias de implementación:** `swift-extractor.ts`, `processNode()` y el recorrido de miembros no contienen una rama para `typealias_declaration`; `packages/core/src/plugins/extractors/__tests__/swift-extractor.test.ts`, sin cobertura de aliases de tipo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 302. DartExtractor omite los aliases de tipo declarados mediante typedef
+### 302. DartExtractor omite los aliases de tipo declarados mediante typedef [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/dart-extractor.ts`, recorrido de declaraciones superiores.
 
@@ -6634,7 +6634,7 @@ Declaraciones habituales como `typedef JsonMap = Map<String, dynamic>;` o `typed
 **Referencias de implementación:** `dart-extractor.ts`, el recorrido de declaraciones no contiene ramas para nodos `type_alias`/typedef; `packages/core/src/plugins/extractors/__tests__/dart-extractor.test.ts`, sin cobertura de aliases de tipo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 303. DartExtractor omite las declaraciones extension type
+### 303. DartExtractor omite las declaraciones extension type [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/dart-extractor.ts`, recorrido de declaraciones superiores.
 
@@ -6653,7 +6653,7 @@ Una declaración como `extension type UserId(String value) implements String {}`
 **Referencias de implementación:** `dart-extractor.ts`, el dispatcher reconoce `extension_declaration` pero no `extension_type_declaration`; `packages/core/src/plugins/extractors/__tests__/dart-extractor.test.ts`, sin cobertura de extension types. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 304. ScalaExtractor omite las declaraciones de aliases de tipo
+### 304. ScalaExtractor omite las declaraciones de aliases de tipo [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/scala-extractor.ts`, recorrido de declaraciones superiores y miembros de tipos.
 
@@ -6672,7 +6672,7 @@ Declaraciones comunes como `type UserId = Long`, `type Handler[A] = Request[A] =
 **Referencias de implementación:** `scala-extractor.ts`, el recorrido no contiene una rama para `type_definition`; `packages/core/src/plugins/extractors/__tests__/scala-extractor.test.ts`, sin cobertura de aliases de tipo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 305. KotlinExtractor omite las declaraciones typealias
+### 305. KotlinExtractor omite las declaraciones typealias [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/kotlin-extractor.ts`, recorrido de declaraciones superiores.
 
@@ -6691,7 +6691,7 @@ Declaraciones habituales como `typealias UserId = String`, `typealias Handler = 
 **Referencias de implementación:** `kotlin-extractor.ts`, el recorrido de declaraciones no contiene una rama para `type_alias` ni una extracción equivalente; `packages/core/src/plugins/extractors/__tests__/kotlin-extractor.test.ts`, sin cobertura de aliases de tipo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 306. RustExtractor omite las declaraciones union_item
+### 306. RustExtractor omite las declaraciones union_item [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/rust-extractor.ts`, método `extractStructure()`.
 
@@ -6710,7 +6710,7 @@ Una declaración como `union Value { integer: u32, float: f32 }` desaparece del 
 **Referencias de implementación:** `rust-extractor.ts`, `extractStructure()` no contiene una rama para `union_item`; `packages/core/src/plugins/extractors/__tests__/rust-extractor.test.ts`, sin cobertura de unions. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 307. PythonExtractor omite las declaraciones type alias de Python 3.12+
+### 307. PythonExtractor omite las declaraciones type alias de Python 3.12+ [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/python-extractor.ts`, recorrido de declaraciones de módulo.
 
@@ -6729,7 +6729,7 @@ Una declaración como `type UserId = int` o `type Handler[T] = Callable[[T], Non
 **Referencias de implementación:** `python-extractor.ts`, el recorrido de declaraciones no contiene una rama para `type_alias_statement`; `packages/core/src/plugins/extractors/__tests__/python-extractor.test.ts`, sin cobertura de la sintaxis de alias de Python 3.12+. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 308. TypeScriptExtractor no recorre namespaces ni módulos ambientados
+### 308. TypeScriptExtractor no recorre namespaces ni módulos ambientados [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/typescript-extractor.ts`, método `processTopLevelNode()`.
 
@@ -6758,7 +6758,7 @@ las declaraciones internas no llegan al procesamiento de clases/funciones del ex
 **Referencias de implementación:** `typescript-extractor.ts`, `processTopLevelNode()` no incluye `internal_module`/`module` ni una rama de recorrido recursivo; `typescript-extractor.test.ts`, sin cobertura de namespaces/módulos ambientados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 309. ScalaExtractor registra given_definition solo como export y omite su implementación
+### 309. ScalaExtractor registra given_definition solo como export y omite su implementación [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/scala-extractor.ts`, recorrido de declaraciones superiores y miembros de tipos.
 
@@ -6778,7 +6778,7 @@ Una instancia como `given ordering: Ordering[User] with { def compare(a: User, b
 **Referencias de implementación:** `scala-extractor.ts`, el recorrido superior para `given_definition` solo añade una entrada a `exports[]`; el recorrido de miembros no procesa nodos given; no hay rama para `given_declaration`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 310. TypeScriptExtractor omite las class expressions asignadas a variables
+### 310. TypeScriptExtractor omite las class expressions asignadas a variables [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/typescript-extractor.ts`, método `extractVariableDeclarations()`.
 
@@ -6797,7 +6797,7 @@ Una construcción válida como `const Repository = class RepositoryImpl { find()
 **Referencias de implementación:** `typescript-extractor.ts`, `extractVariableDeclarations()` solo acepta valores de función y no procesa `class_expression`; `processTopLevelNode()` tampoco tiene una rama para class expressions; `typescript-extractor.test.ts`, sin cobertura de clases como expresiones. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 311. CSharpExtractor omite las declaraciones delegate
+### 311. CSharpExtractor omite las declaraciones delegate [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, método `walkTopLevel()`.
 
@@ -6817,7 +6817,7 @@ Una declaración como `public delegate Task<Result> Handler(Request request, Can
 
 
 
-### 312. PhpExtractor omite las constantes declaradas dentro de clases e interfaces
+### 312. PhpExtractor omite las constantes declaradas dentro de clases e interfaces [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/php-extractor.ts`, método `extractDeclarationList()`.
 
@@ -6836,7 +6836,7 @@ Declaraciones habituales como `public const STATUS_ACTIVE = 'active';` o constan
 **Referencias de implementación:** `php-extractor.ts`, `extractDeclarationList()` solo maneja `method_declaration` y `property_declaration`; `extractInterface()` solo recorre `method_declaration`; `packages/core/src/plugins/extractors/__tests__/php-extractor.test.ts`, sin cobertura de constantes de clase/interfaz. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 313. PhpExtractor omite closures y arrow functions de PHP
+### 313. PhpExtractor omite closures y arrow functions de PHP [PENDIENTE]
 
 **Archivos:** `packages/core/src/plugins/extractors/php-extractor.ts`, métodos `walkStatements()` y `extractCallGraph()`.
 
@@ -6855,7 +6855,7 @@ Una closure asignada a una variable o pasada como callback no genera un nodo de 
 **Referencias de implementación:** `php-extractor.ts`, `walkStatements()` no procesa nodos anónimos; `extractCallGraph()` solo apila `function_definition` y `method_declaration`; `php-extractor.test.ts`, sin cobertura de closures/arrow functions. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 314. RustExtractor omite associated types y constantes declarados en traits
+### 314. RustExtractor omite associated types y constantes declarados en traits [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/rust-extractor.ts`, método `extractTrait()`.
 
@@ -6884,7 +6884,7 @@ solo se registra `next`. El alias asociado `Item` y la constante `CAPACITY` desa
 **Referencias de implementación:** `rust-extractor.ts`, `extractTrait()` solo consulta `function_signature_item` y `function_item`; no procesa declaraciones de tipo/constante asociadas; `rust-extractor.test.ts`, sin cobertura de esos miembros. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 315. RustExtractor omite associated types y constantes implementados dentro de impl
+### 315. RustExtractor omite associated types y constantes implementados dentro de impl [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/rust-extractor.ts`, método `extractImpl()`.
 
@@ -6913,7 +6913,7 @@ solo se registra `next`; el tipo concreto asociado `Item` y la constante `LIMIT`
 **Referencias de implementación:** `rust-extractor.ts`, `extractImpl()` solo consulta `function_item`; no procesa `type_item` ni `const_item`; `rust-extractor.test.ts`, sin cobertura de miembros asociados de impl. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 316. MarkdownParser extrae referencias de enlaces dentro de bloques de código
+### 316. MarkdownParser extrae referencias de enlaces dentro de bloques de código [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/markdown-parser.ts`, método `extractReferences()`.
 
@@ -6941,7 +6941,7 @@ genera relaciones de archivo e imagen hacia rutas que solo aparecen como texto d
 **Referencias de implementación:** `markdown-parser.ts`, `extractReferences()` ejecuta `linkRegex` sobre `content` completo; el estado `inFence` solo existe dentro de `extractSections()` y no se reutiliza en la extracción de referencias. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 317. MarkdownParser incluye los títulos opcionales de enlaces dentro de la ruta destino
+### 317. MarkdownParser incluye los títulos opcionales de enlaces dentro de la ruta destino [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/markdown-parser.ts`, método `extractReferences()`.
 
@@ -6960,7 +6960,7 @@ Un enlace válido como `[Architecture](./architecture.md "Architecture reference
 **Referencias de implementación:** `markdown-parser.ts`, `extractReferences()` asigna `match[2]` completo a `target` sin separar el título; `markdown-parser.test.ts`, sin cobertura de enlaces con título opcional. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 318. MarkdownParser no resuelve enlaces de referencia de Markdown
+### 318. MarkdownParser no resuelve enlaces de referencia de Markdown [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/markdown-parser.ts`, método `extractReferences()`.
 
@@ -6987,7 +6987,7 @@ El enlace visible no coincide con `linkRegex`, por lo que no se genera ninguna r
 **Referencias de implementación:** `markdown-parser.ts`, `extractReferences()` solo utiliza `linkRegex` para enlaces inline y no construye un mapa de definiciones de referencia; `markdown-parser.test.ts`, sin cobertura de enlaces de referencia. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 319. MarkdownParser trata anclas y esquemas URI no HTTP como rutas de archivo
+### 319. MarkdownParser trata anclas y esquemas URI no HTTP como rutas de archivo [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/markdown-parser.ts`, método `extractReferences()`.
 
@@ -7007,7 +7007,7 @@ Los enlaces a secciones del mismo documento se emiten como referencias de archiv
 **Referencias de implementación:** `markdown-parser.ts`, `extractReferences()` solo filtra `target.startsWith("http")` y pasa el resto del destino sin normalización a `ReferenceResolution.target`; `markdown-parser.test.ts`, sin cobertura de anclas/esquemas URI. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 320. MarkdownParser reconoce encabezados dentro de comentarios HTML como secciones reales
+### 320. MarkdownParser reconoce encabezados dentro de comentarios HTML como secciones reales [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/markdown-parser.ts`, método `extractSections()`.
 
@@ -7036,7 +7036,7 @@ El parser genera una sección `Draft heading` aunque el contenido esté comentad
 **Referencias de implementación:** `markdown-parser.ts`, `extractSections()` solo mantiene `inFence`/`fenceMarker` y aplica la regex de encabezados sin estado de comentario HTML; `markdown-parser.test.ts`, sin cobertura de encabezados comentados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 321. MarkdownParser no reconoce fences con la indentación permitida por CommonMark
+### 321. MarkdownParser no reconoce fences con la indentación permitida por CommonMark [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/markdown-parser.ts`, método `extractSections()`.
 
@@ -7063,7 +7063,7 @@ El encabezado del ejemplo se registra como sección real, aunque pertenece a un 
 **Referencias de implementación:** `markdown-parser.ts`, `extractSections()` usa una regex anclada a columna cero para `fenceMatch`; `markdown-parser.test.ts`, sin cobertura de fences indentados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 322. understand-diff omite archivos staged y untracked de la lista inicial de cambios
+### 322. understand-diff omite archivos staged y untracked de la lista inicial de cambios [PENDIENTE]
 
 **Archivo:** `skills/understand-diff/SKILL.md`, paso 2 «Obtén la lista de archivos modificados».
 
@@ -7082,7 +7082,7 @@ Por tanto, una modificación staged o un archivo nuevo puede hacer que la Skill 
 **Referencias de implementación:** `understand-diff/SKILL.md`, paso 2 usa solo `git diff --name-only`; paso 3 consulta staged/untracked exclusivamente para vigencia y no los integra en la lista de archivos modificados. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 323. understand-diff no limita la lista inicial de cambios al proyecto actual
+### 323. understand-diff no limita la lista inicial de cambios al proyecto actual [PENDIENTE]
 
 **Archivo:** `skills/understand-diff/SKILL.md`, paso 2 «Obtén la lista de archivos modificados».
 
@@ -7101,7 +7101,7 @@ Esos archivos se procesan como cambios directos en los pasos 4–5 y pueden apar
 **Referencias de implementación:** `understand-diff/SKILL.md`, paso 2 ejecuta `git diff main...HEAD --name-only` sin pathspec; paso 3 establece explícitamente `-- .` como obligatorio para evitar contaminar la vigencia con cambios de proyectos hermanos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 324. SQLParser asigna rangos de una sola línea a vistas e índices multilínea
+### 324. SQLParser asigna rangos de una sola línea a vistas e índices multilínea [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/sql-parser.ts`, método `extractDefinitions()`.
 
@@ -7132,7 +7132,7 @@ las vistas e índices quedan asociados únicamente a la línea de apertura. Las 
 **Referencias de implementación:** `sql-parser.ts`, ramas `CREATE VIEW` y `CREATE INDEX` asignan `[startLine, startLine]`; `packages/core/src/__tests__/parsers.test.ts`, sin cobertura de rangos multilínea para vistas/índices. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 325. CSharpExtractor representa cada fragmento de una partial class como un tipo independiente
+### 325. CSharpExtractor representa cada fragmento de una partial class como un tipo independiente [PENDIENTE]
 
 **Archivos:** `packages/core/src/plugins/extractors/csharp-extractor.ts`, método `extractClass()`; `packages/core/src/analyzer/graph-builder.ts`, generación de IDs de clase.
 
@@ -7151,7 +7151,7 @@ Una clase como `partial class UserService` distribuida entre `UserService.cs` y 
 **Referencias de implementación:** `csharp-extractor.ts`, `extractClass()` no conserva ni usa el modificador `partial` para consolidación; `graph-builder.ts`, la identidad de clases incluye `filePath`; sin pruebas de consolidación de tipos parciales. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 326. Los extractores de varios lenguajes atribuyen llamadas de closures/lambdas al caller exterior
+### 326. Los extractores de varios lenguajes atribuyen llamadas de closures/lambdas al caller exterior [PENDIENTE]
 
 **Archivos:** `csharp-extractor.ts`, `java-extractor.ts`, `kotlin-extractor.ts`, `rust-extractor.ts`, `go-extractor.ts`, `swift-extractor.ts`, `typescript-extractor.ts`, `scala-extractor.ts` y `ruby-extractor.ts`, métodos `extractCallGraph()`.
 
@@ -7172,7 +7172,7 @@ Esto distorsiona el grafo de llamadas y la atribución de dependencias, especial
 **Referencias de implementación:** los extractores C#/Java/Kotlin/Rust/Go solo apilan declaraciones nombradas; Swift recorre los cuerpos de closures sin crear caller; TypeScript solo nombra arrow/function expressions bajo `variable_declarator`; Scala solo apila `function_definition`; Ruby solo apila `method` y `singleton_method` y recorre los bloques sin ámbito propio; pruebas de extractores sin cobertura consistente de atribución de llamadas de lambdas inline. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 327. YAMLParser calcula rangos incorrectos para claves superiores entrecomilladas
+### 327. YAMLParser calcula rangos incorrectos para claves superiores entrecomilladas [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/yaml-parser.ts`, método `extractSections()`.
 
@@ -7191,7 +7191,7 @@ Una clave válida como `"api-version": v1` o `'service.name': backend` aparece e
 **Referencias de implementación:** `yaml-parser.ts`, `extractSections()` busca `line.startsWith(`${key}:`)` y usa `[1, lines.length]` cuando no encuentra coincidencia; `packages/core/src/__tests__/parsers.test.ts`, sin cobertura de claves superiores entrecomilladas. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 328. Una generación histórica corrupta bloquea el listado y la poda de todas las generaciones
+### 328. Una generación histórica corrupta bloquea el listado y la poda de todas las generaciones [PENDIENTE]
 
 **Archivos:** `packages/core/src/generations/index.ts`, funciones `listGenerations()` y `pruneGenerations()`; `packages/dashboard/vite.config.ts`, función `readGenerationHistory()`.
 
@@ -7215,7 +7215,7 @@ Las pruebas de `generations.test.ts` comprueban la poda normal y la validación 
 
 **Referencias de implementación:** `packages/core/src/generations/index.ts`, `listGenerations()` aplica `loadGeneration()` a cada directorio sin `try/catch` y `pruneGenerations()` depende del listado; `packages/dashboard/vite.config.ts`, `readGenerationHistory()` hace `JSON.parse()` de cada manifiesto sin aislamiento por entrada; `scripts/generation/publish-graph.mjs`, captura el fallo de `pruneGenerations()` y continúa con una advertencia; `packages/core/src/generations/generations.test.ts` y pruebas del middleware Vite, sin cobertura de corrupción aislada; `packages/mcp/bin/understand-anything-mcp.mjs`, `Promise.all()` del handler `understand_remote_dashboard`; `packages/mcp/tests/remote-dashboard-snapshot.test.mjs`, solo prueba materialización válida y checksum, sin una generación histórica corrupta. No se ejecutaron pruebas durante esta auditoría.
 
-### 329. YAMLConfigParser calcula rangos invertidos cuando las claves superiores son numéricas
+### 329. YAMLConfigParser calcula rangos invertidos cuando las claves superiores son numéricas [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/parsers/yaml-parser.ts`, método `extractSections()`.
 
@@ -7243,7 +7243,7 @@ La prueba de `YAMLParser` cubre claves superiores ordinarias, arrays y documento
 **Referencias de implementación:** `packages/core/src/plugins/parsers/yaml-parser.ts`, `Object.keys(doc)`, `lines.findIndex()` y cálculo de `lineRange[1]` usando la siguiente entrada; `packages/core/src/__tests__/parsers.test.ts`, bloque `YAMLParser`, sin cobertura de claves numéricas desordenadas. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 330. getExportedDeclarations omite declaraciones exportadas mediante export { nombre } posterior
+### 330. getExportedDeclarations omite declaraciones exportadas mediante export { nombre } posterior [PENDIENTE]
 
 **Archivo:** `packages/core/src/fingerprint.ts`, función `getExportedDeclarations()`; consumidor: `buildFingerprintStore()`.
 
@@ -7269,7 +7269,7 @@ Esta inconsistencia afecta a `compareFingerprints()`, que compara el indicador `
 **Referencias de implementación:** `packages/core/src/fingerprint.ts`, `getExportedDeclarations()` descarta declaraciones anteriores y `compareFingerprints()` compara `exported`; `packages/core/src/plugins/extractors/typescript-extractor.ts`, `processExportStatement()` registra el nombre de la exportación de `export_clause`; `packages/core/src/__tests__/fingerprint.test.ts`, sin cobertura de asociación de `export { nombre }` posterior a la declaración. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 331. Los historiales local y remoto ordenan y limitan generaciones por timestamp textual, no cronológico
+### 331. Los historiales local y remoto ordenan y limitan generaciones por timestamp textual, no cronológico [PENDIENTE]
 
 **Archivos:** `packages/core/src/generations/index.ts`, funciones `publishGeneration()`, `listGenerations()` y `pruneGenerations()`; `packages/core/src/generations/remote.ts`, función `listPublishedGenerations()`; `packages/dashboard/vite.config.ts`, función `readGenerationHistory()`.
 
@@ -7293,7 +7293,7 @@ El flujo de publicación valida que los timestamps sean parseables y estén orde
 
 **Referencias de implementación:** `packages/core/src/generations/index.ts`, `publishGeneration()` valida con `Date.parse()` y genera `generationId` desde el texto original de `completedAt`; `listGenerations()` ordena por `completedAt.localeCompare()`; `pruneGenerations()` conserva las primeras entradas de ese orden y la generación `latest`; `packages/core/src/generations/remote.ts`, `listPublishedGenerations()` ordena por nombre de directorio, aplica `.slice(0, limit)` y después ordena `completedAt` con `localeCompare()`; `packages/dashboard/vite.config.ts`, `readGenerationHistory()` ordena con `completedAt.localeCompare()`; pruebas sin offsets mixtos. No se ejecutaron pruebas durante esta auditoría.
 
-### 332. extract-structure informa una línea para archivos completamente vacíos
+### 332. extract-structure informa una línea para archivos completamente vacíos [PENDIENTE]
 
 **Archivo:** `skills/understand/extract-structure.mjs`, cálculo de `totalLines` dentro del bucle de lectura.
 
@@ -7312,7 +7312,7 @@ La prueba de `src/__tests__/extract-structure.test.mjs` verifica archivos con co
 **Referencias de implementación:** `skills/understand/extract-structure.mjs`, `totalLines` se calcula con `content.split('\n')` y ajuste condicional para LF final; `skills/understand/scan-project.mjs`, `readAndCountLines()` devuelve cero para un buffer vacío; `src/__tests__/extract-structure.test.mjs`, bloque `totalLines`, sin caso de contenido vacío. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 333. GraphBuilder colisiona endpoints GraphQL con el mismo campo en Query y Mutation
+### 333. GraphBuilder colisiona endpoints GraphQL con el mismo campo en Query y Mutation [PENDIENTE]
 
 **Archivo:** `packages/core/src/analyzer/graph-builder.ts`, método `addNonCodeFileWithAnalysis()`; origen: `packages/core/src/plugins/parsers/graphql-parser.ts`, método `extractEndpoints()`.
 
@@ -7343,7 +7343,7 @@ Ambos endpoints generan el mismo ID para el mismo archivo. `addChildNode()` dete
 **Referencias de implementación:** `packages/core/src/plugins/parsers/graphql-parser.ts`, `extractEndpoints()` genera `method` y `path` a partir de cada bloque Query/Mutation/Subscription; `packages/core/src/analyzer/graph-builder.ts`, `addNonCodeFileWithAnalysis()` construye el ID sólo con `ep.path`; `addChildNode()` descarta IDs repetidos; `packages/core/src/analyzer/graph-builder.test.ts`, prueba de endpoint con un único elemento sin cobertura de métodos distintos con el mismo campo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 334. understand_explain no distingue funciones homónimas dentro del mismo archivo
+### 334. understand_explain no distingue funciones homónimas dentro del mismo archivo [PENDIENTE]
 
 **Archivo:** `src/explain-builder.ts`, función `buildExplainContext()`; consumidor: `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta `understand_explain`.
 
@@ -7374,7 +7374,7 @@ La descripción de `understand_explain` promete resolver una función específic
 **Referencias de implementación:** `src/explain-builder.ts`, `buildExplainContext()` selecciona mediante `nodes.find()` comparando solo `filePath` y `name`; `packages/core/src/plugins/extractors/python-extractor.ts`, `extractStructure()` genera `qualifiedName` jerárquico para clases y funciones anidadas; `packages/mcp/bin/understand-anything-mcp.mjs`, `understand_explain` expone `path:functionName`; `src/__tests__/explain-builder.test.ts`, caso de una función única sin cobertura de nombres homónimos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 335. install.sh no reconoce checkouts Git de tipo worktree al actualizar
+### 335. install.sh no reconoce checkouts Git de tipo worktree al actualizar [PENDIENTE]
 
 **Archivo:** `install.sh`, función `clone_or_update()`.
 
@@ -7393,7 +7393,7 @@ El instalador PowerShell equivalente usa `Test-Path (Join-Path $RepoDir '.git')`
 **Referencias de implementación:** `install.sh`, `clone_or_update()` comprueba `.git` exclusivamente con `-d`; `install.ps1`, `Sync-Repository()` usa `Test-Path` y reconoce `.git` como archivo o directorio; `infrastructure/test-harness/install/platform-table-consistency.test.mjs`, cobertura de tablas y rutas sin caso de checkout worktree. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 336. install.sh no tiene permiso ejecutable pese a que README documenta invocarlo directamente
+### 336. install.sh no tiene permiso ejecutable pese a que README documenta invocarlo directamente [PENDIENTE]
 
 **Archivos:** `install.sh` y `README.md`; modo Git del archivo: `100644`.
 
@@ -7410,7 +7410,7 @@ El repositorio registra `install.sh` con modo Git `100644`, que no concede permi
 **Referencias de implementación:** árbol Git de la rama auditada, entrada `install.sh` con modo `100644`; `install.sh`, shebang `#!/usr/bin/env bash` y ejemplos `./install.sh`; `README.md`, comandos `./install.sh codex` y `./install.sh gemini`; `infrastructure/test-harness/install/platform-table-consistency.test.mjs`, pruebas de tablas sin validación del modo ejecutable. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 337. generate-graph sobrecuenta una línea final vacía al clasificar la complejidad
+### 337. generate-graph sobrecuenta una línea final vacía al clasificar la complejidad [PENDIENTE]
 
 **Archivo:** `scripts/generation/generate-graph.mjs`, función `complexity()` y cálculo de `lines` en el bucle de análisis.
 
@@ -7429,7 +7429,7 @@ El defecto afecta al grafo determinista publicado por GitHub Actions: la complej
 **Referencias de implementación:** `scripts/generation/generate-graph.mjs`, `lines = content.split(/\r?\n/).length` y umbrales `> 150`/`> 500` en `complexity()`; `scripts/generation/generation-pipeline.test.mjs`, ausencia de pruebas de límites de complejidad. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 338. generate-graph depende del locale del host para ordenar archivos y capas
+### 338. generate-graph depende del locale del host para ordenar archivos y capas [PENDIENTE]
 
 **Archivo:** `scripts/generation/generate-graph.mjs`, ordenaciones del recorrido de archivos, `sourceFiles` y `graph.layers`.
 
@@ -7448,7 +7448,7 @@ Aunque el workflow publicado se ejecuta en un runner Ubuntu controlado, el scrip
 **Referencias de implementación:** `scripts/generation/generate-graph.mjs`, `walk()` ordena `Dirent.name` con `localeCompare()`, `sourceFiles` ordena `relativePath` con `localeCompare()` y `graph.layers` ordena nombres con `localeCompare()`; `docs/engineering/specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md`, alcance descrito como grafo estructural determinista. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 339. repairElkInput conserva aristas que apuntan a nodos que acaba de descartar
+### 339. repairElkInput conserva aristas que apuntan a nodos que acaba de descartar [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`.
 
@@ -7469,7 +7469,7 @@ La prueba `elk-layout.test.ts` verifica por separado la eliminación de una aris
 **Referencias de implementación:** `packages/dashboard/src/utils/elk-layout.ts`, `allIds` se construye sobre `childrenB`, `childrenC` elimina huérfanos y `edges` se filtra usando el `allIds` anterior; `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`, pruebas independientes de aristas con IDs inexistentes y nodos con padre inexistente, sin caso combinado. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 340. buildLayerInspectorData recorre todas las aristas por cada nodo alcanzable
+### 340. buildLayerInspectorData recorre todas las aristas por cada nodo alcanzable [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/utils/layerInspector.ts`, función `buildLayerInspectorData()`; consumidor: `components/NodeInfo.tsx`.
 
@@ -7488,7 +7488,7 @@ La expansión de nodos contenidos inicia con los nodos de la capa y, por cada ID
 **Referencias de implementación:** `packages/dashboard/src/utils/layerInspector.ts`, bucle `while (pendingIds.length > 0)` contiene un `for (const edge of graph.edges)` completo; `packages/dashboard/src/components/NodeInfo.tsx`, llamada directa a `buildLayerInspectorData()` dentro del render; `packages/dashboard/src/utils/layerInspector.test.ts`, fixtures pequeños sin cobertura de escalabilidad. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 341. Los nodos de dominio, clusters y contenedores muestran etiquetas inglesas fuera del catálogo de idiomas
+### 341. Los nodos de dominio, clusters y contenedores muestran etiquetas inglesas fuera del catálogo de idiomas [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/components/PortalNode.tsx`, `FlowNode.tsx`, `ContainerNode.tsx`, `LayerClusterNode.tsx` y `DomainClusterNode.tsx`.
 
@@ -7507,7 +7507,7 @@ Al seleccionar un idioma distinto de inglés, el resto del Dashboard cambia de i
 **Referencias de implementación:** `PortalNode.tsx`, interpolación inglesa de `connection(s)`; `FlowNode.tsx`, interpolación inglesa de `step(s)`; `ContainerNode.tsx`, etiquetas `(root)` y `aria-label` en inglés; `LayerClusterNode.tsx`, etiquetas `Layer`, `match(es)`, `node(s)` y `Click to explore`; `DomainClusterNode.tsx`, etiquetas `Entities` y `flow(s)`; `packages/dashboard/src/locales/index.ts`, catálogo de siete idiomas; los componentes inspeccionados no consumen `useI18n()`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 342. GraphView no solicita un nuevo ajuste de viewport al cambiar filtros que alteran nodos
+### 342. GraphView no solicita un nuevo ajuste de viewport al cambiar filtros que alteran nodos [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/components/GraphView.tsx`, efectos de solicitud de ajuste de viewport; `utils/selection-viewport.ts`, `SelectionViewportState` y `shouldRefitAfterSelectionCleared()`.
 
@@ -7527,7 +7527,7 @@ La prueba `selection-viewport.test.ts` verifica cambios de navegación, capa, pr
 
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, `filterNodes()` recibe el objeto completo `filters`, pero los efectos de viewport solo dependen de `layerFilterKey` y `nodeTypeFilterKey`; `nodeTypeFilterKey` se calcula desde `nodeTypeFilters`, no desde `filters.nodeTypes`; `utils/selection-viewport.ts`, `SelectionViewportState` no incluye los cuatro grupos omitidos; `components/FilterPanel.tsx`, controles de esos filtros; `utils/selection-viewport.test.ts`, cobertura limitada a las claves existentes. No se ejecutaron pruebas durante esta auditoría.
 
-### 343. resolveLocaleKey descarta zh-HK aunque la Skill acepta ese idioma de salida
+### 343. resolveLocaleKey descarta zh-HK aunque la Skill acepta ese idioma de salida [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/locales/index.ts`, función `resolveLocaleKey()`; contrato de idioma: `skills/understand/SKILL.md`.
 
@@ -7546,7 +7546,7 @@ Por tanto, al ejecutar `/understand --language zh-HK`, el contenido generado pue
 **Referencias de implementación:** `skills/understand/SKILL.md`, opción `--language` acepta `zh-TW` y `zh-HK` y persiste `outputLanguage`; `packages/dashboard/src/App.tsx`, carga `config.json` y pasa `outputLanguage` a `I18nProvider`; `packages/dashboard/src/contexts/I18nContext.tsx`, usa `resolveLocaleKey()`; `packages/dashboard/src/locales/index.ts`, reconoce `zh-TW` pero no `zh-HK` y retorna `en` por defecto. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 344. ProjectOverview omite los tipos de conocimiento y diseño del desglose de nodos
+### 344. ProjectOverview omite los tipos de conocimiento y diseño del desglose de nodos [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/ProjectOverview.tsx`, cálculo de `categoryBreakdown` y `hasNonCodeNodes`.
 
@@ -7567,7 +7567,7 @@ La prueba de `ProjectOverview` no cubre los grupos de nodos de diseño ni conoci
 **Referencias de implementación:** `packages/dashboard/src/components/ProjectOverview.tsx`, `categoryBreakdown` solo suma 18 tipos distribuidos en seis grupos y `hasNonCodeNodes` depende de esos grupos; `packages/core/src/types.ts`, unión `NodeType` de 27 tipos que incluye conocimiento y diseño; `agents/design-analyzer.md` y `agents/article-analyzer.md`, generación de esos tipos; `packages/dashboard/src/components/__tests__`, sin cobertura de desglose de nodos de diseño/conocimiento. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 345. DomainGraphView confirma un layout ELK vacío y superpone todos los nodos en el origen
+### 345. DomainGraphView confirma un layout ELK vacío y superpone todos los nodos en el origen [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/DomainGraphView.tsx`, efecto de layout asíncrono y llamada a `mergeElkPositions()`.
 
@@ -7586,7 +7586,7 @@ El problema es específico de este consumidor: el flujo Stage 1 de `GraphView` y
 **Referencias de implementación:** `packages/dashboard/src/components/DomainGraphView.tsx`, nodos de overview/detail inicializados en `(0, 0)`, llamada a `applyElkLayout()` y aceptación incondicional del resultado mediante `mergeElkPositions()`/`setLayoutFor(built)`; `packages/dashboard/src/utils/elk-layout.ts`, fallback no estricto con `positioned` vacío e incidencia fatal; `packages/dashboard/src/utils/layout.ts`, `mergeElkPositions()` conserva la posición original si no existe una calculada; `packages/dashboard/src/components/GraphView.tsx`, validación de posiciones ausentes en Stage 1 como contraste. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 346. GenerationHistory permite que respuestas de comparación obsoletas sobrescriban la selección actual
+### 346. GenerationHistory permite que respuestas de comparación obsoletas sobrescriban la selección actual [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/GenerationHistory.tsx`, segundo `useEffect()` que consulta `/graph-diff.json`.
 
@@ -7605,7 +7605,7 @@ El mismo efecto también puede dejar un error de una solicitud antigua en el est
 **Referencias de implementación:** `packages/dashboard/src/components/GenerationHistory.tsx`, efecto dependiente de `[accessToken, from, to]` ejecuta `fetch()` y `setDiff()` sin cancelación ni control de vigencia; `vite-generations.test.ts`, pruebas de endpoints sin cobertura de concurrencia del componente. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 347. App bloquea el Dashboard cuando Web Storage no está disponible
+### 347. App bloquea el Dashboard cuando Web Storage no está disponible [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/App.tsx`, funciones `resolveInitialToken()`, `handleTokenValid()`, `shouldShowOnboarding()` y `dismissOnboarding()`.
 
@@ -7624,7 +7624,7 @@ El token ya está disponible en memoria como parámetro de URL o como valor del 
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, `resolveInitialToken()` ejecuta `sessionStorage.setItem/getItem` sin captura; `handleTokenValid()` persiste antes de `setAccessToken()` y tampoco captura errores; `shouldShowOnboarding()` y `dismissOnboarding()` ejecutan `localStorage.getItem/setItem` sin captura; `packages/dashboard/src/themes/ThemeContext.tsx` protege su propio acceso a almacenamiento mediante `try/catch` como contraste. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 348. CodeViewer no adapta el estado del panel de lecciones al cambiar el ancho de ventana
+### 348. CodeViewer no adapta el estado del panel de lecciones al cambiar el ancho de ventana [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/CodeViewer.tsx`, inicialización de `lessonPanelOpen` y renderizado del panel lateral.
 
@@ -7643,7 +7643,7 @@ Si el visor se abre en escritorio, `lessonPanelOpen` queda en `true`; al reducir
 **Referencias de implementación:** `packages/dashboard/src/components/CodeViewer.tsx`, `lessonPanelOpen` se inicializa con `useState()` y `matchMedia()` sin suscripción a cambios; el `<aside>` usa `${lessonPanelOpen ? "block" : "hidden"} xl:block` y limita su altura en pantallas estrechas; no se identificó una prueba de componente que simule redimensionamiento. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 349. CodeViewer pierde el resaltado de sintaxis en la demo para extensiones soportadas
+### 349. CodeViewer pierde el resaltado de sintaxis en la demo para extensiones soportadas [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/CodeViewer.tsx`, función `fallbackLanguage()`.
 
@@ -7662,7 +7662,7 @@ El producto incluye extractores para esos lenguajes y el servidor local ya manti
 **Referencias de implementación:** `packages/dashboard/src/components/CodeViewer.tsx`, `fallbackLanguage()` devuelve `text` para extensiones no incluidas; `packages/dashboard/vite.config.ts`, `detectLanguage()` reconoce `c`, `cc`, `cpp`, `cs`, `h`, `hpp` y `java`; `packages/core/src/types.ts`/extractores, soporte de lenguajes correspondiente; no se identificaron pruebas de mapeo de lenguaje para el modo demo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 350. navigateToNodeInLayer no revela nodos ocultos por filtros distintos de capa
+### 350. navigateToNodeInLayer no revela nodos ocultos por filtros distintos de capa [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/store.ts`, acción `navigateToNodeInLayer()`; consumidores: `SearchBar.tsx` y navegación desde resultados.
 
@@ -7681,7 +7681,7 @@ La acción resuelve la capa del nodo y, si es necesario, añade esa capa a `filt
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, `navigateToNodeInLayer()` solo añade `layerId` a `filters.layerIds` y conserva los demás filtros; `packages/dashboard/src/components/SearchBar.tsx`, búsqueda sobre el índice estructural completo y selección mediante `navigateToNodeInLayer()`; `packages/dashboard/src/utils/filters.ts`, `filterNodes()` aplica los demás filtros; `packages/dashboard/src/__tests__/store-navigation.test.ts`, cobertura de filtro de capa sin filtros de nodo activos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 351. PathFinder usa BFS con cola shift y copia la ruta completa por cada vecino
+### 351. PathFinder usa BFS con cola shift y copia la ruta completa por cada vecino [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/PathFinderModal.tsx`, función `findPath()`.
 
@@ -7703,7 +7703,7 @@ La prueba de PathFinder no cubre complejidad ni grafos grandes; tampoco existe u
 **Referencias de implementación:** `packages/dashboard/src/components/PathFinderModal.tsx`, `queue.shift()`, `path: [...currentPath, neighbor]` y BFS síncrono dentro de `findPath()`; `setSearching(true/false)` se ejecuta en la misma pila de eventos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 352. SearchBar añade el sufijo plural inglés a todos los idiomas
+### 352. SearchBar añade el sufijo plural inglés a todos los idiomas [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/components/SearchBar.tsx`, contador de resultados; catálogos `packages/dashboard/src/locales/*.ts`.
 
@@ -7720,7 +7720,7 @@ El contador de resultados construye el texto mediante `t.search.result` y añade
 **Referencias de implementación:** `packages/dashboard/src/components/SearchBar.tsx`, expresión `{t.search.result}{searchResults.length !== 1 ? "s" : ""}`; `packages/dashboard/src/locales/en.ts` y los otros seis catálogos, clave `search.result` en singular; no se identificó una clave plural ni una prueba de pluralización del contador. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 353. SearchBar ejecuta búsquedas síncronas en cada pulsación sin debounce
+### 353. SearchBar ejecuta búsquedas síncronas en cada pulsación sin debounce [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/components/SearchBar.tsx`, manejador `onChange`; `packages/dashboard/src/store.ts`, acción `setSearchQuery()`.
 
@@ -7739,7 +7739,7 @@ En repositorios con grafos grandes, el coste acumulado de las búsquedas sucesiv
 **Referencias de implementación:** `packages/dashboard/src/components/SearchBar.tsx`, `onChange` llama directamente a `setSearchQuery()`; `packages/dashboard/src/store.ts`, `setSearchQuery()` ejecuta `searchEngine.search()` en la misma pila; `packages/core/src/search.ts`, búsqueda Fuse sobre el índice completo; sin debounce ni worker en la ruta del buscador. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 354. WarningBanner mantiene todo el mensaje de diagnóstico en inglés
+### 354. WarningBanner mantiene todo el mensaje de diagnóstico en inglés [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/WarningBanner.tsx`.
 
@@ -7758,7 +7758,7 @@ Cuando la validación del grafo genera incidencias, este banner es el principal 
 **Referencias de implementación:** `packages/dashboard/src/components/WarningBanner.tsx`, literales ingleses en `buildCopyText()`, `summary`, `footerCopy`, botones y etiquetas de niveles; URL de reporte obsoleta `github.com/Egonex-AI/Understand-Anything/issues`; el componente no usa `useI18n()`; `packages/dashboard/src/locales/index.ts`, catálogo de siete idiomas; no se identificó cobertura de localización para el banner. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 355. GenerationHistory presenta sus controles y resultados solo en inglés
+### 355. GenerationHistory presenta sus controles y resultados solo en inglés [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/GenerationHistory.tsx`.
 
@@ -7777,7 +7777,7 @@ Al cambiar el Dashboard a cualquiera de los otros seis idiomas, el panel de hist
 **Referencias de implementación:** `packages/dashboard/src/components/GenerationHistory.tsx`, literales ingleses en títulos, selectores, botón de comparación, estados vacíos, contadores y errores; `packages/dashboard/src/components/ProjectOverview.tsx`, montaje del componente; `packages/dashboard/src/locales/index.ts`, catálogo de siete idiomas; `GenerationHistory.tsx` no consume `useI18n()`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 356. graph-reviewer rechaza como crítico un grafo estructural sin aristas
+### 356. graph-reviewer rechaza como crítico un grafo estructural sin aristas [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/agents/graph-reviewer.md`, sección «3. Completitud».
 
@@ -7797,7 +7797,7 @@ El requisito también confunde ausencia de relaciones con incompletitud: un arch
 
 
 
-### 357. normalizeBatchOutput puede convertir referencias colgantes de tipos desconocidos en aristas hacia archivos
+### 357. normalizeBatchOutput puede convertir referencias colgantes de tipos desconocidos en aristas hacia archivos [PENDIENTE]
 
 **Archivo:** `packages/core/src/analyzer/normalize-graph.ts`, funciones `inferTypeFromId()` y `normalizeBatchOutput()`.
 
@@ -7819,7 +7819,7 @@ El comportamiento contradice la responsabilidad declarada de `normalizeBatchOutp
 **Referencias de implementación:** `packages/core/src/analyzer/normalize-graph.ts`, `VALID_PREFIXES`, `PREFIX_TO_TYPE`, `inferTypeFromId()`, fallback de extremos en `normalizeBatchOutput()` y `stripToValidPrefix()`; `packages/core/src/types.ts`, unión `NodeType` con 27 tipos; `packages/core/src/__tests__/normalize-graph.test.ts`, pruebas de recuperación de variantes conocidas y descarte de rutas inexistentes sin cobertura de prefijos desconocidos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 358. Los instaladores no pueden retirar enlaces simbólicos administrados cuyo destino ya no existe
+### 358. Los instaladores no pueden retirar enlaces simbólicos administrados cuyo destino ya no existe [PENDIENTE]
 
 **Archivos:** `install.ps1`, funciones `Get-ReparseItem()`, `Test-ManagedPluginLink()` y `Remove-SkillLink()`; `install.sh`, funciones `canonical_existing_dir()`, `is_managed_plugin_target()` y `unlink_skills()`.
 
@@ -7841,7 +7841,7 @@ El resultado es que `-Uninstall` / `--uninstall` puede terminar dejando entradas
 **Referencias de implementación:** `install.ps1`, comentario de `Get-ReparseItem()` sobre enlaces colgantes, `Test-ManagedPluginLink()` resuelve el destino con `Resolve-Path`, fallback de `Remove-SkillLink()` cuando falta `$skillsRoot`, y `Remove-Reparse()` conserva los enlaces no reconocidos; `install.sh`, fallback de `unlink_skills()` cuando falta `skills_root`, `is_managed_plugin_target()` llama a `canonical_existing_dir()` sobre el destino, y `remove_managed_link()` deja enlaces no reconocidos intactos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 359. ThemeProvider convierte el tema del proyecto recibido de forma asíncrona en una preferencia global
+### 359. ThemeProvider convierte el tema del proyecto recibido de forma asíncrona en una preferencia global [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/themes/ThemeContext.tsx`, efectos de `ThemeProvider()`; `packages/dashboard/src/App.tsx`, carga asíncrona de `meta.json`.
 
@@ -7862,7 +7862,7 @@ La carga asíncrona está confirmada en `App.tsx`: `metaTheme` comienza como `nu
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, estado inicial `metaTheme` y efecto que obtiene `meta.theme` desde el `meta.json` correspondiente a `graphSource`; `packages/dashboard/src/themes/ThemeContext.tsx`, `resolveInitialTheme()` prioriza `loadFromLocalStorage()`, efecto de aplicación que persiste cualquier cambio posterior a la inicialización y efecto asíncrono que aplica `metaTheme` sin preferencia local. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 360. ThemePicker no expone el estado expandido ni las opciones seleccionadas a tecnologías de asistencia
+### 360. ThemePicker no expone el estado expandido ni las opciones seleccionadas a tecnologías de asistencia [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/ThemePicker.tsx`, disparador y controles de preset, acento y tipografía.
 
@@ -7884,7 +7884,7 @@ Los listeners locales de Escape y el conflicto con la navegación global ya est�
 **Referencias de implementación:** `packages/dashboard/src/components/ThemePicker.tsx`, botón disparador sin estado ARIA; lista `PRESETS.map()` con check visual condicionado por `config.presetId`; `preset.accentSwatches.map()` con anillo visual condicionado por `config.accentId`; botones de tipografía con clase condicional basada en `config.headingFont`; no se identificaron pruebas específicas de accesibilidad de `ThemePicker`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 361. El entrypoint declarado por el paquete raíz apunta a un archivo inexistente
+### 361. El entrypoint declarado por el paquete raíz apunta a un archivo inexistente [PENDIENTE]
 
 **Archivo:** `package.json` raíz, propiedad `main`.
 
@@ -7904,7 +7904,7 @@ No se identificó una prueba que resuelva el paquete raíz mediante `require.res
 **Referencias de implementación:** `package.json` raíz, `main: ".opencode/plugins/understand-anything.js"`; inventario Git recursivo de la rama sin ninguna ruta `.opencode/`; `README.md`, integración OpenCode mediante `install.sh opencode` y Agent Skills en `~/.agents/skills/`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 362. La plantilla de bug report solicita artefactos solo desde el directorio heredado
+### 362. La plantilla de bug report solicita artefactos solo desde el directorio heredado [PENDIENTE]
 
 **Archivo:** `.github/ISSUE_TEMPLATE/bug_report.yml`, campo `logs`.
 
@@ -7924,7 +7924,7 @@ No se identificó una validación automatizada del contenido semántico de las p
 **Referencias de implementación:** `.github/ISSUE_TEMPLATE/bug_report.yml`, campo `logs`; `packages/core/src/persistence/index.ts`, resolución de `.ua/` y compatibilidad heredada; Skills actuales que documentan el directorio `.ua/` como destino preferido. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 363. FrameworkRegistry detecta React por subcadena y clasifica proyectos Preact como React
+### 363. FrameworkRegistry detecta React por subcadena y clasifica proyectos Preact como React [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/framework-registry.ts`, método `detectFrameworks()`; `packages/core/src/languages/frameworks/react.ts`, `detectionKeywords`.
 
@@ -7945,7 +7945,7 @@ La API está exportada desde Core. Las pruebas de `framework-registry.test.ts` v
 **Referencias de implementación:** `packages/core/src/languages/framework-registry.ts`, `detectFrameworks()`, comprobación `contentLower.includes(keyword.toLowerCase())`; `packages/core/src/languages/frameworks/react.ts`, `detectionKeywords: ["react", "react-dom", "@types/react"]`; `packages/core/src/__tests__/framework-registry.test.ts`, cobertura positiva sin casos de falsos positivos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 364. StrictLanguageConfigSchema no se aplica ni se expone por la API pública del paquete
+### 364. StrictLanguageConfigSchema no se aplica ni se expone por la API pública del paquete [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/types.ts`, `packages/core/src/languages/language-registry.ts`, `packages/core/src/languages/index.ts` y `packages/core/package.json`.
 
@@ -7966,7 +7966,7 @@ La prueba `language-registry.test.ts` valida el esquema estricto directamente me
 **Referencias de implementación:** `packages/core/src/languages/types.ts`, definición y comentario de `StrictLanguageConfigSchema`; `packages/core/src/languages/language-registry.ts`, `register()` utiliza `LanguageConfigSchema` para cualquier entrada; `packages/core/src/languages/index.ts`, ausencia de reexportación de `StrictLanguageConfigSchema`; `packages/core/package.json`, mapa `exports` sin subruta `./languages/types`; `packages/core/src/__tests__/language-registry.test.ts`, prueba del esquema aislada sin validar el registro público. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 365. LanguageRegistry no normaliza extensiones ni separadores de ruta de forma consistente
+### 365. LanguageRegistry no normaliza extensiones ni separadores de ruta de forma consistente [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/language-registry.ts`, métodos `register()` y `getForFile()`/`getByExtension()`; `packages/core/src/plugins/tree-sitter-plugin.ts`, registro de extensiones.
 
@@ -7992,7 +7992,7 @@ La prueba `language-registry.test.ts` registra configuraciones integradas con ex
 **Referencias de implementación:** `packages/core/src/languages/language-registry.ts`, `register()` almacena la clave sin `toLowerCase()` y `getByExtension()` convierte la consulta a minúsculas; `packages/core/src/plugins/tree-sitter-plugin.ts`, `_extensionToLang` almacena el casing original y `languageKeyFromPath()` consulta en minúsculas; `packages/core/src/languages/types.ts`, `LanguageConfigSchema.extensions` acepta cadenas sin normalización; `packages/core/src/__tests__/language-registry.test.ts`, ausencia de cobertura para extensiones con mayúsculas y rutas Windows con nombres extensionless. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 366. TreeSitterPlugin anuncia fallback TS para TSX que no existe en la resolución del parser
+### 366. TreeSitterPlugin anuncia fallback TS para TSX que no existe en la resolución del parser [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/tree-sitter-plugin.ts`, carga de gramática TSX y método `getParser()`; `packages/core/src/languages/types.ts`, `TreeSitterConfigSchema.tsxWasmFile`.
 
@@ -8013,7 +8013,7 @@ La configuración TypeScript integrada carga la gramática específica desde el 
 **Referencias de implementación:** `packages/core/src/plugins/tree-sitter-plugin.ts`, `languageKeyFromPath()` devuelve `"tsx"`; `init()` captura el error de carga TSX y comenta que habrá fallback; `getParser()` consulta únicamente `_languages.get(langKey)`; `packages/core/src/languages/types.ts`, `tsxWasmFile` opcional; `packages/core/src/__tests__/tree-sitter-plugin.test.ts`, ausencia de pruebas del fallback cuando TSX no está cargado. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 367. El botón de copia de instalación no maneja el rechazo de Clipboard API
+### 367. El botón de copia de instalación no maneja el rechazo de Clipboard API [PENDIENTE]
 
 **Archivo:** `homepage/src/components/Install.astro`, listener del botón `#copy-btn`.
 
@@ -8037,7 +8037,7 @@ No se identificó una prueba de componente que simule la ausencia o el rechazo d
 **Referencias de implementación:** `homepage/src/components/Install.astro`, listener asíncrono de `#copy-btn` espera `navigator.clipboard.writeText()` sin captura; el texto «Copied!» se establece únicamente tras el éxito; no se identificó prueba específica del componente. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 368. El menú móvil oculta el enlace enfocado al cerrar con Escape sin devolver el foco
+### 368. El menú móvil oculta el enlace enfocado al cerrar con Escape sin devolver el foco [PENDIENTE]
 
 **Archivo:** `homepage/src/components/Nav.astro`, listener global de teclado y función `setMobileMenu()`.
 
@@ -8058,7 +8058,7 @@ No se identificó una prueba de interacción que abra el menú, enfoque un enlac
 **Referencias de implementación:** `homepage/src/components/Nav.astro`, listener `document.keydown` llama a `setMobileMenu(false)`; `setMobileMenu()` sólo modifica atributos y `hidden`, sin restauración del foco; no se identificó prueba de navegación móvil accesible. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 369. El CSS oculta permanentemente el contenido reveal si el JavaScript no se ejecuta
+### 369. El CSS oculta permanentemente el contenido reveal si el JavaScript no se ejecuta [PENDIENTE]
 
 **Archivos:** `homepage/src/styles/global.css`, regla `.reveal`; `homepage/src/pages/index.astro`, inicialización de `IntersectionObserver`.
 
@@ -8079,7 +8079,7 @@ No se identificó una regla de fallback `noscript`, una clase de activación pro
 **Referencias de implementación:** `homepage/src/styles/global.css`, `.reveal { opacity: 0 }` y `.reveal.visible` como única transición a visible; `homepage/src/pages/index.astro`, script que añade `.visible` exclusivamente desde `IntersectionObserver`; no se identificó fallback sin JavaScript. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 370. Los iconos decorativos de Features y Hero se exponen como contenido textual/imagen sin nombre
+### 370. Los iconos decorativos de Features y Hero se exponen como contenido textual/imagen sin nombre [PENDIENTE]
 
 **Archivos:** `homepage/src/components/Features.astro`, iconos Unicode de tarjetas; `homepage/src/components/Hero.astro`, SVG de estrella en el enlace GitHub.
 
@@ -8100,7 +8100,7 @@ Otros iconos del mismo sitio sí se marcan explícitamente con `aria-hidden="tru
 **Referencias de implementación:** `homepage/src/components/Features.astro`, `span.feature-icon` sin ocultación ARIA; `homepage/src/components/Hero.astro`, SVG de estrella dentro de `hero-secondary` sin ocultación ARIA mientras el enlace ya tiene texto «Star on GitHub»; `homepage/src/components/Nav.astro` y `Footer.astro`, iconos decorativos correctamente marcados como ocultos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 371. La página principal no define un landmark main para el contenido primario
+### 371. La página principal no define un landmark main para el contenido primario [PENDIENTE]
 
 **Archivos:** `homepage/src/pages/index.astro`, composición de la página; `homepage/src/layouts/Layout.astro`, estructura del documento.
 
@@ -8121,7 +8121,7 @@ No se identificó una prueba de estructura accesible que compruebe la existencia
 **Referencias de implementación:** `homepage/src/pages/index.astro`, composición sin elemento `main`; `homepage/src/layouts/Layout.astro`, `body` contiene únicamente `slot` sin landmark principal; `homepage/src/components/Nav.astro` y `Footer.astro`, landmarks semánticos de navegación y pie existentes. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 372. MobileBottomNav marca una vista interna como página actual en lugar de exponer selección de pestaña
+### 372. MobileBottomNav marca una vista interna como página actual en lugar de exponer selección de pestaña [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/components/MobileBottomNav.tsx`, botones de cambio entre Graph, Info y Files.
 
@@ -8142,7 +8142,7 @@ Los SVG de cada botón también son decorativos y no están marcados con `aria-h
 **Referencias de implementación:** `packages/dashboard/src/components/MobileBottomNav.tsx`, botones con `aria-current="page"` para vistas internas, sin semántica de pestaña/selección; SVG decorativos sin `aria-hidden`; no se identificó prueba específica del estado accesible de la navegación móvil. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 373. enumerateViaGit confunde una lista vacía válida con un fallo de Git y activa el walker sin exclusiones Git
+### 373. enumerateViaGit confunde una lista vacía válida con un fallo de Git y activa el walker sin exclusiones Git [PENDIENTE]
 
 **Archivo:** `skills/understand/scan-project.mjs`, función `enumerateViaGit()`.
 
@@ -8165,7 +8165,7 @@ No se identificó una prueba que simule `git ls-files` con estado 0 y salida vac
 **Referencias de implementación:** `skills/understand/scan-project.mjs`, `enumerateViaGit()` retorna `null` ante `!result.stdout`; `enumerateFiles()` invoca `enumerateViaWalk()` ante cualquier `null`; `enumerateViaWalk()` no procesa reglas `.gitignore`; `packages/core/src/ignore-filter.ts`, filtro posterior sin lectura de `.gitignore`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 374. LanguageRegistry no reconoce todas las variantes dotenv y Dockerfile que el escáner sí clasifica
+### 374. LanguageRegistry no reconoce todas las variantes dotenv y Dockerfile que el escáner sí clasifica [PENDIENTE]
 
 **Archivos:** packages/core/src/languages/configs/env.ts, packages/core/src/languages/language-registry.ts, packages/core/src/plugins/registry.ts, packages/core/src/plugins/parsers/env-parser.ts y skills/understand/scan-project.mjs.
 
@@ -8188,7 +8188,7 @@ La misma divergencia aparece con Dockerfiles: `scan-project.detectLanguage()` re
 **Referencias de implementación:** scan-project.mjs, dotfileKey() reconoce variantes .env.* pero las asigna al id heredado config, y detectLanguage() reconoce Dockerfile.*; env.ts y dockerfile.ts, listas finitas de filenames; language-registry.ts, resolución sólo por nombre exacto/extensión; plugins/registry.ts, selección de parser a través del lenguaje resuelto; env-parser.ts y dockerfile-parser.ts, parsers especializados registrados por language id. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 375. GraphBuilder pierde los identificadores Vue y Svelte reconocidos por el escáner
+### 375. GraphBuilder pierde los identificadores Vue y Svelte reconocidos por el escáner [PENDIENTE]
 
 **Archivos:** skills/understand/scan-project.mjs, packages/core/src/languages/configs/index.ts y packages/core/src/analyzer/graph-builder.ts.
 
@@ -8209,7 +8209,7 @@ La divergencia pierde metadatos de lenguaje en el grafo y puede afectar a filtro
 **Referencias de implementación:** skills/understand/scan-project.mjs, LANGUAGE_BY_EXT asigna vue/svelte; packages/core/src/languages/configs/index.ts, ausencia de configuraciones vue/svelte en builtinLanguageConfigs; packages/core/src/analyzer/graph-builder.ts, getLanguageForFile() devuelve unknown cuando LanguageRegistry no encuentra configuración y build() sólo agrega lenguajes distintos de unknown. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 376. LanguageRegistry conserva índices antiguos cuando se registra de nuevo un id existente
+### 376. LanguageRegistry conserva índices antiguos cuando se registra de nuevo un id existente [PENDIENTE]
 
 **Archivo:** packages/core/src/languages/language-registry.ts, método register().
 
@@ -8230,7 +8230,7 @@ No se identificó una prueba que registre dos configuraciones sucesivas con el m
 **Referencias de implementación:** packages/core/src/languages/language-registry.ts, register() sobrescribe byId y añade claves a byExtension/byFilename sin limpiar índices anteriores; packages/core/src/__tests__/language-registry.test.ts, ausencia de cobertura para registro duplicado de un mismo id. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 377. LanguageRegistry no resuelve nombres especiales cuando recibe rutas Windows
+### 377. LanguageRegistry no resuelve nombres especiales cuando recibe rutas Windows [PENDIENTE]
 
 **Archivo:** marketplace/plugins/understand-anything/packages/core/src/languages/language-registry.ts, método getForFile().
 
@@ -8251,7 +8251,7 @@ El defecto afecta igualmente a los consumidores que delegan en este método: `Pl
 **Referencias de implementación:** `packages/core/src/languages/language-registry.ts`, `getForFile()` divide exclusivamente por `/` y después busca el nombre completo en `byFilename`; `packages/core/src/plugins/registry.ts`, `getPluginForFile()` y `getLanguageForFile()` delegan directamente en el registro; `packages/core/src/analyzer/graph-builder.ts`, `detectLanguage()` consume el mismo método; `packages/core/src/__tests__/language-registry.test.ts`, casos de rutas POSIX sin equivalentes Windows. Hallazgo confirmado mediante inspección estática del tip remoto `759d157b94240da51c3c50dd3962593b76ef76d5`; no se ejecutaron pruebas.
 
 
-### 378. applyScreenThumbnails conserva URLs caducadas cuando Figma no devuelve una imagen para una pantalla
+### 378. applyScreenThumbnails conserva URLs caducadas cuando Figma no devuelve una imagen para una pantalla [PENDIENTE]
 
 **Archivos:** packages/core/src/figma/thumbnails.ts, función applyScreenThumbnails(); skills/understand-figma/figma-scan.mjs, función refreshThumbnailsInPlace().
 
@@ -8272,7 +8272,7 @@ El endpoint de imágenes devuelve un mapa que puede omitir IDs que no se pudiero
 **Referencias de implementación:** packages/core/src/figma/thumbnails.ts, applyScreenThumbnails() omite nodos sin URL y no limpia thumbnailUrl; skills/understand-figma/figma-scan.mjs, refreshThumbnailsInPlace() sólo persiste el grafo cuando updated > 0; packages/core/src/figma/source/api-source.ts, renderImages() declara Record<string, string> aunque Figma permite valores null; documentación oficial del endpoint GET /v1/images/:key: <https://developers.figma.com/docs/rest-api/file-endpoints/> (el mapa incluye todos los nodeId solicitados y puede asignar null a los que fallan). No se ejecutaron pruebas durante esta auditoría.
 
 
-### 379. figma-scan renueva thumbnails en cada ejecución UP_TO_DATE aunque Figma indica una vigencia de 30 días
+### 379. figma-scan renueva thumbnails en cada ejecución UP_TO_DATE aunque Figma indica una vigencia de 30 días [PENDIENTE]
 
 **Archivos:** skills/understand-figma/figma-scan.mjs, rama UP_TO_DATE y función refreshThumbnailsInPlace(); packages/core/src/figma/thumbnails.ts, comentario de expiración.
 
@@ -8296,7 +8296,7 @@ No se identificó una prueba que compruebe que una ejecución UP_TO_DATE recient
 **Referencias de implementación:** skills/understand-figma/figma-scan.mjs, llamada incondicional a refreshThumbnailsInPlace() en UP_TO_DATE; packages/core/src/figma/thumbnails.ts, comentario de expiración «a few hours»; documentación oficial Figma File endpoints: <https://developers.figma.com/docs/rest-api/file-endpoints/> (assets expiran tras 30 días); Figma Rate Limits: <https://developers.figma.com/docs/rest-api/rate-limits/> (GET image pertenece a Tier 1 y tiene límites por plan/asiento). No se ejecutaron pruebas durante esta auditoría.
 
 
-### 380. FigmaApiSource no interpreta Retry-After ni reintenta respuestas 429
+### 380. FigmaApiSource no interpreta Retry-After ni reintenta respuestas 429 [PENDIENTE]
 
 **Archivo:** packages/core/src/figma/source/api-source.ts, método privado get().
 
@@ -8320,7 +8320,7 @@ No se identificó una prueba que simule una respuesta 429 con Retry-After y veri
 **Referencias de implementación:** packages/core/src/figma/source/api-source.ts, get() sólo comprueba res.ok y lanza Error genérico; documentación oficial Figma Rate Limits: <https://developers.figma.com/docs/rest-api/rate-limits/> (respuesta 429 con Retry-After y recomendación de reintento tras el intervalo). No se ejecutaron pruebas durante esta auditoría.
 
 
-### 381. La extracción de tokens Figma afirma incluir variables pero sólo consulta estilos publicados
+### 381. La extracción de tokens Figma afirma incluir variables pero sólo consulta estilos publicados [PENDIENTE]
 
 **Archivos:** packages/core/src/figma/parse/tokens.ts, función extractTokens(); packages/core/src/figma/source/api-source.ts, fetchStyles(); tipos FigmaStyles.
 
@@ -8342,7 +8342,7 @@ No se identificó una prueba que compruebe la extracción de variables ni una pr
 **Referencias de implementación:** packages/core/src/figma/parse/tokens.ts, comentario de estilos/variables pero lectura exclusiva de styles.meta.styles; packages/core/src/figma/source/api-source.ts, fetchStyles() consulta GET /v1/files/:key/styles y no implementa variables; documentación oficial Figma Variables: <https://developers.figma.com/docs/rest-api/variables/> (endpoints de variables y requisitos Enterprise Full seat/file_variables:read). No se ejecutaron pruebas durante esta auditoría.
 
 
-### 382. GoExtractor omite exportaciones cuyos identificadores comienzan con mayúsculas Unicode
+### 382. GoExtractor omite exportaciones cuyos identificadores comienzan con mayúsculas Unicode [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/go-extractor.ts`, función `isExported()`.
 
@@ -8361,7 +8361,7 @@ El defecto afecta tanto a funciones y métodos como a tipos, porque `extractFunc
 **Referencias de implementación:** `go-extractor.ts`, `isExported()` comprueba exclusivamente el intervalo ASCII 65–90 y es utilizada por `extractFunction()`, `extractMethod()` y la extracción de tipos; `packages/core/src/plugins/extractors/__tests__/go-extractor.test.ts`, pruebas de exportación limitadas a identificadores ASCII. No se ejecutaron pruebas.
 
 
-### 383. Los instaladores generan URI file inválidas para la configuración del agente Kiro cuando las rutas contienen caracteres reservados
+### 383. Los instaladores generan URI file inválidas para la configuración del agente Kiro cuando las rutas contienen caracteres reservados [PENDIENTE]
 
 **Archivos:** `install.sh`, bloque de generación de `~/.kiro/agents/understand.json`; `install.ps1`, función `ConvertTo-FileUri()` y bloque de configuración Kiro.
 
@@ -8380,7 +8380,7 @@ Cuando el repositorio se instala en una ruta válida que contiene esos caractere
 **Referencias de implementación:** `install.ps1`, `ConvertTo-FileUri()` sólo reemplaza `\\` por `/` y se usa para el prompt y los recursos; `install.sh`, generación del campo `prompt` mediante `file://$plugin_root/skills/understand/SKILL.md` y de `resources` mediante `file://$agent_md`; ambas rutas permiten directorios de instalación personalizados mediante `UA_DIR`. No se ejecutaron pruebas.
 
 
-### 384. SwiftExtractor omite los casos de enum del conjunto de exportaciones
+### 384. SwiftExtractor omite los casos de enum del conjunto de exportaciones [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/swift-extractor.ts`, método `collectBodyMembers()`, rama `enum_entry`.
 
@@ -8401,7 +8401,7 @@ La prueba `extracts enum cases as properties` comprueba únicamente `classes[].p
 **Referencias de implementación:** `swift-extractor.ts`, `collectBodyMembers()` agrega `extractEnumCaseNames(member)` sólo a `properties`; `pushExport()` se utiliza en las ramas de métodos, propiedades y associated types, pero no en `enum_entry`; `__tests__/swift-extractor.test.ts`, prueba de casos enum sólo verifica propiedades y no exportaciones. No se ejecutaron pruebas.
 
 
-### 385. KotlinExtractor exporta miembros de tipos privados como si fueran visibles fuera del archivo
+### 385. KotlinExtractor exporta miembros de tipos privados como si fueran visibles fuera del archivo [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/kotlin-extractor.ts`, función `collectClassBody()` y métodos `extractClassDeclaration()` / `extractObjectDeclaration()`.
 
@@ -8422,7 +8422,7 @@ Las pruebas verifican que una clase privada no aparezca en `exports[]`, pero no 
 **Referencias de implementación:** `kotlin-extractor.ts`, `collectClassBody()` llama a `isExported(member)` sin contexto del contenedor; `extractClassDeclaration()` y `extractObjectDeclaration()` no propagan el resultado de `isExported(declNode)`; `__tests__/kotlin-extractor.test.ts`, prueba de visibilidad privada sólo verifica la ausencia de la clase y no la de sus miembros. No se ejecutaron pruebas.
 
 
-### 386. RustExtractor exporta métodos pub de tipos privados
+### 386. RustExtractor exporta métodos pub de tipos privados [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/rust-extractor.ts`, método `extractImpl()`.
 
@@ -8443,7 +8443,7 @@ Las pruebas comprueban métodos `pub` en un `pub struct Config` y que los elemen
 **Referencias de implementación:** `rust-extractor.ts`, `extractImpl()` agrega métodos a `exports[]` usando sólo `isPublic(fn)`; `extractStruct()` y `extractEnum()` evalúan la visibilidad del tipo de forma independiente; `__tests__/rust-extractor.test.ts`, la prueba de métodos públicos usa `pub struct Config` y la prueba de módulo privado sólo cubre funciones de módulo, no métodos de tipos privados. No se ejecutaron pruebas.
 
 
-### 387. CppExtractor trata las declaraciones de namespaces anónimos como exportaciones externas
+### 387. CppExtractor trata las declaraciones de namespaces anónimos como exportaciones externas [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/cpp-extractor.ts`, métodos `walkTopLevel()`, `extractClassOrStruct()` y `extractFunctionDef()`.
 
@@ -8464,7 +8464,7 @@ Las pruebas actuales cubren namespaces con nombre y funciones `static`, pero no 
 **Referencias de implementación:** `cpp-extractor.ts`, `walkTopLevel()` recorre todos los `namespace_definition` sin distinguir su identificador ni propagar contexto; `extractFunctionDef()` sólo excluye funciones `static`; `extractClassOrStruct()` siempre exporta el tipo y sus miembros públicos; `__tests__/cpp-extractor.test.ts`, cobertura de namespaces sólo usa namespaces con nombre. No se ejecutaron pruebas.
 
 
-### 388. CSharpExtractor exporta miembros públicos de tipos no públicos
+### 388. CSharpExtractor exporta miembros públicos de tipos no públicos [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/csharp-extractor.ts`, métodos `extractClassBodyMembers()`, `extractMethod()`, `extractConstructor()`, `extractProperty()` y `extractField()`.
 
@@ -8485,7 +8485,7 @@ Las pruebas verifican por separado clases no públicas y miembros públicos dent
 **Referencias de implementación:** `csharp-extractor.ts`, `extractClass()` evalúa la visibilidad del tipo independientemente; `extractClassBodyMembers()` no recibe contexto de accesibilidad; `extractMethod()`, `extractConstructor()`, `extractProperty()` y `extractField()` sólo consultan el modificador del miembro; `__tests__/csharp-extractor.test.ts`, las pruebas de clases no públicas y miembros públicos no se combinan en un mismo caso. No se ejecutaron pruebas.
 
 
-### 389. La prueba de aislamiento de code lessons deja directorios temporales persistentes
+### 389. La prueba de aislamiento de code lessons deja directorios temporales persistentes [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-lessons-scope.test.ts`, bloque `beforeEach()` y bloque `afterEach()`.
 
@@ -8506,7 +8506,7 @@ No se identificó otro hallazgo del informe que documente la falta de limpieza d
 **Referencias de implementación:** `vite-lessons-scope.test.ts`, `beforeEach()` crea `tempRoot` con `mkdtempSync()`; `afterEach()` cierra los servidores y restaura el entorno, pero no ejecuta `rmSync()` ni conserva `tempRoot` en un ámbito accesible. No se ejecutaron pruebas.
 
 
-### 390. DartExtractor exporta miembros de clases privadas de biblioteca
+### 390. DartExtractor exporta miembros de clases privadas de biblioteca [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/dart-extractor.ts`, funciones `collectClassBody()` y `extractClassLikeDeclaration()`.
 
@@ -8537,7 +8537,7 @@ Las pruebas de visibilidad cubren una clase privada sin miembros y, por separado
 
 
 
-### 391. EnvParser omite las asignaciones dotenv con prefijo `export`
+### 391. EnvParser omite las asignaciones dotenv con prefijo `export` [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/plugins/parsers/env-parser.ts`, método `extractVariables()`.
 
@@ -8558,7 +8558,7 @@ Las pruebas de `parsers.test.ts` cubren asignaciones simples, comentarios y lín
 **Referencias de implementación:** `env-parser.ts`, `extractVariables()` aplica una expresión regular que exige el identificador al inicio de la línea y no contempla `export`; `packages/core/src/__tests__/parsers.test.ts`, bloque `EnvParser`, sin cobertura del prefijo. No se ejecutaron pruebas.
 
 
-### 392. generateHeuristicTour rompe el orden topológico al agrupar nodos por capa
+### 392. generateHeuristicTour rompe el orden topológico al agrupar nodos por capa [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/tour-generator.ts`, función `generateHeuristicTour()`.
 
@@ -8579,7 +8579,7 @@ Las pruebas de `tour-generator.test.ts` verifican el orden topológico con capas
 **Referencias de implementación:** `tour-generator.ts`, `layerNodes` agrupa por `layerId` durante el recorrido topológico y luego emite un paso por cada elemento de `layerOrder`; `packages/core/src/__tests__/tour-generator.test.ts`, pruebas de orden topológico y agrupación por capas sin un caso de capas intercaladas. No se ejecutaron pruebas.
 
 
-### 393. CodeViewer reutiliza lecciones de otro grafo mediante una caché global sin ámbito
+### 393. CodeViewer reutiliza lecciones de otro grafo mediante una caché global sin ámbito [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/dashboard/src/components/CodeViewer.tsx`, variables de módulo `lessonsCache` y `lessonsPromise`, función `fetchCodeLessons()` y efecto de carga de lecciones.
 
@@ -8600,7 +8600,7 @@ La resolución del endpoint `/code-lessons.json` junto al grafo seleccionado ya 
 **Referencias de implementación:** `CodeViewer.tsx`, `lessonsCache` y `lessonsPromise` son variables únicas de módulo; `fetchCodeLessons(token)` retorna `lessonsCache` sin validar su origen; el efecto depende sólo de `accessToken` y `node?.filePath`. No se ejecutaron pruebas.
 
 
-### 394. SearchEngine hace depender la búsqueda exacta del locale del navegador o proceso
+### 394. SearchEngine hace depender la búsqueda exacta del locale del navegador o proceso [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/search.ts`, método `searchExact()`.
 
@@ -8620,7 +8620,7 @@ En un entorno con reglas turcas, por ejemplo, `"FILE".toLocaleLowerCase()` produ
 **Referencias:** `packages/core/src/search.ts`, `searchExact()` aplica `toLocaleLowerCase()` sin especificar locale; `packages/core/src/search.test.ts`, cubre igualdad exacta y coincidencias parciales, pero no la normalización regional. No se ejecutaron pruebas.
 
 
-### 395. La prueba de aislamiento de code lessons restaura GRAPH_DIR como cadena "undefined"
+### 395. La prueba de aislamiento de code lessons restaura GRAPH_DIR como cadena "undefined" [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-lessons-scope.test.ts`, bloque `afterEach()`, línea 84.
 
@@ -8639,7 +8639,7 @@ Este defecto es independiente del hallazgo #389: aquel registra que los director
 **Referencias de implementación:** `vite-lessons-scope.test.ts`, líneas 71 y 84; la captura admite `undefined`, pero la restauración asigna el valor sin comprobarlo. No se ejecutaron pruebas.
 
 
-### 396. El contexto de Protocol Buffers describe incorrectamente la presencia de campos en proto3
+### 396. El contexto de Protocol Buffers describe incorrectamente la presencia de campos en proto3 [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/skills/understand/languages/protobuf.md`, sección «Conceptos clave», viñeta «Proto2 y Proto3».
 
@@ -8659,7 +8659,7 @@ La guía oficial vigente recomienda `optional` para campos escalares Proto3 cuan
 **Referencias:** [Protocol Buffers: Field Presence](https://protobuf.dev/programming-guides/field_presence/); [Protocol Buffers: Language Guide (proto3)](https://protobuf.dev/programming-guides/proto3/). La documentación oficial indica que `optional` habilita presencia explícita en campos escalares Proto3 y recomienda su uso cuando esa distinción importa. No se ejecutaron pruebas.
 
 
-### 397. Error tipográfico en el ejemplo de resumen del locale coreano
+### 397. Error tipográfico en el ejemplo de resumen del locale coreano [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/skills/understand/locales/ko.md`, sección «요약 스타일», ejemplo positivo, línea 30.
 
@@ -8672,7 +8672,7 @@ El ejemplo recomendado contiene la expresión `헬per 함수`, que mezcla el com
 No se ejecutaron pruebas.
 
 
-### 398. La cobertura de análisis de C mezcla la gramática C++ y omite el adaptador de símbolos
+### 398. La cobertura de análisis de C mezcla la gramática C++ y omite el adaptador de símbolos [PENDIENTE]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/packages/core/src/languages/configs/c.ts`, propiedad `treeSitter`.
@@ -8700,7 +8700,7 @@ La extracción comparte deliberadamente `CppExtractor`, cuyo `languageIds` inclu
 **Referencias upstream:** [tree-sitter-cpp](https://github.com/tree-sitter/tree-sitter-cpp) se describe como gramática C++; [tree-sitter-c](https://github.com/tree-sitter/tree-sitter-c) se describe como gramática C. No se ejecutaron pruebas.
 
 
-### 399. El comentario de TreeSitterConfigSchema y la guía file-analyzer describen un modelo de extractores obsoleto
+### 399. El comentario de TreeSitterConfigSchema y la guía file-analyzer describen un modelo de extractores obsoleto [PENDIENTE]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/packages/core/src/languages/types.ts`, comentario anterior a `TreeSitterConfigSchema`.
@@ -8734,7 +8734,7 @@ El comentario puede inducir a los mantenedores a implementar extensiones por una
 **Referencias de implementación y evidencia:** `packages/core/src/plugins/extractors/index.ts`, `builtinExtractors`; `packages/core/src/plugins/tree-sitter-plugin.ts`, constructor, `registerExtractor()` y `getExtractor()`; `packages/core/src/plugins/registry.ts`, `getPluginForFile()`; `skills/understand/extract-structure.mjs`, inicialización de `TreeSitterPlugin`; pruebas `swift-extractor.test.ts` y `kotlin-extractor.test.ts`. La arquitectura `docs/engineering/specs/UA-ARC-006_Arquitectura_Analisis_Multilenguaje.md` ya describe este modelo. No se ejecutaron pruebas.
 
 
-### 400. La prueba de tipos no enumera los tipos actuales de nodos ni aristas
+### 400. La prueba de tipos no enumera los tipos actuales de nodos ni aristas [PENDIENTE]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/packages/core/src/types.test.ts`, pruebas «accepts all 13 node types» y «accepts all 26 edge types».
@@ -8749,7 +8749,7 @@ La prueba sigue compilando porque valida sólo los valores enumerados, pero el n
 **Acción propuesta:** ampliar las listas de prueba a los 27 tipos de nodo y 38 tipos de arista actuales, y hacer que la comprobación falle al añadir un miembro nuevo a las uniones sin incorporarlo al inventario de prueba. No se ejecutaron pruebas.
 
 
-### 401. La configuración de Next.js omite los entry points del App Router en la raíz
+### 401. La configuración de Next.js omite los entry points del App Router en la raíz [PENDIENTE]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/packages/core/src/languages/frameworks/nextjs.ts`, propiedad `entryPoints`.
@@ -8764,7 +8764,7 @@ Los proyectos Next.js que utilizan el directorio `app/` en la raíz, sin `src/`,
 **Acción propuesta:** añadir `app/layout.tsx`, `app/page.tsx`, `src/app/layout.tsx` y `src/app/page.tsx` a los entry points y cubrir las variantes App Router y Pages Router en la prueba de configuración. No se ejecutaron pruebas.
 
 
-### 402. El idioma del documento permanece en inglés al cambiar el locale del Dashboard
+### 402. El idioma del documento permanece en inglés al cambiar el locale del Dashboard [PENDIENTE]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/packages/dashboard/index.html`, atributo `<html lang="en">`.
@@ -8780,7 +8780,7 @@ Cuando el usuario selecciona japonés, coreano, ruso, vietnamita o chino, el con
 **Acción propuesta:** sincronizar `document.documentElement.lang` con `localeKey` al cambiar el idioma y restaurar el valor correcto al desmontar el proveedor; añadir una prueba que verifique el atributo para cada locale admitido. No se ejecutaron pruebas.
 
 
-### 403. El staging npm no valida la versión del manifiesto nativo de Devin
+### 403. El staging npm no valida la versión del manifiesto nativo de Devin [PENDIENTE]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/scripts/release/stage-packages.mjs`, constante `PLUGIN_MANIFESTS`.
@@ -8796,7 +8796,7 @@ El staging puede, por tanto, validar y preparar tarballs aunque el manifiesto De
 **Acción propuesta:** añadir `marketplace/plugins/understand-anything/.devin-plugin/plugin.json` a `PLUGIN_MANIFESTS` y ampliar `verify-package.test.mjs` o una prueba del staging para demostrar que una versión Devin divergente bloquea el release. No se ejecutaron pruebas.
 
 
-### 404. La suite de pruebas requiere Python 3 pero la documentación de desarrollo no lo declara
+### 404. La suite de pruebas requiere Python 3 pero la documentación de desarrollo no lo declara [PENDIENTE]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/src/__tests__/merge-recover-imports.test.mjs`, función `findPython()` ejecutada al cargar el módulo.
@@ -8814,7 +8814,7 @@ CI instala explícitamente Python mediante `actions/setup-python`, pero la docum
 
 
 
-### 405. Las plantillas de incidencias incumplen el idioma normativo de la documentación
+### 405. Las plantillas de incidencias incumplen el idioma normativo de la documentación [PENDIENTE]
 
 **Archivos:**
 - `.github/ISSUE_TEMPLATE/config.yml`, nombres y descripciones de los enlaces de contacto.
@@ -8836,7 +8836,7 @@ Los nombres reservados de archivos y los identificadores técnicos de GitHub pue
 **Referencias:** `docs/engineering/UA-STD-001_Estandar_Documental.md`, sección 3; las cuatro plantillas activas de `.github/ISSUE_TEMPLATE/`. No se ejecutaron pruebas.
 
 
-### 406. El workflow de homepage omite dos endpoints remotos documentados para la demo
+### 406. El workflow de homepage omite dos endpoints remotos documentados para la demo [PENDIENTE]
 
 **Archivos:**
 - `.github/workflows/deploy-homepage.yml`, variables de entorno del paso «Build demo dashboard».
@@ -8857,7 +8857,7 @@ Sin embargo, el paso «Build demo dashboard» del workflow solo define `VITE_DOM
 **Referencias de implementación:** `.github/workflows/deploy-homepage.yml`, paso «Build demo dashboard»; `packages/dashboard/DEMO.md`, tabla de endpoints; `packages/dashboard/src/App.tsx`, resolución de `knowledge-graph.json` y `diff-overlay.json` en modo demo. No se ejecutaron pruebas.
 
 
-### 407. Dos recursos de localización contienen caracteres de otro sistema de escritura
+### 407. Dos recursos de localización contienen caracteres de otro sistema de escritura [PENDIENTE]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/packages/dashboard/src/locales/ko.ts`, clave `nodeInfo.definedInThisFile`.
@@ -8876,7 +8876,7 @@ Los textos se muestran directamente en controles y mensajes del Dashboard cuando
 
 **Referencias:** `locales/index.ts` registra ambos recursos; `ko.ts` y `zh-TW.ts` contienen los textos afectados. No se ejecutaron pruebas.
 
-### 408. La guía de instalación presenta pnpm como requisito de ejecución del plugin
+### 408. La guía de instalación presenta pnpm como requisito de ejecución del plugin [PENDIENTE]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/docs/installation/README.md`, sección «Requisitos de ejecución».
@@ -8892,7 +8892,7 @@ Una instalación distribuida del plugin, con sus paquetes y artefactos ya prepar
 **Acción propuesta:** separar requisitos de runtime (Node.js y los paquetes incluidos) de requisitos de desarrollo (pnpm y dependencias de compilación), y aclarar cuándo se necesita compilar desde el código fuente. No se ejecutaron pruebas.
 
 
-### 409. El Dashboard no respeta la preferencia de movimiento reducido
+### 409. El Dashboard no respeta la preferencia de movimiento reducido [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/dashboard/src/index.css`, utilidades de animación y transiciones.
 
@@ -8906,7 +8906,7 @@ Los usuarios que han solicitado movimiento reducido a nivel del sistema operativ
 
 
 
-### 410. Los lockfiles no registran las dependencias de ninguno de los dos workspaces
+### 410. Los lockfiles no registran las dependencias de ninguno de los dos workspaces [PENDIENTE]
 
 **Archivos:**
 - `pnpm-lock.yaml`, lockfile de la raíz.
@@ -8930,7 +8930,7 @@ El hallazgo es independiente de la ausencia de `--frozen-lockfile` documentada e
 **Referencias:** ambos lockfiles tienen solo el importer de pnpm; los manifiestos de raíz y plugin declaran dependencias del producto y los archivos `pnpm-workspace.yaml` definen sus respectivos workspaces. No se ejecutaron pruebas ni instalaciones.
 
 
-### 411. El sitio publica aproximadamente 20,8 MB de recursos estáticos sin uso en el código actual
+### 411. El sitio publica aproximadamente 20,8 MB de recursos estáticos sin uso en el código actual [PENDIENTE]
 
 **Archivos del repositorio sin uso identificado (no se copian al sitio por Astro):**
 - `assets/hero.png` (750.417 bytes), gráfico promocional del diseño oscuro/dorado heredado.
@@ -8960,7 +8960,7 @@ Astro copia el contenido de `public/` al artefacto estático. Por tanto, los rec
 
 
 **Revalidación visual y estructural 2026-12-22:** se inspeccionaron las imágenes PNG/JPG y los iconos. Los dos GIF muestran, en su primer fotograma, capturas del Dashboard sobre el proyecto de demostración microservices-demo. Se recorrieron sus estructuras completas: `overview-domain.gif` contiene 142 fotogramas de 200 ms (28,4 s) y `overview-structural.gif` contiene 210 fotogramas de 200 ms (42 s), ambos de 1000×571 px. No se decodificaron ni compararon visualmente los píxeles de todos los fotogramas; la brecha de inspección visual de la animación permanece abierta. No se identificó un hallazgo independiente adicional.
-### 412. Los instaladores no normalizan las rutas relativas de UA_DIR y UA_SKILLS_DIR
+### 412. Los instaladores no normalizan las rutas relativas de UA_DIR y UA_SKILLS_DIR [PENDIENTE]
 
 **Archivo:** `install.sh`, resolución de `REPO_DIR`, `resolve_plugin_root()`, `skills_root()`, `safe_link()` y `link_plugin_root()`.
 
@@ -8983,7 +8983,7 @@ El comentario de uso documenta `UA_DIR` como override del destino del clon, sin 
 
 **Referencias de implementación:** `install.sh`, `clone_or_update()`, `resolve_plugin_root()`, `skills_root()`, `resolve_skills_target()` y `safe_link()`; `install.ps1`, `Resolve-SkillsTarget()`, `New-Junction()` y `Remove-SkillLink()`. Ambos conservan overrides relativos sin normalizarlos de forma persistente. No se ejecutaron pruebas.
 
-### 413. UA-IMP-002, UA-IMP-004 y UA-ARC-005 afirman incorrectamente que el manifiesto OpenAI carece de campos de política
+### 413. UA-IMP-002, UA-IMP-004 y UA-ARC-005 afirman incorrectamente que el manifiesto OpenAI carece de campos de política [PENDIENTE]
 
 **Archivos:** `docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md`, sección de tareas pendientes; `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md`, sección «README principal y traducciones heredadas»; `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md`, sección 9.14; contraste con `.agents/plugins/marketplace.json`.
 
@@ -9004,7 +9004,7 @@ En el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, el 
 **Evidencia:** lectura directa de los tres documentos y de `.agents/plugins/marketplace.json` en el commit de código auditado; comprobación del mismo manifiesto en la rama documental actual. No se ejecutó instalación ni prueba funcional.
 
 
-### 414. El README incumple el idioma normativo en encabezados y texto propio
+### 414. El README incumple el idioma normativo en encabezados y texto propio [PENDIENTE]
 
 **Archivos:** `README.md`, secciones «Platform Compatibility», «Platform Compatibility by Provider» y «Devin»; `docs/engineering/UA-STD-001_Estandar_Documental.md`, secciones 3 y 5.
 
@@ -9017,7 +9017,7 @@ El README contiene encabezados y texto explicativo en inglés dentro de document
 **Evidencia:** lectura directa del README y de UA-STD-001; no se ejecutaron pruebas.
 
 
-### 415. GraphBuilder puede colapsar aristas distintas por colisión en las claves de deduplicación
+### 415. GraphBuilder puede colapsar aristas distintas por colisión en las claves de deduplicación [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/graph-builder.ts`, métodos `addImportEdge()` y `addCallEdge()`.
 
@@ -9036,7 +9036,7 @@ La colisión provoca pérdida silenciosa de relaciones en grafos de repositorios
 **Evidencia:** lectura directa de `addImportEdge()`, `addCallEdge()` y del conjunto `edgeKeys`; no se ejecutaron pruebas.
 
 
-### 416. GraphBuilder no deduplica los nodos raíz de archivo
+### 416. GraphBuilder no deduplica los nodos raíz de archivo [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/graph-builder.ts`, métodos `addFile()`, `addFileWithAnalysis()` y `addNonCodeFile()`.
 
@@ -9054,7 +9054,7 @@ El resultado contiene IDs de nodo repetidos. La validación actual no impone uni
 
 **Evidencia:** lectura directa de los métodos de inserción, del conjunto `nodeIds`, de `addChildNode()` y de las pruebas actuales; no se ejecutaron pruebas.
 
-### 417. normalizeBatchOutput puede descartar aristas distintas por colisión en la clave de deduplicación
+### 417. normalizeBatchOutput puede descartar aristas distintas por colisión en la clave de deduplicación [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/normalize-graph.ts`, función `normalizeBatchOutput()`.
 
@@ -9077,7 +9077,7 @@ Esto causa pérdida silenciosa de relaciones durante la normalización de lotes,
 **Evidencia:** lectura directa de `normalizeBatchOutput()`, `seenEdges`, `GraphNodeSchema.id` y las pruebas de `normalize-graph.test.ts`; no se ejecutaron pruebas.
 
 
-### 418. FrameworkRegistry no detecta dependencias en JSON válido con espacios antes de los dos puntos
+### 418. FrameworkRegistry no detecta dependencias en JSON válido con espacios antes de los dos puntos [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/frameworks/express.ts` y `nextjs.ts`, propiedades `detectionKeywords`; consumidor: `FrameworkRegistry.detectFrameworks()`.
 
@@ -9097,7 +9097,7 @@ La detección depende así del formato de serialización del manifiesto y produc
 
 **Evidencia:** lectura directa de ambas configuraciones, `FrameworkRegistry.detectFrameworks()`, `FrameworkConfigSchema` y `framework-registry.test.ts`; no se ejecutaron pruebas.
 
-### 419. Análisis Tree-sitter no disponible o con errores se registra como válido en extracción y fingerprints
+### 419. Análisis Tree-sitter no disponible o con errores se registra como válido en extracción y fingerprints [PENDIENTE]
 
 **Archivos:** `packages/core/src/plugins/tree-sitter-plugin.ts`, métodos `init()`, `getParser()`, `analyzeFile()` y `analyzeFileFull()`; `packages/core/src/fingerprint.ts`, funciones `buildFingerprintStore()` y `analyzeChanges()`; `skills/understand/build-fingerprints.mjs`; `skills/understand/extract-structure-result.mjs`, función `analyzeFileWithOutcomes()`; consumidor `extract-structure.mjs`.
 
@@ -9121,7 +9121,7 @@ El modo estricto distingue una gramática no disponible como `unsupported` y un 
 **Evidencia:** lectura directa de `TreeSitterPlugin.init()`, `analyzeFile()`, `analyzeFileFull()`, `analyzeFileStrict()`, `build-fingerprints.mjs`, `fingerprint.ts`, `extract-structure-result.mjs` y `extract-structure.mjs`; las pruebas cubren el estado estricto de error sintáctico, pero no su propagación a fingerprints ni al resultado de extracción completa. No se ejecutaron pruebas.
 
 
-### 420. explain-builder devuelve sólo una de las capas a las que pertenece el nodo
+### 420. explain-builder devuelve sólo una de las capas a las que pertenece el nodo [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/src/explain-builder.ts`, selección de `layer`; contraste con `packages/dashboard/src/utils/filters.ts`.
 
@@ -9139,7 +9139,7 @@ La pertenencia múltiple es compatible con el modelo actual: el filtro de capas 
 
 **Evidencia:** lectura directa de `buildExplainContext()`, `formatExplainPrompt()`, del contrato de filtrado multicapa y de `explain-builder.test.ts`; no se ejecutaron pruebas.
 
-### 421. Los parsers de .gitignore alteran patrones válidos al recortar espacios escapados
+### 421. Los parsers de .gitignore alteran patrones válidos al recortar espacios escapados [PENDIENTE]
 
 **Archivos:** `packages/core/src/ignore-generator.ts`, función `parseGitignorePatterns()`; `skills/understand-domain/extract-domain-context.py`, función `parse_gitignore()`.
 
@@ -9160,7 +9160,7 @@ Las pruebas del generador cubren comentarios, líneas vacías, patrones por defe
 **Evidencia:** lectura directa de `parseGitignorePatterns()`, `parse_gitignore()`, `generateStarterIgnoreFile()`, `ignore-generator.test.ts` y `extract-domain-context.py`; contraste con la documentación oficial de Git. No se ejecutaron pruebas.
 
 
-### 422. El resolvedor de wikilinks fusiona rutas que sólo difieren por mayúsculas
+### 422. El resolvedor de wikilinks fusiona rutas que sólo difieren por mayúsculas [PENDIENTE]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, función `build_name_to_stem_map()`; consumidor: `resolve_wikilink()`.
 
@@ -9183,7 +9183,7 @@ El comentario de `build_name_to_stem_map()` afirma que las rutas relativas compl
 
 
 
-### 423. parse-knowledge-base omite archivos Markdown con extensión en mayúsculas en sistemas sensibles a mayúsculas
+### 423. parse-knowledge-base omite archivos Markdown con extensión en mayúsculas en sistemas sensibles a mayúsculas [PENDIENTE]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, funciones `detect_format()`, `build_name_to_stem_map()` y `parse_wiki()`.
 
@@ -9200,7 +9200,7 @@ Esta diferencia produce resultados inconsistentes. Una wiki con `Index.MD`, `Log
 
 **Evidencia:** lectura directa de los tres recorridos `rglob("*.md")`, `find_markdown_case_insensitive()` y `test_parse_knowledge_base.py`; no se ejecutaron pruebas.
 
-### 424. El parser y el merger asignan categorías o capas mediante claves de basename ambiguas y coincidencias parciales
+### 424. El parser y el merger asignan categorías o capas mediante claves de basename ambiguas y coincidencias parciales [PENDIENTE]
 
 **Archivos:** `skills/understand-knowledge/parse-knowledge-base.py`, construcción de `category_lookup` y asignación de `category`; `skills/understand-knowledge/merge-knowledge-graph.py`, construcción de `bare_to_article` y asignación de `child_to_article`.
 
@@ -9220,7 +9220,7 @@ El resolvedor de wikilinks ya detecta basenames ambiguos en `build_name_to_stem_
 
 **Evidencia:** lectura directa de `category_lookup`, orden de consulta basename/ruta completa, `build_name_to_stem_map()`, `bare_to_article`, `child_to_article` y `test_parse_knowledge_base.py`; no se ejecutaron pruebas.
 
-### 425. La detección de servicios gRPC es inalcanzable porque .proto no forma parte del inventario escaneado
+### 425. La detección de servicios gRPC es inalcanzable porque .proto no forma parte del inventario escaneado [PENDIENTE]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, constantes `SOURCE_EXTENSIONS` y `ENTRY_POINT_PATTERNS`; funciones `scan_file_tree()` y `detect_entry_points()`.
 
@@ -9240,7 +9240,7 @@ En proyectos que definen sus servicios exclusivamente en archivos `.proto`, el c
 
 
 
-### 426. El normalizador altera rutas válidas con dos puntos o espacios en IDs sin prefijo
+### 426. El normalizador altera rutas válidas con dos puntos o espacios en IDs sin prefijo [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/normalize-graph.ts`, funciones `stripToValidPrefix()` y `normalizeNodeId()`; API pública exportada desde `packages/core/src/index.ts`.
 
@@ -9267,7 +9267,7 @@ Las pruebas cubren rutas sin prefijo y prefijos de proyecto, pero no rutas POSIX
 **Evidencia:** lectura directa de `stripToValidPrefix()`, `normalizeNodeId()`, `normalizeBatchOutput()`, `GraphNodeSchema`, exportaciones de `packages/core/src/index.ts` y `normalize-graph.test.ts`; no se ejecutaron pruebas.
 
 
-### 427. App conserva un token de sesión inválido y bloquea la reautenticación tras un 401
+### 427. App conserva un token de sesión inválido y bloquea la reautenticación tras un 401 [PENDIENTE]
 
 **Archivo:** `packages/dashboard/src/App.tsx`, funciones `resolveInitialToken()`, `Dashboard()` y efecto de carga de `knowledge-graph.json`; componente relacionado: `TokenGate.tsx`.
 
@@ -9285,7 +9285,7 @@ Como consecuencia, recargar la pestaña conserva el mismo token inválido y repr
 
 **Evidencia:** lectura directa de `resolveInitialToken()`, `handleTokenValid()`, el efecto de carga de `knowledge-graph.json`, manejo de `loadError` y renderizado condicional de `TokenGate`; no se ejecutaron pruebas.
 
-### 428. generate-graph retiene el contenido completo de todos los archivos analizados sin volver a utilizarlo
+### 428. generate-graph retiene el contenido completo de todos los archivos analizados sin volver a utilizarlo [PENDIENTE]
 
 **Archivo:** `scripts/generation/generate-graph.mjs`, arreglo `analyzed` y bucle principal de análisis.
 
@@ -9305,7 +9305,7 @@ Las pruebas de `generation-pipeline.test.mjs` verifican el número de archivos y
 
 **Evidencia:** lectura directa de la declaración de `analyzed`, `analyzed.push({ ...file, content })`, único uso posterior de `analyzed.length` y salida de resumen; no se ejecutaron pruebas.
 
-### 429. Los flujos de generación y auditoría inutilizan la caché de tsconfig al indexarla por archivo fuente
+### 429. Los flujos de generación y auditoría inutilizan la caché de tsconfig al indexarla por archivo fuente [PENDIENTE]
 
 **Archivos:** `scripts/generation/generate-graph.mjs` y `scripts/generation/audit-imports.mjs`, sus mapas `configCache` y bucles de resolución TypeScript; helper compartido: `scripts/generation/import-audit-utils.mjs`, `loadTsConfig()`.
 
@@ -9323,7 +9323,7 @@ En un paquete con cientos o miles de archivos TypeScript bajo la misma configura
 
 **Evidencia:** lectura directa de `configCache.get(file.absolute)`, `configCache.set(file.absolute, config)` y `loadTsConfig(file.absolute, projectRoot)` en ambos scripts, además del helper `loadTsConfig()`; no se ejecutaron pruebas.
 
-### 430. figma-merge consume los lotes de análisis en orden de directorio no determinista
+### 430. figma-merge consume los lotes de análisis en orden de directorio no determinista [PENDIENTE]
 
 **Archivo:** `skills/understand-figma/figma-merge.mjs`, lectura de `analysis-batch-*.json`; consumidor: `packages/core/src/figma/merge.ts`, función `mergeDesignGraph()`.
 
@@ -9344,7 +9344,7 @@ No se encontró una prueba de `figma-merge.mjs` que ejecute el merger con los mi
 
 **Evidencia:** lectura directa de `readdirSync(interDir)`, construcción de `analyses` sin ordenación, aplicación secuencial de `a.nodes` y `a.edges` en `mergeDesignGraph()`; no se ejecutaron pruebas.
 
-### 431. El comentario de la prueba de filtros contradice el comportamiento de las aristas desconocidas
+### 431. El comentario de la prueba de filtros contradice el comportamiento de las aristas desconocidas [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/filters.test.ts`, prueba `excludes unknown edge types when a category filter is active`.
 
@@ -9361,7 +9361,7 @@ El comportamiento implementado es coherente con el contrato compartido de filtro
 **Evidencia:** `filters.test.ts`, líneas 231–240; `filters.ts`, función `filterEdges()`; `filter-contract.ts`, función `matchesOptionalSelection()`. Inspección estática; no se ejecutaron pruebas.
 
 
-### 432. La guía de C# confunde Entity Framework con LINQ to SQL
+### 432. La guía de C# confunde Entity Framework con LINQ to SQL [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/skills/understand/languages/csharp.md`, sección «Frameworks habituales».
 
@@ -9376,7 +9376,7 @@ La distinción está documentada por Microsoft: [LINQ to Entities](https://learn
 **Evidencia:** lectura directa de `languages/csharp.md`; contraste con la documentación oficial de Microsoft sobre LINQ to Entities y LINQ to SQL.
 
 
-### 433. TypeScriptExtractor registra mal el nombre de las funciones exportadas por defecto
+### 433. TypeScriptExtractor registra mal el nombre de las funciones exportadas por defecto [PENDIENTE]
 
 **Archivo:** `packages/core/src/plugins/extractors/typescript-extractor.ts`, método `processExportStatement()`, rama `function_declaration`.
 
@@ -9395,7 +9395,7 @@ La diferencia es observable en el resultado estructural: una función declarada 
 **Referencias de implementación:** `packages/core/src/plugins/extractors/typescript-extractor.ts`, rama `function_declaration` de `processExportStatement()` (usa `nameNode.text` aun cuando `isDefault` es verdadero) frente a la rama `class_declaration` (usa `isDefault ? "default" : nameNode.text`); `packages/core/src/plugins/extractors/__tests__/typescript-extractor.test.ts`, sin caso de función nombrada exportada por defecto. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 434. loadConfig() acepta configuraciones JSON válidas pero incompatibles con ProjectConfig
+### 434. loadConfig() acepta configuraciones JSON válidas pero incompatibles con ProjectConfig [PENDIENTE]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/persistence/index.ts`, función `loadConfig()`.
 
@@ -9415,7 +9415,7 @@ El efecto es observable en la herramienta MCP de estado: consume directamente `c
 **Referencias de implementación:** `persistence/index.ts`, `loadConfig()` devuelve `JSON.parse(...)` mediante un cast sin validación; `types.ts`, `ProjectConfig.autoUpdate` es booleano y `outputLanguage` es string opcional; `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta de estado accede a ambos campos; `persistence.test.ts`, pruebas de configuración cubren JSON malformado y round-trip, no tipos/estructuras incompatibles. No se ejecutaron pruebas.
 
 
-### 435. Catálogos coreano y chino tradicional contienen caracteres de otra variante lingüística
+### 435. Catálogos coreano y chino tradicional contienen caracteres de otra variante lingüística [PENDIENTE]
 
 **Archivos:** `packages/dashboard/src/locales/ko.ts` y `packages/dashboard/src/locales/zh-TW.ts`.
 
@@ -9438,7 +9438,7 @@ El usuario que selecciona esos idiomas recibe texto visiblemente mezclado o inco
 **Referencias:** `packages/dashboard/src/locales/ko.ts`, `nodeInfo.definedInThisFile`; `packages/dashboard/src/locales/zh-TW.ts`, `fileExplorer.filesFromGraph`; `skills/understand/locales/ko.md`, ejemplo de resumen con `헬per`; `packages/dashboard/src/__tests__/locales.test.ts`, validación estructural sin comprobación lingüística. No se ejecutaron pruebas.
 
 
-### 436. CI no ejecuta ESLint sobre el workspace distribuible del plugin
+### 436. CI no ejecuta ESLint sobre el workspace distribuible del plugin [PENDIENTE]
 
 **Archivos:** `package.json`, `eslint.config.mjs`, `.github/workflows/ci.yml` y `marketplace/plugins/understand-anything/package.json`.
 
@@ -9457,7 +9457,7 @@ El comando raíz `pnpm lint` ejecuta ESLint únicamente sobre `scripts`, `benchm
 **Referencias:** `package.json`, script raíz `lint`; `eslint.config.mjs`, configuración de Dashboard; `marketplace/plugins/understand-anything/package.json`, ausencia de script `lint`; `.github/workflows/ci.yml`, paso `Lint` ejecutado antes de los builds del plugin. No se ejecutaron pruebas ni workflows.
 
 
-### 437. generate-large-graph.mjs puede entrar en un bucle infinito con recuentos pequeños
+### 437. generate-large-graph.mjs puede entrar en un bucle infinito con recuentos pequeños [PENDIENTE]
 
 **Archivo:** `scripts/generate-large-graph.mjs`, función `generateEdges()`.
 
@@ -9478,7 +9478,7 @@ Además, valores no numéricos se convierten en `NaN` mediante `parseInt` y no g
 **Referencias:** `scripts/generate-large-graph.mjs`, `parseInt(numArg || "3000", 10)`; `edgeCount = Math.floor(NODE_COUNT * EDGE_RATIO)`; `generateEdges()`, bucle `do...while` con selección de `src` y `tgt` posteriores y conjunto `seen`. No se ejecutaron pruebas.
 
 
-### 438. prepare-demo-data acepta grafos opcionales estructuralmente inválidos
+### 438. prepare-demo-data acepta grafos opcionales estructuralmente inválidos [PENDIENTE]
 
 **Archivos:** `packages/dashboard/scripts/prepare-demo-data.mjs` y `packages/dashboard/scripts/prepare-demo-data.test.mjs`.
 
@@ -9504,7 +9504,7 @@ Un JSON con `nodes: "invalid"` en el grafo de dominio, o con `edges: null` en el
 **Referencias:** `packages/dashboard/scripts/prepare-demo-data.mjs`, `prepareDemoData()` y `validateOptionalAssets()`; `packages/dashboard/src/App.tsx`, `validateGraph()` para el grafo principal y el dominio; `packages/dashboard/scripts/prepare-demo-data.test.mjs`, cobertura actual limitada a overlay diff mal formado. No se ejecutaron pruebas.
 
 
-### 439. La guía y el registro de Next.js no contemplan Proxy de Next.js 16+
+### 439. La guía y el registro de Next.js no contemplan Proxy de Next.js 16+ [PENDIENTE]
 
 **Archivos:** `packages/core/src/languages/frameworks/nextjs.ts` y `skills/understand/frameworks/nextjs.md`.
 
@@ -9525,7 +9525,7 @@ Desde Next.js 16, `middleware.ts` está deprecado y la convención recomendada e
 **Referencias:** `packages/core/src/languages/frameworks/nextjs.ts`, `layerHints`; `skills/understand/frameworks/nextjs.md`, roles canónicos y capa Middleware. Documentación oficial: [Next.js 16: Proxy replaces Middleware](https://nextjs.org/blog/next-16) y [convención Proxy](https://nextjs.org/docs/app/getting-started/proxy). No se ejecutaron pruebas.
 
 
-### 440. El repositorio público distribuye Mazzard H sin evidencia de licencia para la fuente y su redistribución
+### 440. El repositorio público distribuye Mazzard H sin evidencia de licencia para la fuente y su redistribución [PENDIENTE]
 
 **Archivos:** `homepage/public/fonts/MazzardH-Regular.woff2`, `homepage/public/fonts/MazzardH-Medium.woff2`, `homepage/public/styles/fonts.css`, `homepage/src/layouts/Layout.astro`, `homepage/src/styles/global.css`, `homepage/package.json` y `LICENSE`.
 
@@ -9555,7 +9555,7 @@ No se dispone de factura, EULA aceptado ni evidencia de que la licencia adquirid
 **Referencias externas:** [Pepper Type — Mazzard H](https://pprtype.com/fonts/mazzard-h); [MyFonts — Mazzard H Regular y opciones de licencia](https://www.myfonts.com/products/h-regular-mazzard-13168); [MyFonts — EULA de Webfonts](https://www.myfonts.com/pages/license-agreement?id=eula_2277). El EULA citado es una referencia de condiciones publicadas; no se ha confirmado que sea el contrato aceptado para estos archivos.
 
 
-### 441. Las fuentes OFL incluidas no tienen un aviso de licencia visible en el repositorio
+### 441. Las fuentes OFL incluidas no tienen un aviso de licencia visible en el repositorio [PENDIENTE]
 
 **Archivos:** `homepage/public/fonts/DMSerifDisplay-Regular.woff2`, `GeistMonoVariable.woff2`, `GeistVariable.woff2`, `Inter-Regular.woff2`, `Inter-SemiBold.woff2`, `JetBrainsMono-Regular.woff2`, `homepage/public/styles/fonts.css`, `homepage/README.md` y `LICENSE`.
 
@@ -9587,7 +9587,7 @@ Los payloads WOFF2 no se han decodificado en esta auditoría; por tanto, no se h
 **Referencias externas:** [DM Serif Display — licencia OFL](https://github.com/googlefonts/dm-fonts/blob/main/Serif/OFL.txt); [Geist — OFL.txt](https://github.com/vercel/geist-font/blob/main/OFL.txt); [Inter — OFL.txt](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt); [JetBrains Mono — licencia OFL](https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt). La condición de acompañar cada copia con el aviso y la licencia está en la sección de condiciones de la OFL 1.1.
 
 
-### 442. README invoca install.sh directamente, pero Git no conserva el permiso ejecutable
+### 442. README invoca install.sh directamente, pero Git no conserva el permiso ejecutable [PENDIENTE]
 
 **Archivos:** `install.sh` y `README.md`.
 
@@ -9608,7 +9608,7 @@ En una copia limpia del repositorio en un sistema Unix, el modo `100644` impide 
 **Referencias:** árbol Git del tip auditado, `install.sh` modo `100644`; `install.sh`, shebang y ejemplos `./install.sh`; `README.md`, instrucciones de instalación Codex, Gemini y Antigravity. No se ejecutó el instalador.
 
 
-### 443. El workflow permite que la rama de almacenamiento coincida con la rama fuente
+### 443. El workflow permite que la rama de almacenamiento coincida con la rama fuente [PENDIENTE]
 
 **Archivos:** `.github/workflows/ua-graph-generation.yml` y `docs/engineering/templates/UA-graph-generation.yml`.
 
@@ -9637,7 +9637,7 @@ La plantilla `docs/engineering/templates/UA-graph-generation.yml` conserva, sin 
 **Referencias:** ambos archivos asignan `STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}` y ejecutan el push a `refs/heads/$STORAGE_BRANCH`; el workflow instalado escucha `pull_request` cerrado contra `main` y `workflow_dispatch`, mientras la plantilla conserva `push` a `main`. No se ejecutaron workflows.
 
 
-### 444. La procedencia de las generaciones no identifica el commit exacto del analizador
+### 444. La procedencia de las generaciones no identifica el commit exacto del analizador [PENDIENTE]
 
 **Archivos:** `.github/workflows/ua-graph-generation.yml`, `docs/engineering/templates/UA-graph-generation.yml`, `marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs` y `marketplace/plugins/understand-anything/packages/core/src/generations/index.ts`.
 
@@ -9659,7 +9659,7 @@ Si el código de `main` cambia sin incrementar la versión del paquete, dos gene
 **Referencias:** ambos workflows usan `UA_ANALYZER_REF || 'main'` sin capturar el SHA del analizador; `publish-graph.mjs` pasa `packageJson.version` como `analyzerVersion`; `GenerationProvenance` y `GenerationManifest` de `packages/core/src/generations/index.ts` no declaran un campo de commit del analizador. No se ejecutaron pruebas.
 
 
-### 445. validateRemoteLocation rechaza nombres de rama válidos para Git
+### 445. validateRemoteLocation rechaza nombres de rama válidos para Git [PENDIENTE]
 
 **Archivos:** `packages/core/src/generations/remote.ts` y `packages/core/src/generations/remote.test.ts`.
 
@@ -9682,7 +9682,7 @@ Por ejemplo, ramas válidas como `release/v1.2+hotfix` o `feature/@team` son rec
 **Referencia externa:** [Git — git-check-ref-format](https://git-scm.com/docs/git-check-ref-format), reglas oficiales para nombres de referencias. 
 
 
-### 446. El historial remoto puede quedar truncado al superar 1.000 generaciones
+### 446. El historial remoto puede quedar truncado al superar 1.000 generaciones [PENDIENTE]
 
 **Archivos:** `packages/core/src/generations/remote.ts`, `packages/core/src/generations/index.ts`, `scripts/generation/publish-graph.mjs` y `.github/workflows/ua-graph-generation.yml`.
 
@@ -9705,7 +9705,7 @@ En el workflow, la variable configurable `UA_GRAPH_GENERATION_RETENTION` se asig
 **Referencia externa:** [GitHub REST API — Repository contents](https://docs.github.com/en/rest/repos/contents), límite de 1.000 archivos por directorio y recomendación de usar Git Trees API para enumeraciones mayores.
 
 
-### 447. Los instaladores no detectan directorios compartidos configurados con UA_SKILLS_DIR
+### 447. Los instaladores no detectan directorios compartidos configurados con UA_SKILLS_DIR [PENDIENTE]
 
 **Archivos:** `install.sh` (`is_shared_skills_target()`), `install.ps1` (`Test-SharedSkillsTarget()`) y `README.md`.
 
@@ -9733,7 +9733,7 @@ El mismo comportamiento existe en Bash y PowerShell. La protección `UA_FORCE_UN
 **Referencias:** `install.sh`, `resolve_skills_target()`, `is_shared_skills_target()` y `unlink_skills()`; `install.ps1`, `Resolve-SkillsTarget()`, `Test-SharedSkillsTarget()` y `Remove-SkillLink()`; ambas funciones de detección enumeran los destinos predeterminados y omiten `UA_SKILLS_DIR`. No se ejecutaron pruebas.
 
 
-### 448. La desinstalación deja enlaces de Skills huérfanos después de eliminar o mover el checkout
+### 448. La desinstalación deja enlaces de Skills huérfanos después de eliminar o mover el checkout [PENDIENTE]
 
 **Archivos:** `install.sh` (`unlink_skills()`) e `install.ps1` (`Remove-SkillLink()`).
 
@@ -9754,7 +9754,7 @@ El recorrido alternativo para checkout ausente tampoco resuelve el caso: Bash ll
 **Referencias:** `install.sh`, `unlink_skills()`, `is_managed_plugin_target()` y `canonical_existing_dir()`; `install.ps1`, `Remove-SkillLink()`, `Test-ManagedPluginLink()` y `Resolve-Path`. Los dos helpers de propiedad fallan cuando el destino ya no existe. No se ejecutaron pruebas.
 
 
-### 449. Una retención inválida se convierte en advertencia y permite publicar sin poda
+### 449. Una retención inválida se convierte en advertencia y permite publicar sin poda [PENDIENTE]
 
 **Archivos:** `.github/workflows/ua-graph-generation.yml`, `scripts/generation/publish-graph.mjs` y `packages/core/src/generations/index.ts`.
 
@@ -9781,7 +9781,7 @@ El problema es independiente del fallo de poda causado por generaciones corrupta
 **Referencias:** `.github/workflows/ua-graph-generation.yml`, asignación de `UA_GRAPH_GENERATION_RETENTION` a `UA_GENERATION_RETENTION`; `scripts/generation/publish-graph.mjs`, `Number.parseInt()` y captura de errores de `pruneGenerations()`; `packages/core/src/generations/index.ts`, validación de entero positivo en `pruneGenerations()`; pruebas de `generation-pipeline.test.mjs`, sin casos de configuración de retención inválida. No se ejecutaron pruebas.
 
 
-### 450. assertMinimum acepta versiones prerelease como si cumplieran la versión estable mínima
+### 450. assertMinimum acepta versiones prerelease como si cumplieran la versión estable mínima [PENDIENTE]
 
 **Archivo:** `scripts/release/stage-packages.mjs`, funciones `parseVersion()` y `assertMinimum()`.
 
@@ -9802,7 +9802,7 @@ El script exige Node.js `22.14.0` o superior y, en modo `--confirm-stage`, npm `
 **Referencias:** `scripts/release/stage-packages.mjs`, `parseVersion()` convierte cada segmento con `Number`; `assertMinimum()` compara valores que pueden ser `NaN` sin validar el resultado. `scripts/release/run-command.test.mjs` y `verify-package.test.mjs` no prueban esta función. No se ejecutaron pruebas.
 
 
-### 451. understand_remote_dashboard declara readOnlyHint aunque crea procesos y snapshots locales
+### 451. understand_remote_dashboard declara readOnlyHint aunque crea procesos y snapshots locales [PENDIENTE]
 
 **Archivo:** `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta `understand_remote_dashboard`.
 
@@ -9821,7 +9821,7 @@ La herramienta registra `annotations: { readOnlyHint: true }`, pero su implement
 **Referencias:** `packages/mcp/bin/understand-anything-mcp.mjs`, registro de `understand_remote_dashboard` con `readOnlyHint: true`, `mkdtempSync()`, `writeRemoteGenerationSnapshot()` y `startDashboard()`; herramienta `understand_dashboard` con `readOnlyHint: false`; `packages/mcp/tests/remote-dashboard-snapshot.test.mjs`, pruebas de materialización sin validación de anotaciones. No se ejecutaron pruebas.
 
 
-### 452. El snapshot MCP remoto reserializa el grafo y rompe checksums válidos no canónicos
+### 452. El snapshot MCP remoto reserializa el grafo y rompe checksums válidos no canónicos [PENDIENTE]
 
 **Archivos:** `packages/mcp/lib/remote-dashboard-snapshot.mjs`, `packages/core/src/generations/remote.ts` y `packages/viewer/bin/viewer.mjs`.
 
@@ -9842,7 +9842,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Referencias:** `packages/core/src/generations/remote.ts`, `readGeneration()` verifica el hash del texto original y luego devuelve el objeto parseado; `packages/mcp/lib/remote-dashboard-snapshot.mjs`, reserializa el objeto; `packages/viewer/bin/viewer.mjs`, `readGeneration()` verifica el checksum de los bytes materializados; `packages/mcp/tests/remote-dashboard-snapshot.test.mjs`, solo prueba JSON generado con el mismo formato de serialización local. No se ejecutaron pruebas.
 
 
-### 453. La licencia MIT raíz no delimita los activos tipográficos de terceros
+### 453. La licencia MIT raíz no delimita los activos tipográficos de terceros [PENDIENTE]
 
 **Archivos:** `LICENSE`, `homepage/public/fonts/` y `homepage/public/styles/fonts.css`.
 
@@ -9857,7 +9857,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose documental de las brechas ya señaladas en #440 y #441; no sustituye la evidencia de licencia.
 
 
-### 454. DM Serif Display se distribuye sin aviso OFL verificable
+### 454. DM Serif Display se distribuye sin aviso OFL verificable [PENDIENTE]
 
 **Archivos:** `homepage/public/fonts/DMSerifDisplay-Regular.woff2`.
 
@@ -9872,7 +9872,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 455. Geist Mono se distribuye sin aviso OFL verificable
+### 455. Geist Mono se distribuye sin aviso OFL verificable [PENDIENTE]
 
 **Archivos:** `homepage/public/fonts/GeistMonoVariable.woff2`.
 
@@ -9887,7 +9887,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 456. Geist se distribuye sin aviso OFL verificable
+### 456. Geist se distribuye sin aviso OFL verificable [PENDIENTE]
 
 **Archivos:** `homepage/public/fonts/GeistVariable.woff2`.
 
@@ -9902,7 +9902,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 457. Inter Regular se distribuye sin aviso OFL verificable
+### 457. Inter Regular se distribuye sin aviso OFL verificable [PENDIENTE]
 
 **Archivos:** `homepage/public/fonts/Inter-Regular.woff2`.
 
@@ -9917,7 +9917,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 458. Inter SemiBold se distribuye sin aviso OFL verificable
+### 458. Inter SemiBold se distribuye sin aviso OFL verificable [PENDIENTE]
 
 **Archivos:** `homepage/public/fonts/Inter-SemiBold.woff2`.
 
@@ -9932,7 +9932,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 459. JetBrains Mono se distribuye sin aviso OFL verificable
+### 459. JetBrains Mono se distribuye sin aviso OFL verificable [PENDIENTE]
 
 **Archivos:** `homepage/public/fonts/JetBrainsMono-Regular.woff2`.
 
@@ -9947,7 +9947,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 460. Mazzard H Medium carece de evidencia de licencia Webfont
+### 460. Mazzard H Medium carece de evidencia de licencia Webfont [PENDIENTE]
 
 **Archivos:** `homepage/public/fonts/MazzardH-Medium.woff2`.
 
@@ -9962,7 +9962,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por archivo de #440; no se afirma infracción, sino falta de evidencia de alcance.
 
 
-### 461. Mazzard H Regular carece de evidencia de licencia Webfont
+### 461. Mazzard H Regular carece de evidencia de licencia Webfont [PENDIENTE]
 
 **Archivos:** `homepage/public/fonts/MazzardH-Regular.woff2`.
 
@@ -9977,7 +9977,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por archivo de #440; no se afirma infracción, sino falta de evidencia de alcance.
 
 
-### 462. fonts.css publica ocho fuentes sin asociar avisos y licencias a la distribución
+### 462. fonts.css publica ocho fuentes sin asociar avisos y licencias a la distribución [PENDIENTE]
 
 **Archivos:** `homepage/public/styles/fonts.css`, `homepage/public/fonts/` y `homepage/src/layouts/Layout.astro`.
 
@@ -9992,7 +9992,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose del mecanismo de distribución implicado en #440 y #441.
 
 
-### 463. Las pruebas del extractor Dart pueden omitir la liberación de parser y tree
+### 463. Las pruebas del extractor Dart pueden omitir la liberación de parser y tree [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/__tests__/dart-extractor.test.ts`.
 
@@ -10007,7 +10007,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle específico de gestión de recursos dentro del alcance de #5.
 
 
-### 464. Las pruebas del extractor Swift no protegen la inicialización del parser con finally
+### 464. Las pruebas del extractor Swift no protegen la inicialización del parser con finally [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/__tests__/swift-extractor.test.ts`.
 
@@ -10022,7 +10022,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle específico de gestión de recursos dentro del alcance de #5.
 
 
-### 465. El build WASM Dart no fija tree-sitter-cli y conserva una discrepancia ISC/MIT
+### 465. El build WASM Dart no fija tree-sitter-cli y conserva una discrepancia ISC/MIT [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md`.
 
@@ -10037,7 +10037,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle de reproducibilidad y licenciamiento del paquete Dart dentro del alcance de #5.
 
 
-### 466. El manifiesto Dart declara una ABI distinta de la versión Tree-sitter usada por Core
+### 466. El manifiesto Dart declara una ABI distinta de la versión Tree-sitter usada por Core [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json` y `marketplace/plugins/understand-anything/packages/core/package.json`.
 
@@ -10052,7 +10052,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle de contrato ABI dentro del alcance de #5.
 
 
-### 467. El WASM Dart no tiene validación semántica independiente acreditada
+### 467. El WASM Dart no tiene validación semántica independiente acreditada [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/tree-sitter-dart.wasm`.
 
@@ -10067,7 +10067,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle del pendiente WASM dentro del alcance de #5.
 
 
-### 468. La receta WASM Swift no reproduce el binario distribuido
+### 468. La receta WASM Swift no reproduce el binario distribuido [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/BUILD.md`.
 
@@ -10082,7 +10082,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle de procedencia/reproducibilidad del paquete Swift dentro del alcance de #5.
 
 
-### 469. El manifiesto Swift declara una ABI distinta de la versión Tree-sitter usada por Core
+### 469. El manifiesto Swift declara una ABI distinta de la versión Tree-sitter usada por Core [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/package.json` y `marketplace/plugins/understand-anything/packages/core/package.json`.
 
@@ -10097,7 +10097,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle de contrato ABI dentro del alcance de #5.
 
 
-### 470. El módulo WASM Swift no tiene validación semántica independiente acreditada
+### 470. El módulo WASM Swift no tiene validación semántica independiente acreditada [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/tree-sitter-swift.wasm`.
 
@@ -10113,7 +10113,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 
 
 
-### 471. Los metadatos cualificados no se validan en los límites de Core y Skill
+### 471. Los metadatos cualificados no se validan en los límites de Core y Skill [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/schema.ts`, `marketplace/plugins/understand-anything/packages/core/src/types.ts`, `marketplace/plugins/understand-anything/packages/core/src/__tests__/schema.test.ts` y `marketplace/plugins/understand-anything/skills/understand/extract-structure-result.mjs`.
 
@@ -10133,7 +10133,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** complementa los defectos de identidad cualificada y construcción de nodos registrados en #135, #136 y los hallazgos de extractores; no duplica la pérdida del discriminador `kind` de #86.
 
 
-### 472. CI no instala ni ejecuta los paquetes publicados en un consumidor limpio
+### 472. CI no instala ni ejecuta los paquetes publicados en un consumidor limpio [PENDIENTE]
 
 **Archivos:** `.github/workflows/ci.yml`, `marketplace/plugins/understand-anything/scripts/release/stage-packages.mjs`, `marketplace/plugins/understand-anything/scripts/release/verify-package.mjs` y manifiestos de los seis paquetes distribuibles.
 
@@ -10154,7 +10154,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** complementa los defectos de ciclo de vida MCP #19–#20 y los controles de staging existentes; no presupone que esos defectos se reproduzcan en el tarball actual.
 
 
-### 473. El índice de ingeniería omite los informes de validación UA-VAL-004 y UA-VAL-005
+### 473. El índice de ingeniería omite los informes de validación UA-VAL-004 y UA-VAL-005 [PENDIENTE]
 
 **Archivos:** `docs/engineering/README.md` y `docs/validation/README.md`.
 
@@ -10168,7 +10168,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 
 **Relación con hallazgos anteriores:** amplía el alcance del hallazgo #473 original; no se crea un hallazgo duplicado.
 
-### 474. UA-IMP-001 mantiene todas las fases pendientes pese a que la exploración global de símbolos ya tiene implementación
+### 474. UA-IMP-001 mantiene todas las fases pendientes pese a que la exploración global de símbolos ya tiene implementación [PENDIENTE]
 
 **Archivos:** `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md`; contraste con `packages/dashboard/src/App.tsx`, `packages/dashboard/src/store.ts`, `packages/dashboard/src/components/GraphView.tsx` y `packages/dashboard/src/store.functions.test.ts`.
 
@@ -10188,7 +10188,7 @@ Esto no demuestra que todos los criterios del plan estén satisfechos ni que las
 
 **Evidencia:** inspección estática de UA-IMP-001, App.tsx, store.ts, GraphView.tsx y store.functions.test.ts en la rama documental actual. No se ejecutaron pruebas ni se modificó código de producto.
 
-### 475. UA-IMP-003 permanece en el directorio de ingeniería pese a ser un registro operativo específico de integración
+### 475. UA-IMP-003 permanece en el directorio de ingeniería pese a ser un registro operativo específico de integración [PENDIENTE]
 
 **Archivos:** `docs/engineering/README.md`, sección «Registros operativos específicos de repositorio»; `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md`.
 
@@ -10208,7 +10208,7 @@ Por tanto, UA-IMP-003 corresponde al tipo de registro operativo que la regla del
 
 **Evidencia:** lectura directa de la regla de ubicación en `docs/engineering/README.md` y del alcance, destino y contenido de UA-IMP-003. No se modificó el documento ni la estructura del repositorio.
 
-### 476. Las Skills de consulta omiten los seis tipos de nodo de diseño del esquema vigente
+### 476. Las Skills de consulta omiten los seis tipos de nodo de diseño del esquema vigente [PENDIENTE]
 
 **Archivos:** `skills/understand-chat/SKILL.md`, `skills/understand-diff/SKILL.md`, `skills/understand-explain/SKILL.md` y `skills/understand-onboard/SKILL.md`; contraste con `packages/core/src/types.ts`, `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md` y `agents/knowledge-graph-guide.md`.
 
@@ -10226,7 +10226,7 @@ Las cuatro Skills enumeran los tipos de nodo como familias de código, no-code y
 
 **Evidencia:** inspección estática de las cuatro Skills, `packages/core/src/types.ts`, UA-CON-005 y `agents/knowledge-graph-guide.md`. No se ejecutaron pruebas ni se modificó código de producto.
 
-### 477. UA-VAL-003 publica datos de cuenta y rutas locales identificables de una persona
+### 477. UA-VAL-003 publica datos de cuenta y rutas locales identificables de una persona [PENDIENTE]
 
 **Archivo:** `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`, matriz de compatibilidad y resultados de las pruebas de OpenAI, Microsoft y DeepSeek.
 
@@ -10247,7 +10247,7 @@ Estos detalles no son necesarios para demostrar la compatibilidad del plugin. La
 
 **Evidencia:** inspección directa de UA-VAL-003 en la rama documental actual y comprobación de que el repositorio es público. No se modificó UA-VAL-003 ni ningún otro archivo.
 
-### 478. El benchmark publica una URL de esquema de un repositorio ajeno
+### 478. El benchmark publica una URL de esquema de un repositorio ajeno [PENDIENTE]
 
 **Archivos:** `scripts/lib/large-repo-benchmark.mjs`, constante `REPORT_SCHEMA_URL`; esquemas `docs/benchmarks/large-repo-report-1.0.0.schema.json` y `docs/benchmarks/large-repo-report-1.1.0.schema.json`; muestra `docs/benchmarks/samples/understand-anything-pr587-full-sample.json`.
 
@@ -10267,7 +10267,7 @@ La discrepancia de versión entre el productor 1.1.0 y la suite que todavía val
 
 **Evidencia:** inspección estática de la constante del productor, ambos esquemas y la muestra histórica. No se ejecutaron pruebas ni se modificó código.
 
-### 479. UA-CON-001 excluye los diez escenarios de All del criterio cuantitativo de validación
+### 479. UA-CON-001 excluye los diez escenarios de All del criterio cuantitativo de validación [PENDIENTE]
 
 **Archivo:** `docs/engineering/specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md`, secciones 4.6 y 6.
 
@@ -10284,7 +10284,7 @@ La discrepancia deja ambiguo el alcance de aceptación: el contrato contiene 44 
 
 **Referencias:** `UA-CON-001`, secciones 4.1–4.6 y 6; `packages/dashboard/src/utils/graphFilters.ts` y `filter-contract.ts`, semántica actual de composición de filtros. No se ejecutaron pruebas.
 
-### 480. El comparador incremental normaliza nombres literales distintos como una misma identidad
+### 480. El comparador incremental normaliza nombres literales distintos como una misma identidad [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/skills/understand/validate-incremental-symbols.mjs`, funciones `qualifiedName()`, `nodeNames()` y `resolveSymbol()`; `packages/core/src/plugins/symbol-ast.ts`, función `literal()`; `packages/core/src/plugins/symbol-evidence.ts`; prueba `tests/skill/understand/test_symbol_evidence_matrix.test.mjs`; contrato `docs/engineering/specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md`, sección 3.5.
 
@@ -10307,7 +10307,7 @@ La matriz actual prueba el identificador privado `#run` frente a una propiedad d
 
 **Evidencia:** `validate-incremental-symbols.mjs` aplica `name.replaceAll('::', '.').replaceAll('#', '.')`; `symbol-ast.ts` conserva el texto de literales de cadena; `symbol-evidence.ts` obtiene nombres de declaraciones mediante `declarationName()`; UA-CON-002 sección 3.5 prohíbe colapsar `#run` y `.run`. La prueba actual de identificadores privados no cubre la colisión con un método de nombre literal `.run`.
 
-### 481. El clasificador otorga autoridad indebida a reglas locales
+### 481. El clasificador otorga autoridad indebida a reglas locales [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/architecture-classifier.ts`, función `classifyArchitectureNodes()`; `architecture-classifier.test.ts`; contrato `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md`, sección 5.2.
 
@@ -10328,7 +10328,7 @@ Por tanto, una regla local normal (sin `overrideContainer`) puede imponerse a un
 
 **Evidencia:** `classifyArchitectureNodes()` retorna el resultado de `applyRepositoryRule()` antes de ejecutar `inferFromEvidence()`; UA-CON-006 sección 5.2 sitúa la evidencia semántica antes de las convenciones locales. `isAuthoritativeExplicit` incluye `explicitSource === "repository_rule"` sin exigir `classificationOverride === true`; UA-CON-006 sección 6.2 exige que una excepción a la herencia sea explícita y trazable. `architecture-classifier.test.ts` no contiene casos de precedencia contradictoria ni de re-normalización de una regla no override.
 
-### 482. La reparación ELK no elimina hijos huérfanos anidados
+### 482. La reparación ELK no elimina hijos huérfanos anidados [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`; `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`; especificación `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md`, sección 4.
 
@@ -10348,7 +10348,7 @@ En consecuencia, un hijo anidado cuyo `parentId` referencia un identificador ine
 
 **Evidencia:** en `repairElkInput()`, la comprobación de `parentId` se limita a `childrenB.filter()`; `dedupe()` y `fillDims()` sí recorren recursivamente `children`. La prueba actual crea `orphan` como hijo directo de `root`, mientras que UA-ARC-009 sección 4 formula la regla sin limitarla al primer nivel. No se ejecutaron pruebas durante esta revisión.
 
-### 483. El detector de capas LLM acepta prefijos vacíos y asigna archivos a capas incorrectas
+### 483. El detector de capas LLM acepta prefijos vacíos y asigna archivos a capas incorrectas [PENDIENTE]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/core/src/analyzer/layer-detector.ts`, funciones `parseLayerDetectionResponse()` y `applyLLMLayers()`; suite `packages/core/src/__tests__/layer-detector.test.ts`.
 
@@ -10369,7 +10369,7 @@ Un patrón vacío satisface `startsWith("")` para cualquier ruta. Si aparece en 
 
 **Evidencia:** inspección estática de `parseLayerDetectionResponse()` y `applyLLMLayers()`; no se ejecutaron pruebas ni se modificó código.
 
-### 484. La matriz de cobertura mantuvo pendientes documentos ya cotejados en anexos anteriores
+### 484. La matriz de cobertura mantuvo pendientes documentos ya cotejados en anexos anteriores [PENDIENTE]
 
 **Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, matriz de cobertura A.3 y su versión intermedia; evidencia previa en A.53, A.62, A.63, A.65, A.68 y A.69.
 
@@ -10390,7 +10390,7 @@ La matriz de esa revisión conservaba esos documentos como pendientes pese a que
 **Evidencia:** tablas de A.53, A.62, A.63, A.65, A.68 y A.69, contrastadas con la versión intermedia de la matriz de cobertura y su reconciliación posterior en A.78/A.79. No se modificaron documentos fuente, contratos, implementación ni pruebas.
 
 
-### 485. La matriz A.3 contiene filas de arquitectura y contratos fuera de la estructura tabular
+### 485. La matriz A.3 contiene filas de arquitectura y contratos fuera de la estructura tabular [PENDIENTE]
 
 **Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, anexo A.3.
 
@@ -10411,7 +10411,7 @@ La evidencia de inspección ya existía en A.53, A.62, A.63, A.65, A.68 y A.69; 
 **Corrección aplicada en esta actualización:** las 17 filas se reconstruyeron en A.3; sus descripciones quedaron incorporadas en la celda de estado junto con la referencia de evidencia. No se modificaron documentos fuente, código, contratos, workflows ni pruebas.
 
 
-### 486. UA-VAL-003 contiene dos registros de plataforma concatenados en una sola fila Markdown
+### 486. UA-VAL-003 contiene dos registros de plataforma concatenados en una sola fila Markdown [PENDIENTE]
 
 **Archivo:** `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`, sección 3, matriz de compatibilidad.
 
@@ -10432,7 +10432,7 @@ La discrepancia se confirma en el contenido versionado: la secuencia escapada ap
 **Evidencia:** sección 3 de UA-VAL-003; la secuencia literal aparece entre las dos filas y no se encontraron otras secuencias `\\n` en ese documento. No se modificó el documento fuente.
 
 
-### 487. El anexo A.10 contradice los estados de cobertura de la matriz A.3
+### 487. El anexo A.10 contradice los estados de cobertura de la matriz A.3 [PENDIENTE]
 
 **Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, anexos A.3 y A.10.
 
@@ -10452,7 +10452,7 @@ La discrepancia no se explica por una diferencia de alcance: A.3 define «Sí» 
 
 **Evidencia:** A.3, definición de la columna «¿Requiere revisión adicional?» y filas de los paquetes WASM Dart/Swift; resumen de cobertura (607 «No», 2 «Sí»); A.10. **Corrección aplicada en esta actualización:** A.10 se ajusta para separar inspección documental completada de validación funcional pendiente; las únicas filas «Sí» son los dos binarios WASM. No se ejecutaron pruebas ni se modificaron archivos fuente del producto.
 
-### 488. La plantilla de bug report ofrece Node 22.6 como ejemplo pese al mínimo vigente Node 26
+### 488. La plantilla de bug report ofrece Node 22.6 como ejemplo pese al mínimo vigente Node 26 [PENDIENTE]
 
 **Archivo:** `.github/ISSUE_TEMPLATE/bug_report.yml`, campo `os`.
 
