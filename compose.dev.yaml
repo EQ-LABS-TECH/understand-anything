@@ -44,7 +44,7 @@ services:
         pnpm install --frozen-lockfile --filter '@understand-anything/dashboard...'
         --store-dir /pnpm/store &&
         pnpm --filter @understand-anything/core build &&
-        pnpm --filter @understand-anything/dashboard dev -- --host 0.0.0.0
+        pnpm --filter @understand-anything/dashboard dev --host 0.0.0.0 --no-open
     environment:
       GRAPH_DIR: /workspace
     ports:
