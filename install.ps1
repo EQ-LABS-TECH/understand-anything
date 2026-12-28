@@ -264,7 +264,7 @@ function Test-SharedSkillsTarget([string]$Target) {
         $targetFull = (Resolve-Path -LiteralPath $Target -ErrorAction Stop).ProviderPath
         $matchCount = 0
         foreach ($id in $Platforms.Keys) {
-            $candidate = Resolve-DefaultSkillsTarget $id $Platforms[$id].Target
+            $candidate = Resolve-SkillsTarget $id $Platforms[$id].Target
             if (Test-Path -LiteralPath $candidate) {
                 $candidateFull = (Resolve-Path -LiteralPath $candidate -ErrorAction Stop).ProviderPath
                 if ($candidateFull.Equals($targetFull, [System.StringComparison]::OrdinalIgnoreCase)) { $matchCount++ }

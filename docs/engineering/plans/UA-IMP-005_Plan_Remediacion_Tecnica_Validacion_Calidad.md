@@ -1116,3 +1116,23 @@ El objeto `graph` continúa siendo el resultado validado para los consumidores; 
 | Revisión QA | Pendiente |
 
 La validación cubre el subconjunto de reglas de formato de referencias necesario para nombres de rama remotos; la codificación del parámetro `ref` se mantiene separada de la validación semántica del nombre.
+
+
+### 6.45. Protección de destinos compartidos personalizados en los instaladores (#447)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-447 |
+| Hallazgo de origen | #447 — los instaladores no reconocían `UA_SKILLS_DIR` al determinar si un directorio de Skills era compartido. |
+| Prioridad original | P2 |
+| Componente | `install.sh`, `install.ps1` y `infrastructure/test-harness/install/platform-table-consistency.test.mjs`. |
+| Vigencia | Confirmado en la rama de trabajo: la instalación y desinstalación resolvían `UA_SKILLS_DIR`, pero la detección de compartición comparaba únicamente destinos predeterminados. |
+| Causa raíz | Las funciones de detección enumeraban destinos con `resolve_default_skills_target` / `Resolve-DefaultSkillsTarget`, omitiendo el destino efectivo seleccionado por el override global. |
+| Solución implementada | Hacer que ambas funciones comparen el destino efectivo mediante `resolve_skills_target` / `Resolve-SkillsTarget`. Cuando `UA_SKILLS_DIR` está definido, todas las plataformas resuelven al mismo directorio y la desinstalación lo conserva como compartido, salvo que se indique explícitamente `UA_FORCE_UNINSTALL_SHARED=1`. |
+| Criterios de aceptación | Conservar los enlaces del directorio personalizado al desinstalar una plataforma; mantener el comportamiento previo para destinos predeterminados; permitir la eliminación explícita mediante el override de fuerza. |
+| Pruebas | Actualizada la regresión del harness para exigir que Bash y PowerShell utilicen el destino efectivo y no omitan `UA_SKILLS_DIR`. La prueba es estática; no simula instalaciones concurrentes de plataformas. Ejecución local pendiente. |
+| Evidencia | Cambios de ambos instaladores y regresión del harness incorporados en el commit de esta remediación. No se ejecutaron pruebas, CI ni QA durante la edición remota. |
+| Estado | Implementación y prueba estática de regresión incorporadas; ejecución local, pruebas funcionales multiplataforma, CI y revisión independiente de QA pendientes. |
+| Revisión QA | Pendiente |
+
+La detección conservadora considera compartido cualquier destino personalizado aplicado globalmente a la tabla de plataformas; no intenta inferir qué plataformas están instaladas porque los instaladores no mantienen un registro de instalaciones activas.
