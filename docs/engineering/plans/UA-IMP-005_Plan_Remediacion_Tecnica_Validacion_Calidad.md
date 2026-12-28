@@ -1368,3 +1368,21 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #147: [CORREGIDO]; #148: [CORREGIDO]; #149: [CORREGIDO]; #150: [CORREGIDO]. |
 | Estado | [CORREGIDO] Validación focalizada local aprobada: 13/13 pruebas, 0 fallidas; markdownlint validó 118/118 archivos sin incidencias. CI y QA independiente permanecen reservados para sus cierres globales. |
 | Revisión QA | Pendiente |
+
+### 6.55. Validación estricta de la retención de generaciones publicadas (#449)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-449 |
+| Hallazgo de origen | #449 — la retención inválida se convertía en advertencia y permitía publicar sin poda. |
+| Prioridad original | P3. |
+| Componente | `.github/workflows/ua-graph-generation.yml`; `marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs`; `packages/core/src/generations/index.ts`; `scripts/generation/generation-pipeline.test.mjs`. |
+| Vigencia | Confirmada en el tip remoto `c1fedcc12fb5685ac21369cb9f48647599c14a58`: el publicador convertía el valor mediante `Number.parseInt()`, permitiendo prefijos numéricos con sufijos, y capturaba los errores de `pruneGenerations()` como advertencias sin fallar el proceso. Core ya exigía un entero positivo, pero el límite de publicación debilitaba ese contrato. |
+| Causa raíz | La conversión permisiva de la variable de entorno y la captura de cualquier error de poda como advertencia de éxito ocultaban tanto la configuración inválida como la falta de aplicación de la retención. |
+| Solución implementada | Validar `UA_GENERATION_RETENTION` antes de leer/publicar el grafo: sólo se aceptan cadenas decimales de enteros positivos representables como `Number.isSafeInteger`; el valor ausente conserva el default 50. Eliminar el parseo parcial y propagar los fallos de `pruneGenerations()` para que el proceso termine con error en lugar de informar éxito con retención incompleta. |
+| Criterios de aceptación | Se rechazan `0`, negativos, cadena vacía, texto no numérico, decimales, sufijos como `50garbage` y valores fuera del rango seguro; una configuración inválida falla antes de crear una generación o mover `latest.json`; un entero positivo se acepta; un fallo real de poda no se convierte en advertencia de éxito. |
+| Pruebas | Añadida prueba de integración en `scripts/generation/generation-pipeline.test.mjs` para siete entradas inválidas y para verificar que no se crea `.ua/latest.json` ni el directorio de generaciones. Ejecución local pendiente. |
+| Evidencia | Cambio focalizado en `publish-graph.mjs` y regresión de integración en `generation-pipeline.test.mjs`. No se declara ejecución de Vitest, lint, CI ni QA en este registro. |
+| Estado por hallazgo | #449: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La validación estricta y el fallo explícito de la poda están implementados; falta ejecutar la regresión local. |
+| Revisión QA | Pendiente |

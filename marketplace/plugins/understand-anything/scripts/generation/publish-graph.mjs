@@ -14,6 +14,18 @@ function git(args, cwd) {
   }
 }
 
+function parseGenerationRetention(value) {
+  if (value === undefined) return 50;
+  if (!/^[1-9][0-9]*$/.test(value)) {
+    throw new Error("UA_GENERATION_RETENTION must be a positive decimal integer");
+  }
+  const retention = Number(value);
+  if (!Number.isSafeInteger(retention)) {
+    throw new Error("UA_GENERATION_RETENTION must be a safe positive integer");
+  }
+  return retention;
+}
+
 function repositoryIdentity(projectRoot) {
   const configured = process.env.UA_REPOSITORY_ID ?? process.env.GITHUB_REPOSITORY;
   if (configured) return configured;
@@ -38,6 +50,7 @@ function repositoryIdentity(projectRoot) {
 const analyzerRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../../");
 const analyzerCommitSha = process.env.UA_ANALYZER_COMMIT_SHA || git(["rev-parse", "HEAD"], analyzerRoot);
 const projectRoot = resolve(process.env.UA_PROJECT_ROOT ?? process.env.GITHUB_WORKSPACE ?? process.cwd());
+const retention = parseGenerationRetention(process.env.UA_GENERATION_RETENTION);
 const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowledge-graph.json");
 const graph = JSON.parse(await readFile(graphPath, "utf8"));
 const previousGeneration = loadLatestGeneration(projectRoot);
@@ -106,20 +119,7 @@ writeFileSync(
   serializedOverlay,
   "utf8",
 );
-const retention = Number.parseInt(process.env.UA_GENERATION_RETENTION ?? "50", 10);
-const warnings = [];
-let removed = [];
-try {
-  removed = pruneGenerations(projectRoot, retention);
-} catch (error) {
-  try {
-    writeGenerationIndex(projectRoot);
-  } catch (indexError) {
-    throw new AggregateError([error, indexError], "Generation retention failed and the generation index could not be rebuilt");
-  }
-  warnings.push(`Generation published, but retention cleanup failed: ${error.message}`);
-  process.stderr.write(`Warning: ${warnings[warnings.length - 1]}\n`);
-}
+const removed = pruneGenerations(projectRoot, retention);
 process.stdout.write(JSON.stringify({
   manifest,
   diff: {
@@ -129,5 +129,5 @@ process.stdout.write(JSON.stringify({
     affectedNodeCount: diffOverlay.affectedNodeIds.length,
   },
   removedGenerations: removed,
-  warnings,
+  warnings: [],
 }, null, 2) + "\n");

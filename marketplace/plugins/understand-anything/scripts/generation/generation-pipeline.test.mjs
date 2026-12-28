@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
 import {
+  existsSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -100,6 +101,7 @@ describe("graph generation pipeline", () => {
         UA_GRAPH_PATH: ".ua/knowledge-graph.json",
         UA_SOURCE_REF: "main",
         UA_SOURCE_SHA: commitSha,
+        UA_GENERATION_RETENTION: "1",
         UA_ANALYSIS_MODE: "incremental",
         UA_ANALYSIS_STARTED_AT: "2026-12-06T00:00:00.000Z",
       },
@@ -168,4 +170,38 @@ describe("graph generation pipeline", () => {
       ),
     ).toContain(nextCommit);
   }, 30_000);
+
+  it("rejects invalid generation retention before publishing a generation", () => {
+    const commitSha = createProject();
+    generateGraph(commitSha);
+
+    for (const retention of ["0", "-1", "", "invalid", "50garbage", "1.5", "9007199254740992"]) {
+      let failure;
+      try {
+        execFileSync(process.execPath, [publisherPath], {
+          cwd: pluginRoot,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+          env: {
+            ...process.env,
+            GITHUB_REPOSITORY: "",
+            GITHUB_EVENT_NAME: "manual",
+            UA_REPOSITORY_ID: "",
+            UA_PROJECT_ROOT: projectRoot,
+            UA_GRAPH_PATH: ".ua/knowledge-graph.json",
+            UA_SOURCE_REF: "main",
+            UA_SOURCE_SHA: commitSha,
+            UA_GENERATION_RETENTION: retention,
+          },
+        });
+      } catch (error) {
+        failure = error;
+      }
+      expect(failure, `retention value ${JSON.stringify(retention)} should fail`).toBeDefined();
+      expect(String(failure.stderr)).toContain("UA_GENERATION_RETENTION");
+    }
+
+    expect(existsSync(join(projectRoot, ".ua", "latest.json"))).toBe(false);
+    expect(existsSync(join(projectRoot, ".ua", "generations"))).toBe(false);
+  });
 });
