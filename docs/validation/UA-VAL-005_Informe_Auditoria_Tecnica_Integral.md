@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.944.0
+version: 1.945.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -9799,7 +9799,7 @@ El recorrido alternativo para checkout ausente tampoco resuelve el caso: Bash ll
 **Referencias:** `install.sh`, `unlink_skills()`, `is_managed_plugin_target()` y `canonical_existing_dir()`; `install.ps1`, `Remove-SkillLink()`, `Test-ManagedPluginLink()` y `Resolve-Path`. Los dos helpers de propiedad fallan cuando el destino ya no existe. No se ejecutaron pruebas.
 
 
-### 449. Una retención inválida se convierte en advertencia y permite publicar sin poda [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 449. Una retención inválida se convierte en advertencia y permite publicar sin poda [CORREGIDO]
 
 **Archivos:** `.github/workflows/ua-graph-generation.yml`, `scripts/generation/publish-graph.mjs` y `packages/core/src/generations/index.ts`.
 
@@ -9827,7 +9827,7 @@ El problema es independiente del fallo de poda causado por generaciones corrupta
 
 **Corrección aplicada:** `publish-graph.mjs` valida `UA_GENERATION_RETENTION` como entero decimal positivo seguro antes de publicar la generación; rechaza valores vacíos, con signo, sufijos, decimales o fuera de rango. La poda ya no se degrada a una advertencia: si falla, el proceso termina con error. Se añadió una regresión de integración para entradas inválidas y para comprobar que no se crea `latest.json` ni el directorio de generaciones.
 
-**Validación local comunicada el 2026-12-28 (Windows):** el archivo completo `generation-pipeline.test.mjs` aprobó 3/3 pruebas al ejecutarse con `--testTimeout 30000`. La suite integral volvió a fallar únicamente en esta prueba por superar el timeout predeterminado de 5.000 ms (704 aprobadas, 1 fallida y 13 omitidas; 31 archivos aprobados y 2 omitidos). La ejecución focalizada de la prueba con timeout predeterminado también aprobó aisladamente, con una duración cercana al límite. Se amplía el timeout de esta prueba a 30.000 ms para evitar el falso negativo bajo carga; falta repetir la suite integral tras el cambio. No se declara validación integral aprobada; CI y QA independiente quedan para los cierres globales.
+**Validación local comunicada el 2026-12-28 (Windows):** tras fijar un timeout explícito de 30.000 ms en la regresión, la suite integral `pnpm test` aprobó sin fallos. Core: 52 archivos; 1.188 pruebas aprobadas y 4 omitidas. Dashboard: 38 archivos; 323 aprobadas y 2 omitidas. Viewer: 1 archivo; 15 aprobadas y 2 omitidas. MCP: 7 archivos; 29 aprobadas y 0 omitidas. Plugin: 32 archivos aprobados, 2 omitidos; 705 pruebas aprobadas y 13 omitidas. Total: 0 pruebas fallidas. La prueba #449 aprobó bajo carga en 12.496 ms. El usuario ejecutó `pnpm lint:md`: 118/118 archivos validados, 0 incidencias y 0 pendientes. `git show --check --oneline HEAD` no reportó errores. CI y QA independiente no ejecutados; quedan reservados para los cierres globales.
 
 
 ### 450. assertMinimum acepta versiones prerelease como si cumplieran la versión estable mínima [PENDIENTE]
