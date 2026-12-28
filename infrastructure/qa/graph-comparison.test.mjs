@@ -84,7 +84,7 @@ describe("knowledge graph comparison", () => {
       edges: [{ source: "a", target: "missing", type: "calls", direction: "forward", weight: 1 }],
     });
     const report = compareGraphs(invalid, graph(), "b", "c");
-    expect(report.structure.baseline.duplicateNodeSemanticKeys).toContain("function|src/config.ts|loadConfig");
+    expect(report.structure.baseline.duplicateNodeSemanticKeys).toContain(JSON.stringify(["function", "src/config.ts", "loadConfig"]));
     expect(report.structure.baseline.danglingEdges).toHaveLength(1);
   });
 
