@@ -304,7 +304,7 @@ class TestDomainScannerDeterminismAndEntryPoints(unittest.TestCase):
         path.write_text(content, encoding="utf-8")
 
     def test_proto_files_are_scanned_and_grpc_pattern_is_proto_only(self) -> None:
-        proto = 'syntax = "proto3";\\nservice Orders {\\n  rpc GetOrder (Request) returns (Response);\\n}\\n'
+        proto = 'syntax = "proto3";\nservice Orders {\n  rpc GetOrder (Request) returns (Response);\n}\n'
         self._write("proto/orders.proto", proto)
         self._write("src/example.ts", proto)
 
