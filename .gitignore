@@ -35,3 +35,5 @@ benchmark-results/
 .claude/
 .worktrees/
 homepage/public/demo/
+.ua-dev/
+.ua-staging/

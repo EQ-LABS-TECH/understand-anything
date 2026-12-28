@@ -18,9 +18,9 @@ npx https://github.com/EQ-LABS-TECH/understand-anything/releases/latest/download
 
 El directorio del proyecto (por defecto, el directorio actual) debe contener un directorio de datos .ua/ o el heredado .understand-anything/ con knowledge-graph.json. La terminal imprime una URL con token y la abre en el navegador.
 
-Opciones: --port <n> (predeterminado 5173; aumenta automáticamente si el puerto está ocupado) y --no-open.
+Opciones: --host <host> (predeterminado 127.0.0.1; también puede configurarse con UNDERSTAND_HOST), --port <n> (predeterminado 5173; aumenta automáticamente si el puerto está ocupado) y --no-open.
 
-Todo se sirve en modo de solo lectura desde el disco local, enlazado a 127.0.0.1 y protegido mediante un token de acceso de un solo uso. Los datos no salen del equipo.
+Todo se sirve en modo de solo lectura y protegido mediante un token de acceso de un solo uso. El servidor se enlaza a 127.0.0.1 por defecto. Para contenedores puede enlazarse a 0.0.0.0 mediante --host o UNDERSTAND_HOST; publica entonces el puerto únicamente en la interfaz local del host.
 
 ## Construir el tarball (mantenedores)
 

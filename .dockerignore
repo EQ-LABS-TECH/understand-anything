@@ -1,0 +1,11 @@
+**/.git
+.git
+**/node_modules
+**/dist
+**/coverage
+**/.ua
+**/.understand-anything
+.ua-dev
+.ua-staging
+**/*.log
+**/*.tsbuildinfo

@@ -1,0 +1,27 @@
+name: ua-monorepo-staging
+
+services:
+  viewer:
+    build:
+      context: .
+      dockerfile: marketplace/plugins/understand-anything/Dockerfile.staging
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${UA_STAGING_PORT:-5273}:5173"
+    volumes:
+      - type: bind
+        source: .
+        target: /workspace
+        read_only: true
+      - type: bind
+        source: ${UA_STAGING_GRAPH_DIR:-./.ua-staging}
+        target: /workspace/.ua
+        read_only: true

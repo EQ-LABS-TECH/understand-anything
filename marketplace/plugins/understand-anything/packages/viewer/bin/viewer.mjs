@@ -35,13 +35,20 @@ const UA_DIR_CANDIDATES = [".understand-anything", ".ua"];
 
 const args = process.argv.slice(2);
 let projectRoot = process.cwd();
+let host = process.env.UNDERSTAND_HOST || "127.0.0.1";
 let port = 5173;
 let portExplicit = false;
 let openBrowser = true;
 
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
-  if (a === "--port") {
+  if (a === "--host") {
+    host = args[++i];
+    if (!host || host.startsWith("-")) {
+      console.error("Error: --host requires a hostname or IP address");
+      process.exit(1);
+    }
+  } else if (a === "--port") {
     port = Number(args[++i]);
     portExplicit = true;
     // 0 asks the OS for any free port.
@@ -52,7 +59,7 @@ for (let i = 0; i < args.length; i++) {
   } else if (a === "--no-open") {
     openBrowser = false;
   } else if (a === "--help" || a === "-h") {
-    console.log("Usage: understand-anything-viewer [project-dir] [--port <n>] [--no-open]");
+    console.log("Usage: understand-anything-viewer [project-dir] [--host <host>] [--port <n>] [--no-open]");
     process.exit(0);
   } else if (!a.startsWith("-")) {
     projectRoot = path.resolve(a);
@@ -564,14 +571,16 @@ function listen(attemptPort, attemptsLeft) {
       server.removeAllListeners("listening");
       listen(attemptPort + 1, attemptsLeft - 1);
     } else {
-      console.error(`Error: could not bind 127.0.0.1:${attemptPort} — ${err.message}`);
+      console.error(`Error: could not bind ${host}:${attemptPort} — ${err.message}`);
       process.exit(1);
     }
   });
-  server.listen(attemptPort, "127.0.0.1", () => {
+  server.listen(attemptPort, host, () => {
     const address = server.address();
     const boundPort = typeof address === "object" && address ? address.port : attemptPort;
-    const dashboardUrl = `http://127.0.0.1:${boundPort}/?token=${ACCESS_TOKEN}`;
+    const displayHost = host === "0.0.0.0" || host === "::" ? "127.0.0.1" : host;
+    const formattedHost = displayHost.includes(":") ? `[${displayHost}]` : displayHost;
+    const dashboardUrl = `http://${formattedHost}:${boundPort}/?token=${ACCESS_TOKEN}`;
     console.log(`\n  Serving graph from ${graphDir}`);
     console.log(`  🔑  Dashboard URL: ${dashboardUrl}\n`);
     if (openBrowser) {

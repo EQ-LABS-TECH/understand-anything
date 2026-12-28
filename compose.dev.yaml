@@ -1,0 +1,52 @@
+name: ua-monorepo
+
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    init: true
+    working_dir: /workspace/marketplace/plugins/understand-anything
+    entrypoint: ["/bin/sh", "-lc"]
+    command: >-
+      pnpm install --frozen-lockfile --filter '@understand-anything/dashboard...'
+      --store-dir /pnpm/store &&
+      pnpm --filter @understand-anything/core build &&
+      pnpm --filter @understand-anything/dashboard dev -- --host 0.0.0.0
+    environment:
+      GRAPH_DIR: /workspace
+    ports:
+      - "127.0.0.1:${UA_DEV_PORT:-5173}:5173"
+    volumes:
+      - type: bind
+        source: .
+        target: /workspace
+      - type: bind
+        source: ${UA_DEV_GRAPH_DIR:-./.ua-dev}
+        target: /workspace/.ua
+      - type: volume
+        source: pnpm_store
+        target: /pnpm/store
+      - type: volume
+        source: workspace_node_modules
+        target: /workspace/marketplace/plugins/understand-anything/node_modules
+      - type: volume
+        source: core_node_modules
+        target: /workspace/marketplace/plugins/understand-anything/packages/core/node_modules
+      - type: volume
+        source: dashboard_node_modules
+        target: /workspace/marketplace/plugins/understand-anything/packages/dashboard/node_modules
+      - type: volume
+        source: dart_node_modules
+        target: /workspace/marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/node_modules
+      - type: volume
+        source: swift_node_modules
+        target: /workspace/marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/node_modules
+
+volumes:
+  pnpm_store:
+  workspace_node_modules:
+  core_node_modules:
+  dashboard_node_modules:
+  dart_node_modules:
+  swift_node_modules:
