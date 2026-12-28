@@ -81,7 +81,16 @@ export function resolveUaDir(projectRoot: string): string {
 /** Resolve a path under the UA data directory and reject symlink components. */
 export function resolveUaPath(projectRoot: string, ...segments: string[]): string {
   const root = realpathSync(projectRoot);
-  const target = resolve(resolveUaDir(root), ...segments);
+  const dataDir = resolveUaDir(root);
+  const target = resolve(dataDir, ...segments);
+  const relativeTarget = relative(dataDir, target);
+  if (
+    relativeTarget === ".." ||
+    relativeTarget.startsWith(`..${sep}`) ||
+    isAbsolute(relativeTarget)
+  ) {
+    throw new Error("Unsafe UA data path: path escapes the UA data directory");
+  }
   assertNoSymlinkPath(root, target);
   return target;
 }

@@ -72,7 +72,16 @@ export function resolveUaDir(projectRoot) {
 
 export function resolveUaPath(projectRoot, ...segments) {
   const root = realpathSync(projectRoot);
-  const target = resolve(resolveUaDir(root), ...segments);
+  const dataDir = resolveUaDir(root);
+  const target = resolve(dataDir, ...segments);
+  const relativeTarget = relative(dataDir, target);
+  if (
+    relativeTarget === '..' ||
+    relativeTarget.startsWith(`..${sep}`) ||
+    isAbsolute(relativeTarget)
+  ) {
+    throw new Error('Unsafe UA data path: path escapes the UA data directory');
+  }
   assertNoSymlinkPath(root, target);
   return target;
 }

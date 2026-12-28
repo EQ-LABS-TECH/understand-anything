@@ -26,10 +26,9 @@ from pathlib import Path
 from typing import Any
 
 
-def resolve_ua_dir(root: Path) -> Path:
-    """Mirror core resolveUaDir: legacy .understand-anything/ wins if present."""
-    legacy = root / ".understand-anything"
-    return legacy if legacy.is_dir() else root / ".ua"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ua_data_path import resolve_ua_dir, resolve_ua_path, validate_ua_candidate
+
 
 # Edge types that carry the domain hierarchy. Dropping one of these changes
 # downstream graph traversal (unlike a routine `related` edge), so they are
@@ -321,17 +320,18 @@ def main() -> None:
         print(f"Error: {ua_dir} does not exist", file=sys.stderr)
         sys.exit(1)
 
-    output_path = ua_dir / "knowledge-graph.json"
+    output_path = resolve_ua_path(project_root, "knowledge-graph.json")
 
     # Determine which files to merge
     if len(sys.argv) > 2:
         # Explicit file list
-        graph_files = [Path(f).resolve() for f in sys.argv[2:]]
+        graph_files = [validate_ua_candidate(project_root, Path(f)) for f in sys.argv[2:]]
     else:
         # Auto-discover subdomain graphs — exclude the main output file
         # to avoid self-merging on repeated runs
         graph_files = sorted(
-            p for p in ua_dir.glob("*knowledge-graph*.json")
+            validate_ua_candidate(project_root, p)
+            for p in ua_dir.glob("*knowledge-graph*.json")
             if p.name != "knowledge-graph.json"
         )
 
@@ -368,7 +368,7 @@ def main() -> None:
 
     # Re-inject structural edges a previous run had to drop; if their missing
     # endpoints have arrived in the meantime, this run resolves them.
-    report_path = ua_dir / "merge-report.json"
+    report_path = resolve_ua_path(project_root, "merge-report.json")
     pending_edges = load_pending_structural_edges(report_path)
     if pending_edges:
         print(f"    Retrying {len(pending_edges)} structural edges dropped by a previous run", file=sys.stderr)

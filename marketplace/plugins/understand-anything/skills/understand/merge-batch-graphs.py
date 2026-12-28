@@ -27,10 +27,8 @@ from pathlib import Path
 from typing import Any
 
 
-def resolve_ua_dir(root: Path) -> Path:
-    """Mirror core resolveUaDir: legacy .understand-anything/ wins if present."""
-    legacy = root / ".understand-anything"
-    return legacy if legacy.is_dir() else root / ".ua"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ua_data_path import resolve_ua_dir, resolve_ua_path, validate_ua_candidate
 
 
 # ── Configuration ─────────────────────────────────────────────────────────
@@ -1218,8 +1216,8 @@ def main() -> None:
         sys.exit(1)
 
     project_root = Path(sys.argv[1]).resolve()
-    intermediate_dir = resolve_ua_dir(project_root) / "intermediate"
-    plan_path = intermediate_dir / "incremental-plan.json"
+    intermediate_dir = resolve_ua_path(project_root, "intermediate")
+    plan_path = resolve_ua_path(project_root, "intermediate", "incremental-plan.json")
     plan = json.loads(plan_path.read_text(encoding="utf-8")) if plan_path.exists() else {}
     incremental = plan.get("action") in ("PARTIAL_UPDATE", "ARCHITECTURE_UPDATE")
 
@@ -1231,7 +1229,7 @@ def main() -> None:
     # `batch-existing.json` is the documented incremental baseline and must
     # sort before fresh batches so fresh duplicate nodes/edges win later.
     batch_files = sorted(
-        intermediate_dir.glob("batch-*.json"),
+        (validate_ua_candidate(project_root, path) for path in intermediate_dir.glob("batch-*.json")),
         key=batch_sort_key,
     )
     if not batch_files:
@@ -1386,7 +1384,7 @@ def main() -> None:
     # Recover any imports edges file-analyzer batches dropped despite
     # `batchImportData` containing them. The project-scanner's importMap
     # is the deterministic source of truth.
-    scan_result_path = intermediate_dir / "scan-result.json"
+    scan_result_path = resolve_ua_path(project_root, "intermediate", "scan-result.json")
     recovered, recovery_report = recover_imports_from_scan(assembled, scan_result_path)
     if recovery_report:
         report.append("")
@@ -1399,7 +1397,7 @@ def main() -> None:
         print(line, file=sys.stderr)
 
     # Write output
-    output_path = intermediate_dir / "assembled-graph.json"
+    output_path = resolve_ua_path(project_root, "intermediate", "assembled-graph.json")
     output_path.write_text(json.dumps(assembled, indent=2, ensure_ascii=False), encoding="utf-8")
 
     size_kb = output_path.stat().st_size / 1024
@@ -1408,11 +1406,11 @@ def main() -> None:
     # The old symbols live outside batch-existing.json, which intentionally
     # excludes reanalyzed files. Keep failed output as a diagnostic artifact,
     # but return failure so the orchestrator repairs it before publication.
-    plan_path = intermediate_dir / "incremental-plan.json"
+    plan_path = resolve_ua_path(project_root, "intermediate", "incremental-plan.json")
     if plan_path.exists():
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
         if plan.get("action") in ("PARTIAL_UPDATE", "ARCHITECTURE_UPDATE"):
-            candidate_path = intermediate_dir / "incremental-edge-candidates.json"
+            candidate_path = resolve_ua_path(project_root, "intermediate", "incremental-edge-candidates.json")
             candidate_temp = candidate_path.with_name(f"{candidate_path.name}.tmp-{os.getpid()}")
             candidate_temp.write_text(json.dumps({
                 "baseCommit": plan["baseCommit"],

@@ -261,6 +261,27 @@ describe("legacy .understand-anything compatibility", () => {
     expect(() => loadGraph(tempDir)).toThrow(/symbolic links are not allowed/);
   });
 
+  it("rejects paths that escape the selected UA data directory", () => {
+    expect(() => resolveUaPath(tempDir, "..", "outside.json"))
+      .toThrow(/escapes the UA data directory/);
+  });
+
+  it("rejects linked nested directories before resolving files", () => {
+    mkdirSync(join(tempDir, ".ua"));
+    const external = mkdtempSync(join(tmpdir(), "ua-nested-external-"));
+    try {
+      symlinkSync(
+        external,
+        join(tempDir, ".ua", "intermediate"),
+        process.platform === "win32" ? "junction" : "dir",
+      );
+      expect(() => resolveUaPath(tempDir, "intermediate", "batch-1.json"))
+        .toThrow(/symbolic links are not allowed/);
+    } finally {
+      rmSync(external, { recursive: true, force: true });
+    }
+  });
+
   it("reads a graph saved under the legacy directory", () => {
     mkdirSync(join(tempDir, ".understand-anything"));
     const graph = {
