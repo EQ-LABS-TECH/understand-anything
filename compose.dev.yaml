@@ -1,6 +1,29 @@
 name: ua-monorepo
 
 services:
+  graph-sync:
+    build:
+      context: .
+      dockerfile: Dockerfile.graph-sync
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    environment:
+      UA_GRAPH_REPOSITORY: EQ-LABS-TECH/understand-anything
+      UA_GRAPH_BRANCH: ua-graphs
+      UA_GRAPH_DIR: /data
+      UA_GRAPH_POLL_SECONDS: ${UA_GRAPH_POLL_SECONDS:-60}
+    volumes:
+      - type: bind
+        source: ${UA_DEV_GRAPH_DIR:-./.ua-dev}
+        target: /data
+
   dashboard:
     build:
       context: .
@@ -17,6 +40,9 @@ services:
       GRAPH_DIR: /workspace
     ports:
       - "127.0.0.1:${UA_DEV_PORT:-5173}:5173"
+    depends_on:
+      graph-sync:
+        condition: service_healthy
     volumes:
       - type: bind
         source: .

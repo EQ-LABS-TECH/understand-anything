@@ -1,6 +1,29 @@
 name: ua-monorepo-staging
 
 services:
+  graph-sync:
+    build:
+      context: .
+      dockerfile: Dockerfile.graph-sync
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    environment:
+      UA_GRAPH_REPOSITORY: EQ-LABS-TECH/understand-anything
+      UA_GRAPH_BRANCH: ua-graphs
+      UA_GRAPH_DIR: /data
+      UA_GRAPH_POLL_SECONDS: ${UA_GRAPH_POLL_SECONDS:-60}
+    volumes:
+      - type: bind
+        source: ${UA_STAGING_GRAPH_DIR:-./.ua-staging}
+        target: /data
+
   viewer:
     build:
       context: .
@@ -16,6 +39,9 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:${UA_STAGING_PORT:-5273}:5173"
+    depends_on:
+      graph-sync:
+        condition: service_healthy
     volumes:
       - type: bind
         source: .

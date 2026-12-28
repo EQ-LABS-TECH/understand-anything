@@ -7,36 +7,35 @@ El repositorio dispone de dos proyectos Compose independientes:
 
 Ambos publican sus puertos exclusivamente en `127.0.0.1`. No comparten redes, volúmenes ni datos de grafo.
 
+## Sincronización automática del grafo CI
+
+Los dos ambientes incluyen un servicio `graph-sync` independiente que consulta la rama pública `ua-graphs` de `EQ-LABS-TECH/understand-anything` cada 60 segundos (configurable con `UA_GRAPH_POLL_SECONDS`). No analiza el repositorio ni genera grafos: consume exclusivamente la última generación publicada por GitHub Actions.
+
+El sincronizador:
+
+1. Lee `latest.json` y descarga la generación inmutable indicada.
+2. Valida el estado, la procedencia, el commit, la estructura del grafo y el SHA-256 declarado en el manifiesto.
+3. Escribe los archivos temporales y los renombra atómicamente; actualiza el puntero `latest.json` al final.
+4. Conserva la generación anterior si la descarga o validación falla.
+
+Desarrollo y Preproducción tienen directorios independientes. El servicio Viewer monta los datos de Preproducción en solo lectura; únicamente `graph-sync` puede escribirlos. La salud de cada aplicación depende de que se haya sincronizado al menos una generación válida.
+
+La rama `ua-graphs` es pública; no se necesita token de GitHub. Si el repositorio pasa a ser privado, habrá que configurar autenticación antes de usar esta sincronización.
+
 ## Requisitos
 
 - Docker Desktop con Docker Compose.
+- Acceso de red desde Docker a `raw.githubusercontent.com`.
 - Node.js 26 y pnpm 12.30.1 se instalan dentro de las imágenes; no se requieren en Windows.
-- Un grafo generado previamente en cada directorio de datos.
 
-## Preparar los datos
-
-Desde la raíz del repositorio, crea los directorios independientes:
+## Iniciar Desarrollo
 
 ~~~powershell
-New-Item -ItemType Directory -Force .ua-dev, .ua-staging | Out-Null
+docker compose -f compose.dev.yaml up --build -d
+docker compose -f compose.dev.yaml logs -f graph-sync
 ~~~
 
-Copia un grafo existente a cada directorio si deseas partir de los mismos datos. Por ejemplo, si el grafo actual está en `.ua`:
-
-~~~powershell
-Copy-Item -Path .ua\* -Destination .ua-dev -Recurse -Force
-Copy-Item -Path .ua\* -Destination .ua-staging -Recurse -Force
-~~~
-
-Cada directorio debe contener directamente `knowledge-graph.json`. Desarrollo puede modificar sus datos; Preproducción los monta en solo lectura.
-
-## Desarrollo
-
-~~~powershell
-docker compose -f compose.dev.yaml up --build
-~~~
-
-Vite queda disponible en `http://127.0.0.1:5173`. Usa la URL completa con token que aparece en los logs.
+Vite queda disponible en `http://127.0.0.1:5173`. Usa la URL completa con token que aparece en los logs del servicio `dashboard`.
 
 Para detenerlo sin borrar las dependencias almacenadas:
 
@@ -44,16 +43,14 @@ Para detenerlo sin borrar las dependencias almacenadas:
 docker compose -f compose.dev.yaml down
 ~~~
 
-## Preproducción
-
-Asegúrate de que `.ua-staging\knowledge-graph.json` existe antes de iniciar el servicio.
+## Iniciar Preproducción
 
 ~~~powershell
 docker compose -f compose.staging.yaml up --build -d
-docker compose -f compose.staging.yaml logs -f viewer
+docker compose -f compose.staging.yaml logs -f graph-sync
 ~~~
 
-El Viewer queda disponible en `http://127.0.0.1:5273`. Abre la URL completa con token que aparece en los logs.
+El Viewer queda disponible en `http://127.0.0.1:5273`. Abre la URL completa con token que aparece en los logs del servicio `viewer`.
 
 Para detenerlo:
 
@@ -71,5 +68,6 @@ Los valores predeterminados pueden sobrescribirse mediante variables de entorno 
 | `UA_DEV_GRAPH_DIR` | `./.ua-dev` | Directorio de datos de Desarrollo |
 | `UA_STAGING_PORT` | `5273` | Puerto local de Preproducción |
 | `UA_STAGING_GRAPH_DIR` | `./.ua-staging` | Directorio de datos de Preproducción |
+| `UA_GRAPH_POLL_SECONDS` | `60` | Intervalo de consulta a `ua-graphs` |
 
 Los directorios `.ua-dev/` y `.ua-staging/` están excluidos de Git. No uses `docker compose down --volumes` si deseas conservar la caché de dependencias de Desarrollo.

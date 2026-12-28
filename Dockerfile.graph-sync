@@ -1,0 +1,8 @@
+FROM node:26-bookworm-slim
+
+ENV NODE_ENV=production
+WORKDIR /app
+
+COPY scripts/docker/sync-ua-graph.mjs ./sync-ua-graph.mjs
+
+CMD ["node", "/app/sync-ua-graph.mjs"]
