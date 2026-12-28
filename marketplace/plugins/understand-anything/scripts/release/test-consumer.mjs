@@ -3,7 +3,8 @@
  * Validate the six publishable packages from an isolated npm consumer.
  * This test never stages or publishes packages.
  */
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { runCommand } from "./run-command.mjs";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import {
@@ -36,19 +37,11 @@ const packages = [
 ];
 
 function run(command, args, cwd, label) {
-  const result = spawnSync(command, args, {
-    cwd,
-    encoding: "utf8",
-    shell: isWindows,
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  if (result.error || result.status !== 0) {
-    throw new Error(
-      `${label} failed (exit ${result.status ?? "unknown"}):\n` +
-      `${result.stdout ?? ""}\n${result.stderr ?? ""}\n${result.error?.message ?? ""}`,
-    );
+  try {
+    return runCommand(command, args, { cwd, capture: true });
+  } catch (error) {
+    throw new Error(label + " failed: " + error.message, { cause: error });
   }
-  return result.stdout.trim();
 }
 
 function assert(condition, message) {
