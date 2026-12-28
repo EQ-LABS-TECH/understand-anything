@@ -107,7 +107,11 @@ class TestUaDataPathBoundaries(unittest.TestCase):
     def test_resolvers_reject_external_intermediate_links(self) -> None:
         data_dir = self.root / ".ua"
         data_dir.mkdir()
-        (data_dir / "intermediate").symlink_to(self.external, target_is_directory=True)
+        intermediate_link = data_dir / "intermediate"
+        try:
+            intermediate_link.symlink_to(self.external, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"directory symlink creation is unavailable: {exc}")
         for module in (pkb, mkg):
             with self.subTest(module=module.__name__):
                 with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
