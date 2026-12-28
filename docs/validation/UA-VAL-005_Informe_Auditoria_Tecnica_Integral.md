@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.941.0
+version: 1.942.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -775,7 +775,7 @@ Las pruebas existentes de Skill verifican el contenido y los casos funcionales c
 
 **Referencias de implementación:** `packages/mcp/bin/understand-anything-mcp.mjs`, `packages/core/src/generations/index.ts`, `src/context-builder.ts`, `src/explain-builder.ts`, `src/diff-analyzer.ts` y `src/onboard-builder.ts`.
 
-### 22. Las peticiones de frescura abortadas no cancelan los procesos Git del servidor [PENDIENTE]
+### 22. Las peticiones de frescura abortadas no cancelan los procesos Git del servidor [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `895a4ce699e03b7a5b998a7dd153d95801419a04`.
 
@@ -789,13 +789,9 @@ Las pruebas de `startFreshnessRefresh()` verifican que se aborta la señal del c
 
 **Clasificación:** defecto confirmado de propagación incompleta de cancelación entre el cliente Dashboard, el endpoint HTTP y los procesos Git; el impacto en recursos depende de la frecuencia de solicitudes y duración de los comandos, P3.
 
-**Acciones propuestas:**
+**Implementación incorporada (2026-12-28, pendiente de validación local):** `getGraphFreshnessBatch()` y `getGraphFreshness()` aceptan opciones con `AbortSignal`; la señal se propaga a cada `execFile()` de Git mediante su opción nativa `signal`, que termina el proceso al abortar. Los errores de cancelación se propagan como `AbortError` y no se convierten en un resultado `unknown`. El middleware Vite y el Viewer autónomo crean un controlador por petición `/staleness.json`, abortan cuando el cliente cierra la conexión y evitan escribir una respuesta después de la desconexión. Se conserva el timeout individual de cinco segundos. Se añadió una prueba de Core para verificar la señal y el rechazo al abortar, y una prueba HTTP del middleware para verificar la cancelación por desconexión. Estas pruebas aún no se han ejecutado.
 
-1. Asociar la vida de la evaluación de frescura con la petición HTTP y cancelar el trabajo cuando el cliente cierre o aborte la conexión.
-2. Propagar `AbortSignal` a `getGraphFreshnessBatch()` y a cada ejecución Git; conservar los procesos hijos y terminarlos al abortar.
-3. Evitar que la cancelación de una petición compartida interrumpa cálculos que todavía tengan otros consumidores, si se incorpora deduplicación de solicitudes.
-4. Añadir una prueba de integración que inicie una evaluación, cierre la conexión HTTP y compruebe que los procesos Git se terminan; añadir otra con eventos `focus` repetidos y verificar que no quedan evaluaciones solapadas innecesarias.
-5. Mantener el timeout actual como protección independiente frente a comandos Git que no finalicen.
+**Acciones pendientes:** ejecutar las pruebas focalizadas de Core, Dashboard y Viewer en el entorno local; añadir o ampliar una prueba E2E del Viewer si el entorno permite observar de forma determinista la cancelación del proceso Git.
 
 **Referencias de implementación:** `packages/dashboard/src/freshness.ts`, `packages/dashboard/vite.config.ts`, `packages/viewer/bin/viewer.mjs` y `packages/core/src/staleness.ts`.
 

@@ -273,7 +273,7 @@ function readGraphMetadata(graphFile: string): GraphFreshnessInput {
   };
 }
 
-export async function readGraphFreshness() {
+export async function readGraphFreshness(signal?: AbortSignal) {
   const graphFile = findGraphFile("knowledge-graph.json");
   if (!graphFile) {
     return rejectFileRequest("No knowledge graph found. Run /understand first.", 404);
@@ -294,14 +294,9 @@ export async function readGraphFreshness() {
   const projectRoot = projectRootFromGraphFile(graphFile);
   let graphs: DashboardFreshnessReport["graphs"];
   if (domainInput) {
-    graphs = await getGraphFreshnessBatch(projectRoot, {
-      knowledge: knowledgeInput,
-      domain: domainInput,
-    });
+    graphs = await getGraphFreshnessBatch(projectRoot, { knowledge: knowledgeInput, domain: domainInput }, { signal });
   } else {
-    const result = await getGraphFreshnessBatch(projectRoot, {
-      knowledge: knowledgeInput,
-    });
+    const result = await getGraphFreshnessBatch(projectRoot, { knowledge: knowledgeInput }, { signal });
     graphs = { knowledge: result.knowledge };
   }
 
@@ -425,6 +420,7 @@ type DashboardDataMiddleware = (
 
 export function createDashboardDataMiddleware(
   accessToken: string,
+  freshnessReader: (signal: AbortSignal) => ReturnType<typeof readGraphFreshness> = readGraphFreshness,
 ): DashboardDataMiddleware {
   return (req, res, next) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1:5173");
@@ -440,11 +436,15 @@ export function createDashboardDataMiddleware(
       return;
     }
 
-    void readGraphFreshness()
-      .then((result) => sendJson(res, result.statusCode, result.payload))
-      .catch(() => {
-        sendJson(res, 500, { error: "Failed to read graph freshness" });
-      });
+    const controller = new AbortController();
+    const abortIfDisconnected = () => { if (!res.writableEnded) controller.abort(); };
+    const cleanup = () => { req.removeListener("aborted", abortIfDisconnected); res.removeListener("close", abortIfDisconnected); };
+    req.once("aborted", abortIfDisconnected);
+    res.once("close", abortIfDisconnected);
+    void freshnessReader(controller.signal)
+      .then((result) => { if (!controller.signal.aborted && !res.destroyed) sendJson(res, result.statusCode, result.payload); })
+      .catch(() => { if (!controller.signal.aborted && !res.destroyed) sendJson(res, 500, { error: "Failed to read graph freshness" }); })
+      .finally(cleanup);
   };
 }
 

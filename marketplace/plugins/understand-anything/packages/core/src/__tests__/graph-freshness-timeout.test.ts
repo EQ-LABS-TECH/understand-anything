@@ -53,4 +53,18 @@ describe("getGraphFreshness timeout handling", () => {
       graphCommitHash: "abc123",
     });
   });
+  it("passes AbortSignal to Git and rejects when the request is aborted", async () => {
+    execFileMock.mockImplementation(
+      (_file: string, _args: string[], options: Record<string, unknown>, callback: (error: Error, stdout: Buffer, stderr: Buffer) => void) => {
+        const signal = options.signal as AbortSignal;
+        signal.addEventListener("abort", () => callback(Object.assign(new Error("aborted"), { name: "AbortError", code: "ABORT_ERR" }), Buffer.alloc(0), Buffer.alloc(0)), { once: true });
+      },
+    );
+    const controller = new AbortController();
+    const pending = getGraphFreshness("/project", { graphCommitHash: "abc123" }, { signal: controller.signal });
+    expect(execFileMock).toHaveBeenCalledTimes(1);
+    expect(execFileMock.mock.calls[0]?.[2]).toMatchObject({ signal: controller.signal });
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  });
 });

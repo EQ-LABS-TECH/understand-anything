@@ -87,8 +87,15 @@ class GitCommandError extends Error {
   }
 }
 
-function runGit(projectDir: string, args: string[]): Promise<Buffer> {
+function isAbortError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "name" in error && error.name === "AbortError";
+}
+function abortReason(signal: AbortSignal): Error {
+  return signal.reason instanceof Error ? signal.reason : Object.assign(new Error("The operation was aborted"), { name: "AbortError" });
+}
+function runGit(projectDir: string, args: string[], signal?: AbortSignal): Promise<Buffer> {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(abortReason(signal)); return; }
     execFile(
       "git",
       args,
@@ -98,9 +105,11 @@ function runGit(projectDir: string, args: string[]): Promise<Buffer> {
         timeout: GIT_TIMEOUT_MS,
         maxBuffer: GIT_MAX_BUFFER_BYTES,
         windowsHide: true,
+        ...(signal ? { signal } : {}),
       },
       (error, stdout) => {
         if (error) {
+          if (isAbortError(error) || signal?.aborted) { reject(signal?.aborted ? abortReason(signal) : error); return; }
           reject(
             new GitCommandError(
               typeof error.code === "number" ? error.code : null,
@@ -149,12 +158,13 @@ function unknownReason(error: unknown, fallback: GraphFreshnessUnknownReason) {
 
 async function createProjectGitSnapshot(
   projectDir: string,
+  signal?: AbortSignal,
 ): Promise<ProjectGitSnapshot> {
   const repoRoot = parseScalar(
-    await runGit(projectDir, ["rev-parse", "--show-toplevel"]),
+    await runGit(projectDir, ["rev-parse", "--show-toplevel"], signal),
   );
   const headCommitHash = parseScalar(
-    await runGit(projectDir, ["rev-parse", "HEAD"]),
+    await runGit(projectDir, ["rev-parse", "HEAD"], signal),
   );
   const [staged, unstaged, untracked] = await Promise.all([
     runGit(projectDir, [
@@ -164,21 +174,21 @@ async function createProjectGitSnapshot(
       "-z",
       "--relative",
       ...PROJECT_PATHSPEC,
-    ]),
+    ], signal),
     runGit(projectDir, [
       "diff",
       "--name-only",
       "-z",
       "--relative",
       ...PROJECT_PATHSPEC,
-    ]),
+    ], signal),
     runGit(projectDir, [
       "ls-files",
       "--others",
       "--exclude-standard",
       "-z",
       ...PROJECT_PATHSPEC,
-    ]),
+    ], signal),
   ]);
 
   return {
@@ -197,6 +207,7 @@ async function isAncestor(
   projectDir: string,
   ancestor: string,
   descendant: string,
+  signal?: AbortSignal,
 ): Promise<boolean> {
   try {
     await runGit(projectDir, [
@@ -204,7 +215,7 @@ async function isAncestor(
       "--is-ancestor",
       ancestor,
       descendant,
-    ]);
+    ], signal);
     return true;
   } catch (error) {
     if (error instanceof GitCommandError && error.exitCode === 1) return false;
@@ -216,6 +227,7 @@ async function evaluateGraphFreshness(
   snapshot: ProjectGitSnapshot,
   input: GraphFreshnessInput,
   requestedGraphCommitHash: string,
+  signal?: AbortSignal,
 ): Promise<GraphFreshnessResult> {
   let graphCommitHash: string;
   try {
@@ -225,9 +237,10 @@ async function evaluateGraphFreshness(
         "--verify",
         "--end-of-options",
         `${requestedGraphCommitHash}^{commit}`,
-      ]),
+      ], signal),
     );
   } catch (error) {
+    if (isAbortError(error) || signal?.aborted) throw signal?.aborted ? abortReason(signal) : error;
     return {
       status: "unknown",
       reason: unknownReason(error, "graph-commit-unavailable"),
@@ -248,9 +261,10 @@ async function evaluateGraphFreshness(
         graphCommitHash,
         snapshot.headCommitHash,
         ...PROJECT_PATHSPEC,
-      ]),
+      ], signal),
     );
   } catch (error) {
+    if (isAbortError(error) || signal?.aborted) throw signal?.aborted ? abortReason(signal) : error;
     return {
       status: "unknown",
       reason: unknownReason(error, "graph-commit-unavailable"),
@@ -294,16 +308,18 @@ async function evaluateGraphFreshness(
         "--count",
         `${graphCommitHash}...${snapshot.headCommitHash}`,
         ...PROJECT_PATHSPEC,
-      ]),
+      ], signal),
       isAncestor(
         snapshot.projectDir,
         graphCommitHash,
         snapshot.headCommitHash,
+        signal,
       ),
       isAncestor(
         snapshot.projectDir,
         snapshot.headCommitHash,
         graphCommitHash,
+        signal,
       ),
     ]);
     const [commitsAhead, commitsBehind] = parseScalar(countsOutput)
@@ -341,6 +357,7 @@ async function evaluateGraphFreshness(
       ...optionalAnalysisTime(input),
     };
   } catch (error) {
+    if (isAbortError(error) || signal?.aborted) throw signal?.aborted ? abortReason(signal) : error;
     return {
       status: "unknown",
       reason: unknownReason(error, "graph-commit-unavailable"),
@@ -397,7 +414,10 @@ export function isStale(
 export async function getGraphFreshnessBatch<T extends string>(
   projectDir: string,
   inputs: Record<T, GraphFreshnessInput>,
+  options: { signal?: AbortSignal } = {},
 ): Promise<Record<T, GraphFreshnessResult>> {
+  const { signal } = options;
+  if (signal?.aborted) throw abortReason(signal);
   const entries = Object.entries(inputs) as [T, GraphFreshnessInput][];
   const results = {} as Record<T, GraphFreshnessResult>;
   const comparableEntries: [T, GraphFreshnessInput, string][] = [];
@@ -419,8 +439,9 @@ export async function getGraphFreshnessBatch<T extends string>(
 
   let snapshot: ProjectGitSnapshot;
   try {
-    snapshot = await createProjectGitSnapshot(projectDir);
+    snapshot = await createProjectGitSnapshot(projectDir, signal);
   } catch (error) {
+    if (isAbortError(error) || signal?.aborted) throw signal?.aborted ? abortReason(signal) : error;
     const reason = unknownReason(error, "git-head-unavailable");
     for (const [key, input, graphCommitHash] of comparableEntries) {
       results[key] = {
@@ -439,6 +460,7 @@ export async function getGraphFreshnessBatch<T extends string>(
         snapshot,
         input,
         graphCommitHash,
+        signal,
       );
     }),
   );
@@ -455,8 +477,9 @@ export async function getGraphFreshnessBatch<T extends string>(
 export async function getGraphFreshness(
   projectDir: string,
   input: GraphFreshnessInput,
+  options: { signal?: AbortSignal } = {},
 ): Promise<GraphFreshnessResult> {
-  const results = await getGraphFreshnessBatch(projectDir, { graph: input });
+  const results = await getGraphFreshnessBatch(projectDir, { graph: input }, options);
   return results.graph;
 }
 

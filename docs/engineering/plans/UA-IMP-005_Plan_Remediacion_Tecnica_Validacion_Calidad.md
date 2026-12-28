@@ -1423,3 +1423,21 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #382: [CORREGIDO]; #384: [CORREGIDO]; #385: [CORREGIDO]; #386: [CORREGIDO]; #387: [CORREGIDO]; #388: [CORREGIDO]; #390: [CORREGIDO]. |
 | Estado | [CORREGIDO] Las siete suites focalizadas aprobaron con 244/244 pruebas y 0 fallos. La validación de desarrollo queda satisfecha. CI se reserva para el cierre global de remediaciones y QA independiente para el cierre de desarrollo. |
 | Revisión QA | Pendiente |
+
+### 6.58. Cancelación de evaluaciones de frescura al desconectar el cliente (#21 y #22)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-021-022 |
+| Hallazgos de origen | #21 — las herramientas MCP generan respuestas sin presupuesto de salida ni paginación; #22 — las peticiones de frescura abortadas no cancelan los procesos Git del servidor. |
+| Prioridad original | P3 para #21 y #22. |
+| Componente | #21: `packages/mcp/bin/understand-anything-mcp.mjs`, `packages/core/src/generations/index.ts` y builders de `src/`; #22: `packages/core/src/staleness.ts`, `packages/dashboard/vite.config.ts`, `packages/viewer/bin/viewer.mjs` y pruebas focalizadas. |
+| Vigencia | #21 permanece pendiente. #22 fue cotejado en el tip anterior: el cliente abortaba `fetch()`, pero el endpoint no transmitía la señal a los procesos Git. |
+| Causa raíz | #22: la cancelación terminaba en la capa HTTP del cliente; `getGraphFreshnessBatch()` y `runGit()` no recibían ni propagaban `AbortSignal`, y los endpoints Vite/Viewer no vinculaban el cálculo con el cierre de la conexión. |
+| Solución implementada | #22: propagar `AbortSignal` desde cada endpoint HTTP a `getGraphFreshnessBatch()` y a cada `execFile()`; propagar el error de cancelación; abortar el controlador al recibir `aborted` o `close` antes de completar la respuesta; no escribir en una respuesta desconectada. Se conserva el timeout Git de cinco segundos. #21 permanece pendiente. |
+| Criterios de aceptación | #22: la señal llega a cada comando Git; abortar termina el proceso y rechaza el cálculo con `AbortError`; Vite y Viewer cancelan al desconectarse el cliente; una respuesta completada normalmente no se aborta. #21: presupuesto de bytes, paginación estable, límites de expansión, historial basado en manifiestos y pruebas de grandes volúmenes, pendientes. |
+| Pruebas | Añadida prueba unitaria en `packages/core/src/__tests__/graph-freshness-timeout.test.ts` y prueba HTTP en `packages/dashboard/src/__tests__/vite-staleness.test.ts`. Pendientes de ejecución local. No se ha añadido aún una regresión E2E específica del Viewer. |
+| Evidencia | Cambios de Core, middleware Vite, Viewer y pruebas focalizadas incorporados en esta actualización remota. No se declara ejecución de pruebas. #21 no ha sido implementado. |
+| Estado por hallazgo | #21: [PENDIENTE]; #22: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La cancelación de frescura está implementada en Core, Vite y Viewer, pero las pruebas nuevas aún no se han ejecutado. El bloque UA-REM-021-022 no puede cerrarse hasta completar #21 y validar #22. CI y QA independiente se reservan para los cierres globales. |
+| Revisión QA | Pendiente |

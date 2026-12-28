@@ -67,8 +67,8 @@ function writeGraph(
   );
 }
 
-async function startDashboardServer(accessToken: string): Promise<string> {
-  const middleware = createDashboardDataMiddleware(accessToken);
+async function startDashboardServer(accessToken: string, freshnessReader?: Parameters<typeof createDashboardDataMiddleware>[1]): Promise<string> {
+  const middleware = createDashboardDataMiddleware(accessToken, freshnessReader);
   const server = createServer((req, res) => {
     middleware(req, res, () => {
       res.statusCode = 404;
@@ -236,6 +236,23 @@ describe(
         body: { error: "No knowledge graph found. Run /understand first." },
         cacheControl: "no-store, private, max-age=0",
       });
+    });
+
+    it("aborts freshness work when the HTTP client disconnects", async () => {
+      let observedSignal: AbortSignal | undefined;
+      let started!: () => void;
+      const workStarted = new Promise<void>((resolve) => { started = resolve; });
+      const baseUrl = await startDashboardServer("test-token", (signal) => {
+        observedSignal = signal;
+        started();
+        return new Promise(() => {});
+      });
+      const request = httpRequest(`${baseUrl}/staleness.json?token=test-token`);
+      request.on("error", () => {});
+      request.end();
+      await workStarted;
+      request.destroy();
+      await vi.waitFor(() => expect(observedSignal?.aborted).toBe(true));
     });
 
     it("returns a safe 500 response for invalid knowledge graph JSON", async () => {

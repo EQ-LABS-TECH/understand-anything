@@ -296,7 +296,7 @@ function readGraphMetadata(fileName) {
   };
 }
 
-async function readGraphFreshness() {
+async function readGraphFreshness(signal) {
   const knowledgeGraph = path.join(graphDir, "knowledge-graph.json");
   if (!fs.existsSync(knowledgeGraph)) {
     return {
@@ -324,7 +324,7 @@ async function readGraphFreshness() {
   return {
     statusCode: 200,
     payload: {
-      graphs: await getGraphFreshnessBatch(projectRoot, inputs),
+      graphs: await getGraphFreshnessBatch(projectRoot, inputs, { signal }),
     },
   };
 }
@@ -519,11 +519,15 @@ const server = createServer((req, res) => {
   }
 
   if (pathname === "/staleness.json") {
-    void readGraphFreshness()
-      .then((result) => sendJson(res, result.statusCode, result.payload))
-      .catch(() => {
-        sendJson(res, 500, { error: "Failed to read graph freshness" });
-      });
+    const controller = new AbortController();
+    const abortIfDisconnected = () => { if (!res.writableEnded) controller.abort(); };
+    const cleanup = () => { req.removeListener("aborted", abortIfDisconnected); res.removeListener("close", abortIfDisconnected); };
+    req.once("aborted", abortIfDisconnected);
+    res.once("close", abortIfDisconnected);
+    void readGraphFreshness(controller.signal)
+      .then((result) => { if (!controller.signal.aborted && !res.destroyed) sendJson(res, result.statusCode, result.payload); })
+      .catch(() => { if (!controller.signal.aborted && !res.destroyed) sendJson(res, 500, { error: "Failed to read graph freshness" }); })
+      .finally(cleanup);
     return;
   }
 
