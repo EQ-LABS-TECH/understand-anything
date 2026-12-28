@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,9 +12,8 @@ from pathlib import Path
 from tests.skill.symlink_utils import symlink_or_skip
 
 _SKILLS = Path(__file__).resolve().parents[3] / "skills"
-import sys
 sys.path.insert(0, str(_SKILLS))
-from ua_data_path import resolve_ua_dir, resolve_ua_path, validate_ua_candidate
+from ua_data_path import resolve_ua_dir, resolve_ua_path, validate_ua_candidate  # noqa: E402
 
 
 class TestUaDataPath(unittest.TestCase):
@@ -35,6 +35,11 @@ class TestUaDataPath(unittest.TestCase):
     def test_rejects_embedded_parent_segments(self) -> None:
         with self.assertRaisesRegex(ValueError, "invalid relative path"):
             resolve_ua_path(self.root, "nested/../outside.json")
+
+    def test_rejects_project_sibling_outside_data_directory(self) -> None:
+        sibling = self.root / "config.json"
+        with self.assertRaisesRegex(ValueError, "path escapes the UA data directory"):
+            validate_ua_candidate(self.root, sibling)
 
     def test_rejects_absolute_path_outside_data_directory(self) -> None:
         outside = self.root.parent / "outside.json"

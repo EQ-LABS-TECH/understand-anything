@@ -18,11 +18,10 @@ import os
 import re
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from ua_data_path import resolve_ua_dir, resolve_ua_path
-
-
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ua_data_path import resolve_ua_dir, resolve_ua_path  # noqa: E402
 
 
 def is_safe_file(path: Path, root: Path) -> bool:
