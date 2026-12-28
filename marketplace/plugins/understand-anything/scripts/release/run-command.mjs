@@ -4,9 +4,14 @@ import { win32 as windowsPath } from "node:path";
 
 function resolveWindowsInvocation(command, args, { execPath, env, fileExists }) {
   const commandName = command.toLowerCase();
-  if (commandName === "pnpm" || commandName === "pnpm.cmd") {
+  if (commandName === "pnpm" || commandName === "pnpm.cmd" || commandName === "pnpm.exe") {
     const pnpmCli = env.npm_execpath;
     if (!pnpmCli) throw new Error("Cannot resolve pnpm on Windows: npm_execpath is not set.");
+    if (windowsPath.extname(pnpmCli).toLowerCase() === ".exe") {
+      const adjacentCli = windowsPath.join(windowsPath.dirname(pnpmCli), "pnpm.cjs");
+      if (fileExists(adjacentCli)) return { command: execPath, args: [adjacentCli, ...args] };
+      return { command: pnpmCli, args };
+    }
     return { command: execPath, args: [pnpmCli, ...args] };
   }
   if (commandName === "npm" || commandName === "npm.cmd") {

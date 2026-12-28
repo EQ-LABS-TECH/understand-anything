@@ -29,6 +29,30 @@ describe("runCommand", () => {
     );
   });
 
+  it("resolves a pnpm.exe shim to the adjacent JavaScript CLI when available", () => {
+    const pnpmExe = "C:\\Users\\runner\\node_modules\\pnpm\\pnpm.exe";
+    const adjacentCli = "C:\\Users\\runner\\node_modules\\pnpm\\pnpm.cjs";
+    const spawn = vi.fn(() => ({ status: 0, stdout: "12.30.1\\n", stderr: "" }));
+    runCommand("pnpm", ["run", "build"], {
+      platform: "win32", spawn, execPath, env: { npm_execpath: pnpmExe },
+      fileExists: (path) => path === adjacentCli,
+    });
+    expect(spawn).toHaveBeenCalledWith(
+      execPath, [adjacentCli, "run", "build"], expect.objectContaining({ shell: false }),
+    );
+  });
+
+  it("executes pnpm.exe directly when no adjacent JavaScript CLI exists", () => {
+    const pnpmExe = "C:\\Users\\runner\\node_modules\\pnpm\\pnpm.exe";
+    const spawn = vi.fn(() => ({ status: 0, stdout: "", stderr: "" }));
+    runCommand("pnpm", ["--version"], {
+      platform: "win32", spawn, execPath, env: { npm_execpath: pnpmExe }, fileExists: () => false,
+    });
+    expect(spawn).toHaveBeenCalledWith(
+      pnpmExe, ["--version"], expect.objectContaining({ shell: false }),
+    );
+  });
+
   it("runs npm's JavaScript CLI through Node on Windows without a shell", () => {
     const spawn = vi.fn(() => ({ status: 0, stdout: "11.15.0\n", stderr: "" }));
     const output = runCommand("npm", ["--version"], {
