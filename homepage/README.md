@@ -31,7 +31,7 @@ El sistema visual vigente se define en [global.css](src/styles/global.css):
 | `--text` | `#0f1020` | Texto principal. |
 | `--text-muted` | `#7e7893` | Texto secundario. |
 
-La tipografía vigente utiliza Mazzard H para encabezados, cuerpo, código y marca. Las animaciones de entrada usan `IntersectionObserver` y la hoja global contempla `prefers-reduced-motion`. Los componentes pueden definir estilos locales adicionales.
+La tipografía utiliza pilas del sistema operativo: `system-ui` para interfaz y contenido, y `ui-monospace` para código. La homepage no autoaloja ni publica archivos de fuentes de terceros. Las animaciones de entrada usan `IntersectionObserver` y la hoja global contempla `prefers-reduced-motion`. Los componentes pueden definir estilos locales adicionales.
 
 El diseño oscuro/dorado y las fuentes DM Serif Display, Inter y JetBrains Mono del plan heredado de marzo de 2026 ya no corresponden al sitio actual. No deben reutilizarse como guía visual.
 

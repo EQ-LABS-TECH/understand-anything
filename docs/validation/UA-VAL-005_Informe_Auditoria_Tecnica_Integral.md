@@ -9525,7 +9525,9 @@ Desde Next.js 16, `middleware.ts` está deprecado y la convención recomendada e
 **Referencias:** `packages/core/src/languages/frameworks/nextjs.ts`, `layerHints`; `skills/understand/frameworks/nextjs.md`, roles canónicos y capa Middleware. Documentación oficial: [Next.js 16: Proxy replaces Middleware](https://nextjs.org/blog/next-16) y [convención Proxy](https://nextjs.org/docs/app/getting-started/proxy). No se ejecutaron pruebas.
 
 
-### 440. El repositorio público distribuye Mazzard H sin evidencia de licencia para la fuente y su redistribución [PENDIENTE]
+### 440. El repositorio público distribuye Mazzard H sin evidencia de licencia para la fuente y su redistribución [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/fonts/MazzardH-Regular.woff2`, `homepage/public/fonts/MazzardH-Medium.woff2`, `homepage/public/styles/fonts.css`, `homepage/src/layouts/Layout.astro`, `homepage/src/styles/global.css`, `homepage/package.json` y `LICENSE`.
 
@@ -9555,7 +9557,9 @@ No se dispone de factura, EULA aceptado ni evidencia de que la licencia adquirid
 **Referencias externas:** [Pepper Type — Mazzard H](https://pprtype.com/fonts/mazzard-h); [MyFonts — Mazzard H Regular y opciones de licencia](https://www.myfonts.com/products/h-regular-mazzard-13168); [MyFonts — EULA de Webfonts](https://www.myfonts.com/pages/license-agreement?id=eula_2277). El EULA citado es una referencia de condiciones publicadas; no se ha confirmado que sea el contrato aceptado para estos archivos.
 
 
-### 441. Las fuentes OFL incluidas no tienen un aviso de licencia visible en el repositorio [PENDIENTE]
+### 441. Las fuentes OFL incluidas no tienen un aviso de licencia visible en el repositorio [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/fonts/DMSerifDisplay-Regular.woff2`, `GeistMonoVariable.woff2`, `GeistVariable.woff2`, `Inter-Regular.woff2`, `Inter-SemiBold.woff2`, `JetBrainsMono-Regular.woff2`, `homepage/public/styles/fonts.css`, `homepage/README.md` y `LICENSE`.
 
@@ -9842,7 +9846,9 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Referencias:** `packages/core/src/generations/remote.ts`, `readGeneration()` verifica el hash del texto original y luego devuelve el objeto parseado; `packages/mcp/lib/remote-dashboard-snapshot.mjs`, reserializa el objeto; `packages/viewer/bin/viewer.mjs`, `readGeneration()` verifica el checksum de los bytes materializados; `packages/mcp/tests/remote-dashboard-snapshot.test.mjs`, solo prueba JSON generado con el mismo formato de serialización local. No se ejecutaron pruebas.
 
 
-### 453. La licencia MIT raíz no delimita los activos tipográficos de terceros [PENDIENTE]
+### 453. La licencia MIT raíz no delimita los activos tipográficos de terceros [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `LICENSE`, `homepage/public/fonts/` y `homepage/public/styles/fonts.css`.
 
@@ -9857,7 +9863,9 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose documental de las brechas ya señaladas en #440 y #441; no sustituye la evidencia de licencia.
 
 
-### 454. DM Serif Display se distribuye sin aviso OFL verificable [PENDIENTE]
+### 454. DM Serif Display se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/fonts/DMSerifDisplay-Regular.woff2`.
 
@@ -9872,7 +9880,9 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 455. Geist Mono se distribuye sin aviso OFL verificable [PENDIENTE]
+### 455. Geist Mono se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/fonts/GeistMonoVariable.woff2`.
 
@@ -9887,7 +9897,9 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 456. Geist se distribuye sin aviso OFL verificable [PENDIENTE]
+### 456. Geist se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/fonts/GeistVariable.woff2`.
 
@@ -9902,7 +9914,9 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 457. Inter Regular se distribuye sin aviso OFL verificable [PENDIENTE]
+### 457. Inter Regular se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/fonts/Inter-Regular.woff2`.
 
@@ -9917,7 +9931,9 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 458. Inter SemiBold se distribuye sin aviso OFL verificable [PENDIENTE]
+### 458. Inter SemiBold se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/fonts/Inter-SemiBold.woff2`.
 
@@ -9932,7 +9948,9 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 459. JetBrains Mono se distribuye sin aviso OFL verificable [PENDIENTE]
+### 459. JetBrains Mono se distribuye sin aviso OFL verificable [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/fonts/JetBrainsMono-Regular.woff2`.
 
@@ -9947,7 +9965,9 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por recurso de #441.
 
 
-### 460. Mazzard H Medium carece de evidencia de licencia Webfont [PENDIENTE]
+### 460. Mazzard H Medium carece de evidencia de licencia Webfont [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/fonts/MazzardH-Medium.woff2`.
 
@@ -9962,7 +9982,9 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por archivo de #440; no se afirma infracción, sino falta de evidencia de alcance.
 
 
-### 461. Mazzard H Regular carece de evidencia de licencia Webfont [PENDIENTE]
+### 461. Mazzard H Regular carece de evidencia de licencia Webfont [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/fonts/MazzardH-Regular.woff2`.
 
@@ -9977,7 +9999,9 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Desglose por archivo de #440; no se afirma infracción, sino falta de evidencia de alcance.
 
 
-### 462. fonts.css publica ocho fuentes sin asociar avisos y licencias a la distribución [PENDIENTE]
+### 462. fonts.css publica ocho fuentes sin asociar avisos y licencias a la distribución [MITIGACIÓN PARCIAL; HISTORIAL PENDIENTE]
+
+**Revalidación 2026-12-28:** la rama elimina el WOFF2 del árbol vigente, retira su publicación desde Astro y sustituye las referencias tipográficas autoalojadas por pilas del sistema. La licencia raíz aclara que MIT no cubre materiales de terceros. La corrección afecta al tip vigente y al artefacto futuro; los blobs siguen accesibles en el historial Git público. No se reescribe la historia compartida. Validación local del build y del artefacto pendiente tras sincronización; CI y QA independiente pendientes.
 
 **Archivos:** `homepage/public/styles/fonts.css`, `homepage/public/fonts/` y `homepage/src/layouts/Layout.astro`.
 

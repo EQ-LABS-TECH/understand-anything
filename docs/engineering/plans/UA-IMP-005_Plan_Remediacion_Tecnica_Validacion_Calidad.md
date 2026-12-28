@@ -1176,3 +1176,23 @@ La limpieza solo considera enlaces cuyo destino corresponde al árbol del plugin
 | Revisión QA | Pendiente |
 
 Los límites de cinco entradas son límites operativos iniciales, no garantías de memoria máxima: el tamaño de cada grafo/snapshot puede variar. La expiración por inactividad no se introduce; la política aplicada es LRU por capacidad. El cierre por EOF queda delegado al transporte stdio del SDK y el entrypoint no lo sustituye por `process.exit()`.
+
+
+### 6.48. Retirada de fuentes de terceros de la homepage y delimitación de la licencia MIT (#440, #441 y #453–#462)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-440-441-453-462 |
+| Hallazgos de origen | #440 y #460–#461: Mazzard H se autoalojaba sin evidencia de licencia Webfont para redistribución; #441 y #454–#459: seis fuentes OFL no tenían avisos visibles; #453: el LICENSE raíz no delimitaba los activos de terceros; #462: fonts.css publicaba las ocho fuentes desde Astro. |
+| Prioridad original | P1–P3, según hallazgo. |
+| Componente | `LICENSE`; `homepage/src/layouts/Layout.astro`; `homepage/src/styles/global.css`; `homepage/README.md`; `homepage/public/styles/fonts.css`; ocho WOFF2 de `homepage/public/fonts/`. |
+| Vigencia | Confirmada en el tip remoto `8896640562f34c2620bda72d656f485d13fac69c`: Layout cargaba fonts.css y precargaba Mazzard H; global.css asignaba Mazzard H a las familias tipográficas; Astro publicaba los ocho WOFF2 del directorio `public/`. El LICENSE raíz no delimitaba expresamente activos de terceros. |
+| Causa raíz | Se mantuvieron recursos tipográficos de diseños heredados y una familia comercial autoalojada sin evidencia verificable de alcance de licencia; el layout y CSS conservaban las referencias activas y Astro copiaba automáticamente los binarios del directorio público. El LICENSE general no distinguía el código original de los activos de terceros. |
+| Solución implementada | Eliminar del árbol vigente los ocho WOFF2 y `homepage/public/styles/fonts.css`; retirar del Layout la hoja y las precargas; sustituir Mazzard H en los tokens y reglas globales por pilas nativas `system-ui`/ `ui-monospace`; actualizar el README para describir la tipografía sin activos autoalojados; aclarar en LICENSE que MIT cubre el código/materiales originales y no otorga derechos sobre fuentes, imágenes, marcas ni dependencias de terceros. |
+| Criterios de aceptación | Ningún WOFF2 de las ocho familias permanece en el árbol vigente de homepage; Layout no referencia fonts.css ni precarga fuentes; CSS y documentación no declaran Mazzard H; la homepage usa pilas de sistema; LICENSE delimita expresamente los materiales de terceros; el build no copia fuentes de terceros al artefacto. |
+| Pruebas | Pendiente de sincronización remoto → local: ejecutar `pnpm --filter homepage build`; inspeccionar `homepage/dist` para confirmar que no contiene WOFF/WOFF2 ni referencias a las ocho familias; buscar referencias residuales a `fonts.css`, `Mazzard H` y los nombres de las fuentes en homepage; ejecutar `git diff --check`. No se declara build ni pruebas ejecutados. |
+| Evidencia | Commit único de implementación y trazabilidad: pendiente de creación en esta rama. Los binarios se retiran del tip actual, pero permanecen en el historial Git alcanzable; su purga exigiría reescritura de historia y autorización explícita, por lo que no se realiza. |
+| Estado | Mitigación incorporada en el tip vigente; validación local pendiente. El riesgo de acceso histórico a los blobs no queda resuelto y debe decidirse por separado sin reescritura no autorizada. CI y QA independiente pendientes para el cierre global. |
+| Revisión QA | Pendiente |
+
+La eliminación del tip impide que Astro vuelva a publicar esos binarios desde la rama corregida, pero no revoca copias históricas ya descargadas ni elimina los objetos Git accesibles desde commits anteriores. Los hallazgos relacionados se marcan como mitigación parcial, no como cierre legal definitivo. No se concluye que existiera infracción de licencia.
