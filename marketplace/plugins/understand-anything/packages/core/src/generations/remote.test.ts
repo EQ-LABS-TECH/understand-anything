@@ -328,9 +328,34 @@ describe("fetchLatestPublishedGraph", () => {
     expect(requestedUrl).toContain("ref=artifacts%2Fgraphs");
   });
 
-  it("rejects invalid repository and branch identifiers", async () => {
-    await expect(fetchLatestPublishedGraph("../repo")).rejects.toThrow(/owner\/name/);
-    await expect(fetchLatestPublishedGraph("owner/repo", { branch: "../main" }))
-      .rejects.toThrow(/valid branch name/);
+  it("accepts valid Git branch names containing plus and at-sign characters", async () => {
+    for (const branch of ["release/v1.2+hotfix", "feature/@team"]) {
+      const requested: string[] = [];
+      const fetcher = (async (input: string | URL | Request) => {
+        requested.push(String(input));
+        return new Response("not found", { status: 404 });
+      }) as typeof fetch;
+
+      await expect(fetchLatestPublishedGraph("owner/repo", { branch, fetcher }))
+        .rejects.toThrow(/Unable to read remote generation index|Unable to read latest graph pointer/);
+      expect(requested.some((url) => url.includes(`ref=${encodeURIComponent(branch)}`))).toBe(true);
+    }
+  });
+
+  it("rejects invalid Git branch ref formats", async () => {
+    for (const branch of [
+      "../main",
+      "feature//main",
+      "feature/..",
+      "feature/@{name}",
+      "feature/has space",
+      "feature/name.lock",
+      "feature/name?bad",
+      "@",
+    ]) {
+      await expect(fetchLatestPublishedGraph("owner/repo", { branch }))
+        .rejects.toThrow(/valid branch name/);
+    }
+    await expect(fetchLatestPublishedGraph("../repo")).rejects.toThrow(/owner\\/name/);
   });
 });

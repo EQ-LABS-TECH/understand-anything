@@ -1096,3 +1096,23 @@ La herramienta continúa siendo de solo lectura respecto de los datos publicados
 | Revisión QA | Pendiente |
 
 El objeto `graph` continúa siendo el resultado validado para los consumidores; `graphText` conserva la representación original únicamente para operaciones que dependen de su integridad criptográfica.
+
+
+### 6.44. Aceptación de nombres de rama válidos de Git en generaciones remotas (#445)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-445 |
+| Hallazgo de origen | #445 — el validador remoto rechazaba nombres de rama válidos que contienen `+` o `@`. |
+| Prioridad original | P3 |
+| Componente | Core `packages/core/src/generations/remote.ts` y `remote.test.ts`. |
+| Vigencia | Confirmado en la rama de trabajo: la expresión permitía únicamente caracteres alfanuméricos, punto, guion y guion bajo por segmento, rechazando ramas válidas como `release/v1.2+hotfix` y `feature/@team`. |
+| Causa raíz | El validador aplicaba una allowlist más restrictiva que las reglas de nombres de referencias de Git. |
+| Solución implementada | Sustituir la allowlist parcial por comprobaciones de las restricciones de Git: caracteres de control/espacio y caracteres prohibidos, secuencias `..` y `@{`, componentes vacíos, componentes que comienzan con punto y sufijos `.lock`. Se conserva `encodeURIComponent()` al construir la URL de GitHub. |
+| Criterios de aceptación | Aceptar `release/v1.2+hotfix` y `feature/@team`; rechazar referencias con barras consecutivas, traversal, `@{`, espacios, caracteres prohibidos, el nombre aislado `@` y componentes `.lock`. |
+| Pruebas | Ampliada `remote.test.ts` con casos positivos para `+` y `@`, comprobación de codificación URL y casos negativos para formatos de referencia prohibidos. Ejecución local pendiente. |
+| Evidencia | Implementación y pruebas incorporadas en el commit de esta remediación. No se ejecutaron suites, build, CI ni QA durante la edición remota. |
+| Estado | Implementación y pruebas de regresión incorporadas; validación local, CI y revisión independiente de QA pendientes. |
+| Revisión QA | Pendiente |
+
+La validación cubre el subconjunto de reglas de formato de referencias necesario para nombres de rama remotos; la codificación del parámetro `ref` se mantiene separada de la validación semántica del nombre.
