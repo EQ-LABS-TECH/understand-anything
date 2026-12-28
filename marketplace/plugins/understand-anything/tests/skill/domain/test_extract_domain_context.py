@@ -60,6 +60,10 @@ class TestMetadataSymlinkBoundaries(unittest.TestCase):
         finally:
             shutil.rmtree(external, ignore_errors=True)
 
+    def test_resolve_ua_path_rejects_embedded_parent_segments(self) -> None:
+        with self.assertRaisesRegex(ValueError, "invalid relative path"):
+            edc.resolve_ua_path(self.root, "intermediate/../outside.json")
+
     def test_resolve_ua_path_rejects_linked_intermediate_directory(self) -> None:
         data_dir = self.root / ".ua"
         data_dir.mkdir()

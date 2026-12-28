@@ -325,7 +325,7 @@ def main() -> None:
     # Determine which files to merge
     if len(sys.argv) > 2:
         # Explicit file list
-        graph_files = [validate_ua_candidate(project_root, Path(f)) for f in sys.argv[2:]]
+        graph_files = [validate_ua_candidate(project_root, Path(f).absolute()) for f in sys.argv[2:]]
     else:
         # Auto-discover subdomain graphs — exclude the main output file
         # to avoid self-merging on repeated runs

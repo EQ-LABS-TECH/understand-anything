@@ -1,11 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { resolveUaDir, resolveUaPath } from '../../hooks/ua-data-path.mjs';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
 
 describe('UA data path boundary', () => {
   it('rejects traversal outside the selected data directory', () => {
