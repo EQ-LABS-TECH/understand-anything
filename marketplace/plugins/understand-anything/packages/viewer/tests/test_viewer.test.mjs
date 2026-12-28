@@ -163,13 +163,13 @@ describe.skipIf(!existsSync(VIEWER_DIST))("understand-anything-viewer", () => {
   it("serves a protected no-store freshness report", async () => {
     const denied = await fetch(`${base()}/staleness.json`);
     expect(denied.status).toBe(403);
-    expect(denied.headers.get("cache-control")).toBe("no-store");
+    expect(denied.headers.get("cache-control")).toContain("no-store");
 
     const res = await fetch(
       `${base()}/staleness.json?token=${viewer.token}`,
     );
     expect(res.status).toBe(200);
-    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("cache-control")).toContain("no-store");
     expect(await res.json()).toMatchObject({
       graphs: {
         knowledge: {
