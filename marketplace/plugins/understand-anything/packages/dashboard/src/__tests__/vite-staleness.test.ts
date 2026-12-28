@@ -8,7 +8,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createDashboardDataMiddleware } from "../../vite.config";
+import { createDashboardDataMiddleware, readGraphFreshness } from "../../vite.config";
 import { isDashboardFreshnessReport } from "../freshness";
 
 interface HttpResult {
@@ -245,7 +245,7 @@ describe(
       const baseUrl = await startDashboardServer("test-token", (signal) => {
         observedSignal = signal;
         started();
-        return new Promise(() => {});
+        return new Promise<Awaited<ReturnType<typeof readGraphFreshness>>>(() => {});
       });
       const request = httpRequest(`${baseUrl}/staleness.json?token=test-token`);
       request.on("error", () => {});

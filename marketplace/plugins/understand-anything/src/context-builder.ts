@@ -43,11 +43,12 @@ export function buildChatContext(
   // 2. Bound seed nodes and their one-hop expansion.
   const nodeLimit = Math.max(1, maxContextNodes);
   const expandedIds = new Set([...matchedIds].slice(0, nodeLimit));
+  const seedIds = new Set(expandedIds);
   let truncatedNodes = expandedIds.size < matchedIds.size;
   for (const edge of graph.edges) {
     const neighbours = [
-      ...(matchedIds.has(edge.source) ? [edge.target] : []),
-      ...(matchedIds.has(edge.target) ? [edge.source] : []),
+      ...(seedIds.has(edge.source) ? [edge.target] : []),
+      ...(seedIds.has(edge.target) ? [edge.source] : []),
     ];
     for (const id of neighbours) {
       if (expandedIds.has(id)) continue;

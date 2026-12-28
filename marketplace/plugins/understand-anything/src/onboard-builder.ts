@@ -8,6 +8,7 @@ export function buildOnboardingGuide(graph: KnowledgeGraph, maxItems = 100): str
   const { project, nodes, edges, layers, tour } = graph;
   const itemLimit = Math.max(1, Math.min(500, Math.floor(maxItems)));
   const truncations: string[] = [];
+  const nodeMap = new Map(nodes.map((node) => [node.id, node]));
   const lines: string[] = [];
 
   // --- Project Overview ---
@@ -33,7 +34,7 @@ export function buildOnboardingGuide(graph: KnowledgeGraph, maxItems = 100): str
     for (const layer of layers.slice(0, itemLimit)) {
       const memberNames = layer.nodeIds
         .slice(0, itemLimit)
-        .map((id) => nodes.find((n) => n.id === id)?.name)
+        .map((id) => nodeMap.get(id)?.name)
         .filter(Boolean);
       lines.push(`### ${layer.name}`);
       lines.push("");
@@ -73,7 +74,7 @@ export function buildOnboardingGuide(graph: KnowledgeGraph, maxItems = 100): str
     for (const step of tour.slice(0, itemLimit)) {
       const stepNodes = step.nodeIds
         .slice(0, itemLimit)
-        .map((id) => nodes.find((n) => n.id === id))
+        .map((id) => nodeMap.get(id))
         .filter(Boolean);
       lines.push(`### ${step.order}. ${step.title}`);
       lines.push("");
