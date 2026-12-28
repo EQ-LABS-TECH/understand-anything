@@ -8372,7 +8372,7 @@ El defecto afecta tanto a funciones y métodos como a tipos, porque `extractFunc
 2. Añadir pruebas para funciones, métodos y tipos con identificadores que comiencen por mayúsculas Unicode, junto con casos ASCII de control y nombres privados en minúscula.
 3. Mantener el tratamiento de identificadores Unicode válido sin alterar la regla de exportación de Go basada en la primera letra.
 
-**Referencias de implementación:** `go-extractor.ts`, `isExported()` comprueba exclusivamente el intervalo ASCII 65–90 y es utilizada por `extractFunction()`, `extractMethod()` y la extracción de tipos; `packages/core/src/plugins/extractors/__tests__/go-extractor.test.ts`, pruebas de exportación limitadas a identificadores ASCII. Se añadió una prueba de regresión específica; la validación local está pendiente.
+**Referencias de implementación:** `go-extractor.ts`, `isExported()` comprueba exclusivamente el intervalo ASCII 65–90 y es utilizada por `extractFunction()`, `extractMethod()` y la extracción de tipos; `packages/core/src/plugins/extractors/__tests__/go-extractor.test.ts`, pruebas de exportación limitadas a identificadores ASCII. Se añadió una prueba de regresión específica; la validación focalizada local quedó aprobada el 2026-12-28: las siete suites aprobaron con 244/244 pruebas y 0 fallos.
 
 
 ### 383. Los instaladores generan URI file inválidas para la configuración del agente Kiro cuando las rutas contienen caracteres reservados [PENDIENTE]
@@ -8416,7 +8416,7 @@ La prueba `extracts enum cases as properties` comprueba únicamente `classes[].p
 2. Mantener la herencia de visibilidad del enum y evitar exportar casos pertenecientes a contenedores `private` o `fileprivate`.
 3. Añadir pruebas para enums internos/públicos y enums anidados en contenedores privados, verificando tanto `properties[]` como `exports[]`.
 
-**Referencias de implementación:** `swift-extractor.ts`, `collectBodyMembers()` agrega `extractEnumCaseNames(member)` sólo a `properties`; `pushExport()` se utiliza en las ramas de métodos, propiedades y associated types, pero no en `enum_entry`; `__tests__/swift-extractor.test.ts`, prueba de casos enum sólo verifica propiedades y no exportaciones. Se añadió una prueba de regresión específica; la validación local está pendiente.
+**Referencias de implementación:** `swift-extractor.ts`, `collectBodyMembers()` agrega `extractEnumCaseNames(member)` sólo a `properties`; `pushExport()` se utiliza en las ramas de métodos, propiedades y associated types, pero no en `enum_entry`; `__tests__/swift-extractor.test.ts`, prueba de casos enum sólo verifica propiedades y no exportaciones. Se añadió una prueba de regresión específica; la validación focalizada local quedó aprobada el 2026-12-28: las siete suites aprobaron con 244/244 pruebas y 0 fallos.
 
 
 ### 385. KotlinExtractor exporta miembros de tipos privados como si fueran visibles fuera del archivo [CORREGIDO]
@@ -8441,7 +8441,7 @@ Las pruebas verifican que una clase privada no aparezca en `exports[]`, pero no 
 2. Aplicar la misma regla a clases y objetos, preservando el comportamiento de `internal` y `protected` definido por el contrato del extractor.
 3. Añadir pruebas para clases y objetos privados con métodos y propiedades públicos por defecto, además de un control con contenedor visible y miembro privado.
 
-**Referencias de implementación:** `kotlin-extractor.ts`, `collectClassBody()` llama a `isExported(member)` sin contexto del contenedor; `extractClassDeclaration()` y `extractObjectDeclaration()` no propagan el resultado de `isExported(declNode)`; `__tests__/kotlin-extractor.test.ts`, prueba de visibilidad privada sólo verifica la ausencia de la clase y no la de sus miembros. Se añadió una prueba de regresión específica; la validación local está pendiente.
+**Referencias de implementación:** `kotlin-extractor.ts`, `collectClassBody()` llama a `isExported(member)` sin contexto del contenedor; `extractClassDeclaration()` y `extractObjectDeclaration()` no propagan el resultado de `isExported(declNode)`; `__tests__/kotlin-extractor.test.ts`, prueba de visibilidad privada sólo verifica la ausencia de la clase y no la de sus miembros. Se añadió una prueba de regresión específica; la validación focalizada local quedó aprobada el 2026-12-28: las siete suites aprobaron con 244/244 pruebas y 0 fallos.
 
 
 ### 386. RustExtractor exporta métodos pub de tipos privados [CORREGIDO]
@@ -8466,7 +8466,7 @@ Las pruebas comprueban métodos `pub` en un `pub struct Config` y que los elemen
 2. Propagar también el contexto de visibilidad de los módulos contenedores para tipos declarados en módulos privados.
 3. Añadir pruebas para un tipo privado con método `pub`, un tipo público con método `pub` y un tipo público dentro de un módulo privado.
 
-**Referencias de implementación:** `rust-extractor.ts`, `extractImpl()` agrega métodos a `exports[]` usando sólo `isPublic(fn)`; `extractStruct()` y `extractEnum()` evalúan la visibilidad del tipo de forma independiente; `__tests__/rust-extractor.test.ts`, la prueba de métodos públicos usa `pub struct Config` y la prueba de módulo privado sólo cubre funciones de módulo, no métodos de tipos privados. Se añadió una prueba de regresión específica; la validación local está pendiente.
+**Referencias de implementación:** `rust-extractor.ts`, `extractImpl()` agrega métodos a `exports[]` usando sólo `isPublic(fn)`; `extractStruct()` y `extractEnum()` evalúan la visibilidad del tipo de forma independiente; `__tests__/rust-extractor.test.ts`, la prueba de métodos públicos usa `pub struct Config` y la prueba de módulo privado sólo cubre funciones de módulo, no métodos de tipos privados. Se añadió una prueba de regresión específica; la validación focalizada local quedó aprobada el 2026-12-28: las siete suites aprobaron con 244/244 pruebas y 0 fallos.
 
 
 ### 387. CppExtractor trata las declaraciones de namespaces anónimos como exportaciones externas [CORREGIDO]
@@ -8491,7 +8491,7 @@ Las pruebas actuales cubren namespaces con nombre y funciones `static`, pero no 
 2. Evitar agregar a `exports[]` funciones, clases, structs y miembros contenidos en namespaces anónimos.
 3. Añadir pruebas para funciones, clases y structs dentro de namespaces anónimos, además de namespaces con nombre anidados dentro de uno anónimo.
 
-**Referencias de implementación:** `cpp-extractor.ts`, `walkTopLevel()` recorre todos los `namespace_definition` sin distinguir su identificador ni propagar contexto; `extractFunctionDef()` sólo excluye funciones `static`; `extractClassOrStruct()` siempre exporta el tipo y sus miembros públicos; `__tests__/cpp-extractor.test.ts`, cobertura de namespaces sólo usa namespaces con nombre. Se añadió una prueba de regresión específica; la validación local está pendiente.
+**Referencias de implementación:** `cpp-extractor.ts`, `walkTopLevel()` recorre todos los `namespace_definition` sin distinguir su identificador ni propagar contexto; `extractFunctionDef()` sólo excluye funciones `static`; `extractClassOrStruct()` siempre exporta el tipo y sus miembros públicos; `__tests__/cpp-extractor.test.ts`, cobertura de namespaces sólo usa namespaces con nombre. Se añadió una prueba de regresión específica; la validación focalizada local quedó aprobada el 2026-12-28: las siete suites aprobaron con 244/244 pruebas y 0 fallos.
 
 
 ### 388. CSharpExtractor exporta miembros públicos de tipos no públicos [CORREGIDO]
@@ -8516,7 +8516,7 @@ Las pruebas verifican por separado clases no públicas y miembros públicos dent
 2. Aplicar la regla a clases, structs, records e interfaces anidados, teniendo en cuenta la accesibilidad de cada nivel.
 3. Añadir pruebas para tipos `internal` y tipos anidados no públicos que contengan métodos, propiedades, campos y constructores `public`, además de controles con tipos públicos.
 
-**Referencias de implementación:** `csharp-extractor.ts`, `extractClass()` evalúa la visibilidad del tipo independientemente; `extractClassBodyMembers()` no recibe contexto de accesibilidad; `extractMethod()`, `extractConstructor()`, `extractProperty()` y `extractField()` sólo consultan el modificador del miembro; `__tests__/csharp-extractor.test.ts`, las pruebas de clases no públicas y miembros públicos no se combinan en un mismo caso. Se añadió una prueba de regresión específica; la validación local está pendiente.
+**Referencias de implementación:** `csharp-extractor.ts`, `extractClass()` evalúa la visibilidad del tipo independientemente; `extractClassBodyMembers()` no recibe contexto de accesibilidad; `extractMethod()`, `extractConstructor()`, `extractProperty()` y `extractField()` sólo consultan el modificador del miembro; `__tests__/csharp-extractor.test.ts`, las pruebas de clases no públicas y miembros públicos no se combinan en un mismo caso. Se añadió una prueba de regresión específica; la validación focalizada local quedó aprobada el 2026-12-28: las siete suites aprobaron con 244/244 pruebas y 0 fallos.
 
 
 ### 389. La prueba de aislamiento de code lessons deja directorios temporales persistentes [PENDIENTE]
@@ -8571,7 +8571,7 @@ Las pruebas de visibilidad cubren una clase privada sin miembros y, por separado
 2. Omitir de `exports[]` todos los miembros de tipos privados de biblioteca, aunque sus propios nombres no comiencen por guion bajo.
 3. Añadir pruebas con clases y extensiones privadas que contengan métodos, getters, setters y constructores con nombres no privados.
 
-**Referencias de implementación:** `dart-extractor.ts`, `extractClassLikeDeclaration()` llama a `collectClassBody()` antes de evaluar `isExported(name)`; `collectClassBody()` llama a `pushMethod()`, que evalúa sólo el nombre del miembro. `__tests__/dart-extractor.test.ts`, bloque `extractStructure - visibility`, comprueba por separado clases privadas y miembros privados de clases públicas, sin combinar ambos niveles. Se añadió una prueba de regresión específica; la validación local está pendiente.
+**Referencias de implementación:** `dart-extractor.ts`, `extractClassLikeDeclaration()` llama a `collectClassBody()` antes de evaluar `isExported(name)`; `collectClassBody()` llama a `pushMethod()`, que evalúa sólo el nombre del miembro. `__tests__/dart-extractor.test.ts`, bloque `extractStructure - visibility`, comprueba por separado clases privadas y miembros privados de clases públicas, sin combinar ambos niveles. Se añadió una prueba de regresión específica; la validación focalizada local quedó aprobada el 2026-12-28: las siete suites aprobaron con 244/244 pruebas y 0 fallos.
 
 
 
