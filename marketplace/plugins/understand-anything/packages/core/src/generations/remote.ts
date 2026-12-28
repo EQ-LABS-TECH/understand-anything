@@ -367,32 +367,82 @@ export async function listPublishedGenerations(
     throw new Error(`Unable to read remote generation index (HTTP ${indexResponse.status})`);
   }
 
-  const response = await readFile("generations", "application/vnd.github+json");
-  if (!response.ok) {
-    throw new Error(`Unable to list remote graph history (HTTP ${response.status})`);
+  const fetcher = options.fetcher ?? fetch;
+  const apiBase = `https://api.github.com/repos/${repository}`;
+  const headers: Record<string, string> = {
+    "X-GitHub-Api-Version": "2022-11-28",
+    Accept: "application/vnd.github+json",
+  };
+  if (options.token) headers.Authorization = `Bearer ${options.token}`;
+
+  const branchPath = branch.split("/").map(encodeURIComponent).join("/");
+  const refResponse = await fetcher(`${apiBase}/git/ref/heads/${branchPath}`, { headers });
+  if (refResponse.status === 429
+    || (refResponse.status === 403 && refResponse.headers.get("x-ratelimit-remaining") === "0")) {
+    throw rateLimitError(refResponse);
   }
-  const entries = await response.json() as Array<{ name?: string; type?: string }>;
-  if (!Array.isArray(entries)) throw new Error("Remote generation listing is invalid");
-  let generationEntries = entries
-    .filter((entry) => entry.type === "dir" && typeof entry.name === "string"
-      && GENERATION_ID_PATTERN.test(entry.name))
-    .sort((a, b) => b.name!.localeCompare(a.name!));
+  if (!refResponse.ok) {
+    throw new Error(`Unable to resolve remote storage branch (HTTP ${refResponse.status})`);
+  }
+  const refData = await refResponse.json() as { object?: { sha?: string } };
+  if (!refData.object?.sha || !/^[a-f0-9]{40}$/i.test(refData.object.sha)) {
+    throw new Error("Remote storage branch reference is invalid");
+  }
+
+  const commitResponse = await fetcher(`${apiBase}/git/commits/${encodeURIComponent(refData.object.sha)}`, { headers });
+  if (commitResponse.status === 429
+    || (commitResponse.status === 403 && commitResponse.headers.get("x-ratelimit-remaining") === "0")) {
+    throw rateLimitError(commitResponse);
+  }
+  if (!commitResponse.ok) {
+    throw new Error(`Unable to read remote storage commit (HTTP ${commitResponse.status})`);
+  }
+  const commitData = await commitResponse.json() as { tree?: { sha?: string } };
+  if (!commitData.tree?.sha || !/^[a-f0-9]{40}$/i.test(commitData.tree.sha)) {
+    throw new Error("Remote storage commit tree is invalid");
+  }
+
+  const treeResponse = await fetcher(
+    `${apiBase}/git/trees/${encodeURIComponent(commitData.tree.sha)}?recursive=1`,
+    { headers },
+  );
+  if (treeResponse.status === 429
+    || (treeResponse.status === 403 && treeResponse.headers.get("x-ratelimit-remaining") === "0")) {
+    throw rateLimitError(treeResponse);
+  }
+  if (!treeResponse.ok) {
+    throw new Error(`Unable to enumerate remote generation tree (HTTP ${treeResponse.status})`);
+  }
+  const treeData = await treeResponse.json() as {
+    truncated?: boolean;
+    tree?: Array<{ path?: string; type?: string }>;
+  };
+  if (treeData.truncated) {
+    throw new Error("Remote generation tree is truncated by GitHub; refusing to return incomplete history");
+  }
+  if (!Array.isArray(treeData.tree)) throw new Error("Remote generation tree listing is invalid");
+
+  let generationIds = [...new Set(treeData.tree
+    .filter((entry) => entry.type === "blob" && typeof entry.path === "string")
+    .map((entry) => /^generations\\/([0-9TZ-]+-[a-f0-9]{12})\\/manifest\\.json$/.exec(entry.path!)?.[1])
+    .filter((id): id is string => id !== undefined && GENERATION_ID_PATTERN.test(id)))]
+    .sort((a, b) => b.localeCompare(a));
   if (options.before) {
-    const cursor = generationEntries.findIndex((entry) => entry.name === options.before);
+    const cursor = generationIds.findIndex((id) => id === options.before);
     if (cursor < 0) throw new Error("Remote history cursor was not found");
-    generationEntries = generationEntries.slice(cursor + 1);
+    generationIds = generationIds.slice(cursor + 1);
   }
-  generationEntries = generationEntries.slice(0, limit);
-  const manifests = await Promise.all(generationEntries.map(async (entry) => {
-    const manifestResponse = await readFile(`generations/${entry.name}/manifest.json`);
-    if (!manifestResponse.ok) throw new Error(`Remote generation manifest unavailable: ${entry.name}`);
+  generationIds = generationIds.slice(0, limit);
+  const manifests = await Promise.all(generationIds.map(async (id) => {
+    const manifestResponse = await readFile(`generations/${id}/manifest.json`);
+    if (!manifestResponse.ok) throw new Error(`Remote generation manifest unavailable: ${id}`);
     let manifest: GenerationManifest;
     try {
       manifest = JSON.parse(await manifestResponse.text()) as GenerationManifest;
     } catch {
-      throw new Error(`Remote generation manifest is invalid: ${entry.name}`);
+      throw new Error(`Remote generation manifest is invalid: ${id}`);
     }
-    validateRemoteManifest(manifest, entry.name!, repository);
+    validateRemoteManifest(manifest, id, repository);
     return manifest;
   }));
   return manifests.sort((a, b) => b.completedAt.localeCompare(a.completedAt));

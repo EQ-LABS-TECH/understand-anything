@@ -192,23 +192,62 @@ describe("fetchLatestPublishedGraph", () => {
       .rejects.toThrow(/checksum mismatch/);
   });
 
-  it("lists remote generation manifests from the storage branch", async () => {
-    const files = new Map([
-      [`generations/${generationId}/manifest.json`, JSON.stringify(manifest)],
-      [`generations/${generationId}/knowledge-graph.json`, graphText],
-    ]);
+  it("lists remote generation manifests from the Git tree when the compact index is absent", async () => {
+    const olderId = "2026-12-05T00-00-30-000Z-123456abcdef";
+    const older: GenerationManifest = {
+      ...manifest,
+      generationId: olderId,
+      commitSha: "older",
+      completedAt: "2026-12-05T00:00:30.000Z",
+    };
+    const calls: string[] = [];
     const fetcher = (async (input: string | URL | Request) => {
       const url = String(input);
-      if (url.includes("/contents/generations?")) {
-        return new Response(JSON.stringify([{ name: generationId, type: "dir" }]), { status: 200 });
+      calls.push(url);
+      if (url.includes("/contents/generations/index.json?")) return new Response("not found", { status: 404 });
+      if (url.endsWith("/git/ref/heads/ua-graphs")) {
+        return new Response(JSON.stringify({ object: { sha: "a".repeat(40) } }), { status: 200 });
       }
-      const filePath = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
-      const body = files.get(filePath);
-      return new Response(body ?? "not found", { status: body ? 200 : 404 });
+      if (url.endsWith(`/git/commits/${"a".repeat(40)}`)) {
+        return new Response(JSON.stringify({ tree: { sha: "b".repeat(40) } }), { status: 200 });
+      }
+      if (url.includes(`/git/trees/${"b".repeat(40)}?recursive=1`)) {
+        return new Response(JSON.stringify({
+          truncated: false,
+          tree: [
+            { path: `generations/${generationId}/manifest.json`, type: "blob" },
+            { path: `generations/${olderId}/manifest.json`, type: "blob" },
+            { path: `generations/${generationId}/knowledge-graph.json`, type: "blob" },
+            { path: "generations/not-a-generation/manifest.json", type: "blob" },
+          ],
+        }), { status: 200 });
+      }
+      const path = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
+      if (path === `generations/${generationId}/manifest.json`) return new Response(JSON.stringify(manifest), { status: 200 });
+      if (path === `generations/${olderId}/manifest.json`) return new Response(JSON.stringify(older), { status: 200 });
+      return new Response("not found", { status: 404 });
     }) as typeof fetch;
 
-    const result = await listPublishedGenerations("owner/repo", { fetcher });
+    const result = await listPublishedGenerations("owner/repo", { fetcher, limit: 1 });
     expect(result).toEqual([manifest]);
+    expect(calls.filter((url) => url.includes("/git/")).length).toBe(3);
+    expect(calls.filter((url) => url.includes("/manifest.json?"))).toHaveLength(1);
+  });
+
+  it("rejects a truncated Git tree instead of returning incomplete remote history", async () => {
+    const fetcher = (async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.includes("/contents/generations/index.json?")) return new Response("not found", { status: 404 });
+      if (url.endsWith("/git/ref/heads/ua-graphs")) {
+        return new Response(JSON.stringify({ object: { sha: "a".repeat(40) } }), { status: 200 });
+      }
+      if (url.endsWith(`/git/commits/${"a".repeat(40)}`)) {
+        return new Response(JSON.stringify({ tree: { sha: "b".repeat(40) } }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ truncated: true, tree: [] }), { status: 200 });
+    }) as typeof fetch;
+    await expect(listPublishedGenerations("owner/repo", { fetcher }))
+      .rejects.toThrow(/tree is truncated.*refusing to return incomplete history/i);
   });
 
   it("paginates indexed history without additional manifest requests", async () => {
