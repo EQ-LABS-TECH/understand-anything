@@ -672,10 +672,10 @@ La validación estática del esquema no ejecuta el Dashboard ni sustituye la pru
 | Causa raíz | El placeholder de versión de Node quedó desactualizado frente al requisito vigente del repositorio. |
 | Solución implementada | Actualizar el ejemplo del campo OS + Node version de `Node v22.6.0` a `Node v26.x`, sin modificar el requisito de runtime ni los manifiestos. |
 | Criterios de aceptación | La plantilla no sugiere una versión inferior a Node.js `>=26`; el campo continúa solicitando al usuario su versión real. |
-| Pruebas | Inspección estática del YAML y cotejo del ejemplo con los campos `engines.node` de ambos workspaces. Validación local pendiente. |
-| Evidencia | Commit remoto: `336e615575825ab44e9ffe5693a080fb096bcace`. |
-| Estado por hallazgo | #488: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; cambio remoto aplicado, validación local pendiente. |
+| Pruebas | Inspección estática del YAML y cotejo del placeholder `Node v26.x` con `engines.node: >=26` de ambos workspaces. Validación focalizada aprobada por inspección del contenido vigente. |
+| Evidencia | Commit de implementación `336e615575825ab44e9ffe5693a080fb096bcace`; cotejo del contenido vigente en la rama y de ambos manifiestos el 2026-12-28. |
+| Estado por hallazgo | #488: [CORREGIDO]. |
+| Estado | [CORREGIDO] La plantilla solicita la versión real del entorno y su ejemplo corresponde al mínimo Node.js vigente. No cambia el runtime ni los manifiestos. |
 | Revisión QA | Pendiente |
 
 Esta corrección afecta únicamente el texto de ejemplo de la plantilla. No modifica compatibilidad, engines ni configuración de Node del proyecto.
@@ -693,10 +693,10 @@ Esta corrección afecta únicamente el texto de ejemplo de la plantilla. No modi
 | Causa raíz | La documentación de desarrollo, instalación, Skills y arquitectura no se actualizó al elevar el mínimo de runtime; además, la guía de instalación mezclaba el gestor de paquetes del workspace con los requisitos del artefacto distribuido y el índice de ingeniería no se sincronizó con el catálogo de validación. |
 | Solución implementada | Alinear a Node.js `>=26` las declaraciones de las cuatro guías del plugin y las dos referencias de Core en UA-ARC-005. Separar en la guía de instalación Node como requisito de ejecución y pnpm `12.30.1` como herramienta de desarrollo/build. En la Skill de Figma, aclarar que pnpm solo interviene si Core necesita compilarse desde el workspace. Añadir al índice de ingeniería los enlaces canónicos UA-VAL-004 y UA-VAL-005. Se conserva el mínimo Node `>=22.14.0` del script de staging porque es una comprobación específica de esa herramienta, no el contrato de runtime de los paquetes. |
 | Criterios de aceptación | Ninguna guía operativa afirma que Node 22 sea suficiente para los paquetes; pnpm no aparece como requisito de ejecución de una instalación distribuida; el requisito de desarrollo conserva el pin `12.30.1`; la documentación distingue el mínimo específico del staging; el índice de ingeniería enlaza UA-VAL-001 a UA-VAL-005 con rutas existentes y títulos canónicos. |
-| Pruebas | Inspección estática de las cinco declaraciones documentales, cotejo con `engines.node` y `packageManager` de los manifiestos raíz/plugin y verificación de existencia de los destinos de UA-VAL-004/005. Lint Markdown y comprobación de enlaces pendientes tras sincronizar. |
-| Evidencia | Cambios documentales incorporados en esta rama. Ejecución local de Markdownlint, comprobación de enlaces y `git diff --check` pendientes. |
-| Estado por hallazgo | #8: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #408: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #473: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; cambios documentales incorporados, validación local pendiente. |
+| Pruebas | Inspección estática de las cuatro guías del plugin y de las referencias de Core en UA-ARC-005; cotejo con `engines.node` y `packageManager` de los manifiestos raíz/plugin; comprobación de la distinción entre runtime Node y herramienta pnpm; verificación de existencia y títulos de UA-VAL-004/005. El usuario comunicó `node scripts/lint-markdown.mjs`: 118/118 archivos validados, 0 incidencias y 0 pendientes. No se ejecutó instalación con Node 22 ni CI. |
+| Evidencia | Los cuatro documentos del plugin declaran Node `>=26`; UA-ARC-005 declara `>=26` para Core y el paquete, conservando `>=22.14.0` exclusivamente para el script de staging. La guía de instalación separa Node `>=26` de pnpm `12.30.1`. `docs/engineering/README.md` enlaza UA-VAL-001 a UA-VAL-005. Lint Markdown 118/118 comunicado por el usuario el 2026-12-28. |
+| Estado por hallazgo | #8: [CORREGIDO]; #408: [CORREGIDO]; #473: [CORREGIDO]. |
+| Estado | [CORREGIDO] Los requisitos de runtime, la distinción de herramientas de desarrollo y el índice de validación quedan alineados con los manifiestos y documentos existentes. La validación de desarrollo está satisfecha por cotejo estático y lint Markdown; CI y QA independiente se reservan para sus cierres globales. |
 | Revisión QA | Pendiente |
 
 La corrección documental no cambia los manifiestos, el runtime ni el script de staging. La comprobación local debe confirmar que las referencias relativas del índice resuelven a archivos existentes. No se declara la remediación validada hasta completar las verificaciones locales y la revisión independiente de QA.

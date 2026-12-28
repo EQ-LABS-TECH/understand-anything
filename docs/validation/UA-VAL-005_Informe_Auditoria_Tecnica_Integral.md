@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.940.0
+version: 1.941.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -429,7 +429,7 @@ Los workflows examinados referencian acciones mediante tags como `actions/checko
 4. Fijar las acciones de terceros a SHA completo y conservar el tag/versión en un comentario para mantenimiento.
 5. Revisar que los jobs que procesan eventos externos no reciban secretos ni permisos que no necesiten.
 
-### 8. Requisitos Node.js y coherencia documental entre manifiestos y documentación [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 8. Requisitos Node.js y coherencia documental entre manifiestos y documentación [CORREGIDO]
 
 **Referencia de revisión original:** rama `qa/close-ai-provider-quota-campaign`, tip `965c441b9bd767bdc6dd24805468b59679badf82`.
 
@@ -458,7 +458,9 @@ Las seis declaraciones permiten concluir que Node 22 es suficiente, aunque los m
 3. Mantener el pin pnpm `12.30.1` visible en las guías de desarrollo y aclarar que «pnpm 10 o superior» es solo un mínimo amplio, no el gestor fijado por el workspace.
 4. Incorporar una comprobación documental/CI que detecte divergencias entre `engines.node` y los requisitos publicados en README y Skills.
 
-**Evidencia:** `package.json` raíz; `marketplace/plugins/understand-anything/package.json`; manifiestos `packages/core`, `packages/mcp` y `packages/viewer`; `docs/development/README.md`; `docs/installation/README.md`; `skills/repository-guide/SKILL.md`; `skills/understand-figma/SKILL.md`; `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` (descripción de Core y contrato del paquete); `CONTRIBUTING.md`; README raíz y README MCP. No se ejecutaron pruebas.
+**Revalidación de desarrollo (2026-12-28, rama documental):** las cuatro guías del plugin declaran Node.js `>=26`; UA-ARC-005 declara `>=26` para Core y el paquete. La única referencia `>=22.14.0` restante en ese documento corresponde explícitamente al mínimo del script de staging, no al runtime de los paquetes. La guía de instalación distingue Node.js `>=26` como requisito de ejecución de pnpm `12.30.1` como herramienta de workspace/build. El índice de ingeniería enlaza UA-VAL-001 a UA-VAL-005 con títulos y rutas canónicos. El usuario comunicó `node scripts/lint-markdown.mjs`: 118/118 archivos validados, 0 incidencias y 0 pendientes. No se ejecutó una instalación con Node 22 ni CI.
+
+**Evidencia:** `package.json` raíz; `marketplace/plugins/understand-anything/package.json`; manifiestos `packages/core`, `packages/mcp` y `packages/viewer`; las cuatro guías del plugin; `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md`; `CONTRIBUTING.md`; README raíz y README MCP. Inspección estática de requisitos y referencias; lint Markdown 118/118 comunicado por el usuario.
 
 ### 9. Los endpoints de vista previa siguen enlaces simbólicos fuera del proyecto [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
@@ -10230,7 +10232,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** complementa los defectos de ciclo de vida MCP #19–#20 y los controles de staging existentes; no presupone que esos defectos se reproduzcan en el tarball actual.
 
 
-### 473. El índice de ingeniería omite los informes de validación UA-VAL-004 y UA-VAL-005 [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 473. El índice de ingeniería omite los informes de validación UA-VAL-004 y UA-VAL-005 [CORREGIDO]
 
 **Archivos:** `docs/engineering/README.md` y `docs/validation/README.md`.
 
@@ -10240,7 +10242,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 
 **Clasificación:** defecto documental, P3.
 
-**Acción propuesta:** añadir `UA-VAL-004` y `UA-VAL-005` al índice de `docs/engineering/README.md` con los mismos títulos y destinos canónicos que utiliza `docs/validation/README.md`.
+**Corrección y validación de desarrollo (2026-12-28):** `docs/engineering/README.md` incorpora enlaces a UA-VAL-004 y UA-VAL-005 con títulos y destinos canónicos. Se verificó la existencia de ambos destinos y la correspondencia de los títulos con sus documentos. El usuario comunicó lint Markdown 118/118, sin incidencias ni pendientes.
 
 **Relación con hallazgos anteriores:** amplía el alcance del hallazgo #473 original; no se crea un hallazgo duplicado.
 
@@ -10528,7 +10530,7 @@ La discrepancia no se explica por una diferencia de alcance: A.3 define «Sí» 
 
 **Evidencia:** A.3, definición de la columna «¿Requiere revisión adicional?» y filas de los paquetes WASM Dart/Swift; resumen de cobertura (607 «No», 2 «Sí»); A.10. **Corrección aplicada en esta actualización:** A.10 se ajusta para separar inspección documental completada de validación funcional pendiente; las únicas filas «Sí» son los dos binarios WASM. No se ejecutaron pruebas ni se modificaron archivos fuente del producto.
 
-### 488. La plantilla de bug report ofrece Node 22.6 como ejemplo pese al mínimo vigente Node 26 [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 488. La plantilla de bug report ofrece Node 22.6 como ejemplo pese al mínimo vigente Node 26 [CORREGIDO]
 
 **Archivo:** `.github/ISSUE_TEMPLATE/bug_report.yml`, campo `os`.
 
@@ -10545,7 +10547,9 @@ La discrepancia es distinta del hallazgo #8: aquel registra requisitos inferiore
 1. Sustituir el ejemplo por una versión Node 26.x compatible con el requisito actual, o usar un marcador sin versión concreta.
 2. Mantener el ejemplo sincronizado con `engines.node` de ambos workspaces.
 
-**Evidencia:** `.github/ISSUE_TEMPLATE/bug_report.yml`, campo `os`, placeholder `Node v22.6.0`; `package.json` raíz y `marketplace/plugins/understand-anything/package.json`, ambos con `engines.node: >=26`; `CONTRIBUTING.md`, requisito Node.js 26 o superior. Inspección estática; no se ejecutaron pruebas ni se modificaron archivos fuente del producto.
+**Validación de desarrollo (2026-12-28):** el placeholder actual del campo `os` es `macOS 14.5 (arm64), Node v26.x`; los manifiestos raíz y del plugin mantienen `engines.node: >=26`. El cotejo estático confirma que el ejemplo ya no sugiere un runtime inferior al mínimo soportado. No se modificaron los manifiestos ni el runtime.
+
+**Evidencia:** `.github/ISSUE_TEMPLATE/bug_report.yml`, campo `os`; `package.json` raíz y `marketplace/plugins/understand-anything/package.json`, ambos con `engines.node: >=26`; `CONTRIBUTING.md`, requisito Node.js 26 o superior. Validación mediante inspección estática del YAML y cotejo de manifiestos.
 
 ## Anexo A. Matriz de cobertura por archivo
 
@@ -10581,7 +10585,7 @@ La matriz de tres columnas se reconstruye contra el árbol Git del commit de có
 
 **Cobertura del inventario: 100.00 %.** Los 589 archivos textuales/estructurados tienen inspección directa acreditada. Se inspeccionaron visualmente 8 imágenes e iconos; los dos PNG de overview son idénticos (mismo SHA Git), los iconos de homepage son coherentes entre PNG/ICO y el favicon del Dashboard representa una A. No se identificó un defecto visual independiente. Los 2 GIF de homepage se decodificaron íntegramente y se inspeccionaron mediante hojas de contacto de todos los fotogramas y muestras ampliadas: 142/210 fotogramas, 200 ms por fotograma, 28,4/42 s, sin corrupción visual o estructural observada; la transición de `overview-domain.gif` al tema oscuro es coherente con la interfaz. Ambos conservan `disposal=1` en todos los fotogramas y se decodificaron hasta el trailer sin bytes sobrantes. Las 8 fuentes WOFF2 se decodificaron con FontTools; todas las tablas superaron la verificación de checksums. Se verificaron familia, nombres, fabricante, licencia URL, glifos y ejes variables: Mazzard H es la tipografía vigente; DM Serif Display, Geist, Inter y JetBrains Mono permanecen declaradas pero no se usan en el CSS actual. Los metadatos de seis fuentes apuntan a SIL OFL, pero el repositorio no contiene el texto/aviso de licencia de esas fuentes; las dos Mazzard H no incluyen URL ni descripción de licencia en sus tablas `name`, por lo que permanecen los hallazgos #440 y #441. Los 2 WASM Dart y Swift se inspeccionaron estructuralmente y se decodificaron sus 204.407 instrucciones (A.7–A.8); sigue pendiente la validación semántica independiente de tipos de pila, bloques y destinos de control. La evidencia de redistribución de las ocho fuentes WOFF2 sigue incompleta: seis declaran URL OFL sin aviso/licencia local y dos Mazzard H no acreditan licencia webfont (#440, #441).
 
-El informe contiene 487 hallazgos individuales numerados (#1–#487), sin huecos ni duplicados de numeración. Los 487 tienen prioridad registrada: P0=0, P1=7, P2=71, P3=394 y P4=15. La matriz A.3 contiene 609 rutas únicas: 607 no requieren revisión adicional y 2 sí (los módulos WASM Dart y Swift, pendientes de validación semántica independiente). El recuento de «Sí» citado en A.35 corresponde al corte de esa revisión y no al estado actual de la matriz. La comparación del árbol Git al corte de auditoría (2026-12-23) confirmó la equivalencia con el commit d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4. La revalidación posterior de `main` detectó 38 archivos distintos del informe con diferencias respecto de ese snapshot; véase A.41.
+El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos ni duplicados de numeración. Los 488 tienen prioridad registrada: P0=0, P1=7, P2=71, P3=395 y P4=15. La matriz A.3 contiene 609 rutas únicas: 607 no requieren revisión adicional y 2 sí (los módulos WASM Dart y Swift, pendientes de validación semántica independiente). El recuento de «Sí» citado en A.35 corresponde al corte de esa revisión y no al estado actual de la matriz. La comparación del árbol Git al corte de auditoría (2026-12-23) confirmó la equivalencia con el commit d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4. La revalidación posterior de `main` detectó 38 archivos distintos del informe con diferencias respecto de ese snapshot; véase A.41.
 
 #### A.3. Matriz completa
 
