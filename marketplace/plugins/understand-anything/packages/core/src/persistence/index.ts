@@ -240,11 +240,30 @@ export function saveConfig(projectRoot: string, config: ProjectConfig): void {
   writeFileSync(resolveUaPath(projectRoot, CONFIG_FILE), JSON.stringify(config, null, 2), "utf-8");
 }
 
+function normalizeProjectConfig(value: unknown): ProjectConfig {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return { ...DEFAULT_CONFIG };
+  }
+
+  const candidate = value as Record<string, unknown>;
+  return {
+    autoUpdate:
+      typeof candidate.autoUpdate === "boolean"
+        ? candidate.autoUpdate
+        : DEFAULT_CONFIG.autoUpdate,
+    outputLanguage:
+      typeof candidate.outputLanguage === "string"
+        ? candidate.outputLanguage
+        : DEFAULT_CONFIG.outputLanguage,
+  };
+}
+
 export function loadConfig(projectRoot: string): ProjectConfig {
   const filePath = resolveUaPath(projectRoot, CONFIG_FILE);
   if (!existsSync(filePath)) return { ...DEFAULT_CONFIG };
   try {
-    return JSON.parse(readFileSync(filePath, "utf-8")) as ProjectConfig;
+    const value: unknown = JSON.parse(readFileSync(filePath, "utf-8"));
+    return normalizeProjectConfig(value);
   } catch {
     return { ...DEFAULT_CONFIG };
   }

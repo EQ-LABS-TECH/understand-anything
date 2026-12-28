@@ -9411,7 +9411,7 @@ La diferencia es observable en el resultado estructural: una función declarada 
 **Referencias de implementación:** `packages/core/src/plugins/extractors/typescript-extractor.ts`, rama `function_declaration` de `processExportStatement()` (usa `nameNode.text` aun cuando `isDefault` es verdadero) frente a la rama `class_declaration` (usa `isDefault ? "default" : nameNode.text`); `packages/core/src/plugins/extractors/__tests__/typescript-extractor.test.ts`, sin caso de función nombrada exportada por defecto. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 434. loadConfig() acepta configuraciones JSON válidas pero incompatibles con ProjectConfig [PENDIENTE]
+### 434. loadConfig() acepta configuraciones JSON válidas pero incompatibles con ProjectConfig [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `marketplace/plugins/understand-anything/packages/core/src/persistence/index.ts`, función `loadConfig()`.
 
@@ -9428,7 +9428,9 @@ El efecto es observable en la herramienta MCP de estado: consume directamente `c
 3. Añadir pruebas para `null`, arrays, objeto vacío, `autoUpdate` no booleano y `outputLanguage` no string.
 4. Confirmar que la herramienta MCP de estado no falla ante una configuración corrupta estructuralmente.
 
-**Referencias de implementación:** `persistence/index.ts`, `loadConfig()` devuelve `JSON.parse(...)` mediante un cast sin validación; `types.ts`, `ProjectConfig.autoUpdate` es booleano y `outputLanguage` es string opcional; `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta de estado accede a ambos campos; `persistence.test.ts`, pruebas de configuración cubren JSON malformado y round-trip, no tipos/estructuras incompatibles. No se ejecutaron pruebas.
+**Referencias de implementación:** `persistence/index.ts`, `loadConfig()` normaliza el resultado de `JSON.parse()` antes de devolverlo; `types.ts`, `ProjectConfig.autoUpdate` es booleano y `outputLanguage` es string opcional; `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta de estado consume ambos campos; `persistence.test.ts`, pruebas de configuración cubren raíces no objeto, propiedades ausentes y tipos incompatibles. La ejecución local de las nuevas pruebas está pendiente.
+
+**Corrección aplicada en esta actualización:** se añadió `normalizeProjectConfig()` para rechazar raíces que no sean objetos y aplicar defaults independientes por campo: `autoUpdate: false` y `outputLanguage: "en"`. Los valores con tipos incompatibles no se propagan al contrato ni al consumidor MCP; las propiedades válidas del mismo objeto se conservan. Se añadieron seis casos de regresión para `null`, arrays, objeto vacío y tipos incorrectos.
 
 
 ### 435. Catálogos coreano y chino tradicional contienen caracteres de otra variante lingüística [PENDIENTE]

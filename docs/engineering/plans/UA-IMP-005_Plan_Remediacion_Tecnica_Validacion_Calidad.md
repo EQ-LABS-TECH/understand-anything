@@ -1386,3 +1386,22 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #449: [CORREGIDO]. |
 | Estado | [CORREGIDO] Validación focalizada local aprobada: 3/3 pruebas, 0 fallidas; markdownlint validó 118/118 archivos sin incidencias. CI queda para el cierre de remediaciones y QA independiente para el cierre de desarrollo. |
 | Revisión QA | Pendiente |
+
+
+### 6.56. Normalización runtime de configuración persistida (#434)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-434 |
+| Hallazgo de origen | #434 — `loadConfig()` devolvía cualquier JSON sintácticamente válido como `ProjectConfig` sin validar su estructura ni los tipos de sus propiedades. |
+| Prioridad original | P3. |
+| Componente | `marketplace/plugins/understand-anything/packages/core/src/persistence/index.ts`; `packages/core/src/persistence/persistence.test.ts`; consumidor `packages/mcp/bin/understand-anything-mcp.mjs`. |
+| Vigencia | Confirmada en el tip remoto eb57da6bbf32350adeef8dc000e195b73db6352e: `loadConfig()` devolvía `JSON.parse()` mediante cast; el estado MCP leía `autoUpdate` y `outputLanguage` directamente. |
+| Causa raíz | Se confundía la validez sintáctica del JSON con la validez del contrato TypeScript. El cast no realiza validación runtime y los objetos raíz o propiedades con tipos incorrectos llegaban al consumidor. |
+| Solución implementada | Añadir `normalizeProjectConfig()` para exigir una raíz objeto no nula y no-array; normalizar cada propiedad de forma independiente (`autoUpdate` booleano, `outputLanguage` string), aplicando los defaults `false` y `"en"` cuando falten o tengan tipos incompatibles. Los JSON malformados y las raíces inválidas devuelven la configuración predeterminada. |
+| Criterios de aceptación | `null`, arrays y objetos vacíos no escapan como `ProjectConfig`; los tipos incorrectos se sustituyen por defaults; un campo válido se conserva aunque el otro sea inválido; el estado MCP recibe siempre valores con los tipos declarados. |
+| Pruebas | Añadidos seis casos en `persistence.test.ts` para raíz `null`, array, objeto vacío, `autoUpdate` no booleano, `outputLanguage` no string y ambos campos inválidos. También se ajusta el round-trip parcial para reflejar el default de idioma. Ejecución local pendiente. |
+| Evidencia | Cambios en `persistence/index.ts` y `persistence.test.ts`; validación local, CI y QA independiente pendientes. |
+| Estado por hallazgo | #434: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Normalización runtime y regresiones incorporadas; falta ejecutar las pruebas focalizadas. CI queda para el cierre de remediaciones y QA independiente para el cierre de desarrollo. |
+| Revisión QA | Pendiente |

@@ -202,7 +202,7 @@ describe("persistence", () => {
   describe("saveConfig / loadConfig", () => {
     it("round-trips config correctly", () => {
       saveConfig(tempDir, { autoUpdate: true });
-      expect(loadConfig(tempDir)).toEqual({ autoUpdate: true });
+      expect(loadConfig(tempDir)).toEqual({ autoUpdate: true, outputLanguage: "en" });
     });
 
     it("returns default config when no file exists", () => {
@@ -213,6 +213,20 @@ describe("persistence", () => {
       saveConfig(tempDir, { autoUpdate: true });
       writeFileSync(join(tempDir, ".ua", "config.json"), "not json!!", "utf-8");
       expect(loadConfig(tempDir)).toEqual({ autoUpdate: false, outputLanguage: "en" });
+    });
+
+    it.each([
+      ["null root", null, { autoUpdate: false, outputLanguage: "en" }],
+      ["array root", [], { autoUpdate: false, outputLanguage: "en" }],
+      ["empty object", {}, { autoUpdate: false, outputLanguage: "en" }],
+      ["non-boolean autoUpdate", { autoUpdate: "true", outputLanguage: "es" }, { autoUpdate: false, outputLanguage: "es" }],
+      ["non-string outputLanguage", { autoUpdate: true, outputLanguage: 42 }, { autoUpdate: true, outputLanguage: "en" }],
+      ["both fields have invalid types", { autoUpdate: 1, outputLanguage: null }, { autoUpdate: false, outputLanguage: "en" }],
+    ])("normalizes structurally invalid config: %s", (_label, value, expected) => {
+      mkdirSync(join(tempDir, ".ua"), { recursive: true });
+      writeFileSync(join(tempDir, ".ua", "config.json"), JSON.stringify(value), "utf-8");
+
+      expect(loadConfig(tempDir)).toEqual(expected);
     });
   });
 });
