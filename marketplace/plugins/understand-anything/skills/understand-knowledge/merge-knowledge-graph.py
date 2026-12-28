@@ -188,6 +188,39 @@ def build_claim_id(source_article_id: str, name: str) -> str:
 # Merge pipeline
 # ---------------------------------------------------------------------------
 
+def build_unambiguous_article_lookup(nodes: dict[str, dict]) -> dict[str, str]:
+    """Map unique article basenames to IDs; never overwrite homonymous articles."""
+    candidates: dict[str, set[str]] = {}
+    for node_id in nodes:
+        if node_id.startswith("article:"):
+            bare = node_id.split("/", 1)[-1].rsplit("/", 1)[-1]
+            candidates.setdefault(bare.casefold(), set()).add(node_id)
+    return {bare: next(iter(ids)) for bare, ids in candidates.items() if len(ids) == 1}
+
+
+def match_orphan_article(stem: str, node: dict, nodes: dict[str, dict], bare_to_article: dict[str, str]) -> str | None:
+    """Resolve orphan ownership only from unique exact or delimiter-bounded matches."""
+    exact = bare_to_article.get(stem.casefold())
+    if exact:
+        return exact
+    suffix_matches = {aid for bare, aid in bare_to_article.items() if bare.endswith("-" + stem.casefold())}
+    if len(suffix_matches) == 1:
+        return next(iter(suffix_matches))
+    if suffix_matches:
+        return None
+    node_name = (node.get("name") or "").casefold()
+    if len(node_name) < 3:
+        return None
+    matches = set()
+    for aid, article in nodes.items():
+        if not aid.startswith("article:"):
+            continue
+        name = (article.get("name") or "").casefold()
+        content = (article.get("knowledgeMeta", {}).get("content") or "").casefold()
+        if node_name in name or node_name in content:
+            matches.add(aid)
+    return next(iter(matches)) if len(matches) == 1 else None
+
 def merge(root: Path) -> dict:
     intermediate = resolve_ua_path(root, "intermediate")
     manifest_path = resolve_ua_path(root, "intermediate", "scan-manifest.json")
@@ -345,12 +378,7 @@ def merge(root: Path) -> dict:
     # Step 2: For orphan entities/claims, try to match by ID prefix
     # Build a reverse lookup: bare article name → full article ID
     # e.g., "concept-aaak-compression" → "article:concepts/concept-aaak-compression"
-    bare_to_article: dict[str, str] = {}
-    for nid in nodes:
-        if nid.startswith("article:"):
-            # Extract the bare filename from paths like "article:concepts/concept-foo"
-            bare = nid.split("/")[-1] if "/" in nid else nid.replace("article:", "")
-            bare_to_article[bare] = nid
+    bare_to_article = build_unambiguous_article_lookup(nodes)
 
     for nid, node in nodes.items():
         if node["type"] in ("entity", "claim") and nid not in child_to_article:
@@ -359,42 +387,9 @@ def merge(root: Path) -> dict:
             raw = nid.split(":", 1)[1] if ":" in nid else nid  # "concept-aaak-compression:not-zero-loss"
             stem = raw.split(":")[0]  # "concept-aaak-compression"
 
-            # Try exact bare name match first
-            if stem in bare_to_article:
-                child_to_article[nid] = bare_to_article[stem]
-            else:
-                # Try suffix/substring match against bare names
-                # e.g., entity:brain → segment-brain, entity:mempalace → tool-mempalace
-                matched = False
-                for bare, aid in bare_to_article.items():
-                    if stem in bare or bare in stem:
-                        child_to_article[nid] = aid
-                        matched = True
-                        break
-                    # Also try: bare ends with -stem (e.g., "segment-brain" ends with "-brain")
-                    if bare.endswith(f"-{stem}") or bare.endswith(f"/{stem}"):
-                        child_to_article[nid] = aid
-                        matched = True
-                        break
-                # Last resort: check if the node's name appears in any article's
-                # name OR content (knowledgeMeta.content)
-                if not matched and node.get("name"):
-                    node_name_lower = node["name"].lower()
-                    for aid, anode in nodes.items():
-                        if not aid.startswith("article:"):
-                            continue
-                        # Match against article name
-                        if node_name_lower in anode.get("name", "").lower():
-                            child_to_article[nid] = aid
-                            matched = True
-                            break
-                        # Match against article content (wikilinks or text)
-                        meta = anode.get("knowledgeMeta", {})
-                        content = (meta.get("content") or "").lower()
-                        if len(node_name_lower) >= 3 and node_name_lower in content:
-                            child_to_article[nid] = aid
-                            matched = True
-                            break
+            matched_article = match_orphan_article(stem, node, nodes, bare_to_article)
+            if matched_article:
+                child_to_article[nid] = matched_article
 
     # Step 3: Place children into their parent article's layer
     for child_id, article_id in child_to_article.items():

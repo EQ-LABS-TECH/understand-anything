@@ -1289,3 +1289,23 @@ La prueba de 1.005 generaciones valida el algoritmo contra respuestas simuladas 
 | Revisión QA | Pendiente |
 
 La evidencia no autoriza publicar paquetes ni ejecutar el modo `--confirm-stage`. El staging de release y la aprobación en npm son operaciones separadas y no forman parte de esta validación.
+
+### 6.51. Resolución determinista de artículos y categorías en bases de conocimiento (#423 y #424)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-423-424 |
+| Hallazgos de origen | #423: enumeración de Markdown sensible a mayúsculas en la extensión; #424: asignación de categorías/capas mediante basenames ambiguos y coincidencias parciales. |
+| Prioridad original | P3 para #423 y #424. |
+| Componente | `skills/understand-knowledge/parse-knowledge-base.py`, `skills/understand-knowledge/merge-knowledge-graph.py` y `tests/skill/knowledge/test_parse_knowledge_base.py`. |
+| Vigencia | Confirmada en el tip base `b5bad21faae7f4170e04ba6e2e0006a1df28e97d`: detección, indexación y extracción usaban `rglob("*.md")`; el parser consultaba primero basenames y sobrescribía categorías; el merger sobrescribía artículos homónimos y aceptaba subcadenas. |
+| Causa raíz | Los recorridos dependían de un patrón de extensión sensible a mayúsculas; las tablas de resolución representaban relaciones potencialmente múltiples mediante claves escalares sin comprobar unicidad, y el fallback por subcadena no respetaba límites de identificador. |
+| Solución implementada | Centralizar la enumeración mediante `iter_markdown_files()`, que filtra `suffix.casefold() == ".md"` y mantiene el control de rutas seguras. Resolver categorías primero por ruta relativa completa y usar basename sólo cuando identifica un artículo único; conservar varias categorías para una misma ruta en `knowledgeMeta.categories` y tags. En el merger, construir el lookup de basename únicamente para artículos únicos y resolver huérfanos por coincidencia exacta o sufijo delimitado único; eliminar coincidencias arbitrarias por subcadena y exigir unicidad también para el fallback por nombre/contenido. |
+| Criterios de aceptación | `.md` y `.MD` se enumeran en detección, indexación y extracción; rutas completas prevalecen sobre basenames; basenames duplicados no se asignan arbitrariamente; una subcadena como `api` dentro de `rapid` no crea una relación; los casos legítimos de sufijo delimitado único siguen resolviéndose. |
+| Pruebas | Se añadieron casos de extensión `.MD`, categorías por ruta completa con basenames duplicados, lookup de artículos homónimos, rechazo de `api`/`rapid` y sufijo delimitado único. Pendiente de ejecución local. Los casos de coexistencia de rutas/extensiones con distinta capitalización se omiten en sistemas de archivos case-insensitive. |
+| Evidencia | Implementación y pruebas incorporadas en el cambio lógico UA-REM-423-424. No se declara validación local, CI ni QA. |
+| Estado por hallazgo | #423: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #424: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Código y regresiones incorporados; falta ejecutar la suite Python focalizada en el checkout sincronizado. CI queda para el cierre de remediaciones y QA independiente para el cierre de desarrollo. |
+| Revisión QA | Pendiente |
+
+La enumeración mantiene la validación de rutas seguras; el cambio no relaja las fronteras frente a symlinks. Los artículos incluidos en más de una categoría conservan todas las categorías en tags y metadatos, mientras que el campo singular `category` sólo se emite cuando hay una categoría inequívoca.

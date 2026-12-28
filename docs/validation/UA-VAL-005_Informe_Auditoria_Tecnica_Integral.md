@@ -9199,7 +9199,7 @@ El comentario de `build_name_to_stem_map()` afirma que las rutas relativas compl
 
 
 
-### 423. parse-knowledge-base omite archivos Markdown con extensión en mayúsculas en sistemas sensibles a mayúsculas [PENDIENTE]
+### 423. parse-knowledge-base omite archivos Markdown con extensión en mayúsculas en sistemas sensibles a mayúsculas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, funciones `detect_format()`, `build_name_to_stem_map()` y `parse_wiki()`.
 
@@ -9214,9 +9214,9 @@ Esta diferencia produce resultados inconsistentes. Una wiki con `Index.MD`, `Log
 1. Enumerar archivos y filtrar por `suffix.lower() == ".md"` en todas las fases de detección, indexación y extracción.
 2. Añadir pruebas con `Index.MD`, `Log.MD` y artículos `.MD` en un sistema de archivos sensible a mayúsculas; comprobar tanto la detección como los nodos generados.
 
-**Evidencia:** lectura directa de los tres recorridos `rglob("*.md")`, `find_markdown_case_insensitive()` y `test_parse_knowledge_base.py`; no se ejecutaron pruebas.
+**Evidencia de remediación:** se incorporó `iter_markdown_files()` para enumerar extensiones `.md` sin distinguir mayúsculas/minúsculas en detección, indexación y extracción; se añadieron pruebas para `Index.MD`, `Log.MD` y artículos `.MD`. La validación local queda pendiente.
 
-### 424. El parser y el merger asignan categorías o capas mediante claves de basename ambiguas y coincidencias parciales [PENDIENTE]
+### 424. El parser y el merger asignan categorías o capas mediante claves de basename ambiguas y coincidencias parciales [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `skills/understand-knowledge/parse-knowledge-base.py`, construcción de `category_lookup` y asignación de `category`; `skills/understand-knowledge/merge-knowledge-graph.py`, construcción de `bare_to_article` y asignación de `child_to_article`.
 
@@ -9234,7 +9234,7 @@ El resolvedor de wikilinks ya detecta basenames ambiguos en `build_name_to_stem_
 2. Registrar múltiples categorías por artículo si el formato de índice permite que una página aparezca en más de una sección; no sobrescribir silenciosamente ni asignar nodos huérfanos por claves ambiguas. Eliminar la coincidencia por subcadena o exigir un límite explícito de slug/separador.
 3. Añadir pruebas con dos `index.md` en directorios distintos y con el par `api`/`rapid`; verificar metadatos, aristas `categorized_under` y que los nodos huérfanos no se asignen por subcadenas.
 
-**Evidencia:** lectura directa de `category_lookup`, orden de consulta basename/ruta completa, `build_name_to_stem_map()`, `bare_to_article`, `child_to_article` y `test_parse_knowledge_base.py`; no se ejecutaron pruebas.
+**Evidencia de remediación:** el parser prioriza rutas relativas completas, limita el fallback de basename a nombres únicos y conserva varias categorías en `knowledgeMeta.categories`/tags; el merger sólo asigna artículos mediante claves exactas o sufijos delimitados únicos y rechaza coincidencias ambiguas. Se añadieron regresiones para artículos homónimos y `api`/`rapid`. La validación local queda pendiente.
 
 ### 425. La detección de servicios gRPC es inalcanzable porque .proto no forma parte del inventario escaneado [PENDIENTE]
 

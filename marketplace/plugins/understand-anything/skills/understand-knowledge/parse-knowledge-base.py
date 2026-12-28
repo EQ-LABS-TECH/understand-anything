@@ -90,6 +90,48 @@ def posix_relative_path(path: Path, root: Path) -> str:
     return path.relative_to(root).as_posix()
 
 
+def iter_markdown_files(root: Path) -> list[Path]:
+    """Enumerate safe Markdown files without assuming extension casing."""
+    return sorted(
+        (path for path in root.rglob("*") if path.suffix.casefold() == ".md" and is_safe_path(path, root)),
+        key=lambda path: path.as_posix(),
+    )
+
+
+def normalize_wikilink_path(target: str, root_prefix: str | None = None) -> str:
+    """Normalize an index target to a case-insensitive relative article path."""
+    value = target.strip().replace("\\", "/")
+    if value.casefold().endswith(".md"):
+        value = value[:-3]
+    if root_prefix and value.casefold().startswith(root_prefix.casefold() + "/"):
+        value = value[len(root_prefix) + 1:]
+    return value.strip("/").casefold()
+
+
+def build_category_lookup(categories: list[dict], wiki_root: Path, root_prefix: str | None = None) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    """Index categories by full article path and by unique article basename."""
+    basename_candidates: dict[str, set[str]] = {}
+    for article in iter_markdown_files(wiki_root):
+        stem = article.relative_to(wiki_root).with_suffix("").as_posix()
+        basename_candidates.setdefault(article.stem.casefold(), set()).add(stem)
+    unique_basenames = {name for name, candidates in basename_candidates.items() if len(candidates) == 1}
+    path_lookup: dict[str, set[str]] = {}
+    basename_lookup: dict[str, set[str]] = {}
+    for category in categories:
+        for target in category["articles"]:
+            key = normalize_wikilink_path(target, root_prefix)
+            if "/" in key:
+                path_lookup.setdefault(key, set()).add(category["name"])
+            elif key in unique_basenames:
+                basename_lookup.setdefault(key, set()).add(category["name"])
+    return path_lookup, basename_lookup
+
+
+def resolve_article_categories(stem: str, basename: str, path_lookup: dict[str, set[str]], basename_lookup: dict[str, set[str]]) -> list[str]:
+    """Prefer full paths; use basename only when the article basename is unique."""
+    return sorted(path_lookup.get(stem.casefold()) or basename_lookup.get(basename.casefold(), set()))
+
+
 def clear_analysis_batches(intermediate_dir: Path) -> int:
     """Remove prior-run analysis batches before agents write results for a new scan."""
     removed = 0
@@ -159,7 +201,7 @@ def detect_format(root: Path) -> dict:
     wiki_root = wiki_candidate if wiki_candidate_safe else root
 
     # Count only regular Markdown files whose resolved paths remain inside the wiki root
-    md_files = [p for p in wiki_root.rglob("*.md") if is_safe_path(p, wiki_root)]
+    md_files = [p for p in iter_markdown_files(wiki_root) if is_safe_path(p, wiki_root)]
     signals["md_count"] = len(md_files)
     signals["wiki_root"] = str(wiki_root)
 
@@ -439,7 +481,7 @@ def build_name_to_stem_map(wiki_root: Path) -> dict[str, str]:
     full_path_candidates: dict[str, set[str]] = {}
     basename_candidates: dict[str, set[str]] = {}
 
-    for md_file in sorted(wiki_root.rglob("*.md"), key=lambda path: path.as_posix()):
+    for md_file in sorted(iter_markdown_files(wiki_root), key=lambda path: path.as_posix()):
         if not is_safe_path(md_file, wiki_root):
             continue
         rel = md_file.relative_to(wiki_root)
@@ -544,20 +586,14 @@ def parse_wiki(root: Path) -> dict:
     # Register/resolve such targets both as written and prefix-stripped.
     root_prefix = wiki_root.name.lower() if wiki_root != root else None
 
-    # Build category lookup: wikilink target → category name
-    category_lookup: dict[str, str] = {}
-    for cat in categories:
-        for article_target in cat["articles"]:
-            t = article_target.lower()
-            category_lookup[t] = cat["name"]
-            if root_prefix and t.startswith(root_prefix + "/"):
-                category_lookup[t[len(root_prefix) + 1:]] = cat["name"]
+    # Resolve full paths first; ambiguous basenames are deliberately ignored.
+    category_path_lookup, category_basename_lookup = build_category_lookup(categories, wiki_root, root_prefix)
 
     # --- Pre-compute article IDs (for edge resolution validation) ---
     # Only skip infra files at the wiki root level, not in subdirectories
     # (e.g., wiki/index.md is infra, but wiki/concepts/index.md is content)
     article_ids: set[str] = set()
-    for md_file in sorted(wiki_root.rglob("*.md")):
+    for md_file in sorted(iter_markdown_files(wiki_root)):
         if not is_safe_path(md_file, wiki_root):
             continue
         rel = md_file.relative_to(wiki_root)
@@ -573,7 +609,7 @@ def parse_wiki(root: Path) -> dict:
     warnings = []
     stats = {"articles": 0, "sources": 0, "topics": 0, "wikilinks": 0, "unresolved": 0}
 
-    for md_file in sorted(wiki_root.rglob("*.md")):
+    for md_file in sorted(iter_markdown_files(wiki_root)):
         if not is_safe_path(md_file, wiki_root):
             continue
         rel = md_file.relative_to(wiki_root)
@@ -594,16 +630,12 @@ def parse_wiki(root: Path) -> dict:
         line_count = text.count("\n") + 1
         word_count = len(text.split())
 
-        # Derive category from index.md lookup
-        category = category_lookup.get(basename.lower(), "")
-        if not category:
-            # Try stem match
-            category = category_lookup.get(stem.lower(), "")
+        category_names = resolve_article_categories(stem, basename, category_path_lookup, category_basename_lookup)
+        category = category_names[0] if len(category_names) == 1 else ""
 
         # Derive tags (deduplicated)
         tag_set: set[str] = set()
-        if category:
-            tag_set.add(category.lower())
+        tag_set.update(name.lower() for name in category_names)
         if rel.parent != Path("."):
             tag_set.add(rel.parent.as_posix())
         fm_tags = frontmatter.get("tags", "")
@@ -632,6 +664,7 @@ def parse_wiki(root: Path) -> dict:
             "knowledgeMeta": {
                 "wikilinks": [wl["target"] for wl in wikilinks],
                 **({"category": category} if category else {}),
+                **({"categories": category_names} if category_names else {}),
                 "content": text[:3000],  # First 3000 chars for LLM analysis
             },
         })

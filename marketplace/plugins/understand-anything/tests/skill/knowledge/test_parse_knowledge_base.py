@@ -471,3 +471,48 @@ class TestClaimIdentity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCaseInsensitiveMarkdownEnumeration(unittest.TestCase):
+    def test_uppercase_markdown_extensions_are_enumerated(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="ua-pkb-ext-") as directory:
+            root = Path(directory)
+            if not _fs_is_case_sensitive(root):
+                self.skipTest("filesystem is case-insensitive; uppercase extensions cannot be distinguished")
+            wiki = root / "wiki"
+            wiki.mkdir()
+            for name in ("Index.MD", "Log.MD", "Article.MD"):
+                (wiki / name).write_text(f"# {name}", encoding="utf-8")
+            self.assertEqual([p.name for p in pkb.iter_markdown_files(wiki)], ["Article.MD", "Index.MD", "Log.MD"])
+            self.assertEqual(pkb.detect_format(root)["md_count"], 3)
+
+
+class TestCategoryResolution(unittest.TestCase):
+    def test_full_paths_win_and_ambiguous_basenames_are_not_guessed(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="ua-category-") as directory:
+            wiki = Path(directory)
+            (wiki / "decisions").mkdir()
+            (wiki / "guides").mkdir()
+            (wiki / "decisions" / "index.md").write_text("# Decisions", encoding="utf-8")
+            (wiki / "guides" / "index.md").write_text("# Guides", encoding="utf-8")
+            categories = [{"name": "Decisions", "articles": ["decisions/index"]}, {"name": "Guides", "articles": ["guides/index"]}, {"name": "Ambiguous", "articles": ["index"]}]
+            path_lookup, basename_lookup = pkb.build_category_lookup(categories, wiki)
+            self.assertEqual(pkb.resolve_article_categories("decisions/index", "index", path_lookup, basename_lookup), ["Decisions"])
+            self.assertEqual(pkb.resolve_article_categories("guides/index", "index", path_lookup, basename_lookup), ["Guides"])
+            self.assertEqual(basename_lookup, {})
+
+
+class TestOrphanArticleResolution(unittest.TestCase):
+    def test_duplicate_basenames_are_not_overwritten(self) -> None:
+        nodes = {"article:decisions/index": {"type": "article"}, "article:guides/index": {"type": "article"}}
+        self.assertEqual(mkg.build_unambiguous_article_lookup(nodes), {})
+
+    def test_substring_matches_do_not_assign_unrelated_orphans(self) -> None:
+        nodes = {"article:api": {"type": "article", "name": "API guide", "knowledgeMeta": {"content": "HTTP"}}, "entity:rapid": {"type": "entity", "name": "Rapid"}}
+        lookup = mkg.build_unambiguous_article_lookup(nodes)
+        self.assertIsNone(mkg.match_orphan_article("rapid", nodes["entity:rapid"], nodes, lookup))
+
+    def test_unique_delimiter_bounded_suffix_can_resolve(self) -> None:
+        nodes = {"article:guides/segment-brain": {"type": "article", "name": "Brain segment"}, "entity:brain": {"type": "entity", "name": "Brain"}}
+        lookup = mkg.build_unambiguous_article_lookup(nodes)
+        self.assertEqual(mkg.match_orphan_article("brain", nodes["entity:brain"], nodes, lookup), "article:guides/segment-brain")
