@@ -326,7 +326,7 @@ export class KotlinExtractor implements LanguageExtractor {
 
     const body = findChild(declNode, "class_body");
     if (body) {
-      collectClassBody(body, methods, properties, functions, exports);
+      collectClassBody(body, methods, properties, functions, exports, isExported(declNode));
     }
 
     classes.push({
