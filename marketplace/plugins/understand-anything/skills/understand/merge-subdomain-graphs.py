@@ -170,7 +170,10 @@ def merge_graphs(graphs: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str
     # ── Layers: merge by id, union nodeIds ────────────────────────────
     layers_by_id: dict[str, dict] = {}
     for g in valid_graphs:
-        for layer in g.get("layers", []):
+        layers = g.get("layers", [])
+        if not isinstance(layers, list):
+            continue
+        for layer in layers:
             if not isinstance(layer, dict):
                 continue
             lid = layer.get("id", "")
@@ -193,8 +196,13 @@ def merge_graphs(graphs: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str
     # ── Tour: concatenate, merge steps with same title ─────────────────
     all_tour_steps: list[dict] = []
     title_to_step: dict[str, dict] = {}
-    for g in graphs:
-        for step in g.get("tour", []):
+    for g in valid_graphs:
+        tour_steps = g.get("tour", [])
+        if not isinstance(tour_steps, list):
+            continue
+        for step in tour_steps:
+            if not isinstance(step, dict):
+                continue
             title = step.get("title", "")
             if title in title_to_step:
                 # Merge nodeIds from duplicate-titled steps (e.g. both
@@ -229,8 +237,10 @@ def merge_graphs(graphs: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str
     latest_hash = ""
     project_name = ""
 
-    for g in graphs:
+    for g in valid_graphs:
         proj = g.get("project", {})
+        if not isinstance(proj, dict):
+            continue
         project_name = proj.get("name", "") or project_name
         for lang in proj.get("languages", []):
             if lang not in languages:
