@@ -20,7 +20,18 @@ function StepNode({ data }: NodeProps<StepFlowNode>) {
 
   return (
     <div
-      className={`rounded-lg border px-3 py-2.5 min-w-[180px] max-w-[240px] cursor-pointer transition-all ${
+      role="button"
+      tabIndex={0}
+      aria-label={data.label}
+      aria-keyshortcuts="Enter Space"
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectNode(data.stepId);
+        }
+      }}
+      className={`rounded-lg border px-3 py-2.5 min-w-[180px] max-w-[240px] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         isSelected
           ? "border-accent bg-accent/10"
           : "border-border-subtle bg-elevated hover:border-accent/40"

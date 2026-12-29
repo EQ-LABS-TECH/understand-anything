@@ -22,7 +22,18 @@ function PortalNode({
 
   return (
     <div
-      className="relative rounded-lg bg-elevated/60 overflow-hidden cursor-pointer transition-all duration-200 hover:bg-elevated/80"
+      role="button"
+      tabIndex={0}
+      aria-label={`${data.targetLayerName}, ${t.nodeLabels.clickToExplore}`}
+      aria-keyshortcuts="Enter Space"
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          data.onNavigate(data.targetLayerId);
+        }
+      }}
+      className="relative rounded-lg bg-elevated/60 overflow-hidden cursor-pointer transition-all duration-200 hover:bg-elevated/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       style={{
         width: 220,
         border: `2px dashed ${color.border}`,

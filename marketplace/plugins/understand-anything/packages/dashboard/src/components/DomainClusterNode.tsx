@@ -24,7 +24,18 @@ function DomainClusterNode({ data }: NodeProps<DomainClusterFlowNode>) {
 
   return (
     <div
-      className={`rounded-xl border-2 px-5 py-4 min-w-[280px] max-w-[360px] cursor-pointer transition-all ${
+      role="group"
+      tabIndex={0}
+      aria-label={data.label}
+      aria-keyshortcuts="Enter Space"
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectNode(data.domainId);
+        }
+      }}
+      className={`rounded-xl border-2 px-5 py-4 min-w-[280px] max-w-[360px] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         isSelected
           ? "border-accent bg-accent/10 shadow-lg shadow-accent/10"
           : "border-accent/40 bg-surface hover:border-accent/70"
@@ -58,8 +69,21 @@ function DomainClusterNode({ data }: NodeProps<DomainClusterFlowNode>) {
         </div>
       )}
 
-      <div className="text-[10px] text-text-muted">
-        {data.flowCount} {data.flowCount === 1 ? t.nodeLabels.flow : t.nodeLabels.flows}
+      <div className="flex items-center justify-between gap-2 text-[10px] text-text-muted">
+        <span>
+          {data.flowCount} {data.flowCount === 1 ? t.nodeLabels.flow : t.nodeLabels.flows}
+        </span>
+        <button
+          type="button"
+          aria-label={`${t.nodeLabels.clickToExplore}: ${data.label}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            navigateToDomain(data.domainId);
+          }}
+          className="rounded px-2 py-1 text-accent hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          {t.nodeLabels.clickToExplore} →
+        </button>
       </div>
     </div>
   );

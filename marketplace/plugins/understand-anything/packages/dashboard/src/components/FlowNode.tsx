@@ -23,7 +23,18 @@ function FlowNode({ data }: NodeProps<FlowFlowNode>) {
 
   return (
     <div
-      className={`rounded-lg border px-4 py-3 min-w-[240px] max-w-[320px] cursor-pointer transition-all ${
+      role="button"
+      tabIndex={0}
+      aria-label={data.label}
+      aria-keyshortcuts="Enter Space"
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectNode(data.flowId);
+        }
+      }}
+      className={`rounded-lg border px-4 py-3 min-w-[240px] max-w-[320px] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         isSelected
           ? "border-accent bg-accent/10"
           : "border-border-medium bg-surface hover:border-accent/50"

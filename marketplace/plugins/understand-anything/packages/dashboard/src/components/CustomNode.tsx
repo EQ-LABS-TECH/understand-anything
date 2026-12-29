@@ -112,7 +112,18 @@ function CustomNodeComponent({
 
   return (
     <div
-      className={`relative rounded-lg border ${extraClass} min-w-[180px] max-w-[220px] overflow-hidden transition-[box-shadow,outline,opacity,filter,background-color,border-color] duration-200 cursor-pointer shadow-lg`}
+      role="button"
+      tabIndex={0}
+      aria-label={name}
+      aria-keyshortcuts="Enter Space"
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          data.onNodeClick?.(id);
+        }
+      }}
+      className={`relative rounded-lg border ${extraClass} min-w-[180px] max-w-[220px] overflow-hidden transition-[box-shadow,outline,opacity,filter,background-color,border-color] duration-200 cursor-pointer shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
       style={{
         backgroundColor: data.isSelected
           ? "color-mix(in srgb, var(--color-accent) 12%, var(--color-elevated))"

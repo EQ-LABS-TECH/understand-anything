@@ -30,7 +30,9 @@ export default function PersonaSelector() {
       {personas.map((p) => (
         <button
           key={p.id}
+          type="button"
           onClick={() => setPersona(p.id)}
+          aria-pressed={persona === p.id}
           title={p.description}
           className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${
             persona === p.id

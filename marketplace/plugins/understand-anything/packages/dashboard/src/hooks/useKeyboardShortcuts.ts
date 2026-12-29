@@ -19,12 +19,30 @@ export function useKeyboardShortcuts(
     if (!enabled) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      // Prevent shortcuts from firing when typing in input fields
-      const target = event.target as HTMLElement;
-      const tagName = target.tagName.toLowerCase();
-      if (tagName === 'input' || tagName === 'textarea' || target.isContentEditable) {
-        if (event.key !== 'Escape') return;
-      }
+      // Global shortcuts must not hijack keys from focused controls or custom graph nodes.
+      const target = event.target;
+      const interactiveSelector = [
+        "input",
+        "textarea",
+        "select",
+        "button",
+        "a[href]",
+        '[contenteditable="true"]',
+        '[role="button"]',
+        '[role="link"]',
+        '[role="combobox"]',
+        '[role="menuitem"]',
+        '[role="option"]',
+        '[role="tab"]',
+        '[role="checkbox"]',
+        '[role="radio"]',
+        '[role="switch"]',
+        '[role="slider"]',
+        '[role="spinbutton"]',
+        '[role="treeitem"]',
+        '[tabindex]:not([tabindex="-1"])',
+      ].join(",");
+      if (target instanceof Element && target.closest(interactiveSelector)) return;
 
       for (const shortcut of shortcuts) {
         const keyMatches = event.key.toLowerCase() === shortcut.key.toLowerCase();

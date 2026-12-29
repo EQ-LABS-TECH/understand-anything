@@ -34,7 +34,18 @@ function LayerClusterNode({
 
   return (
     <div
-      className="relative rounded-xl bg-elevated border border-border-subtle overflow-hidden cursor-pointer transition-all duration-200 hover:border-accent/40 hover:shadow-lg group"
+      role="button"
+      tabIndex={0}
+      aria-label={`${t.nodeLabels.layer}: ${data.layerName}`}
+      aria-keyshortcuts="Enter Space"
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          data.onDrillIn(data.layerId);
+        }
+      }}
+      className="relative rounded-xl bg-elevated border border-border-subtle overflow-hidden cursor-pointer transition-all duration-200 hover:border-accent/40 hover:shadow-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       style={{
         width: LAYER_CLUSTER_WIDTH,
         height: LAYER_CLUSTER_HEIGHT,

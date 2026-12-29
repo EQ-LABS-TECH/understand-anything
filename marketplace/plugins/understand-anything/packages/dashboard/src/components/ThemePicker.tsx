@@ -7,6 +7,7 @@ export function ThemePicker() {
   const { config, preset, setPreset, setAccent, setHeadingFont } = useTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const { t } = useI18n();
 
   // Close on outside click
@@ -21,16 +22,6 @@ export function ThemePicker() {
     return () => document.removeEventListener("mousedown", handleClick);
   }, [open]);
 
-  // Close on Escape
-  useEffect(() => {
-    if (!open) return;
-    function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [open]);
-
   const handlePreset = useCallback(
     (id: string) => {
       setPreset(id as Parameters<typeof setPreset>[0]);
@@ -39,9 +30,25 @@ export function ThemePicker() {
   );
 
   return (
-    <div ref={ref} className="relative">
+    <div
+      ref={ref}
+      className="relative"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(false);
+          triggerRef.current?.focus();
+        }
+      }}
+    >
       <button
+        ref={triggerRef}
+        type="button"
         onClick={() => setOpen((v) => !v)}
+        aria-label={t.themePicker.changeTheme}
+        aria-expanded={open}
+        aria-controls="theme-picker-panel"
         className="flex items-center gap-1.5 px-2 py-1 rounded text-xs text-text-secondary hover:text-text-primary transition-colors"
         title={t.themePicker.changeTheme}
       >
@@ -65,7 +72,12 @@ export function ThemePicker() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-64 rounded-lg glass-heavy shadow-xl z-50 p-3 space-y-3">
+        <div
+          id="theme-picker-panel"
+          role="group"
+          aria-label={t.themePicker.changeTheme}
+          className="absolute right-0 top-full mt-2 w-64 rounded-lg glass-heavy shadow-xl z-50 p-3 space-y-3"
+        >
           {/* Presets */}
           <div>
             <div className="text-[10px] font-semibold text-text-muted uppercase tracking-wider mb-2">
