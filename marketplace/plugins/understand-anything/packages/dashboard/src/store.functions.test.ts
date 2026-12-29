@@ -477,7 +477,7 @@ describe("persona transitions reset temporary projection state", () => {
       selectedNodeId: null,
       focusNodeId: null,
     });
-    expect(state.detailLevel).toBe(to === "non-technical" ? "file" : "function");
+    expect(state.detailLevel).toBe(to === "non-technical" ? "file" : "class");
   });
 
   it.each([

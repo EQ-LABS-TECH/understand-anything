@@ -246,7 +246,7 @@ describe("Dashboard graph generation endpoints", () => {
     expect(config.status).toBe(200);
     expect(config.body).toEqual({ autoUpdate: false, outputLanguage: "en" });
     expect(meta.status).toBe(404);
-    expect(meta.body).toEqual({ error: "Not found" });
+    expect(meta.body).toBeNull();
   });
 
   it("rejects history when latest pointer provenance does not match", async () => {

@@ -594,6 +594,7 @@ describe("store layer navigation container cache resets", () => {
 
   it("restores the structural view context after returning from a domain", () => {
     const store = useDashboardStore.getState();
+    store.setPersona("experienced");
     store.setGraph(graph());
     store.navigateToNodeInLayer("a1");
     store.setDetailLevel("class");
