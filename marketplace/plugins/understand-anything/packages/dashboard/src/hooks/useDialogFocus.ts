@@ -24,6 +24,8 @@ export function useDialogFocus<T extends HTMLElement>(
   returnFocus = true,
 ) {
   const dialogRef = useRef<T>(null);
+  const returnFocusRef = useRef(returnFocus);
+  returnFocusRef.current = returnFocus;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -87,7 +89,7 @@ export function useDialogFocus<T extends HTMLElement>(
       document.removeEventListener("keydown", handleKeyDown, true);
       document.removeEventListener("focusin", handleFocusIn, true);
 
-      if (!returnFocus || !previousActive?.isConnected) return;
+      if (!returnFocusRef.current || !previousActive?.isConnected) return;
       const fallback = previousActive.closest("[inert]")
         ? document.querySelector<HTMLElement>("[data-dialog-return-focus]")
         : null;
