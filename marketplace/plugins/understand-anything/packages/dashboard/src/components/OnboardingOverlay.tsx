@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../contexts/I18nContext";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 
 /**
  * First-visit onboarding overlay (controlled).
@@ -22,6 +23,7 @@ export default function OnboardingOverlay({ onDismiss }: Props) {
   const { t } = useI18n();
   const STEPS = t.onboarding.steps;
   const [stepIdx, setStepIdx] = useState(0);
+  const dialogRef = useDialogFocus<HTMLDivElement>(true);
 
   // Capture-phase Escape handler — runs before the global keydown chain so we
   // can stopPropagation() and prevent it from also firing.
@@ -52,6 +54,8 @@ export default function OnboardingOverlay({ onDismiss }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={TITLE_ID}
+        ref={dialogRef}
+        tabIndex={-1}
         style={cardStyle}
       >
         <div style={tagStyle}>

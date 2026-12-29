@@ -1,6 +1,7 @@
 import type { KeyboardShortcut } from "../hooks/useKeyboardShortcuts";
 import { formatShortcutKey } from "../hooks/useKeyboardShortcuts";
 import { useI18n } from "../contexts/I18nContext";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 
 interface KeyboardShortcutsHelpProps {
   shortcuts: KeyboardShortcut[];
@@ -12,6 +13,7 @@ export default function KeyboardShortcutsHelp({
   onClose,
 }: KeyboardShortcutsHelpProps) {
   const { t } = useI18n();
+  const dialogRef = useDialogFocus<HTMLDivElement>(true);
 
   // Group shortcuts by category
   const groupedShortcuts = shortcuts.reduce((acc, shortcut) => {
@@ -36,13 +38,24 @@ export default function KeyboardShortcutsHelp({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="keyboard-shortcuts-title"
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            onClose();
+          }
+        }}
         className="glass rounded-lg shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-auto m-4"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="sticky top-0 glass-heavy border-b border-border-subtle px-6 py-4 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-heading text-text-primary">
+            <h2 id="keyboard-shortcuts-title" className="text-xl font-heading text-text-primary">
               {t.keyboardShortcuts.title}
             </h2>
             <p className="text-xs text-text-muted mt-1">
@@ -50,7 +63,9 @@ export default function KeyboardShortcutsHelp({
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close keyboard shortcuts"
             className="text-text-muted hover:text-text-primary transition-colors"
           >
             <svg

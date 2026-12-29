@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 import PersonaSelector from "./PersonaSelector";
@@ -13,6 +14,7 @@ interface Props {
   onClose: () => void;
   onTogglePathFinder: () => void;
   onShowKeyboardHelp: () => void;
+  returnFocus?: boolean;
 }
 
 interface NodeTypeFilterDef {
@@ -36,6 +38,7 @@ export default function MobileDrawer({
   onClose,
   onTogglePathFinder,
   onShowKeyboardHelp,
+  returnFocus = true,
 }: Props) {
   const graph = useDashboardStore((s) => s.graph);
   const isKnowledgeGraph = useDashboardStore((s) => s.isKnowledgeGraph);
@@ -45,6 +48,7 @@ export default function MobileDrawer({
   const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
   const toggleNodeTypeFilter = useDashboardStore((s) => s.toggleNodeTypeFilter);
   const { t } = useI18n();
+  const dialogRef = useDialogFocus<HTMLElement>(open, returnFocus);
 
   const structuralFilters: NodeTypeFilterDef[] = [
     { key: "code", label: t.nodeTypeLabels.code, color: "var(--color-node-file)" },
@@ -59,15 +63,6 @@ export default function MobileDrawer({
   const knowledgeFilters: NodeTypeFilterDef[] = [
     { key: "knowledge", label: t.nodeTypeLabels.all, color: "var(--color-node-article)" },
   ];
-
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [open, onClose]);
 
   // Lock body scroll while open so the page behind doesn't drift
   useEffect(() => {
@@ -86,6 +81,7 @@ export default function MobileDrawer({
     <div
       className={`fixed inset-0 z-40 ${open ? "pointer-events-auto" : "pointer-events-none"}`}
       aria-hidden={!open}
+      inert={!open}
     >
       {/* Backdrop */}
       <button
@@ -102,8 +98,17 @@ export default function MobileDrawer({
         className={`absolute left-0 top-0 bottom-0 w-[86%] max-w-[360px] bg-surface border-r border-border-subtle flex flex-col transition-transform duration-300 ease-out ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
+        ref={dialogRef}
         role="dialog"
-        aria-label="Settings"
+        aria-modal={open}
+        aria-labelledby="mobile-drawer-title"
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            onClose();
+          }
+        }}
       >
         {/* Drawer header */}
         <header className="flex items-center justify-between px-5 py-4 border-b border-border-subtle shrink-0">
@@ -111,7 +116,7 @@ export default function MobileDrawer({
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
               {t.drawer.controls}
             </span>
-            <h2 className="font-heading text-lg text-text-primary mt-0.5 leading-none">
+            <h2 id="mobile-drawer-title" className="font-heading text-lg text-text-primary mt-0.5 leading-none">
               {graph?.project.name ?? t.drawer.dashboard}
             </h2>
           </div>

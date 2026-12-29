@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDashboardStore } from "../store";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 
 interface PathFinderModalProps {
   isOpen: boolean;
@@ -13,7 +14,7 @@ export default function PathFinderModal({ isOpen, onClose }: PathFinderModalProp
   const [toNodeId, setToNodeId] = useState("");
   const [path, setPath] = useState<string[] | null>(null);
   const [searching, setSearching] = useState(false);
-  const modalRef = useRef<HTMLDivElement>(null);
+  const modalRef = useDialogFocus<HTMLDivElement>(isOpen);
   const searchGeneration = useRef(0);
 
   useEffect(() => () => {
@@ -32,20 +33,6 @@ export default function PathFinderModal({ isOpen, onClose }: PathFinderModalProp
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen, onClose]);
-
-  // Close on Escape
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
   }, [isOpen, onClose]);
 
   if (!isOpen || !graph) return null;
@@ -140,6 +127,16 @@ export default function PathFinderModal({ isOpen, onClose }: PathFinderModalProp
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-root/80 backdrop-blur-sm">
       <div
         ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="path-finder-title"
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            onClose();
+          }
+        }}
         className="glass-heavy rounded-xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden animate-fade-slide-in"
       >
         {/* Header */}
@@ -153,10 +150,12 @@ export default function PathFinderModal({ isOpen, onClose }: PathFinderModalProp
                 d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
               />
             </svg>
-            <h2 className="font-heading text-xl text-text-primary">Dependency Path Finder</h2>
+            <h2 id="path-finder-title" className="font-heading text-xl text-text-primary">Dependency Path Finder</h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close Path Finder"
             className="text-text-muted hover:text-text-primary transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

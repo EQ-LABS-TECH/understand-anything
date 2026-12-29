@@ -429,7 +429,7 @@ export default function CodeViewer({
             </span>
             <span className="text-[10px] text-text-muted">{lineInfo}</span>
           </div>
-          <div className="text-sm font-heading text-text-primary truncate" title={node.name}>
+          <div id="code-viewer-title" className="text-sm font-heading text-text-primary truncate" title={node.name}>
             {node.name}
           </div>
           {node.filePath && (
