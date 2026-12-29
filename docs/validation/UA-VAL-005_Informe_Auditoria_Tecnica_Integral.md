@@ -12129,7 +12129,7 @@ Se registra la ejecución local comunicada el 2026-12-28 desde Windows, con pnpm
 - **Plugin:** 32 archivos aprobados y 2 omitidos; **705 aprobadas y 13 omitidas**, 0 fallidas.
 - **Total:** **2.262 aprobadas, 21 omitidas y 0 fallidas**. Las omisiones se conservan separadas y no se cuentan como aprobaciones.
 - **Build:** Vite emitió advertencias no bloqueantes sobre `__dirname` y un import sin extensión con `configLoader: 'native'`, chunks mayores a 500 kB y la directiva de módulo `use no memo` de React Compiler. El build terminó correctamente.
-- **Markdownlint:** se intentó ejecutar `pnpm lint:md` desde el workspace del plugin y pnpm informó que ese script no existe allí. La inspección del manifiesto confirma que `lint:md` está declarado en el `package.json` de la raíz del repositorio. La validación Markdown queda pendiente de ejecutar desde la raíz; este resultado no altera el código de salida 0 de `validate`.
+- **Markdownlint (evidencia posterior):** el intento desde el workspace del plugin no encontró el script porque está declarado en el `package.json` raíz. Posteriormente, el usuario ejecutó `pnpm lint:md` desde la raíz: 118/118 archivos validados, 0 incidencias y 0 pendientes. La validación Markdown queda aprobada; el intento inicial desde el subdirectorio no representa el resultado final.
 - **CI y QA:** no ejecutados; se mantienen reservados para los cierres globales.
 
 **Resultado por hallazgo:** #21 y #22 cumplen los criterios de desarrollo y quedan registrados como `[CORREGIDO]`. La regresión E2E del Viewer cierra la cobertura que faltaba para comprobar que la desconexión HTTP termina el proceso Git, no sólo que el cliente recibe un aborto. No se declara CI ni QA independiente.
@@ -12226,7 +12226,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 **Validación local disponible:** el usuario comunicó `node scripts/validate.mjs` con código de salida 0, 2.263 pruebas aprobadas, 21 omitidas y 0 fallidas. Esa ejecución precede a los cambios de #26–31 y #91–95 y no ejecuta las suites Python; sólo se atribuye como evidencia para las suites incluidas en aquella ejecución, en particular #418–420.
 
-**Validación pendiente:** ejecutar las suites Python incorporadas/ampliadas y las suites Vitest de Dashboard después de sincronizar esta rama; ejecutar el lint Markdown mediante `pnpm lint:md` desde la raíz del repositorio. No se declara corregido ningún hallazgo de los bloques #26–31 y #91–95 hasta obtener esa evidencia.
+**Validación pendiente:** ejecutar las suites Python incorporadas/ampliadas y las suites Vitest de Dashboard después de sincronizar esta rama. El lint Markdown ya está aprobado: `pnpm lint:md`, ejecutado desde la raíz, validó 118/118 archivos, con 0 incidencias y 0 pendientes. No se declara corregido ningún hallazgo de los bloques #26–31 y #91–95 hasta obtener la evidencia funcional pendiente.
 
 **Relación con A.3:** las filas existentes de los archivos revalidados incluyen la referencia a A.109. `tests/skill/domain/test_extract_domain_context.py` se registra como archivo añadido/revalidado posterior al snapshot, por lo que no se incorpora retroactivamente al inventario histórico de 609 rutas.
 
@@ -12246,7 +12246,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/__tests__/store-navigation.test.ts` | Regresión de dominio seleccionado, apertura de detalle y selección de flujo sin duplicar historial | #33 | Añadida; ejecución pendiente |
 | `packages/dashboard/src/components/__tests__/ExportMenu.test.ts` | Contrato de selección de instancia y ciclo de vida de la instancia de dominio | #34 | Archivo de prueba añadido; ejecución pendiente |
 
-**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama, además de `pnpm lint:md`. No se declara corregido #33 ni #34 hasta obtener esa evidencia.
+**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. No se declara corregido #33 ni #34 hasta obtener la evidencia funcional pendiente.
 
 
 **Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
@@ -12262,7 +12262,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Verifica que el combobox expone el nombre accesible | #39 | Prueba añadida; ejecución pendiente |
 | `packages/dashboard/src/components/__tests__/TokenGate.test.ts` | Verifica nombre del campo y asociación/anuncio de error | #41 | Archivo de prueba añadido; ejecución pendiente |
 
-**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama y `pnpm lint:md`. No se declara corregido #39 ni #41 hasta obtener esa evidencia.
+**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. No se declara corregido #39 ni #41 hasta obtener la evidencia funcional pendiente.
 
 
 **Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
@@ -12281,7 +12281,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/components/OnboardingOverlay.tsx` y `App.tsx` | Conserva rol/etiqueta modal; foco atrapado y fondo inerte mientras se muestra | #40 | Regresión de contrato añadida; ejecución pendiente |
 | `packages/dashboard/src/components/__tests__/DialogAccessibility.test.ts` | Contratos de foco, aislamiento del fondo, semántica modal y ciclo de vida del drawer | #35–38, #40 | Archivo de prueba añadido; ejecución pendiente |
 
-**Validación pendiente:** ejecutar las suites Vitest de Dashboard y `pnpm lint:md` después de sincronizar la rama. No se declara corregido ninguno de estos hallazgos hasta obtener la evidencia.
+**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. No se declara corregido ninguno de estos hallazgos hasta obtener la evidencia funcional.
 
 
 **Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
@@ -12299,7 +12299,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/hooks/useKeyboardShortcuts.ts` | Ignora atajos globales sobre controles y elementos con foco programático; conserva Escape para cierres intencionales | #55 | Pruebas unitarias y contrato añadidos; ejecución pendiente |
 | `packages/dashboard/src/components/__tests__/KeyboardAccessibility.test.ts` | Contratos de activación de nodos, estado del ThemePicker, estado de PersonaSelector y exclusión de atajos | #43, #51, #53, #55 | Archivo de prueba añadido; ejecución pendiente |
 
-**Validación pendiente:** ejecutar las suites Vitest de Dashboard y `pnpm lint:md` después de sincronizar la rama. La verificación manual de navegación por teclado y lector de pantalla también queda pendiente de QA. No se declara corregido ninguno de estos hallazgos todavía.
+**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. La verificación manual de navegación por teclado y lector de pantalla queda para QA. No se declara corregido ninguno de estos hallazgos todavía.
 
 
 **Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
@@ -12316,7 +12316,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 **Política de conteo:** cada arista original contribuye una vez a cada par no ordenado y distinto de capas formado por las pertenencias de sus dos extremos. Si el mismo par aparece en ambas orientaciones para esa arista, se cuenta una sola vez; aristas originales diferentes incrementan el contador por separado. Las aristas sin pertenencias en ambos extremos no contribuyen.
 
-**Validación pendiente:** ejecutar `edgeAggregation.test.ts` y la suite de Dashboard, además de `pnpm lint:md`. No se declara corregido #45 hasta obtener esa evidencia.
+**Validación pendiente:** ejecutar `edgeAggregation.test.ts` y la suite de Dashboard. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. No se declara corregido #45 hasta obtener la evidencia funcional.
 
 
 **Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
@@ -12331,7 +12331,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Regresiones para pertenencias múltiples, deduplicación por arista, acumulación, portales y colisión de pares cuyos IDs contienen separadores | #45, #58 | Cinco pruebas de agregación de capas; ejecución pendiente |
 | `packages/dashboard/src/components/GraphView.tsx` | Consumo de la agregación para aristas de overview y portales; no requiere cambio adicional | #45, #58 | Inspección directa; sin cambio adicional |
 
-**Resultado:** la implementación de `aggregateLayerEdges()` cubre las dos causas raíz: pertenencias múltiples y colisiones de claves compuestas. La regresión utiliza los pares `("a|b", "c")` y `("a", "b|c")`. La regresión de #58 verifica que ambos pares y sus portales permanezcan independientes. #45 y #58 se agrupan en UA-IMP-005 §6.66 y ambos quedan `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron Vitest ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+**Resultado:** la implementación de `aggregateLayerEdges()` cubre las dos causas raíz: pertenencias múltiples y colisiones de claves compuestas. La regresión utiliza los pares `("a|b", "c")` y `("a", "b|c")`. La regresión de #58 verifica que ambos pares y sus portales permanezcan independientes. #45 y #58 se agrupan en UA-IMP-005 §6.66 y ambos quedan `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron Vitest en este entorno. Markdownlint se ejecutó posteriormente desde la raíz y aprobó 118/118 archivos, sin incidencias. CI y QA permanecen reservados para sus cierres globales.
 
 
 **Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
@@ -12355,7 +12355,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 **Corrección del alcance de #48:** `WarningBanner` ya consumía `t.warningBanner`; no se cambió su implementación. La brecha reproducible estaba en `StalenessBanner`, que construía el contenido en inglés. La prueba de catálogos se amplía para evitar divergencias futuras entre los siete idiomas.
 
-**Validación pendiente:** ejecutar suites Vitest de Dashboard y `pnpm lint:md`. No se declara corregido ninguno de estos hallazgos hasta obtener evidencia de ejecución.
+**Validación pendiente:** ejecutar suites Vitest de Dashboard. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. No se declara corregido ninguno de estos hallazgos hasta obtener evidencia de ejecución.
 
 
 **Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
