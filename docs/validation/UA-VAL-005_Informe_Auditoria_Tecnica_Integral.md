@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.980.0
+version: 1.981.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10798,11 +10798,11 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/domain-types.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/embedding-search.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/fingerprint.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/__tests__/framework-registry.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/packages/core/src/__tests__/framework-registry.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/graph-freshness-timeout.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/graph-freshness.integration.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/ignore-filter.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/__tests__/ignore-generator.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/packages/core/src/__tests__/ignore-generator.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/language-lesson.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/language-registry.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/layer-detector.test.ts` | Inspección directa registrada | No |
@@ -10889,7 +10889,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/typescript.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/xml.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/yaml.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/languages/framework-registry.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/packages/core/src/languages/framework-registry.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/frameworks/django.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/frameworks/express.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/frameworks/fastapi.ts` | Inspección directa registrada | No |
@@ -10955,7 +10955,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/symbol-evidence.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/symbol-scopes.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/symbol-scopes.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.ts` | Cotejo de resolución/carga de gramáticas registrado (A.85); ciclo de parser en #399 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/schema.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/search.test.ts` | Inspección directa registrada | No |
@@ -10975,57 +10975,57 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/scripts/benchmark-layout.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/scripts/prepare-demo-data.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/scripts/prepare-demo-data.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/App.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/App.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/allNodeTypes.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/edgeCategories.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/freshness.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/locales.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/store-navigation.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 y A.110 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/store-navigation.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-generations.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-lessons-scope.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-staleness.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/Breadcrumb.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/CodeViewer.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/CodeViewer.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ContainerNode.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/CustomNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DiffToggle.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainClusterNode.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainGraphView.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ExportMenu.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FileExplorer.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FilterPanel.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FlowNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/CustomNode.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DiffToggle.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainClusterNode.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainGraphView.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ExportMenu.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FileExplorer.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FilterPanel.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FlowNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/GenerationHistory.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/GraphView.tsx` | Inspección directa registrada; revalidación de remediación en A.109 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/KeyboardShortcutsHelp.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/GraphView.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/KeyboardShortcutsHelp.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/KnowledgeGraphView.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerClusterNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerClusterNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerLegend.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/LearnPanel.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/LearnPanel.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileBottomNav.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileDrawer.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileLayout.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/NodeInfo.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileDrawer.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileLayout.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/NodeInfo.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/NodeTooltip.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/OnboardingOverlay.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PathFinderModal.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PersonaSelector.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PortalNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ProjectOverview.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/SearchBar.tsx` | Inspección directa registrada; revalidación de remediación en A.109 y A.111 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/StalenessBanner.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/StepNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ThemePicker.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/TokenGate.tsx` | Inspección directa registrada; revalidación de remediación en A.111 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/WarningBanner.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/OnboardingOverlay.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PathFinderModal.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PersonaSelector.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PortalNode.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ProjectOverview.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/SearchBar.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/StalenessBanner.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/StepNode.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ThemePicker.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/TokenGate.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/WarningBanner.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/DiffToggle.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 y A.111 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/StalenessBanner.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/structuralVisibleTypes.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/contexts/I18nContext.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/freshness.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/hooks/useIsMobile.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/hooks/useKeyboardShortcuts.ts` | Inspección directa registrada; revalidación de remediación en A.114 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/hooks/useKeyboardShortcuts.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/index.css` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/locales/en.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/locales/index.ts` | Inspección directa registrada | No |
@@ -11037,7 +11037,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/locales/zh.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/main.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/store.functions.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/store.ts` | Inspección directa registrada; revalidación de remediación en A.109 y A.110 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/store.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/themes/ThemeContext.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/themes/index.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/themes/presets.ts` | Inspección directa registrada | No |
@@ -11046,7 +11046,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/codeLessons.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/containers.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/domainGraphViewport.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Inspección directa registrada; revalidación de remediación en A.115 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/elk-layout.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/filters.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/force-layout-client.test.ts` | Inspección directa registrada | No |
@@ -11058,7 +11058,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/containers.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/dev-diagnostics.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/domainGraphViewport.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/edgeAggregation.ts` | Inspección directa registrada; revalidación de remediación en A.115 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/edgeAggregation.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/elk-layout.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/filter-contract.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/filter-contract.ts` | Inspección directa registrada | No |
@@ -11068,8 +11068,8 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/force-layout.worker.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graph-source.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graph-source.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graphFilters.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graphFilters.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graphFilters.test.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graphFilters.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/layerInspector.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/layerInspector.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/layerStats.ts` | Inspección directa registrada | No |
@@ -11124,7 +11124,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/viewer/package.json` | Manifiesto, runtime, binario y scripts cotejados (A.95) | No |
 | `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/plugin.json` | Cotejo de metadatos del plugin portable registrado (A.74) | No |
-| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.126); #410 no reproducible | No |
+| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.96); #410 no reproducible | No |
 | `marketplace/plugins/understand-anything/pnpm-workspace.yaml` | Workspace, allowBuilds y política de antigüedad cotejados (A.95) | No |
 | `marketplace/plugins/understand-anything/scripts/generation/audit-imports.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/audit-imports.test.mjs` | Inspección directa registrada | No |
@@ -11150,14 +11150,14 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand-diff/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand-domain/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/skills/understand-domain/extract-domain-context.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/skills/understand-domain/extract-domain-context.py` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand-explain/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand-figma/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand-figma/figma-merge.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand-figma/figma-scan.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand-knowledge/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/skills/understand-knowledge/merge-knowledge-graph.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
-| `marketplace/plugins/understand-anything/skills/understand-knowledge/parse-knowledge-base.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/skills/understand-knowledge/merge-knowledge-graph.py` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/skills/understand-knowledge/parse-knowledge-base.py` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand-onboard/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand/build-fingerprints.mjs` | Inspección directa registrada | No |
@@ -11208,30 +11208,30 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/skills/understand/locales/vi.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
 | `marketplace/plugins/understand-anything/skills/understand/locales/zh-TW.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
 | `marketplace/plugins/understand-anything/skills/understand/locales/zh.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/merge-batch-graphs.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
-| `marketplace/plugins/understand-anything/skills/understand/merge-subdomain-graphs.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/skills/understand/merge-batch-graphs.py` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/skills/understand/merge-subdomain-graphs.py` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/normalize-tour.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand/prepare-incremental.mjs` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/skills/understand/prepare-incremental.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/prepare-symbol-retry.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/prune-code-lessons.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/scan-project.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/validate-incremental-symbols.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/context-builder.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/diff-analyzer.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/src/__tests__/explain-builder.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/src/__tests__/explain-builder.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/extract-structure.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/merge-recover-imports.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/onboard-builder.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/worktree-redirect.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/context-builder.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/diff-analyzer.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/src/explain-builder.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/src/explain-builder.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/index.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/onboard-builder.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/understand-chat.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/hooks/post-tool-use-auto-update.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/hooks/session-start-stale-check.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/tests/skill/knowledge/test_parse_knowledge_base.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/tests/skill/knowledge/test_parse_knowledge_base.py` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/fixtures/scan-result-3-cliques.json` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/fixtures/scan-result-large-community.json` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/fixtures/scan-result-merge-respects-non-mergeable.json` | Inspección directa registrada | No |
@@ -11243,8 +11243,8 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_extract_structure_outcomes.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_incremental_skill_contract.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_incremental_symbols.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/tests/skill/understand/test_merge_batch_graphs.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
-| `marketplace/plugins/understand-anything/tests/skill/understand/test_merge_subdomain_graphs.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/tests/skill/understand/test_merge_batch_graphs.py` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/tests/skill/understand/test_merge_subdomain_graphs.py` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_normalize_tour.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_prepare_incremental.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_prune_code_lessons.test.mjs` | Inspección directa registrada | No |
@@ -11255,7 +11255,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/tsconfig.json` | Configuración TypeScript cotejada (A.95) | No |
 | `marketplace/plugins/understand-anything/vitest.config.ts` | Alcance de suite del plugin cotejado con scripts recursivos (A.95) | No |
 | `package.json` | Manifiesto raíz, packageManager, runtime y scripts cotejados (A.95) | No |
-| `pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.126); #410 no reproducible | No |
+| `pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.96); #410 no reproducible | No |
 | `pnpm-workspace.yaml` | Workspace, allowBuilds y política de antigüedad cotejados (A.95) | No |
 | `scripts/benchmark-large-repo.mjs` | Inspección directa registrada | No |
 | `scripts/compare-knowledge-graphs.mjs` | Inspección directa registrada | No |
@@ -11952,585 +11952,23 @@ La revisión conjunta de las diez Skills, doce agentes, seis páginas de documen
 Esta síntesis conserva las conclusiones que afectan la interpretación de los contratos de instalación, calidad y validación. La matriz A.3 mantiene la cobertura por ruta; este anexo no registra una secuencia de archivos revisados ni presume ejecución de los comandos.
 
 - **Entorno y workspaces:** los manifiestos raíz y del plugin declaran `pnpm@12.30.1`, Node.js `>=26` y scripts separados para sus respectivos ámbitos. Los archivos de workspace conservan `minimumReleaseAge: 1440`, exclusiones y políticas de instalación. La separación entre ambos workspaces descrita en CONTRIBUTING.md coincide con sus manifiestos; la declaración no demuestra que una instalación real resuelva correctamente todas las dependencias.
-- **Integridad de lockfiles:** ambos lockfiles conservan el formato v9 y la referencia de pnpm. El diagnóstico de importers ausentes (#410) se descarta: la revisión inicial leyó solo el documento de arranque y A.126 confirma los importers del documento de proyecto, las instalaciones congeladas y los hashes sin cambios.
+- **Integridad de lockfiles:** ambos lockfiles conservan el formato v9 y la referencia de pnpm. El diagnóstico de importers ausentes (#410) se descarta: la revisión inicial leyó solo el documento de arranque y A.96 confirma los importers del documento de proyecto, las instalaciones congeladas y los hashes sin cambios.
 - **Alcance de calidad:** ESLint y markdownlint declaran reglas y exclusiones concretas; el script de lint Markdown enumera archivos versionados y divide la invocación en lotes. La cobertura de ESLint sobre el workspace distribuible sigue trazada en #436 y la resolución de pnpm en Windows en #139. La presencia de configuración no acredita que CI ejecute todas las superficies previstas.
 - **Fronteras de las suites:** la configuración Vitest raíz limita su alcance a benchmarks e infraestructura; no equivale a ejecutar las suites del plugin. El script de pruebas del plugin incorpora recursión hacia paquetes, mientras Core y Dashboard tienen configuraciones propias. Las pruebas de preparación de datos del Dashboard usan el runner nativo de Node y no forman parte del patrón Vitest del paquete. Los defectos conocidos de ese preparador permanecen en #101 y #438; la dependencia de Python 3 en la suite de infraestructura y su omisión en los requisitos documentados permanecen en #404.
 - **Build y despliegue:** las configuraciones Vite distinguen el servidor de desarrollo del modo demo, y Astro declara los valores de sitio/base para GitHub Pages. Son contratos de configuración; no prueban builds correctos, artefactos completos ni despliegues funcionales.
-- **Resultado y límite:** no se identifica un defecto independiente adicional. Las discrepancias ya tienen trazabilidad en #101, #139, #404, #436 y #438. La conclusión histórica de #410 queda supersedida por el cotejo multi-documento y las instalaciones congeladas registrados en A.126. Esta síntesis no acredita CI ni QA independiente.
+- **Resultado y límite:** no se identifica un defecto independiente adicional. Las discrepancias ya tienen trazabilidad en #101, #139, #404, #436 y #438. La conclusión histórica de #410 queda supersedida por el cotejo multi-documento y las instalaciones congeladas registrados en A.96. Esta síntesis no acredita CI ni QA independiente.
 
 
-#### A.96. Validación local de workflows y procedencia de generaciones (#7, #10, #443 y #444)
+#### A.96. Evidencia técnica consolidada de remediaciones y revalidación
 
-Se ejecutaron las suites de regresión asociadas al bloque UA-REM-007-010-443-444 en el checkout sincronizado con el commit `1681e56aff09ba2d2ada5f2add16ba191dffc373`. Las ejecuciones se realizaron desde los ámbitos Vitest correspondientes; la configuración raíz del monorepo no incluye las suites del plugin ni las de Core.
+La evidencia de validación de remediaciones se resume aquí por resultado vigente. Los detalles operativos, comandos, estados por hallazgo y seguimiento de QA se mantienen en UA-IMP-005; no se conserva una secuencia de intentos ni un diario de commits en este informe.
 
-- **Payload de protección de ramas:** `tests/skill/understand/branch-protection-payload.test.mjs`, 2/2 aprobadas. Se valida la preservación de usuarios, equipos y aplicaciones en las restricciones del payload.
-- **Pipeline de generación:** `scripts/generation/generation-pipeline.test.mjs`, 2/2 aprobadas con límite de 20 segundos. Se cubrieron la generación/validación estructural de un repositorio arbitrario y la publicación con identidad canónica de GitHub y procedencia incremental. La primera ejecución con el límite predeterminado de 5 segundos agotó el timeout; la repetición ampliada pasó, por lo que el resultado inicial se clasifica como timeout de prueba, no como fallo funcional reproducido.
-- **Core: generaciones:** `generations.test.ts`, 22 tests contabilizados: 20 aprobados y 2 omitidos.
-- **Core: generaciones remotas:** `remote.test.ts`, 16/16 aprobadas.
-- **Resultado agregado:** 40 aprobadas, 2 omitidas y 0 fallidas. Las dos omisiones de Core permanecen explícitamente como omitidas; no se consideran aprobadas.
-- **Ejecución CI:** la consulta de GitHub Actions para el evento `push` del commit inspeccionado no devolvió ejecuciones. No se atribuye validación CI a este bloque.
-- **Protección efectiva:** la API de rulesets devolvió una lista vacía. Las consultas de protección clásica de ramas no fueron autorizadas por la integración (HTTP 403, `Resource not accessible by integration`). Esto no demuestra ausencia de protección: su configuración efectiva permanece sin verificar.
-- **Riesgo residual:** `GITHUB_TOKEN` conserva `contents: write` a nivel de repositorio; el YAML no limita criptográficamente ese permiso a una rama concreta. La validación del destino en el job reduce el riesgo de error de configuración, pero no sustituye una regla efectiva de protección de la rama de almacenamiento ni una identidad con alcance más estrecho.
-
-**Resultado:** las pruebas locales del bloque pasan salvo dos casos omitidos; no se añade un hallazgo nuevo ni se duplica #7, #10, #443 o #444. La implementación y la validación local quedan acreditadas en UA-IMP-005 §6.32. La verificación de reglas efectivas, CI y QA independiente continúa pendiente.
-
-| Superficie | Evidencia obtenida | Estado |
-| --- | --- | --- |
-| Payload de branch protection | 2/2 pruebas aprobadas | Validación local aprobada |
-| Pipeline de generación | 2/2 pruebas aprobadas con timeout ampliado | Validación local aprobada |
-| Core: generations | 20 aprobadas, 2 omitidas | Validación parcial por omisiones |
-| Core: remote | 16/16 pruebas aprobadas | Validación local aprobada |
-| GitHub Actions | Sin ejecuciones asociadas al evento push consultado | CI pendiente |
-| Rulesets / branch protection | Rulesets vacíos; endpoint clásico inaccesible por 403 | Protección efectiva sin verificar |
-
-No se modificaron código, workflows ni pruebas. Este anexo registra exclusivamente la evidencia de ejecución y el límite de acceso a la configuración del repositorio.
-
-
-#### A.97. Validación focalizada del aislamiento de proyectos, privacidad Markdown y caché HTTP (#6, #23 y #24)
-
-Se registran las ejecuciones locales comunicadas el 2026-12-28 para el bloque de remediación UA-REM-006 y UA-REM-023-024. La validación fue focalizada; no equivale a ejecutar la suite completa del Dashboard, Viewer o plugin.
-
-- **Dashboard — sidecars y generaciones:** `vite-generations.test.ts`, 6/6 aprobadas. Se comprueba la resolución de sidecars respecto del grafo seleccionado y las rutas de historial/comparación cubiertas por ese archivo.
-- **Dashboard — lecciones por proyecto:** `vite-lessons-scope.test.ts`, 2/2 aprobadas. Devuelve 404 cuando el proyecto seleccionado no tiene lecciones, aunque otro proyecto en el directorio de trabajo sí las tenga; cuando existen, sirve las lecciones del proyecto seleccionado y no las del alternativo.
-- **Dashboard — imágenes Markdown:** `ExternalMarkdownImage.test.tsx`, 3/3 aprobadas mediante invocación explícita. El renderizado inicial no crea una etiqueta `img` para una imagen externa antes del consentimiento; las imágenes relativas locales se renderizan y los esquemas no HTTP se rechazan.
-- **Descubrimiento Vitest:** la configuración dedicada `packages/dashboard/vitest.config.ts` declara `src/**/*.test.{js,mjs,ts,tsx}`, por lo que incluye archivos TSX. El patrón más estrecho `src/**/__tests__/**/*.test.ts` presente en `vite.config.ts` no representa el patrón de inclusión de la configuración Vitest dedicada. No se confirma una brecha de descubrimiento automático ni se justifica modificar esa configuración. La prueba TSX se ejecutó explícitamente en esta validación; no se afirma que se haya ejecutado la suite completa automática.
-- **Viewer — privacidad y endpoints:** `test_viewer.test.mjs`, 17 tests contabilizados: 15 aprobados y 2 omitidos. Las omisiones son las pruebas de rechazo de symlink externo (archivo fuente y directorio padre); se conservan como omitidas, no aprobadas.
-- **Resultado agregado:** Dashboard, 11 pruebas aprobadas; Viewer, 15 aprobadas y 2 omitidas. Total del bloque: **26 aprobadas, 2 omitidas y 0 fallidas**.
-- **Límite:** no se ejecutó la suite completa automática del Dashboard ni la validación integrada del plugin; CI y QA independiente no se ejecutaron. No se añade un hallazgo nuevo ni se cierra la remediación global. La matriz A.3 conserva su alcance histórico de 609 rutas y no se altera con archivos incorporados después del snapshot auditado. El test TSX y los resultados de ejecución actuales se registran en este anexo.
-
-**Resultado:** la validación focalizada de las regresiones del bloque está aprobada con dos omisiones explícitas del Viewer. Se actualiza la trazabilidad en UA-IMP-005 §§6.33–6.37; los hallazgos #6, #23 y #24 conservan su numeración y alcance.
-
-
-#### A.98. Validación focalizada de paginación del historial remoto (#11 y #446)
-
-Se registra la ejecución local comunicada el 2026-12-28 después de sincronizar la rama `docs/ua-val-005-documentary-findings` mediante fast-forward hasta `8a436e6ba219014246952c87fbc197801d995739`.
-
-- **Archivo ejecutado:** `marketplace/plugins/understand-anything/packages/core/src/generations/remote.test.ts`.
-- **Resultado:** 1 archivo aprobado; **18 pruebas aprobadas, 0 fallidas**; duración total 786 ms.
-- **Fallback legado:** la prueba `paginates more than 1,000 legacy generations through the Git tree` valida la enumeración y paginación de 1.005 generaciones sin depender del límite de directorio de Contents API.
-- **Integridad del resultado:** `rejects a truncated Git tree instead of returning incomplete remote history` comprueba que un árbol marcado como truncado se rechaza explícitamente.
-- **Índice compacto:** se mantienen aprobadas las pruebas de paginación del índice, incluida la cobertura que supera el límite de Contents API sin solicitudes adicionales de manifiestos.
-- **Cuota:** la prueba `reports rate-limit reset headers without retrying immediately` verifica el diagnóstico de encabezados de límite y la ausencia de reintento inmediato. Es una prueba controlada; no representa consumo de cuota real contra GitHub.
-- **Resultado agregado:** 18 aprobadas, 0 omitidas y 0 fallidas en el archivo ejecutado.
-- **Límite:** no se ejecutaron la suite completa de Core, la integración MCP, CI ni QA independiente. La prueba de 1.005 entradas usa respuestas simuladas; la verificación de la rama real de almacenamiento y su árbol no truncado se registró durante el cotejo técnico, pero no sustituye una prueba de cuota ni garantiza ausencia de truncamiento para árboles futuros.
-
-**Resultado:** la validación focalizada respalda la corrección del fallback de historial extenso (#446) y las rutas de paginación/manejo de cuota cubiertas por las pruebas (#11). No se declara validada la cuota real ni el cierre global de ambos hallazgos. La trazabilidad de implementación y criterios se registra en UA-IMP-005 §6.45.
-
-| Superficie | Evidencia obtenida | Estado |
-| --- | --- | --- |
-| Índice compacto | Paginación y consulta histórica aprobadas | Validación local aprobada |
-| Fallback Git Trees | Paginación simulada de 1.005 generaciones aprobada | Validación local aprobada |
-| Árbol truncado | Rechazo explícito aprobado | Validación local aprobada |
-| Rate limits | Diagnóstico de encabezados y sin reintento inmediato | Validación simulada aprobada; cuota real pendiente |
-| Integración MCP / suite completa Core | No ejecutadas en este bloque | Pendiente |
-| CI y QA independiente | No ejecutados | Pendiente |
-
-No se incorpora un hallazgo nuevo ni se altera la numeración. La evidencia corresponde exclusivamente a la prueba focalizada ejecutada tras sincronizar el código remoto.
-
-
-#### A.99. Validación focalizada de ejecución segura de comandos y lint Markdown en Windows (#138 y #139)
-
-Se registran los resultados locales comunicados el 2026-12-28 desde Windows, después de sincronizar la rama de trabajo hasta `a9e11e4b0ffeda676ae6ff213520203312f89730`.
-
-- **Invocación del validador Markdown:** `infrastructure/test-harness/lint-markdown-invocation.test.mjs`, 2/2 aprobadas. Se cubren la ejecución directa de `pnpm.exe` y la invocación de `pnpm.cjs` mediante Node, preservando argumentos con espacios.
-- **Ejecución real del lint Markdown:** `pnpm run lint:md` completó en Windows los tres grupos de 47, 39 y 32 archivos. Resultado: **118 seleccionados, 118 validados, 0 pendientes, 0 archivos con incidencias y 0 incidencias**.
-- **Wrapper de procesos de release:** `scripts/release/run-command.test.mjs`, 18/18 aprobadas. La suite cubre resolución de pnpm/npm, ejecución sin shell, argumentos con comillas, espacios y metacaracteres, errores de resolución y comportamiento de `allowFailure`.
-- **Validación SemVer:** `scripts/release/semver.test.mjs`, 17/17 aprobadas. Se aceptan versiones válidas y se rechazan formatos inválidos, incluidos valores con metacaracteres.
-- **Resultado agregado:** tres archivos de prueba, **37 pruebas aprobadas, 0 fallidas**. El lint Markdown real validó además 118 archivos sin incidencias.
-- **Estado del checkout:** HEAD local y remoto en `a9e11e4b`; `git diff --check` no interrumpió la secuencia; el estado mostró tres archivos no rastreados preexistentes, que permanecieron intactos.
-- **Límite:** las pruebas de #138 simulan la llamada a `spawn`; no se ejecutó `release:stage`, no se activó `--confirm-stage`, no se consultó ni publicó en npm y no se validó el staging de tarballs. No se ejecutó CI ni QA independiente.
-
-**Resultado:** la evidencia focalizada respalda la corrección de #138 y #139. #139 cuenta además con ejecución real del validador Markdown en Windows. #138 no se considera validado mediante un staging completo; las pruebas demuestran los contratos del wrapper y de SemVer. No se incorpora un hallazgo nuevo ni se altera la numeración. La trazabilidad de implementación y criterios se registra en UA-IMP-005 §6.46.
-
-
-#### A.100. Validación focalizada de identidad compuesta, unicidad de nodos y tokens Figma (#12, #13 y #14)
-
-Se registran los resultados locales comunicados el 2026-12-28 desde Windows, con la rama `docs/ua-val-005-documentary-findings` sincronizada hasta `f6efc4bf3ceba30551aad2e98abca4a004cb1dfd`.
-
-- **Core:** cuatro archivos (`schema.test.ts`, `remote.test.ts`, `tokens.test.ts` y `merge.test.ts`), **113/113 pruebas aprobadas**.
-- **Dashboard:** `src/utils/graph-edge-identity.test.ts`, **3/3 aprobadas**.
-- **Viewer:** `tests/test_viewer.test.mjs`, **15 aprobadas y 2 omitidas**. Las dos omisiones son pruebas de symlink condicionadas a `process.platform !== 'win32'`.
-- **Figma:** `tests/skill/figma/figma-merge-helpers.test.mjs`, **2 omitidas**. Ambas pruebas de límites de archivos con symlink están condicionadas a plataformas distintas de Windows; Vitest las reportó como omitidas, no como aprobadas.
-- **Comparador de grafos:** `infrastructure/qa/graph-comparison.test.mjs`, **6/6 aprobadas** con Vitest. Cubre identidad semántica de nodos, extremos de aristas, omisiones/adiciones/divergencias, extremos no resueltos, identidades duplicadas y metadatos de commit.
-- **Resultado agregado:** **137 aprobadas, 4 omitidas y 0 fallidas** en los archivos focalizados.
-- **Invocación:** los intentos iniciales de ejecutar los archivos Figma y comparador mediante `node --test` no eran válidos porque importan `describe`, `expect` e `it` desde Vitest. Figma se ejecutó posteriormente con Vitest; el comparador también se reintentó con Vitest y aprobó sus seis pruebas.
-- **Integridad del checkout:** `git diff --check` terminó sin error. El estado mostró únicamente los tres archivos no rastreados preexistentes (`.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`), que permanecieron intactos. HEAD local y remoto coincidían en `f6efc4bf3ceba30551aad2e98abca4a004cb1dfd`.
-- **Límite:** las pruebas de symlink omitidas no se validaron en Windows. No se ejecutaron la suite completa del plugin, CI ni QA independiente; no se declara cierre global de los hallazgos.
-
-**Resultado:** la validación focalizada local respalda las regresiones de identidad compuesta, unicidad de nodos y tokens Figma cubiertas por los archivos ejecutados. Las cuatro omisiones se conservan explícitamente como pendientes de plataforma y no se cuentan como aprobaciones. La trazabilidad de implementación y criterios se mantiene en UA-IMP-005 §6.31. No se incorpora un hallazgo nuevo ni se altera la numeración.
-
-#### A.101. Validación integral del bloque de aislamiento, identidad, workflows y privacidad (#176, #12–#14, #7, #10, #443, #444 y #24)
-
-Se registra la validación local comunicada el 2026-12-28 tras sincronizar la rama documental hasta el commit `4edb92bab42b69468be3a0ed327f595043b04fd1`. La ejecución se realizó desde `marketplace/plugins/understand-anything` en Windows. No se modificaron archivos localmente durante la validación.
-
-- **Build:** `pnpm run validate` terminó con código de salida 0. Se completaron `build:packages`, TypeScript, Dashboard/Vite y el empaquetado del Viewer.
-- **Core:** 52 archivos, **1.189 pruebas aprobadas y 4 omitidas**, 0 fallidas. La prueba de persistencia registró 30 aprobadas y 1 omitida. Incluye las regresiones de identidad, esquema, generaciones y Kotlin.
-- **Dashboard:** 38 archivos, **323 aprobadas y 2 omitidas**, 0 fallidas. Se ejecutaron `graph-edge-identity.test.ts` y `ExternalMarkdownImage.test.tsx`; esta última aprobó 3/3.
-- **Viewer:** **15 aprobadas y 2 omitidas**, 0 fallidas. Aprobó la prueba que exige encabezados no-cache en todos los endpoints protegidos. Las dos omisiones corresponden a rechazo de symlinks externos en Windows.
-- **MCP:** 7 archivos, **29/29 aprobadas**, 0 omitidas.
-- **Plugin:** 32 archivos aprobados y 2 omitidos, **705 aprobadas y 13 omitidas**, 0 fallidas. Se ejecutaron los tests de hooks UA, Figma data-dir, branch-protection payload y generation pipeline.
-- **Extractor Kotlin:** suite focalizada **24/24 aprobadas**, incluidas las regresiones que impiden exportar miembros públicos de clases y objetos privados. La misma suite aparece aprobada dentro de Core.
-- **Workflow/procedencia:** `branch-protection-payload.test.mjs` 2/2; `generation-pipeline.test.mjs` 3/3; `generations.test.ts` 21 aprobadas/2 omitidas; `remote.test.ts` 18/18. Las cuatro superficies suman 44 aprobadas y 2 omitidas.
-- **Python de aislamiento:** 130 ejecutadas, **121 aprobadas y 9 omitidas**, 0 fallidas. Las omisiones se mantienen explícitas; la salida identifica limitaciones del entorno Windows para crear symlinks (`WinError 1314`) y de su sistema de archivos para determinados casos.
-- **Advertencias de build:** Vite informó usos no compatibles con `configLoader: 'native'`, chunks mayores a 500 kB y una directiva de módulo cuyo significado puede no preservarse. No bloquearon la compilación ni el código de salida.
-- **CI:** la consulta de ejecuciones del evento `push` para el commit `4edb92ba` devolvió cero ejecuciones. El workflow vigente no declara trigger `push` ni `workflow_dispatch`; no se atribuye validación CI al bloque.
-
-**Resultado por remediación:** #12, #13 y #14 cuentan con validación de desarrollo aprobada y se reflejan como `[CORREGIDO]` en UA-IMP-005 §6.31. #24 cuenta con validación integral de no-cache y se refleja como `[CORREGIDO]` en §6.34. #176 permanece `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]` por escenarios de symlink omitidos en Windows. #7, #10, #443 y #444 conservan ese estado porque la protección efectiva de ramas no pudo verificarse y persiste el permiso `contents: write` a nivel de repositorio. #6 y #23 no se reabren; #11 permanece consolidado en §6.45 junto con #446.
-
-No se ejecutó CI ni QA independiente. Las omisiones no se contabilizan como aprobaciones y los resultados de desarrollo no sustituyen los cierres globales.
-
-#### A.102. Validación integral de límites de salida MCP y cancelación de frescura (#21 y #22)
-
-Se registra la ejecución local comunicada el 2026-12-28 mediante `node scripts/validate.mjs`, desde la raíz del workspace `marketplace/plugins/understand-anything`, con la rama documental sincronizada previamente en el commit `62312722202f60ba2c8119910cd9aa87a545c7d4`. El comando terminó con código de salida **0**; completó primero build de paquetes, TypeScript, Dashboard/Vite y empaquetado del Viewer, y después las suites del workspace y del plugin.
-
-- **Core:** 52 archivos, **1.189 aprobadas y 4 omitidas**, 0 fallidas. Incluye `graph-freshness-timeout.test.ts` (2/2) y las suites de generaciones.
-- **Dashboard:** 38 archivos, **323 aprobadas y 2 omitidas**, 0 fallidas. Incluye `vite-staleness.test.ts` (8/8); el caso de desconexión del cliente y cancelación del cálculo de frescura aprobó.
-- **Viewer:** 1 archivo, **15 aprobadas y 2 omitidas**, 0 fallidas. Las omisiones corresponden a las pruebas de symlink externo condicionadas a plataformas distintas de Windows. La suite no contiene todavía una regresión E2E específica que fuerce la desconexión HTTP durante una evaluación de frescura.
-- **MCP:** 7 archivos, **29/29 aprobadas**, 0 omitidas. `output-pagination.test.mjs` aprobó 2/2.
-- **Plugin:** 32 archivos aprobados y 2 omitidos, **705 aprobadas y 13 omitidas**, 0 fallidas.
-- **Resultado agregado de las suites:** **2.261 aprobadas, 21 omitidas y 0 fallidas** en los cinco ámbitos reportados. Las omisiones se mantienen separadas y no se cuentan como aprobaciones.
-- **Build:** terminó correctamente. Vite emitió advertencias no bloqueantes sobre `__dirname` y la extensión de un import con `configLoader: 'native'`, tamaño de chunks superior a 500 kB y una directiva de módulo de `react-compiler-runtime` cuyo significado puede no preservarse. No hubo error de compilación.
-- **CI y QA:** esta ejecución es validación local de desarrollo. No acredita CI ni QA independiente.
-
-**Resultado por remediación:** #21 cuenta con regresiones de paginación MCP ejecutadas y aprobadas, además de la suite integral; se refleja como `[CORREGIDO]` en UA-IMP-005 §6.54. #22 cuenta con la prueba unitaria de Core y la prueba HTTP de Dashboard aprobadas, pero la cobertura E2E específica del Viewer sigue pendiente; conserva `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se cierra #22 por inferencia a partir de pruebas generales del Viewer.
-
-| Superficie | Evidencia | Estado |
-| --- | --- | --- |
-| MCP: paginación de salida | 2/2 pruebas aprobadas | Validación local aprobada |
-| Core: cancelación de frescura | 2/2 pruebas aprobadas | Validación local aprobada |
-| Dashboard: desconexión HTTP | 8/8 pruebas aprobadas | Validación local aprobada |
-| Viewer: cancelación HTTP de frescura | Suite general 15 aprobadas/2 omitidas; falta regresión E2E específica | Validación específica pendiente |
-| Build y suites integrales | Build correcto; 2.261 aprobadas, 21 omitidas, 0 fallidas | Validación local aprobada |
-| CI y QA independiente | No ejecutados | Pendientes |
-
-La ejecución integral confirma también que la corrección de visibilidad Kotlin compila y pasa dentro de Core. Las advertencias de build quedan registradas, sin convertirlas en fallos ni ocultarlas. No se incorpora un hallazgo nuevo ni se altera la numeración.
-
-
-#### A.103. Regresión E2E de cancelación HTTP de frescura en Viewer (#22)
-
-Se añadió una regresión en `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` para cubrir el tramo que faltaba en #22. La prueba inicia el proceso real del Viewer sobre el proyecto temporal, solicita `/staleness.json` y cancela el `fetch()` después de confirmar que Core inició la operación Git.
-
-Para hacer determinista la ventana de cancelación y mantener la prueba portable, el proceso del Viewer se inicia con un preload Node exclusivo de la prueba. El preload intercepta `child_process.execFile` únicamente cuando el ejecutable solicitado es `git` y lo redirige a un proceso Node auxiliar que permanece activo. Conserva las opciones originales, incluida la señal de aborto, al invocar el `execFile` real con `process.execPath`; cuando el cliente desconecta, la prueba verifica que la operación termine con `AbortError`. Así se ejercita el mecanismo real de cancelación de `execFile` sin modificar el ejecutable Git ni depender de la velocidad del repositorio.
-
-- **Cambios remotos:** commit `07ea7ee63f453fa75273a148386610b7310c0ce3` (regresión E2E) y `59bdbf9d825ff1af5e24d36afe8b4772aa9e7ae1` (ajuste de aserción).
-- **Validación:** pendiente de ejecución local. No se atribuyen aprobaciones a esta prueba ni se cierra #22.
-- **Estado:** #22 permanece `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`; #21 no cambia. CI y QA independiente siguen reservados para los cierres globales.
-
-#### A.104. Validación integral y regresión E2E de cancelación de frescura (#21 y #22)
-
-Se registra la ejecución local comunicada el 2026-12-28 desde Windows, con pnpm `12.30.1`, después de sincronizar la rama `docs/ua-val-005-documentary-findings` hasta `b8ad5eabbd42a12532e7c577346f1ea7ebb12459`.
-
-- **Comando:** `pnpm run validate`, ejecutado desde la raíz del workspace `marketplace/plugins/understand-anything`. Terminó con código de salida **0**. Completó `build:packages`, TypeScript, builds recursivos, Vite, dashboard embebido del Viewer y suites de pruebas.
-- **Core:** 52 archivos; **1.189 aprobadas y 4 omitidas**, 0 fallidas.
-- **Dashboard:** 38 archivos; **323 aprobadas y 2 omitidas**, 0 fallidas. `vite-staleness.test.ts`: 8/8, incluida la cancelación al desconectar el cliente.
-- **Viewer:** 1 archivo; **16 aprobadas y 2 omitidas**, 0 fallidas. Aprobó `aborts the Core Git freshness operation when the HTTP client disconnects`: la prueba inicia el Viewer real, cancela la petición HTTP mientras un proceso Git auxiliar permanece activo y verifica la propagación de `AbortError` y la terminación del proceso. Las dos omisiones corresponden a escenarios de symlink externo condicionados a plataformas distintas de Windows.
-- **MCP:** 7 archivos; **29/29 aprobadas**, 0 omitidas. `output-pagination.test.mjs`: 2/2.
-- **Plugin:** 32 archivos aprobados y 2 omitidos; **705 aprobadas y 13 omitidas**, 0 fallidas.
-- **Total:** **2.262 aprobadas, 21 omitidas y 0 fallidas**. Las omisiones se conservan separadas y no se cuentan como aprobaciones.
-- **Build:** Vite emitió advertencias no bloqueantes sobre `__dirname` y un import sin extensión con `configLoader: 'native'`, chunks mayores a 500 kB y la directiva de módulo `use no memo` de React Compiler. El build terminó correctamente.
-- **Markdownlint (evidencia posterior):** el intento desde el workspace del plugin no encontró el script porque está declarado en el `package.json` raíz. Posteriormente, el usuario ejecutó `pnpm lint:md` desde la raíz: 118/118 archivos validados, 0 incidencias y 0 pendientes. La validación Markdown queda aprobada; el intento inicial desde el subdirectorio no representa el resultado final.
-- **CI y QA:** no ejecutados; se mantienen reservados para los cierres globales.
-
-**Resultado por hallazgo:** #21 y #22 cumplen los criterios de desarrollo y quedan registrados como `[CORREGIDO]`. La regresión E2E del Viewer cierra la cobertura que faltaba para comprobar que la desconexión HTTP termina el proceso Git, no sólo que el cliente recibe un aborto. No se declara CI ni QA independiente.
-
-
-#### A.105. Implementación del bloque Dashboard #339–#355
-
-Se consolidaron cambios remotos en la rama `docs/ua-val-005-documentary-findings` para el bloque funcional Dashboard. El alcance incluye layout y rendimiento (#339, #340, #342, #345, #351), navegación/estado/concurrencia (#346, #347, #350), CodeViewer y búsqueda (#348, #349, #352, #353), localización y experiencia de usuario (#341, #343, #344, #354, #355).
-
-- **#339:** el cotejo corrigió el diagnóstico previo: el código ya filtra edges contra `retainedIds` y existe una prueba combinada para descendientes huérfanos y aristas incidentes.
-- **#340:** se creó un índice de adyacencia `contains` de una sola pasada y se memoizó el resultado del inspector por grafo/capa.
-- **#341:** se añadieron claves localizadas para nodos de portal, flujo, contenedor, capa y dominio en los siete catálogos.
-- **#342:** el estado de viewport ahora incorpora los filtros de tipos, complejidad, categoría arquitectónica y contexto de pruebas; se amplió la regresión unitaria.
-- **#343:** `zh-HK` y `zh-MO` se resuelven al catálogo `zh-TW`; se amplió la prueba del resolver.
-- **#344:** el desglose del proyecto incorpora los tipos de conocimiento y diseño.
-- **#345:** la vista de dominio valida que ELK haya devuelto coordenadas para todos los nodos y usa una cuadrícula determinista si faltan posiciones.
-- **#346:** las peticiones de historial y comparación usan `AbortController`; las respuestas abortadas no actualizan el estado.
-- **#347:** los accesos a Web Storage están protegidos y el Dashboard conserva el funcionamiento en memoria si el navegador bloquea el almacenamiento.
-- **#348:** CodeViewer escucha cambios del breakpoint de 1280 px para sincronizar el panel de lecciones.
-- **#349:** el mapa de lenguajes de demo incluye C, C++, C# y Java.
-- **#350:** navegar a un nodo limpia los filtros de visibilidad que podrían ocultarlo, incluidos los filtros de tipo separados.
-- **#351:** BFS usa un índice de cola y un mapa de predecesores; tanto la construcción de adyacencia como la exploración se dividen en bloques de 500 operaciones para que React pueda mostrar el estado de búsqueda y mantener la interfaz receptiva.
-- **#352:** el contador de búsqueda utiliza reglas de pluralización por locale, con formas específicas para ruso.
-- **#353:** la búsqueda se aplica con debounce de 180 ms y el valor del input se actualiza inmediatamente.
-- **#354:** WarningBanner consume el catálogo de idioma para resumen, instrucciones, niveles, ayuda y acciones de copia; la referencia de reporte apunta al repositorio EQ-LABS-TECH.
-- **#355:** GenerationHistory consume el catálogo de idioma y formatea fechas con el locale activo.
-
-**Validación:** no se ejecutaron Vitest, build, lint Markdown, CI ni QA independiente durante esta modificación remota. Los hallazgos del bloque quedan en `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`; los cambios de código y las regresiones unitarias añadidas no se contabilizan como pruebas aprobadas. La ejecución local de desarrollo queda pendiente antes de marcar cualquiera de estos hallazgos como `[CORREGIDO]`.
-
-
-#### A.106. Resultado de validación del bloque Dashboard #339–#355
-
-Se registra la validación local comunicada el 2026-12-28 desde Windows, después de sincronizar la rama `docs/ua-val-005-documentary-findings` hasta `d05275cdeb4ce18fcb422e361637f1f4bd86e0f0`.
-
-- **Comando de validación:** `pnpm run validate`, ejecutado desde la raíz del workspace `marketplace/plugins/understand-anything`. Terminó con código de salida **1** durante la compilación TypeScript del Dashboard; no completó build ni suites.
-- **Error TS2719 (seis apariciones):** los catálogos `zh`, `zh-TW`, `ja`, `ko`, `ru` y `vi` no implementaban la propiedad obligatoria `warningBanner.graphLoaded` definida por `en.ts`. El resolver de locales rechazó los seis objetos por incompatibilidad estructural.
-- **Error TS2322 (una aparición):** el helper `state()` de `src/utils/selection-viewport.test.ts` construía un `SelectionViewportState` sin `graphFilterKey`, campo obligatorio del contrato. La propagación de `Partial<SelectionViewportState>` hacía que el valor resultante pudiera ser `undefined`.
-- **Corrección remota:** se añadió `warningBanner.graphLoaded` a los seis catálogos con texto localizado y se incorporó `graphFilterKey: ""` al estado base del helper de pruebas. Estas correcciones resuelven las causas directas de los siete diagnósticos observados; la compilación posterior todavía debe confirmarlas.
-- **Lint Markdown:** `node scripts/lint-markdown.mjs`, ejecutado desde la raíz del repositorio, terminó con estado **OK**: 118 archivos seleccionados y validados, 0 pendientes, 0 archivos con incidencias y 0 incidencias.
-- **Archivos locales no rastreados:** se mantuvieron fuera de los cambios `.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`. No se añadieron ni eliminaron.
-- **Límite de evidencia:** no se completaron build, Vitest, CI ni QA independiente. No se considera aprobada ninguna suite por el hecho de haber corregido los diagnósticos estáticos.
-
-**Resultado:** los hallazgos #339–#355 conservan `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. El lint Markdown está aprobado; la validación integral del Dashboard debe repetirse después de sincronizar las correcciones remotas. No se incorpora un hallazgo funcional nuevo ni se altera la numeración.
-
-
-#### A.107. Validación integral del bloque Dashboard #339–#355
-
-Se registra la validación local comunicada el 2026-12-28 desde Windows, después de sincronizar la rama `docs/ua-val-005-documentary-findings` hasta el commit `4510f566e36e6e4295165690ce136081849d6da5`.
-
-- **Comando:** `pnpm run validate`, ejecutado desde la raíz del workspace `marketplace/plugins/understand-anything`. Terminó con código de salida **0**. Completó build de paquetes, TypeScript, Dashboard/Vite, empaquetado del Viewer y suites de pruebas.
-- **Core:** 52 archivos; **1.189 aprobadas y 4 omitidas**, 0 fallidas.
-- **Dashboard:** 38 archivos; **324 aprobadas y 2 omitidas**, 0 fallidas. Incluye la regresión de `selection-viewport.test.ts` (10/10) y las suites de navegación, layout, filtros, locales y frescura.
-- **Viewer:** **16 aprobadas y 2 omitidas**, 0 fallidas. Las dos omisiones corresponden a escenarios de symlink condicionados por plataforma.
-- **MCP:** **29/29 aprobadas**, 0 omitidas y 0 fallidas.
-- **Plugin:** **705 aprobadas y 13 omitidas**, 0 fallidas; 32 archivos aprobados y 2 omitidos.
-- **Total:** **2.263 aprobadas, 21 omitidas y 0 fallidas**. Las omisiones se mantienen separadas y no se cuentan como aprobaciones.
-- **Build:** Vite/Rolldown emitió advertencias no bloqueantes sobre `__dirname` y un import sin extensión con `configLoader: 'native'`, chunks mayores a 500 kB y la directiva `use no memo` de React Compiler. El build terminó correctamente.
-- **Markdownlint:** `node scripts/lint-markdown.mjs`, ejecutado desde la raíz del repositorio, aprobó los tres grupos: 47/47, 39/39 y 32/32 archivos. Total: **118/118 validados, 0 pendientes, 0 archivos con incidencias y 0 incidencias; estado OK**.
-- **Archivos locales no rastreados:** permanecieron fuera de los cambios `.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`.
-- **CI y QA:** no ejecutados; se reservan para los cierres globales.
-
-**Resultado:** los hallazgos #339–#355 cumplen la validación de desarrollo y pasan a `[CORREGIDO]` en UA-IMP-005 §6.55. No se incorpora un hallazgo nuevo ni se altera la numeración. CI y QA independiente permanecen pendientes.
-
-#### A.108. Validación documental de la matriz de cobertura y compatibilidad (#484–#487)
-
-**Fecha:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`.
-
-**Ejecución:** el usuario sincronizó la rama mediante `git pull --ff-only` desde la raíz del repositorio y ejecutó `node scripts/lint-markdown.mjs`. El validador terminó con estado OK: grupo 1, 47/47; grupo 2, 39/39; grupo 3, 32/32. Total: **118/118 archivos validados, 0 pendientes, 0 archivos con incidencias y 0 incidencias**.
-
-**Cotejos estructurales focalizados previos al lint:** A.3 contiene las 17 filas UA-ARC/UA-CON afectadas por #485 como filas Markdown de tres columnas; conserva exactamente dos filas «Sí», correspondientes a los binarios WASM Dart y Swift. A.10 distingue la inspección documental ya completada de la validación semántica WASM aún pendiente. UA-VAL-003 contiene DeepSeek Harness y Claude Code en filas físicas independientes y no conserva secuencias literales `\\n` entre ellas. La evidencia de A.53, A.62, A.63, A.65, A.68 y A.69 continúa referenciada en A.3.
-
-**Resultado:** la validación Markdown y los cotejos focalizados respaldan el cierre de desarrollo documental de #484, #485, #486 y #487. Sus estados se actualizan a `[CORREGIDO]` en este informe y en UA-IMP-005 §§6.28 y 6.53. No se alteran los estados funcionales ni la validación semántica pendiente de los dos WASM. CI y QA independiente no se ejecutaron y permanecen reservados para sus ciclos globales.
-
-#### A.109. Revalidación de remediaciones de navegación, filtros y mergers (#26–31, #91–95, #418–422)
-
-**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código verificado:** `70ad5c820a00b2ac089be876491008089f874f5b`. **Commit de registro de A.109:** `eaba4d78158f2c159e6359513d84c8b2fc29aae2`.
-
-Esta matriz delta registra la inspección directa de los archivos modificados o revalidados después del snapshot histórico de A.3. Las filas de A.3 conservan el inventario y el estado de inspección del snapshot; esta tabla añade la trazabilidad de los bloques de remediación sin alterar el recuento histórico de 609 archivos.
-
-| Archivo | Revalidación directa | Hallazgo/bloque | Estado de pruebas |
+| Ámbito | Evidencia consolidada | Resultado | Límite |
 | --- | --- | --- | --- |
-| `packages/core/src/languages/framework-registry.ts` y `packages/core/src/__tests__/framework-registry.test.ts` | Detección de dependencias JSON y regresiones Express/Next.js con espacios | #418 | Suite Vitest incluida en la validación local comunicada: aprobada |
-| `skills/understand/prepare-incremental.mjs`, `packages/core/src/plugins/tree-sitter-plugin.test.ts` y suites de fingerprints/extracción | Gramáticas cargadas realmente y propagación de fallos Tree-sitter | #419 | Suites Vitest incluidas en la validación local comunicada: aprobadas |
-| `src/explain-builder.ts` y `src/__tests__/explain-builder.test.ts` | Contexto multicapa y prompt con todas las capas | #420 | Suite Vitest incluida en la validación local comunicada: aprobada |
-| `packages/core/src/__tests__/ignore-generator.test.ts`, `skills/understand-domain/extract-domain-context.py` y `tests/skill/domain/test_extract_domain_context.py` | Preservación de espacios finales escapados en parsers TypeScript y Python | #421 | Parser TypeScript incluido en validación local; suite Python añadida a CI, ejecución pendiente |
-| `skills/understand-knowledge/parse-knowledge-base.py` y `tests/skill/knowledge/test_parse_knowledge_base.py` | Resolución exacta y rechazo de wikilinks ambiguos en rutas sensibles a mayúsculas | #422 | Suite Python no incluida en `node scripts/validate.mjs`; CI la ejecutará, pendiente |
-| `skills/understand/merge-batch-graphs.py` y `tests/skill/understand/test_merge_batch_graphs.py` | Validación de raíces JSON y entradas individuales | #91, #95 | Ejecutado en A.123: suite Python focalizada, 139 aprobadas, 8 omitidas y 0 fallidas |
-| `skills/understand/merge-subdomain-graphs.py` y `tests/skill/understand/test_merge_subdomain_graphs.py` | Validación de raíces, arrays, entradas y reportes de aristas pendientes | #92, #95 | Ejecutado en A.123: suite Python focalizada, 139 aprobadas, 8 omitidas y 0 fallidas |
-| `skills/understand-knowledge/merge-knowledge-graph.py` y `tests/skill/knowledge/test_parse_knowledge_base.py` | Filtrado parcial de lotes de conocimiento y conservación de entradas válidas; seguimiento compartido con #127 | #95, #422 | Ejecutado en A.123: suite Python focalizada, 139 aprobadas, 8 omitidas y 0 fallidas |
-| `packages/dashboard/src/components/GraphView.tsx`, `packages/dashboard/src/utils/graphFilters.ts`, `packages/dashboard/src/utils/graphFilters.test.ts` y `components/__tests__/SearchBar.test.ts` | Vecindarios y aristas de proyección calculados con la misma categoría elegible | #26 | Ejecutado en A.123: suite completa Dashboard, 390 aprobadas, 2 omitidas y 0 fallidas |
-| `packages/dashboard/src/store.ts` y `packages/dashboard/src/__tests__/store-navigation.test.ts` | Snapshots de historial, restauración de proyección, foco independiente, destinos navegables y limpieza de filtros | #27–30 | Ejecutado en A.123: suite completa Dashboard, 390 aprobadas, 2 omitidas y 0 fallidas |
-| `packages/dashboard/src/components/SearchBar.tsx` y `packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Cambio explícito a vista estructural antes de navegar a un resultado | #31 | Ejecutado en A.123: suite completa Dashboard, 390 aprobadas, 2 omitidas y 0 fallidas |
-| `.github/workflows/ci.yml` | Inclusión de `tests.skill.domain.test_extract_domain_context` y las suites de mergers/knowledge en el job Python | #91, #92, #95, #421, #422 | Workflow actualizado; ejecución CI pendiente |
+| Validación integral del plugin y suite raíz | Suite raíz: 138 aprobadas y 1 omitida; Core: 1.197 aprobadas y 4 omitidas; Dashboard: 391 aprobadas y 2 omitidas; Viewer: 18 aprobadas y 2 omitidas; MCP: 29 aprobadas; plugin: 707 aprobadas y 13 omitidas. ESLint sin incidencias; Markdownlint 118/118; builds de paquetes y TypeScript correctos; `node scripts/validate.mjs` terminó con código 0. | Validación técnica local integral aprobada. | Las omisiones se mantienen como omitidas, no como aprobaciones. No equivale a CI ni a QA independiente. |
+| Integridad de generaciones y diff incremental (#64–#66) | Pipeline de generación: 4/4; Core remoto: 19/19; Viewer: 18 aprobadas, 2 omitidas y 0 fallidas; build de Viewer aprobado. | Validación focalizada aprobada para los tres hallazgos. | CI y QA independiente pendientes. |
+| Importers de lockfiles (#410) | El cotejo de ambos lockfiles confirma los importers de ambos workspaces; las instalaciones congeladas terminaron sin modificar los lockfiles. | Diagnóstico original no reproducible. | No acredita por sí solo la integridad de todas las dependencias ni sustituye los controles de cadena de suministro. |
+| Evidencia pública de compatibilidad (#477) | Se redactaron datos de cuenta y entorno local en UA-VAL-003; la inspección posterior no encontró los patrones sensibles concretos revisados. | Redacción aplicada. | Markdownlint posterior a la redacción permanece pendiente; #477 no se declara validado. |
 
-**Validación local:** la ejecución histórica de `node scripts/validate.mjs` (2.263 aprobadas, 21 omitidas y 0 fallidas) sólo acredita las suites incluidas en ese corte, en particular #418–420. La evidencia posterior de A.123 cubre los bloques aquí trazados: Dashboard 390 aprobadas/2 omitidas/0 fallidas y Python 139 aprobadas/8 omitidas/0 fallidas. #421 permanece pendiente porque su suite `test_extract_domain_context.py` no está incluida en esas tres suites Python.
+Las suites integrales también incluyen las regresiones de Figma y ELK incorporadas antes del corte de validación. Los resultados anteriores se atribuyen únicamente al árbol efectivamente probado; no se extrapolan a cambios posteriores. La validación CI remota y la revisión QA independiente siguen siendo controles separados.
 
-**Validación pendiente:** ejecutar `tests/skill/domain/test_extract_domain_context.py` para #421. Los bloques #26–31 y #91, #92, #95 quedan validados por la evidencia posterior de A.123; #422 queda cubierto por `test_parse_knowledge_base.py` en la ejecución Python de 139 aprobadas, 8 omitidas y 0 fallidas. Markdownlint está aprobado: `pnpm lint:md` validó 118/118 archivos, sin incidencias ni pendientes. CI y QA manual permanecen para sus cierres globales.
-
-**Relación con A.3:** las filas existentes de los archivos revalidados incluyen la referencia a A.109. `tests/skill/domain/test_extract_domain_context.py` se registra como archivo añadido/revalidado posterior al snapshot, por lo que no se incorpora retroactivamente al inventario histórico de 609 rutas.
-
-
-**Actualización de validación local (2026-12-29):** El descubrimiento Python independiente ejecutó 20 pruebas: 14 pasaron y 6 quedaron omitidas por limitaciones del entorno Windows. Es una ejecución distinta de las tres suites Python focalizadas de A.123 (139 aprobadas, 8 omitidas y 0 fallidas). La evidencia Dashboard se centraliza en A.123.
-
-#### A.110. Revalidación de navegación y exportación de la vista de dominio (#33–34)
-
-**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `68077e48e72eb147e76ba6e3bfde764e1f0a74b1`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/dashboard/src/store.ts` | Evita insertar el dominio activo dos veces; separa la instancia React Flow estructural y la de dominio; limpia la selección al entrar al detalle del dominio | #33–34 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/DomainClusterNode.tsx` y `packages/dashboard/src/components/NodeInfo.tsx` | Cotejo del flujo de selección/doble clic y selección de flujo desde el panel | #33 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/DomainGraphView.tsx` | Registro de instancia con `onInit` y limpieza al desmontar | #34 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/ExportMenu.tsx` | Selección de la instancia React Flow según la vista activa para PNG/SVG | #34 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/__tests__/store-navigation.test.ts` | Regresión de dominio seleccionado, apertura de detalle y selección de flujo sin duplicar historial | #33 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/__tests__/ExportMenu.test.ts` | Contrato de selección de instancia y ciclo de vida de la instancia de dominio | #34 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-
-
-
-
-#### A.111. Revalidación de nombres accesibles y errores de formularios (#39 y #41)
-
-**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `3f2a8a5675c4f655eacce9d038274810ed6566d6`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/dashboard/src/components/SearchBar.tsx` | Nombre accesible localizado para el combobox, sin sustituir su placeholder ni atributos ARIA de resultados | #39 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/TokenGate.tsx` | Nombre accesible del campo; `aria-invalid`, `aria-describedby` y anuncio del error mediante `role="alert"` | #41 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Verifica que el combobox expone el nombre accesible | #39 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/__tests__/TokenGate.test.ts` | Verifica nombre del campo y asociación/anuncio de error | #41 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-
-
-
-
-#### A.112. Revalidación de foco, aislamiento e interacción de diálogos (#35–38 y #40)
-
-**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `58a5c78a0e7d0d49bdac310226d9d6f7b357f4e2`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/dashboard/src/hooks/useDialogFocus.ts` | Hook compartido: foco inicial, ciclo Tab/Shift+Tab, redirección de foco externo y restauración al disparador o fallback móvil | #35–38, #40 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/MobileDrawer.tsx` y `components/MobileLayout.tsx` | Drawer cerrado inerte; fondo móvil inerte cuando un modal está abierto; foco atrapado/restaurado al abrir/cerrar | #35 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/PathFinderModal.tsx` | Semántica modal, nombre de diálogo, foco, Escape local y restauración | #36 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/CodeViewer.tsx`, `App.tsx` y `MobileLayout.tsx` | Nombre del diálogo, captura de Escape, foco en panel expandido y aislamiento del fondo | #37 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/KeyboardShortcutsHelp.tsx` | Semántica modal, título accesible, cierre y ciclo de foco | #38 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/OnboardingOverlay.tsx` y `App.tsx` | Conserva rol/etiqueta modal; foco atrapado y fondo inerte mientras se muestra | #40 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/__tests__/DialogAccessibility.test.ts` | Contratos de foco, aislamiento del fondo, semántica modal y ciclo de vida del drawer | #35–38, #40 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-
-
-
-
-#### A.114. Revalidación de controles de teclado y estado accesible (#43, #51, #53 y #55)
-
-**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `b123ee3fc490feef68686a758c74ba08388ec0d7`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/dashboard/src/components/CustomNode.tsx`, `LayerClusterNode.tsx`, `PortalNode.tsx`, `DomainClusterNode.tsx`, `FlowNode.tsx` y `StepNode.tsx` | Semántica de control, foco visible, nombre accesible y activación Enter/Espacio; DomainCluster incluye botón explícito de navegación | #43 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/utils/keyboard.ts` y `utils/keyboard.test.ts` | Helper compartido para activación de nodos sin activar desde hijos y exclusión de atajos en controles interactivos, preservando Escape | #43, #55 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/ThemePicker.tsx` | Estado expandido, relación con panel, nombre accesible y retorno del foco al disparador en Escape | #51 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/PersonaSelector.tsx` | `aria-pressed` refleja la opción activa | #53 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/hooks/useKeyboardShortcuts.ts` | Ignora atajos globales sobre controles y elementos con foco programático; conserva Escape para cierres intencionales | #55 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/__tests__/KeyboardAccessibility.test.ts` | Contratos de activación de nodos, estado del ThemePicker, estado de PersonaSelector y exclusión de atajos | #43, #51, #53, #55 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-
-
-
-
-#### A.115. Revalidación de agregación de aristas entre capas con pertenencias múltiples (#45)
-
-**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `fb327b4da800517ee55dac85ef450996379d1f88`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/dashboard/src/utils/edgeAggregation.ts` | Índice nodo→conjunto de capas; producto de pertenencias de origen/destino; deduplicación de cada par por arista original y conteo de aristas originales distintas | #45 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Casos de nodo compartido, extremos con pertenencias múltiples, deduplicación por arista, acumulación de aristas repetidas y cálculo de portales | #45 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/GraphView.tsx` | Cotejo del consumo de agregación para portales/capas; no requiere cambio de consumidor | #45 | Inspección directa; sin cambio adicional |
-
-**Política de conteo:** cada arista original contribuye una vez a cada par no ordenado y distinto de capas formado por las pertenencias de sus dos extremos. Si el mismo par aparece en ambas orientaciones para esa arista, se cuenta una sola vez; aristas originales diferentes incrementan el contador por separado. Las aristas sin pertenencias en ambos extremos no contribuyen.
-
-
-
-
-#### A.116. Revalidación de identidad de pares de capas y pertenencias múltiples (#45 y #58)
-
-**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip examinado:** `c643dd2af01ebf685d04ec22807124761fca11b4`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/dashboard/src/utils/edgeAggregation.ts` | Índice nodo→conjunto de capas; clave canónica de pares con longitud prefijada para ambos IDs | #45, #58 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Regresiones para pertenencias múltiples, deduplicación por arista, acumulación, portales y colisión de pares cuyos IDs contienen separadores | #45, #58 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/GraphView.tsx` | Consumo de la agregación para aristas de overview y portales; no requiere cambio adicional | #45, #58 | Inspección directa; sin cambio adicional |
-
-**Resultado posterior:** #45 y #58 quedan `[CORREGIDO]` según la ejecución Dashboard consolidada en A.123.
-
-
-
-
-#### A.117. Revalidación de localización del dashboard (#44, #46–50, #52 y #54)
-
-**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `20a66d341888b9d0b76494cdf2a64ac9608cc977`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `components/FilterPanel.tsx` y `locales/*` | Título, categorías, contexto, opciones y estado sin clasificar localizados | #44 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `components/LearnPanel.tsx` y `locales/*` | Lección de lenguaje, componentes referenciados y aria-label de paso localizados | #46 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `components/LayerClusterNode.tsx`, `components/NodeInfo.tsx` y `locales/*` | Métricas, complejidad, secciones, relaciones y nombres accesibles localizados | #47 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `components/WarningBanner.tsx`, `components/StalenessBanner.tsx` y `locales/*` | WarningBanner ya usaba el catálogo; StalenessBanner pasa a consumir `t.stalenessBanner` para todos sus estados | #48 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `components/MobileLayout.tsx`, `components/FileExplorer.tsx` y `locales/*` | Selector de fuente del grafo, opciones y tooltip de apertura de archivo localizados | #49 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `components/ExportMenu.tsx` y `locales/*` | Errores de PNG/SVG/JSON localizados, incluidos fallos de renderizado y excepciones | #50 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `components/DiffToggle.tsx` y `locales/*` | Grupos, nombres accesibles, conteos y estado vacío localizados | #52 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `components/ProjectOverview.tsx`, `LayerClusterNode.tsx` y `locales/*` | Métricas Files/Classes/Functions y conteo singular/plural localizados | #54 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `src/locales/en.ts`, `zh.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts`, `ru.ts`, `vi.ts` | Se amplían los catálogos con las mismas claves nuevas, incluidas causas y acciones de frescura | #44, #46–50, #52, #54 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `src/__tests__/locales.test.ts`, `components/__tests__/LocalizationCoverage.test.ts`, `DiffToggle.test.ts`, `ExportMenu.test.ts`, `StalenessBanner.test.ts` | Verificación de forma de catálogos y contratos de uso de traducciones; StalenessBanner prueba catálogo chino | #44, #46–50, #52, #54 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-
-**Corrección del alcance de #48:** `WarningBanner` ya consumía `t.warningBanner`; no se cambió su implementación. La brecha reproducible estaba en `StalenessBanner`, que construía el contenido en inglés. La prueba de catálogos se amplía para evitar divergencias futuras entre los siete idiomas.
-
-
-
-
-#### A.118. Revalidación de identidad de aristas y estadísticas de capas (#56 y #57)
-
-**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `dd3a1ce3ec0b8122aa19f261d519f6f28873c467`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/dashboard/src/components/KnowledgeGraphView.tsx` y `utils/graph-edge-identity.ts` | IDs de React Flow derivados de la identidad completa de la arista, incluidos metadatos además de source/target/type | #56 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/utils/graph-edge-identity.test.ts` | Verifica que relaciones paralelas con igual source/target/type y distintos direction, description o weight producen identidades distintas | #56 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/utils/layerStats.ts` | Cada ID de nodo se contabiliza una sola vez por capa; `resolvedCount` refleja IDs únicos resueltos | #57 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/utils/__tests__/layerStats.test.ts` | Nodo complejo duplicado no altera la proporción de complejidad; verifica conteo único y clasificación agregada | #57 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-
-**Política:** una arista paralela es distinguible por todos sus atributos serializados; dos aristas con el mismo origen, destino y tipo no colisionan si difieren en metadatos. Las estadísticas de capa cuentan cada `nodeId` único una vez, incluso si la lista de pertenencias contiene duplicados.
-
-
-
-#### A.119. Revalidación de recuperación de layout ELK en Stage 1 y Stage 2 (#59 y #60)
-
-**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida examinado:** `810008d25ace07a65bb3aff309b8cf89f27bc622`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/dashboard/src/components/GraphView.tsx` | Stage 1 valida coordenadas y confirma fallback; Stage 2 publica fallos, los cachea como terminales y permite reintento controlado | #59, #60 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/DomainGraphView.tsx` | Resultado incompleto o rechazo estricto activa fallback determinista y confirma layout | #60 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/utils/elk-layout.ts` | Identifica hijos sin coordenadas finitas antes de fusionar posiciones | #60 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/utils/layout.ts` | Cuadrícula determinista basada en dimensiones máximas para evitar solapamientos | #60 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/utils/stage2-layout.ts` y `store.ts` | Error terminal no se reprograma; colapsar/expandir limpia el error para reintentar | #59 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-
-**Resultado posterior:** #59 y #60 quedan `[CORREGIDO]` según la ejecución Dashboard consolidada en A.123.
-
-
-
-#### A.120. Revalidación de rangos y delimitadores léxicos de parsers (#67–#70)
-
-**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida:** `d221458ef945a26be2dcf944199eb8145e45acb9`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/core/src/plugins/parsers/graphql-parser.ts` | Union/scalar no procesados como bloques; llaves balanceadas para tipos y endpoints | #67 | Validado en A.123: 73 pruebas focalizadas de parsers Core aprobadas; suite Core completa con 1.196 aprobadas, 4 omitidas y 0 fallidas. |
-| `packages/core/src/plugins/parsers/yaml-parser.ts` | Rangos individuales obtenidos de nodos AST de secuencia raíz, incluidos finales CRLF | #68 | Validado en A.123: 73 pruebas focalizadas de parsers Core aprobadas; suite Core completa con 1.196 aprobadas, 4 omitidas y 0 fallidas. |
-| `packages/core/src/plugins/parsers/terraform-parser.ts` | Scanner HCL ignora comentarios, strings y heredocs | #69 | Validado en A.123: 73 pruebas focalizadas de parsers Core aprobadas; suite Core completa con 1.196 aprobadas, 4 omitidas y 0 fallidas. |
-| `packages/core/src/plugins/parsers/protobuf-parser.ts` | Scanner ignora comentarios y strings para mensajes, enums y servicios | #70 | Validado en A.123: 73 pruebas focalizadas de parsers Core aprobadas; suite Core completa con 1.196 aprobadas, 4 omitidas y 0 fallidas. |
-| `packages/core/src/plugins/parsers/brace-scanner.ts` | Scanner léxico compartido parametrizado por lenguaje | #69, #70 y #67 | Validado en A.123: 73 pruebas focalizadas de parsers Core aprobadas; suite Core completa con 1.196 aprobadas, 4 omitidas y 0 fallidas. |
-
-**Resultado actualizado con evidencia posterior:** A.123 registra 73 pruebas focalizadas de parsers Core aprobadas y la suite completa Core con 1.196 aprobadas, 4 omitidas y 0 fallidas. El lint Markdown también aprobó 118/118 archivos. #67–#70 quedan `[CORREGIDO]`; CI y QA se gestionan en sus cierres globales.
-
-
-#### A.121. Revalidación de contexto de persona y sidecars por proyecto (#61 y #62)
-
-**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida:** `493c2a637e3d713f5357fc02776fe7e08cace52c`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/dashboard/src/store.ts` | La transición de persona limpia las proyecciones globales, estado de funciones, selección y foco | #61 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/store.functions.test.ts` | Transiciones desde Files, Classes, FN y All hacia Overview | #61 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/vite.config.ts` | Config y meta se resuelven junto al grafo seleccionado, sin fallback a cwd | #62 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/__tests__/vite-generations.test.ts` | Sidecars contradictorios en otro proyecto no se filtran al proyecto activo | #62 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-
-**Resultado actualizado con evidencia posterior:** A.123 registra la suite completa Dashboard con 390 pruebas aprobadas, 2 omitidas y 0 fallidas; el lint Markdown aprobó 118/118 archivos. #61 y #62 quedan `[CORREGIDO]`.
-
-
-#### A.122. Revalidación integral de exportación PNG/SVG (#34, #50 y #63)
-
-**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida:** `0b36927aa9389b645c1b0281fdf69361812c3dbf`.
-
-| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `packages/dashboard/src/components/ExportMenu.tsx` | Selecciona instancia por vista, usa posiciones absolutas para nodos/aristas/límites y localiza errores SVG | #34, #50, #63 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/utils/export-layout.ts` | Resuelve posiciones absolutas, fallback por ancestros y límites compartidos | #63 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/components/DomainGraphView.tsx` | Registra la instancia de dominio y la limpia al desmontarse | #34 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-| `packages/dashboard/src/locales/` | Claves de error presentes en los siete catálogos | #50 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
-
-**Resultado actualizado con evidencia posterior:** A.123 registra la suite completa Dashboard con 390 pruebas aprobadas, 2 omitidas y 0 fallidas; el lint Markdown aprobó 118/118 archivos. #34, #50 y #63 quedan `[CORREGIDO]` en este bloque y se conserva la trazabilidad de sus remediaciones previas.
-
-
-
-
-#### A.123. Actualización de remediaciones y evidencia de validación local (2026-12-29)
-
-**Rama:** `docs/ua-val-005-documentary-findings`. **Tip documental de partida:** `f23c7092c1167a0b7504a1aab379835617ee41ff`.
-
-Esta actualización incorpora los resultados locales comunicados para los bloques previos y registra por separado las regresiones añadidas después de esas ejecuciones. No equivale a CI ni a QA manual.
-
-| Alcance | Evidencia ejecutada | Resultado | Límite de la evidencia |
-| --- | --- | --- | --- |
-| Python: mergers de grafos y parser de conocimiento (§§6.56 y 6.9) | `test_merge_batch_graphs`, `test_merge_subdomain_graphs`, `test_parse_knowledge_base` | 139 pruebas aprobadas, 0 fallidas, 8 omitidas | Las omisiones corresponden a limitaciones del filesystem Windows; no valida el pipeline Figma JavaScript. |
-| Parsers Core (#67–#70) | `parsers.test.ts` y `brace-scanner.test.ts` | 73 pruebas aprobadas, 0 fallidas | Ejecución focalizada; no equivale a CI. |
-| Dashboard (suite completa, corte previo) | Vitest Dashboard | 48 archivos; 390 pruebas aprobadas, 2 omitidas, 0 fallidas | Ejecutada antes de la regresión de `parentId: ""` del commit `e62f59d`; esa nueva prueba queda pendiente. |
-| Plugin (suite completa, corte previo) | `pnpm --dir marketplace/plugins/understand-anything test` | Core 1.196 aprobadas/4 omitidas; Dashboard 390/2; Viewer 16/2; MCP 29/0; Plugin 705/13; sin fallos | Las regresiones Figma del commit `f23c709` se añadieron después; requieren ejecución focalizada. |
-| Markdown | `pnpm lint:md` | 118/118 archivos; cero incidencias | No acredita pruebas funcionales. |
-| Builds y validadores | `node scripts/validate.mjs`, `pnpm run build:packages && pnpm exec tsc`, builds recursivos, homepage y demo | Finalización correcta según las salidas comunicadas | Se conservan advertencias Vite/RollDown, chunks grandes y assets opcionales ausentes; no se declara CI. |
-| Parsers GraphQL/YAML/Terraform/Protobuf | Vitest focalizado | 2 archivos, 73 pruebas aprobadas, 0 fallidas | Warnings de entradas malformadas son escenarios intencionales de resiliencia. |
-
-**Actualización de implementación posterior a las suites generales:**
-
-- `e62f59d111782b6276b0d1697765ad1e3968d22b`: rechaza `parentId` explícitamente vacío en ELK y añade regresión para el nodo y su descendiente dependiente. La nueva regresión está pendiente de ejecución.
-- `f23c7092c1167a0b7504a1aab379835617ee41ff`: añade pruebas Figma para directorios donde se esperan archivos JSON regulares, tanto en lotes como en el grafo persistido. Las nuevas pruebas están pendientes de ejecución.
-- La observación ELK de A.69 corresponde al hallazgo #482; el detector de capas LLM corresponde al #483. La referencia histórica #482 para el detector en A.22 se actualizó al incorporar el hallazgo ELK independiente.
-
-**Estado global:** las ejecuciones locales citadas son evidencia del corte en que se ejecutaron; no prueban automáticamente los commits posteriores. CI, ejecución de las regresiones recién añadidas y QA manual integral del Dashboard siguen pendientes.
-
-#### A.124. Remediación conjunta de integridad de generaciones y diff incremental (#64–#66)
-
-**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Commit base documental:** `7491609707ae9a39b398a2e0267ac480c4504cc2`.
-
-| Archivo | Inspección / cambio directo | Hallazgo | Estado de pruebas |
-| --- | --- | --- | --- |
-| `marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs` | El diff incorpora nodos y aristas de ambas generaciones; renombres se descomponen en rutas eliminadas y añadidas | #64 | Regresión de eliminación añadida; ejecución local pendiente. |
-| `marketplace/plugins/understand-anything/scripts/generation/generation-pipeline.test.mjs` | Caso de eliminación de archivo importado y comprobación de nodo dependiente superviviente | #64 | Añadida; ejecución local pendiente. |
-| `marketplace/plugins/understand-anything/packages/viewer/bin/viewer.mjs` | Validación canónica de Core en cada generación histórica y en comparaciones | #65 | Regresiones de manifiesto y grafo inválido añadidas; ejecución local pendiente. |
-| `marketplace/plugins/understand-anything/packages/viewer/package.json` | Core pasa a dependencia de ejecución para reutilizar `validateGraph()` | #65 | Instalación/build del paquete pendiente. |
-| `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Manifiesto histórico incoherente se omite; grafo inválido con checksum recalculado se rechaza | #65 | Añadidas; ejecución local pendiente. |
-| `marketplace/plugins/understand-anything/packages/core/src/generations/remote.ts` | El historial verifica el grafo de cada entrada de la página, tanto con índice como con fallback Git | #66 | Pruebas focalizadas ampliadas; ejecución local pendiente. |
-| `marketplace/plugins/understand-anything/packages/core/src/generations/remote.test.ts` | Verifica checksum histórico y descarga de grafos en ambas rutas de paginación | #66 | Añadidas/ampliadas; ejecución local pendiente. |
-
-**Resultado de implementación:** #64, #65 y #66 quedan implementados en el árbol remoto. No se declara validación funcional: las pruebas nuevas y las suites afectadas deben ejecutarse desde el checkout local sincronizado. La revisión CI y QA independiente permanecen pendientes.
-
-
-#### A.125. Primera ejecución local de regresiones para #64–#66
-
-**Corte:** 2026-12-29. **Commit probado:** `dd9c94437aa399659c2dee379767dc3d8349e99a`. **Entorno:** Windows, pnpm 12.30.1.
-
-| Comprobación | Resultado observado |
-| --- | --- |
-| `pnpm install --frozen-lockfile` | Aprobado; lockfile actualizado y políticas de suministro aprobadas. |
-| `pnpm --filter understand-anything-viewer build:with-deps` | Aprobado; TypeScript y build Vite completados. Se emitieron advertencias de configuración Vite, tamaño de chunk y directiva React Compiler. |
-| `pnpm exec vitest run scripts/generation/generation-pipeline.test.mjs` | Aprobado: 4/4 pruebas, incluida la eliminación de nodo y el impacto en dependientes supervivientes (#64). |
-| `pnpm --filter @understand-anything/core test -- src/generations/remote.test.ts` | Fallido: 17 aprobadas y 2 fallidas. La paginación Git usó commits de fixture incompatibles con el commit del grafo; la prueba de paginación indexada esperaba una segunda descarga del índice pese a la caché del lector. |
-| `pnpm --filter understand-anything-viewer test -- tests/test_viewer.test.mjs` | Fallido: 17 aprobadas, 1 fallida y 2 omitidas. La aserción exigía que el historial contuviera exclusivamente la generación creada por la prueba, ignorando una generación válida preexistente en el fixture compartido. |
-| `pnpm lint:md` ejecutado desde el workspace del plugin | No ejecutado: el script no está definido en ese workspace. La invocación debe hacerse desde la raíz del monorepo. |
-
-**Diagnóstico y corrección preparada:** se alinean los commits de los fixtures de Core con el commit declarado por el grafo; se ajustan las expectativas de la caché del índice sin reducir la verificación de descarga de los grafos; y la prueba Viewer comprueba la inclusión de la generación válida y la exclusión de la inválida, sin asumir que el historial está vacío antes del test.
-
-**Estado:** #64 tiene regresión aprobada. #65 y #66 continúan [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] hasta ejecutar nuevamente las suites Core y Viewer después de sincronizar la corrección. Build aprobado; lint Markdown de raíz pendiente. No se declara cierre global ni CI.
-
-
-#### A.126. Validación local final del bloque de generaciones (#64–#66)
-
-**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Commit de corrección de fixture:** `bc09794b3c59be7d5b318169d7ced08f450d00cb`. **Entorno:** Windows, pnpm 12.30.1.
-
-| Comprobación | Resultado observado |
-| --- | --- |
-| `pnpm --filter @understand-anything/core test -- src/generations/remote.test.ts` | Aprobado: 19/19 pruebas. Incluye validación de generación actual, índice compacto, manifiestos, checksum, historial paginado, comparaciones y nombres de ramas. |
-| `pnpm --filter understand-anything-viewer test -- tests/test_viewer.test.mjs` | Aprobado: 18 pruebas; 2 omitidas; 0 fallidas. Incluye exclusión de manifiesto histórico incoherente y rechazo de grafo estructuralmente inválido con checksum coincidente. |
-| `pnpm --filter understand-anything-viewer build:with-deps` | Aprobado en la ejecución previa comunicada. |
-| `pnpm exec vitest run scripts/generation/generation-pipeline.test.mjs` | Aprobado previamente: 4/4 pruebas, incluida la regresión #64. No se repitió porque el commit posterior sólo corrigió fixtures de Core. |
-| `pnpm lint:md` | Aprobado desde la raíz: 118/118 archivos, 0 incidencias. |
-
-**Diagnóstico del fixture:** `pointer` se inicializaba antes que `manifest`; se sustituyó la referencia prematura por el valor literal de commit compartido por ambos fixtures (`abc123`). La suite Core posterior aprobó íntegramente.
-
-**Estado:** #64, #65 y #66 quedan [VALIDADO] por sus regresiones focalizadas y la validación del Viewer/Core. Las 2 omisiones del Viewer se mantienen explícitas. CI, QA manual independiente y validación integral del producto no quedan acreditadas por esta evidencia.
-
-#### A.127. Validación técnica integral del plugin y suite raíz (2026-12-29)
-
-**Rama:** `docs/ua-val-005-documentary-findings`. **Commit probado:** `e1438622ef70714f5b220a72a4183d4b134d042b`. **Entorno:** checkout local Windows sincronizado con la rama remota.
-
-| Comprobación | Resultado observado |
-| --- | --- |
-| Suite raíz `pnpm test` | 5 archivos; 138 pruebas aprobadas, 1 omitida y 0 fallidas. |
-| ESLint raíz | Sin incidencias reportadas. |
-| Markdownlint | 118/118 archivos validados; 0 pendientes y 0 incidencias. |
-| Build de paquetes y TypeScript | Build recursivo y compilación TypeScript completados correctamente. |
-| Core | 53 archivos; 1.197 pruebas aprobadas y 4 omitidas. |
-| Dashboard | 48 archivos; 391 pruebas aprobadas y 2 omitidas. |
-| Viewer | 1 archivo; 18 pruebas aprobadas y 2 omitidas. |
-| MCP | 7 archivos; 29 pruebas aprobadas. |
-| Plugin | 32 archivos aprobados, 2 omitidos; 707 pruebas aprobadas y 13 omitidas. |
-| `node scripts/validate.mjs` | Finalizó con código de salida 0. |
-
-La ejecución integral incluye las suites actualizadas tras las regresiones de Figma y ELK incorporadas en los commits `f23c7092c1167a0b7504a1aab379835617ee41ff` y `e62f59d111782b6276b0d1697765ad1e3968d22b`. Junto con las pruebas focalizadas de A.126, esta ejecución acredita la validación técnica de los bloques #64–#66; las suites de paquetes cubren también #12–#14, #24, #112–#113, #134, #339–#355 y #482. La suite raíz incluye `benchmarks/tests/test_large_repo_report_schema.test.mjs` (26/26), que valida #478; la suite del plugin incluye `tests/skill/understand/test_run_python.test.mjs` (5/5), que valida #134. La revisión documental confirma que UA-IMP-001 distingue implementación presente de validación pendiente (#474), que UA-IMP-003 se encuentra en el índice operativo y no en el de ingeniería (#475), y que las cuatro Skills enumeran los seis tipos de diseño del contrato vigente (#476). Markdownlint acredita 118/118 archivos y respalda también #408. En UA-IMP-001 las pruebas G5, G6 y G8 siguen expresamente pendientes hasta cubrir clases y funciones en varias capas; este cierre se limita a corregir la trazabilidad del plan.
-
-Los tests omitidos son *skips*, no fallos. El build emitió advertencias no bloqueantes de Vite/Rolldown sobre configuración nativa, tamaño de chunks y directivas de React Compiler; no impidieron la compilación. Los resultados por workspace se mantienen separados y no se suman con la suite raíz para evitar doble contabilización.
-
-**Estado:** validación técnica local integral aprobada. CI remota y QA independiente continúan siendo controles separados y no se declaran ejecutados por esta evidencia.
-
-#### A.128. Redacción de datos de cuenta y entorno local en UA-VAL-003 (2026-12-29)
-
-**Archivo:** `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`. **Commit:** `52da2e0887c7862cca19cce21fbcc24a845a705c`.
-
-Se retiraron de la evidencia pública:
-- La dirección loopback exacta de la interfaz local.
-- La ruta de instalación bajo `%LOCALAPPDATA%` y la ruta interna de consulta de sesión.
-- El código interno `ACCOUNT_QUOTA`, los mensajes literales de saldo/créditos y las referencias a cuotas mensuales u organizacionales.
-- Los detalles de respuesta de autenticación que no son necesarios para evaluar compatibilidad.
-
-Se conservaron las plataformas, versiones, comandos reproducibles no personales, resultados funcionales y limitaciones técnicas. Los bloqueos se describen de forma genérica como límites de uso informados por el host; no se publican saldos, identificadores ni rutas locales específicas.
-
-La inspección posterior no encontró `ACCOUNT_QUOTA`, mensajes literales de créditos/cuota de cuenta, `%LOCALAPPDATA%`, la dirección loopback exacta ni la ruta interna de autenticación. **Markdownlint no se ha vuelto a ejecutar después de este cambio**; la disposición permanece `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. CI y QA independiente tampoco se declaran ejecutados.
