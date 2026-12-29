@@ -857,7 +857,7 @@ La corrección mantiene la jerarquía de los nodos válidos y evita que referenc
 | Pruebas | Comparación estática de las cuatro referencias con `NodeType` y UA-CON-005; validación Markdown pendiente en el checkout local. |
 | Evidencia | Actualización documental incorporada en el mismo commit que este registro. No se modifican código de producto ni UA-VAL-005. |
 | Estado por hallazgo | #476: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #477 conserva su validación pendiente. #486 queda [CORREGIDO]: la matriz tiene filas físicas independientes y markdownlint aprobó los 118 archivos del alcance. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Cambios incorporados; validación documental pendiente de completar. |
 | Revisión QA | Pendiente |
 
 La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core y el contrato UA-CON-005. La presencia de `kind` no sustituye la inspección de los tipos concretos del grafo.
@@ -877,7 +877,7 @@ La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core
 | Pruebas | Inspección estática de App, store, GraphView y store.functions.test.ts; pruebas no ejecutadas. Comprobación de rutas y referencias Markdown pendiente en el checkout local. |
 | Evidencia | Cambios documentales agrupados en un único commit remoto; no se modifica UA-VAL-005 ni código de producto. |
 | Estado por hallazgo | #474: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #475: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #477 conserva validación pendiente. #486 queda [CORREGIDO]: las filas DeepSeek Harness y Claude Code son independientes y markdownlint aprobó los 118 archivos del alcance. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Cambios incorporados; comprobación de rutas y referencias Markdown pendiente. |
 | Revisión QA | Pendiente |
 
 La actualización de UA-IMP-001 no declara conformes sus criterios de aceptación ni sustituye la ejecución de la matriz de pruebas. UA-IMP-003 conserva su contenido histórico y su destino TP-MONOREPO explícito, pero deja de figurar como especificación de ingeniería portable.
@@ -895,7 +895,7 @@ La actualización de UA-IMP-001 no declara conformes sus criterios de aceptació
 | Solución implementada | Se retiraron nombres de planes, porcentajes y fechas/horas de restablecimiento, cifras de consumo de cuotas y rutas locales/variables de perfil. Los bloqueos se expresan como límites de uso del proveedor. Se restauró el salto de línea Markdown entre DeepSeek Harness y Claude Code. |
 | Criterios de aceptación | UA-VAL-003 no expone planes contratados, saldos, tiempos de restablecimiento ni rutas locales identificables; conserva la evidencia técnica; y cada plataforma de la matriz ocupa una fila Markdown independiente. |
 | Pruebas | Inspección textual y comprobación automática de patrones de cuenta, cuota y rutas; comprobación de separación de filas. Markdownlint aprobado por el usuario el 2026-12-28: 118/118 archivos validados, 0 pendientes y 0 incidencias. |
-| Evidencia | UA-VAL-003 actualizado. UA-VAL-001 y UA-VAL-004 revisados sin datos equivalentes de cuenta o rutas locales identificables. UA-VAL-005 permanece intacto. |
+| Evidencia | UA-VAL-003 actualizado; UA-VAL-005 registra el cierre de #486 en el anexo A.108. UA-VAL-001 y UA-VAL-004 revisados sin datos equivalentes de cuenta o rutas locales identificables. |
 | Estado por hallazgo | #477: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #486: [CORREGIDO]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #477 conserva validación pendiente. #486 queda [CORREGIDO]: las filas DeepSeek Harness y Claude Code son independientes y markdownlint aprobó los 118 archivos del alcance. |
 | Revisión QA | Pendiente |
