@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.979.0
+version: 1.980.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12521,3 +12521,16 @@ Los tests omitidos son *skips*, no fallos. El build emitió advertencias no bloq
 
 **Estado:** validación técnica local integral aprobada. CI remota y QA independiente continúan siendo controles separados y no se declaran ejecutados por esta evidencia.
 
+#### A.128. Redacción de datos de cuenta y entorno local en UA-VAL-003 (2026-12-29)
+
+**Archivo:** `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`. **Commit:** `52da2e0887c7862cca19cce21fbcc24a845a705c`.
+
+Se retiraron de la evidencia pública:
+- La dirección loopback exacta de la interfaz local.
+- La ruta de instalación bajo `%LOCALAPPDATA%` y la ruta interna de consulta de sesión.
+- El código interno `ACCOUNT_QUOTA`, los mensajes literales de saldo/créditos y las referencias a cuotas mensuales u organizacionales.
+- Los detalles de respuesta de autenticación que no son necesarios para evaluar compatibilidad.
+
+Se conservaron las plataformas, versiones, comandos reproducibles no personales, resultados funcionales y limitaciones técnicas. Los bloqueos se describen de forma genérica como límites de uso informados por el host; no se publican saldos, identificadores ni rutas locales específicas.
+
+La inspección posterior no encontró `ACCOUNT_QUOTA`, mensajes literales de créditos/cuota de cuenta, `%LOCALAPPDATA%`, la dirección loopback exacta ni la ruta interna de autenticación. **Markdownlint no se ha vuelto a ejecutar después de este cambio**; la disposición permanece `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. CI y QA independiente tampoco se declaran ejecutados.
