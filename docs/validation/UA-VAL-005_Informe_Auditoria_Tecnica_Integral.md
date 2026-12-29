@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.961.0
+version: 1.962.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1317,7 +1317,7 @@ Existe `src/__tests__/locales.test.ts`, que comprueba la resolución de locales 
 
 **Referencias de implementación:** `packages/dashboard/src/components/FilterPanel.tsx`, encabezados y acciones literales del panel; `packages/dashboard/src/locales/index.ts`, locales admitidos y resolución; `packages/dashboard/src/locales/en.ts`, catálogo base; `packages/dashboard/src/locales/ja.ts`, `ko.ts`, `ru.ts`, `vi.ts`, `zh.ts` y `zh-TW.ts`, catálogos sin las claves citadas; `packages/dashboard/src/__tests__/locales.test.ts`, pruebas actuales de resolución y forma de claves.
 
-### 45. La agregación de aristas entre capas descarta pertenencias múltiples y oculta portales [PENDIENTE]
+### 45. La agregación de aristas entre capas descarta pertenencias múltiples y oculta portales [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1e9bab5b8bfcd4ad12cca340c0853866b64ad0b2`.
 
@@ -1338,6 +1338,8 @@ La inspección de `edgeAggregation.test.ts` identificó pruebas para `aggregateC
 3. Añadir pruebas para un nodo compartido por dos capas conectado a un nodo de una tercera, así como para ambos extremos compartidos y filtros de capas.
 4. Verificar que los agregados y contadores mostrados en Overview coinciden con la política de pertenencia documentada.
 
+
+**Revalidación de remediación (2026-12-28):** `aggregateLayerEdges()` ahora indexa todas las pertenencias por nodo y genera cada par de capas distinto formado por las pertenencias de origen/destino. Cada par se deduplica por arista original (incluida la inversión A→B/B→A), mientras que aristas originales repetidas siguen incrementando el contador. La política se documenta en el contrato de la función y se añaden pruebas para pertenencias múltiples, deduplicación por arista, conteo de aristas repetidas y portales en cada capa. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, `buildGraphIndexes()` y los índices `nodeIdToLayerId`/`nodeIdToLayerIds`; `packages/dashboard/src/utils/graphFilters.ts`, `filterKnowledgeGraph()`; `packages/dashboard/src/utils/edgeAggregation.ts`, `aggregateLayerEdges()`; `packages/dashboard/src/components/GraphView.tsx`, `useOverviewGraph()` y su llamada a `aggregateLayerEdges(filteredGraph)`; `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` y `packages/dashboard/src/utils/graphFilters.test.ts`, cobertura actual sin caso de pertenencia múltiple.
 
 ### 46. LearnPanel mezcla textos fijos en inglés con los idiomas seleccionados [PENDIENTE]
@@ -11005,7 +11007,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/codeLessons.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/containers.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/domainGraphViewport.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Inspección directa registrada; revalidación de remediación en A.115 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/elk-layout.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/filters.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/force-layout-client.test.ts` | Inspección directa registrada | No |
@@ -11017,7 +11019,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/containers.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/dev-diagnostics.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/domainGraphViewport.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/edgeAggregation.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/edgeAggregation.ts` | Inspección directa registrada; revalidación de remediación en A.115 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/elk-layout.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/filter-contract.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/filter-contract.ts` | Inspección directa registrada | No |
@@ -12246,3 +12248,17 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/components/__tests__/KeyboardAccessibility.test.ts` | Contratos de activación de nodos, estado del ThemePicker, estado de PersonaSelector y exclusión de atajos | #43, #51, #53, #55 | Archivo de prueba añadido; ejecución pendiente |
 
 **Validación pendiente:** ejecutar las suites Vitest de Dashboard y `pnpm lint:md` después de sincronizar la rama. La verificación manual de navegación por teclado y lector de pantalla también queda pendiente de QA. No se declara corregido ninguno de estos hallazgos todavía.
+
+#### A.115. Revalidación de agregación de aristas entre capas con pertenencias múltiples (#45)
+
+**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `fb327b4da800517ee55dac85ef450996379d1f88`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/dashboard/src/utils/edgeAggregation.ts` | Índice nodo→conjunto de capas; producto de pertenencias de origen/destino; deduplicación de cada par por arista original y conteo de aristas originales distintas | #45 | Implementación incorporada; pruebas unitarias añadidas; ejecución pendiente |
+| `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Casos de nodo compartido, extremos con pertenencias múltiples, deduplicación por arista, acumulación de aristas repetidas y cálculo de portales | #45 | Cuatro pruebas añadidas; ejecución pendiente |
+| `packages/dashboard/src/components/GraphView.tsx` | Cotejo del consumo de agregación para portales/capas; no requiere cambio de consumidor | #45 | Inspección directa; sin cambio adicional |
+
+**Política de conteo:** cada arista original contribuye una vez a cada par no ordenado y distinto de capas formado por las pertenencias de sus dos extremos. Si el mismo par aparece en ambas orientaciones para esa arista, se cuenta una sola vez; aristas originales diferentes incrementan el contador por separado. Las aristas sin pertenencias en ambos extremos no contribuyen.
+
+**Validación pendiente:** ejecutar `edgeAggregation.test.ts` y la suite de Dashboard, además de `pnpm lint:md`. No se declara corregido #45 hasta obtener esa evidencia.

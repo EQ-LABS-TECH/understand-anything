@@ -1566,3 +1566,20 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #43, #51, #53 y #55: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA manual de teclado/lector de pantalla. |
 | Revisión QA | Pendiente |
+
+### 6.66. Agregación de conexiones entre capas con nodos compartidos (#45)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-045 |
+| Hallazgo de origen | #45 — `aggregateLayerEdges()` asignaba un único `layerId` por nodo, por lo que la última capa sobrescribía las demás y desaparecían conexiones de nodos compartidos. |
+| Prioridad original | P2. |
+| Componente | `packages/dashboard/src/utils/edgeAggregation.ts`; pruebas en `utils/__tests__/edgeAggregation.test.ts`; consumidor inspeccionado `components/GraphView.tsx`. |
+| Causa raíz | El índice nodo→capa era un `Map<string,string>` y modelaba una pertenencia exclusiva, aunque el grafo permite que un nodo pertenezca a varias capas. |
+| Solución implementada | El índice pasa a `Map<string,Set<string>>`. Para cada arista original se generan todos los pares no ordenados y distintos entre pertenencias de ambos extremos; un `Set` local deduplica el mismo par dentro de esa arista. Aristas originales diferentes siguen sumando al contador y agregando sus tipos. La política queda documentada en JSDoc y A.115. |
+| Criterios de aceptación | Un nodo compartido contribuye a todas sus conexiones de capa; una arista no duplica el mismo par por aparecer en ambas orientaciones; aristas originales repetidas incrementan el contador; `computePortals()` refleja las conexiones para cada capa miembro. |
+| Pruebas | Cuatro pruebas unitarias añadidas para pertenencias múltiples, deduplicación, acumulación de aristas y portales. No ejecutadas todavía. |
+| Evidencia | Commit `fb327b4da800517ee55dac85ef450996379d1f88`. |
+| Estado por hallazgo | #45: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y regresiones incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. |
+| Revisión QA | Pendiente |
