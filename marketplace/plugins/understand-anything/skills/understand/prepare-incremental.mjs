@@ -300,7 +300,7 @@ async function buildCurrentFingerprints(projectRoot, paths, headCommit) {
     const registry = new PluginRegistry();
     registry.register(treeSitter);
     registerAllParsers(registry);
-    const structuralFingerprintLanguages = new Set(tsConfigs.map(config => config.id));
+    const structuralFingerprintLanguages = new Set(treeSitter.getLoadedLanguages());
     return buildFingerprintStore(projectRoot, paths, registry, headCommit, {
       structuralFingerprintLanguages,
     });
