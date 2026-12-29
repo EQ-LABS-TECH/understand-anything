@@ -12137,7 +12137,7 @@ Se registra la validación local comunicada el 2026-12-28 desde Windows, despué
 
 #### A.109. Revalidación de remediaciones de navegación, filtros y mergers (#26–31, #91–95, #418–422)
 
-**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código verificado:** `5fd110e87c15eabfc5303ef7999d2bbb00558d2f`. **Commit de registro de A.109:** `eaba4d78158f2c159e6359513d84c8b2fc29aae2`.
+**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código verificado:** `70ad5c820a00b2ac089be876491008089f874f5b`. **Commit de registro de A.109:** `eaba4d78158f2c159e6359513d84c8b2fc29aae2`.
 
 Esta matriz delta registra la inspección directa de los archivos modificados o revalidados después del snapshot histórico de A.3. Las filas de A.3 conservan el inventario y el estado de inspección del snapshot; esta tabla añade la trazabilidad de los bloques de remediación sin alterar el recuento histórico de 609 archivos.
 
@@ -12151,7 +12151,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `skills/understand/merge-batch-graphs.py` y `tests/skill/understand/test_merge_batch_graphs.py` | Validación de raíces JSON y entradas individuales | #91, #95 | Pruebas Python añadidas; ejecución pendiente |
 | `skills/understand/merge-subdomain-graphs.py` y `tests/skill/understand/test_merge_subdomain_graphs.py` | Validación de raíces, arrays, entradas y reportes de aristas pendientes | #92, #95 | Pruebas Python añadidas; ejecución pendiente |
 | `skills/understand-knowledge/merge-knowledge-graph.py` y `tests/skill/knowledge/test_parse_knowledge_base.py` | Filtrado parcial de lotes de conocimiento y conservación de entradas válidas; seguimiento compartido con #127 | #95 | Pruebas Python añadidas; ejecución pendiente |
-| `packages/dashboard/src/components/GraphView.tsx`, `packages/dashboard/src/utils/graphFilters.ts` y `packages/dashboard/src/utils/graphFilters.test.ts` | Vecindarios y aristas de proyección calculados con la misma categoría elegible | #26 | Pruebas Vitest añadidas; ejecución pendiente |
+| `packages/dashboard/src/components/GraphView.tsx`, `packages/dashboard/src/utils/graphFilters.ts`, `packages/dashboard/src/utils/graphFilters.test.ts` y `components/__tests__/SearchBar.test.ts` | Vecindarios y aristas de proyección calculados con la misma categoría elegible | #26 | Pruebas Vitest añadidas; ejecución pendiente |
 | `packages/dashboard/src/store.ts` y `packages/dashboard/src/__tests__/store-navigation.test.ts` | Snapshots de historial, restauración de proyección, foco independiente, destinos navegables y limpieza de filtros | #27–30 | Pruebas Vitest añadidas; ejecución pendiente |
 | `packages/dashboard/src/components/SearchBar.tsx` y `packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Cambio explícito a vista estructural antes de navegar a un resultado | #31 | Prueba de contrato Vitest añadida; ejecución pendiente |
 | `.github/workflows/ci.yml` | Inclusión de `tests.skill.domain.test_extract_domain_context` y las suites de mergers/knowledge en el job Python | #91, #92, #95, #421, #422 | Workflow actualizado; ejecución CI pendiente |
