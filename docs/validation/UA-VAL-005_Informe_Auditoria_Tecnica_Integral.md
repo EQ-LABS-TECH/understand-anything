@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.975.0
+version: 1.976.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12487,3 +12487,20 @@ Esta actualización incorpora los resultados locales comunicados para los bloque
 **Diagnóstico y corrección preparada:** se alinean los commits de los fixtures de Core con el commit declarado por el grafo; se ajustan las expectativas de la caché del índice sin reducir la verificación de descarga de los grafos; y la prueba Viewer comprueba la inclusión de la generación válida y la exclusión de la inválida, sin asumir que el historial está vacío antes del test.
 
 **Estado:** #64 tiene regresión aprobada. #65 y #66 continúan [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] hasta ejecutar nuevamente las suites Core y Viewer después de sincronizar la corrección. Build aprobado; lint Markdown de raíz pendiente. No se declara cierre global ni CI.
+
+
+#### A.126. Validación local final del bloque de generaciones (#64–#66)
+
+**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Commit de corrección de fixture:** `bc09794b3c59be7d5b318169d7ced08f450d00cb`. **Entorno:** Windows, pnpm 12.30.1.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `pnpm --filter @understand-anything/core test -- src/generations/remote.test.ts` | Aprobado: 19/19 pruebas. Incluye validación de generación actual, índice compacto, manifiestos, checksum, historial paginado, comparaciones y nombres de ramas. |
+| `pnpm --filter understand-anything-viewer test -- tests/test_viewer.test.mjs` | Aprobado: 18 pruebas; 2 omitidas; 0 fallidas. Incluye exclusión de manifiesto histórico incoherente y rechazo de grafo estructuralmente inválido con checksum coincidente. |
+| `pnpm --filter understand-anything-viewer build:with-deps` | Aprobado en la ejecución previa comunicada. |
+| `pnpm exec vitest run scripts/generation/generation-pipeline.test.mjs` | Aprobado previamente: 4/4 pruebas, incluida la regresión #64. No se repitió porque el commit posterior sólo corrigió fixtures de Core. |
+| `pnpm lint:md` | Aprobado desde la raíz: 118/118 archivos, 0 incidencias. |
+
+**Diagnóstico del fixture:** `pointer` se inicializaba antes que `manifest`; se sustituyó la referencia prematura por el valor literal de commit compartido por ambos fixtures (`abc123`). La suite Core posterior aprobó íntegramente.
+
+**Estado:** #64, #65 y #66 quedan [VALIDADO] por sus regresiones focalizadas y la validación del Viewer/Core. Las 2 omisiones del Viewer se mantienen explícitas. CI, QA manual independiente y validación integral del producto no quedan acreditadas por esta evidencia.
