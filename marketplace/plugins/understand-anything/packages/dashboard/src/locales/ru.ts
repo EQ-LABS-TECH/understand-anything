@@ -187,6 +187,7 @@ export const ru = {
     fatal: "Критично",
     autoCorrected: "Исправлено автоматически",
     dashboardHit: "Ошибка панели:",
+    graphLoaded: "Граф знаний загружен:",
     fatalErrors: "критических ошибок",
     autoCorrections: "автоисправлений",
     droppedItems: "удалённых элементов",
