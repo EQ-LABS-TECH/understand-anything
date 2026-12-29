@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.968.0
+version: 1.969.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1841,7 +1841,7 @@ La prueba existente `packages/core/src/__tests__/parsers.test.ts` (`emits one se
 
 
 
-**Revalidación en la rama documental:** YAML usa los offsets de `parseDocument()` para derivar el rango de cada elemento de una secuencia raíz; el fallback identifica inicios de elementos cuando un nodo no expone rango. Se añadió una regresión con entradas multilínea; ejecución pendiente.
+**Revalidación en la rama documental:** YAML usa los offsets de `parseDocument()` para derivar el rango de cada elemento de una secuencia raíz; el fallback identifica inicios de elementos cuando un nodo no expone rango. Se añadieron regresiones con entradas multilínea LF y CRLF; ejecución pendiente.
 ### 69. El parser Terraform cuenta llaves dentro de cadenas HCL al delimitar bloques [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `7b04ecb3f024ab6e4e39f1a30962f815d47e2f9e`.
@@ -12364,7 +12364,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
 | `packages/core/src/plugins/parsers/graphql-parser.ts` | Union/scalar no procesados como bloques; llaves balanceadas para tipos y endpoints | #67 | Regresión añadida; ejecución pendiente |
-| `packages/core/src/plugins/parsers/yaml-parser.ts` | Rangos individuales obtenidos de nodos AST de secuencia raíz | #68 | Regresión añadida; ejecución pendiente |
+| `packages/core/src/plugins/parsers/yaml-parser.ts` | Rangos individuales obtenidos de nodos AST de secuencia raíz, incluidos finales CRLF | #68 | Regresión añadida; ejecución pendiente |
 | `packages/core/src/plugins/parsers/terraform-parser.ts` | Scanner HCL ignora comentarios, strings y heredocs | #69 | Regresión añadida; ejecución pendiente |
 | `packages/core/src/plugins/parsers/protobuf-parser.ts` | Scanner ignora comentarios y strings para mensajes, enums y servicios | #70 | Regresión añadida; ejecución pendiente |
 | `packages/core/src/plugins/parsers/brace-scanner.ts` | Scanner léxico compartido parametrizado por lenguaje | #69, #70 y #67 | Pruebas unitarias añadidas; ejecución pendiente |

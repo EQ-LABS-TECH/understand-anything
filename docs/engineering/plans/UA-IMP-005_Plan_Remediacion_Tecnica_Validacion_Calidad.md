@@ -1651,7 +1651,7 @@ La caché de error es terminal para el ciclo actual: no genera reintentos autom�
 | Causa raíz | Los parsers calculaban límites con búsquedas de `}` o contadores de llaves sin estado léxico; YAML descartaba los offsets de los nodos AST al convertir el documento a objetos JavaScript. |
 | Solución implementada | GraphQL extrae campos solo de definiciones con bloque y calcula límites con cierre balanceado; YAML usa `parseDocument()` y los rangos de cada nodo de secuencia; Terraform y Protobuf usan un scanner compartido que ignora strings/comentarios y, en HCL, heredocs. |
 | Criterios de aceptación | Union/scalar no absorben campos ni líneas de otras definiciones; cada elemento de array YAML conserva su propio rango; llaves en literales, comentarios o heredocs no cierran bloques; bloques posteriores conservan rangos correctos. |
-| Pruebas | Regresiones de GraphQL union/scalar, YAML array multilínea, Terraform string/comment/heredoc, Protobuf string/comments y scanner compartido para los modos léxicos. Ejecución pendiente. |
+| Pruebas | Regresiones de GraphQL union/scalar, YAML array multilínea LF/CRLF, Terraform string/comment/heredoc, Protobuf string/comments y scanner compartido para los modos léxicos. Ejecución pendiente. |
 | Evidencia | Código y regresiones incorporados en esta actualización de la rama; no se ejecutaron Vitest ni Markdownlint en este entorno. |
 | Estado por hallazgo | #67: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #68: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #69: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #70: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pendientes pruebas Core, `pnpm lint:md`, CI y QA independiente. |

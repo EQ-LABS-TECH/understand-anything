@@ -135,10 +135,11 @@ describe("YAMLConfigParser", () => {
       "    third: true",
     ].join("\n");
     const result = parser.analyzeFile("list.yaml", content);
-    expect(result.sections!.map((section) => section.lineRange)).toEqual([
-      [1, 4],
-      [5, 7],
-    ]);
+    const expectedRanges = [[1, 4], [5, 7]];
+    expect(result.sections!.map((section) => section.lineRange)).toEqual(expectedRanges);
+
+    const crlfResult = parser.analyzeFile("list.yaml", content.replace(/\n/g, "\r\n"));
+    expect(crlfResult.sections!.map((section) => section.lineRange)).toEqual(expectedRanges);
   });
 });
 
@@ -608,7 +609,6 @@ describe("GraphQLParser edge cases", () => {
     expect(inputDef).toBeDefined();
     expect(inputDef!.kind).toBe("input");
     expect(inputDef!.fields).toContain("name");
-  });
   });
 
   it("does not assign block fields or ranges to union and scalar definitions", () => {

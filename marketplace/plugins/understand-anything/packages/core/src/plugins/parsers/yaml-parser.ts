@@ -75,7 +75,7 @@ export class YAMLConfigParser implements AnalyzerPlugin {
             : lines.length - 1;
           const startLine = range ? this.getLineNumber(content, range[0]) : fallbackStart + 1;
           const endLine = range
-            ? this.getLineNumber(content, Math.max(range[0], range[2] - 1))
+            ? this.getEndLineNumber(content, range[2])
             : fallbackEnd + 1;
           sections.push({ name, level: 1, lineRange: [startLine, endLine] });
         }
@@ -97,6 +97,11 @@ export class YAMLConfigParser implements AnalyzerPlugin {
 
   private getLineNumber(content: string, offset: number): number {
     return content.slice(0, offset).split(/\r\n|\r|\n/).length;
+  }
+
+  private getEndLineNumber(content: string, endOffsetExclusive: number): number {
+    const prefix = content.slice(0, endOffsetExclusive).replace(/(?:\r\n|\r|\n)+$/, "");
+    return prefix.split(/\r\n|\r|\n/).length;
   }
 
   private escapeRegex(str: string): string {
