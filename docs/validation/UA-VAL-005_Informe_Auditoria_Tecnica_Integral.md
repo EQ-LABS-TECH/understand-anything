@@ -12231,7 +12231,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 **Relación con A.3:** las filas existentes de los archivos revalidados incluyen la referencia a A.109. `tests/skill/domain/test_extract_domain_context.py` se registra como archivo añadido/revalidado posterior al snapshot, por lo que no se incorpora retroactivamente al inventario histórico de 609 rutas.
 
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. El descubrimiento Python independiente ejecutó 20 pruebas: 14 pasaron y 6 quedaron omitidas por limitaciones del entorno Windows; este resultado no sustituye ni contradice las tres suites Python focalizadas de A.123 (139 aprobadas, 8 omitidas y 0 fallidas). La ejecución local no acredita CI ni QA manual.
+**Actualización de validación local (2026-12-29):** El descubrimiento Python independiente ejecutó 20 pruebas: 14 pasaron y 6 quedaron omitidas por limitaciones del entorno Windows. Es una ejecución distinta de las tres suites Python focalizadas de A.123 (139 aprobadas, 8 omitidas y 0 fallidas). La evidencia Dashboard se centraliza en A.123.
 
 #### A.110. Revalidación de navegación y exportación de la vista de dominio (#33–34)
 
@@ -12239,17 +12239,15 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/dashboard/src/store.ts` | Evita insertar el dominio activo dos veces; separa la instancia React Flow estructural y la de dominio; limpia la selección al entrar al detalle del dominio | #33–34 | Regresiones de store añadidas; ejecución pendiente |
-| `packages/dashboard/src/components/DomainClusterNode.tsx` y `packages/dashboard/src/components/NodeInfo.tsx` | Cotejo del flujo de selección/doble clic y selección de flujo desde el panel | #33 | Prueba de historial añadida; ejecución pendiente |
-| `packages/dashboard/src/components/DomainGraphView.tsx` | Registro de instancia con `onInit` y limpieza al desmontar | #34 | Prueba de contrato añadida; ejecución pendiente |
-| `packages/dashboard/src/components/ExportMenu.tsx` | Selección de la instancia React Flow según la vista activa para PNG/SVG | #34 | Prueba de contrato añadida; ejecución pendiente |
-| `packages/dashboard/src/__tests__/store-navigation.test.ts` | Regresión de dominio seleccionado, apertura de detalle y selección de flujo sin duplicar historial | #33 | Añadida; ejecución pendiente |
-| `packages/dashboard/src/components/__tests__/ExportMenu.test.ts` | Contrato de selección de instancia y ciclo de vida de la instancia de dominio | #34 | Archivo de prueba añadido; ejecución pendiente |
-
-**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. No se declara corregido #33 ni #34 hasta obtener la evidencia funcional pendiente.
+| `packages/dashboard/src/store.ts` | Evita insertar el dominio activo dos veces; separa la instancia React Flow estructural y la de dominio; limpia la selección al entrar al detalle del dominio | #33–34 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/DomainClusterNode.tsx` y `packages/dashboard/src/components/NodeInfo.tsx` | Cotejo del flujo de selección/doble clic y selección de flujo desde el panel | #33 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/DomainGraphView.tsx` | Registro de instancia con `onInit` y limpieza al desmontar | #34 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/ExportMenu.tsx` | Selección de la instancia React Flow según la vista activa para PNG/SVG | #34 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/__tests__/store-navigation.test.ts` | Regresión de dominio seleccionado, apertura de detalle y selección de flujo sin duplicar historial | #33 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/__tests__/ExportMenu.test.ts` | Contrato de selección de instancia y ciclo de vida de la instancia de dominio | #34 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 
 #### A.111. Revalidación de nombres accesibles y errores de formularios (#39 y #41)
 
@@ -12257,15 +12255,13 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/dashboard/src/components/SearchBar.tsx` | Nombre accesible localizado para el combobox, sin sustituir su placeholder ni atributos ARIA de resultados | #39 | Regresión de contrato añadida a `SearchBar.test.ts`; ejecución pendiente |
-| `packages/dashboard/src/components/TokenGate.tsx` | Nombre accesible del campo; `aria-invalid`, `aria-describedby` y anuncio del error mediante `role="alert"` | #41 | `TokenGate.test.ts` añadido; ejecución pendiente |
-| `packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Verifica que el combobox expone el nombre accesible | #39 | Prueba añadida; ejecución pendiente |
-| `packages/dashboard/src/components/__tests__/TokenGate.test.ts` | Verifica nombre del campo y asociación/anuncio de error | #41 | Archivo de prueba añadido; ejecución pendiente |
-
-**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. No se declara corregido #39 ni #41 hasta obtener la evidencia funcional pendiente.
+| `packages/dashboard/src/components/SearchBar.tsx` | Nombre accesible localizado para el combobox, sin sustituir su placeholder ni atributos ARIA de resultados | #39 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/TokenGate.tsx` | Nombre accesible del campo; `aria-invalid`, `aria-describedby` y anuncio del error mediante `role="alert"` | #41 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Verifica que el combobox expone el nombre accesible | #39 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/__tests__/TokenGate.test.ts` | Verifica nombre del campo y asociación/anuncio de error | #41 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 
 #### A.112. Revalidación de foco, aislamiento e interacción de diálogos (#35–38 y #40)
 
@@ -12273,18 +12269,16 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/dashboard/src/hooks/useDialogFocus.ts` | Hook compartido: foco inicial, ciclo Tab/Shift+Tab, redirección de foco externo y restauración al disparador o fallback móvil | #35–38, #40 | Implementación añadida; contrato estático añadido; ejecución pendiente |
-| `packages/dashboard/src/components/MobileDrawer.tsx` y `components/MobileLayout.tsx` | Drawer cerrado inerte; fondo móvil inerte cuando un modal está abierto; foco atrapado/restaurado al abrir/cerrar | #35 | Regresión de contrato añadida; ejecución pendiente |
-| `packages/dashboard/src/components/PathFinderModal.tsx` | Semántica modal, nombre de diálogo, foco, Escape local y restauración | #36 | Regresión de contrato añadida; ejecución pendiente |
-| `packages/dashboard/src/components/CodeViewer.tsx`, `App.tsx` y `MobileLayout.tsx` | Nombre del diálogo, captura de Escape, foco en panel expandido y aislamiento del fondo | #37 | Regresión de contrato añadida; ejecución pendiente |
-| `packages/dashboard/src/components/KeyboardShortcutsHelp.tsx` | Semántica modal, título accesible, cierre y ciclo de foco | #38 | Regresión de contrato añadida; ejecución pendiente |
-| `packages/dashboard/src/components/OnboardingOverlay.tsx` y `App.tsx` | Conserva rol/etiqueta modal; foco atrapado y fondo inerte mientras se muestra | #40 | Regresión de contrato añadida; ejecución pendiente |
-| `packages/dashboard/src/components/__tests__/DialogAccessibility.test.ts` | Contratos de foco, aislamiento del fondo, semántica modal y ciclo de vida del drawer | #35–38, #40 | Archivo de prueba añadido; ejecución pendiente |
-
-**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. No se declara corregido ninguno de estos hallazgos hasta obtener la evidencia funcional.
+| `packages/dashboard/src/hooks/useDialogFocus.ts` | Hook compartido: foco inicial, ciclo Tab/Shift+Tab, redirección de foco externo y restauración al disparador o fallback móvil | #35–38, #40 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/MobileDrawer.tsx` y `components/MobileLayout.tsx` | Drawer cerrado inerte; fondo móvil inerte cuando un modal está abierto; foco atrapado/restaurado al abrir/cerrar | #35 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/PathFinderModal.tsx` | Semántica modal, nombre de diálogo, foco, Escape local y restauración | #36 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/CodeViewer.tsx`, `App.tsx` y `MobileLayout.tsx` | Nombre del diálogo, captura de Escape, foco en panel expandido y aislamiento del fondo | #37 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/KeyboardShortcutsHelp.tsx` | Semántica modal, título accesible, cierre y ciclo de foco | #38 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/OnboardingOverlay.tsx` y `App.tsx` | Conserva rol/etiqueta modal; foco atrapado y fondo inerte mientras se muestra | #40 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/__tests__/DialogAccessibility.test.ts` | Contratos de foco, aislamiento del fondo, semántica modal y ciclo de vida del drawer | #35–38, #40 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 
 #### A.114. Revalidación de controles de teclado y estado accesible (#43, #51, #53 y #55)
 
@@ -12292,17 +12286,15 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/dashboard/src/components/CustomNode.tsx`, `LayerClusterNode.tsx`, `PortalNode.tsx`, `DomainClusterNode.tsx`, `FlowNode.tsx` y `StepNode.tsx` | Semántica de control, foco visible, nombre accesible y activación Enter/Espacio; DomainCluster incluye botón explícito de navegación | #43 | Contratos de componentes y helper unitario añadidos; ejecución pendiente |
-| `packages/dashboard/src/utils/keyboard.ts` y `utils/keyboard.test.ts` | Helper compartido para activación de nodos sin activar desde hijos y exclusión de atajos en controles interactivos, preservando Escape | #43, #55 | Pruebas unitarias añadidas; ejecución pendiente |
-| `packages/dashboard/src/components/ThemePicker.tsx` | Estado expandido, relación con panel, nombre accesible y retorno del foco al disparador en Escape | #51 | Contrato estático incluido en `KeyboardAccessibility.test.ts`; ejecución pendiente |
-| `packages/dashboard/src/components/PersonaSelector.tsx` | `aria-pressed` refleja la opción activa | #53 | Contrato estático incluido en `KeyboardAccessibility.test.ts`; ejecución pendiente |
-| `packages/dashboard/src/hooks/useKeyboardShortcuts.ts` | Ignora atajos globales sobre controles y elementos con foco programático; conserva Escape para cierres intencionales | #55 | Pruebas unitarias y contrato añadidos; ejecución pendiente |
-| `packages/dashboard/src/components/__tests__/KeyboardAccessibility.test.ts` | Contratos de activación de nodos, estado del ThemePicker, estado de PersonaSelector y exclusión de atajos | #43, #51, #53, #55 | Archivo de prueba añadido; ejecución pendiente |
-
-**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. La verificación manual de navegación por teclado y lector de pantalla queda para QA. No se declara corregido ninguno de estos hallazgos todavía.
+| `packages/dashboard/src/components/CustomNode.tsx`, `LayerClusterNode.tsx`, `PortalNode.tsx`, `DomainClusterNode.tsx`, `FlowNode.tsx` y `StepNode.tsx` | Semántica de control, foco visible, nombre accesible y activación Enter/Espacio; DomainCluster incluye botón explícito de navegación | #43 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/utils/keyboard.ts` y `utils/keyboard.test.ts` | Helper compartido para activación de nodos sin activar desde hijos y exclusión de atajos en controles interactivos, preservando Escape | #43, #55 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/ThemePicker.tsx` | Estado expandido, relación con panel, nombre accesible y retorno del foco al disparador en Escape | #51 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/PersonaSelector.tsx` | `aria-pressed` refleja la opción activa | #53 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/hooks/useKeyboardShortcuts.ts` | Ignora atajos globales sobre controles y elementos con foco programático; conserva Escape para cierres intencionales | #55 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/__tests__/KeyboardAccessibility.test.ts` | Contratos de activación de nodos, estado del ThemePicker, estado de PersonaSelector y exclusión de atajos | #43, #51, #53, #55 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 
 #### A.115. Revalidación de agregación de aristas entre capas con pertenencias múltiples (#45)
 
@@ -12310,16 +12302,14 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/dashboard/src/utils/edgeAggregation.ts` | Índice nodo→conjunto de capas; producto de pertenencias de origen/destino; deduplicación de cada par por arista original y conteo de aristas originales distintas | #45 | Implementación incorporada; pruebas unitarias añadidas; ejecución pendiente |
-| `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Casos de nodo compartido, extremos con pertenencias múltiples, deduplicación por arista, acumulación de aristas repetidas y cálculo de portales | #45 | Cuatro pruebas añadidas; ejecución pendiente |
+| `packages/dashboard/src/utils/edgeAggregation.ts` | Índice nodo→conjunto de capas; producto de pertenencias de origen/destino; deduplicación de cada par por arista original y conteo de aristas originales distintas | #45 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Casos de nodo compartido, extremos con pertenencias múltiples, deduplicación por arista, acumulación de aristas repetidas y cálculo de portales | #45 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 | `packages/dashboard/src/components/GraphView.tsx` | Cotejo del consumo de agregación para portales/capas; no requiere cambio de consumidor | #45 | Inspección directa; sin cambio adicional |
 
 **Política de conteo:** cada arista original contribuye una vez a cada par no ordenado y distinto de capas formado por las pertenencias de sus dos extremos. Si el mismo par aparece en ambas orientaciones para esa arista, se cuenta una sola vez; aristas originales diferentes incrementan el contador por separado. Las aristas sin pertenencias en ambos extremos no contribuyen.
 
-**Validación pendiente:** ejecutar `edgeAggregation.test.ts` y la suite de Dashboard. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. No se declara corregido #45 hasta obtener la evidencia funcional.
 
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
 
 #### A.116. Revalidación de identidad de pares de capas y pertenencias múltiples (#45 y #58)
 
@@ -12327,14 +12317,14 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/dashboard/src/utils/edgeAggregation.ts` | Índice nodo→conjunto de capas; clave canónica de pares con longitud prefijada para ambos IDs | #45, #58 | Implementación presente; ejecución pendiente |
-| `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Regresiones para pertenencias múltiples, deduplicación por arista, acumulación, portales y colisión de pares cuyos IDs contienen separadores | #45, #58 | Cinco pruebas de agregación de capas; ejecución pendiente |
+| `packages/dashboard/src/utils/edgeAggregation.ts` | Índice nodo→conjunto de capas; clave canónica de pares con longitud prefijada para ambos IDs | #45, #58 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Regresiones para pertenencias múltiples, deduplicación por arista, acumulación, portales y colisión de pares cuyos IDs contienen separadores | #45, #58 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 | `packages/dashboard/src/components/GraphView.tsx` | Consumo de la agregación para aristas de overview y portales; no requiere cambio adicional | #45, #58 | Inspección directa; sin cambio adicional |
 
-**Resultado:** la implementación de `aggregateLayerEdges()` cubre las dos causas raíz: pertenencias múltiples y colisiones de claves compuestas. La regresión utiliza los pares `("a|b", "c")` y `("a", "b|c")`. La regresión de #58 verifica que ambos pares y sus portales permanezcan independientes. #45 y #58 se agrupan en UA-IMP-005 §6.66 y ambos quedan `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron Vitest en este entorno. Markdownlint se ejecutó posteriormente desde la raíz y aprobó 118/118 archivos, sin incidencias. CI y QA permanecen reservados para sus cierres globales.
+**Resultado posterior:** #45 y #58 quedan `[CORREGIDO]` según la ejecución Dashboard consolidada en A.123.
 
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 
 #### A.117. Revalidación de localización del dashboard (#44, #46–50, #52 y #54)
 
@@ -12342,23 +12332,21 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `components/FilterPanel.tsx` y `locales/*` | Título, categorías, contexto, opciones y estado sin clasificar localizados | #44 | Contrato de localización añadido; ejecución pendiente |
-| `components/LearnPanel.tsx` y `locales/*` | Lección de lenguaje, componentes referenciados y aria-label de paso localizados | #46 | Contrato de localización añadido; ejecución pendiente |
-| `components/LayerClusterNode.tsx`, `components/NodeInfo.tsx` y `locales/*` | Métricas, complejidad, secciones, relaciones y nombres accesibles localizados | #47 | Contrato de localización añadido; ejecución pendiente |
-| `components/WarningBanner.tsx`, `components/StalenessBanner.tsx` y `locales/*` | WarningBanner ya usaba el catálogo; StalenessBanner pasa a consumir `t.stalenessBanner` para todos sus estados | #48 | Contrato de localización y cobertura de catálogos añadidos; ejecución pendiente |
-| `components/MobileLayout.tsx`, `components/FileExplorer.tsx` y `locales/*` | Selector de fuente del grafo, opciones y tooltip de apertura de archivo localizados | #49 | Contrato de localización añadido; ejecución pendiente |
-| `components/ExportMenu.tsx` y `locales/*` | Errores de PNG/SVG/JSON localizados, incluidos fallos de renderizado y excepciones | #50 | Contrato de localización añadido; ejecución pendiente |
-| `components/DiffToggle.tsx` y `locales/*` | Grupos, nombres accesibles, conteos y estado vacío localizados | #52 | Regresión de etiquetas traducidas añadida; ejecución pendiente |
-| `components/ProjectOverview.tsx`, `LayerClusterNode.tsx` y `locales/*` | Métricas Files/Classes/Functions y conteo singular/plural localizados | #54 | Contrato de localización añadido; ejecución pendiente |
-| `src/locales/en.ts`, `zh.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts`, `ru.ts`, `vi.ts` | Se amplían los catálogos con las mismas claves nuevas, incluidas causas y acciones de frescura | #44, #46–50, #52, #54 | Comparación de forma de claves para los siete catálogos añadida; ejecución pendiente |
-| `src/__tests__/locales.test.ts`, `components/__tests__/LocalizationCoverage.test.ts`, `DiffToggle.test.ts`, `ExportMenu.test.ts`, `StalenessBanner.test.ts` | Verificación de forma de catálogos y contratos de uso de traducciones; StalenessBanner prueba catálogo chino | #44, #46–50, #52, #54 | Pruebas añadidas; ejecución pendiente |
+| `components/FilterPanel.tsx` y `locales/*` | Título, categorías, contexto, opciones y estado sin clasificar localizados | #44 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `components/LearnPanel.tsx` y `locales/*` | Lección de lenguaje, componentes referenciados y aria-label de paso localizados | #46 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `components/LayerClusterNode.tsx`, `components/NodeInfo.tsx` y `locales/*` | Métricas, complejidad, secciones, relaciones y nombres accesibles localizados | #47 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `components/WarningBanner.tsx`, `components/StalenessBanner.tsx` y `locales/*` | WarningBanner ya usaba el catálogo; StalenessBanner pasa a consumir `t.stalenessBanner` para todos sus estados | #48 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `components/MobileLayout.tsx`, `components/FileExplorer.tsx` y `locales/*` | Selector de fuente del grafo, opciones y tooltip de apertura de archivo localizados | #49 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `components/ExportMenu.tsx` y `locales/*` | Errores de PNG/SVG/JSON localizados, incluidos fallos de renderizado y excepciones | #50 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `components/DiffToggle.tsx` y `locales/*` | Grupos, nombres accesibles, conteos y estado vacío localizados | #52 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `components/ProjectOverview.tsx`, `LayerClusterNode.tsx` y `locales/*` | Métricas Files/Classes/Functions y conteo singular/plural localizados | #54 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `src/locales/en.ts`, `zh.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts`, `ru.ts`, `vi.ts` | Se amplían los catálogos con las mismas claves nuevas, incluidas causas y acciones de frescura | #44, #46–50, #52, #54 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `src/__tests__/locales.test.ts`, `components/__tests__/LocalizationCoverage.test.ts`, `DiffToggle.test.ts`, `ExportMenu.test.ts`, `StalenessBanner.test.ts` | Verificación de forma de catálogos y contratos de uso de traducciones; StalenessBanner prueba catálogo chino | #44, #46–50, #52, #54 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 
 **Corrección del alcance de #48:** `WarningBanner` ya consumía `t.warningBanner`; no se cambió su implementación. La brecha reproducible estaba en `StalenessBanner`, que construía el contenido en inglés. La prueba de catálogos se amplía para evitar divergencias futuras entre los siete idiomas.
 
-**Validación pendiente:** ejecutar suites Vitest de Dashboard. El lint Markdown ya está aprobado: 118/118 archivos, 0 incidencias y 0 pendientes. No se declara corregido ninguno de estos hallazgos hasta obtener evidencia de ejecución.
 
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
 
 #### A.118. Revalidación de identidad de aristas y estadísticas de capas (#56 y #57)
 
@@ -12366,16 +12354,14 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/dashboard/src/components/KnowledgeGraphView.tsx` y `utils/graph-edge-identity.ts` | IDs de React Flow derivados de la identidad completa de la arista, incluidos metadatos además de source/target/type | #56 | Implementación preexistente inspeccionada; regresión ampliada para direction/description/weight; ejecución pendiente |
-| `packages/dashboard/src/utils/graph-edge-identity.test.ts` | Verifica que relaciones paralelas con igual source/target/type y distintos direction, description o weight producen identidades distintas | #56 | Prueba ampliada; ejecución pendiente |
-| `packages/dashboard/src/utils/layerStats.ts` | Cada ID de nodo se contabiliza una sola vez por capa; `resolvedCount` refleja IDs únicos resueltos | #57 | Implementación incorporada; ejecución pendiente |
-| `packages/dashboard/src/utils/__tests__/layerStats.test.ts` | Nodo complejo duplicado no altera la proporción de complejidad; verifica conteo único y clasificación agregada | #57 | Regresión añadida; ejecución pendiente |
+| `packages/dashboard/src/components/KnowledgeGraphView.tsx` y `utils/graph-edge-identity.ts` | IDs de React Flow derivados de la identidad completa de la arista, incluidos metadatos además de source/target/type | #56 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/utils/graph-edge-identity.test.ts` | Verifica que relaciones paralelas con igual source/target/type y distintos direction, description o weight producen identidades distintas | #56 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/utils/layerStats.ts` | Cada ID de nodo se contabiliza una sola vez por capa; `resolvedCount` refleja IDs únicos resueltos | #57 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/utils/__tests__/layerStats.test.ts` | Nodo complejo duplicado no altera la proporción de complejidad; verifica conteo único y clasificación agregada | #57 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 
 **Política:** una arista paralela es distinguible por todos sus atributos serializados; dos aristas con el mismo origen, destino y tipo no colisionan si difieren en metadatos. Las estadísticas de capa cuentan cada `nodeId` único una vez, incluso si la lista de pertenencias contiene duplicados.
 
-**Validación pendiente:** ejecutar `graph-edge-identity.test.ts`, `layerStats.test.ts` y la suite de Dashboard. No se declara corregido #56 ni #57 hasta obtener esa evidencia.
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
 
 #### A.119. Revalidación de recuperación de layout ELK en Stage 1 y Stage 2 (#59 y #60)
 
@@ -12383,15 +12369,15 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/dashboard/src/components/GraphView.tsx` | Stage 1 valida coordenadas y confirma fallback; Stage 2 publica fallos, los cachea como terminales y permite reintento controlado | #59, #60 | Contrato estático añadido; ejecución pendiente |
-| `packages/dashboard/src/components/DomainGraphView.tsx` | Resultado incompleto o rechazo estricto activa fallback determinista y confirma layout | #60 | Contrato estático añadido; ejecución pendiente |
-| `packages/dashboard/src/utils/elk-layout.ts` | Identifica hijos sin coordenadas finitas antes de fusionar posiciones | #60 | Prueba unitaria añadida; ejecución pendiente |
-| `packages/dashboard/src/utils/layout.ts` | Cuadrícula determinista basada en dimensiones máximas para evitar solapamientos | #60 | Prueba unitaria añadida; ejecución pendiente |
-| `packages/dashboard/src/utils/stage2-layout.ts` y `store.ts` | Error terminal no se reprograma; colapsar/expandir limpia el error para reintentar | #59 | Pruebas de helper y transición de store añadidas; ejecución pendiente |
+| `packages/dashboard/src/components/GraphView.tsx` | Stage 1 valida coordenadas y confirma fallback; Stage 2 publica fallos, los cachea como terminales y permite reintento controlado | #59, #60 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/DomainGraphView.tsx` | Resultado incompleto o rechazo estricto activa fallback determinista y confirma layout | #60 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/utils/elk-layout.ts` | Identifica hijos sin coordenadas finitas antes de fusionar posiciones | #60 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/utils/layout.ts` | Cuadrícula determinista basada en dimensiones máximas para evitar solapamientos | #60 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/utils/stage2-layout.ts` y `store.ts` | Error terminal no se reprograma; colapsar/expandir limpia el error para reintentar | #59 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 
-**Resultado:** #59 y #60 quedan implementados con recuperación terminal y fallback determinista. Ambos se registran en UA-IMP-005 §6.69 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron Vitest ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+**Resultado posterior:** #59 y #60 quedan `[CORREGIDO]` según la ejecución Dashboard consolidada en A.123.
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 
 #### A.120. Revalidación de rangos y delimitadores léxicos de parsers (#67–#70)
 
@@ -12399,15 +12385,14 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/core/src/plugins/parsers/graphql-parser.ts` | Union/scalar no procesados como bloques; llaves balanceadas para tipos y endpoints | #67 | Regresión añadida; ejecución pendiente |
-| `packages/core/src/plugins/parsers/yaml-parser.ts` | Rangos individuales obtenidos de nodos AST de secuencia raíz, incluidos finales CRLF | #68 | Regresión añadida; ejecución pendiente |
-| `packages/core/src/plugins/parsers/terraform-parser.ts` | Scanner HCL ignora comentarios, strings y heredocs | #69 | Regresión añadida; ejecución pendiente |
-| `packages/core/src/plugins/parsers/protobuf-parser.ts` | Scanner ignora comentarios y strings para mensajes, enums y servicios | #70 | Regresión añadida; ejecución pendiente |
-| `packages/core/src/plugins/parsers/brace-scanner.ts` | Scanner léxico compartido parametrizado por lenguaje | #69, #70 y #67 | Pruebas unitarias añadidas; ejecución pendiente |
+| `packages/core/src/plugins/parsers/graphql-parser.ts` | Union/scalar no procesados como bloques; llaves balanceadas para tipos y endpoints | #67 | Validado en A.123: 73 pruebas focalizadas de parsers Core aprobadas; suite Core completa con 1.196 aprobadas, 4 omitidas y 0 fallidas. |
+| `packages/core/src/plugins/parsers/yaml-parser.ts` | Rangos individuales obtenidos de nodos AST de secuencia raíz, incluidos finales CRLF | #68 | Validado en A.123: 73 pruebas focalizadas de parsers Core aprobadas; suite Core completa con 1.196 aprobadas, 4 omitidas y 0 fallidas. |
+| `packages/core/src/plugins/parsers/terraform-parser.ts` | Scanner HCL ignora comentarios, strings y heredocs | #69 | Validado en A.123: 73 pruebas focalizadas de parsers Core aprobadas; suite Core completa con 1.196 aprobadas, 4 omitidas y 0 fallidas. |
+| `packages/core/src/plugins/parsers/protobuf-parser.ts` | Scanner ignora comentarios y strings para mensajes, enums y servicios | #70 | Validado en A.123: 73 pruebas focalizadas de parsers Core aprobadas; suite Core completa con 1.196 aprobadas, 4 omitidas y 0 fallidas. |
+| `packages/core/src/plugins/parsers/brace-scanner.ts` | Scanner léxico compartido parametrizado por lenguaje | #69, #70 y #67 | Validado en A.123: 73 pruebas focalizadas de parsers Core aprobadas; suite Core completa con 1.196 aprobadas, 4 omitidas y 0 fallidas. |
 
 **Resultado actualizado con evidencia posterior:** A.123 registra 73 pruebas focalizadas de parsers Core aprobadas y la suite completa Core con 1.196 aprobadas, 4 omitidas y 0 fallidas. El lint Markdown también aprobó 118/118 archivos. #67–#70 quedan `[CORREGIDO]`; CI y QA se gestionan en sus cierres globales.
 
-**Actualización de validación local (2026-12-29):** Suite completa Core: 53 archivos, 1.196 pruebas pasaron y 4 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
 
 #### A.121. Revalidación de contexto de persona y sidecars por proyecto (#61 y #62)
 
@@ -12415,14 +12400,13 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/dashboard/src/store.ts` | La transición de persona limpia las proyecciones globales, estado de funciones, selección y foco | #61 | Implementación existente; regresión ampliada, ejecución pendiente |
-| `packages/dashboard/src/store.functions.test.ts` | Transiciones desde Files, Classes, FN y All hacia Overview | #61 | Pruebas añadidas; ejecución pendiente |
-| `packages/dashboard/vite.config.ts` | Config y meta se resuelven junto al grafo seleccionado, sin fallback a cwd | #62 | Implementación existente; regresión HTTP añadida, ejecución pendiente |
-| `packages/dashboard/src/__tests__/vite-generations.test.ts` | Sidecars contradictorios en otro proyecto no se filtran al proyecto activo | #62 | Prueba añadida; ejecución pendiente |
+| `packages/dashboard/src/store.ts` | La transición de persona limpia las proyecciones globales, estado de funciones, selección y foco | #61 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/store.functions.test.ts` | Transiciones desde Files, Classes, FN y All hacia Overview | #61 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/vite.config.ts` | Config y meta se resuelven junto al grafo seleccionado, sin fallback a cwd | #62 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/__tests__/vite-generations.test.ts` | Sidecars contradictorios en otro proyecto no se filtran al proyecto activo | #62 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 
 **Resultado actualizado con evidencia posterior:** A.123 registra la suite completa Dashboard con 390 pruebas aprobadas, 2 omitidas y 0 fallidas; el lint Markdown aprobó 118/118 archivos. #61 y #62 quedan `[CORREGIDO]`.
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
 
 #### A.122. Revalidación integral de exportación PNG/SVG (#34, #50 y #63)
 
@@ -12430,15 +12414,14 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
-| `packages/dashboard/src/components/ExportMenu.tsx` | Selecciona instancia por vista, usa posiciones absolutas para nodos/aristas/límites y localiza errores SVG | #34, #50, #63 | Contrato añadido; ejecución pendiente |
-| `packages/dashboard/src/utils/export-layout.ts` | Resuelve posiciones absolutas, fallback por ancestros y límites compartidos | #63 | Pruebas unitarias añadidas; ejecución pendiente |
-| `packages/dashboard/src/components/DomainGraphView.tsx` | Registra la instancia de dominio y la limpia al desmontarse | #34 | Contrato añadido; ejecución pendiente |
-| `packages/dashboard/src/locales/` | Claves de error presentes en los siete catálogos | #50 | Cobertura de locales añadida; ejecución pendiente |
+| `packages/dashboard/src/components/ExportMenu.tsx` | Selecciona instancia por vista, usa posiciones absolutas para nodos/aristas/límites y localiza errores SVG | #34, #50, #63 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/utils/export-layout.ts` | Resuelve posiciones absolutas, fallback por ancestros y límites compartidos | #63 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/components/DomainGraphView.tsx` | Registra la instancia de dominio y la limpia al desmontarse | #34 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
+| `packages/dashboard/src/locales/` | Claves de error presentes en los siete catálogos | #50 | Validado en A.123: suite completa Dashboard aprobada (390 pruebas, 2 omitidas, 0 fallidas). |
 
 **Resultado actualizado con evidencia posterior:** A.123 registra la suite completa Dashboard con 390 pruebas aprobadas, 2 omitidas y 0 fallidas; el lint Markdown aprobó 118/118 archivos. #34, #50 y #63 quedan `[CORREGIDO]` en este bloque y se conserva la trazabilidad de sus remediaciones previas.
 
 
-**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
 
 
 #### A.123. Actualización de remediaciones y evidencia de validación local (2026-12-29)
