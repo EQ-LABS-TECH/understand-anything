@@ -149,6 +149,39 @@ describe("aggregateLayerEdges", () => {
     expect(result.every((item) => item.edgeTypes.sort().join(",") === "calls,imports")).toBe(true);
   });
 
+  it("keeps distinct layer pairs when IDs contain the pair separator", () => {
+    const graph = graphWith(
+      [
+        ["a|b", ["source-ab"]],
+        ["c", ["target-c"]],
+        ["a", ["source-a"]],
+        ["b|c", ["target-bc"]],
+      ],
+      [ce("source-ab", "target-c"), ce("source-a", "target-bc")],
+    );
+
+    expect(aggregateLayerEdges(graph)).toEqual([
+      {
+        sourceLayerId: "a|b",
+        targetLayerId: "c",
+        count: 1,
+        edgeTypes: ["calls"],
+      },
+      {
+        sourceLayerId: "a",
+        targetLayerId: "b|c",
+        count: 1,
+        edgeTypes: ["calls"],
+      },
+    ]);
+    expect(computePortals(graph, "a|b")).toEqual([
+      { layerId: "c", layerName: "c", connectionCount: 1 },
+    ]);
+    expect(computePortals(graph, "a")).toEqual([
+      { layerId: "b|c", layerName: "b|c", connectionCount: 1 },
+    ]);
+  });
+
   it("uses the full aggregation for portals from every membership layer", () => {
     const graph = graphWith(
       [

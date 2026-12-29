@@ -1,11 +1,11 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.962.0
+version: 1.963.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Informe de auditoría técnica integral del repositorio
@@ -1582,7 +1582,7 @@ El contrato Core no prohíbe duplicados: `LayerSchema.nodeIds` es un `z.array(z.
 
 **Referencias de implementación:** `packages/dashboard/src/utils/layerStats.ts`, bucle de `computeLayerStats()`; `packages/dashboard/src/components/GraphView.tsx`, consumidor de `aggregateComplexity` al construir `LayerClusterFlowNode`; `packages/core/src/schema.ts`, `LayerSchema` y normalización de `nodeIds` en `validateGraph()`; `packages/dashboard/src/utils/__tests__/layerStats.test.ts`, sin caso de IDs repetidos.
 
-### 58. aggregateLayerEdges fusiona pares de capas cuando sus IDs contienen el separador [PENDIENTE]
+### 58. aggregateLayerEdges fusiona pares de capas cuando sus IDs contienen el separador [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1e6bbf702ea282d2ce03308c3e7078357d14fd3d`.
 
@@ -1603,6 +1603,8 @@ El defecto de clave compuesta se produce incluso cuando cada nodo pertenece a un
 3. Añadir pruebas de integración de `GraphView` para confirmar que ambas conexiones se representan en el overview.
 
 **Referencias de implementación:** `packages/dashboard/src/utils/edgeAggregation.ts`, función `aggregateLayerEdges()` y clave `${a}|${b}`; `packages/dashboard/src/components/GraphView.tsx`, construcción de aristas del overview y llamada a `computePortals()`; `packages/core/src/schema.ts`, `LayerSchema.id` como cadena sin restricción de separadores; `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts`, cobertura actual de `aggregateContainerEdges()` sin casos de `aggregateLayerEdges()`.
+
+**Revalidación en la rama documental:** `aggregateLayerEdges()` ya utiliza una clave canónica con longitud prefijada para ambos IDs, por lo que los pares `("a|b", "c")` y `("a", "b|c")` dejan de colisionar. La suite `edgeAggregation.test.ts` incorpora una regresión que comprueba las dos agregaciones y los portales de cada capa. La implementación está presente en el commit `fb327b4da800517ee55dac85ef450996379d1f88`; la nueva prueba aún no se ha ejecutado. El estado pasa a `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`, no a corregido.
 
 ### 59. Un fallo de ELK Stage 2 deja el contenedor pendiente y bloquea el ajuste del viewport [PENDIENTE]
 
@@ -12262,3 +12264,15 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 **Política de conteo:** cada arista original contribuye una vez a cada par no ordenado y distinto de capas formado por las pertenencias de sus dos extremos. Si el mismo par aparece en ambas orientaciones para esa arista, se cuenta una sola vez; aristas originales diferentes incrementan el contador por separado. Las aristas sin pertenencias en ambos extremos no contribuyen.
 
 **Validación pendiente:** ejecutar `edgeAggregation.test.ts` y la suite de Dashboard, además de `pnpm lint:md`. No se declara corregido #45 hasta obtener esa evidencia.
+
+#### A.116. Revalidación de identidad de pares de capas y pertenencias múltiples (#45 y #58)
+
+**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip examinado:** `c643dd2af01ebf685d04ec22807124761fca11b4`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/dashboard/src/utils/edgeAggregation.ts` | Índice nodo→conjunto de capas; clave canónica de pares con longitud prefijada para ambos IDs | #45, #58 | Implementación presente; ejecución pendiente |
+| `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` | Regresiones para pertenencias múltiples, deduplicación por arista, acumulación, portales y colisión entre `("a|b", "c")` y `("a", "b|c")` | #45, #58 | Cinco pruebas de agregación de capas; ejecución pendiente |
+| `packages/dashboard/src/components/GraphView.tsx` | Consumo de la agregación para aristas de overview y portales; no requiere cambio adicional | #45, #58 | Inspección directa; sin cambio adicional |
+
+**Resultado:** la implementación de `aggregateLayerEdges()` cubre las dos causas raíz: pertenencias múltiples y colisiones de claves compuestas. La regresión de #58 verifica que ambos pares y sus portales permanezcan independientes. #45 y #58 se agrupan en UA-IMP-005 §6.66 y ambos quedan `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron Vitest ni Markdownlint en este entorno; CI y QA permanecen pendientes.

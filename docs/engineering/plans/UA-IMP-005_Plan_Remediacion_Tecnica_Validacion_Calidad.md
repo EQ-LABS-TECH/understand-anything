@@ -1567,19 +1567,21 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA manual de teclado/lector de pantalla. |
 | Revisión QA | Pendiente |
 
-### 6.66. Agregación de conexiones entre capas con nodos compartidos (#45)
+### 6.66. Agregación de conexiones entre capas y claves de pares no ambiguas (#45 y #58)
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-045 |
-| Hallazgo de origen | #45 — `aggregateLayerEdges()` asignaba un único `layerId` por nodo, por lo que la última capa sobrescribía las demás y desaparecían conexiones de nodos compartidos. |
-| Prioridad original | P2. |
+| ID de remediación | UA-REM-045-058 |
+| Hallazgos de origen | #45 — `aggregateLayerEdges()` asignaba un único `layerId` por nodo y perdía conexiones de nodos compartidos; #58 — la clave concatenada de pares de capas podía colisionar cuando los IDs contenían el separador `|`. |
+| Prioridad original | #45: P2; #58: P3. |
 | Componente | `packages/dashboard/src/utils/edgeAggregation.ts`; pruebas en `utils/__tests__/edgeAggregation.test.ts`; consumidor inspeccionado `components/GraphView.tsx`. |
-| Causa raíz | El índice nodo→capa era un `Map<string,string>` y modelaba una pertenencia exclusiva, aunque el grafo permite que un nodo pertenezca a varias capas. |
-| Solución implementada | El índice pasa a `Map<string,Set<string>>`. Para cada arista original se generan todos los pares no ordenados y distintos entre pertenencias de ambos extremos; un `Set` local deduplica el mismo par dentro de esa arista. Aristas originales diferentes siguen sumando al contador y agregando sus tipos. La política queda documentada en JSDoc y A.115. |
-| Criterios de aceptación | Un nodo compartido contribuye a todas sus conexiones de capa; una arista no duplica el mismo par por aparecer en ambas orientaciones; aristas originales repetidas incrementan el contador; `computePortals()` refleja las conexiones para cada capa miembro. |
-| Pruebas | Cuatro pruebas unitarias añadidas para pertenencias múltiples, deduplicación, acumulación de aristas y portales. No ejecutadas todavía. |
-| Evidencia | Commit `fb327b4da800517ee55dac85ef450996379d1f88`. |
-| Estado por hallazgo | #45: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y regresiones incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. |
+| Causa raíz | El índice nodo→capa modelaba una pertenencia exclusiva mediante `Map<string,string>`; además, la clave `${a}|${b}` no distinguía pares distintos como `("a|b", "c")` y `("a", "b|c")`. |
+| Solución implementada | El índice pasa a `Map<string,Set<string>>`. Para cada arista original se generan todos los pares no ordenados y distintos entre pertenencias de ambos extremos; un `Set` local deduplica el mismo par dentro de esa arista. La clave canónica codifica la longitud de ambos IDs antes de sus valores, evitando colisiones por separadores. |
+| Criterios de aceptación | Un nodo compartido contribuye a todas sus conexiones de capa; una arista no duplica el mismo par por aparecer en ambas orientaciones; aristas originales diferentes incrementan el contador; pares cuyos IDs contienen `|` permanecen independientes; `computePortals()` refleja los destinos correctos para cada capa. |
+| Pruebas | Cinco pruebas de `aggregateLayerEdges()`: pertenencias múltiples, deduplicación por arista, acumulación de aristas, portales y colisión de pares con IDs `a|b`/`b|c`. La prueba de colisión comprueba también los portales de ambos pares. Ejecución pendiente. |
+| Evidencia | Implementación de pertenencias múltiples y clave con longitud prefijada en `edgeAggregation.ts`, commit `fb327b4da800517ee55dac85ef450996379d1f88`; regresión específica de #58 incorporada en `edgeAggregation.test.ts` en esta actualización. |
+| Estado por hallazgo | #45: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #58: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La implementación cubre ambas causas y las regresiones están incorporadas. Pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. |
 | Revisión QA | Pendiente |
+
+La clave de pares usa longitud prefijada para conservar la identidad aun cuando los IDs contengan el separador que utilizaba la implementación anterior. #45 y #58 comparten la misma función y el mismo ciclo de validación; no se duplican cambios en `GraphView.tsx`.
