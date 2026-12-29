@@ -14,6 +14,11 @@ export default function PathFinderModal({ isOpen, onClose }: PathFinderModalProp
   const [path, setPath] = useState<string[] | null>(null);
   const [searching, setSearching] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
+  const searchGeneration = useRef(0);
+
+  useEffect(() => () => {
+    searchGeneration.current += 1;
+  }, []);
 
   // Close on outside click
   useEffect(() => {
@@ -50,56 +55,78 @@ export default function PathFinderModal({ isOpen, onClose }: PathFinderModalProp
 
   // BFS to find shortest path
   const findPath = () => {
+    const runId = ++searchGeneration.current;
     if (!fromNodeId || !toNodeId || fromNodeId === toNodeId) {
       setPath(null);
+      setSearching(false);
       return;
     }
 
+    setPath(null);
     setSearching(true);
 
-    // Build adjacency list (bidirectional traversal for path finding)
+    // Build bidirectional adjacency in bounded chunks so React can paint the
+    // searching state and the modal remains responsive on large graphs.
     const adjacency = new Map<string, string[]>();
-    for (const edge of edges) {
-      if (!adjacency.has(edge.source)) {
-        adjacency.set(edge.source, []);
-      }
-      adjacency.get(edge.source)!.push(edge.target);
-      // Also traverse in reverse so we can find paths through backward edges
-      if (!adjacency.has(edge.target)) {
-        adjacency.set(edge.target, []);
-      }
-      adjacency.get(edge.target)!.push(edge.source);
-    }
-
-    // BFS
+    let edgeIndex = 0;
     const queue = [fromNodeId];
     const parents = new Map<string, string | null>([[fromNodeId, null]]);
     let head = 0;
+    const CHUNK_SIZE = 500;
 
-    while (head < queue.length) {
-      const nodeId = queue[head++]!;
-      if (nodeId === toNodeId) {
-        const path: string[] = [];
-        let current: string | null = nodeId;
-        while (current !== null) {
-          path.push(current);
-          current = parents.get(current) ?? null;
+    const processSearchChunk = () => {
+      if (runId !== searchGeneration.current) return;
+      let processed = 0;
+      while (head < queue.length && processed < CHUNK_SIZE) {
+        const nodeId = queue[head++]!;
+        processed++;
+        if (nodeId === toNodeId) {
+          const path: string[] = [];
+          let current: string | null = nodeId;
+          while (current !== null) {
+            path.push(current);
+            current = parents.get(current) ?? null;
+          }
+          setPath(path.reverse());
+          setSearching(false);
+          return;
         }
-        setPath(path.reverse());
+
+        for (const neighbor of adjacency.get(nodeId) ?? []) {
+          if (parents.has(neighbor)) continue;
+          parents.set(neighbor, nodeId);
+          queue.push(neighbor);
+        }
+      }
+
+      if (head < queue.length) {
+        window.setTimeout(processSearchChunk, 0);
+      } else {
+        setPath([]);
         setSearching(false);
-        return;
       }
+    };
 
-      for (const neighbor of adjacency.get(nodeId) ?? []) {
-        if (parents.has(neighbor)) continue;
-        parents.set(neighbor, nodeId);
-        queue.push(neighbor);
+    const buildAdjacencyChunk = () => {
+      if (runId !== searchGeneration.current) return;
+      const end = Math.min(edgeIndex + CHUNK_SIZE, edges.length);
+      for (; edgeIndex < end; edgeIndex++) {
+        const edge = edges[edgeIndex]!;
+        const outgoing = adjacency.get(edge.source) ?? [];
+        outgoing.push(edge.target);
+        adjacency.set(edge.source, outgoing);
+        const incoming = adjacency.get(edge.target) ?? [];
+        incoming.push(edge.source);
+        adjacency.set(edge.target, incoming);
       }
-    }
+      if (edgeIndex < edges.length) {
+        window.setTimeout(buildAdjacencyChunk, 0);
+      } else {
+        processSearchChunk();
+      }
+    };
 
-    // No path found
-    setPath([]);
-    setSearching(false);
+    window.setTimeout(buildAdjacencyChunk, 0);
   };
 
   const handleNodeClick = (nodeId: string) => {

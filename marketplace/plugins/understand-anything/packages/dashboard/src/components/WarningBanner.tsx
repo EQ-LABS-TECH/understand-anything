@@ -58,7 +58,7 @@ export default function WarningBanner({ issues }: WarningBannerProps) {
   }
   const summary = hasFatal
     ? `${copy.dashboardHit} ${parts.join(", ")}`
-    : `${copy.graphLoaded} ${parts.join(" and ")}`;
+    : `${copy.graphLoaded} ${parts.join(", ")}`;
 
   const handleCopy = useCallback(async () => {
     const text = buildCopyText(issues, copy);

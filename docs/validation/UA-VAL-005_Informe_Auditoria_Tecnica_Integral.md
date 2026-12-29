@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.951.0
+version: 1.952.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -7688,7 +7688,7 @@ La prueba de PathFinder no cubre complejidad ni grafos grandes; tampoco existe u
 
 1. Implementar la cola con un índice de lectura en lugar de `shift()`.
 2. Guardar un mapa `predecessor` por nodo y reconstruir la ruta solo al encontrar el destino, evitando copiar arrays completos por vecino.
-3. Para grafos grandes, mover el cálculo a un Web Worker o dividirlo en tareas para permitir que React pinte el estado de búsqueda.
+3. Para grafos grandes, dividir la construcción de adyacencia y la exploración BFS en tareas acotadas para permitir que React pinte el estado de búsqueda y mantenga la interfaz receptiva.
 4. Añadir pruebas de rendimiento con grafos en cadena y de alta ramificación, y una prueba de que el indicador de búsqueda se muestra mientras el cálculo está pendiente.
 
 **Referencias de implementación:** `packages/dashboard/src/components/PathFinderModal.tsx`, `queue.shift()`, `path: [...currentPath, neighbor]` y BFS síncrono dentro de `findPath()`; `setSearching(true/false)` se ejecuta en la misma pila de eventos. No se ejecutaron pruebas durante esta auditoría.
@@ -12063,7 +12063,7 @@ Se consolidaron cambios remotos en la rama `docs/ua-val-005-documentary-findings
 - **#348:** CodeViewer escucha cambios del breakpoint de 1280 px para sincronizar el panel de lecciones.
 - **#349:** el mapa de lenguajes de demo incluye C, C++, C# y Java.
 - **#350:** navegar a un nodo limpia los filtros de visibilidad que podrían ocultarlo, incluidos los filtros de tipo separados.
-- **#351:** BFS usa un índice de cola y un mapa de predecesores; reconstruye la ruta al encontrar el destino sin copiar rutas parciales.
+- **#351:** BFS usa un índice de cola y un mapa de predecesores; tanto la construcción de adyacencia como la exploración se dividen en bloques de 500 operaciones para que React pueda mostrar el estado de búsqueda y mantener la interfaz receptiva.
 - **#352:** el contador de búsqueda utiliza reglas de pluralización por locale, con formas específicas para ruso.
 - **#353:** la búsqueda se aplica con debounce de 180 ms y el valor del input se actualiza inmediatamente.
 - **#354:** WarningBanner consume el catálogo de idioma para resumen, instrucciones, niveles, ayuda y acciones de copia; la referencia de reporte apunta al repositorio EQ-LABS-TECH.

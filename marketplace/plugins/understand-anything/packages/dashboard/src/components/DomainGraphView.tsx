@@ -216,7 +216,8 @@ function DomainGraphViewInner() {
         if (cancelled) return;
         const positionedIds = new Set(
           positioned.children
-            .filter((child) => Number.isFinite(child.x) && Number.isFinite(child.y))
+            .filter((child) => typeof child.x === "number" && Number.isFinite(child.x)
+              && typeof child.y === "number" && Number.isFinite(child.y))
             .map((child) => child.id),
         );
         const missingPositions = nodesArray.filter((node) => !positionedIds.has(node.id));
