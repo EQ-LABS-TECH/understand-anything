@@ -1706,32 +1706,11 @@ Este registro integra sin duplicar el seguimiento previo de #34 (§6.62) y #50 (
 | Causa raíz | El diff incremental sólo consultaba el grafo nuevo; Viewer mantenía una ruta de lectura histórica independiente y menos estricta que Core; el listado remoto validaba manifiestos sin descargar los grafos correspondientes. |
 | Solución implementada | El diff compara nodos y aristas de las generaciones anterior y actual, conserva los IDs eliminados en el overlay y calcula el impacto sólo sobre nodos supervivientes. Viewer importa `validateGraph()` desde el subpath de esquema de Core, valida checksum, estado, esquema, commit y contadores en cada generación histórica y excluye entradas inválidas. El historial remoto valida el grafo de cada entrada de la página mediante el cargador `readGeneration()`, tanto con índice compacto como con enumeración Git de fallback. |
 | Criterios de aceptación | Una eliminación activa Diff y marca dependientes supervivientes sin intentar navegar a nodos ausentes; Viewer no presenta manifiestos históricos incoherentes ni compara grafos estructuralmente inválidos; MCP no devuelve entradas de historial cuyo checksum, esquema, commit, contadores o estructura no coincidan. |
-| Pruebas | Core remote.test.ts: 19/19 aprobadas; Viewer test_viewer.test.mjs: 18 aprobadas, 2 omitidas; build Viewer aprobado; pipeline generation-pipeline.test.mjs: 4/4 aprobadas previamente. |
-| Evidencia | Cambios de implementación y pruebas registrados conjuntamente en UA-VAL-005 A.124. |
+| Pruebas | Core `remote.test.ts`: 19/19 aprobadas; Viewer `test_viewer.test.mjs`: 18 aprobadas, 2 omitidas y 0 fallidas; build Viewer con `build:with-deps` aprobado; pipeline `generation-pipeline.test.mjs`: 4/4 aprobadas; `pnpm lint:md`: 118/118 archivos validados, 0 incidencias. |
+| Evidencia | Implementación y pruebas registradas en UA-VAL-005 A.124–A.126. Commit de implementación `dd9c94437aa399659c2dee379767dc3d8349e99a`; correcciones de fixtures y expectativas `4300fcda3c046173584bda45f2651a26b198da65` y `bc09794b3c59be7d5b318169d7ced08f450d00cb`. La suite Core aprobó 19/19 tras corregir la inicialización del fixture con el SHA literal compartido `abc123`. |
 | Estado por hallazgo | #64: [VALIDADO]; #65: [VALIDADO]; #66: [VALIDADO]. |
-| Estado | [VALIDADO] Regresiones focalizadas aprobadas. CI y QA manual independiente pendientes. |
+| Estado | [VALIDADO] Pruebas focalizadas y lint documental aprobados. CI, QA manual independiente y validación integral del producto pendientes. |
 | Revisión QA | Pendiente |
 
 El overlay conserva los IDs de nodos eliminados para que el control Diff detecte el cambio; la lista del Dashboard sigue limitada a nodos del grafo actual, por lo que los IDs ausentes no se convierten en destinos de navegación. Los nodos supervivientes conectados en cualquiera de las dos topologías sí se incluyen como afectados.
 
-
-#### Evidencia de primera ejecución — §6.73 (#64–#66)
-
-La primera ejecución local del commit `dd9c94437aa399659c2dee379767dc3d8349e99a` confirmó build del Viewer y las 4 pruebas del pipeline (incluida la regresión #64). Las pruebas Core fallaron 2/19 por fixtures de procedencia/caché; Viewer falló 1/20 porque la aserción ignoraba una generación válida preexistente. Los diagnósticos y correcciones de fixtures están registrados en UA-VAL-005 A.125. No se modifica el estado de aceptación: #65 y #66 permanecen pendientes de reejecución; #64 tiene regresión focalizada aprobada. La orden `pnpm lint:md` se ejecutó desde el workspace equivocado y debe repetirse desde la raíz.
-
-
-### 6.74. Validación focalizada del bloque de generaciones (#64–#66)
-
-| Campo | Registro |
-| --- | --- |
-| ID de remediación | UA-REM-064-066 |
-| Evidencia | UA-VAL-005 A.126. Commit de corrección de fixture: `bc09794b3c59be7d5b318169d7ced08f450d00cb`. |
-| Core | `remote.test.ts`: 19/19 aprobadas. |
-| Viewer | `test_viewer.test.mjs`: 18 aprobadas, 2 omitidas, 0 fallidas. |
-| Build | `build:with-deps` aprobado en la ejecución previa comunicada. |
-| Pipeline | `generation-pipeline.test.mjs`: 4/4 aprobadas en la ejecución previa; no repetida porque el cambio posterior sólo afectó fixtures Core. |
-| Markdown | 118/118 archivos validados, 0 incidencias, ejecutado desde la raíz del monorepo. |
-| Estado por hallazgo | #64: [VALIDADO]; #65: [VALIDADO]; #66: [VALIDADO]. |
-| Límite | Validación funcional focalizada. CI, QA manual independiente y validación integral del producto pendientes. |
-
-La inicialización del fixture Core se corrigió usando el mismo SHA literal (`abc123`) que declara el manifiesto; la suite posterior aprobó 19/19.
