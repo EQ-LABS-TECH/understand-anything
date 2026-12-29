@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.953.0
+version: 1.954.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12085,3 +12085,22 @@ Se registra la validación local comunicada el 2026-12-28 desde Windows, despué
 - **Límite de evidencia:** no se completaron build, Vitest, CI ni QA independiente. No se considera aprobada ninguna suite por el hecho de haber corregido los diagnósticos estáticos.
 
 **Resultado:** los hallazgos #339–#355 conservan `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. El lint Markdown está aprobado; la validación integral del Dashboard debe repetirse después de sincronizar las correcciones remotas. No se incorpora un hallazgo funcional nuevo ni se altera la numeración.
+
+
+#### A.107. Validación integral del bloque Dashboard #339–#355
+
+Se registra la validación local comunicada el 2026-12-28 desde Windows, después de sincronizar la rama `docs/ua-val-005-documentary-findings` hasta el commit `4510f566e36e6e4295165690ce136081849d6da5`.
+
+- **Comando:** `pnpm run validate`, ejecutado desde la raíz del workspace `marketplace/plugins/understand-anything`. Terminó con código de salida **0**. Completó build de paquetes, TypeScript, Dashboard/Vite, empaquetado del Viewer y suites de pruebas.
+- **Core:** 52 archivos; **1.189 aprobadas y 4 omitidas**, 0 fallidas.
+- **Dashboard:** 38 archivos; **324 aprobadas y 2 omitidas**, 0 fallidas. Incluye la regresión de `selection-viewport.test.ts` (10/10) y las suites de navegación, layout, filtros, locales y frescura.
+- **Viewer:** **16 aprobadas y 2 omitidas**, 0 fallidas. Las dos omisiones corresponden a escenarios de symlink condicionados por plataforma.
+- **MCP:** **29/29 aprobadas**, 0 omitidas y 0 fallidas.
+- **Plugin:** **705 aprobadas y 13 omitidas**, 0 fallidas; 32 archivos aprobados y 2 omitidos.
+- **Total:** **2.263 aprobadas, 21 omitidas y 0 fallidas**. Las omisiones se mantienen separadas y no se cuentan como aprobaciones.
+- **Build:** Vite/Rolldown emitió advertencias no bloqueantes sobre `__dirname` y un import sin extensión con `configLoader: 'native'`, chunks mayores a 500 kB y la directiva `use no memo` de React Compiler. El build terminó correctamente.
+- **Markdownlint:** la salida posterior a `node scripts/lint-markdown.mjs` indicó ejecutar el validador mediante `pnpm lint:md`; no se recibió un resultado final de lint. Se mantiene pendiente y no se contabiliza como aprobado.
+- **Archivos locales no rastreados:** permanecieron fuera de los cambios `.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`.
+- **CI y QA:** no ejecutados; se reservan para los cierres globales.
+
+**Resultado:** los hallazgos #339–#355 cumplen la validación de desarrollo y pasan a `[CORREGIDO]` en UA-IMP-005 §6.59. No se incorpora un hallazgo nuevo ni se altera la numeración. Markdownlint, CI y QA independiente permanecen pendientes.
