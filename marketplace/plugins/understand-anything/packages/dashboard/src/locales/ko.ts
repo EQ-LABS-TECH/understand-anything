@@ -187,6 +187,7 @@ export const ko = {
     fatal: "치명적",
     autoCorrected: "자동 수정",
     dashboardHit: "대시보드 오류:",
+    graphLoaded: "지식 그래프를 불러왔습니다. 포함 항목:",
     fatalErrors: "개의 치명적 오류",
     autoCorrections: "개의 자동 수정",
     droppedItems: "개의 삭제 항목",
