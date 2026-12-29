@@ -2282,7 +2282,7 @@ Con `NODE_COUNT=1`, `2` o `3`, la cantidad de aristas solicitada supera la capac
 4. Añadir pruebas para 0, 1, 2, 3, 4, valores negativos y argumentos no numéricos, comprobando error explícito, terminación y preservación del archivo previo.
 
 **Referencias de implementación:** `scripts/generate-large-graph.mjs`, `parseInt()` de `NODE_COUNT`, cálculo de `EDGE_RATIO`, bucle `do/while` de `generateEdges()`, selección de `uaDir(process.cwd())` y `writeFileSync(outPath, ...)`. No se ejecutaron pruebas durante esta auditoría.
-### 91. El merge de lotes no tolera documentos JSON cuyo valor raíz no sea un objeto [PENDIENTE]
+### 91. El merge de lotes no tolera documentos JSON cuyo valor raíz no sea un objeto [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `skills/understand/merge-batch-graphs.py`, función `load_batch()`.
 
@@ -2299,10 +2299,12 @@ Las pruebas de `tests/skill/understand/test_merge_batch_graphs.py` cubren lotes 
 1. Comprobar inmediatamente después de `json.loads()` que `data` sea un diccionario; si no lo es, registrar una advertencia y devolver `None`.
 2. Añadir pruebas con raíces `[]`, `null`, cadena y número, verificando que el lote se omita sin abortar la fusión de los demás lotes válidos.
 
-**Referencias de implementación:** `skills/understand/merge-batch-graphs.py`, `load_batch()` y bucle principal de carga de lotes; `tests/skill/understand/test_merge_batch_graphs.py`, cobertura existente de entradas de lote sin casos de raíz JSON no objeto.
+**Referencias de implementación:** `skills/understand/merge-batch-graphs.py`, `load_batch()` y bucle principal de carga de lotes; `tests/skill/understand/test_merge_batch_graphs.py`.
+
+**Revalidación de remediación (2026-12-28):** `load_batch()` ahora rechaza raíces JSON que no sean objetos antes de acceder a sus claves y devuelve `None` con advertencia, permitiendo que el proceso continúe con los demás lotes. Se añadieron pruebas para raíces `null`, lista, cadena y número. También se filtran entradas no objeto de `nodes` y `edges`; su cobertura compartida se registra en #95. Cambios remotos en `90892ee3e6253507898aea6d19905a4b3cf7a83e` y `ff64973974df79b49ecde80e448b4e91310606b1`. Ejecución de las nuevas suites Python pendiente.
 
 
-### 92. Los mergers de grafos de dominio y conocimiento también fallan ante raíces JSON no objeto [PENDIENTE]
+### 92. Los mergers de grafos de dominio y conocimiento también fallan ante raíces JSON no objeto [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `skills/understand/merge-subdomain-graphs.py`, funciones `load_graph()` y `load_pending_structural_edges()`; `skills/understand-knowledge/merge-knowledge-graph.py`, función `merge()`.
 
@@ -2321,7 +2323,9 @@ Las pruebas de `test_merge_subdomain_graphs.py` comprueban que un informe ausent
 3. En `merge-knowledge-graph.py`, omitir el lote inválido y continuar con los restantes.
 4. Añadir pruebas para `[]`, `null`, cadena y número en cada punto de entrada, verificando que los archivos válidos restantes se procesen.
 
-**Referencias de implementación:** `skills/understand/merge-subdomain-graphs.py`, `load_graph()`, `load_pending_structural_edges()` y carga principal de subgrafos; `skills/understand-knowledge/merge-knowledge-graph.py`, carga de `analysis-batch-*.json`; `tests/skill/understand/test_merge_subdomain_graphs.py`, cobertura actual de JSON corrupto; `tests/skill/knowledge/test_parse_knowledge_base.py`, cobertura actual del parser y helpers sin casos de raíz JSON no objeto en el merger.
+**Referencias de implementación:** `skills/understand/merge-subdomain-graphs.py`, `load_graph()`, `load_pending_structural_edges()` y carga principal de subgrafos; `skills/understand-knowledge/merge-knowledge-graph.py`, carga de `analysis-batch-*.json`; `tests/skill/understand/test_merge_subdomain_graphs.py` y `tests/skill/knowledge/test_parse_knowledge_base.py`.
+
+**Revalidación de remediación (2026-12-28):** `load_graph()` rechaza raíces no objeto y `load_pending_structural_edges()` ignora informes con raíz o colección `droppedEdges` inválida. El merger de conocimiento ya valida la raíz y las colecciones mediante `sanitize_analysis_batch()`; este comportamiento se mantiene trazado también en #127. Se añadieron pruebas para raíces no objeto y reportes malformados. Ejecución de las nuevas suites Python pendiente.
 
 
 ### 93. La comprobación de versiones npm existentes falla de forma permisiva durante el staging [PENDIENTE]
@@ -2367,7 +2371,7 @@ La exclusión de directorios fijos (`SKIP_DIRS`) no cubre nombres arbitrarios co
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()`, `is_ignored()`, `scan_file_tree()` y `extract_file_signatures()`; `skills/understand-domain/SKILL.md`, flujo que entrega `domain-context.json` al agente `domain-analyzer`; `packages/core/src/ignore-filter.ts`, implementación compartida de exclusiones basada en el paquete `ignore`.
 
 
-### 95. Los mergers no validan los elementos individuales de los arrays de nodos y aristas [PENDIENTE]
+### 95. Los mergers no validan los elementos individuales de los arrays de nodos y aristas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `skills/understand/merge-batch-graphs.py`, función `merge_and_normalize()`; `skills/understand/merge-subdomain-graphs.py`, función `merge_graphs()`; `skills/understand-knowledge/merge-knowledge-graph.py`, función `merge()`.
 
@@ -2385,7 +2389,9 @@ Las pruebas de `test_merge_batch_graphs.py` cubren nodos malformados en el helpe
 2. Aplicar el mismo contrato a los tres mergers para evitar comportamientos divergentes.
 3. Añadir pruebas de regresión para `null`, cadenas, números y objetos incompletos en nodos y aristas, comprobando que los elementos válidos restantes se conservan.
 
-**Referencias de implementación:** `skills/understand/merge-batch-graphs.py`, validación de `load_batch()` y bucles de `merge_and_normalize()`; `skills/understand/merge-subdomain-graphs.py`, `load_graph()` y `merge_graphs()`; `skills/understand-knowledge/merge-knowledge-graph.py`, carga y recorrido de `analysis-batch-*.json`; suites `test_merge_batch_graphs.py`, `test_merge_subdomain_graphs.py` y `test_parse_knowledge_base.py`.
+**Referencias de implementación:** `skills/understand/merge-batch-graphs.py`, validación de `load_batch()` y bucles de `merge_and_normalize()`; `skills/understand/merge-subdomain-graphs.py`, `load_graph()` y `merge_graphs()`; `skills/understand-knowledge/merge-knowledge-graph.py`, `sanitize_analysis_batch()` y carga de `analysis-batch-*.json`; suites `test_merge_batch_graphs.py`, `test_merge_subdomain_graphs.py` y `test_parse_knowledge_base.py`.
+
+**Revalidación de remediación (2026-12-28):** los tres mergers descartan entradas de nodo/arista que no sean objetos y conservan los elementos válidos restantes. Los objetos incompletos permanecen sujetos a las validaciones semánticas existentes (por ejemplo, ID o endpoints ausentes). `merge_and_normalize()` y `merge_graphs()` también protegen sus entradas directas, sin depender exclusivamente de los loaders. En el merger de conocimiento, `sanitize_analysis_batch()` filtra entradas sin ID o endpoints válidos e informa los descartes por archivo. Se añadieron regresiones en las tres suites Python. Ejecución pendiente.
 
 
 ### 96. El resolver TypeScript ignora los alias heredados mediante tsconfig extends [PENDIENTE]
@@ -3071,7 +3077,9 @@ No se identificó una prueba de `test_parse_knowledge_base.py` ni otra suite que
 3. Continuar con los demás lotes y preservar `scan-manifest.json` como base, tal como establece la Skill.
 4. Añadir pruebas con raíz `null`, array, `nodes` objeto, elemento nulo y lote válido posterior.
 
-**Referencias de implementación:** `skills/understand-knowledge/merge-knowledge-graph.py`, `json.loads()`, `batch.get('nodes', [])` y procesamiento de `node.get()`; `skills/understand-knowledge/SKILL.md`, Fase 3, política de continuar tras fallo de lote.
+**Referencias de implementación:** `skills/understand-knowledge/merge-knowledge-graph.py`, `sanitize_analysis_batch()`, `is_valid_analysis_batch()` y procesamiento de `analysis-batch-*.json`; `skills/understand-knowledge/SKILL.md`, Fase 3, política de continuar tras fallo de lote.
+
+**Revalidación de remediación (2026-12-28):** la validación de raíz y colecciones se mantiene en `sanitize_analysis_batch()`. El helper ahora filtra elementos individuales inválidos y conserva los hermanos válidos, con contadores de nodos y aristas descartados; `merge()` registra la advertencia por archivo y continúa. Se añadieron pruebas unitarias para el filtrado parcial. Esta ampliación se comparte con #95 y se registra también en §6.60 de UA-IMP-005. Ejecución Python pendiente.
 
 
 ### 128. La fusión de conocimiento incorpora batches antiguos que no pertenecen al escaneo actual [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
