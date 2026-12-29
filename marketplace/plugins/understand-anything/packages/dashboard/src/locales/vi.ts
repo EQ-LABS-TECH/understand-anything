@@ -187,6 +187,7 @@ export const vi = {
     fatal: "Nghiêm trọng",
     autoCorrected: "Đã tự sửa",
     dashboardHit: "Dashboard gặp",
+    graphLoaded: "Đã tải đồ thị tri thức với",
     fatalErrors: "lỗi nghiêm trọng",
     autoCorrections: "mục tự sửa",
     droppedItems: "mục bị loại bỏ",
