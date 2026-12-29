@@ -1211,7 +1211,6 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       nodeHistorySnapshots,
       graph,
       nodeIdToLayerId,
-      selectedNodeId,
       nodesById,
       filters,
     } = get();

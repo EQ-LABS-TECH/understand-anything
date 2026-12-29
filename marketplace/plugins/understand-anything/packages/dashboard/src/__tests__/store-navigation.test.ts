@@ -531,6 +531,29 @@ describe("store layer navigation container cache resets", () => {
     },
   );
 
+  it("restores the captured projection and filters instead of inferring them from node type", () => {
+    const store = useDashboardStore.getState();
+    store.setPersona("junior");
+    store.setGraph(graph());
+    store.navigateToNodeInLayer("a1");
+    store.setDetailLevel("class");
+    store.toggleShowFunctionsInClassView();
+    store.setFilters({ edgeCategories: new Set(["behavioral"]) });
+    store.navigateToNodeInLayer("a2");
+
+    const navigated = useDashboardStore.getState();
+    expect(navigated.detailLevel).toBe("file");
+    expect(navigated.showFunctionsInClassView).toBe(false);
+
+    useDashboardStore.getState().goBackNode();
+
+    const restored = useDashboardStore.getState();
+    expect(restored.selectedNodeId).toBe("a1");
+    expect(restored.detailLevel).toBe("class");
+    expect(restored.showFunctionsInClassView).toBe(true);
+    expect(restored.filters.edgeCategories).toEqual(new Set(["behavioral"]));
+  });
+
   it("restores function projection when navigating to a history index", () => {
     const fileNode = node("file:history", "file");
     const functionNode = node("function:history", "function");
