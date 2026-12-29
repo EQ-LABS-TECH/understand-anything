@@ -20,6 +20,7 @@ import StalenessBanner from "./components/StalenessBanner";
 import TokenGate from "./components/TokenGate";
 import MobileLayout from "./components/MobileLayout";
 import { useIsMobile } from "./hooks/useIsMobile";
+import { useDialogFocus } from "./hooks/useDialogFocus";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import type { KeyboardShortcut } from "./hooks/useKeyboardShortcuts";
 import { ThemeProvider } from "./themes/index.ts";
@@ -400,6 +401,14 @@ function DashboardContent({
   const layoutIssues = useDashboardStore((s) => s.layoutIssues);
   const isMobile = useIsMobile();
   const { t } = useI18n();
+  const modalOpen =
+    showKeyboardHelp
+    || pathFinderOpen
+    || (codeViewerOpen && codeViewerExpanded)
+    || showOnboarding;
+  const codeViewerModalRef = useDialogFocus<HTMLDivElement>(
+    !isMobile && codeViewerOpen && codeViewerExpanded,
+  );
   const allIssues = useMemo(
     () => [...graphIssues, ...layoutIssues],
     [graphIssues, layoutIssues],
@@ -610,6 +619,7 @@ function DashboardContent({
 
   return (
     <div className="h-screen w-screen flex flex-col bg-root text-text-primary noise-overlay">
+      <div inert={modalOpen} aria-hidden={modalOpen}>
       {/* Header */}
       <header className="flex items-center px-3 sm:px-5 py-3 bg-surface border-b border-border-subtle shrink-0 gap-2 sm:gap-4">
         {/* Left — fixed */}
@@ -789,7 +799,9 @@ function DashboardContent({
         <div className="flex items-center shrink-0">
           <ThemePicker />
           <button
+            type="button"
             onClick={() => setShowKeyboardHelp(true)}
+            aria-label={t.keyboardShortcuts.showHelp}
             className="text-text-muted hover:text-accent transition-colors"
             title={t.keyboardShortcuts.showHelp}
           >
@@ -817,7 +829,9 @@ function DashboardContent({
           <FilterPanel />
           <ExportMenu />
           <button
+            type="button"
             onClick={togglePathFinder}
+            aria-label={t.pathFinder.title}
             className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-sm bg-elevated text-text-secondary hover:text-text-primary transition-colors"
             title={t.pathFinder.title}
           >
@@ -875,6 +889,8 @@ function DashboardContent({
         )}
       </div>
 
+      </div>
+
       {/* Expanded code viewer modal */}
       {codeViewerOpen && codeViewerExpanded && (
         <div
@@ -882,6 +898,17 @@ function DashboardContent({
           onMouseDown={collapseCodeViewer}
         >
           <div
+            ref={codeViewerModalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="code-viewer-title"
+            tabIndex={-1}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                collapseCodeViewer();
+              }
+            }}
             className="w-[calc(100vw-32px)] max-w-[1120px] h-[calc(100vh-32px)] sm:h-[calc(100vh-48px)] max-h-[820px] rounded-lg border border-border-medium bg-surface shadow-2xl overflow-hidden"
             onMouseDown={(event) => event.stopPropagation()}
           >

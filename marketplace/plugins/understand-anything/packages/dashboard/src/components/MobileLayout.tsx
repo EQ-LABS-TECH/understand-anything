@@ -3,6 +3,7 @@ import type { GraphIssue } from "@understand-anything/core/schema";
 import { useDashboardStore } from "../store";
 import type { GraphSource } from "../utils/graph-source";
 import { useI18n } from "../contexts/I18nContext";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 import GraphView from "./GraphView";
 import DomainGraphView from "./DomainGraphView";
 import KnowledgeGraphView from "./KnowledgeGraphView";
@@ -62,6 +63,8 @@ export default function MobileLayout({
   const [activeTab, setActiveTab] = useState<MobileTab>("graph");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const modalOpen = drawerOpen || codeViewerOpen || showKeyboardHelp || pathFinderOpen;
+  const codeViewerModalRef = useDialogFocus<HTMLDivElement>(codeViewerOpen);
 
   // Auto-pivot to Info when a node is selected — keeps feedback visible
   // on a small screen where graph and sidebar can't coexist
@@ -89,6 +92,7 @@ export default function MobileLayout({
 
   return (
     <div className="h-screen w-screen flex flex-col bg-root text-text-primary noise-overlay">
+      <div inert={modalOpen} aria-hidden={modalOpen}>
       {/* Top bar */}
       <header className="flex items-center gap-2 px-3 h-12 shrink-0 bg-surface border-b border-border-subtle">
         <button
@@ -96,6 +100,7 @@ export default function MobileLayout({
           onClick={() => setDrawerOpen(true)}
           className="w-9 h-9 flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-elevated transition-colors -ml-1"
           aria-label="Open menu"
+          data-dialog-return-focus
         >
           <svg
             className="w-5 h-5"
@@ -216,6 +221,7 @@ export default function MobileLayout({
 
       {/* Bottom tab nav */}
       <MobileBottomNav activeTab={activeTab} onTabChange={setActiveTab} />
+      </div>
 
       {/* Drawer */}
       <MobileDrawer
@@ -223,6 +229,7 @@ export default function MobileLayout({
         onClose={() => setDrawerOpen(false)}
         onTogglePathFinder={togglePathFinder}
         onShowKeyboardHelp={() => setShowKeyboardHelp(true)}
+        returnFocus={!pathFinderOpen && !showKeyboardHelp && !codeViewerOpen}
       />
 
       {/* Code viewer — always fullscreen on mobile */}
@@ -232,6 +239,17 @@ export default function MobileLayout({
           onMouseDown={closeCodeViewer}
         >
           <div
+            ref={codeViewerModalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="code-viewer-title"
+            tabIndex={-1}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                closeCodeViewer();
+              }
+            }}
             className="flex-1 rounded-lg border border-border-medium bg-surface shadow-2xl overflow-hidden"
             onMouseDown={(event) => event.stopPropagation()}
           >
