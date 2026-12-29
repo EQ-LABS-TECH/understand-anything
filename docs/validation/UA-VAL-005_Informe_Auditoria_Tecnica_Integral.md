@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.945.0
+version: 1.946.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11983,3 +11983,23 @@ Se registran los resultados locales comunicados el 2026-12-28 desde Windows, con
 - **Límite:** las pruebas de symlink omitidas no se validaron en Windows. No se ejecutaron la suite completa del plugin, CI ni QA independiente; no se declara cierre global de los hallazgos.
 
 **Resultado:** la validación focalizada local respalda las regresiones de identidad compuesta, unicidad de nodos y tokens Figma cubiertas por los archivos ejecutados. Las cuatro omisiones se conservan explícitamente como pendientes de plataforma y no se cuentan como aprobaciones. La trazabilidad de implementación y criterios se mantiene en UA-IMP-005 §6.34. No se incorpora un hallazgo nuevo ni se altera la numeración.
+
+#### A.101. Validación integral del bloque de aislamiento, identidad, workflows y privacidad (#176, #12–#14, #7, #10, #443, #444 y #24)
+
+Se registra la validación local comunicada el 2026-12-28 tras sincronizar la rama documental hasta el commit `4edb92bab42b69468be3a0ed327f595043b04fd1`. La ejecución se realizó desde `marketplace/plugins/understand-anything` en Windows. No se modificaron archivos localmente durante la validación.
+
+- **Build:** `pnpm run validate` terminó con código de salida 0. Se completaron `build:packages`, TypeScript, Dashboard/Vite y el empaquetado del Viewer.
+- **Core:** 52 archivos, **1.189 pruebas aprobadas y 4 omitidas**, 0 fallidas. La prueba de persistencia registró 30 aprobadas y 1 omitida. Incluye las regresiones de identidad, esquema, generaciones y Kotlin.
+- **Dashboard:** 38 archivos, **323 aprobadas y 2 omitidas**, 0 fallidas. Se ejecutaron `graph-edge-identity.test.ts` y `ExternalMarkdownImage.test.tsx`; esta última aprobó 3/3.
+- **Viewer:** **15 aprobadas y 2 omitidas**, 0 fallidas. Aprobó la prueba que exige encabezados no-cache en todos los endpoints protegidos. Las dos omisiones corresponden a rechazo de symlinks externos en Windows.
+- **MCP:** 7 archivos, **29/29 aprobadas**, 0 omitidas.
+- **Plugin:** 32 archivos aprobados y 2 omitidos, **705 aprobadas y 13 omitidas**, 0 fallidas. Se ejecutaron los tests de hooks UA, Figma data-dir, branch-protection payload y generation pipeline.
+- **Extractor Kotlin:** suite focalizada **24/24 aprobadas**, incluidas las regresiones que impiden exportar miembros públicos de clases y objetos privados. La misma suite aparece aprobada dentro de Core.
+- **Workflow/procedencia:** `branch-protection-payload.test.mjs` 2/2; `generation-pipeline.test.mjs` 3/3; `generations.test.ts` 21 aprobadas/2 omitidas; `remote.test.ts` 18/18. Las cuatro superficies suman 44 aprobadas y 2 omitidas.
+- **Python de aislamiento:** 130 ejecutadas, **121 aprobadas y 9 omitidas**, 0 fallidas. Las omisiones se mantienen explícitas; la salida identifica limitaciones del entorno Windows para crear symlinks (`WinError 1314`) y de su sistema de archivos para determinados casos.
+- **Advertencias de build:** Vite informó usos no compatibles con `configLoader: 'native'`, chunks mayores a 500 kB y una directiva de módulo cuyo significado puede no preservarse. No bloquearon la compilación ni el código de salida.
+- **CI:** la consulta de ejecuciones del evento `push` para el commit `4edb92ba` devolvió cero ejecuciones. El workflow vigente no declara trigger `push` ni `workflow_dispatch`; no se atribuye validación CI al bloque.
+
+**Resultado por remediación:** #12, #13 y #14 cuentan con validación de desarrollo aprobada y se reflejan como `[CORREGIDO]` en UA-IMP-005 §6.34. #24 cuenta con validación integral de no-cache y se refleja como `[CORREGIDO]` en §6.37. #176 permanece `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]` por escenarios de symlink omitidos en Windows. #7, #10, #443 y #444 conservan ese estado porque la protección efectiva de ramas no pudo verificarse y persiste el permiso `contents: write` a nivel de repositorio. #6 y #23 no se reabren; #11 permanece consolidado en §6.49 junto con #446.
+
+No se ejecutó CI ni QA independiente. Las omisiones no se contabilizan como aprobaciones y los resultados de desarrollo no sustituyen los cierres globales.
