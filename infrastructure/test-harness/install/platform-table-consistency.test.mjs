@@ -248,7 +248,7 @@ describe('installer platform table consistency', () => {
     expect(mcpPackage.dependencies['@understand-anything/core']).toBe('workspace:*');
     expect(mcpPackage.dependencies['@understand-anything/skill']).toBe('workspace:*');
     expect(mcpPackage.dependencies[viewerPackage.name]).toBe('workspace:*');
-    expect(viewerPackage.devDependencies['@understand-anything/core']).toBe('workspace:*');
+    expect(viewerPackage.dependencies['@understand-anything/core']).toBe('workspace:*');
     expect(viewerPackage.devDependencies['@understand-anything/dashboard']).toBe('workspace:*');
     expect(new Set(platformPluginVersions).size).toBe(1);
     const npmPackages = [pluginPackage, corePackage, mcpPackage, viewerPackage, dartWasmPackage, swiftWasmPackage];
