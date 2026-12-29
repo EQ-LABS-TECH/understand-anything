@@ -185,7 +185,7 @@ describe.skipIf(!existsSync(VIEWER_DIST))("understand-anything-viewer", () => {
     const preloadPath = join(root, "abort-git-preload.cjs");
     const gitStubPath = join(root, "slow-git-child.mjs");
     const markerPath = join(root, "abort-git-marker.txt");
-    writeFileSync(gitStubPath, "setInterval(() => {}, 1_000);\\n");
+    writeFileSync(gitStubPath, "setInterval(() => {}, 1_000);\n");
     writeFileSync(preloadPath, `
 const childProcess = require("node:child_process");
 const { syncBuiltinESMExports } = require("node:module");

@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.948.0
+version: 1.949.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12035,7 +12035,7 @@ La ejecución integral confirma también que la corrección de visibilidad Kotli
 
 Se añadió una regresión en `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` para cubrir el tramo que faltaba en #22. La prueba inicia el proceso real del Viewer sobre el proyecto temporal, solicita `/staleness.json` y cancela el `fetch()` después de confirmar que Core inició la operación Git.
 
-Para hacer determinista la ventana de cancelación y mantener la prueba portable, el proceso del Viewer se inicia con un preload Node exclusivo de la prueba. El preload intercepta `child_process.execFile` únicamente cuando el ejecutable es `git`, registra el inicio y espera la señal recibida; al abortarse, registra la cancelación y devuelve un error `AbortError`. La prueba verifica tanto el rechazo de la petición HTTP como la llegada de la señal hasta la operación Git de Core. No modifica el ejecutable Git ni depende de tiempos de ejecución del repositorio.
+Para hacer determinista la ventana de cancelación y mantener la prueba portable, el proceso del Viewer se inicia con un preload Node exclusivo de la prueba. El preload intercepta `child_process.execFile` únicamente cuando el ejecutable solicitado es `git` y lo redirige a un proceso Node auxiliar que permanece activo. Conserva las opciones originales, incluida la señal de aborto, al invocar el `execFile` real con `process.execPath`; cuando el cliente desconecta, la prueba verifica que la operación termine con `AbortError`. Así se ejercita el mecanismo real de cancelación de `execFile` sin modificar el ejecutable Git ni depender de la velocidad del repositorio.
 
 - **Cambios remotos:** commit `07ea7ee63f453fa75273a148386610b7310c0ce3` (regresión E2E) y `59bdbf9d825ff1af5e24d36afe8b4772aa9e7ae1` (ajuste de aserción).
 - **Validación:** pendiente de ejecución local. No se atribuyen aprobaciones a esta prueba ni se cierra #22.
