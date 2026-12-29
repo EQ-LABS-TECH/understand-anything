@@ -40,8 +40,9 @@ import {
   ELK_DEFAULT_LAYOUT_OPTIONS,
   nodesToElkInput,
   mergeElkPositions,
+  applyGridLayout,
 } from "../utils/layout";
-import { applyElkLayout } from "../utils/elk-layout";
+import { applyElkLayout, getMissingElkPositionIds } from "../utils/elk-layout";
 import type { ElkChild, ElkEdge, ElkInput } from "../utils/elk-layout";
 import {
   aggregateContainerEdges,
@@ -66,7 +67,7 @@ import {
   matchesLayerFilter,
   matchesNodeFilters,
 } from "../utils/graphFilters";
-import { hasPendingStage2Layouts, isLayoutResultCurrent } from "../utils/stage2-layout";
+import { hasPendingStage2Layouts, isLayoutResultCurrent, shouldScheduleStage2Layout } from "../utils/stage2-layout";
 import { createLayoutRunGuard } from "../utils/layout-run";
 import { createNodeTypeFilterKey } from "../utils/node-type-filter-key";
 import { reportDevDiagnostic } from "../utils/dev-diagnostics";
@@ -1302,50 +1303,88 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       edges: stage1Edges,
     };
 
+    const allBaseNodes: Node[] = [
+      ...(containerFlowNodes as unknown as Node[]),
+      ...(ungroupedFlowNodes as unknown as Node[]),
+      ...(portalNodes as unknown as Node[]),
+    ];
+    const stage1FlowEdges = [...aggEdges, ...portalEdges];
+    const stage1Dims = new Map(stage1Children.map((child) => [
+      child.id,
+      { width: child.width ?? NODE_WIDTH, height: child.height ?? NODE_HEIGHT },
+    ]));
+
+    const commitStage1Topology = (nodes: Node[], issueCount: number, usedFallback: boolean) => {
+      reportDevDiagnostic("topology.stage1.completed", {
+        activeLayerId,
+        positionedNodeCount: nodes.length,
+        positionedNodeIds: nodes.map((node) => node.id),
+        filteredNodeCount: filteredGraphNodes.length,
+        filteredNodeIds: filteredGraphNodes.map((node) => node.id),
+        containerCount: containers.length,
+        containers: containers.map((container) => ({ id: container.id, nodeCount: container.nodeIds.length, nodeIds: container.nodeIds })),
+        portalNodeCount: portalNodes.length,
+        issueCount,
+        usedFallback,
+      });
+      setTopology({
+        nodes,
+        edges: aggEdges,
+        portalNodes,
+        portalEdges,
+        filteredEdges: filteredGraphEdges,
+        filteredNodes: filteredGraphNodes,
+        containers,
+        nodeToContainer,
+        intraContainer,
+        source: built,
+        stage1Tick,
+      });
+      setLayoutStatus("ready");
+    };
+
+    const commitStage1Fallback = (
+      reason: string,
+      issues: Awaited<ReturnType<typeof applyElkLayout>>["issues"] = [],
+    ) => {
+      useDashboardStore.getState().appendLayoutIssues([
+        ...issues,
+        {
+          level: "fatal",
+          category: "elk-stage1-layout-failed",
+          message: `ELK Stage 1 could not provide a complete layout: ${reason}. A deterministic grid fallback was applied.`,
+        },
+      ]);
+      const fallback = applyGridLayout(allBaseNodes, stage1FlowEdges, stage1Dims);
+      commitStage1Topology(fallback.nodes, issues.length + 1, true);
+    };
+
     setLayoutStatus("computing");
     applyElkLayout(elkInput, { strict: import.meta.env.DEV, phase: "layer-detail-stage1" })
       .then(({ positioned, issues }) => {
         if (!run.isCurrent()) return;
+        const missingPositionIds = getMissingElkPositionIds(
+          stage1Children.map((child) => child.id),
+          positioned,
+        );
+        if (missingPositionIds.length > 0) {
+          commitStage1Fallback(
+            `missing coordinates for ${missingPositionIds.length} node(s): ${missingPositionIds.join(", ")}`,
+            issues,
+          );
+          return;
+        }
         if (issues.length > 0) {
           // Funnel into store so WarningBanner surfaces them.
           useDashboardStore.getState().appendLayoutIssues(issues);
         }
-        const allBaseNodes: Node[] = [
-          ...(containerFlowNodes as unknown as Node[]),
-          ...(ungroupedFlowNodes as unknown as Node[]),
-          ...(portalNodes as unknown as Node[]),
-        ];
-        const positionedNodes = mergeElkPositions(allBaseNodes, positioned);
-        reportDevDiagnostic("topology.stage1.completed", {
-          activeLayerId,
-          positionedNodeCount: positionedNodes.length,
-          positionedNodeIds: positionedNodes.map((node) => node.id),
-          filteredNodeCount: filteredGraphNodes.length,
-          filteredNodeIds: filteredGraphNodes.map((node) => node.id),
-          containerCount: containers.length,
-          containers: containers.map((container) => ({ id: container.id, nodeCount: container.nodeIds.length, nodeIds: container.nodeIds })),
-          portalNodeCount: portalNodes.length,
-          issueCount: issues.length,
-        });
-        setTopology({
-          nodes: positionedNodes,
-          edges: aggEdges,
-          portalNodes,
-          portalEdges,
-          filteredEdges: filteredGraphEdges,
-          filteredNodes: filteredGraphNodes,
-          containers,
-          nodeToContainer,
-          intraContainer,
-          source: built,
-          stage1Tick,
-        });
-        setLayoutStatus("ready");
+        commitStage1Topology(mergeElkPositions(allBaseNodes, positioned), issues.length, false);
       })
       .catch((err) => {
         if (!run.isCurrent()) return;
+        const message = err instanceof Error ? err.message : String(err);
         console.error("[layer-detail Stage 1 ELK] layout failed:", err);
-        setLayoutStatus("ready");
+        commitStage1Fallback(message);
       });
 
     return () => run.cancel();
@@ -1359,6 +1398,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
   const expandedContainers = useDashboardStore((s) => s.expandedContainers);
   const containerLayoutCache = useDashboardStore((s) => s.containerLayoutCache);
   const setContainerLayout = useDashboardStore((s) => s.setContainerLayout);
+  const setContainerLayoutFailure = useDashboardStore((s) => s.setContainerLayoutFailure);
   const bumpStage1Tick = useDashboardStore((s) => s.bumpStage1Tick);
 
   const stage2Containers = topology.containers;
@@ -1374,13 +1414,9 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     });
     const toCompute = [...expandedContainers].filter((id) => {
       const container = stage2Containers.find((candidate) => candidate.id === id);
-      if (!container) return false;
-      const cached = containerLayoutCache.get(id);
-      const missingChildIds = cached
-        ? container.nodeIds.filter((childId) => !cached.childPositions.has(childId))
-        : container.nodeIds;
-      
-      return !cached || missingChildIds.length > 0;
+      return container
+        ? shouldScheduleStage2Layout(id, container.nodeIds, containerLayoutCache)
+        : false;
     });
     reportDevDiagnostic("topology.stage2.scheduled", {
       expandedContainerIds: [...expandedContainers],
@@ -1422,17 +1458,35 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           children: stage2Children,
           edges: stage2Edges,
         };
+        const memo = sizeMemoryBefore.get(containerId);
+        const STAGE1_MAX_W = 800;
+        const STAGE1_MAX_H = 600;
+        const stage1Width = memo?.width
+          ?? Math.min(
+            STAGE1_MAX_W,
+            Math.max(NODE_WIDTH, Math.sqrt(c.nodeIds.length) * NODE_WIDTH * 1.2),
+          );
+        const stage1Height = memo?.height
+          ?? Math.min(
+            STAGE1_MAX_H,
+            Math.max(NODE_HEIGHT, Math.sqrt(c.nodeIds.length) * NODE_HEIGHT * 1.2),
+          );
+        const fallbackSize = memo ?? { width: stage1Width, height: stage1Height };
+        let issues: Awaited<ReturnType<typeof applyElkLayout>>["issues"] = [];
         try {
-          const { positioned, issues } = await applyElkLayout(stage2Input, {
+          const result = await applyElkLayout(stage2Input, {
             strict: import.meta.env.DEV,
             phase: "layer-detail-stage2",
           });
+          issues = result.issues;
+          const { positioned } = result;
+          const missingPositionIds = getMissingElkPositionIds(
+            stage2Children.map((child) => child.id),
+            positioned,
+          );
           const positionedChildIds = new Set(
             (positioned.children ?? []).map((child) => child.id),
           );
-          const missingPositionIds = stage2Children
-            .filter((child) => !positionedChildIds.has(child.id))
-            .map((child) => child.id);
           reportDevDiagnostic("topology.stage2.completed", {
             containerId,
             requestedChildCount: stage2Children.length,
@@ -1442,49 +1496,31 @@ function useLayerDetailTopology(): LayerDetailTopology & {
             missingPositionIds,
             issueCount: issues.length,
           });
-          
+
           if (missingPositionIds.length > 0) {
             throw new Error(
-              `Stage 2 layout omitted ${missingPositionIds.length} child position(s): ${missingPositionIds.join(", ")}`,
+              `Stage 2 layout omitted finite coordinates for ${missingPositionIds.length} child position(s): ${missingPositionIds.join(", ")}`,
             );
           }
           const childPositions = new Map<string, { x: number; y: number }>();
           let maxX = 0;
           let maxY = 0;
           for (const ch of positioned.children ?? []) {
-            const x = ch.x ?? 0;
-            const y = ch.y ?? 0;
+            const x = ch.x as number;
+            const y = ch.y as number;
             const w = ch.width ?? NODE_WIDTH;
             const h = ch.height ?? NODE_HEIGHT;
             childPositions.set(ch.id, { x, y });
             if (x + w > maxX) maxX = x + w;
             if (y + h > maxY) maxY = y + h;
           }
-          // Pad for container chrome (header + border)
           const actualSize = { width: maxX + 40, height: maxY + 60 };
-
-          // Recompute the Stage 1 estimate for this container using the
-          // SAME formula `built` used so we know what Stage 1 actually
-          // routed against. (Memo if present, else sqrt-clamped estimate.)
-          const memo = sizeMemoryBefore.get(containerId);
-          const STAGE1_MAX_W = 800;
-          const STAGE1_MAX_H = 600;
-          const stage1Width = memo?.width
-            ?? Math.min(
-              STAGE1_MAX_W,
-              Math.max(NODE_WIDTH, Math.sqrt(c.nodeIds.length) * NODE_WIDTH * 1.2),
-            );
-          const stage1Height = memo?.height
-            ?? Math.min(
-              STAGE1_MAX_H,
-              Math.max(NODE_HEIGHT, Math.sqrt(c.nodeIds.length) * NODE_HEIGHT * 1.2),
-            );
           const dw = Math.abs(actualSize.width - stage1Width) / stage1Width;
           const dh = Math.abs(actualSize.height - stage1Height) / stage1Height;
           const deviated = dw > 0.2 || dh > 0.2;
           return { containerId, childPositions, actualSize, deviated, issues };
         } catch (err) {
-          return { containerId, error: err };
+          return { containerId, error: err, issues, fallbackSize };
         }
       }),
     ).then((results) => {
@@ -1493,7 +1529,17 @@ function useLayerDetailTopology(): LayerDetailTopology & {
       for (const r of results) {
         if (!r) continue;
         if ("error" in r) {
+          const errorMessage = r.error instanceof Error ? r.error.message : String(r.error);
           console.error(`[Stage 2 ${r.containerId}] layout failed:`, r.error);
+          useDashboardStore.getState().appendLayoutIssues([
+            ...r.issues,
+            {
+              level: "fatal",
+              category: "elk-stage2-layout-failed",
+              message: `Stage 2 layout failed for container ${r.containerId}: ${errorMessage}. Collapse and expand the container to retry.`,
+            },
+          ]);
+          setContainerLayoutFailure(r.containerId, r.fallbackSize, errorMessage);
           continue;
         }
         if (r.issues.length > 0) {
@@ -1518,6 +1564,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
     stage2Intra,
     containerLayoutCache,
     setContainerLayout,
+    setContainerLayoutFailure,
     bumpStage1Tick,
   ]);
 

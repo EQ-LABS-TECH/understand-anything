@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.965.0
+version: 1.966.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1626,7 +1626,7 @@ El defecto de clave compuesta se produce incluso cuando cada nodo pertenece a un
 
 **Revalidación en la rama documental:** `aggregateLayerEdges()` ya utiliza una clave canónica con longitud prefijada para ambos IDs, por lo que los pares `("a|b", "c")` y `("a", "b|c")` dejan de colisionar. La suite `edgeAggregation.test.ts` incorpora una regresión que comprueba las dos agregaciones y los portales de cada capa. La implementación está presente en el commit `fb327b4da800517ee55dac85ef450996379d1f88`; la nueva prueba aún no se ha ejecutado. El estado pasa a `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`, no a corregido.
 
-### 59. Un fallo de ELK Stage 2 deja el contenedor pendiente y bloquea el ajuste del viewport [PENDIENTE]
+### 59. Un fallo de ELK Stage 2 deja el contenedor pendiente y bloquea el ajuste del viewport [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `3360c3e5bf5eb243b6d17c111c420f6beacfd8ea`.
 
@@ -1646,7 +1646,9 @@ El flujo está confirmado por `applyElkLayout()`, la validación de posiciones a
 
 **Referencias de implementación:** `packages/dashboard/src/utils/elk-layout.ts`, fallback no estricto de `applyElkLayout()`; `packages/dashboard/src/components/GraphView.tsx`, efecto Stage 2, comprobación de `missingPositionIds`, `catch` local y bloqueo del viewport mediante `stage2Pending`; `packages/dashboard/src/utils/stage2-layout.ts`, `hasPendingStage2Layouts()`; `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`, prueba del fallback sin cobertura de la integración Stage 2.
 
-### 60. Un fallo de ELK Stage 1 confirma una topología sin posiciones calculadas [PENDIENTE]
+
+**Revalidación en la rama documental:** Stage 2 ahora conserva los fallos como entradas terminales de caché, publica una incidencia fatal y excluye esas entradas de la programación automática. El estado `stage2Pending` deja de bloquear el viewport; colapsar y expandir el contenedor elimina la entrada fallida y permite reintentar. La suite cubre el predicado de programación y la transición del store. La ejecución permanece pendiente.
+### 60. Un fallo de ELK Stage 1 confirma una topología sin posiciones calculadas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `fd742c0a117511216e61e93782de3a711a048f49`.
 
@@ -1671,6 +1673,8 @@ Las pruebas de `elk-layout.test.ts` comprueban que el fallback contiene una inci
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, construcción de `ungroupedFlowNodes` y nodos Stage 1 con posición inicial `{ x: 0, y: 0 }`, llamada a `applyElkLayout()`, `mergeElkPositions()` y `catch` de Stage 1; `packages/dashboard/src/components/DomainGraphView.tsx`, efecto ELK de `DomainGraphViewInner`, confirmación de `layoutFor` y ausencia de validación de posiciones; `packages/dashboard/src/utils/elk-layout.ts`, fallback no estricto de `applyElkLayout()`; `packages/dashboard/src/utils/layout.ts`, conservación de la posición previa en `mergeElkPositions()`; `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`, cobertura del fallback sin integración con Stage 1.
 
 
+
+**Revalidación en la rama documental:** GraphView y DomainGraphView comprueban que cada nodo solicitado tenga coordenadas finitas. Ante resultados incompletos o rechazo de ELK, publican una incidencia fatal, aplican una cuadrícula determinista dimensionada según el nodo mayor y confirman el estado como listo. Se añadieron pruebas unitarias de coordenadas/cuadrícula y contratos de integración de ambos consumidores. La ejecución permanece pendiente.
 ### 61. Cambiar a la persona Overview conserva activa la proyección global de símbolos [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1d31730e76eca3f0d0e19a1a14914ea7d90ee552`.
@@ -12332,3 +12336,16 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 **Política:** una arista paralela es distinguible por todos sus atributos serializados; dos aristas con el mismo origen, destino y tipo no colisionan si difieren en metadatos. Las estadísticas de capa cuentan cada `nodeId` único una vez, incluso si la lista de pertenencias contiene duplicados.
 
 **Validación pendiente:** ejecutar `graph-edge-identity.test.ts`, `layerStats.test.ts` y la suite de Dashboard. No se declara corregido #56 ni #57 hasta obtener esa evidencia.
+#### A.117. Revalidación de recuperación de layout ELK en Stage 1 y Stage 2 (#59 y #60)
+
+**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip examinado:** `810008d25ace07a65bb3aff309b8cf89f27bc622`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/dashboard/src/components/GraphView.tsx` | Stage 1 valida coordenadas y confirma fallback; Stage 2 publica fallos, los cachea como terminales y permite reintento controlado | #59, #60 | Contrato estático añadido; ejecución pendiente |
+| `packages/dashboard/src/components/DomainGraphView.tsx` | Resultado incompleto o rechazo estricto activa fallback determinista y confirma layout | #60 | Contrato estático añadido; ejecución pendiente |
+| `packages/dashboard/src/utils/elk-layout.ts` | Identifica hijos sin coordenadas finitas antes de fusionar posiciones | #60 | Prueba unitaria añadida; ejecución pendiente |
+| `packages/dashboard/src/utils/layout.ts` | Cuadrícula determinista basada en dimensiones máximas para evitar solapamientos | #60 | Prueba unitaria añadida; ejecución pendiente |
+| `packages/dashboard/src/utils/stage2-layout.ts` y `store.ts` | Error terminal no se reprograma; colapsar/expandir limpia el error para reintentar | #59 | Pruebas de helper y transición de store añadidas; ejecución pendiente |
+
+**Resultado:** #59 y #60 quedan implementados con recuperación terminal y fallback determinista. Ambos se registran en UA-IMP-005 §6.69 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron Vitest ni Markdownlint en este entorno; CI y QA permanecen pendientes.

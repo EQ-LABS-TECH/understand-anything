@@ -19,8 +19,8 @@ import StepNode from "./StepNode";
 import type { StepFlowNode } from "./StepNode";
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
-import { mergeElkPositions, nodesToElkInput } from "../utils/layout";
-import { applyElkLayout } from "../utils/elk-layout";
+import { applyGridLayout, mergeElkPositions, nodesToElkInput } from "../utils/layout";
+import { applyElkLayout, getMissingElkPositionIds } from "../utils/elk-layout";
 import type { KnowledgeGraph, GraphNode } from "@understand-anything/core/types";
 import { filterKnowledgeGraph } from "../utils/graphFilters";
 import { isDomainGraphViewportReady } from "../utils/domainGraphViewport";
@@ -220,35 +220,37 @@ function DomainGraphViewInner() {
     applyElkLayout(elkInput, { strict: import.meta.env.DEV })
       .then(({ positioned, issues }) => {
         if (cancelled) return;
-        const positionedIds = new Set(
-          positioned.children
-            .filter((child) => typeof child.x === "number" && Number.isFinite(child.x)
-              && typeof child.y === "number" && Number.isFinite(child.y))
-            .map((child) => child.id),
+        const missingPositionIds = getMissingElkPositionIds(
+          nodesArray.map((node) => node.id),
+          positioned,
         );
-        const missingPositions = nodesArray.filter((node) => !positionedIds.has(node.id));
-        if (issues.length > 0 || missingPositions.length > 0) {
+        if (issues.length > 0 || missingPositionIds.length > 0) {
           useDashboardStore.getState().appendLayoutIssues([
             ...issues,
-            ...(missingPositions.length > 0 ? [{
+            ...(missingPositionIds.length > 0 ? [{
               level: "fatal" as const,
               category: "domain-layout-incomplete",
-              message: `ELK returned no coordinates for ${missingPositions.length} domain node(s); a grid fallback was used.`,
+              message: `ELK returned no finite coordinates for ${missingPositionIds.length} domain node(s); a deterministic grid fallback was used.`,
             }] : []),
           ]);
         }
-        const laidOutNodes = missingPositions.length === 0
+        const laidOutNodes = missingPositionIds.length === 0
           ? mergeElkPositions(nodesArray, positioned)
-          : nodesArray.map((node, index) => ({
-              ...node,
-              position: { x: (index % 4) * 280, y: Math.floor(index / 4) * 180 },
-            }));
+          : applyGridLayout(nodesArray, edgesArray, dims).nodes;
         setLayout({ nodes: laidOutNodes, edges: edgesArray });
         setLayoutFor(built);
       })
       .catch((err) => {
         if (cancelled) return;
+        const message = err instanceof Error ? err.message : String(err);
         console.error("[domain ELK] layout failed:", err);
+        useDashboardStore.getState().appendLayoutIssues([{
+          level: "fatal",
+          category: "domain-layout-failed",
+          message: `ELK domain layout failed: ${message}. A deterministic grid fallback was applied.`,
+        }]);
+        setLayout({ nodes: applyGridLayout(nodesArray, edgesArray, dims).nodes, edges: edgesArray });
+        setLayoutFor(built);
       });
     return () => {
       cancelled = true;

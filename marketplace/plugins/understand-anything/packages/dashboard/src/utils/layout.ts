@@ -68,6 +68,42 @@ export function applyDagreLayout(
   return { nodes: layoutedNodes, edges };
 }
 
+/**
+ * Deterministic, dependency-free fallback used when ELK cannot provide a
+ * complete set of finite coordinates. Cell dimensions are based on the
+ * largest node so variable-size nodes never overlap.
+ */
+export function applyGridLayout(
+  nodes: Node[],
+  edges: Edge[],
+  nodeDimensions: Map<string, { width: number; height: number }>,
+  columns = 4,
+): { nodes: Node[]; edges: Edge[] } {
+  if (nodes.length === 0) return { nodes, edges };
+
+  const columnCount = Math.max(1, Math.floor(columns));
+  const maxWidth = Math.max(
+    NODE_WIDTH,
+    ...nodes.map((node) => nodeDimensions.get(node.id)?.width ?? node.width ?? NODE_WIDTH),
+  );
+  const maxHeight = Math.max(
+    NODE_HEIGHT,
+    ...nodes.map((node) => nodeDimensions.get(node.id)?.height ?? node.height ?? NODE_HEIGHT),
+  );
+  const gap = 80;
+
+  return {
+    nodes: nodes.map((node, index) => ({
+      ...node,
+      position: {
+        x: (index % columnCount) * (maxWidth + gap),
+        y: Math.floor(index / columnCount) * (maxHeight + gap),
+      },
+    })),
+    edges,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // ELK helpers
 // ---------------------------------------------------------------------------

@@ -1,3 +1,19 @@
+export interface Stage2LayoutCacheEntry {
+  status?: "success" | "error";
+  childPositions: ReadonlyMap<string, unknown>;
+}
+
+export function shouldScheduleStage2Layout(
+  containerId: string,
+  childIds: readonly string[],
+  cache: ReadonlyMap<string, Stage2LayoutCacheEntry>,
+): boolean {
+  const cached = cache.get(containerId);
+  if (!cached) return true;
+  if (cached.status === "error") return false;
+  return childIds.some((childId) => !cached.childPositions.has(childId));
+}
+
 /**
  * Returns whether any currently expanded container is still waiting for its
  * Stage 2 child layout. Stale expansion IDs from another topology are ignored.

@@ -1620,3 +1620,22 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 | Estado por hallazgo | #56 y #57: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación/regresiones incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. |
 | Revisión QA | Pendiente |
+
+### 6.69. Recuperación determinista ante fallos ELK en Stage 1 y Stage 2 (#59 y #60)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-059-060 |
+| Hallazgos de origen | #59 — el fallo de Stage 2 no dejaba caché terminal y mantenía el viewport bloqueado; #60 — Stage 1 podía confirmar nodos sin coordenadas o permanecer en cálculo cuando ELK rechazaba la operación. |
+| Prioridad original | #59: P3; #60: P3. |
+| Componente | `packages/dashboard/src/components/GraphView.tsx`, `DomainGraphView.tsx`, `utils/elk-layout.ts`, `utils/layout.ts`, `utils/stage2-layout.ts` y `store.ts`. |
+| Causa raíz | Stage 2 descartaba el error sin publicar incidencia ni crear una entrada de caché, por lo que el contenedor seguía pendiente. Stage 1 fusionaba resultados incompletos con posiciones iniciales y sus capturas estrictas no confirmaban un estado terminal. DomainGraphView tampoco recuperaba el rechazo estricto. |
+| Solución implementada | Se valida que cada nodo solicitado tenga coordenadas finitas. Los consumidores Stage 1 usan un fallback de cuadrícula determinista y publican una incidencia fatal antes de confirmar el layout como listo. Stage 2 registra una entrada terminal `status: error`, publica el error y deja de bloquear el viewport; colapsar y expandir elimina esa entrada para permitir un reintento. DomainGraphView aplica el mismo fallback ante resultado incompleto o rechazo. |
+| Criterios de aceptación | Ninguna vista confirma un layout ELK incompleto como coordenadas válidas; los fallos Stage 1 dejan una topología visible con posiciones deterministas y diagnóstico; los fallos Stage 2 no mantienen `stage2Pending`; el error es visible y el usuario puede reintentar mediante colapsar/expandir; una ejecución exitosa sustituye el estado de error. |
+| Pruebas | Pruebas de coordenadas finitas, cuadrícula sin solapamiento para dimensiones variables, programación Stage 2 ante caché ausente/incompleta/error, transición del store para reintento y contratos de integración de GraphView/DomainGraphView. Ejecución pendiente. |
+| Evidencia | Implementación y regresiones añadidas en esta actualización de la rama; no se ejecutaron Vitest ni Markdownlint en este entorno. |
+| Estado por hallazgo | #59: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #60: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Revisión QA | Pendiente |
+
+La caché de error es terminal para el ciclo actual: no genera reintentos automáticos ni bloquea el ajuste del viewport. El usuario puede solicitar un nuevo cálculo colapsando y expandiendo el contenedor; el cambio de vista o de filtros también limpia las cachés existentes.

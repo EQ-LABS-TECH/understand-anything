@@ -262,6 +262,21 @@ export interface ElkLayoutResult {
   issues: GraphIssue[];
 }
 
+export function getMissingElkPositionIds(
+  requestedIds: readonly string[],
+  positioned: ElkInput,
+): string[] {
+  const positionedIds = new Set(
+    (positioned.children ?? [])
+      .filter((child) =>
+        typeof child.x === "number" && Number.isFinite(child.x)
+        && typeof child.y === "number" && Number.isFinite(child.y),
+      )
+      .map((child) => child.id),
+  );
+  return requestedIds.filter((id) => !positionedIds.has(id));
+}
+
 export async function applyElkLayout(
   input: ElkInput,
   opts: ElkLayoutOptions = {},

@@ -426,12 +426,19 @@ interface DashboardStore {
     {
       childPositions: Map<string, { x: number; y: number }>;
       actualSize: { width: number; height: number };
+      status: "success" | "error";
+      error?: string;
     }
   >;
   setContainerLayout: (
     containerId: string,
     childPositions: Map<string, { x: number; y: number }>,
     actualSize: { width: number; height: number },
+  ) => void;
+  setContainerLayoutFailure: (
+    containerId: string,
+    actualSize: { width: number; height: number },
+    error: string,
   ) => void;
   clearContainerLayouts: () => void;
   containerSizeMemory: Map<string, { width: number; height: number }>;
@@ -1621,8 +1628,14 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       const willExpand = !next.has(containerId);
       if (willExpand) next.add(containerId);
       else next.delete(containerId);
+      const cached = state.containerLayoutCache.get(containerId);
+      const cache = cached?.status === "error"
+        ? new Map(state.containerLayoutCache)
+        : state.containerLayoutCache;
+      if (cache !== state.containerLayoutCache) cache.delete(containerId);
       return {
         expandedContainers: next,
+        containerLayoutCache: cache,
         pendingFocusContainer: willExpand
           ? containerId
           : state.pendingFocusContainer,
@@ -1633,22 +1646,52 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       if (state.expandedContainers.has(containerId)) return {};
       const next = new Set(state.expandedContainers);
       next.add(containerId);
-      return { expandedContainers: next };
+      const cached = state.containerLayoutCache.get(containerId);
+      const cache = cached?.status === "error"
+        ? new Map(state.containerLayoutCache)
+        : state.containerLayoutCache;
+      if (cache !== state.containerLayoutCache) cache.delete(containerId);
+      return { expandedContainers: next, containerLayoutCache: cache };
     }),
   collapseContainer: (containerId) =>
     set((state) => {
       if (!state.expandedContainers.has(containerId)) return {};
       const next = new Set(state.expandedContainers);
       next.delete(containerId);
-      return { expandedContainers: next };
+      const cached = state.containerLayoutCache.get(containerId);
+      const cache = cached?.status === "error"
+        ? new Map(state.containerLayoutCache)
+        : state.containerLayoutCache;
+      if (cache !== state.containerLayoutCache) cache.delete(containerId);
+      return { expandedContainers: next, containerLayoutCache: cache };
     }),
-  collapseAllContainers: () => set({ expandedContainers: new Set() }),
+  collapseAllContainers: () =>
+    set((state) => {
+      const cache = new Map(state.containerLayoutCache);
+      for (const [id, entry] of cache) {
+        if (entry.status === "error") cache.delete(id);
+      }
+      return { expandedContainers: new Set(), containerLayoutCache: cache };
+    }),
 
   containerLayoutCache: new Map(),
   setContainerLayout: (containerId, childPositions, actualSize) =>
     set((state) => {
       const next = new Map(state.containerLayoutCache);
-      next.set(containerId, { childPositions, actualSize });
+      next.set(containerId, { childPositions, actualSize, status: "success" });
+      const sizeNext = new Map(state.containerSizeMemory);
+      sizeNext.set(containerId, actualSize);
+      return { containerLayoutCache: next, containerSizeMemory: sizeNext };
+    }),
+  setContainerLayoutFailure: (containerId, actualSize, error) =>
+    set((state) => {
+      const next = new Map(state.containerLayoutCache);
+      next.set(containerId, {
+        childPositions: new Map(),
+        actualSize,
+        status: "error",
+        error,
+      });
       const sizeNext = new Map(state.containerSizeMemory);
       sizeNext.set(containerId, actualSize);
       return { containerLayoutCache: next, containerSizeMemory: sizeNext };

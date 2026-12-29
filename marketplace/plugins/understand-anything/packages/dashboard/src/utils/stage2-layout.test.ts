@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasPendingStage2Layouts, isLayoutResultCurrent } from "./stage2-layout";
+import { hasPendingStage2Layouts, isLayoutResultCurrent, shouldScheduleStage2Layout } from "./stage2-layout";
 
 describe("hasPendingStage2Layouts", () => {
   it("returns false when no current container is expanded", () => {
@@ -22,6 +22,32 @@ describe("hasPendingStage2Layouts", () => {
 
   it("ignores expanded IDs that do not belong to the current topology", () => {
     expect(hasPendingStage2Layouts(["a"], new Set(["stale"]), new Map())).toBe(false);
+  });
+});
+
+describe("shouldScheduleStage2Layout", () => {
+  it("schedules a container with no cache or incomplete successful cache", () => {
+    expect(shouldScheduleStage2Layout("a", ["n1"], new Map())).toBe(true);
+    expect(shouldScheduleStage2Layout("a", ["n1", "n2"], new Map([
+      ["a", { status: "success" as const, childPositions: new Map([["n1", {}]]) }],
+    ]))).toBe(true);
+  });
+
+  it("does not reschedule a terminal failure until its cache is cleared for retry", () => {
+    const cache = new Map([
+      ["a", { status: "error" as const, childPositions: new Map<string, unknown>() }],
+    ]);
+    expect(shouldScheduleStage2Layout("a", ["n1"], cache)).toBe(false);
+    expect(hasPendingStage2Layouts(["a"], new Set(["a"]), cache)).toBe(false);
+    cache.delete("a");
+    expect(shouldScheduleStage2Layout("a", ["n1"], cache)).toBe(true);
+  });
+
+  it("does not reschedule a complete successful cache", () => {
+    const cache = new Map([
+      ["a", { status: "success" as const, childPositions: new Map([["n1", {}]]) }],
+    ]);
+    expect(shouldScheduleStage2Layout("a", ["n1"], cache)).toBe(false);
   });
 });
 

@@ -1,5 +1,20 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { applyElkLayout, repairElkInput, type ElkInput } from "../elk-layout";
+import { applyElkLayout, getMissingElkPositionIds, repairElkInput, type ElkInput } from "../elk-layout";
+
+describe("getMissingElkPositionIds", () => {
+  it("requires finite coordinates for every requested child", () => {
+    const positioned: ElkInput = {
+      id: "root",
+      children: [
+        { id: "a", x: 0, y: 0 },
+        { id: "b", x: 10 },
+        { id: "c", x: Number.NaN, y: 20 },
+      ],
+      edges: [],
+    };
+    expect(getMissingElkPositionIds(["a", "b", "c", "d"], positioned)).toEqual(["b", "c", "d"]);
+  });
+});
 
 describe("repairElkInput", () => {
   it("ensures node dimensions when missing", () => {

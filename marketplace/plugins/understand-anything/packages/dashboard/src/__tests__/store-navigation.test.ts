@@ -875,3 +875,26 @@ describe("Escape from layer detail projections", () => {
     },
   );
 });
+
+describe("Stage 2 layout failure recovery", () => {
+  it("stores a terminal error and clears it when collapsing the container for retry", () => {
+    const store = useDashboardStore.getState();
+    store.expandContainer("container:failed");
+    store.setContainerLayoutFailure(
+      "container:failed",
+      { width: 240, height: 160 },
+      "ELK rejected the layout",
+    );
+
+    const failed = useDashboardStore.getState().containerLayoutCache.get("container:failed");
+    expect(failed?.status).toBe("error");
+    expect(failed?.error).toBe("ELK rejected the layout");
+    expect(failed?.childPositions.size).toBe(0);
+
+    useDashboardStore.getState().collapseContainer("container:failed");
+    expect(useDashboardStore.getState().containerLayoutCache.has("container:failed")).toBe(false);
+
+    useDashboardStore.getState().expandContainer("container:failed");
+    expect(useDashboardStore.getState().expandedContainers.has("container:failed")).toBe(true);
+  });
+});
