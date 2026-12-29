@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.2.0
+version: 0.3.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
@@ -468,21 +468,20 @@ El parser conserva el contenido original de los artículos para contexto; la má
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-112 |
+| ID de remediación | UA-REM-112-113 |
 | Hallazgos de origen | #112 — un lote JSON inválido aborta toda la fusión Figma; #113 — el flujo informa `UP_TO_DATE` aunque el grafo persistido falte o sea ilegible. |
-| Prioridad original | P3 en ambos hallazgos. |
-| Componente | `skills/understand-figma/figma-merge.mjs`, `figma-scan.mjs`, nuevo `figma-merge-helpers.mjs` y pruebas Vitest del pipeline. |
-| Vigencia | Confirmada en el tip remoto anterior al bloque: `figma-merge.mjs` parseaba todos los lotes dentro de un `map()` sin aislamiento por archivo; `figma-scan.mjs` aceptaba la versión coincidente antes de verificar el artefacto principal y el refresh best-effort ocultaba errores de lectura/parseo. |
-| Causa raíz | La lectura de lotes no aislaba fallos parciales ni validaba sus estructuras; la condición incremental dependía solo de `meta.json.figmaVersion`, sin comprobar la existencia, el tipo `design` y la validez del grafo persistido. |
-| Solución implementada | Añadir validadores de manifiesto/lote y un cargador que registra y omite cada lote malformado o truncado, conservando los válidos; rechazar lotes vacíos (sin nodes ni edges), IDs vacíos y extremos/tipos de arista vacíos; capturar errores del manifiesto y detenerse con diagnóstico claro; validar con `validateGraph()` el grafo persistido antes de aceptar `UP_TO_DATE`; si falta o es inválido, continuar con la reconstrucción completa. El refresh de thumbnails sigue siendo best-effort solo después de validar el artefacto principal. |
-| Criterios de aceptación | Una mezcla de lotes válidos, JSON truncado, raíz no objeto y arrays inválidos conserva los lotes válidos; el manifiesto inválido detiene la fusión con error claro; grafo ausente, JSON corrupto, tipo incorrecto o validación fallida nunca producen `UP_TO_DATE`; grafo válido permite la ruta incremental aunque falle el renderizado opcional de thumbnails. |
-| Pruebas | Nuevo `tests/skill/understand/test_figma_pipeline.test.mjs`: validación de lotes y manifiesto, tolerancia a archivos inválidos, rechazo de lotes sin contenido e identificadores vacíos, grafo persistido válido/ausente/truncado y rechazo por esquema. Ejecución local pendiente. |
-| Evidencia | Cambios remotos: `b7e558e27119195480c2febec7bd1aba5cad872f` (helpers), `37fb16228e01cf8da77f77a7a68389763b45af96` (merge tolerante), `45a7186c10481c556fbccf10f7a0a814c695f01e` (validación del grafo incremental), `dd96900391297ffeba41815600e951c40e56ac7f` y `9d89408214983c6ec3f12e5746c17cd87a50f410` (validación y pruebas). No se han ejecutado pruebas locales ni QA. |
-| Estado por hallazgo | #112: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #113: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Prioridad original | P2. |
+| Componente | `skills/understand-figma/figma-merge.mjs`, `figma-scan.mjs`, helpers y `tests/skill/understand/test_figma_pipeline.test.mjs`. |
+| Causa raíz | La fusión no aislaba fallos de lectura por lote y la comprobación de vigencia no verificaba de forma suficiente la legibilidad/validez del artefacto persistido. |
+| Solución implementada | La fusión tolera y diagnostica lotes inválidos sin abortar el resto; la comprobación de grafo persistido rechaza artefactos ausentes, ilegibles o no utilizables. |
+| Criterios de aceptación | Un lote inválido no impide procesar lotes válidos; el flujo no declara `UP_TO_DATE` si el grafo persistido no es un archivo regular, legible y válido. |
+| Pruebas | La suite Python focalizada de mergers/parser ejecutó 139 pruebas: 139 aprobadas, 0 fallidas y 8 omitidas por limitaciones del sistema de archivos Windows; no corresponde a la suite Figma JavaScript. La suite completa del plugin (705 aprobadas, 13 omitidas) se ejecutó antes de las dos regresiones añadidas en el commit `f23c7092c1167a0b7504a1aab379835617ee41ff`. Ese commit incorpora cobertura de directorio en lugar de JSON regular para lotes y grafo persistido; las nuevas pruebas Figma quedan pendientes de ejecución focalizada. |
+| Evidencia | Implementación en la rama. Regresiones nuevas en `f23c7092c1167a0b7504a1aab379835617ee41ff`; validación previa de suites generales no se atribuye a esas nuevas regresiones. |
+| Estado por hallazgo | #112: [IMPLEMENTADO - VALIDACIÓN FOCALIZADA PENDIENTE]; #113: [IMPLEMENTADO - VALIDACIÓN FOCALIZADA PENDIENTE]. |
+| Estado | [IMPLEMENTADO - VALIDACIÓN FOCALIZADA PENDIENTE] Las regresiones nuevas aún no se han ejecutado. CI y QA independiente permanecen pendientes. |
 | Revisión QA | Pendiente |
 
-La ausencia o corrupción del artefacto principal fuerza una reconstrucción aunque la versión Figma coincida; los fallos de thumbnails no invalidan un grafo ya validado. No se declara UA-REM-112 validada hasta completar pruebas locales, CI y revisión independiente.
+La evidencia de la suite Python de 139 pruebas valida los mergers de grafos y el parser de conocimiento, no el pipeline Figma. Se conserva esa distinción para no atribuir cobertura cruzada.
 ### 6.10. Tolerancia a lotes y metadatos JSON malformados (#127, #128 y #130)
 
 | Campo | Registro |
@@ -823,26 +822,24 @@ La compilación con `WebAssembly.compile()` acredita la validación del módulo 
 El hallazgo #482 no se incorpora a este bloque: el informe le atribuye tanto el defecto de reparación ELK de hijos huérfanos anidados como el defecto de prefijos del detector de capas. Se mantiene separado hasta reconciliar esa colisión de trazabilidad; no se modifica UA-VAL-005.
 
 
-### 6.28. Reparación recursiva de referencias parentId en jerarquías ELK (#482)
+### 6.28. Reparación recursiva de referencias parentId en jerarquías ELK (observación A.69)
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-482 |
-| Hallazgo de origen | #482 — `repairElkInput()` valida referencias `parentId` solo entre los hijos directos de la raíz y deja pasar huérfanos en niveles anidados. |
-| Prioridad original | P2. |
-| Componente | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/elk-layout.ts` y `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`; contrato `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md`, sección 4. |
-| Causa raíz | La comprobación de referencias se ejecutaba con un único `filter()` sobre `childrenB`; aunque el inventario de IDs era recursivo, la eliminación no lo era. Además, las aristas se validaban contra el inventario anterior a la reparación. |
-| Solución implementada | Validar referencias en todos los niveles; incluir el ID raíz como padre válido; propagar la eliminación hasta un punto fijo para retirar también descendientes que dependan de un nodo descartado; reconstruir la jerarquía recursivamente y validar los extremos de aristas contra los IDs que sobreviven a la reparación. |
-| Criterios de aceptación | Un huérfano anidado y los descendientes que dependan de él se eliminan; los hijos anidados con padre existente se conservan; las aristas que apunten a nodos descartados también se eliminan; cada descarte genera el diagnóstico correspondiente y el modo estricto conserva el comportamiento de error. |
-| Pruebas | Añadidos casos para huérfano anidado con descendiente dependiente, eliminación de arista hacia el nodo descartado y conservación de hijo anidado válido. Ejecución local pendiente. |
-| Evidencia | Implementación y pruebas incorporadas en esta rama; ejecución local, CI y QA independiente pendientes. |
-| Estado por hallazgo | #482: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación remota incorporada; validación técnica local pendiente. |
+| ID de remediación | UA-REM-ELK-NESTED-PARENT |
+| Hallazgo de origen | Observación de A.69 sobre referencias `parentId` huérfanas en niveles anidados. No se asigna #482: ese identificador corresponde en el catálogo principal al defecto de prefijos vacíos del detector de capas LLM. |
+| Prioridad | P2 provisional; confirmar al reconciliar el catálogo de hallazgos. |
+| Componente | `packages/dashboard/src/utils/elk-layout.ts` y `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`. |
+| Causa raíz | La validación de referencias se limitaba a comprobar valores truthy y no rechazaba una referencia explícita vacía; además, la reparación debía propagarse a descendientes dependientes. |
+| Solución implementada | Validar referencias `parentId` en todos los niveles, rechazar referencias explícitas vacías y eliminar descendientes cuya referencia dependa de un nodo descartado. Los extremos de aristas se validan contra los nodos retenidos. |
+| Criterios de aceptación | Se eliminan huérfanos anidados, descendientes dependientes y aristas hacia nodos descartados; se conservan hijos válidos; una referencia explícita vacía se considera inválida. |
+| Pruebas | El commit `e62f59d111782b6276b0d1697765ad1e3968d22b` incorpora la regresión para `parentId: ""` y descendiente dependiente, además de la reparación. La suite completa Dashboard comunicada previamente (48 archivos, 390 aprobadas, 2 omitidas) precede a esta regresión y no se atribuye a ella. La nueva prueba focalizada queda pendiente de ejecución. |
+| Evidencia | Implementación y regresiones en `e62f59d111782b6276b0d1697765ad1e3968d22b`; evidencia previa de suite general conservada con su alcance temporal. |
+| Estado por hallazgo | Observación A.69: [IMPLEMENTADO - VALIDACIÓN FOCALIZADA PENDIENTE]. #482 permanece reservado al detector de capas LLM. |
+| Estado | [IMPLEMENTADO - VALIDACIÓN FOCALIZADA PENDIENTE] La regresión añadida no se ha ejecutado todavía. CI y QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
-La corrección mantiene la jerarquía de los nodos válidos y evita que referencias o aristas hacia nodos descartados sobrevivan a la reparación. El hallazgo #483 corresponde al detector de capas LLM y permanece separado; no se modifica UA-VAL-005.
-
-
+La numeración #482 no se reutiliza para este defecto ELK: el catálogo principal la asigna al detector de capas LLM. La asignación de un ID independiente requiere reconciliar el inventario de hallazgos; mientras tanto, se mantiene trazabilidad a la observación A.69 sin duplicar el identificador.
 ### 6.29. Referencia de tipos de diseño en las Skills de consulta (#476)
 
 | Campo | Registro |

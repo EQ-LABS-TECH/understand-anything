@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.972.0
+version: 1.973.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12439,3 +12439,28 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 
 **Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
+
+#### A.123. Actualización de remediaciones y evidencia de validación local (2026-12-29)
+
+**Rama:** `docs/ua-val-005-documentary-findings`. **Tip documental de partida:** `f23c7092c1167a0b7504a1aab379835617ee41ff`.
+
+Esta actualización incorpora los resultados locales comunicados para los bloques previos y registra por separado las regresiones añadidas después de esas ejecuciones. No equivale a CI ni a QA manual.
+
+| Alcance | Evidencia ejecutada | Resultado | Límite de la evidencia |
+| --- | --- | --- | --- |
+| Python: mergers de grafos y parser de conocimiento (§§6.60 y 6.9) | `test_merge_batch_graphs`, `test_merge_subdomain_graphs`, `test_parse_knowledge_base` | 139 pruebas aprobadas, 0 fallidas, 8 omitidas | Las omisiones corresponden a limitaciones del filesystem Windows; no valida el pipeline Figma JavaScript. |
+| Parsers Core (#67–#70) | `parsers.test.ts` y `brace-scanner.test.ts` | 73 pruebas aprobadas, 0 fallidas | Ejecución focalizada; no equivale a CI. |
+| Dashboard (suite completa, corte previo) | Vitest Dashboard | 48 archivos; 390 pruebas aprobadas, 2 omitidas, 0 fallidas | Ejecutada antes de la regresión de `parentId: ""` del commit `e62f59d`; esa nueva prueba queda pendiente. |
+| Plugin (suite completa, corte previo) | `pnpm --dir marketplace/plugins/understand-anything test` | Core 1.196 aprobadas/4 omitidas; Dashboard 390/2; Viewer 16/2; MCP 29/0; Plugin 705/13; sin fallos | Las regresiones Figma del commit `f23c709` se añadieron después; requieren ejecución focalizada. |
+| Markdown | `pnpm lint:md` | 118/118 archivos; cero incidencias | No acredita pruebas funcionales. |
+| Builds y validadores | `node scripts/validate.mjs`, `pnpm run build:packages && pnpm exec tsc`, builds recursivos, homepage y demo | Finalización correcta según las salidas comunicadas | Se conservan advertencias Vite/RollDown, chunks grandes y assets opcionales ausentes; no se declara CI. |
+| Parsers GraphQL/YAML/Terraform/Protobuf | Vitest focalizado | 2 archivos, 73 pruebas aprobadas, 0 fallidas | Warnings de entradas malformadas son escenarios intencionales de resiliencia. |
+
+**Actualización de implementación posterior a las suites generales:**
+
+- `e62f59d111782b6276b0d1697765ad1e3968d22b`: rechaza `parentId` explícitamente vacío en ELK y añade regresión para el nodo y su descendiente dependiente. La nueva regresión está pendiente de ejecución.
+- `f23c7092c1167a0b7504a1aab379835617ee41ff`: añade pruebas Figma para directorios donde se esperan archivos JSON regulares, tanto en lotes como en el grafo persistido. Las nuevas pruebas están pendientes de ejecución.
+- La observación ELK de A.69 no se identifica como #482: ese número pertenece al detector de capas LLM en el catálogo principal. La reconciliación de identificadores permanece pendiente.
+
+**Estado global:** las ejecuciones locales citadas son evidencia del corte en que se ejecutaron; no prueban automáticamente los commits posteriores. CI, ejecución de las regresiones recién añadidas y QA manual integral del Dashboard siguen pendientes.
