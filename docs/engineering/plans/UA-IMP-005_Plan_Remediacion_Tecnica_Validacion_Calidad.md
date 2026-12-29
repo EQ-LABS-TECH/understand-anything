@@ -1496,3 +1496,21 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #26–#31: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Código y regresiones incorporados; pendientes ejecución de Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
 | Revisión QA | Pendiente |
+
+### 6.62. Navegación de flujos y exportación de la vista de dominio (#33–34)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-033-034 |
+| Hallazgos de origen | #33 — abrir un flujo desde el panel de dominio duplica el dominio en el historial; #34 — PNG/SVG exporta la instancia estructural mientras se visualiza el grafo de dominio. |
+| Prioridad original | P3 para ambos hallazgos. |
+| Componente | `packages/dashboard/src/store.ts`, `components/DomainClusterNode.tsx`, `components/DomainGraphView.tsx`, `components/NodeInfo.tsx`, `components/ExportMenu.tsx`; regresiones en `__tests__/store-navigation.test.ts` y `components/__tests__/ExportMenu.test.ts`. |
+| Vigencia | Confirmada en el tip previo al bloque: la secuencia `navigateToDomain()` + `selectNode()` podía registrar dos veces el dominio; `ExportMenu` leía exclusivamente `reactFlowInstance`, registrada por `GraphView`, aunque `DomainGraphView` monta otra instancia React Flow. |
+| Causa raíz | Las transiciones de contexto y selección se registraban como acciones independientes sin reconocer el dominio ya seleccionado; la exportación dependía de una instancia global sin distinguir qué vista la había creado. |
+| Solución implementada | `navigateToDomain()` evita registrar de nuevo el dominio seleccionado por `DomainClusterNode`, no vuelve a insertar el mismo dominio al abrir un flujo dentro del dominio activo y limpia `selectedNodeId` al entrar al detalle. Se añade `domainReactFlowInstance` independiente; `DomainGraphView` la registra con `onInit` y la limpia al desmontarse; `ExportMenu` selecciona la instancia de acuerdo con `viewMode`. La exportación JSON conserva su contrato estructural y no se modifica. |
+| Criterios de aceptación | Abrir el detalle de un dominio y seleccionar un flujo produce una sola entrada de historial para el estado anterior; navegar entre flujos del mismo dominio no vuelve a insertar el dominio; PNG/SVG en vista de dominio obtienen nodos/aristas de la instancia de dominio; al salir de la vista, la referencia de dominio se limpia y la exportación estructural vuelve a usar la instancia estructural. |
+| Pruebas | Añadida regresión de store para la secuencia de selección/doble clic/flujo; añadida prueba de contrato para selección de instancia por modo y limpieza en desmontaje. No ejecutadas todavía. |
+| Evidencia | Commit de implementación y regresiones `68077e48e72eb147e76ba6e3bfde764e1f0a74b1`. |
+| Estado por hallazgo | #33–34: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Revisión QA | Pendiente |

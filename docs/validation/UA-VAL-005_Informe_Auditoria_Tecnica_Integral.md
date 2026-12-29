@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.957.0
+version: 1.958.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1030,7 +1030,7 @@ Las pruebas de `store-navigation.test.ts` cubren el historial y el retroceso ent
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acciones `setViewMode()`, `navigateToDomain()`, `goBackNode()` y `navigateToHistoryIndex()`; `packages/dashboard/src/components/DomainClusterNode.tsx`, selección y entrada al detalle de dominio; `packages/dashboard/src/components/NodeInfo.tsx`, selección de flujos, resolución de `activeGraph` y restauración de historial; `packages/dashboard/src/App.tsx`, controles de cambio de modo y panel lateral; `packages/dashboard/src/__tests__/store-navigation.test.ts`.
 
-### 33. Abrir un flujo desde el panel de dominio duplica el dominio en el historial [PENDIENTE]
+### 33. Abrir un flujo desde el panel de dominio duplica el dominio en el historial [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c82094c4d2c64ff5129014a480848d8773e0eea9`.
 
@@ -1051,9 +1051,11 @@ Las pruebas de `store-navigation.test.ts` cubren el historial estructural y el r
 3. Añadir pruebas de store y componente para seleccionar un dominio, abrir su detalle, elegir un flujo y comprobar que `nodeHistory` contiene una sola entrada previa del dominio.
 4. Verificar que el breadcrumb no presenta destinos consecutivos duplicados y que un solo retroceso restaura la selección anterior esperada.
 
+
+**Revalidación de remediación (2026-12-28):** `navigateToDomain()` ahora evita registrar dos veces el dominio: si ya está en ese dominio, la acción no vuelve a insertar historial; al entrar, no vuelve a insertar el dominio que `selectNode()` acaba de registrar y limpia `selectedNodeId` para que seleccionar el primer flujo no repita el dominio. Se añadió regresión de store que reproduce selección → doble clic → apertura de flujo y verifica una sola entrada previa. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/DomainClusterNode.tsx`, selección y doble clic del dominio; `packages/dashboard/src/components/NodeInfo.tsx`, manejador de selección de flujos y breadcrumb; `packages/dashboard/src/store.ts`, acciones `selectNode()` y `navigateToDomain()`; `packages/dashboard/src/__tests__/store-navigation.test.ts`.
 
-### 34. La exportación PNG/SVG utiliza la instancia del grafo estructural en la vista de dominio [PENDIENTE]
+### 34. La exportación PNG/SVG utiliza la instancia del grafo estructural en la vista de dominio [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `dcc83487ab7b61421e542d570c2cf6c9af015b8b`.
 
@@ -1074,6 +1076,8 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Exp
 3. Añadir pruebas de transición estructural → dominio y dominio → estructural que verifiquen que la instancia utilizada por la exportación corresponde a la vista activa.
 4. Añadir pruebas de exportación que inspeccionen el SVG generado y comprueben que contiene identificadores/etiquetas del grafo visible, no elementos de la vista anterior.
 
+
+**Revalidación de remediación (2026-12-28):** el store mantiene `domainReactFlowInstance` separada de la instancia estructural; `DomainGraphView` la registra mediante `onInit` y la limpia al desmontarse; `ExportMenu` elige la instancia correspondiente a `viewMode`. Se añadió una prueba de contrato para el selector de exportación y el registro/liberación de la instancia de dominio. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje global de `ExportMenu` y selección de vistas; `packages/dashboard/src/components/GraphView.tsx`, registro de instancia mediante `onInit`; `packages/dashboard/src/components/DomainGraphView.tsx`, instancia React Flow independiente sin registro en el store; `packages/dashboard/src/components/ExportMenu.tsx`, lectura de `reactFlowInstance` en `buildCleanSvg()`, `exportPNG()` y `exportSVG()`; `packages/dashboard/src/store.ts`, estado `reactFlowInstance` y acción `setReactFlowInstance()`.
 
 ### 35. El drawer móvil cerrado mantiene controles accesibles mediante teclado [PENDIENTE]
@@ -10922,9 +10926,9 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ContainerNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/CustomNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/DiffToggle.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainClusterNode.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainGraphView.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ExportMenu.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainClusterNode.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainGraphView.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ExportMenu.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/FileExplorer.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/FilterPanel.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/FlowNode.tsx` | Inspección directa registrada | No |
@@ -10938,7 +10942,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileBottomNav.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileDrawer.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileLayout.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/NodeInfo.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/NodeInfo.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/NodeTooltip.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/OnboardingOverlay.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PathFinderModal.tsx` | Inspección directa registrada | No |
@@ -12161,3 +12165,18 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 **Validación pendiente:** ejecutar las suites Python incorporadas/ampliadas y las suites Vitest de Dashboard después de sincronizar esta rama; ejecutar el lint Markdown mediante `pnpm lint:md` desde la raíz del repositorio. No se declara corregido ningún hallazgo de los bloques #26–31 y #91–95 hasta obtener esa evidencia.
 
 **Relación con A.3:** las filas existentes de los archivos revalidados incluyen la referencia a A.109. `tests/skill/domain/test_extract_domain_context.py` se registra como archivo añadido/revalidado posterior al snapshot, por lo que no se incorpora retroactivamente al inventario histórico de 609 rutas.
+
+#### A.110. Revalidación de navegación y exportación de la vista de dominio (#33–34)
+
+**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `68077e48e72eb147e76ba6e3bfde764e1f0a74b1`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/dashboard/src/store.ts` | Evita insertar el dominio activo dos veces; separa la instancia React Flow estructural y la de dominio; limpia la selección al entrar al detalle del dominio | #33–34 | Regresiones de store añadidas; ejecución pendiente |
+| `packages/dashboard/src/components/DomainClusterNode.tsx` y `packages/dashboard/src/components/NodeInfo.tsx` | Cotejo del flujo de selección/doble clic y selección de flujo desde el panel | #33 | Prueba de historial añadida; ejecución pendiente |
+| `packages/dashboard/src/components/DomainGraphView.tsx` | Registro de instancia con `onInit` y limpieza al desmontar | #34 | Prueba de contrato añadida; ejecución pendiente |
+| `packages/dashboard/src/components/ExportMenu.tsx` | Selección de la instancia React Flow según la vista activa para PNG/SVG | #34 | Prueba de contrato añadida; ejecución pendiente |
+| `packages/dashboard/src/__tests__/store-navigation.test.ts` | Regresión de dominio seleccionado, apertura de detalle y selección de flujo sin duplicar historial | #33 | Añadida; ejecución pendiente |
+| `packages/dashboard/src/components/__tests__/ExportMenu.test.ts` | Contrato de selección de instancia y ciclo de vida de la instancia de dominio | #34 | Archivo de prueba añadido; ejecución pendiente |
+
+**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama, además de `pnpm lint:md`. No se declara corregido #33 ni #34 hasta obtener esa evidencia.
