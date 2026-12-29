@@ -1549,3 +1549,20 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #35–38 y #40: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas de contrato incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA manual de teclado/lector de pantalla. |
 | Revisión QA | Pendiente |
+
+### 6.65. Activación por teclado y estado accesible de controles (#43, #51, #53 y #55)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-043-051-053-055 |
+| Hallazgos de origen | #43 — nodos del canvas sólo responden a puntero; #51 — ThemePicker no comunica expansión ni restaura foco; #53 — PersonaSelector no expone opción activa; #55 — atajos globales interfieren con controles enfocados. |
+| Prioridad original | P3 para los cuatro hallazgos. |
+| Componente | Nodos `CustomNode`, `LayerClusterNode`, `PortalNode`, `DomainClusterNode`, `FlowNode`, `StepNode`; `ThemePicker`, `PersonaSelector`, `hooks/useKeyboardShortcuts.ts`; helper `utils/keyboard.ts`; pruebas `utils/keyboard.test.ts` y `components/__tests__/KeyboardAccessibility.test.ts`. |
+| Causa raíz | Las acciones de los nodos se asociaban sólo a `onClick`/doble clic; los controles de cabecera comunicaban el estado sólo visualmente; el listener global filtraba únicamente algunos campos de texto y no el resto de controles enfocados. |
+| Solución implementada | Se centraliza la detección Enter/Espacio y se añade activación por teclado con foco visible a nodos estructurales y de dominio. DomainCluster incorpora un botón interno explícito para navegar, manteniendo la selección del grupo separada. ThemePicker expone `aria-expanded`/`aria-controls` y devuelve foco al disparador con Escape. PersonaSelector expone `aria-pressed`. Los atajos globales se omiten cuando el foco está en controles nativos, roles interactivos o elementos con `tabIndex`; Escape queda como excepción contextual y los diálogos/popovers activos detienen su propagación. |
+| Criterios de aceptación | Selección, drill-in y navegación se pueden activar con teclado; los handles no disparan accidentalmente la acción del nodo; ThemePicker comunica estado y restaura foco; PersonaSelector comunica selección; las teclas usadas dentro de controles no activan atajos globales incompatibles, mientras Escape conserva los cierres intencionales. |
+| Pruebas | `keyboard.test.ts` verifica Enter/Espacio, exclusión de eventos originados en hijos, detección de controles y excepción Escape. `KeyboardAccessibility.test.ts` verifica el contrato de componentes. No ejecutadas todavía. |
+| Evidencia | Commits `eea508c5533e33addfbffce2588e39275ca09aed`, `e84add6e885c48a19e9a977e8dba8c8e13d84647` y `b123ee3fc490feef68686a758c74ba08388ec0d7`. |
+| Estado por hallazgo | #43, #51, #53 y #55: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA manual de teclado/lector de pantalla. |
+| Revisión QA | Pendiente |

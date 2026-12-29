@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.960.0
+version: 1.961.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1274,7 +1274,7 @@ La inspección del árbol de pruebas identificó cobertura para los endpoints de
 **Referencias de implementación:** `packages/dashboard/src/components/ProjectOverview.tsx`, montaje de `GenerationHistory`; `packages/dashboard/src/components/GenerationHistory.tsx`, efectos de carga y comparación, estado compartido `error`, estado `diff` y condiciones de renderizado; `packages/dashboard/src/__tests__/vite-generations.test.ts`, pruebas de integración de los endpoints, no del ciclo de estado del componente.
 
 
-### 43. Los nodos interactivos del grafo sólo activan sus acciones mediante puntero [PENDIENTE]
+### 43. Los nodos interactivos del grafo sólo activan sus acciones mediante puntero [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5a910bc4027eebf0fd2de77d7555e098e7a878d2`.
 
@@ -1293,6 +1293,8 @@ La limitación afecta tanto a la navegación estructural como a la vista de domi
 3. Sustituir la navegación exclusiva por doble clic en el nodo de dominio por una acción accesible y explícita, por ejemplo un control interno de navegación o una activación de teclado documentada.
 4. Añadir pruebas de componente para selección, drill-in y navegación en los nodos estructurales y de dominio, incluyendo activación por teclado.
 
+
+**Revalidación de remediación (2026-12-28):** los nodos `CustomNode`, `LayerClusterNode`, `PortalNode`, `FlowNode` y `StepNode` exponen nombre, `role="button"`, foco por teclado y activación Enter/Espacio mediante `isNodeActivationKey()`, que evita activar la acción desde elementos hijos como los handles. `DomainClusterNode` usa un grupo enfocable para selección y un botón interno explícito para navegar al dominio, además de conservar la navegación por doble clic. Se añadieron pruebas unitarias del helper y contratos de los seis componentes. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/CustomNode.tsx`, selección mediante `onClick`; `LayerClusterNode.tsx`, drill-in mediante `onClick`; `PortalNode.tsx`, navegación mediante `onClick`; `DomainClusterNode.tsx`, selección mediante `onClick` y navegación mediante `onDoubleClick`; `FlowNode.tsx` y `StepNode.tsx`, selección mediante `onClick`; `ContainerNode.tsx`, implementación de referencia con `role="button"`, `tabIndex={0}` y Enter/Espacio.
 
 ### 44. FilterPanel mezcla inglés fijo con los idiomas seleccionados [PENDIENTE]
@@ -1440,7 +1442,7 @@ El catálogo `export` ya contiene claves localizadas para el título y los forma
 **Referencias de implementación:** `packages/dashboard/src/components/ExportMenu.tsx`, funciones `exportPNG`, `exportSVG` y `exportJSON`; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, bloque `export` sin claves de error; árbol de pruebas de `packages/dashboard/src/components/__tests__`, sin prueba específica de `ExportMenu`.
 
 
-### 51. ThemePicker no comunica su estado ni devuelve el foco al cerrar con Escape [PENDIENTE]
+### 51. ThemePicker no comunica su estado ni devuelve el foco al cerrar con Escape [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `08a19350a7bd6aec41bcdfcde4b8e500e9fd79aa`.
 
@@ -1456,6 +1458,8 @@ Al pulsar Escape mientras el foco está en uno de los botones del panel, el list
 2. Al cerrar mediante Escape, desmontar el panel y devolver el foco al disparador.
 3. Añadir pruebas de teclado y accesibilidad que comprueben el estado expandido, el cierre con Escape y la restauración del foco.
 
+
+**Revalidación de remediación (2026-12-28):** `ThemePicker` comunica `aria-expanded` y `aria-controls`, da nombre accesible al disparador y al panel, y al pulsar Escape cierra el panel y devuelve el foco a `triggerRef`. El cierre por clic exterior mantiene el foco en el destino de ese clic. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/ThemePicker.tsx`, disparador, renderizado condicional del panel y listener Escape; `packages/dashboard/src/App.tsx`, montaje de `ThemePicker` en la cabecera de escritorio; `packages/dashboard/src/components/__tests__`, ausencia de pruebas específicas del selector.
 
 ### 52. DiffToggle mezcla etiquetas inglesas con el idioma seleccionado [PENDIENTE]
@@ -1476,7 +1480,7 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 
 **Referencias de implementación:** packages/dashboard/src/components/DiffToggle.tsx, constante NODE_GROUPS, región de resultados, contador, botón de cierre y estado vacío; packages/dashboard/src/App.tsx y components/MobileDrawer.tsx, callsites de escritorio y móvil; packages/dashboard/src/locales/en.ts y los seis catálogos restantes, bloque diffToggle sin las claves necesarias; packages/dashboard/src/components/__tests__/DiffToggle.test.ts, cobertura estructural sin renderizado localizado.
 
-### 53. PersonaSelector no comunica la persona seleccionada a tecnologías de asistencia [PENDIENTE]
+### 53. PersonaSelector no comunica la persona seleccionada a tecnologías de asistencia [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1767b0cd92b76c910dfe14885a557235f9c573b5`.
 
@@ -1491,6 +1495,8 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 1. Exponer el estado de selección en los botones mediante `aria-pressed` o adoptar una semántica equivalente de grupo de opciones mutuamente excluyentes.
 2. Añadir pruebas de accesibilidad que verifiquen el estado inicial y su actualización al cambiar de persona.
 
+
+**Revalidación de remediación (2026-12-28):** cada botón de `PersonaSelector` ahora expone `aria-pressed={persona === p.id}` y `type="button"`, comunicando cuál de las tres opciones está activa. Se añadió una prueba de contrato. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/PersonaSelector.tsx`, botones de selección y clases visuales; `packages/dashboard/src/App.tsx`, montaje del selector y consumidores del estado `persona`; `packages/dashboard/src/components/__tests__`, sin prueba específica del selector.
 
 ### 54. ProjectOverview mantiene en inglés las métricas Files, Classes y Functions [PENDIENTE]
@@ -1511,7 +1517,7 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 **Referencias de implementación:** `packages/dashboard/src/components/ProjectOverview.tsx`, tarjetas de resumen y etiquetas literales; `packages/dashboard/src/App.tsx`, montaje de `ProjectOverview` en la pestaña Info; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, bloque `projectOverview` sin claves para estas métricas; `packages/dashboard/src/components/__tests__`, sin prueba específica de `ProjectOverview`.
 
 
-### 55. Los atajos globales interfieren con controles de formulario enfocados [PENDIENTE]
+### 55. Los atajos globales interfieren con controles de formulario enfocados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `d75df019a1c886dc76ab79c7f8a3a8d18515cd9e`.
 
@@ -1529,6 +1535,8 @@ El árbol del Dashboard no contiene pruebas específicas para `useKeyboardShortc
 2. Mantener las excepciones de Escape que correspondan a cierres intencionales, sin permitir que una misma pulsación active acciones globales incompatibles.
 3. Añadir pruebas del hook que verifiquen que letras y flechas usadas en controles nativos no disparan acciones globales, y que los atajos siguen funcionando desde el canvas y otros contextos previstos.
 
+
+**Revalidación de remediación (2026-12-28):** `useKeyboardShortcuts()` delega la exclusión de controles a `shouldSkipGlobalShortcut()`, que ignora atajos globales cuando el destino es un control nativo, un elemento con rol interactivo o cualquier elemento con `tabIndex` positivo/neutral. Se conserva Escape como excepción para cierres intencionales; los diálogos y popovers activos detienen su propagación para evitar dobles acciones. Se añadieron pruebas unitarias de los helpers y un contrato del hook. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/hooks/useKeyboardShortcuts.ts`, filtro inicial del evento y comparación de atajos; `packages/dashboard/src/App.tsx`, registro global y definición de atajos `d/f/e/p`, `ArrowLeft` y `ArrowRight`; `packages/dashboard/src/components/PathFinderModal.tsx`, selectores nativos; árbol de `packages/dashboard/src`, sin pruebas específicas del hook.
 
 
@@ -10938,19 +10946,19 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/Breadcrumb.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/CodeViewer.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ContainerNode.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/CustomNode.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/CustomNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/DiffToggle.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainClusterNode.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainGraphView.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ExportMenu.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/FileExplorer.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/FilterPanel.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FlowNode.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FlowNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/GenerationHistory.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/GraphView.tsx` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/KeyboardShortcutsHelp.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/KnowledgeGraphView.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerClusterNode.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerClusterNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerLegend.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/LearnPanel.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileBottomNav.tsx` | Inspección directa registrada | No |
@@ -10960,13 +10968,13 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/NodeTooltip.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/OnboardingOverlay.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PathFinderModal.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PersonaSelector.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PortalNode.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PersonaSelector.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PortalNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ProjectOverview.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/SearchBar.tsx` | Inspección directa registrada; revalidación de remediación en A.109 y A.111 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/StalenessBanner.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/StepNode.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ThemePicker.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/StepNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ThemePicker.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/TokenGate.tsx` | Inspección directa registrada; revalidación de remediación en A.111 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/WarningBanner.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/DiffToggle.test.ts` | Inspección directa registrada | No |
@@ -10976,7 +10984,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/contexts/I18nContext.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/freshness.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/hooks/useIsMobile.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/hooks/useKeyboardShortcuts.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/hooks/useKeyboardShortcuts.ts` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/index.css` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/locales/en.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/locales/index.ts` | Inspección directa registrada | No |
@@ -12223,3 +12231,18 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/components/__tests__/DialogAccessibility.test.ts` | Contratos de foco, aislamiento del fondo, semántica modal y ciclo de vida del drawer | #35–38, #40 | Archivo de prueba añadido; ejecución pendiente |
 
 **Validación pendiente:** ejecutar las suites Vitest de Dashboard y `pnpm lint:md` después de sincronizar la rama. No se declara corregido ninguno de estos hallazgos hasta obtener la evidencia.
+
+#### A.114. Revalidación de controles de teclado y estado accesible (#43, #51, #53 y #55)
+
+**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `b123ee3fc490feef68686a758c74ba08388ec0d7`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/dashboard/src/components/CustomNode.tsx`, `LayerClusterNode.tsx`, `PortalNode.tsx`, `DomainClusterNode.tsx`, `FlowNode.tsx` y `StepNode.tsx` | Semántica de control, foco visible, nombre accesible y activación Enter/Espacio; DomainCluster incluye botón explícito de navegación | #43 | Contratos de componentes y helper unitario añadidos; ejecución pendiente |
+| `packages/dashboard/src/utils/keyboard.ts` y `utils/keyboard.test.ts` | Helper compartido para activación de nodos sin activar desde hijos y exclusión de atajos en controles interactivos, preservando Escape | #43, #55 | Pruebas unitarias añadidas; ejecución pendiente |
+| `packages/dashboard/src/components/ThemePicker.tsx` | Estado expandido, relación con panel, nombre accesible y retorno del foco al disparador en Escape | #51 | Contrato estático incluido en `KeyboardAccessibility.test.ts`; ejecución pendiente |
+| `packages/dashboard/src/components/PersonaSelector.tsx` | `aria-pressed` refleja la opción activa | #53 | Contrato estático incluido en `KeyboardAccessibility.test.ts`; ejecución pendiente |
+| `packages/dashboard/src/hooks/useKeyboardShortcuts.ts` | Ignora atajos globales sobre controles y elementos con foco programático; conserva Escape para cierres intencionales | #55 | Pruebas unitarias y contrato añadidos; ejecución pendiente |
+| `packages/dashboard/src/components/__tests__/KeyboardAccessibility.test.ts` | Contratos de activación de nodos, estado del ThemePicker, estado de PersonaSelector y exclusión de atajos | #43, #51, #53, #55 | Archivo de prueba añadido; ejecución pendiente |
+
+**Validación pendiente:** ejecutar las suites Vitest de Dashboard y `pnpm lint:md` después de sincronizar la rama. La verificación manual de navegación por teclado y lector de pantalla también queda pendiente de QA. No se declara corregido ninguno de estos hallazgos todavía.
