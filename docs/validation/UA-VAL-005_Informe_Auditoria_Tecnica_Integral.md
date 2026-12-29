@@ -12210,7 +12210,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 #### A.112. Revalidación de foco, aislamiento e interacción de diálogos (#35–38 y #40)
 
-**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `75d630220e056e49973ca893ebca88fa8d390eeb`.
+**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `58a5c78a0e7d0d49bdac310226d9d6f7b357f4e2`.
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
