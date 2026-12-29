@@ -298,7 +298,9 @@ syncBuiltinESMExports();
       JSON.stringify({ generationId: latestId, commitSha: commit, updatedAt: latest.completedAt }));
     const response = await fetch(`${base()}/graph-history.json?token=${viewer.token}`);
     expect(response.status).toBe(200);
-    expect((await response.json()).generations.map((item) => item.generationId)).toEqual([latestId]);
+    const generationIds = (await response.json()).generations.map((item) => item.generationId);
+    expect(generationIds).toContain(latestId);
+    expect(generationIds).not.toContain(invalidId);
   });
 
   it("rejects a checksum-matching graph that fails Core structural validation", async () => {

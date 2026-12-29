@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.4.0
+version: 0.5.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
@@ -1713,3 +1713,8 @@ Este registro integra sin duplicar el seguimiento previo de #34 (§6.62) y #50 (
 | Revisión QA | Pendiente |
 
 El overlay conserva los IDs de nodos eliminados para que el control Diff detecte el cambio; la lista del Dashboard sigue limitada a nodos del grafo actual, por lo que los IDs ausentes no se convierten en destinos de navegación. Los nodos supervivientes conectados en cualquiera de las dos topologías sí se incluyen como afectados.
+
+
+#### Evidencia de primera ejecución — §6.73 (#64–#66)
+
+La primera ejecución local del commit `dd9c94437aa399659c2dee379767dc3d8349e99a` confirmó build del Viewer y las 4 pruebas del pipeline (incluida la regresión #64). Las pruebas Core fallaron 2/19 por fixtures de procedencia/caché; Viewer falló 1/20 porque la aserción ignoraba una generación válida preexistente. Los diagnósticos y correcciones de fixtures están registrados en UA-VAL-005 A.125. No se modifica el estado de aceptación: #65 y #66 permanecen pendientes de reejecución; #64 tiene regresión focalizada aprobada. La orden `pnpm lint:md` se ejecutó desde el workspace equivocado y debe repetirse desde la raíz.

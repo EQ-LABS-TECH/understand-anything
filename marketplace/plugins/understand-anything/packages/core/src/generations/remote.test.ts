@@ -32,7 +32,7 @@ const graphText = JSON.stringify(graph, null, 2) + "\n";
 const generationId = "2026-12-06T00-00-30-000Z-abcdef123456";
 const pointer: GenerationPointer = {
   generationId,
-  commitSha: "abc123",
+  commitSha: manifest.commitSha,
   updatedAt: "2026-12-06T00:00:30.000Z",
 };
 const manifest: GenerationManifest = {
@@ -196,7 +196,7 @@ describe("fetchLatestPublishedGraph", () => {
     const manifests = Array.from({ length: 1_005 }, (_, index) => {
       const completedAt = new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString();
       const id = `${completedAt.replace(/[^0-9TZ]/g, "-")}-${index.toString(16).padStart(12, "0")}`;
-      return { ...manifest, generationId: id, completedAt, commitSha: `commit-${index}` };
+      return { ...manifest, generationId: id, completedAt, commitSha: manifest.commitSha };
     });
     const manifestById = new Map(manifests.map((item) => [item.generationId, item]));
     const calls: string[] = [];
@@ -280,7 +280,7 @@ describe("fetchLatestPublishedGraph", () => {
     const second = await listPublishedGenerations("owner/repo", { fetcher, limit: 1, before: first[0].generationId });
     expect(first).toEqual([manifest]);
     expect(second).toEqual([older]);
-    expect(calls.filter((url) => url.includes("generations/index.json"))).toHaveLength(2);
+    expect(calls.filter((url) => url.includes("generations/index.json"))).toHaveLength(1);
     expect(calls.filter((url) => url.includes("knowledge-graph.json"))).toHaveLength(2);
   });
 

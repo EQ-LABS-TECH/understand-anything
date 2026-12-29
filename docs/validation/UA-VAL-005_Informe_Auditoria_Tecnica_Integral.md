@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.974.0
+version: 1.975.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12469,3 +12469,21 @@ Esta actualización incorpora los resultados locales comunicados para los bloque
 | `marketplace/plugins/understand-anything/packages/core/src/generations/remote.test.ts` | Verifica checksum histórico y descarga de grafos en ambas rutas de paginación | #66 | Añadidas/ampliadas; ejecución local pendiente. |
 
 **Resultado de implementación:** #64, #65 y #66 quedan implementados en el árbol remoto. No se declara validación funcional: las pruebas nuevas y las suites afectadas deben ejecutarse desde el checkout local sincronizado. La revisión CI y QA independiente permanecen pendientes.
+
+
+#### A.125. Primera ejecución local de regresiones para #64–#66
+
+**Corte:** 2026-12-29. **Commit probado:** `dd9c94437aa399659c2dee379767dc3d8349e99a`. **Entorno:** Windows, pnpm 12.30.1.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | Aprobado; lockfile actualizado y políticas de suministro aprobadas. |
+| `pnpm --filter understand-anything-viewer build:with-deps` | Aprobado; TypeScript y build Vite completados. Se emitieron advertencias de configuración Vite, tamaño de chunk y directiva React Compiler. |
+| `pnpm exec vitest run scripts/generation/generation-pipeline.test.mjs` | Aprobado: 4/4 pruebas, incluida la eliminación de nodo y el impacto en dependientes supervivientes (#64). |
+| `pnpm --filter @understand-anything/core test -- src/generations/remote.test.ts` | Fallido: 17 aprobadas y 2 fallidas. La paginación Git usó commits de fixture incompatibles con el commit del grafo; la prueba de paginación indexada esperaba una segunda descarga del índice pese a la caché del lector. |
+| `pnpm --filter understand-anything-viewer test -- tests/test_viewer.test.mjs` | Fallido: 17 aprobadas, 1 fallida y 2 omitidas. La aserción exigía que el historial contuviera exclusivamente la generación creada por la prueba, ignorando una generación válida preexistente en el fixture compartido. |
+| `pnpm lint:md` ejecutado desde el workspace del plugin | No ejecutado: el script no está definido en ese workspace. La invocación debe hacerse desde la raíz del monorepo. |
+
+**Diagnóstico y corrección preparada:** se alinean los commits de los fixtures de Core con el commit declarado por el grafo; se ajustan las expectativas de la caché del índice sin reducir la verificación de descarga de los grafos; y la prueba Viewer comprueba la inclusión de la generación válida y la exclusión de la inválida, sin asumir que el historial está vacío antes del test.
+
+**Estado:** #64 tiene regresión aprobada. #65 y #66 continúan [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] hasta ejecutar nuevamente las suites Core y Viewer después de sincronizar la corrección. Build aprobado; lint Markdown de raíz pendiente. No se declara cierre global ni CI.
