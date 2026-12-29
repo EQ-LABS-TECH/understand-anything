@@ -1572,16 +1572,16 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Campo | Registro |
 | --- | --- |
 | ID de remediación | UA-REM-045-058 |
-| Hallazgos de origen | #45 — `aggregateLayerEdges()` asignaba un único `layerId` por nodo y perdía conexiones de nodos compartidos; #58 — la clave concatenada de pares de capas podía colisionar cuando los IDs contenían el separador `|`. |
+| Hallazgos de origen | #45 — `aggregateLayerEdges()` asignaba un único `layerId` por nodo y perdía conexiones de nodos compartidos; #58 — la clave concatenada de pares de capas podía colisionar cuando los IDs contenían separadores. |
 | Prioridad original | #45: P2; #58: P3. |
 | Componente | `packages/dashboard/src/utils/edgeAggregation.ts`; pruebas en `utils/__tests__/edgeAggregation.test.ts`; consumidor inspeccionado `components/GraphView.tsx`. |
-| Causa raíz | El índice nodo→capa modelaba una pertenencia exclusiva mediante `Map<string,string>`; además, la clave `${a}|${b}` no distinguía pares distintos como `("a|b", "c")` y `("a", "b|c")`. |
+| Causa raíz | El índice nodo→capa modelaba una pertenencia exclusiva mediante `Map<string,string>`; además, la clave concatenada no codificaba inequívocamente ambos IDs y podía fusionar pares distintos. |
 | Solución implementada | El índice pasa a `Map<string,Set<string>>`. Para cada arista original se generan todos los pares no ordenados y distintos entre pertenencias de ambos extremos; un `Set` local deduplica el mismo par dentro de esa arista. La clave canónica codifica la longitud de ambos IDs antes de sus valores, evitando colisiones por separadores. |
-| Criterios de aceptación | Un nodo compartido contribuye a todas sus conexiones de capa; una arista no duplica el mismo par por aparecer en ambas orientaciones; aristas originales diferentes incrementan el contador; pares cuyos IDs contienen `|` permanecen independientes; `computePortals()` refleja los destinos correctos para cada capa. |
-| Pruebas | Cinco pruebas de `aggregateLayerEdges()`: pertenencias múltiples, deduplicación por arista, acumulación de aristas, portales y colisión de pares con IDs `a|b`/`b|c`. La prueba de colisión comprueba también los portales de ambos pares. Ejecución pendiente. |
+| Criterios de aceptación | Un nodo compartido contribuye a todas sus conexiones de capa; una arista no duplica el mismo par por aparecer en ambas orientaciones; aristas originales diferentes incrementan el contador; pares cuyos IDs contienen separadores permanecen independientes; `computePortals()` refleja los destinos correctos para cada capa. |
+| Pruebas | Cinco pruebas de `aggregateLayerEdges()`: pertenencias múltiples, deduplicación por arista, acumulación de aristas, portales y colisión de pares cuyos IDs contienen separadores. La prueba de colisión comprueba también los portales de ambos pares. Ejecución pendiente. |
 | Evidencia | Implementación de pertenencias múltiples y clave con longitud prefijada en `edgeAggregation.ts`, commit `fb327b4da800517ee55dac85ef450996379d1f88`; regresión específica de #58 incorporada en `edgeAggregation.test.ts` en esta actualización. |
 | Estado por hallazgo | #45: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #58: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La implementación cubre ambas causas y las regresiones están incorporadas. Pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. |
 | Revisión QA | Pendiente |
 
-La clave de pares usa longitud prefijada para conservar la identidad aun cuando los IDs contengan el separador que utilizaba la implementación anterior. #45 y #58 comparten la misma función y el mismo ciclo de validación; no se duplican cambios en `GraphView.tsx`.
+La clave de pares usa longitud prefijada para conservar la identidad aun cuando los IDs contengan el separador que utilizaba la implementación anterior. La regresión específica utiliza los pares `("a|b", "c")` y `("a", "b|c")`. #45 y #58 comparten la misma función y el mismo ciclo de validación; no se duplican cambios en `GraphView.tsx`.
