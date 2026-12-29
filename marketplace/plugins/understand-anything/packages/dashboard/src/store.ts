@@ -1559,15 +1559,21 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   navigateToDomain: (domainId) => {
-    const { selectedNodeId, nodeHistory } = get();
-    const newHistory = selectedNodeId
-      ? [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY)
+    const currentState = get();
+    const { selectedNodeId, nodeHistory, nodeHistorySnapshots } = currentState;
+    const shouldPushHistory = Boolean(selectedNodeId);
+    const newHistory = shouldPushHistory
+      ? [...nodeHistory, selectedNodeId!].slice(-MAX_HISTORY)
       : nodeHistory;
+    const newHistorySnapshots = shouldPushHistory
+      ? [...nodeHistorySnapshots, captureNodeNavigationSnapshot(currentState)].slice(-MAX_HISTORY)
+      : nodeHistorySnapshots;
     set({
       viewMode: "domain" as const,
       activeDomainId: domainId,
       focusNodeId: null,
       nodeHistory: newHistory,
+      nodeHistorySnapshots: newHistorySnapshots,
     });
   },
 
