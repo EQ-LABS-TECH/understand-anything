@@ -221,6 +221,9 @@ describe("fetchLatestPublishedGraph", () => {
       }
       const path = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
       const segments = path.split("/");
+      if (segments.length === 3 && segments[0] === "generations" && segments[2] === "knowledge-graph.json") {
+        return new Response(graphText, { status: 200 });
+      }
       const item = segments.length === 3 && segments[0] === "generations" && segments[2] === "manifest.json"
         ? manifestById.get(segments[1])
         : undefined;
@@ -240,6 +243,7 @@ describe("fetchLatestPublishedGraph", () => {
     expect(secondPage[0].generationId).toBe(manifests[904].generationId);
     expect(calls.filter((url) => url.includes("/git/trees/"))).toHaveLength(2);
     expect(calls.filter((url) => url.includes("/manifest.json?"))).toHaveLength(200);
+    expect(calls.filter((url) => url.includes("/knowledge-graph.json?"))).toHaveLength(200);
   });
 
   it("rejects a truncated Git tree instead of returning incomplete remote history", async () => {
@@ -261,22 +265,35 @@ describe("fetchLatestPublishedGraph", () => {
   it("paginates indexed history without additional manifest requests", async () => {
     const olderId = "2026-12-05T00-00-30-000Z-123456abcdef";
     const older: GenerationManifest = {
-      ...manifest,
-      generationId: olderId,
-      commitSha: "older",
-      completedAt: "2026-12-05T00:00:30.000Z",
+      ...manifest, generationId: olderId, completedAt: "2026-12-05T00:00:30.000Z",
     };
     const index: GenerationIndex = { version: 1, latest: pointer, generations: [manifest, older] };
-    let calls = 0;
-    const fetcher = (async () => {
-      calls += 1;
-      return new Response(JSON.stringify(index), { status: 200 });
+    const calls: string[] = [];
+    const fetcher = (async (input: string | URL | Request) => {
+      const url = String(input); calls.push(url);
+      const path = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
+      if (path === "generations/index.json") return new Response(JSON.stringify(index), { status: 200 });
+      if (path.endsWith("/knowledge-graph.json")) return new Response(graphText, { status: 200 });
+      return new Response("not found", { status: 404 });
     }) as typeof fetch;
     const first = await listPublishedGenerations("owner/repo", { fetcher, limit: 1 });
     const second = await listPublishedGenerations("owner/repo", { fetcher, limit: 1, before: first[0].generationId });
     expect(first).toEqual([manifest]);
     expect(second).toEqual([older]);
-    expect(calls).toBe(1);
+    expect(calls.filter((url) => url.includes("generations/index.json"))).toHaveLength(2);
+    expect(calls.filter((url) => url.includes("knowledge-graph.json"))).toHaveLength(2);
+  });
+
+  it("rejects indexed history when a historical graph checksum does not match", async () => {
+    const invalidManifest = { ...manifest, graphSha256: "0".repeat(64) };
+    const index: GenerationIndex = { version: 1, latest: pointer, generations: [invalidManifest] };
+    const fetcher = (async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.includes("generations/index.json")) return new Response(JSON.stringify(index), { status: 200 });
+      if (url.includes("knowledge-graph.json")) return new Response(graphText, { status: 200 });
+      return new Response("not found", { status: 404 });
+    }) as typeof fetch;
+    await expect(listPublishedGenerations("owner/repo", { fetcher })).rejects.toThrow(/checksum mismatch/i);
   });
 
   it("paginates indexed history beyond the GitHub Contents API directory limit", async () => {
@@ -287,7 +304,7 @@ describe("fetchLatestPublishedGraph", () => {
         ...manifest,
         generationId,
         completedAt,
-        commitSha: `commit-${index}`,
+        commitSha: "abc123",
       };
     });
     const latestManifest = manifests[manifests.length - 1];
@@ -300,10 +317,13 @@ describe("fetchLatestPublishedGraph", () => {
       },
       generations: manifests,
     };
-    let calls = 0;
-    const fetcher = (async () => {
-      calls += 1;
-      return new Response(JSON.stringify(index), { status: 200 });
+    const calls: string[] = [];
+    const fetcher = (async (input: string | URL | Request) => {
+      const url = String(input); calls.push(url);
+      const path = decodeURIComponent(url.split("/contents/")[1].split("?")[0]);
+      if (path === "generations/index.json") return new Response(JSON.stringify(index), { status: 200 });
+      if (path.endsWith("/knowledge-graph.json")) return new Response(graphText, { status: 200 });
+      return new Response("not found", { status: 404 });
     }) as typeof fetch;
 
     const firstPage = await listPublishedGenerations("owner/repo", { fetcher, limit: 100 });
@@ -317,7 +337,8 @@ describe("fetchLatestPublishedGraph", () => {
     expect(secondPage).toHaveLength(100);
     expect(firstPage[0].generationId).toBe(latestManifest.generationId);
     expect(secondPage[0].generationId).toBe(manifests[904].generationId);
-    expect(calls).toBe(1);
+    expect(calls.filter((url) => url.includes("generations/index.json"))).toHaveLength(2);
+    expect(calls.filter((url) => url.includes("knowledge-graph.json"))).toHaveLength(200);
   });
 
   it("compares two remote generations", async () => {

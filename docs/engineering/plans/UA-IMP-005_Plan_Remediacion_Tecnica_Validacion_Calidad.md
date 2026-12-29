@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.3.0
+version: 0.4.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
@@ -1693,3 +1693,23 @@ Las pruebas distinguen el estado de la UI del directorio físico del proyecto: u
 | Revisión QA | Pendiente |
 
 Este registro integra sin duplicar el seguimiento previo de #34 (§6.62) y #50 (§6.67); el cambio funcional nuevo de coordenadas anidadas corresponde a #63.
+
+
+### 6.73. Diff de eliminaciones e integridad compartida del historial de generaciones (#64–#66)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-064-066 |
+| Hallazgos de origen | #64 — las eliminaciones no activaban Diff ni marcaban dependientes supervivientes; #65 — Viewer no validaba cada manifiesto histórico contra su grafo; #66 — el historial remoto MCP devolvía manifiestos sin verificar el snapshot. |
+| Prioridad original | P3 para los tres hallazgos. |
+| Componentes | `scripts/generation/publish-graph.mjs`, `scripts/generation/generation-pipeline.test.mjs`, `packages/viewer/bin/viewer.mjs`, `packages/viewer/package.json`, `packages/viewer/tests/test_viewer.test.mjs`, `packages/core/src/generations/remote.ts` y `remote.test.ts`. |
+| Causa raíz | El diff incremental sólo consultaba el grafo nuevo; Viewer mantenía una ruta de lectura histórica independiente y menos estricta que Core; el listado remoto validaba manifiestos sin descargar los grafos correspondientes. |
+| Solución implementada | El diff compara nodos y aristas de las generaciones anterior y actual, conserva los IDs eliminados en el overlay y calcula el impacto sólo sobre nodos supervivientes. Viewer importa `validateGraph()` desde el subpath de esquema de Core, valida checksum, estado, esquema, commit y contadores en cada generación histórica y excluye entradas inválidas. El historial remoto valida el grafo de cada entrada de la página mediante el cargador `readGeneration()`, tanto con índice compacto como con enumeración Git de fallback. |
+| Criterios de aceptación | Una eliminación activa Diff y marca dependientes supervivientes sin intentar navegar a nodos ausentes; Viewer no presenta manifiestos históricos incoherentes ni compara grafos estructuralmente inválidos; MCP no devuelve entradas de historial cuyo checksum, esquema, commit, contadores o estructura no coincidan. |
+| Pruebas | Regresiones de eliminación, manifiesto histórico incoherente, grafo inválido con checksum coincidente y verificación de grafos en paginación remota añadidas. Ejecución local pendiente. |
+| Evidencia | Cambios de implementación y pruebas registrados conjuntamente en UA-VAL-005 A.124. |
+| Estado por hallazgo | #64: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #65: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #66: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] No se ejecutaron las pruebas en este entorno. |
+| Revisión QA | Pendiente |
+
+El overlay conserva los IDs de nodos eliminados para que el control Diff detecte el cambio; la lista del Dashboard sigue limitada a nodos del grafo actual, por lo que los IDs ausentes no se convierten en destinos de navegación. Los nodos supervivientes conectados en cualquiera de las dos topologías sí se incluyen como afectados.

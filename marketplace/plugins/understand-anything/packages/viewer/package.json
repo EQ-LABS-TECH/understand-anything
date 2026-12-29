@@ -28,8 +28,10 @@
     "build:with-deps": "pnpm --filter \"understand-anything-viewer^...\" run build && pnpm run build",
     "prepack": "pnpm run build:with-deps"
   },
+  "dependencies": {
+    "@understand-anything/core": "workspace:*"
+  },
   "devDependencies": {
-    "@understand-anything/core": "workspace:*",
     "@understand-anything/dashboard": "workspace:*",
     "vitest": "^5.1.2"
   },

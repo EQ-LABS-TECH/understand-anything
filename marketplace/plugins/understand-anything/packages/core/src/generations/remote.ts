@@ -361,7 +361,10 @@ export async function listPublishedGenerations(
       if (cursor < 0) throw new Error("Remote history cursor was not found");
       manifests = manifests.slice(cursor + 1);
     }
-    return manifests.slice(0, limit);
+    const page = manifests.slice(0, limit);
+    await Promise.all(page.map((manifest) =>
+      readGeneration(repository, manifest.generationId, options, manifest)));
+    return page;
   }
   if (indexResponse.status !== 404) {
     throw new Error(`Unable to read remote generation index (HTTP ${indexResponse.status})`);
@@ -448,6 +451,7 @@ export async function listPublishedGenerations(
       throw new Error(`Remote generation manifest is invalid: ${id}`);
     }
     validateRemoteManifest(manifest, id, repository);
+    await readGeneration(repository, id, options, manifest);
     return manifest;
   }));
   return manifests.sort((a, b) => b.completedAt.localeCompare(a.completedAt));

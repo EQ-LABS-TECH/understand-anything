@@ -171,6 +171,43 @@ describe("graph generation pipeline", () => {
     ).toContain(nextCommit);
   }, 30_000);
 
+  it("keeps deleted file nodes in the diff and marks surviving dependents as affected", () => {
+    const commitSha = createProject();
+    const firstGraph = generateGraph(commitSha);
+    const sourceNode = firstGraph.nodes.find((node) => node.filePath === "src/index.ts");
+    const deletedNode = firstGraph.nodes.find((node) => node.filePath === "src/greet.ts");
+    expect(sourceNode).toBeDefined();
+    expect(deletedNode).toBeDefined();
+    expect(firstGraph.edges.some((edge) =>
+      (edge.source === sourceNode.id && edge.target === deletedNode.id)
+      || (edge.target === sourceNode.id && edge.source === deletedNode.id),
+    )).toBe(true);
+    execFileSync(process.execPath, [publisherPath], {
+      cwd: pluginRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, GITHUB_REPOSITORY: "", GITHUB_EVENT_NAME: "manual",
+        UA_REPOSITORY_ID: "", UA_PROJECT_ROOT: projectRoot, UA_GRAPH_PATH: ".ua/knowledge-graph.json",
+        UA_SOURCE_REF: "main", UA_SOURCE_SHA: commitSha, UA_ANALYSIS_MODE: "full",
+        UA_ANALYSIS_STARTED_AT: "2026-12-06T00:00:00.000Z" },
+    });
+    runGit(["rm", "src/greet.ts"]);
+    runGit(["commit", "-m", "delete imported source for diff test"]);
+    const nextCommit = runGit(["rev-parse", "HEAD"]);
+    const nextGraph = generateGraph(nextCommit);
+    expect(nextGraph.nodes.some((node) => node.id === sourceNode.id)).toBe(true);
+    expect(nextGraph.nodes.some((node) => node.id === deletedNode.id)).toBe(false);
+    execFileSync(process.execPath, [publisherPath], {
+      cwd: pluginRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, GITHUB_REPOSITORY: "", GITHUB_EVENT_NAME: "manual",
+        UA_REPOSITORY_ID: "", UA_PROJECT_ROOT: projectRoot, UA_GRAPH_PATH: ".ua/knowledge-graph.json",
+        UA_SOURCE_REF: "main", UA_SOURCE_SHA: nextCommit, UA_ANALYSIS_MODE: "full",
+        UA_ANALYSIS_STARTED_AT: "2026-12-06T00:01:00.000Z" },
+    });
+    const overlay = JSON.parse(readFileSync(join(projectRoot, ".ua", "diff-overlay.json"), "utf8"));
+    expect(overlay.changedFiles).toContain("src/greet.ts");
+    expect(overlay.changedNodeIds).toContain(deletedNode.id);
+    expect(overlay.affectedNodeIds).toContain(sourceNode.id);
+  }, 30_000);
+
   it("rejects invalid generation retention before publishing a generation", () => {
     const commitSha = createProject();
     generateGraph(commitSha);

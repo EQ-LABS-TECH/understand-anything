@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.973.0
+version: 1.974.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1759,6 +1759,8 @@ El publicador conserva generaciones inmutables y conoce la generación anterior 
 
 **Referencias de implementación:** `scripts/generation/publish-graph.mjs`, cálculo de `changedFiles`, `changedNodeIds` y `affectedNodeIds` sólo desde `graph.nodes` y `graph.edges` actuales; `packages/core`, almacenamiento de grafos inmutables por generación y `loadLatestGeneration()`; `packages/dashboard/src/App.tsx`, carga del overlay a partir de los arrays de IDs; `packages/dashboard/src/components/DiffToggle.tsx`, `hasDiff` basado en `changedNodeIds.size` y listado limitado a nodos del grafo actual; `scripts/generation/generation-pipeline.test.mjs`, cobertura de modificación de contenido sin casos de eliminación o renombre.
 
+**Revalidación en la rama documental:** el publicador compara los nodos y las aristas de ambas generaciones. Los IDs asociados a rutas cambiadas se obtienen de la unión de los grafos anterior y actual; el impacto se calcula sobre la unión de aristas y sólo conserva como afectados los nodos que sobreviven en el grafo actual. `git diff --no-renames` conserva por separado las rutas de origen y destino de un renombre. El overlay mantiene los IDs eliminados para habilitar Diff, mientras la lista visual continúa mostrando únicamente nodos navegables del grafo actual. Se añadió una regresión de eliminación con un importador superviviente; ejecución local pendiente.
+
 
 ### 65. Viewer no valida la coherencia de los manifiestos de generaciones históricas [PENDIENTE]
 
@@ -1782,6 +1784,8 @@ Las pruebas `packages/viewer/tests/test_viewer.test.mjs` y `packages/dashboard/s
 
 **Referencias de implementación:** `packages/viewer/bin/viewer.mjs`, funciones `readGenerationHistory()`, `readGeneration()` y `compareGenerationGraphs()`; `packages/dashboard/src/components/GenerationHistory.tsx`, presentación de contadores y procedencia; `packages/core/src/generations/index.ts`, función `loadGeneration()` y sus verificaciones de integridad y procedencia; `packages/viewer/tests/test_viewer.test.mjs` y `packages/dashboard/src/__tests__/vite-generations.test.ts`, cobertura actual sin casos de manifiestos incoherentes.
 
+**Revalidación en la rama documental:** `readGeneration()` utiliza `validateGraph()` de `@understand-anything/core/schema` y contrasta estado `success`, checksum, versión de esquema, commit, contadores y validez estructural. `readGenerationHistory()` valida cada generación antes de incluirla y omite entradas históricas incoherentes; una generación apuntada por `latest.json` que no supere la validación hace fallar la lectura del historial. Viewer declara Core como dependencia de ejecución para compartir el contrato canónico. Se añadieron regresiones para manifiestos inconsistentes y grafos inválidos con checksum coincidente; ejecución local pendiente.
+
 
 ### 66. El historial remoto de MCP publica manifiestos sin validar el grafo de cada generación [PENDIENTE]
 
@@ -1802,6 +1806,8 @@ Las pruebas `packages/core/src/generations/remote.test.ts` comprueban que el lis
 3. Añadir pruebas para contadores, esquema, commit, timestamps y checksum inconsistentes, y comprobar que `understand_remote_history` no presenta esas entradas como generaciones verificadas.
 
 **Referencias de implementación:** `packages/core/src/generations/remote.ts`, función `listPublishedGenerations()` frente a `readGeneration()`; `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta `understand_remote_history` y presentación de `nodeCount`, `edgeCount`, `commitSha` y `schemaVersion`; `packages/core/src/generations/remote.test.ts`, prueba de listado sin casos de manifiestos inconsistentes.
+
+**Revalidación en la rama documental:** tanto la ruta del índice compacto como el fallback de enumeración Git validan el grafo de cada manifiesto de la página solicitada mediante `readGeneration()`. La validación reutiliza checksum, `validateGraph()`, esquema, commit y contadores; el historial no devuelve una generación como válida si su grafo no supera las mismas comprobaciones que la comparación remota. Se añadieron pruebas para checksum inconsistente y descarga/verificación de grafos en ambas rutas de paginación; ejecución local pendiente.
 
 
 ### 67. El parser GraphQL atribuye a las uniones el bloque de la siguiente definición [CORREGIDO]
@@ -12447,3 +12453,19 @@ Esta actualización incorpora los resultados locales comunicados para los bloque
 - La observación ELK de A.69 no se identifica como #482: ese número pertenece al detector de capas LLM en el catálogo principal. La reconciliación de identificadores permanece pendiente.
 
 **Estado global:** las ejecuciones locales citadas son evidencia del corte en que se ejecutaron; no prueban automáticamente los commits posteriores. CI, ejecución de las regresiones recién añadidas y QA manual integral del Dashboard siguen pendientes.
+
+#### A.124. Remediación conjunta de integridad de generaciones y diff incremental (#64–#66)
+
+**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Commit base documental:** `7491609707ae9a39b398a2e0267ac480c4504cc2`.
+
+| Archivo | Inspección / cambio directo | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs` | El diff incorpora nodos y aristas de ambas generaciones; renombres se descomponen en rutas eliminadas y añadidas | #64 | Regresión de eliminación añadida; ejecución local pendiente. |
+| `marketplace/plugins/understand-anything/scripts/generation/generation-pipeline.test.mjs` | Caso de eliminación de archivo importado y comprobación de nodo dependiente superviviente | #64 | Añadida; ejecución local pendiente. |
+| `marketplace/plugins/understand-anything/packages/viewer/bin/viewer.mjs` | Validación canónica de Core en cada generación histórica y en comparaciones | #65 | Regresiones de manifiesto y grafo inválido añadidas; ejecución local pendiente. |
+| `marketplace/plugins/understand-anything/packages/viewer/package.json` | Core pasa a dependencia de ejecución para reutilizar `validateGraph()` | #65 | Instalación/build del paquete pendiente. |
+| `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Manifiesto histórico incoherente se omite; grafo inválido con checksum recalculado se rechaza | #65 | Añadidas; ejecución local pendiente. |
+| `marketplace/plugins/understand-anything/packages/core/src/generations/remote.ts` | El historial verifica el grafo de cada entrada de la página, tanto con índice como con fallback Git | #66 | Pruebas focalizadas ampliadas; ejecución local pendiente. |
+| `marketplace/plugins/understand-anything/packages/core/src/generations/remote.test.ts` | Verifica checksum histórico y descarga de grafos en ambas rutas de paginación | #66 | Añadidas/ampliadas; ejecución local pendiente. |
+
+**Resultado de implementación:** #64, #65 y #66 quedan implementados en el árbol remoto. No se declara validación funcional: las pruebas nuevas y las suites afectadas deben ejecutarse desde el checkout local sincronizado. La revisión CI y QA independiente permanecen pendientes.

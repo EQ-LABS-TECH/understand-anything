@@ -20,6 +20,7 @@
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
+import { validateGraph } from "@understand-anything/core/schema";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -353,12 +354,19 @@ function readGeneration(generationId) {
   const graphText = fs.readFileSync(graphPath, "utf8");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   const checksum = crypto.createHash("sha256").update(graphText).digest("hex");
-  if (manifest.generationId !== generationId || manifest.graphSha256 !== checksum
+  const graph = JSON.parse(graphText);
+  const validation = validateGraph(graph);
+  if (!manifest || typeof manifest !== "object" || !validation.success
+    || manifest.generationId !== generationId || manifest.status !== "success"
+    || manifest.graphSha256 !== checksum || manifest.schemaVersion !== graph.version
+    || graph.project?.gitCommitHash !== manifest.commitSha
+    || !Number.isInteger(manifest.nodeCount) || manifest.nodeCount !== graph.nodes.length
+    || !Number.isInteger(manifest.edgeCount) || manifest.edgeCount !== graph.edges.length
     || (manifest.analyzerCommitSha !== undefined
       && !ANALYZER_COMMIT_SHA_PATTERN.test(manifest.analyzerCommitSha))) {
-    throw Object.assign(new Error("Generation checksum or manifest mismatch"), { statusCode: 409 });
+    throw Object.assign(new Error("Generation checksum, graph, or manifest mismatch"), { statusCode: 409 });
   }
-  return { graph: JSON.parse(graphText), manifest };
+  return { graph, manifest };
 }
 
 function readGenerationHistory() {
@@ -371,12 +379,11 @@ function readGenerationHistory() {
   const generations = fs.readdirSync(historyDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && GENERATION_ID_PATTERN.test(entry.name))
     .map((entry) => {
-      const manifestPath = path.join(historyDir, entry.name, "manifest.json");
-      if (!fs.existsSync(manifestPath)) return null;
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-      return manifest.generationId === entry.name && manifest.status === "success"
-        && (manifest.analyzerCommitSha === undefined
-          || ANALYZER_COMMIT_SHA_PATTERN.test(manifest.analyzerCommitSha)) ? manifest : null;
+      try {
+        return readGeneration(entry.name).manifest;
+      } catch {
+        return null;
+      }
     })
     .filter(Boolean)
     .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
@@ -390,7 +397,6 @@ function readGenerationHistory() {
       || latestGeneration.completedAt !== latest.updatedAt) {
       throw new Error("Latest generation pointer provenance does not match its manifest");
     }
-    readGeneration(latest.generationId);
   }
   return { latest, generations };
 }

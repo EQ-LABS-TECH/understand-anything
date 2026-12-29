@@ -396,10 +396,11 @@ importers:
   packages/tree-sitter-swift-wasm: {}
 
   packages/viewer:
-    devDependencies:
+    dependencies:
       '@understand-anything/core':
         specifier: workspace:*
         version: link:../core
+    devDependencies:
       '@understand-anything/dashboard':
         specifier: workspace:*
         version: link:../dashboard

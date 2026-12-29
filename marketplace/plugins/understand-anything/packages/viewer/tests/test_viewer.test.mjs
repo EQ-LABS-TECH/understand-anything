@@ -286,6 +286,37 @@ syncBuiltinESMExports();
     });
   });
 
+  it("omits historical generations whose manifest does not match their graph", async () => {
+    const latestId = "2026-07-17T00-04-00-000Z-abcdef123456";
+    const invalidId = "2026-07-17T00-03-00-000Z-fedcba654321";
+    const commit = git(root, "rev-parse", "HEAD");
+    const latest = writeGeneration(root, latestId, fixtureGraph(commit), "2026-07-17T00:04:00.000Z");
+    const invalid = writeGeneration(root, invalidId, fixtureGraph(commit), "2026-07-17T00:03:00.000Z");
+    writeFileSync(join(root, ".ua", "generations", invalidId, "manifest.json"),
+      JSON.stringify({ ...invalid, nodeCount: invalid.nodeCount + 1 }));
+    writeFileSync(join(root, ".ua", "latest.json"),
+      JSON.stringify({ generationId: latestId, commitSha: commit, updatedAt: latest.completedAt }));
+    const response = await fetch(`${base()}/graph-history.json?token=${viewer.token}`);
+    expect(response.status).toBe(200);
+    expect((await response.json()).generations.map((item) => item.generationId)).toEqual([latestId]);
+  });
+
+  it("rejects a checksum-matching graph that fails Core structural validation", async () => {
+    const firstId = "2026-07-17T00-05-00-000Z-abcdef123456";
+    const secondId = "2026-07-17T00-06-00-000Z-fedcba654321";
+    const commit = git(root, "rev-parse", "HEAD");
+    writeGeneration(root, firstId, fixtureGraph(commit), "2026-07-17T00:05:00.000Z");
+    const second = writeGeneration(root, secondId, fixtureGraph(commit), "2026-07-17T00:06:00.000Z");
+    const invalidGraphText = "{}\n";
+    writeFileSync(join(root, ".ua", "generations", secondId, "knowledge-graph.json"), invalidGraphText);
+    writeFileSync(join(root, ".ua", "generations", secondId, "manifest.json"), JSON.stringify({
+      ...second, graphSha256: createHash("sha256").update(invalidGraphText).digest("hex"),
+      nodeCount: 0, edgeCount: 0,
+    }));
+    const response = await fetch(`${base()}/graph-diff.json?token=${viewer.token}&from=${firstId}&to=${secondId}`);
+    expect(response.status).toBe(409);
+  });
+
   it("serves a protected node and edge comparison between generations", async () => {
     const firstId = "2026-07-17T00-00-00-000Z-abcdef123456";
     const secondId = "2026-07-17T00-01-00-000Z-fedcba654321";

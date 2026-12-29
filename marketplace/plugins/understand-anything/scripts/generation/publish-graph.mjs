@@ -83,6 +83,7 @@ const manifest = publishGeneration(projectRoot, graph, {
 const changedFiles = previousGeneration
   ? execFileSync("git", [
       "diff",
+      "--no-renames",
       "--name-only",
       previousGeneration.manifest.commitSha,
       manifest.commitSha,
@@ -90,18 +91,19 @@ const changedFiles = previousGeneration
     ], { cwd: projectRoot, encoding: "utf8" }).split(/\r?\n/).filter(Boolean).sort()
   : [];
 const changedFileSet = new Set(changedFiles);
-const changedNodeIds = graph.nodes
-  .filter((node) => typeof node.filePath === "string" && changedFileSet.has(node.filePath))
-  .map((node) => node.id)
-  .sort();
-const changedSet = new Set(changedNodeIds);
+const previousGraph = previousGeneration?.graph;
+const changedNodeSet = new Set();
+for (const node of [...(previousGraph?.nodes ?? []), ...graph.nodes]) {
+  if (typeof node.filePath === "string" && changedFileSet.has(node.filePath)) changedNodeSet.add(node.id);
+}
+const changedNodeIds = [...changedNodeSet].sort();
 const currentNodeIds = new Set(graph.nodes.map((node) => node.id));
 const affectedNodeIds = new Set();
-for (const edge of graph.edges) {
-  if (changedSet.has(edge.source) && currentNodeIds.has(edge.target)) affectedNodeIds.add(edge.target);
-  if (changedSet.has(edge.target) && currentNodeIds.has(edge.source)) affectedNodeIds.add(edge.source);
+for (const edge of [...(previousGraph?.edges ?? []), ...graph.edges]) {
+  if (changedNodeSet.has(edge.source) && currentNodeIds.has(edge.target)) affectedNodeIds.add(edge.target);
+  if (changedNodeSet.has(edge.target) && currentNodeIds.has(edge.source)) affectedNodeIds.add(edge.source);
 }
-for (const id of changedSet) affectedNodeIds.delete(id);
+for (const id of changedNodeSet) affectedNodeIds.delete(id);
 const diffOverlay = {
   version: "1.0.0",
   baseCommitSha: previousGeneration?.manifest.commitSha ?? null,
