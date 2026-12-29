@@ -187,6 +187,7 @@ export const ja = {
     fatal: "致命的",
     autoCorrected: "自動修正",
     dashboardHit: "ダッシュボードで発生:",
+    graphLoaded: "ナレッジグラフを読み込みました。",
     fatalErrors: "件の致命的エラー",
     autoCorrections: "件の自動修正",
     droppedItems: "件の破棄",
