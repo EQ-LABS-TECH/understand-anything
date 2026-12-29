@@ -1518,7 +1518,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
           const dw = Math.abs(actualSize.width - stage1Width) / stage1Width;
           const dh = Math.abs(actualSize.height - stage1Height) / stage1Height;
           const deviated = dw > 0.2 || dh > 0.2;
-          return { containerId, childPositions, actualSize, deviated, issues };
+          return { containerId, childPositions, actualSize, deviated, issues, fallbackSize };
         } catch (err) {
           return { containerId, error: err, issues, fallbackSize };
         }
