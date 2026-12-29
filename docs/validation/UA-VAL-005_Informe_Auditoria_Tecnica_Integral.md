@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.964.0
+version: 1.965.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1558,7 +1558,7 @@ El árbol del Dashboard no contiene pruebas específicas para `useKeyboardShortc
 **Referencias de implementación:** `packages/dashboard/src/hooks/useKeyboardShortcuts.ts`, filtro inicial del evento y comparación de atajos; `packages/dashboard/src/App.tsx`, registro global y definición de atajos `d/f/e/p`, `ArrowLeft` y `ArrowRight`; `packages/dashboard/src/components/PathFinderModal.tsx`, selectores nativos; árbol de `packages/dashboard/src`, sin pruebas específicas del hook.
 
 
-### 56. KnowledgeGraphView asigna IDs duplicados a aristas paralelas [PENDIENTE]
+### 56. KnowledgeGraphView asigna IDs duplicados a aristas paralelas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `f26e8b1bca5f0a41dca7d4fd5452fbac8174bf4f`.
 
@@ -1576,9 +1576,11 @@ React Flow requiere IDs de arista únicos para gestionar cada elemento de forma 
 2. Añadir pruebas con dos aristas que compartan origen, destino y tipo, pero difieran en dirección, descripción o peso; verificar que ambas llegan a React Flow con IDs distintos.
 3. Añadir una prueba de renderizado de `KnowledgeGraphView` que confirme la conservación de las relaciones paralelas.
 
+
+**Revalidación de remediación (2026-12-28):** `KnowledgeGraphView` ya genera los IDs de React Flow mediante `graphEdgeIdentityKey()`, que serializa los metadatos además de source/target/type. La revalidación amplía la regresión para probar diferencias en `direction`, `description` y `weight`; por ello, las relaciones paralelas con igual origen/destino/tipo no colisionan cuando sus metadatos las distinguen.
 **Referencias de implementación:** `packages/dashboard/src/components/KnowledgeGraphView.tsx`, construcción de `rfEdges` e ID `ke-${e.source}-${e.target}-${e.type}`; `packages/core/src/schema.ts`, `GraphEdgeSchema`, `KnowledgeGraphSchema` y bucle de validación de aristas en `validateGraph()`; árbol de pruebas de `packages/dashboard/src`, sin prueba específica de relaciones paralelas en `KnowledgeGraphView`.
 
-### 57. computeLayerStats cuenta varias veces los nodos repetidos de una capa [PENDIENTE]
+### 57. computeLayerStats cuenta varias veces los nodos repetidos de una capa [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `456ac8d31f9429db36ce3bdc2cdf88708596c867`.
 
@@ -1596,6 +1598,8 @@ El contrato Core no prohíbe duplicados: `LayerSchema.nodeIds` es un `z.array(z.
 2. Añadir una prueba con un mismo nodo repetido en `layer.nodeIds` y verificar que no altera el recuento ni la complejidad agregada.
 3. Evaluar si la validación Core debe normalizar o rechazar pertenencias duplicadas, sin asumir que el contrato actual ya lo impide.
 
+
+**Revalidación de remediación (2026-12-28):** `computeLayerStats()` ahora mantiene un `Set` de IDs visitados por capa y contabiliza cada nodo resuelto una sola vez. La regresión usa un nodo complejo duplicado que, sin deduplicación, cambiaría incorrectamente el resultado agregado de `simple` a `complex`; también verifica `resolvedCount` único.
 **Referencias de implementación:** `packages/dashboard/src/utils/layerStats.ts`, bucle de `computeLayerStats()`; `packages/dashboard/src/components/GraphView.tsx`, consumidor de `aggregateComplexity` al construir `LayerClusterFlowNode`; `packages/core/src/schema.ts`, `LayerSchema` y normalización de `nodeIds` en `validateGraph()`; `packages/dashboard/src/utils/__tests__/layerStats.test.ts`, sin caso de IDs repetidos.
 
 ### 58. aggregateLayerEdges fusiona pares de capas cuando sus IDs contienen el separador [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
@@ -12313,3 +12317,18 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 **Corrección del alcance de #48:** `WarningBanner` ya consumía `t.warningBanner`; no se cambió su implementación. La brecha reproducible estaba en `StalenessBanner`, que construía el contenido en inglés. La prueba de catálogos se amplía para evitar divergencias futuras entre los siete idiomas.
 
 **Validación pendiente:** ejecutar suites Vitest de Dashboard y `pnpm lint:md`. No se declara corregido ninguno de estos hallazgos hasta obtener evidencia de ejecución.
+
+#### A.118. Revalidación de identidad de aristas y estadísticas de capas (#56 y #57)
+
+**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `dd3a1ce3ec0b8122aa19f261d519f6f28873c467`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/dashboard/src/components/KnowledgeGraphView.tsx` y `utils/graph-edge-identity.ts` | IDs de React Flow derivados de la identidad completa de la arista, incluidos metadatos además de source/target/type | #56 | Implementación preexistente inspeccionada; regresión ampliada para direction/description/weight; ejecución pendiente |
+| `packages/dashboard/src/utils/graph-edge-identity.test.ts` | Verifica que relaciones paralelas con igual source/target/type y distintos direction, description o weight producen identidades distintas | #56 | Prueba ampliada; ejecución pendiente |
+| `packages/dashboard/src/utils/layerStats.ts` | Cada ID de nodo se contabiliza una sola vez por capa; `resolvedCount` refleja IDs únicos resueltos | #57 | Implementación incorporada; ejecución pendiente |
+| `packages/dashboard/src/utils/__tests__/layerStats.test.ts` | Nodo complejo duplicado no altera la proporción de complejidad; verifica conteo único y clasificación agregada | #57 | Regresión añadida; ejecución pendiente |
+
+**Política:** una arista paralela es distinguible por todos sus atributos serializados; dos aristas con el mismo origen, destino y tipo no colisionan si difieren en metadatos. Las estadísticas de capa cuentan cada `nodeId` único una vez, incluso si la lista de pertenencias contiene duplicados.
+
+**Validación pendiente:** ejecutar `graph-edge-identity.test.ts`, `layerStats.test.ts` y la suite de Dashboard. No se declara corregido #56 ni #57 hasta obtener esa evidencia.

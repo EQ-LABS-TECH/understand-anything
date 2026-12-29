@@ -1603,3 +1603,20 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 | Estado por hallazgo | #44, #46, #47, #48, #49, #50, #52 y #54: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA de traducciones en UI. |
 | Revisión QA | Pendiente |
+
+### 6.68. Identidad de aristas paralelas y deduplicación de estadísticas de capa (#56 y #57)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-056-057 |
+| Hallazgos de origen | #56 — IDs de React Flow colisionan para relaciones paralelas; #57 — `computeLayerStats()` cuenta repetidamente IDs duplicados en `layer.nodeIds`. |
+| Prioridad original | P2/P3 según hallazgo. |
+| Componentes | `KnowledgeGraphView.tsx`, `utils/graph-edge-identity.ts`, `utils/graph-edge-identity.test.ts`, `utils/layerStats.ts` y `utils/__tests__/layerStats.test.ts`. |
+| Causa raíz | La identidad de las aristas necesita incorporar sus metadatos; las estadísticas recorrían `layer.nodeIds` sin deduplicar IDs repetidos. |
+| Solución implementada | Se confirma el uso de `graphEdgeIdentityKey()` para construir IDs de aristas con sus metadatos y se amplían sus pruebas para `direction`, `description` y `weight`. `computeLayerStats()` añade un conjunto de IDs visitados y contabiliza cada nodo resuelto una vez. |
+| Criterios de aceptación | Aristas paralelas con metadatos distintos tienen IDs distintos; la identidad se mantiene determinista; nodos duplicados no alteran `resolvedCount` ni la proporción de complejidad. |
+| Pruebas | `graph-edge-identity.test.ts` ampliado; `layerStats.test.ts` añade regresión de ID duplicado con resultado de complejidad y conteo únicos. No ejecutadas todavía. |
+| Evidencia | Commit `dd3a1ce3ec0b8122aa19f261d519f6f28873c467`. |
+| Estado por hallazgo | #56 y #57: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación/regresiones incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. |
+| Revisión QA | Pendiente |
