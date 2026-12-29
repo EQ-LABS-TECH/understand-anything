@@ -861,7 +861,7 @@ Los tests de `containers.test.ts` comprueban el bucket `~` para nodos sin ruta, 
 
 **Referencias de implementación:** `packages/dashboard/src/utils/containers.ts`, funciones `groupByFolder()` y `buildContainers()`; `packages/dashboard/src/components/GraphView.tsx`, construcción de `containerFlowNodes`; `packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`; `packages/dashboard/src/utils/__tests__/containers.test.ts`.
 
-### 26. La proyección global de símbolos conserva vecinos conectados sólo por categorías de aristas excluidas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 26. La proyección global de símbolos conserva vecinos conectados sólo por categorías de aristas excluidas [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `8088e3889fb0d68483d4cbee7935bde1c3eef203`.
 
@@ -884,7 +884,7 @@ El contrato compartido de filtros en `utils/filter-contract.ts` establece que ca
 **Revalidación de remediación (2026-12-28):** `filterEdgesByCategory()` construye las aristas elegibles antes de expandir jerarquías y calcular vecindarios de archivo, clase, función y vista global. `GraphView.tsx` reutiliza ese conjunto para los nodos relacionados y las aristas renderizadas. Se añadieron pruebas de vecindario filtrado en `graphFilters.test.ts` y una regresión de uso en `SearchBar.test.ts`. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, hook `useProjectSymbolGraph()`; `packages/dashboard/src/utils/graphFilters.ts`, función `matchesEdgeFilters()`; `packages/dashboard/src/utils/filter-contract.ts`; `packages/dashboard/src/__tests__/edgeCategories.test.ts`.
 
-### 27. El historial de navegación restaura la selección sin restaurar su proyección [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 27. El historial de navegación restaura la selección sin restaurar su proyección [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `4deb89426573be3cdb542bdf567e9ca9ebc31108`.
 
@@ -909,7 +909,7 @@ Las pruebas de `__tests__/store-navigation.test.ts` cubren la restauración de s
 **Revalidación de remediación (2026-12-28):** el historial ahora conserva snapshots de modo de vista, dominio activo, capa, nivel de detalle, visibilidad de funciones, proyección global, foco y filtros. `selectNode()`, `navigateToNodeInLayer()` y `navigateToDomain()` guardan el contexto; `goBackNode()` y `navigateToHistoryIndex()` lo restauran. Se añadieron regresiones de restauración de proyección, filtros y vuelta desde dominio en `store-navigation.test.ts`. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acciones `navigateToNodeInLayer()`, `navigateToHistoryIndex()` y `goBackNode()`; `packages/dashboard/src/components/GraphView.tsx`, construcción de la proyección de capa; `packages/dashboard/src/__tests__/store-navigation.test.ts`.
 
-### 28. Desactivar el modo de foco también elimina la selección del nodo [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 28. Desactivar el modo de foco también elimina la selección del nodo [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `a66b6f509b84bc7e02019517ea52419a5abd1fca`.
 
@@ -934,7 +934,7 @@ Las pruebas existentes de `store.functions.test.ts` verifican que varias transic
 **Revalidación de remediación (2026-12-28):** `setFocusNode(null)` limpia únicamente `focusNodeId` y conserva `selectedNodeId`; activar el foco sigue seleccionando el nodo. Se añadió una regresión de store para activar/desactivar el foco y verificar que la selección persiste. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acción `setFocusNode()`; `packages/dashboard/src/components/NodeInfo.tsx`, botón `Focus/Unfocus` y resolución del nodo desde `selectedNodeId`; `packages/dashboard/src/components/GraphView.tsx`, filtrado de vecindario y expansión por `focusNodeId`; `packages/dashboard/src/store.functions.test.ts`.
 
-### 29. Los resultados de búsqueda de nodos sin capa no se pueden localizar en el canvas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 29. Los resultados de búsqueda de nodos sin capa no se pueden localizar en el canvas [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c6ba023e1dd2874ee405d52e70de820e164f72b7`.
 
@@ -959,7 +959,7 @@ Las pruebas de `store-navigation.test.ts` cubren resultados de funciones anidada
 **Revalidación de remediación (2026-12-28):** `setGraph()` construye `SearchEngine` sólo con destinos navegables: nodos con capa resuelta o símbolos cuyo `filePath` coincide con un archivo perteneciente a una capa. Los nodos sin capa, ancestros ni archivo contenedor dejan de aparecer como resultados. Se añadieron pruebas de exclusión y de fallback por `filePath` en `store-navigation.test.ts`. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, inicialización de `SearchEngine`, acción `setSearchQuery()` y acción `navigateToNodeInLayer()`; `packages/dashboard/src/components/SearchBar.tsx`, función `handleResultClick()`; `packages/dashboard/src/components/GraphView.tsx`, hook `useOverviewGraph()`; `packages/core/src/types.ts`, interfaces `KnowledgeGraph` y `Layer`; `packages/dashboard/src/__tests__/store-navigation.test.ts`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
 
-### 30. La búsqueda permite navegar a nodos excluidos por filtros activos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 30. La búsqueda permite navegar a nodos excluidos por filtros activos [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5cbe8bb8189e50d20c59a42b22538e98dbecb695`.
 
@@ -982,7 +982,7 @@ La proyección del Dashboard aplica `filterKnowledgeGraph()`, cuya función `mat
 **Revalidación de remediación (2026-12-28):** `navigateToNodeInLayer()` ya limpia `nodeTypes`, `complexities`, `architectureCategories`, `testContexts` y `nodeTypeFilters`, conservando la categoría de aristas y fijando la capa destino. Se añadió una regresión que activa todas las dimensiones de filtro y verifica que el nodo de destino queda libre de los filtros que lo excluían. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, inicialización de `SearchEngine`, acciones `setSearchQuery()`, `setSearchMode()` y `navigateToNodeInLayer()`; `packages/dashboard/src/components/SearchBar.tsx`, función `handleResultClick()`; `packages/dashboard/src/utils/graphFilters.ts`, funciones `matchesNodeFilters()` y `filterKnowledgeGraph()`; `packages/dashboard/src/components/GraphView.tsx`, construcción de la proyección Overview; `packages/dashboard/src/__tests__/store-navigation.test.ts`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
 
-### 31. La búsqueda estructural no navega en la vista de dominio [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 31. La búsqueda estructural no navega en la vista de dominio [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `bdcf0fb6b32d63bfd488b50fc2e6d79fe71d1fc3`.
 
@@ -1030,7 +1030,7 @@ Las pruebas de `store-navigation.test.ts` cubren el historial y el retroceso ent
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acciones `setViewMode()`, `navigateToDomain()`, `goBackNode()` y `navigateToHistoryIndex()`; `packages/dashboard/src/components/DomainClusterNode.tsx`, selección y entrada al detalle de dominio; `packages/dashboard/src/components/NodeInfo.tsx`, selección de flujos, resolución de `activeGraph` y restauración de historial; `packages/dashboard/src/App.tsx`, controles de cambio de modo y panel lateral; `packages/dashboard/src/__tests__/store-navigation.test.ts`.
 
-### 33. Abrir un flujo desde el panel de dominio duplica el dominio en el historial [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 33. Abrir un flujo desde el panel de dominio duplica el dominio en el historial [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c82094c4d2c64ff5129014a480848d8773e0eea9`.
 
@@ -1055,7 +1055,7 @@ Las pruebas de `store-navigation.test.ts` cubren el historial estructural y el r
 **Revalidación de remediación (2026-12-28):** `navigateToDomain()` ahora evita registrar dos veces el dominio: si ya está en ese dominio, la acción no vuelve a insertar historial; al entrar, no vuelve a insertar el dominio que `selectNode()` acaba de registrar y limpia `selectedNodeId` para que seleccionar el primer flujo no repita el dominio. Se añadió regresión de store que reproduce selección → doble clic → apertura de flujo y verifica una sola entrada previa. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/DomainClusterNode.tsx`, selección y doble clic del dominio; `packages/dashboard/src/components/NodeInfo.tsx`, manejador de selección de flujos y breadcrumb; `packages/dashboard/src/store.ts`, acciones `selectNode()` y `navigateToDomain()`; `packages/dashboard/src/__tests__/store-navigation.test.ts`.
 
-### 34. La exportación PNG/SVG utiliza la instancia del grafo estructural en la vista de dominio [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 34. La exportación PNG/SVG utiliza la instancia del grafo estructural en la vista de dominio [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `dcc83487ab7b61421e542d570c2cf6c9af015b8b`.
 
@@ -1080,7 +1080,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Exp
 **Revalidación de remediación (2026-12-28):** el store mantiene `domainReactFlowInstance` separada de la instancia estructural; `DomainGraphView` la registra mediante `onInit` y la limpia al desmontarse; `ExportMenu` elige la instancia correspondiente a `viewMode`. **Revalidación integrada (2026-12-29):** se añadió el contrato de selección de instancia y la exportación SVG/PNG ahora usa posiciones absolutas de React Flow, con acumulación de ancestros como fallback. Pruebas pendientes.
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje global de `ExportMenu` y selección de vistas; `packages/dashboard/src/components/GraphView.tsx`, registro de instancia mediante `onInit`; `packages/dashboard/src/components/DomainGraphView.tsx`, instancia React Flow independiente sin registro en el store; `packages/dashboard/src/components/ExportMenu.tsx`, lectura de `reactFlowInstance` en `buildCleanSvg()`, `exportPNG()` y `exportSVG()`; `packages/dashboard/src/store.ts`, estado `reactFlowInstance` y acción `setReactFlowInstance()`.
 
-### 35. El drawer móvil cerrado mantiene controles accesibles mediante teclado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 35. El drawer móvil cerrado mantiene controles accesibles mediante teclado [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1d2a5c850463dc1f116727d8cfb28b18180fdc2e`.
 
@@ -1103,7 +1103,7 @@ El recorrido de montaje está confirmado en `MobileLayout.tsx`: `MobileDrawer` s
 **Revalidación de remediación (2026-12-28):** `MobileDrawer` queda `inert` y `aria-hidden` cuando está cerrado; al abrirse actúa como diálogo modal, recibe foco inicial, mantiene el foco dentro y lo devuelve al disparador. `MobileLayout` vuelve inerte el contenido de fondo mientras el drawer está abierto. Se añadió contrato de accesibilidad en `DialogAccessibility.test.ts`. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/MobileLayout.tsx`, montaje persistente de `MobileDrawer` y estado `drawerOpen`; `packages/dashboard/src/components/MobileDrawer.tsx`, atributos `aria-hidden`, `pointer-events-none`, panel `role="dialog"` y controles descendientes.
 
-### 36. Path Finder no gestiona el foco ni expone semántica de diálogo accesible [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 36. Path Finder no gestiona el foco ni expone semántica de diálogo accesible [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `9b25c1e5d14b977cb229bf059532069d96a75a99`.
 
@@ -1128,7 +1128,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Pat
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje condicional de `PathFinderModal` mediante `pathFinderOpen`; `packages/dashboard/src/components/PathFinderModal.tsx`, contenedor visual, manejadores de Escape y clic exterior, controles internos y acciones de cierre.
 
 
-### 37. El modal ampliado de Code Viewer no expone semántica de diálogo ni gestiona el foco [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 37. El modal ampliado de Code Viewer no expone semántica de diálogo ni gestiona el foco [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `ed0c3597eed6edc85f5b40c52eceb073ba28923f`.
 
@@ -1153,7 +1153,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Cod
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje del modal ampliado y cierre mediante backdrop; `packages/dashboard/src/components/CodeViewer.tsx`, presentación modal, botón de cierre y ausencia de gestión de foco; `packages/dashboard/src/App.tsx`, atajo Escape y acción `collapseCodeViewer()`.
 
 
-### 38. La ayuda de atajos de teclado no expone semántica de diálogo ni gestiona el foco [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 38. La ayuda de atajos de teclado no expone semántica de diálogo ni gestiona el foco [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5d1e7a9ea07b1af390e6aa99f2fc158399727ee6`.
 
@@ -1178,7 +1178,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Key
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, estado `showKeyboardHelp`, acción del atajo `Shift+?` y montaje condicional; `packages/dashboard/src/components/KeyboardShortcutsHelp.tsx`, backdrop, panel, encabezado, botón de cierre y lista de atajos.
 
 
-### 39. El campo de búsqueda carece de nombre accesible [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 39. El campo de búsqueda carece de nombre accesible [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `4f2abb1b426c02ec50670d5a669ee63a50ae2a06`.
 
@@ -1201,7 +1201,7 @@ Existe `components/__tests__/SearchBar.test.ts`, que cubre navegación con flech
 **Referencias de implementación:** `packages/dashboard/src/components/SearchBar.tsx`, campo `input[role="combobox"]` y lista `role="listbox"`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`, cobertura actual de interacción sin aserción del nombre accesible.
 
 
-### 40. El onboarding modal no gestiona el ciclo de foco [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 40. El onboarding modal no gestiona el ciclo de foco [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `768b0081ef6218ba06c177fcfa2e270550531a09`.
 
@@ -1228,7 +1228,7 @@ Este hallazgo es independiente de los hallazgos 55, 56 y 57: corresponde al over
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, decisión de montaje de `OnboardingOverlay` y callback `dismissOnboarding`; `packages/dashboard/src/components/OnboardingOverlay.tsx`, semántica `role="dialog"`, `aria-modal`, `aria-labelledby`, manejador de Escape, controles de pasos y ausencia de gestión de foco.
 
 
-### 41. El campo de token de acceso carece de nombre accesible [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 41. El campo de token de acceso carece de nombre accesible [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `7e40097b85d5b725084b6af5cd34522a7393eb24`.
 
@@ -1274,7 +1274,7 @@ La inspección del árbol de pruebas identificó cobertura para los endpoints de
 **Referencias de implementación:** `packages/dashboard/src/components/ProjectOverview.tsx`, montaje de `GenerationHistory`; `packages/dashboard/src/components/GenerationHistory.tsx`, efectos de carga y comparación, estado compartido `error`, estado `diff` y condiciones de renderizado; `packages/dashboard/src/__tests__/vite-generations.test.ts`, pruebas de integración de los endpoints, no del ciclo de estado del componente.
 
 
-### 43. Los nodos interactivos del grafo sólo activan sus acciones mediante puntero [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 43. Los nodos interactivos del grafo sólo activan sus acciones mediante puntero [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5a910bc4027eebf0fd2de77d7555e098e7a878d2`.
 
@@ -1297,7 +1297,7 @@ La limitación afecta tanto a la navegación estructural como a la vista de domi
 **Revalidación de remediación (2026-12-28):** los nodos `CustomNode`, `LayerClusterNode`, `PortalNode`, `FlowNode` y `StepNode` exponen nombre, `role="button"`, foco por teclado y activación Enter/Espacio mediante `isNodeActivationKey()`, que evita activar la acción desde elementos hijos como los handles. `DomainClusterNode` usa un grupo enfocable para selección y un botón interno explícito para navegar al dominio, además de conservar la navegación por doble clic. Se añadieron pruebas unitarias del helper y contratos de los seis componentes. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/CustomNode.tsx`, selección mediante `onClick`; `LayerClusterNode.tsx`, drill-in mediante `onClick`; `PortalNode.tsx`, navegación mediante `onClick`; `DomainClusterNode.tsx`, selección mediante `onClick` y navegación mediante `onDoubleClick`; `FlowNode.tsx` y `StepNode.tsx`, selección mediante `onClick`; `ContainerNode.tsx`, implementación de referencia con `role="button"`, `tabIndex={0}` y Enter/Espacio.
 
-### 44. FilterPanel mezcla inglés fijo con los idiomas seleccionados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 44. FilterPanel mezcla inglés fijo con los idiomas seleccionados [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `464997b12d1cf9684ea7a96a84d41fdeeb0fd428`.
 
@@ -1319,7 +1319,7 @@ Existe `src/__tests__/locales.test.ts`, que comprueba la resolución de locales 
 **Revalidación de remediación (2026-12-28):** `FilterPanel` usa ahora claves para el título, categorías arquitectónicas, contexto de pruebas, opciones Any/Clear/Select all y estado Unclassified. Las etiquetas de nodos, complejidad, capas y categorías de aristas conservan sus catálogos existentes.
 **Referencias de implementación:** `packages/dashboard/src/components/FilterPanel.tsx`, encabezados y acciones literales del panel; `packages/dashboard/src/locales/index.ts`, locales admitidos y resolución; `packages/dashboard/src/locales/en.ts`, catálogo base; `packages/dashboard/src/locales/ja.ts`, `ko.ts`, `ru.ts`, `vi.ts`, `zh.ts` y `zh-TW.ts`, catálogos sin las claves citadas; `packages/dashboard/src/__tests__/locales.test.ts`, pruebas actuales de resolución y forma de claves.
 
-### 45. La agregación de aristas entre capas descarta pertenencias múltiples y oculta portales [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 45. La agregación de aristas entre capas descarta pertenencias múltiples y oculta portales [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1e9bab5b8bfcd4ad12cca340c0853866b64ad0b2`.
 
@@ -1344,7 +1344,7 @@ La inspección de `edgeAggregation.test.ts` identificó pruebas para `aggregateC
 **Revalidación de remediación (2026-12-28):** `aggregateLayerEdges()` ahora indexa todas las pertenencias por nodo y genera cada par de capas distinto formado por las pertenencias de origen/destino. Cada par se deduplica por arista original (incluida la inversión A→B/B→A), mientras que aristas originales repetidas siguen incrementando el contador. La política se documenta en el contrato de la función y se añaden pruebas para pertenencias múltiples, deduplicación por arista, conteo de aristas repetidas y portales en cada capa. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, `buildGraphIndexes()` y los índices `nodeIdToLayerId`/`nodeIdToLayerIds`; `packages/dashboard/src/utils/graphFilters.ts`, `filterKnowledgeGraph()`; `packages/dashboard/src/utils/edgeAggregation.ts`, `aggregateLayerEdges()`; `packages/dashboard/src/components/GraphView.tsx`, `useOverviewGraph()` y su llamada a `aggregateLayerEdges(filteredGraph)`; `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` y `packages/dashboard/src/utils/graphFilters.test.ts`, cobertura actual sin caso de pertenencia múltiple.
 
-### 46. LearnPanel mezcla textos fijos en inglés con los idiomas seleccionados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 46. LearnPanel mezcla textos fijos en inglés con los idiomas seleccionados [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `dfa306a7a3b11fe6f5de12c11724dbc9827fc328`.
 
@@ -1364,7 +1364,7 @@ Los siete catálogos contienen el bloque `learnPanel` con las etiquetas generale
 **Revalidación de remediación (2026-12-28):** `LearnPanel` obtiene Language Lesson, Referenced Components y la etiqueta accesible Go to step {step} del catálogo activo; el número se interpola sin dejar texto inglés en el componente.
 **Referencias de implementación:** `packages/dashboard/src/components/LearnPanel.tsx`, encabezados literales y atributo `aria-label` de los botones de pasos; `packages/dashboard/src/locales/en.ts`, `zh.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts`, `ru.ts` y `vi.ts`, bloques `learnPanel` sin las claves requeridas; `packages/dashboard/src/__tests__/locales.test.ts`, cobertura actual de resolución y forma de claves.
 
-### 47. La vista de capas mantiene etiquetas fijas en inglés [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 47. La vista de capas mantiene etiquetas fijas en inglés [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `42f86a3e5e90c0c657e4afb2fbbe90833bb2743f`.
 
@@ -1387,7 +1387,7 @@ Los catálogos admitidos contienen claves para los detalles generales de nodos, 
 **Revalidación de remediación (2026-12-28):** `LayerClusterNode` localiza complejidad y conteo de archivos con formas singular/plural. `NodeInfo` localiza encabezados de capa, resumen, archivos, clases, funciones, contenidos, relaciones, grupos internos/externos y nombres accesibles para nodos/conexiones.
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, construcción de nodos de capa y conexión de `drillIntoLayer`; `packages/dashboard/src/components/LayerClusterNode.tsx`, etiquetas y textos literales de la tarjeta; `packages/dashboard/src/components/NodeInfo.tsx`, rama de inspector de capa y nombres accesibles; `packages/dashboard/src/locales/en.ts`, bloque `nodeInfo` y catálogos equivalentes; `packages/dashboard/src/__tests__/locales.test.ts`, cobertura actual de forma de claves sin validación de contenido.
 
-### 48. Los banners de diagnóstico no respetan el idioma seleccionado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 48. Los banners de diagnóstico no respetan el idioma seleccionado [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `b0df7f1dcd21a301aa7988cdb5b443765821ddb1`.
 
@@ -1412,7 +1412,7 @@ La prueba `components/__tests__/StalenessBanner.test.ts` cubre la lógica de sel
 **Revalidación de remediación (2026-12-28):** `StalenessBanner` deja de construir títulos, causas, resúmenes, acciones de refresco y etiquetas de archivos en inglés; usa `t.stalenessBanner` en los siete catálogos. La inspección confirma que `WarningBanner` ya consumía `t.warningBanner` y que sus claves estaban presentes; se corrige el alcance del hallazgo para no atribuirle una brecha inexistente. Se amplía la prueba de estructura para cubrir todos los catálogos.
 **Referencias de implementación:** `packages/dashboard/src/components/WarningBanner.tsx`, resumen, categorías, acciones y texto de copia; `packages/dashboard/src/components/StalenessBanner.tsx`, generación y presentación de mensajes de frescura; `packages/dashboard/src/App.tsx` y `components/MobileLayout.tsx`, montaje de ambos banners; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, cobertura parcial de `warningBanner` y ausencia de `stalenessBanner`; `packages/dashboard/src/components/__tests__/StalenessBanner.test.ts`, pruebas actuales de lógica con mensajes fijos en inglés; `packages/dashboard/src/__tests__/locales.test.ts`, validación estructural de catálogos sin verificación de contenido localizado.
 
-### 49. Los controles móviles y la ayuda de FileExplorer mezclan inglés con el idioma seleccionado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 49. Los controles móviles y la ayuda de FileExplorer mezclan inglés con el idioma seleccionado [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `f623c6a9e665049994791d0ec01e69f1de7ad50d`.
 
@@ -1435,7 +1435,7 @@ Los siete catálogos contienen el bloque `fileExplorer`, pero ninguno declara un
 **Revalidación de remediación (2026-12-28):** `MobileLayout` localiza los nombres accesibles y la ayuda del selector de origen de grafo, así como las opciones Local/Published y los controles de búsqueda. `FileExplorer` localiza el tooltip de apertura de archivo con interpolación de ruta.
 **Referencias de implementación:** `packages/dashboard/src/components/MobileLayout.tsx`, controles superiores y selector de origen; `packages/dashboard/src/components/FileExplorer.tsx`, atributo `title` de los archivos; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, claves reutilizables de `ariaLabels` y bloque `fileExplorer`; `packages/dashboard/src/__tests__/locales.test.ts`, validación estructural sin detección de literales en componentes.
 
-### 50. Los errores de exportación se muestran siempre en inglés [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 50. Los errores de exportación se muestran siempre en inglés [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `ecf7be539e5d9303c90d15e05cac8c6bfd4395fd`.
 
@@ -1456,7 +1456,7 @@ El catálogo `export` ya contiene claves localizadas para el título y los forma
 **Referencias de implementación:** `packages/dashboard/src/components/ExportMenu.tsx`, funciones `exportPNG`, `exportSVG` y `exportJSON`; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, bloque `export` sin claves de error; árbol de pruebas de `packages/dashboard/src/components/__tests__`, sin prueba específica de `ExportMenu`.
 
 
-### 51. ThemePicker no comunica su estado ni devuelve el foco al cerrar con Escape [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 51. ThemePicker no comunica su estado ni devuelve el foco al cerrar con Escape [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `08a19350a7bd6aec41bcdfcde4b8e500e9fd79aa`.
 
@@ -1476,7 +1476,7 @@ Al pulsar Escape mientras el foco está en uno de los botones del panel, el list
 **Revalidación de remediación (2026-12-28):** `ThemePicker` comunica `aria-expanded` y `aria-controls`, da nombre accesible al disparador y al panel, y al pulsar Escape cierra el panel y devuelve el foco a `triggerRef`. El cierre por clic exterior mantiene el foco en el destino de ese clic. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/ThemePicker.tsx`, disparador, renderizado condicional del panel y listener Escape; `packages/dashboard/src/App.tsx`, montaje de `ThemePicker` en la cabecera de escritorio; `packages/dashboard/src/components/__tests__`, ausencia de pruebas específicas del selector.
 
-### 52. DiffToggle mezcla etiquetas inglesas con el idioma seleccionado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 52. DiffToggle mezcla etiquetas inglesas con el idioma seleccionado [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `387e29f3d24ff7afd92840c87bd9b59cba4c38f9`.
 
@@ -1496,7 +1496,7 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 **Revalidación de remediación (2026-12-28):** `DiffToggle` deriva los encabezados Files/Classes/Functions/Other nodes, nombres accesibles, resumen de conteo y estado vacío del catálogo `t.diffToggle`; deja de mantener etiquetas inglesas en `NODE_GROUPS`.
 **Referencias de implementación:** packages/dashboard/src/components/DiffToggle.tsx, constante NODE_GROUPS, región de resultados, contador, botón de cierre y estado vacío; packages/dashboard/src/App.tsx y components/MobileDrawer.tsx, callsites de escritorio y móvil; packages/dashboard/src/locales/en.ts y los seis catálogos restantes, bloque diffToggle sin las claves necesarias; packages/dashboard/src/components/__tests__/DiffToggle.test.ts, cobertura estructural sin renderizado localizado.
 
-### 53. PersonaSelector no comunica la persona seleccionada a tecnologías de asistencia [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 53. PersonaSelector no comunica la persona seleccionada a tecnologías de asistencia [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1767b0cd92b76c910dfe14885a557235f9c573b5`.
 
@@ -1515,7 +1515,7 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 **Revalidación de remediación (2026-12-28):** cada botón de `PersonaSelector` ahora expone `aria-pressed={persona === p.id}` y `type="button"`, comunicando cuál de las tres opciones está activa. Se añadió una prueba de contrato. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/PersonaSelector.tsx`, botones de selección y clases visuales; `packages/dashboard/src/App.tsx`, montaje del selector y consumidores del estado `persona`; `packages/dashboard/src/components/__tests__`, sin prueba específica del selector.
 
-### 54. ProjectOverview mantiene en inglés las métricas Files, Classes y Functions [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 54. ProjectOverview mantiene en inglés las métricas Files, Classes y Functions [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `2e263b4211d1c612bd86d5317c6b49016ddb22b8`.
 
@@ -1535,7 +1535,7 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 **Referencias de implementación:** `packages/dashboard/src/components/ProjectOverview.tsx`, tarjetas de resumen y etiquetas literales; `packages/dashboard/src/App.tsx`, montaje de `ProjectOverview` en la pestaña Info; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, bloque `projectOverview` sin claves para estas métricas; `packages/dashboard/src/components/__tests__`, sin prueba específica de `ProjectOverview`.
 
 
-### 55. Los atajos globales interfieren con controles de formulario enfocados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 55. Los atajos globales interfieren con controles de formulario enfocados [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `d75df019a1c886dc76ab79c7f8a3a8d18515cd9e`.
 
@@ -1558,7 +1558,7 @@ El árbol del Dashboard no contiene pruebas específicas para `useKeyboardShortc
 **Referencias de implementación:** `packages/dashboard/src/hooks/useKeyboardShortcuts.ts`, filtro inicial del evento y comparación de atajos; `packages/dashboard/src/App.tsx`, registro global y definición de atajos `d/f/e/p`, `ArrowLeft` y `ArrowRight`; `packages/dashboard/src/components/PathFinderModal.tsx`, selectores nativos; árbol de `packages/dashboard/src`, sin pruebas específicas del hook.
 
 
-### 56. KnowledgeGraphView asigna IDs duplicados a aristas paralelas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 56. KnowledgeGraphView asigna IDs duplicados a aristas paralelas [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `f26e8b1bca5f0a41dca7d4fd5452fbac8174bf4f`.
 
@@ -1580,7 +1580,7 @@ React Flow requiere IDs de arista únicos para gestionar cada elemento de forma 
 **Revalidación de remediación (2026-12-28):** `KnowledgeGraphView` ya genera los IDs de React Flow mediante `graphEdgeIdentityKey()`, que serializa los metadatos además de source/target/type. La revalidación amplía la regresión para probar diferencias en `direction`, `description` y `weight`; por ello, las relaciones paralelas con igual origen/destino/tipo no colisionan cuando sus metadatos las distinguen.
 **Referencias de implementación:** `packages/dashboard/src/components/KnowledgeGraphView.tsx`, construcción de `rfEdges` e ID `ke-${e.source}-${e.target}-${e.type}`; `packages/core/src/schema.ts`, `GraphEdgeSchema`, `KnowledgeGraphSchema` y bucle de validación de aristas en `validateGraph()`; árbol de pruebas de `packages/dashboard/src`, sin prueba específica de relaciones paralelas en `KnowledgeGraphView`.
 
-### 57. computeLayerStats cuenta varias veces los nodos repetidos de una capa [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 57. computeLayerStats cuenta varias veces los nodos repetidos de una capa [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `456ac8d31f9429db36ce3bdc2cdf88708596c867`.
 
@@ -1602,7 +1602,7 @@ El contrato Core no prohíbe duplicados: `LayerSchema.nodeIds` es un `z.array(z.
 **Revalidación de remediación (2026-12-28):** `computeLayerStats()` ahora mantiene un `Set` de IDs visitados por capa y contabiliza cada nodo resuelto una sola vez. La regresión usa un nodo complejo duplicado que, sin deduplicación, cambiaría incorrectamente el resultado agregado de `simple` a `complex`; también verifica `resolvedCount` único.
 **Referencias de implementación:** `packages/dashboard/src/utils/layerStats.ts`, bucle de `computeLayerStats()`; `packages/dashboard/src/components/GraphView.tsx`, consumidor de `aggregateComplexity` al construir `LayerClusterFlowNode`; `packages/core/src/schema.ts`, `LayerSchema` y normalización de `nodeIds` en `validateGraph()`; `packages/dashboard/src/utils/__tests__/layerStats.test.ts`, sin caso de IDs repetidos.
 
-### 58. aggregateLayerEdges fusiona pares de capas cuando sus IDs contienen el separador [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 58. aggregateLayerEdges fusiona pares de capas cuando sus IDs contienen el separador [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1e6bbf702ea282d2ce03308c3e7078357d14fd3d`.
 
@@ -1626,7 +1626,7 @@ El defecto de clave compuesta se produce incluso cuando cada nodo pertenece a un
 
 **Revalidación en la rama documental:** `aggregateLayerEdges()` ya utiliza una clave canónica con longitud prefijada para ambos IDs, por lo que los pares `("a|b", "c")` y `("a", "b|c")` dejan de colisionar. La suite `edgeAggregation.test.ts` incorpora una regresión que comprueba las dos agregaciones y los portales de cada capa. La implementación está presente en el commit `fb327b4da800517ee55dac85ef450996379d1f88`; la nueva prueba aún no se ha ejecutado. El estado pasa a `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`, no a corregido.
 
-### 59. Un fallo de ELK Stage 2 deja el contenedor pendiente y bloquea el ajuste del viewport [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 59. Un fallo de ELK Stage 2 deja el contenedor pendiente y bloquea el ajuste del viewport [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `3360c3e5bf5eb243b6d17c111c420f6beacfd8ea`.
 
@@ -1648,7 +1648,7 @@ El flujo está confirmado por `applyElkLayout()`, la validación de posiciones a
 
 
 **Revalidación en la rama documental:** Stage 2 ahora conserva los fallos como entradas terminales de caché, publica una incidencia fatal y excluye esas entradas de la programación automática. El estado `stage2Pending` deja de bloquear el viewport; colapsar y expandir el contenedor elimina la entrada fallida y permite reintentar. La suite cubre el predicado de programación y la transición del store. La ejecución permanece pendiente.
-### 60. Un fallo de ELK Stage 1 confirma una topología sin posiciones calculadas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 60. Un fallo de ELK Stage 1 confirma una topología sin posiciones calculadas [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `fd742c0a117511216e61e93782de3a711a048f49`.
 
@@ -1675,7 +1675,7 @@ Las pruebas de `elk-layout.test.ts` comprueban que el fallback contiene una inci
 
 
 **Revalidación en la rama documental:** GraphView y DomainGraphView comprueban que cada nodo solicitado tenga coordenadas finitas. Ante resultados incompletos o rechazo de ELK, publican una incidencia fatal, aplican una cuadrícula determinista dimensionada según el nodo mayor y confirman el estado como listo. Se añadieron pruebas unitarias de coordenadas/cuadrícula y contratos de integración de ambos consumidores. La ejecución permanece pendiente.
-### 61. Cambiar a la persona Overview conserva activa la proyección global de símbolos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 61. Cambiar a la persona Overview conserva activa la proyección global de símbolos [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1d31730e76eca3f0d0e19a1a14914ea7d90ee552`.
 
@@ -1695,7 +1695,7 @@ El contrato funcional de `UA-IMP-001` distingue expresamente la persona Overview
 
 
 **Revalidación en la rama documental:** `setPersona()` limpia las proyecciones de proyecto, el modo de funciones y la selección/foco al cambiar de persona. Se amplió la prueba para transiciones desde Files, Classes, FN y All hacia Overview; ejecución pendiente.
-### 62. Los endpoints de configuración y metadatos pueden mezclar sidecars de proyectos distintos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 62. Los endpoints de configuración y metadatos pueden mezclar sidecars de proyectos distintos [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1d31730e76eca3f0d0e19a1a14914ea7d90ee552`.
 
@@ -1717,7 +1717,7 @@ La propia implementación ya aplica el criterio correcto a `/code-lessons.json`:
 
 
 **Revalidación en la rama documental:** `/config.json` y `/meta.json` usan `sidecarFileCandidates()`, que deriva la ruta exclusivamente del directorio del `knowledge-graph.json` seleccionado. Se añadió una prueba HTTP que coloca sidecars contradictorios en otro cwd y verifica defaults/404 en vez de filtrarlos; ejecución pendiente.
-### 63. La exportación de nodos hijos de contenedores usa coordenadas relativas como absolutas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 63. La exportación de nodos hijos de contenedores usa coordenadas relativas como absolutas [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e66c00de70824d8bab218d43038eff268ff48c47`.
 
@@ -1804,7 +1804,7 @@ Las pruebas `packages/core/src/generations/remote.test.ts` comprueban que el lis
 **Referencias de implementación:** `packages/core/src/generations/remote.ts`, función `listPublishedGenerations()` frente a `readGeneration()`; `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta `understand_remote_history` y presentación de `nodeCount`, `edgeCount`, `commitSha` y `schemaVersion`; `packages/core/src/generations/remote.test.ts`, prueba de listado sin casos de manifiestos inconsistentes.
 
 
-### 67. El parser GraphQL atribuye a las uniones el bloque de la siguiente definición [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 67. El parser GraphQL atribuye a las uniones el bloque de la siguiente definición [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `d5654eece75a879fa39e5ff41b85e877ef7a99a8`.
 
@@ -1827,7 +1827,7 @@ Las pruebas `packages/core/src/__tests__/parsers.test.ts` cubren tipos, inputs, 
 
 
 **Revalidación en la rama documental:** GraphQL solo extrae campos y busca llaves de cierre en definiciones de bloque (`type`, `input`, `enum`, `interface`). `union` no hereda campos del siguiente bloque y `scalar` queda acotado a su línea. Se añadieron regresiones de unión, escalar y bloque posterior; ejecución pendiente.
-### 68. El parser YAML asigna el rango completo del archivo a cada entrada de un array raíz [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 68. El parser YAML asigna el rango completo del archivo a cada entrada de un array raíz [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `a82ec07307689892af67a9244ce07cf4a18fc814`.
 
@@ -1848,7 +1848,7 @@ La prueba existente `packages/core/src/__tests__/parsers.test.ts` (`emits one se
 
 
 **Revalidación en la rama documental:** YAML usa los offsets de `parseDocument()` para derivar el rango de cada elemento de una secuencia raíz; el fallback identifica inicios de elementos cuando un nodo no expone rango. Se añadieron regresiones con entradas multilínea LF y CRLF; ejecución pendiente.
-### 69. El parser Terraform cuenta llaves dentro de cadenas HCL al delimitar bloques [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 69. El parser Terraform cuenta llaves dentro de cadenas HCL al delimitar bloques [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `7b04ecb3f024ab6e4e39f1a30962f815d47e2f9e`.
 
@@ -1869,7 +1869,7 @@ El rango calculado se consume en producción: `registerAllParsers()` registra `T
 
 
 **Revalidación en la rama documental:** Terraform delega el cierre de bloques a un scanner que ignora strings, comentarios de línea/bloque y contenido heredoc, incluyendo `<<-`. Se añadió una regresión con un recurso anidado y un segundo recurso posterior; ejecución pendiente.
-### 70. El parser Protobuf cuenta llaves dentro de comentarios y cadenas al delimitar definiciones [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 70. El parser Protobuf cuenta llaves dentro de comentarios y cadenas al delimitar definiciones [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `8a289237e1056d53f76fc6f01a8c63e6c6cb856d`.
 
@@ -2362,7 +2362,7 @@ Con `NODE_COUNT=1`, `2` o `3`, la cantidad de aristas solicitada supera la capac
 4. Añadir pruebas para 0, 1, 2, 3, 4, valores negativos y argumentos no numéricos, comprobando error explícito, terminación y preservación del archivo previo.
 
 **Referencias de implementación:** `scripts/generate-large-graph.mjs`, `parseInt()` de `NODE_COUNT`, cálculo de `EDGE_RATIO`, bucle `do/while` de `generateEdges()`, selección de `uaDir(process.cwd())` y `writeFileSync(outPath, ...)`. No se ejecutaron pruebas durante esta auditoría.
-### 91. El merge de lotes no tolera documentos JSON cuyo valor raíz no sea un objeto [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 91. El merge de lotes no tolera documentos JSON cuyo valor raíz no sea un objeto [CORREGIDO]
 
 **Archivo:** `skills/understand/merge-batch-graphs.py`, función `load_batch()`.
 
@@ -2384,7 +2384,7 @@ Las pruebas de `tests/skill/understand/test_merge_batch_graphs.py` cubren lotes 
 **Revalidación de remediación (2026-12-28):** `load_batch()` ahora rechaza raíces JSON que no sean objetos antes de acceder a sus claves y devuelve `None` con advertencia, permitiendo que el proceso continúe con los demás lotes. Se añadieron pruebas para raíces `null`, lista, cadena y número. También se filtran entradas no objeto de `nodes` y `edges`; su cobertura compartida se registra en #95. Cambios remotos en `90892ee3e6253507898aea6d19905a4b3cf7a83e` y `ff64973974df79b49ecde80e448b4e91310606b1`. Ejecución de las nuevas suites Python pendiente.
 
 
-### 92. Los mergers de grafos de dominio y conocimiento también fallan ante raíces JSON no objeto [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 92. Los mergers de grafos de dominio y conocimiento también fallan ante raíces JSON no objeto [CORREGIDO]
 
 **Archivos:** `skills/understand/merge-subdomain-graphs.py`, funciones `load_graph()` y `load_pending_structural_edges()`; `skills/understand-knowledge/merge-knowledge-graph.py`, función `merge()`.
 
@@ -2451,7 +2451,7 @@ La exclusión de directorios fijos (`SKIP_DIRS`) no cubre nombres arbitrarios co
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()`, `is_ignored()`, `scan_file_tree()` y `extract_file_signatures()`; `skills/understand-domain/SKILL.md`, flujo que entrega `domain-context.json` al agente `domain-analyzer`; `packages/core/src/ignore-filter.ts`, implementación compartida de exclusiones basada en el paquete `ignore`.
 
 
-### 95. Los mergers no validan los elementos individuales de los arrays de nodos y aristas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 95. Los mergers no validan los elementos individuales de los arrays de nodos y aristas [CORREGIDO]
 
 **Archivos:** `skills/understand/merge-batch-graphs.py`, función `merge_and_normalize()`; `skills/understand/merge-subdomain-graphs.py`, función `merge_graphs()`; `skills/understand-knowledge/merge-knowledge-graph.py`, función `merge()`.
 
@@ -12216,22 +12216,22 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `src/explain-builder.ts` y `src/__tests__/explain-builder.test.ts` | Contexto multicapa y prompt con todas las capas | #420 | Suite Vitest incluida en la validación local comunicada: aprobada |
 | `packages/core/src/__tests__/ignore-generator.test.ts`, `skills/understand-domain/extract-domain-context.py` y `tests/skill/domain/test_extract_domain_context.py` | Preservación de espacios finales escapados en parsers TypeScript y Python | #421 | Parser TypeScript incluido en validación local; suite Python añadida a CI, ejecución pendiente |
 | `skills/understand-knowledge/parse-knowledge-base.py` y `tests/skill/knowledge/test_parse_knowledge_base.py` | Resolución exacta y rechazo de wikilinks ambiguos en rutas sensibles a mayúsculas | #422 | Suite Python no incluida en `node scripts/validate.mjs`; CI la ejecutará, pendiente |
-| `skills/understand/merge-batch-graphs.py` y `tests/skill/understand/test_merge_batch_graphs.py` | Validación de raíces JSON y entradas individuales | #91, #95 | Pruebas Python añadidas; ejecución pendiente |
-| `skills/understand/merge-subdomain-graphs.py` y `tests/skill/understand/test_merge_subdomain_graphs.py` | Validación de raíces, arrays, entradas y reportes de aristas pendientes | #92, #95 | Pruebas Python añadidas; ejecución pendiente |
-| `skills/understand-knowledge/merge-knowledge-graph.py` y `tests/skill/knowledge/test_parse_knowledge_base.py` | Filtrado parcial de lotes de conocimiento y conservación de entradas válidas; seguimiento compartido con #127 | #95 | Pruebas Python añadidas; ejecución pendiente |
-| `packages/dashboard/src/components/GraphView.tsx`, `packages/dashboard/src/utils/graphFilters.ts`, `packages/dashboard/src/utils/graphFilters.test.ts` y `components/__tests__/SearchBar.test.ts` | Vecindarios y aristas de proyección calculados con la misma categoría elegible | #26 | Pruebas Vitest añadidas; ejecución pendiente |
-| `packages/dashboard/src/store.ts` y `packages/dashboard/src/__tests__/store-navigation.test.ts` | Snapshots de historial, restauración de proyección, foco independiente, destinos navegables y limpieza de filtros | #27–30 | Pruebas Vitest añadidas; ejecución pendiente |
-| `packages/dashboard/src/components/SearchBar.tsx` y `packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Cambio explícito a vista estructural antes de navegar a un resultado | #31 | Prueba de contrato Vitest añadida; ejecución pendiente |
+| `skills/understand/merge-batch-graphs.py` y `tests/skill/understand/test_merge_batch_graphs.py` | Validación de raíces JSON y entradas individuales | #91, #95 | Ejecutado en A.123: suite Python focalizada, 139 aprobadas, 8 omitidas y 0 fallidas |
+| `skills/understand/merge-subdomain-graphs.py` y `tests/skill/understand/test_merge_subdomain_graphs.py` | Validación de raíces, arrays, entradas y reportes de aristas pendientes | #92, #95 | Ejecutado en A.123: suite Python focalizada, 139 aprobadas, 8 omitidas y 0 fallidas |
+| `skills/understand-knowledge/merge-knowledge-graph.py` y `tests/skill/knowledge/test_parse_knowledge_base.py` | Filtrado parcial de lotes de conocimiento y conservación de entradas válidas; seguimiento compartido con #127 | #95, #422 | Ejecutado en A.123: suite Python focalizada, 139 aprobadas, 8 omitidas y 0 fallidas |
+| `packages/dashboard/src/components/GraphView.tsx`, `packages/dashboard/src/utils/graphFilters.ts`, `packages/dashboard/src/utils/graphFilters.test.ts` y `components/__tests__/SearchBar.test.ts` | Vecindarios y aristas de proyección calculados con la misma categoría elegible | #26 | Ejecutado en A.123: suite completa Dashboard, 390 aprobadas, 2 omitidas y 0 fallidas |
+| `packages/dashboard/src/store.ts` y `packages/dashboard/src/__tests__/store-navigation.test.ts` | Snapshots de historial, restauración de proyección, foco independiente, destinos navegables y limpieza de filtros | #27–30 | Ejecutado en A.123: suite completa Dashboard, 390 aprobadas, 2 omitidas y 0 fallidas |
+| `packages/dashboard/src/components/SearchBar.tsx` y `packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Cambio explícito a vista estructural antes de navegar a un resultado | #31 | Ejecutado en A.123: suite completa Dashboard, 390 aprobadas, 2 omitidas y 0 fallidas |
 | `.github/workflows/ci.yml` | Inclusión de `tests.skill.domain.test_extract_domain_context` y las suites de mergers/knowledge en el job Python | #91, #92, #95, #421, #422 | Workflow actualizado; ejecución CI pendiente |
 
-**Validación local disponible:** el usuario comunicó `node scripts/validate.mjs` con código de salida 0, 2.263 pruebas aprobadas, 21 omitidas y 0 fallidas. Esa ejecución precede a los cambios de #26–31 y #91–95 y no ejecuta las suites Python; sólo se atribuye como evidencia para las suites incluidas en aquella ejecución, en particular #418–420.
+**Validación local:** la ejecución histórica de `node scripts/validate.mjs` (2.263 aprobadas, 21 omitidas y 0 fallidas) sólo acredita las suites incluidas en ese corte, en particular #418–420. La evidencia posterior de A.123 cubre los bloques aquí trazados: Dashboard 390 aprobadas/2 omitidas/0 fallidas y Python 139 aprobadas/8 omitidas/0 fallidas. #421 permanece pendiente porque su suite `test_extract_domain_context.py` no está incluida en esas tres suites Python.
 
-**Validación pendiente:** ejecutar las suites Python incorporadas/ampliadas y las suites Vitest de Dashboard después de sincronizar esta rama. El lint Markdown ya está aprobado: `pnpm lint:md`, ejecutado desde la raíz, validó 118/118 archivos, con 0 incidencias y 0 pendientes. No se declara corregido ningún hallazgo de los bloques #26–31 y #91–95 hasta obtener la evidencia funcional pendiente.
+**Validación pendiente:** ejecutar `tests/skill/domain/test_extract_domain_context.py` para #421. Los bloques #26–31 y #91, #92, #95 quedan validados por la evidencia posterior de A.123; #422 queda cubierto por `test_parse_knowledge_base.py` en la ejecución Python de 139 aprobadas, 8 omitidas y 0 fallidas. Markdownlint está aprobado: `pnpm lint:md` validó 118/118 archivos, sin incidencias ni pendientes. CI y QA manual permanecen para sus cierres globales.
 
 **Relación con A.3:** las filas existentes de los archivos revalidados incluyen la referencia a A.109. `tests/skill/domain/test_extract_domain_context.py` se registra como archivo añadido/revalidado posterior al snapshot, por lo que no se incorpora retroactivamente al inventario histórico de 609 rutas.
 
 
-**Actualización de validación local (2026-12-29):** Suites Dashboard y Python: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. Descubrimiento Python: 20 pruebas, 14 pasaron y 6 quedaron omitidas por limitaciones del entorno Windows; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. El descubrimiento Python independiente ejecutó 20 pruebas: 14 pasaron y 6 quedaron omitidas por limitaciones del entorno Windows; este resultado no sustituye ni contradice las tres suites Python focalizadas de A.123 (139 aprobadas, 8 omitidas y 0 fallidas). La ejecución local no acredita CI ni QA manual.
 
 #### A.110. Revalidación de navegación y exportación de la vista de dominio (#33–34)
 
@@ -12405,7 +12405,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/core/src/plugins/parsers/protobuf-parser.ts` | Scanner ignora comentarios y strings para mensajes, enums y servicios | #70 | Regresión añadida; ejecución pendiente |
 | `packages/core/src/plugins/parsers/brace-scanner.ts` | Scanner léxico compartido parametrizado por lenguaje | #69, #70 y #67 | Pruebas unitarias añadidas; ejecución pendiente |
 
-**Resultado:** #67–#70 quedan implementados y registrados en UA-IMP-005 §6.70 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron pruebas Core ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+**Resultado actualizado con evidencia posterior:** A.123 registra 73 pruebas focalizadas de parsers Core aprobadas y la suite completa Core con 1.196 aprobadas, 4 omitidas y 0 fallidas. El lint Markdown también aprobó 118/118 archivos. #67–#70 quedan `[CORREGIDO]`; CI y QA se gestionan en sus cierres globales.
 
 **Actualización de validación local (2026-12-29):** Suite completa Core: 53 archivos, 1.196 pruebas pasaron y 4 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
 
@@ -12420,7 +12420,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/vite.config.ts` | Config y meta se resuelven junto al grafo seleccionado, sin fallback a cwd | #62 | Implementación existente; regresión HTTP añadida, ejecución pendiente |
 | `packages/dashboard/src/__tests__/vite-generations.test.ts` | Sidecars contradictorios en otro proyecto no se filtran al proyecto activo | #62 | Prueba añadida; ejecución pendiente |
 
-**Resultado:** #61 y #62 quedan registrados en UA-IMP-005 §6.71 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron pruebas Dashboard ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+**Resultado actualizado con evidencia posterior:** A.123 registra la suite completa Dashboard con 390 pruebas aprobadas, 2 omitidas y 0 fallidas; el lint Markdown aprobó 118/118 archivos. #61 y #62 quedan `[CORREGIDO]`.
 
 **Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
 
@@ -12435,7 +12435,7 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/components/DomainGraphView.tsx` | Registra la instancia de dominio y la limpia al desmontarse | #34 | Contrato añadido; ejecución pendiente |
 | `packages/dashboard/src/locales/` | Claves de error presentes en los siete catálogos | #50 | Cobertura de locales añadida; ejecución pendiente |
 
-**Resultado:** #34, #50 y #63 quedan integrados en UA-IMP-005 §6.72 (con trazabilidad previa de #34 en §6.62 y #50 en §6.67). Los tres permanecen `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`; no se ejecutaron pruebas Dashboard ni Markdownlint en este entorno.
+**Resultado actualizado con evidencia posterior:** A.123 registra la suite completa Dashboard con 390 pruebas aprobadas, 2 omitidas y 0 fallidas; el lint Markdown aprobó 118/118 archivos. #34, #50 y #63 quedan `[CORREGIDO]` en este bloque y se conserva la trazabilidad de sus remediaciones previas.
 
 
 **Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
