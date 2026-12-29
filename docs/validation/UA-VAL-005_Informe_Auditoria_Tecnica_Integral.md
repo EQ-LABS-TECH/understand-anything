@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.946.0
+version: 1.947.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12003,3 +12003,29 @@ Se registra la validación local comunicada el 2026-12-28 tras sincronizar la ra
 **Resultado por remediación:** #12, #13 y #14 cuentan con validación de desarrollo aprobada y se reflejan como `[CORREGIDO]` en UA-IMP-005 §6.34. #24 cuenta con validación integral de no-cache y se refleja como `[CORREGIDO]` en §6.37. #176 permanece `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]` por escenarios de symlink omitidos en Windows. #7, #10, #443 y #444 conservan ese estado porque la protección efectiva de ramas no pudo verificarse y persiste el permiso `contents: write` a nivel de repositorio. #6 y #23 no se reabren; #11 permanece consolidado en §6.49 junto con #446.
 
 No se ejecutó CI ni QA independiente. Las omisiones no se contabilizan como aprobaciones y los resultados de desarrollo no sustituyen los cierres globales.
+
+#### A.102. Validación integral de límites de salida MCP y cancelación de frescura (#21 y #22)
+
+Se registra la ejecución local comunicada el 2026-12-28 mediante `node scripts/validate.mjs`, desde la raíz del workspace `marketplace/plugins/understand-anything`, con la rama documental sincronizada previamente en el commit `62312722202f60ba2c8119910cd9aa87a545c7d4`. El comando terminó con código de salida **0**; completó primero build de paquetes, TypeScript, Dashboard/Vite y empaquetado del Viewer, y después las suites del workspace y del plugin.
+
+- **Core:** 52 archivos, **1.189 aprobadas y 4 omitidas**, 0 fallidas. Incluye `graph-freshness-timeout.test.ts` (2/2) y las suites de generaciones.
+- **Dashboard:** 38 archivos, **323 aprobadas y 2 omitidas**, 0 fallidas. Incluye `vite-staleness.test.ts` (8/8); el caso de desconexión del cliente y cancelación del cálculo de frescura aprobó.
+- **Viewer:** 1 archivo, **15 aprobadas y 2 omitidas**, 0 fallidas. Las omisiones corresponden a las pruebas de symlink externo condicionadas a plataformas distintas de Windows. La suite no contiene todavía una regresión E2E específica que fuerce la desconexión HTTP durante una evaluación de frescura.
+- **MCP:** 7 archivos, **29/29 aprobadas**, 0 omitidas. `output-pagination.test.mjs` aprobó 2/2.
+- **Plugin:** 32 archivos aprobados y 2 omitidos, **705 aprobadas y 13 omitidas**, 0 fallidas.
+- **Resultado agregado de las suites:** **2.261 aprobadas, 21 omitidas y 0 fallidas** en los cinco ámbitos reportados. Las omisiones se mantienen separadas y no se cuentan como aprobaciones.
+- **Build:** terminó correctamente. Vite emitió advertencias no bloqueantes sobre `__dirname` y la extensión de un import con `configLoader: 'native'`, tamaño de chunks superior a 500 kB y una directiva de módulo de `react-compiler-runtime` cuyo significado puede no preservarse. No hubo error de compilación.
+- **CI y QA:** esta ejecución es validación local de desarrollo. No acredita CI ni QA independiente.
+
+**Resultado por remediación:** #21 cuenta con regresiones de paginación MCP ejecutadas y aprobadas, además de la suite integral; se refleja como `[CORREGIDO]` en UA-IMP-005 §6.58. #22 cuenta con la prueba unitaria de Core y la prueba HTTP de Dashboard aprobadas, pero la cobertura E2E específica del Viewer sigue pendiente; conserva `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se cierra #22 por inferencia a partir de pruebas generales del Viewer.
+
+| Superficie | Evidencia | Estado |
+| --- | --- | --- |
+| MCP: paginación de salida | 2/2 pruebas aprobadas | Validación local aprobada |
+| Core: cancelación de frescura | 2/2 pruebas aprobadas | Validación local aprobada |
+| Dashboard: desconexión HTTP | 8/8 pruebas aprobadas | Validación local aprobada |
+| Viewer: cancelación HTTP de frescura | Suite general 15 aprobadas/2 omitidas; falta regresión E2E específica | Validación específica pendiente |
+| Build y suites integrales | Build correcto; 2.261 aprobadas, 21 omitidas, 0 fallidas | Validación local aprobada |
+| CI y QA independiente | No ejecutados | Pendientes |
+
+La ejecución integral confirma también que la corrección de visibilidad Kotlin compila y pasa dentro de Core. Las advertencias de build quedan registradas, sin convertirlas en fallos ni ocultarlas. No se incorpora un hallazgo nuevo ni se altera la numeración.
