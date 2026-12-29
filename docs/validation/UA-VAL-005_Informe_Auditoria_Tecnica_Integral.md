@@ -9102,7 +9102,7 @@ Esto causa pérdida silenciosa de relaciones durante la normalización de lotes,
 **Evidencia:** lectura directa de `normalizeBatchOutput()`, `seenEdges`, `GraphNodeSchema.id` y las pruebas de `normalize-graph.test.ts`; no se ejecutaron pruebas.
 
 
-### 418. FrameworkRegistry no detecta dependencias en JSON válido con espacios antes de los dos puntos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 418. FrameworkRegistry no detecta dependencias en JSON válido con espacios antes de los dos puntos [CORREGIDO]
 
 **Archivos:** `packages/core/src/languages/frameworks/express.ts` y `nextjs.ts`, propiedades `detectionKeywords`; consumidor: `FrameworkRegistry.detectFrameworks()`.
 
@@ -9120,9 +9120,9 @@ La detección depende así del formato de serialización del manifiesto y produc
 2. Añadir pruebas con JSON compacto y JSON con espacios antes de los dos puntos para Express y Next.js.
 3. Mantener la detección de paquetes complementarios sin exigirlos para reconocer la dependencia principal.
 
-**Evidencia:** lectura directa de ambas configuraciones, `FrameworkRegistry.detectFrameworks()`, `FrameworkConfigSchema` y `framework-registry.test.ts`; no se ejecutaron pruebas.
+**Evidencia de remediación (2026-12-28):** `FrameworkRegistry.detectFrameworks()` analiza `package.json` y consulta las cuatro secciones de dependencias. `framework-registry.test.ts` incorpora regresiones para Express y Next.js con espacios antes de los dos puntos. Validación local comunicada por el usuario mediante `node scripts/validate.mjs`: código de salida 0; 2.263 pruebas aprobadas, 21 omitidas y 0 fallidas. La validación integral incluye las suites Vitest de Core y Plugin.
 
-### 419. Análisis Tree-sitter no disponible o con errores se registra como válido en extracción y fingerprints [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 419. Análisis Tree-sitter no disponible o con errores se registra como válido en extracción y fingerprints [CORREGIDO]
 
 **Archivos:** `packages/core/src/plugins/tree-sitter-plugin.ts`, métodos `init()`, `getParser()`, `analyzeFile()` y `analyzeFileFull()`; `packages/core/src/fingerprint.ts`, funciones `buildFingerprintStore()` y `analyzeChanges()`; `skills/understand/build-fingerprints.mjs`; `skills/understand/extract-structure-result.mjs`, función `analyzeFileWithOutcomes()`; consumidor `extract-structure.mjs`.
 
@@ -9143,10 +9143,10 @@ El modo estricto distingue una gramática no disponible como `unsupported` y un 
 3. Derivar el conjunto de lenguajes estructurales de las gramáticas realmente cargadas, no sólo de las configuraciones declaradas.
 4. Añadir pruebas de fingerprints y extracción completa con una gramática configurada cuya carga falla y con un árbol que contenga errores de sintaxis; verificar que el estado no se informa como `succeeded` ni se clasifica como cosmético.
 
-**Evidencia:** lectura directa de `TreeSitterPlugin.init()`, `analyzeFile()`, `analyzeFileFull()`, `analyzeFileStrict()`, `build-fingerprints.mjs`, `fingerprint.ts`, `extract-structure-result.mjs` y `extract-structure.mjs`; las pruebas cubren el estado estricto de error sintáctico, pero no su propagación a fingerprints ni al resultado de extracción completa. No se ejecutaron pruebas.
+**Evidencia de remediación (2026-12-28):** `TreeSitterPlugin` propaga fallos de gramática y sintaxis; `PluginRegistry` representa los fallos como ausencia de análisis; fingerprints usan sólo gramáticas realmente cargadas y degradan a content-only; la extracción registra el resultado como fallido. Las suites específicas de TreeSitterPlugin, PluginRegistry, fingerprints y extracción están incorporadas. Validación local comunicada por el usuario mediante `node scripts/validate.mjs`: código de salida 0; 2.263 pruebas aprobadas, 21 omitidas y 0 fallidas.
 
 
-### 420. explain-builder devuelve sólo una de las capas a las que pertenece el nodo [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 420. explain-builder devuelve sólo una de las capas a las que pertenece el nodo [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/src/explain-builder.ts`, selección de `layer`; contraste con `packages/dashboard/src/utils/filters.ts`.
 
@@ -9162,7 +9162,7 @@ La pertenencia múltiple es compatible con el modelo actual: el filtro de capas 
 2. Actualizar `formatExplainPrompt()` para presentar todas las capas asociadas.
 3. Añadir una prueba con el nodo objetivo presente en dos capas.
 
-**Evidencia:** lectura directa de `buildExplainContext()`, `formatExplainPrompt()`, del contrato de filtrado multicapa y de `explain-builder.test.ts`; no se ejecutaron pruebas.
+**Evidencia de remediación (2026-12-28):** `ExplainContext` expone `layers`; `buildExplainContext()` conserva todas las capas del nodo y `formatExplainPrompt()` las presenta. `explain-builder.test.ts` verifica la pertenencia simultánea a dos capas y su inclusión en el prompt. Validación local comunicada por el usuario mediante `node scripts/validate.mjs`: código de salida 0; 2.263 pruebas aprobadas, 21 omitidas y 0 fallidas.
 
 ### 421. Los parsers de .gitignore alteran patrones válidos al recortar espacios escapados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
@@ -9182,7 +9182,7 @@ Las pruebas del generador cubren comentarios, líneas vacías, patrones por defe
 2. Añadir una prueba con un patrón `foo\ ` y comprobar que el texto generado conserva exactamente la barra inversa y el espacio final.
 3. Añadir pruebas para líneas con espacios iniciales/finales y escapes, comparando la semántica de la sugerencia con la del patrón original.
 
-**Evidencia:** lectura directa de `parseGitignorePatterns()`, `parse_gitignore()`, `generateStarterIgnoreFile()`, `ignore-generator.test.ts` y `extract-domain-context.py`; contraste con la documentación oficial de Git. No se ejecutaron pruebas.
+**Evidencia de remediación (2026-12-28):** ambos parsers aplican `_strip_unescaped_trailing_spaces()` para conservar los espacios finales escapados. `ignore-generator.test.ts` cubre el generador TypeScript y `tests/skill/domain/test_extract_domain_context.py` contiene `test_gitignore_preserves_escaped_trailing_spaces` para el parser Python. La validación `node scripts/validate.mjs` comunicada por el usuario no ejecuta las suites Python; el workflow CI se amplía para ejecutar esta suite. Validación Python y CI pendientes.
 
 
 ### 422. El resolvedor de wikilinks fusiona rutas que sólo difieren por mayúsculas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
@@ -9203,7 +9203,7 @@ El comentario de `build_name_to_stem_map()` afirma que las rutas relativas compl
 2. Resolver primero coincidencias exactas y usar la búsqueda case-insensitive sólo cuando sea inequívoca; ante ambigüedad, dejar el wikilink sin resolver y emitir una advertencia.
 3. Ordenar el recorrido y añadir pruebas con `guides/API.md` y `guides/api.md` en un sistema de archivos sensible a mayúsculas.
 
-**Evidencia:** lectura directa de `build_name_to_stem_map()`, `resolve_wikilink()` y `test_parse_knowledge_base.py`; no se ejecutaron pruebas.
+**Evidencia de remediación (2026-12-28):** `build_name_to_stem_map()` conserva claves exactas y sólo registra claves case-insensitive inequívocas; `resolve_wikilink()` prioriza la coincidencia exacta y deja sin resolver las variantes ambiguas. `tests/skill/knowledge/test_parse_knowledge_base.py` contiene `test_case_distinct_full_paths_resolve_only_by_exact_case`, que crea `guides/API.md` y `guides/api.md` y omite el caso cuando el sistema de archivos no distingue mayúsculas. La validación `node scripts/validate.mjs` comunicada por el usuario no ejecuta las suites Python; el workflow CI ejecuta esta suite en Ubuntu y Windows. Validación Python y CI pendientes.
 
 
 
