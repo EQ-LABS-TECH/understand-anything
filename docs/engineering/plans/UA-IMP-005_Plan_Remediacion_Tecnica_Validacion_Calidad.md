@@ -609,7 +609,7 @@ La resolución por nombre simple no adivina entre clases homónimas; cuando no h
 | Causa raíz | El validador confundía la ruta al script CLI de pnpm con la ruta de un ejecutable nativo de Windows. |
 | Solución implementada | Invocar `process.execPath` con `npm_execpath` como primer argumento y el resto de argumentos separados; encapsular la construcción de la invocación en un helper probado; mantener `shell: false` y la propagación del código de salida. |
 | Criterios de aceptación | En Windows, Node inicia `pnpm.cjs` directamente; rutas con espacios se mantienen como un solo argumento; los argumentos del comando no se interpretan por un shell; el estado de salida de markdownlint sigue determinando el resultado del validador. |
-| Pruebas | Prueba unitaria de construcción de invocación con ruta Windows que contiene espacios y argumentos separados. La matriz CI existente incluye Windows y ejecuta `pnpm lint:md`; su ejecución queda pendiente. |
+| Pruebas | Prueba unitaria de construcción de invocación con ruta Windows que contiene espacios y argumentos separados. La ejecución local de `pnpm lint:md` ya está aprobada (118/118 archivos); queda pendiente únicamente comprobar ese paso dentro de CI en Windows. |
 | Evidencia | Implementación y prueba incorporadas en commits remotos de la rama; ejecución local pendiente. |
 | Estado por hallazgo | #139: [CORREGIDO]. |
 | Estado | [CORREGIDO] Registro anterior de #139; estado y evidencia vigentes consolidados en §6.50. |
