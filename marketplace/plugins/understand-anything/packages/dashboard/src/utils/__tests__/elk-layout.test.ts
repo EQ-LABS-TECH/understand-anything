@@ -120,6 +120,45 @@ describe("repairElkInput", () => {
     ).toBe(true);
   });
 
+  it("drops children with an explicitly empty parent reference and their dependents", () => {
+    const input: ElkInput = {
+      id: "root",
+      children: [
+        {
+          id: "parent",
+          width: 100,
+          height: 100,
+          children: [
+            {
+              id: "empty-parent",
+              width: 20,
+              height: 20,
+              parentId: "",
+              children: [
+                { id: "dependent", width: 10, height: 10, parentId: "empty-parent" },
+              ],
+            },
+            { id: "valid", width: 20, height: 20, parentId: "parent" },
+          ],
+        },
+      ],
+      edges: [],
+    };
+
+    const { input: out, issues } = repairElkInput(input);
+    const repairedParent = out.children.find((child) => child.id === "parent");
+
+    expect(repairedParent?.children?.map((child) => child.id)).toEqual(["valid"]);
+    expect(
+      issues.some(
+        (issue) =>
+          issue.level === "dropped" &&
+          issue.category === "elk-orphan-parent" &&
+          /2 child/.test(issue.message),
+      ),
+    ).toBe(true);
+  });
+
   it("keeps nested children whose parent reference exists", () => {
     const input: ElkInput = {
       id: "root",

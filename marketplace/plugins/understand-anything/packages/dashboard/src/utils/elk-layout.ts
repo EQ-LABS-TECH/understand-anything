@@ -133,7 +133,7 @@ export function repairElkInput(
     invalidated = false;
     const invalidIds = new Set<string>();
     for (const node of allNodes) {
-      if (node.parentId && !validParentIds.has(node.parentId)) {
+      if (node.parentId !== undefined && !validParentIds.has(node.parentId)) {
         invalidIds.add(node.id);
       }
     }
