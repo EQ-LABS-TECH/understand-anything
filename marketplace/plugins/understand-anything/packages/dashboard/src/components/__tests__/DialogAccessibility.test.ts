@@ -17,7 +17,7 @@ describe("modal and drawer accessibility", () => {
   it("traps focus, redirects escaped focus, and restores the invoker", () => {
     expect(focusHookSource).toContain('event.key !== "Tab"');
     expect(focusHookSource).toContain('document.addEventListener("focusin", handleFocusIn, true)');
-    expect(focusHookSource).toContain("previousActive.focus()");
+    expect(focusHookSource).toContain("target.focus()");
     expect(focusHookSource).toContain("returnFocusRef.current");
   });
 
