@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.967.0
+version: 1.968.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1798,7 +1798,7 @@ Las pruebas `packages/core/src/generations/remote.test.ts` comprueban que el lis
 **Referencias de implementación:** `packages/core/src/generations/remote.ts`, función `listPublishedGenerations()` frente a `readGeneration()`; `packages/mcp/bin/understand-anything-mcp.mjs`, herramienta `understand_remote_history` y presentación de `nodeCount`, `edgeCount`, `commitSha` y `schemaVersion`; `packages/core/src/generations/remote.test.ts`, prueba de listado sin casos de manifiestos inconsistentes.
 
 
-### 67. El parser GraphQL atribuye a las uniones el bloque de la siguiente definición [PENDIENTE]
+### 67. El parser GraphQL atribuye a las uniones el bloque de la siguiente definición [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `d5654eece75a879fa39e5ff41b85e877ef7a99a8`.
 
@@ -1819,7 +1819,9 @@ Las pruebas `packages/core/src/__tests__/parsers.test.ts` cubren tipos, inputs, 
 **Referencias de implementación:** `packages/core/src/plugins/parsers/graphql-parser.ts`, `extractDefinitions()`, `extractFields()`; `skills/understand/extract-structure.mjs`, registro de parsers; `skills/understand/extract-structure-result.mjs`, serialización de `definitions`; `packages/core/src/__tests__/parsers.test.ts`, cobertura GraphQL sin casos de uniones/escalares consecutivos.
 
 
-### 68. El parser YAML asigna el rango completo del archivo a cada entrada de un array raíz [PENDIENTE]
+
+**Revalidación en la rama documental:** GraphQL solo extrae campos y busca llaves de cierre en definiciones de bloque (`type`, `input`, `enum`, `interface`). `union` no hereda campos del siguiente bloque y `scalar` queda acotado a su línea. Se añadieron regresiones de unión, escalar y bloque posterior; ejecución pendiente.
+### 68. El parser YAML asigna el rango completo del archivo a cada entrada de un array raíz [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `a82ec07307689892af67a9244ce07cf4a18fc814`.
 
@@ -1838,7 +1840,9 @@ La prueba existente `packages/core/src/__tests__/parsers.test.ts` (`emits one se
 **Referencias de implementación:** `packages/core/src/plugins/parsers/yaml-parser.ts`, rama `Array.isArray(doc)` de `extractSections()`; `packages/core/src/__tests__/parsers.test.ts`, prueba de array raíz; `skills/understand/extract-structure-result.mjs`, serialización de `sections`.
 
 
-### 69. El parser Terraform cuenta llaves dentro de cadenas HCL al delimitar bloques [PENDIENTE]
+
+**Revalidación en la rama documental:** YAML usa los offsets de `parseDocument()` para derivar el rango de cada elemento de una secuencia raíz; el fallback identifica inicios de elementos cuando un nodo no expone rango. Se añadió una regresión con entradas multilínea; ejecución pendiente.
+### 69. El parser Terraform cuenta llaves dentro de cadenas HCL al delimitar bloques [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `7b04ecb3f024ab6e4e39f1a30962f815d47e2f9e`.
 
@@ -1857,7 +1861,9 @@ El rango calculado se consume en producción: `registerAllParsers()` registra `T
 **Referencias de implementación:** `packages/core/src/plugins/parsers/terraform-parser.ts`, `findClosingBrace()` y sus cinco familias de bloques; `packages/core/src/__tests__/parsers.test.ts`, pruebas `TerraformParser`; `packages/core/src/plugins/parsers/index.ts`, `registerAllParsers()`; `skills/understand/extract-structure-result.mjs`, serialización de `resources` y `definitions`.
 
 
-### 70. El parser Protobuf cuenta llaves dentro de comentarios y cadenas al delimitar definiciones [PENDIENTE]
+
+**Revalidación en la rama documental:** Terraform delega el cierre de bloques a un scanner que ignora strings, comentarios de línea/bloque y contenido heredoc, incluyendo `<<-`. Se añadió una regresión con un recurso anidado y un segundo recurso posterior; ejecución pendiente.
+### 70. El parser Protobuf cuenta llaves dentro de comentarios y cadenas al delimitar definiciones [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `8a289237e1056d53f76fc6f01a8c63e6c6cb856d`.
 
@@ -1879,6 +1885,8 @@ El parser está registrado por `registerAllParsers()` y se ejecuta desde `skills
 
 
 
+
+**Revalidación en la rama documental:** Protobuf usa el mismo scanner con comentarios `//`, `/* */` y literales entre comillas, tanto para mensajes, enums como servicios. Se añadió una regresión que verifica campos y rangos del mensaje siguiente; ejecución pendiente.
 ### 71. El parser Shell cuenta llaves dentro de comentarios, cadenas y heredocs [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c08bd309c282a20b447c9faffd0b1b4e365cfb00`.
@@ -12349,3 +12357,16 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/utils/stage2-layout.ts` y `store.ts` | Error terminal no se reprograma; colapsar/expandir limpia el error para reintentar | #59 | Pruebas de helper y transición de store añadidas; ejecución pendiente |
 
 **Resultado:** #59 y #60 quedan implementados con recuperación terminal y fallback determinista. Ambos se registran en UA-IMP-005 §6.69 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron Vitest ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+#### A.120. Revalidación de rangos y delimitadores léxicos de parsers (#67–#70)
+
+**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida:** `d221458ef945a26be2dcf944199eb8145e45acb9`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/core/src/plugins/parsers/graphql-parser.ts` | Union/scalar no procesados como bloques; llaves balanceadas para tipos y endpoints | #67 | Regresión añadida; ejecución pendiente |
+| `packages/core/src/plugins/parsers/yaml-parser.ts` | Rangos individuales obtenidos de nodos AST de secuencia raíz | #68 | Regresión añadida; ejecución pendiente |
+| `packages/core/src/plugins/parsers/terraform-parser.ts` | Scanner HCL ignora comentarios, strings y heredocs | #69 | Regresión añadida; ejecución pendiente |
+| `packages/core/src/plugins/parsers/protobuf-parser.ts` | Scanner ignora comentarios y strings para mensajes, enums y servicios | #70 | Regresión añadida; ejecución pendiente |
+| `packages/core/src/plugins/parsers/brace-scanner.ts` | Scanner léxico compartido parametrizado por lenguaje | #69, #70 y #67 | Pruebas unitarias añadidas; ejecución pendiente |
+
+**Resultado:** #67–#70 quedan implementados y registrados en UA-IMP-005 §6.70 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron pruebas Core ni Markdownlint en este entorno; CI y QA permanecen pendientes.

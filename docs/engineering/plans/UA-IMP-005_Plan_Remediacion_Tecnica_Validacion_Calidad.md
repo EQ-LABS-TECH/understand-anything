@@ -1639,3 +1639,22 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 | Revisión QA | Pendiente |
 
 La caché de error es terminal para el ciclo actual: no genera reintentos automáticos ni bloquea el ajuste del viewport. El usuario puede solicitar un nuevo cálculo colapsando y expandiendo el contenedor; el cambio de vista o de filtros también limpia las cachés existentes.
+
+### 6.70. Integridad léxica y rangos de origen en parsers GraphQL, YAML, Terraform y Protobuf (#67–#70)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-067-070 |
+| Hallazgos de origen | #67 — union/scalar GraphQL heredaban campos y rangos de bloques posteriores; #68 — cada elemento YAML de raíz array recibía el rango de todo el documento; #69 — Terraform contaba llaves dentro de strings, comentarios y heredocs; #70 — Protobuf contaba llaves dentro de strings y comentarios. |
+| Prioridad original | #67: P3; #68: P3; #69: P2; #70: P2. |
+| Componente | Parsers `graphql-parser.ts`, `yaml-parser.ts`, `terraform-parser.ts`, `protobuf-parser.ts` y nuevo scanner léxico compartido `brace-scanner.ts`. |
+| Causa raíz | Los parsers calculaban límites con búsquedas de `}` o contadores de llaves sin estado léxico; YAML descartaba los offsets de los nodos AST al convertir el documento a objetos JavaScript. |
+| Solución implementada | GraphQL extrae campos solo de definiciones con bloque y calcula límites con cierre balanceado; YAML usa `parseDocument()` y los rangos de cada nodo de secuencia; Terraform y Protobuf usan un scanner compartido que ignora strings/comentarios y, en HCL, heredocs. |
+| Criterios de aceptación | Union/scalar no absorben campos ni líneas de otras definiciones; cada elemento de array YAML conserva su propio rango; llaves en literales, comentarios o heredocs no cierran bloques; bloques posteriores conservan rangos correctos. |
+| Pruebas | Regresiones de GraphQL union/scalar, YAML array multilínea, Terraform string/comment/heredoc, Protobuf string/comments y scanner compartido para los modos léxicos. Ejecución pendiente. |
+| Evidencia | Código y regresiones incorporados en esta actualización de la rama; no se ejecutaron Vitest ni Markdownlint en este entorno. |
+| Estado por hallazgo | #67: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #68: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #69: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #70: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pendientes pruebas Core, `pnpm lint:md`, CI y QA independiente. |
+| Revisión QA | Pendiente |
+
+El scanner recibe opciones léxicas por lenguaje para no confundir delimitadores de bloques con contenido textual; YAML conserva los offsets de origen del AST en vez de reconstruir rangos desde nombres.

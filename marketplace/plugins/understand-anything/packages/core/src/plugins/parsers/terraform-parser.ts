@@ -1,4 +1,5 @@
 import type { AnalyzerPlugin, StructuralAnalysis, ResourceInfo, DefinitionInfo } from "../../types.js";
+import { findMatchingBrace } from "./brace-scanner.js";
 
 /**
  * Parses Terraform (.tf) files to extract resource, data, module, variable, and output blocks.
@@ -31,7 +32,7 @@ export class TerraformParser implements AnalyzerPlugin {
     while ((match = resourceRegex.exec(content)) !== null) {
       const startLine = content.slice(0, match.index).split("\n").length;
       const afterMatch = content.slice(match.index);
-      const closeBrace = this.findClosingBrace(afterMatch);
+      const closeBrace = this.findClosingBrace(afterMatch, match[0].length - 1);
       const endLine = content.slice(0, match.index + closeBrace + 1).split("\n").length;
 
       resources.push({
@@ -46,7 +47,7 @@ export class TerraformParser implements AnalyzerPlugin {
     while ((match = dataRegex.exec(content)) !== null) {
       const startLine = content.slice(0, match.index).split("\n").length;
       const afterMatch = content.slice(match.index);
-      const closeBrace = this.findClosingBrace(afterMatch);
+      const closeBrace = this.findClosingBrace(afterMatch, match[0].length - 1);
       const endLine = content.slice(0, match.index + closeBrace + 1).split("\n").length;
 
       resources.push({
@@ -61,7 +62,7 @@ export class TerraformParser implements AnalyzerPlugin {
     while ((match = moduleRegex.exec(content)) !== null) {
       const startLine = content.slice(0, match.index).split("\n").length;
       const afterMatch = content.slice(match.index);
-      const closeBrace = this.findClosingBrace(afterMatch);
+      const closeBrace = this.findClosingBrace(afterMatch, match[0].length - 1);
       const endLine = content.slice(0, match.index + closeBrace + 1).split("\n").length;
 
       resources.push({
@@ -83,7 +84,7 @@ export class TerraformParser implements AnalyzerPlugin {
     while ((match = varRegex.exec(content)) !== null) {
       const startLine = content.slice(0, match.index).split("\n").length;
       const afterMatch = content.slice(match.index);
-      const closeBrace = this.findClosingBrace(afterMatch);
+      const closeBrace = this.findClosingBrace(afterMatch, match[0].length - 1);
       const endLine = content.slice(0, match.index + closeBrace + 1).split("\n").length;
 
       definitions.push({
@@ -99,7 +100,7 @@ export class TerraformParser implements AnalyzerPlugin {
     while ((match = outputRegex.exec(content)) !== null) {
       const startLine = content.slice(0, match.index).split("\n").length;
       const afterMatch = content.slice(match.index);
-      const closeBrace = this.findClosingBrace(afterMatch);
+      const closeBrace = this.findClosingBrace(afterMatch, match[0].length - 1);
       const endLine = content.slice(0, match.index + closeBrace + 1).split("\n").length;
 
       definitions.push({
@@ -113,18 +114,16 @@ export class TerraformParser implements AnalyzerPlugin {
     return definitions;
   }
 
-  private findClosingBrace(content: string): number {
-    let depth = 0;
-    for (let i = 0; i < content.length; i++) {
-      if (content[i] === "{") depth++;
-      if (content[i] === "}") {
-        depth--;
-        if (depth === 0) return i;
-      }
+  private findClosingBrace(content: string, openBraceIndex: number): number {
+    const closeBrace = findMatchingBrace(content, openBraceIndex, {
+      lineCommentMarkers: ["#", "//"],
+      blockComments: true,
+      heredoc: true,
+    });
+    if (closeBrace === -1) {
+      console.warn("[terraform-parser] Unbalanced braces detected, results may be incomplete");
+      return content.length;
     }
-    if (depth !== 0) {
-      console.warn(`[terraform-parser] Unbalanced braces detected (depth=${depth}), results may be incomplete`);
-    }
-    return content.length;
+    return closeBrace;
   }
 }

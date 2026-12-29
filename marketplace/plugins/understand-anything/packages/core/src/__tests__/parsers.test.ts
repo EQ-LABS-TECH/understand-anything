@@ -123,6 +123,23 @@ describe("YAMLConfigParser", () => {
     const result = parser.analyzeFile("list.yaml", content);
     expect(result.sections!.map((s) => s.name)).toEqual(["alpha", "beta"]);
   });
+
+  it("preserves the individual source range of each multiline array entry", () => {
+    const content = [
+      "- name: alpha",
+      "  properties:",
+      "    first: true",
+      "    second: false",
+      "- name: beta",
+      "  properties:",
+      "    third: true",
+    ].join("\n");
+    const result = parser.analyzeFile("list.yaml", content);
+    expect(result.sections!.map((section) => section.lineRange)).toEqual([
+      [1, 4],
+      [5, 7],
+    ]);
+  });
 });
 
 describe("JSONConfigParser", () => {
@@ -417,6 +434,25 @@ describe("ProtobufParser", () => {
     expect(result.definitions![0].fields).toContain("emails");
   });
 
+  it("ignores braces in strings and comments when computing message ranges", () => {
+    const content = [
+      "message User {",
+      '  string title = 1 [default = "brace } in option"];',
+      "  // } in a line comment",
+      "  /* } in a block comment */",
+      "  string name = 2;",
+      "}",
+      "message Next {",
+      "  string id = 1;",
+      "}",
+    ].join("\n");
+    const result = parser.analyzeFile("user.proto", content);
+    const user = result.definitions!.find((definition) => definition.name === "User");
+    const next = result.definitions!.find((definition) => definition.name === "Next");
+    expect(user).toMatchObject({ lineRange: [1, 6], fields: ["title", "name"] });
+    expect(next).toMatchObject({ lineRange: [7, 9] });
+  });
+
   it("extracts enum definitions", () => {
     const content = "enum Status {\n  UNKNOWN = 0;\n  ACTIVE = 1;\n  INACTIVE = 2;\n}";
     const result = parser.analyzeFile("status.proto", content);
@@ -454,6 +490,29 @@ resource "aws_iam_role" "lambda" {
     expect(result.resources!).toHaveLength(2);
     expect(result.resources![0]).toMatchObject({ name: "aws_s3_bucket.main", kind: "aws_s3_bucket" });
     expect(result.resources![1]).toMatchObject({ name: "aws_iam_role.lambda", kind: "aws_iam_role" });
+  });
+
+  it("ignores braces in strings, comments, and heredocs when computing block ranges", () => {
+    const content = [
+      'resource "aws_s3_bucket" "main" {',
+      '  description = "literal } must not close the block"',
+      "  # } in a line comment",
+      '  provisioner "local-exec" {',
+      "    command = <<-EOT",
+      'echo "}"',
+      "# } inside heredoc",
+      "EOT",
+      "  }",
+      "}",
+      'resource "aws_s3_bucket" "next" {',
+      '  bucket = "next"',
+      "}",
+    ].join("\n");
+    const result = parser.analyzeFile("main.tf", content);
+    expect(result.resources!.map((resource) => resource.lineRange)).toEqual([
+      [1, 10],
+      [11, 13],
+    ]);
   });
 
   it("extracts data blocks", () => {
@@ -549,6 +608,24 @@ describe("GraphQLParser edge cases", () => {
     expect(inputDef).toBeDefined();
     expect(inputDef!.kind).toBe("input");
     expect(inputDef!.fields).toContain("name");
+  });
+  });
+
+  it("does not assign block fields or ranges to union and scalar definitions", () => {
+    const content = [
+      "union SearchResult = User | Post",
+      "scalar Date",
+      "type User {",
+      "  id: ID!",
+      "}",
+    ].join("\n");
+    const result = parser.analyzeFile("schema.graphql", content);
+    const union = result.definitions!.find((definition) => definition.name === "SearchResult");
+    const scalar = result.definitions!.find((definition) => definition.name === "Date");
+    const user = result.definitions!.find((definition) => definition.name === "User");
+    expect(union).toMatchObject({ kind: "union", fields: [], lineRange: [1, 1] });
+    expect(scalar).toMatchObject({ kind: "scalar", fields: [], lineRange: [2, 2] });
+    expect(user).toMatchObject({ kind: "type", fields: ["id"], lineRange: [3, 5] });
   });
 });
 

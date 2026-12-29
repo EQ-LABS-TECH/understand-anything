@@ -1,4 +1,5 @@
 import type { AnalyzerPlugin, StructuralAnalysis, DefinitionInfo, EndpointInfo } from "../../types.js";
+import { findMatchingBrace } from "./brace-scanner.js";
 
 /**
  * Parses Protocol Buffer (.proto) files to extract message, enum, and service definitions.
@@ -32,7 +33,7 @@ export class ProtobufParser implements AnalyzerPlugin {
       const startLine = content.slice(0, match.index).split("\n").length;
       const fields = this.extractMessageFields(content, match.index);
       const afterMatch = content.slice(match.index);
-      const closeBrace = this.findClosingBrace(afterMatch);
+      const closeBrace = this.findClosingBrace(afterMatch, match[0].length - 1);
       const endLine = content.slice(0, match.index + closeBrace + 1).split("\n").length;
 
       definitions.push({
@@ -49,7 +50,7 @@ export class ProtobufParser implements AnalyzerPlugin {
       const startLine = content.slice(0, match.index).split("\n").length;
       const fields = this.extractEnumValues(content, match.index);
       const afterMatch = content.slice(match.index);
-      const closeBrace = this.findClosingBrace(afterMatch);
+      const closeBrace = this.findClosingBrace(afterMatch, match[0].length - 1);
       const endLine = content.slice(0, match.index + closeBrace + 1).split("\n").length;
 
       definitions.push({
@@ -71,7 +72,7 @@ export class ProtobufParser implements AnalyzerPlugin {
       const serviceName = match[1];
       const startIdx = match.index + match[0].length;
       const afterService = content.slice(match.index);
-      const closeBrace = this.findClosingBrace(afterService);
+      const closeBrace = this.findClosingBrace(afterService, match[0].length - 1);
       const body = afterService.slice(match[0].length, closeBrace);
 
       const rpcRegex = /rpc\s+(\w+)\s*\(/g;
@@ -94,7 +95,7 @@ export class ProtobufParser implements AnalyzerPlugin {
     const openBrace = afterMsg.indexOf("{");
     if (openBrace === -1) return fields;
 
-    const closeBrace = this.findClosingBrace(afterMsg);
+    const closeBrace = this.findClosingBrace(afterMsg, openBrace);
     const body = afterMsg.slice(openBrace + 1, closeBrace);
 
     const fieldRegex = /^\s*(?:repeated\s+|optional\s+|required\s+|map<[^>]+>\s+)?\w+\s+(\w+)\s*=/gm;
@@ -112,7 +113,7 @@ export class ProtobufParser implements AnalyzerPlugin {
     const openBrace = afterEnum.indexOf("{");
     if (openBrace === -1) return values;
 
-    const closeBrace = this.findClosingBrace(afterEnum);
+    const closeBrace = this.findClosingBrace(afterEnum, openBrace);
     const body = afterEnum.slice(openBrace + 1, closeBrace);
 
     const valueRegex = /^\s*(\w+)\s*=/gm;
@@ -124,18 +125,15 @@ export class ProtobufParser implements AnalyzerPlugin {
     return values;
   }
 
-  private findClosingBrace(content: string): number {
-    let depth = 0;
-    for (let i = 0; i < content.length; i++) {
-      if (content[i] === "{") depth++;
-      if (content[i] === "}") {
-        depth--;
-        if (depth === 0) return i;
-      }
+  private findClosingBrace(content: string, openBraceIndex: number): number {
+    const closeBrace = findMatchingBrace(content, openBraceIndex, {
+      lineCommentMarkers: ["//"],
+      blockComments: true,
+    });
+    if (closeBrace === -1) {
+      console.warn("[protobuf-parser] Unbalanced braces detected, results may be incomplete");
+      return content.length;
     }
-    if (depth !== 0) {
-      console.warn(`[protobuf-parser] Unbalanced braces detected (depth=${depth}), results may be incomplete`);
-    }
-    return content.length;
+    return closeBrace;
   }
 }

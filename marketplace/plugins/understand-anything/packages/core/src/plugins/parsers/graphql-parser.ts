@@ -1,4 +1,5 @@
 import type { AnalyzerPlugin, StructuralAnalysis, DefinitionInfo, EndpointInfo } from "../../types.js";
+import { findMatchingBrace } from "./brace-scanner.js";
 
 /**
  * Parses GraphQL schema files to extract type, input, enum, interface, union, and scalar definitions.
@@ -24,34 +25,38 @@ export class GraphQLParser implements AnalyzerPlugin {
 
   private extractDefinitions(content: string): DefinitionInfo[] {
     const definitions: DefinitionInfo[] = [];
-
-    // Match type, input, enum, interface, union, scalar definitions
     const typeRegex = /^(type|input|enum|interface|union|scalar)\s+(\w+)/gm;
-    let match;
-    while ((match = typeRegex.exec(content)) !== null) {
-      const kind = match[1];
-      const name = match[2];
+    const matches = [...content.matchAll(typeRegex)];
+    const blockKinds = new Set(["type", "input", "enum", "interface"]);
+    for (let index = 0; index < matches.length; index++) {
+      const match = matches[index]!;
+      const kind = match[1] ?? "";
+      const name = match[2] ?? "";
+      const matchIndex = match.index ?? 0;
       if (name === "Query" || name === "Mutation" || name === "Subscription") continue;
-      const startLine = content.slice(0, match.index).split("\n").length;
-
-      // Extract fields (for type/input/interface/enum)
-      const fields = this.extractFields(content, match.index);
-
-      // Find closing brace
-      const afterMatch = content.slice(match.index);
-      const closeBrace = afterMatch.indexOf("}");
-      const endLine = closeBrace !== -1
-        ? content.slice(0, match.index + closeBrace + 1).split("\n").length
-        : startLine;
-
-      definitions.push({
-        name,
-        kind,
-        lineRange: [startLine, endLine],
-        fields,
-      });
+      const startLine = content.slice(0, matchIndex).split("\n").length;
+      let fields: string[] = [];
+      let endLine = startLine;
+      if (blockKinds.has(kind)) {
+        const openBrace = content.indexOf("{", matchIndex + match[0].length);
+        if (openBrace !== -1) {
+          const closeBrace = findMatchingBrace(content, openBrace, {
+            lineCommentMarkers: ["#"],
+            tripleQuotedStrings: true,
+          });
+          if (closeBrace !== -1) {
+            fields = this.extractFields(content.slice(openBrace + 1, closeBrace));
+            endLine = content.slice(0, closeBrace + 1).split("\n").length;
+          }
+        }
+      } else if (kind === "union") {
+        const nextDefinition = matches[index + 1];
+        endLine = nextDefinition?.index !== undefined
+          ? Math.max(startLine, content.slice(0, nextDefinition.index).split("\n").length - 1)
+          : content.split("\n").length;
+      }
+      definitions.push({ name, kind, lineRange: [startLine, endLine], fields });
     }
-
     return definitions;
   }
 
@@ -65,16 +70,14 @@ export class GraphQLParser implements AnalyzerPlugin {
       const method = match[2]; // Query, Mutation, Subscription
       const startIdx = match.index + match[0].length;
 
-      // Find closing brace
-      let depth = 1;
-      let i = startIdx;
-      while (i < content.length && depth > 0) {
-        if (content[i] === "{") depth++;
-        if (content[i] === "}") depth--;
-        i++;
-      }
-
-      const blockContent = content.slice(startIdx, i - 1);
+      const openBraceIndex = match.index + match[0].length - 1;
+      const closeBraceIndex = findMatchingBrace(content, openBraceIndex, {
+        lineCommentMarkers: ["#"],
+        tripleQuotedStrings: true,
+      });
+      const blockContent = closeBraceIndex === -1
+        ? content.slice(startIdx)
+        : content.slice(startIdx, closeBraceIndex);
       const blockLines = blockContent.split("\n");
       const blockStartLine = content.slice(0, startIdx).split("\n").length;
 
@@ -94,29 +97,14 @@ export class GraphQLParser implements AnalyzerPlugin {
     return endpoints;
   }
 
-  private extractFields(content: string, startIdx: number): string[] {
+  private extractFields(body: string): string[] {
     const fields: string[] = [];
-    const afterType = content.slice(startIdx);
-    const openBrace = afterType.indexOf("{");
-    if (openBrace === -1) return fields;
-
-    let depth = 1;
-    let i = openBrace + 1;
-    while (i < afterType.length && depth > 0) {
-      if (afterType[i] === "{") depth++;
-      if (afterType[i] === "}") depth--;
-      i++;
+    for (const line of body.split("\n")) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const fieldMatch = trimmed.match(/^([_A-Za-z][_0-9A-Za-z]*)(?=\s*(?:\(|:|=|$))/);
+      if (fieldMatch) fields.push(fieldMatch[1]);
     }
-
-    const body = afterType.slice(openBrace + 1, i - 1);
-    const lines = body.split("\n");
-    for (const line of lines) {
-      const fieldMatch = line.trim().match(/^(\w+)/);
-      if (fieldMatch) {
-        fields.push(fieldMatch[1]);
-      }
-    }
-
     return fields;
   }
 }
