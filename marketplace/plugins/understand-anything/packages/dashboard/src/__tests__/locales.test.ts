@@ -35,9 +35,11 @@ describe("resolveLocaleKey", () => {
 });
 
 describe("locales", () => {
-  it("exposes a Vietnamese locale with the English key shape", () => {
-    expect(keyShape(locales.vi)).toEqual(keyShape(locales.en));
-    expect(locales.vi.onboarding.steps).toHaveLength(locales.en.onboarding.steps.length);
+  it("keeps every locale catalog in sync with the English key shape", () => {
+    for (const [localeKey, locale] of Object.entries(locales)) {
+      expect(keyShape(locale), localeKey).toEqual(keyShape(locales.en));
+      expect(locale.onboarding.steps, localeKey).toHaveLength(locales.en.onboarding.steps.length);
+    }
   });
 
   it("lists every locale in the record", () => {

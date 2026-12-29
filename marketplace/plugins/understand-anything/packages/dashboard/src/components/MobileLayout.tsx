@@ -103,7 +103,7 @@ export default function MobileLayout({
           type="button"
           onClick={() => setDrawerOpen(true)}
           className="w-9 h-9 flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-elevated transition-colors -ml-1"
-          aria-label="Open menu"
+          aria-label={t.ariaLabels.openMenu}
           data-dialog-return-focus
         >
           <svg
@@ -124,14 +124,14 @@ export default function MobileLayout({
         {showGraphSourceControl && (
           <div className="flex items-center gap-1 shrink-0">
             <select
-              aria-label="Graph source"
+              aria-label={t.ariaLabels.graphSource}
               value={graphSource}
               onChange={(event) => onGraphSourceChange(event.target.value as GraphSource)}
               className="max-w-[88px] rounded-md border border-border-medium bg-elevated px-1.5 py-1 text-[11px] text-text-secondary"
-              title="Switch between the local graph and the published demo graph"
+              title={t.ariaLabels.graphSourceHelp}
             >
-              <option value="local">Local</option>
-              <option value="remote">Published</option>
+              <option value="local">{t.ariaLabels.localGraph}</option>
+              <option value="remote">{t.ariaLabels.publishedGraph}</option>
             </select>
             {graph?.project.gitCommitHash && (
               <span className="text-[9px] text-text-muted" title={graph.project.gitCommitHash}>
@@ -149,7 +149,7 @@ export default function MobileLayout({
               ? "text-accent bg-accent/15"
               : "text-text-secondary hover:text-text-primary hover:bg-elevated"
           }`}
-          aria-label={searchOpen ? "Hide search" : "Show search"}
+          aria-label={searchOpen ? t.ariaLabels.hideSearch : t.ariaLabels.showSearch}
           aria-pressed={searchOpen}
         >
           <svg

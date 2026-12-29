@@ -4,12 +4,7 @@ import { useI18n } from "../contexts/I18nContext";
 
 type DiffScope = "changed" | "affected";
 
-const NODE_GROUPS = [
-  { type: "file", label: "Files" },
-  { type: "class", label: "Classes" },
-  { type: "function", label: "Functions" },
-  { type: "other", label: "Other nodes" },
-] as const;
+const NODE_GROUP_TYPES = ["file", "class", "function", "other"] as const;
 
 export default function DiffToggle() {
   const diffMode = useDashboardStore((s) => s.diffMode);
@@ -20,6 +15,12 @@ export default function DiffToggle() {
   const navigateToNode = useDashboardStore((s) => s.navigateToNode);
   const [activeScope, setActiveScope] = useState<DiffScope | null>(null);
   const { t } = useI18n();
+  const groupLabels = {
+    file: t.diffToggle.files,
+    class: t.diffToggle.classes,
+    function: t.diffToggle.functions,
+    other: t.diffToggle.otherNodes,
+  };
 
   const hasDiff = changedNodeIds.size > 0;
   const activeNodeIds = activeScope === "changed"
@@ -108,7 +109,7 @@ export default function DiffToggle() {
       {activeScope && diffMode && (
         <div
           role="region"
-          aria-label={activeScope === "changed" ? "Changed nodes" : "Affected nodes"}
+          aria-label={activeScope === "changed" ? t.diffToggle.changedNodes : t.diffToggle.affectedNodes}
           className="absolute left-0 top-full z-50 mt-2 w-[min(24rem,80vw)] max-h-[min(65vh,32rem)] overflow-y-auto rounded-lg border border-border-subtle bg-surface shadow-xl"
         >
           <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border-subtle bg-surface px-3 py-2">
@@ -117,30 +118,30 @@ export default function DiffToggle() {
                 {activeScope === "changed" ? t.diffToggle.changed : t.diffToggle.affected}
               </div>
               <div className="text-[10px] text-text-muted">
-                {listedNodes.length} nodes in the current graph
+                {t.diffToggle.nodesInCurrentGraph.replace("{count}", String(listedNodes.length))}
               </div>
             </div>
             <button
               type="button"
               onClick={() => setActiveScope(null)}
-              aria-label="Close diff results"
+              aria-label={t.diffToggle.closeResults}
               className="rounded px-2 py-1 text-xs text-text-muted hover:bg-elevated hover:text-text-primary"
             >
               ×
             </button>
           </div>
 
-          {NODE_GROUPS.map((group) => {
+          {NODE_GROUP_TYPES.map((groupType) => {
             const nodes = listedNodes.filter((node) =>
-              group.type === "other"
-                ? !NODE_GROUPS.some((known) => known.type !== "other" && known.type === node.type)
-                : node.type === group.type,
+              groupType === "other"
+                ? !NODE_GROUP_TYPES.some((known) => known !== "other" && known === node.type)
+                : node.type === groupType,
             );
             if (nodes.length === 0) return null;
             return (
-              <section key={group.type} className="border-b border-border-subtle last:border-b-0">
+              <section key={groupType} className="border-b border-border-subtle last:border-b-0">
                 <h3 className="sticky top-[3.25rem] bg-elevated/95 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
-                  {group.label} · {nodes.length}
+                  {groupLabels[groupType]} · {nodes.length}
                 </h3>
                 <ul className="p-1">
                   {nodes.map((node) => (
@@ -168,7 +169,7 @@ export default function DiffToggle() {
 
           {listedNodes.length === 0 && (
             <p className="px-3 py-4 text-xs text-text-muted">
-              No matching nodes from this diff are present in the current graph.
+              {t.diffToggle.noMatchingNodes}
             </p>
           )}
         </div>

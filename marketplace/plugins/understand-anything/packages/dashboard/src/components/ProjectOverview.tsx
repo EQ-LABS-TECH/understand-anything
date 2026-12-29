@@ -79,15 +79,15 @@ export default function ProjectOverview({ accessToken }: { accessToken: string }
         </div>
         <div className="bg-elevated rounded-lg p-3 border border-border-subtle">
           <div className="text-2xl font-mono font-medium text-node-file">{typeCounts.file ?? 0}</div>
-          <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">Files</div>
+          <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">{t.projectOverview.files}</div>
         </div>
         <div className="bg-elevated rounded-lg p-3 border border-border-subtle">
           <div className="text-2xl font-mono font-medium text-node-class">{typeCounts.class ?? 0}</div>
-          <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">Classes</div>
+          <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">{t.projectOverview.classes}</div>
         </div>
         <div className="bg-elevated rounded-lg p-3 border border-border-subtle">
           <div className="text-2xl font-mono font-medium text-node-function">{typeCounts.function ?? 0}</div>
-          <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">Functions</div>
+          <div className="text-[11px] text-text-muted uppercase tracking-wider mt-1">{t.projectOverview.functions}</div>
         </div>
       </div>
 

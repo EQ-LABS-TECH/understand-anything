@@ -19,9 +19,10 @@ describe("diff explorer controls", () => {
   });
 
   it("lists matching graph nodes grouped by Files, Classes, and Functions", () => {
-    expect(diffToggleSource).toContain('{ type: "file", label: "Files" }');
-    expect(diffToggleSource).toContain('{ type: "class", label: "Classes" }');
-    expect(diffToggleSource).toContain('{ type: "function", label: "Functions" }');
+    expect(diffToggleSource).toContain("file: t.diffToggle.files");
+    expect(diffToggleSource).toContain("class: t.diffToggle.classes");
+    expect(diffToggleSource).toContain("function: t.diffToggle.functions");
+    expect(diffToggleSource).toContain("other: t.diffToggle.otherNodes");
     expect(diffToggleSource).toContain("activeNodeIds.has(node.id)");
   });
 

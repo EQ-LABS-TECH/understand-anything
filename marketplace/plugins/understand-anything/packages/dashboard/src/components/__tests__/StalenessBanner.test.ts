@@ -4,6 +4,7 @@ import type {
   GraphFreshnessResult,
 } from "../../freshness";
 import { buildFreshnessBanner } from "../StalenessBanner";
+import { locales } from "../../locales";
 
 const fresh: GraphFreshnessResult = {
   status: "fresh",
@@ -26,6 +27,26 @@ describe("buildFreshnessBanner", () => {
   it("returns no banner for fresh or missing freshness data", () => {
     expect(buildFreshnessBanner(null)).toBeNull();
     expect(buildFreshnessBanner(report(fresh))).toBeNull();
+  });
+
+  it("uses the selected locale for titles, summaries, and refresh actions", () => {
+    const banner = buildFreshnessBanner(
+      report({
+        status: "stale",
+        relation: "behind",
+        graphCommitHash: "a".repeat(40),
+        headCommitHash: "b".repeat(40),
+        changedFileCount: 1,
+        changedFiles: ["src/auth.ts"],
+        commitsBehind: 1,
+        commitsAhead: 0,
+      }),
+      locales.zh.stalenessBanner,
+    );
+
+    expect(banner?.title).toContain("知识图谱");
+    expect(banner?.summary).toContain("HEAD");
+    expect(banner?.action).toContain("/understand");
   });
 
   it("uses singular grammar for a graph one project commit behind", () => {

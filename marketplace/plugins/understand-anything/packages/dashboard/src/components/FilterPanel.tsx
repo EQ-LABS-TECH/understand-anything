@@ -117,7 +117,7 @@ export default function FilterPanel() {
             ? "bg-gold/20 text-gold hover:bg-gold/30"
             : "bg-elevated text-text-secondary hover:text-text-primary"
         }`}
-        title="Filter graph (F)"
+        title={t.filterPanel.title}
       >
         <svg
           className="w-4 h-4"
@@ -141,10 +141,10 @@ export default function FilterPanel() {
             {/* Architectural Categories */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Architectural categories</h3>
+                <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t.filterPanel.architectureCategories}</h3>
                 <div className="flex items-center gap-2 text-[11px]">
-                  {filters.architectureCategories.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearArchitectureCategories} className="text-text-secondary hover:text-gold">Clear</button>}
-                  <button onClick={selectAllArchitectureCategories} className="text-text-secondary hover:text-gold">Select all</button>
+                  {filters.architectureCategories.size === 0 ? <span className="text-gold">{t.filterPanel.any}</span> : <button onClick={clearArchitectureCategories} className="text-text-secondary hover:text-gold">{t.filterPanel.clear}</button>}
+                  <button onClick={selectAllArchitectureCategories} className="text-text-secondary hover:text-gold">{t.filterPanel.selectAll}</button>
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -166,7 +166,7 @@ export default function FilterPanel() {
                     onChange={() => toggleArchitectureCategory("unknown")}
                     className="w-3.5 h-3.5 rounded border-border-subtle bg-elevated checked:bg-gold checked:border-gold focus:ring-0 focus:ring-offset-0 cursor-pointer"
                   />
-                  <span className="text-sm text-text-secondary">Unclassified</span>
+                  <span className="text-sm text-text-secondary">{t.filterPanel.unclassified}</span>
                 </label>
               </div>
             </div>
@@ -174,10 +174,10 @@ export default function FilterPanel() {
             {/* Test Context */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Test context</h3>
+                <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t.filterPanel.testContext}</h3>
                 <div className="flex items-center gap-2 text-[11px]">
-                  {filters.testContexts.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearTestContexts} className="text-text-secondary hover:text-gold">Clear</button>}
-                  <button onClick={selectAllTestContexts} className="text-text-secondary hover:text-gold">Select all</button>
+                  {filters.testContexts.size === 0 ? <span className="text-gold">{t.filterPanel.any}</span> : <button onClick={clearTestContexts} className="text-text-secondary hover:text-gold">{t.filterPanel.clear}</button>}
+                  <button onClick={selectAllTestContexts} className="text-text-secondary hover:text-gold">{t.filterPanel.selectAll}</button>
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -200,8 +200,8 @@ export default function FilterPanel() {
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t.filterPanel.nodeTypes}</h3>
                 <div className="flex items-center gap-2 text-[11px]">
-                  {filters.nodeTypes.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearNodeTypes} className="text-text-secondary hover:text-gold">Clear</button>}
-                  <button onClick={selectAllNodeTypes} className="text-text-secondary hover:text-gold">Select all</button>
+                  {filters.nodeTypes.size === 0 ? <span className="text-gold">{t.filterPanel.any}</span> : <button onClick={clearNodeTypes} className="text-text-secondary hover:text-gold">{t.filterPanel.clear}</button>}
+                  <button onClick={selectAllNodeTypes} className="text-text-secondary hover:text-gold">{t.filterPanel.selectAll}</button>
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -227,8 +227,8 @@ export default function FilterPanel() {
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t.filterPanel.complexity}</h3>
                 <div className="flex items-center gap-2 text-[11px]">
-                  {filters.complexities.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearComplexities} className="text-text-secondary hover:text-gold">Clear</button>}
-                  <button onClick={selectAllComplexities} className="text-text-secondary hover:text-gold">Select all</button>
+                  {filters.complexities.size === 0 ? <span className="text-gold">{t.filterPanel.any}</span> : <button onClick={clearComplexities} className="text-text-secondary hover:text-gold">{t.filterPanel.clear}</button>}
+                  <button onClick={selectAllComplexities} className="text-text-secondary hover:text-gold">{t.filterPanel.selectAll}</button>
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -255,8 +255,8 @@ export default function FilterPanel() {
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t.filterPanel.layers}</h3>
                   <div className="flex items-center gap-2 text-[11px]">
-                    {filters.layerIds.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearLayers} className="text-text-secondary hover:text-gold">Clear</button>}
-                    <button onClick={selectAllLayers} className="text-text-secondary hover:text-gold">Select all</button>
+                    {filters.layerIds.size === 0 ? <span className="text-gold">{t.filterPanel.any}</span> : <button onClick={clearLayers} className="text-text-secondary hover:text-gold">{t.filterPanel.clear}</button>}
+                    <button onClick={selectAllLayers} className="text-text-secondary hover:text-gold">{t.filterPanel.selectAll}</button>
                   </div>
                 </div>
                 <div className="space-y-1.5">
@@ -284,8 +284,8 @@ export default function FilterPanel() {
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t.filterPanel.edgeCategories}</h3>
                 <div className="flex items-center gap-2 text-[11px]">
-                  {filters.edgeCategories.size === 0 ? <span className="text-gold">Any</span> : <button onClick={clearEdgeCategories} className="text-text-secondary hover:text-gold">Clear</button>}
-                  <button onClick={selectAllEdgeCategories} className="text-text-secondary hover:text-gold">Select all</button>
+                  {filters.edgeCategories.size === 0 ? <span className="text-gold">{t.filterPanel.any}</span> : <button onClick={clearEdgeCategories} className="text-text-secondary hover:text-gold">{t.filterPanel.clear}</button>}
+                  <button onClick={selectAllEdgeCategories} className="text-text-secondary hover:text-gold">{t.filterPanel.selectAll}</button>
                 </div>
               </div>
               <div className="space-y-1.5">

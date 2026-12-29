@@ -32,6 +32,17 @@ function LayerClusterNode({
   const { t } = useI18n();
   const complexityColor =
     complexityColors[data.aggregateComplexity] ?? complexityColors.simple;
+  const complexityLabel =
+    data.aggregateComplexity === "complex"
+      ? t.projectOverview.complex
+      : data.aggregateComplexity === "moderate"
+        ? t.projectOverview.moderate
+        : t.projectOverview.simple;
+  const fileCountLabel = (
+    data.fileCount === 1
+      ? t.projectOverview.fileCountOne
+      : t.projectOverview.fileCountMany
+  ).replace("{count}", String(data.fileCount));
 
   return (
     <div
@@ -80,7 +91,7 @@ function LayerClusterNode({
               </span>
             )}
             <span className={`text-[10px] font-mono ${complexityColor}`}>
-              {data.aggregateComplexity}
+              {complexityLabel}
             </span>
           </div>
         </div>
@@ -98,7 +109,7 @@ function LayerClusterNode({
         {/* Footer */}
         <div className="flex items-center justify-between">
           <span className="text-[11px] text-text-muted">
-            {data.fileCount} {data.fileCount === 1 ? t.nodeLabels.node : t.nodeLabels.nodes}
+            {fileCountLabel}
           </span>
           <span className="text-[10px] text-text-muted opacity-0 group-hover:opacity-100 transition-opacity">
             {t.nodeLabels.clickToExplore} →

@@ -316,9 +316,9 @@ export default function NodeInfo() {
       <div className="h-full w-full overflow-auto p-5 animate-fade-slide-in">
         <div className="mb-3 flex items-center justify-between gap-2">
           <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded text-accent border border-accent/30 bg-accent/10">
-            Layer
+            {t.nodeInfo.layer}
           </span>
-          <span className="text-[10px] uppercase tracking-wider text-text-muted">Overview</span>
+          <span className="text-[10px] uppercase tracking-wider text-text-muted">{t.nodeInfo.overview}</span>
         </div>
 
         <h2 className="text-xl font-heading text-text-primary mb-2">{selectedLayer.name}</h2>
@@ -331,21 +331,21 @@ export default function NodeInfo() {
             <div className="grid grid-cols-3 gap-2 mb-5">
               <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
                 <div className="text-2xl font-semibold text-node-file tabular-nums">{contentCounts.files}</div>
-                <div className="text-[10px] uppercase tracking-wider text-text-muted">Files</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">{t.nodeInfo.files}</div>
               </div>
               <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
                 <div className="text-2xl font-semibold text-node-class tabular-nums">{contentCounts.classes}</div>
-                <div className="text-[10px] uppercase tracking-wider text-text-muted">Classes</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">{t.nodeInfo.classes}</div>
               </div>
               <div className="rounded-lg border border-border-subtle bg-elevated/60 p-3">
                 <div className="text-2xl font-semibold text-node-function tabular-nums">{contentCounts.functions}</div>
-                <div className="text-[10px] uppercase tracking-wider text-text-muted">Functions</div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted">{t.nodeInfo.functions}</div>
               </div>
             </div>
 
             <section className="mb-5">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider">Contents</h3>
+                <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider">{t.nodeInfo.contents}</h3>
                 <span className="text-[10px] text-text-muted">{layerNodes.length}</span>
               </div>
               <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
@@ -355,7 +355,7 @@ export default function NodeInfo() {
                     <button
                       key={layerNode.id}
                       type="button"
-                      aria-label={`Open ${layerNode.type} ${layerNode.name}`}
+                      aria-label={t.ariaLabels.openNode.replace("{type}", layerNode.type).replace("{name}", layerNode.name)}
                       onClick={() => navigateToNode(layerNode.id)}
                       className="w-full flex items-center gap-2 text-left rounded-lg border border-border-subtle bg-elevated/60 px-2.5 py-2 hover:border-accent/40 hover:bg-accent/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors"
                     >
@@ -375,11 +375,11 @@ export default function NodeInfo() {
         {(internalRelationships.length > 0 || externalRelationships.length > 0) && (
           <section>
             <h3 className="text-[11px] font-semibold text-accent uppercase tracking-wider mb-2">
-              Relationships <span className="text-text-muted font-normal">({relationships.length})</span>
+              {t.nodeInfo.relationships} <span className="text-text-muted font-normal">({relationships.length})</span>
             </h3>
             {[
-              { title: "Internal", items: internalRelationships },
-              { title: "External", items: externalRelationships },
+              { title: t.nodeInfo.internal, items: internalRelationships },
+              { title: t.nodeInfo.external, items: externalRelationships },
             ].filter((group) => group.items.length > 0).map((group) => (
               <div key={group.title} className="mb-3">
                 <h4 className="text-[10px] uppercase tracking-wider text-text-muted mb-1.5">{group.title}</h4>
@@ -391,7 +391,7 @@ export default function NodeInfo() {
                       <button
                         key={`${edge.source}:${edge.type}:${edge.target}`}
                         type="button"
-                        aria-label={`${direction} ${relation}: ${relatedNode.name}`}
+                        aria-label={t.ariaLabels.openConnection.replace("{relation}", `${direction === "outgoing" ? t.nodeInfo.outgoing : t.nodeInfo.incoming} ${relation}`).replace("{name}", relatedNode.name)}
                         title={edge.description ?? relation}
                         onClick={() => navigateToNode(relatedNode.id)}
                         className="w-full flex items-center gap-2 text-left rounded-lg border border-border-subtle bg-elevated/60 px-2.5 py-2 hover:border-accent/40 hover:bg-accent/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors"
@@ -613,7 +613,7 @@ export default function NodeInfo() {
                 <button
                   key={child.id}
                   type="button"
-                  aria-label={`Open ${child.type} ${child.name}`}
+                  aria-label={t.ariaLabels.openNode.replace("{type}", child.type).replace("{name}", child.name)}
                   className="block w-full text-left text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle hover:border-gold/40 hover:bg-gold/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold transition-colors"
                   onClick={() => navigateToNode(child.id)}
                 >
@@ -656,7 +656,7 @@ export default function NodeInfo() {
                 <button
                   key={i}
                   type="button"
-                  aria-label={`Open connection: ${dirLabel} ${otherNode?.name ?? otherId}`}
+                  aria-label={t.ariaLabels.openConnection.replace("{relation}", dirLabel).replace("{name}", otherNode?.name ?? otherId)}
                   title={edge.description ?? dirLabel}
                   className="w-full text-left text-xs bg-elevated rounded-lg px-3 py-2 border border-border-subtle flex items-center gap-2 hover:border-gold/40 hover:bg-gold/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold transition-colors"
                   onClick={() => navigateToNode(otherId)}
