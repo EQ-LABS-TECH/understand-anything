@@ -71,27 +71,35 @@ def resolve_ua_path(root: Path, *parts: str) -> Path:
     return candidate
 
 
-def is_valid_analysis_batch(batch: object) -> bool:
-    """Validate batch containers and entries before merge code calls dict methods."""
+def sanitize_analysis_batch(
+    batch: object,
+) -> tuple[dict[str, Any] | None, int, int]:
+    """Validate a batch and discard malformed entries without losing valid siblings."""
     if not isinstance(batch, dict):
-        return False
+        return None, 0, 0
     nodes = batch.get("nodes", [])
     edges = batch.get("edges", [])
     if not isinstance(nodes, list) or not isinstance(edges, list):
-        return False
-    if not all(
-        isinstance(node, dict) and isinstance(node.get("id"), str) and node["id"]
-        for node in nodes
-    ):
-        return False
-    if not all(
-        isinstance(edge, dict) and
-        isinstance(edge.get("source"), str) and edge["source"] and
-        isinstance(edge.get("target"), str) and edge["target"]
-        for edge in edges
-    ):
-        return False
-    return True
+        return None, 0, 0
+
+    valid_nodes = [
+        node for node in nodes
+        if isinstance(node, dict) and isinstance(node.get("id"), str) and node["id"]
+    ]
+    valid_edges = [
+        edge for edge in edges
+        if isinstance(edge, dict)
+        and isinstance(edge.get("source"), str) and edge["source"]
+        and isinstance(edge.get("target"), str) and edge["target"]
+    ]
+    sanitized = {**batch, "nodes": valid_nodes, "edges": valid_edges}
+    return sanitized, len(nodes) - len(valid_nodes), len(edges) - len(valid_edges)
+
+
+def is_valid_analysis_batch(batch: object) -> bool:
+    """Return whether a batch has valid containers and only valid entries."""
+    sanitized, dropped_nodes, dropped_edges = sanitize_analysis_batch(batch)
+    return sanitized is not None and dropped_nodes == 0 and dropped_edges == 0
 
 
 def _find_markdown_case_insensitive(parent: Path, name: str) -> Path:
@@ -256,12 +264,20 @@ def merge(root: Path) -> dict:
             print(f"[merge] Warning: Failed to load {bf.name}: {e}", file=sys.stderr)
             continue
 
-        if not is_valid_analysis_batch(batch):
+        sanitized, dropped_nodes, dropped_edges = sanitize_analysis_batch(batch)
+        if sanitized is None:
             print(
-                f"[merge] Warning: Skipping {bf.name}: expected an object with valid nodes/edges arrays.",
+                f"[merge] Warning: Skipping {bf.name}: expected an object with nodes/edges arrays.",
                 file=sys.stderr,
             )
             continue
+        batch = sanitized
+        if dropped_nodes or dropped_edges:
+            print(
+                f"[merge] Warning: {bf.name}: skipped {dropped_nodes} invalid nodes and "
+                f"{dropped_edges} invalid edges; continuing with valid entries.",
+                file=sys.stderr,
+            )
 
         # Process new nodes from LLM analysis
         for node in batch.get("nodes", []):

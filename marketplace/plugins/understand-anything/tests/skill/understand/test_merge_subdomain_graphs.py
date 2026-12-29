@@ -69,6 +69,48 @@ def _graph(nodes: list[dict], edges: list[dict]) -> dict[str, Any]:
 
 # ── Tests ─────────────────────────────────────────────────────────────────
 
+class TestMalformedGraphInputs(unittest.TestCase):
+    def test_load_graph_rejects_non_object_json_roots(self) -> None:
+        for value in (None, [], "invalid", 42):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "graph.json"
+                path.write_text(json.dumps(value), encoding="utf-8")
+                self.assertIsNone(msg.load_graph(path))
+
+    def test_load_graph_filters_non_object_nodes_and_edges(self) -> None:
+        valid_node = _node("domain:auth")
+        valid_edge = _edge("domain:auth", "domain:auth", "related")
+        payload = {
+            "nodes": [valid_node, None, "invalid", 42],
+            "edges": [valid_edge, None, "invalid", 42],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "graph.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            graph = msg.load_graph(path)
+
+        self.assertIsNotNone(graph)
+        self.assertEqual(graph["nodes"], [valid_node])
+        self.assertEqual(graph["edges"], [valid_edge])
+
+    def test_merge_graphs_ignores_non_object_entries(self) -> None:
+        graph = _graph(
+            [_node("domain:auth"), None, "invalid"],
+            [_edge("domain:auth", "domain:auth", "related"), None, 42],
+        )
+        merged, _report, dropped = msg.merge_graphs([graph, None])
+        self.assertEqual([node["id"] for node in merged["nodes"]], ["domain:auth"])
+        self.assertEqual(len(merged["edges"]), 1)
+        self.assertEqual(dropped, [])
+
+    def test_pending_edges_rejects_non_object_report_roots_and_collections(self) -> None:
+        for value in (None, [], "invalid", 42, {"droppedEdges": {}}):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "merge-report.json"
+                path.write_text(json.dumps(value), encoding="utf-8")
+                self.assertEqual(msg.load_pending_structural_edges(path), [])
+
+
 class TestStructuralEdgeDrops(unittest.TestCase):
     def test_structural_drop_emits_warning_and_is_recorded(self) -> None:
         g = _graph([_node("domain:auth")], [_edge("domain:auth", "flow:login", "contains_flow")])

@@ -54,10 +54,24 @@ def load_graph(path: Path) -> dict[str, Any] | None:
         print(f"  Skipping {path.name}: {e}", file=sys.stderr)
         return None
 
+    if not isinstance(data, dict):
+        print(f"  Skipping {path.name}: expected a JSON object", file=sys.stderr)
+        return None
     # Must have at minimum nodes and edges arrays
     if not isinstance(data.get("nodes"), list) or not isinstance(data.get("edges"), list):
         print(f"  Skipping {path.name}: missing nodes or edges array", file=sys.stderr)
         return None
+
+    for field in ("nodes", "edges"):
+        entries = data[field]
+        valid_entries = [entry for entry in entries if isinstance(entry, dict)]
+        dropped = len(entries) - len(valid_entries)
+        if dropped:
+            print(
+                f"  Warning: {path.name}: skipped {dropped} non-object {field} entries",
+                file=sys.stderr,
+            )
+        data[field] = valid_entries
 
     return data
 
@@ -76,13 +90,35 @@ def merge_graphs(graphs: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str
     # ── Detail lists for "Could not fix" report ──────────────────────
     unfixable: list[str] = []
 
-    total_input_nodes = sum(len(g.get("nodes", [])) for g in graphs)
-    total_input_edges = sum(len(g.get("edges", [])) for g in graphs)
+    valid_graphs: list[dict[str, Any]] = []
+    for graph_index, graph in enumerate(graphs):
+        if not isinstance(graph, dict):
+            unfixable.append(f"Graph[{graph_index}] is not an object; skipped")
+            continue
+        nodes = graph.get("nodes", [])
+        edges = graph.get("edges", [])
+        if not isinstance(nodes, list) or not isinstance(edges, list):
+            unfixable.append(f"Graph[{graph_index}] has invalid nodes/edges arrays; skipped")
+            continue
+        valid_nodes = [node for node in nodes if isinstance(node, dict)]
+        valid_edges = [edge for edge in edges if isinstance(edge, dict)]
+        if len(valid_nodes) != len(nodes):
+            unfixable.append(
+                f"Graph[{graph_index}] skipped {len(nodes) - len(valid_nodes)} non-object node entries"
+            )
+        if len(valid_edges) != len(edges):
+            unfixable.append(
+                f"Graph[{graph_index}] skipped {len(edges) - len(valid_edges)} non-object edge entries"
+            )
+        valid_graphs.append({**graph, "nodes": valid_nodes, "edges": valid_edges})
+
+    total_input_nodes = sum(len(g["nodes"]) for g in valid_graphs)
+    total_input_edges = sum(len(g["edges"]) for g in valid_graphs)
 
     # ── Nodes: deduplicate by id, later occurrence wins ───────────────
     nodes_by_id: dict[str, dict] = {}
-    for g in graphs:
-        for node in g.get("nodes", []):
+    for g in valid_graphs:
+        for node in g["nodes"]:
             nid = node.get("id")
             if not nid:
                 unfixable.append(f"Node with no 'id' (name={node.get('name', '?')}, type={node.get('type', '?')})")
@@ -95,8 +131,8 @@ def merge_graphs(graphs: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str
     # ── Edges: deduplicate by (source, target, type), higher weight wins
     edge_dedup_count = 0
     edges_by_key: dict[tuple[str, str, str], dict] = {}
-    for g in graphs:
-        for edge in g.get("edges", []):
+    for g in valid_graphs:
+        for edge in g["edges"]:
             key = (edge.get("source", ""), edge.get("target", ""), edge.get("type", ""))
             existing = edges_by_key.get(key)
             if existing is None:
@@ -133,8 +169,10 @@ def merge_graphs(graphs: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str
 
     # ── Layers: merge by id, union nodeIds ────────────────────────────
     layers_by_id: dict[str, dict] = {}
-    for g in graphs:
+    for g in valid_graphs:
         for layer in g.get("layers", []):
+            if not isinstance(layer, dict):
+                continue
             lid = layer.get("id", "")
             if lid in layers_by_id:
                 existing_ids = set(layers_by_id[lid].get("nodeIds", []))
@@ -280,8 +318,15 @@ def load_pending_structural_edges(report_path: Path) -> list[dict[str, Any]]:
     except (OSError, json.JSONDecodeError) as e:
         print(f"Warning: could not read {report_path.name}: {e}", file=sys.stderr)
         return []
+    if not isinstance(data, dict):
+        print(f"Warning: ignoring {report_path.name}: expected a JSON object", file=sys.stderr)
+        return []
+    dropped_edges = data.get("droppedEdges", [])
+    if not isinstance(dropped_edges, list):
+        print(f"Warning: ignoring {report_path.name}: invalid droppedEdges array", file=sys.stderr)
+        return []
     pending = []
-    for entry in data.get("droppedEdges", []):
+    for entry in dropped_edges:
         if isinstance(entry, dict) and entry.get("type") in STRUCTURAL_EDGE_TYPES:
             pending.append({k: v for k, v in entry.items() if k != "missing"})
     return pending

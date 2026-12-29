@@ -64,6 +64,40 @@ def _whole_file_node(node_type: str, path: str) -> dict[str, Any]:
     return _file_node(path, id=f"{node_type}:{path}", type=node_type)
 
 
+class TestBatchLoadingValidation(unittest.TestCase):
+    def test_load_batch_rejects_non_object_json_roots(self) -> None:
+        import json
+        import tempfile
+
+        for value in (None, [], "invalid", 42):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "batch.json"
+                path.write_text(json.dumps(value), encoding="utf-8")
+                self.assertIsNone(mbg.load_batch(path))
+
+    def test_load_batch_discards_non_object_entries_and_keeps_valid_siblings(self) -> None:
+        import json
+        import tempfile
+
+        payload = {
+            "nodes": [_file_node("src/a.ts"), None, "invalid", 42],
+            "edges": [
+                {"source": "file:src/a.ts", "target": "file:src/a.ts", "type": "related"},
+                None,
+                "invalid",
+                42,
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "batch.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            batch = mbg.load_batch(path)
+
+        self.assertIsNotNone(batch)
+        self.assertEqual(batch["nodes"], [payload["nodes"][0]])
+        self.assertEqual(batch["edges"], [payload["edges"][0]])
+
+
 class WholeFileImportIndexTests(unittest.TestCase):
     """Import recovery resolves every valid whole-file node type by path."""
 

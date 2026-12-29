@@ -386,6 +386,27 @@ class TestMarkdownSemanticExtraction(unittest.TestCase):
 
 
 class TestAnalysisBatchValidation(unittest.TestCase):
+    def test_sanitizes_invalid_entries_without_dropping_valid_siblings(self) -> None:
+        batch = {
+            "nodes": [
+                {"id": "entity:customer", "type": "entity"},
+                None,
+                "invalid",
+                {"type": "entity"},
+            ],
+            "edges": [
+                {"source": "entity:customer", "target": "claim:uses", "type": "related"},
+                None,
+                42,
+                {"source": "entity:customer"},
+            ],
+        }
+        sanitized, dropped_nodes, dropped_edges = mkg.sanitize_analysis_batch(batch)
+        self.assertEqual(sanitized["nodes"], [batch["nodes"][0]])
+        self.assertEqual(sanitized["edges"], [batch["edges"][0]])
+        self.assertEqual(dropped_nodes, 3)
+        self.assertEqual(dropped_edges, 3)
+
     def test_rejects_non_object_roots_and_malformed_collections(self) -> None:
         self.assertFalse(mkg.is_valid_analysis_batch(None))
         self.assertFalse(mkg.is_valid_analysis_batch([]))

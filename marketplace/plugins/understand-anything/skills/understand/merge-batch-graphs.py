@@ -194,12 +194,26 @@ def load_batch(path: Path) -> dict[str, Any] | None:
         print(f"  Warning: skipping {path.name}: {e}", file=sys.stderr)
         return None
 
+    if not isinstance(data, dict):
+        print(f"  Warning: skipping {path.name}: expected a JSON object", file=sys.stderr)
+        return None
     if not isinstance(data.get("nodes"), list):
         print(f"  Warning: skipping {path.name}: missing or invalid 'nodes' array", file=sys.stderr)
         return None
     if not isinstance(data.get("edges"), list):
         print(f"  Warning: skipping {path.name}: missing or invalid 'edges' array", file=sys.stderr)
         return None
+
+    for field in ("nodes", "edges"):
+        entries = data[field]
+        valid_entries = [entry for entry in entries if isinstance(entry, dict)]
+        dropped = len(entries) - len(valid_entries)
+        if dropped:
+            print(
+                f"  Warning: {path.name}: skipped {dropped} non-object {field} entries",
+                file=sys.stderr,
+            )
+        data[field] = valid_entries
 
     return data
 
@@ -858,9 +872,25 @@ def merge_and_normalize(
     # ── Step 1: Combine all nodes and edges ──────────────────────────
     all_nodes: list[dict] = []
     all_edges: list[dict] = []
-    for batch in batches:
-        all_nodes.extend(batch.get("nodes", []))
-        all_edges.extend(batch.get("edges", []))
+    for batch_index, batch in enumerate(batches):
+        if not isinstance(batch, dict):
+            unfixable.append(f"Batch[{batch_index}] is not an object; skipped")
+            continue
+        nodes = batch.get("nodes", [])
+        edges = batch.get("edges", [])
+        if not isinstance(nodes, list) or not isinstance(edges, list):
+            unfixable.append(f"Batch[{batch_index}] has invalid nodes/edges arrays; skipped")
+            continue
+        for node_index, node in enumerate(nodes):
+            if isinstance(node, dict):
+                all_nodes.append(node)
+            else:
+                unfixable.append(f"Batch[{batch_index}] Node[{node_index}] is not an object; skipped")
+        for edge_index, edge in enumerate(edges):
+            if isinstance(edge, dict):
+                all_edges.append(edge)
+            else:
+                unfixable.append(f"Batch[{batch_index}] Edge[{edge_index}] is not an object; skipped")
 
     total_input_nodes = len(all_nodes)
     total_input_edges = len(all_edges)
