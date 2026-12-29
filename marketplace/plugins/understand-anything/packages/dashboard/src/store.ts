@@ -46,6 +46,8 @@ interface ProjectionSnapshot {
 }
 
 interface NodeNavigationSnapshot {
+  viewMode: ViewMode;
+  activeDomainId: string | null;
   navigationLevel: NavigationLevel;
   activeLayerId: string | null;
   detailLevel: DetailLevel;
@@ -68,6 +70,8 @@ function captureProjection(state: DashboardStore): ProjectionSnapshot {
 
 function captureNodeNavigationSnapshot(state: DashboardStore): NodeNavigationSnapshot {
   return {
+    viewMode: state.viewMode,
+    activeDomainId: state.activeDomainId,
     navigationLevel: state.navigationLevel,
     activeLayerId: state.activeLayerId,
     detailLevel: state.detailLevel,
@@ -1182,6 +1186,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       && (targetNode?.type === "file" || targetNode?.type === "class" || targetNode?.type === "function");
 
     set({
+      viewMode: snapshot?.viewMode ?? "structural",
+      activeDomainId: snapshot?.activeDomainId ?? null,
       navigationLevel: snapshot?.navigationLevel ?? (layerId ? "layer-detail" : "overview"),
       activeLayerId: layerId,
       selectedNodeId: targetId,
@@ -1228,6 +1234,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       && (previousNode?.type === "file" || previousNode?.type === "class" || previousNode?.type === "function");
 
     set({
+      viewMode: snapshot?.viewMode ?? "structural",
+      activeDomainId: snapshot?.activeDomainId ?? null,
       navigationLevel: snapshot?.navigationLevel ?? (layerId ? "layer-detail" : "overview"),
       activeLayerId: layerId,
       selectedNodeId: prevNodeId,

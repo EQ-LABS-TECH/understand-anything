@@ -577,6 +577,26 @@ describe("store layer navigation container cache resets", () => {
     });
   });
 
+  it("restores the structural view context after returning from a domain", () => {
+    const store = useDashboardStore.getState();
+    store.setGraph(graph());
+    store.navigateToNodeInLayer("a1");
+    store.setDetailLevel("class");
+    store.toggleShowFunctionsInClassView();
+    store.navigateToDomain("domain:auth");
+
+    expect(useDashboardStore.getState().viewMode).toBe("domain");
+
+    useDashboardStore.getState().goBackNode();
+
+    const restored = useDashboardStore.getState();
+    expect(restored.viewMode).toBe("structural");
+    expect(restored.selectedNodeId).toBe("a1");
+    expect(restored.activeLayerId).toBe("layer:a");
+    expect(restored.detailLevel).toBe("class");
+    expect(restored.showFunctionsInClassView).toBe(true);
+  });
+
   it("preserves the selected node when focus mode is disabled", () => {
     const store = useDashboardStore.getState();
     store.setGraph(graph());
