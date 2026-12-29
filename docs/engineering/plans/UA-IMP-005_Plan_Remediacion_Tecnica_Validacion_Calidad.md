@@ -1514,3 +1514,21 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #33–34: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
 | Revisión QA | Pendiente |
+
+### 6.63. Nombres accesibles y anuncio de errores en formularios (#39 y #41)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-039-041 |
+| Hallazgos de origen | #39 — el combobox de búsqueda no tiene nombre accesible; #41 — el campo de token no tiene nombre accesible y sus errores no se anuncian ni se asocian al campo. |
+| Prioridad original | P3 para ambos hallazgos. |
+| Componente | `packages/dashboard/src/components/SearchBar.tsx`, `components/TokenGate.tsx`; regresiones en `components/__tests__/SearchBar.test.ts` y `components/__tests__/TokenGate.test.ts`. |
+| Vigencia | Confirmada en el tip previo al bloque: SearchBar sólo exponía placeholder y atributos de combobox; TokenGate sólo exponía placeholder y un párrafo de error sin relación programática ni región viva. |
+| Causa raíz | Se consideró el placeholder suficiente para identificar los controles y no se relacionaron los mensajes de validación con el campo ni con una región de anuncio. |
+| Solución implementada | SearchBar añade un `aria-label` localizado derivado de `t.search.placeholder`. TokenGate añade `aria-label="Access token"`, `aria-invalid`, `aria-describedby` condicional y `role="alert"` con ID estable en el mensaje de error. |
+| Criterios de aceptación | Ambos campos tienen nombre accesible; el estado inválido del token se comunica; cuando existe error, el campo referencia el mensaje y el lector de pantalla recibe el anuncio. |
+| Pruebas | Añadidas aserciones de contrato para SearchBar y TokenGate. No ejecutadas todavía. |
+| Evidencia | Commit `3f2a8a5675c4f655eacce9d038274810ed6566d6`. |
+| Estado por hallazgo | #39 y #41: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y regresiones incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Revisión QA | Pendiente |

@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.958.0
+version: 1.959.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1170,7 +1170,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Key
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, estado `showKeyboardHelp`, acción del atajo `Shift+?` y montaje condicional; `packages/dashboard/src/components/KeyboardShortcutsHelp.tsx`, backdrop, panel, encabezado, botón de cierre y lista de atajos.
 
 
-### 39. El campo de búsqueda carece de nombre accesible [PENDIENTE]
+### 39. El campo de búsqueda carece de nombre accesible [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `4f2abb1b426c02ec50670d5a669ee63a50ae2a06`.
 
@@ -1188,6 +1188,8 @@ Existe `components/__tests__/SearchBar.test.ts`, que cubre navegación con flech
 2. Mantener los atributos de combobox y autocompletado vinculados a la lista de resultados.
 3. Añadir una prueba que compruebe el nombre accesible del campo y que éste permanezca disponible cuando hay resultados y cuando la lista está cerrada.
 
+
+**Revalidación de remediación (2026-12-28):** el combobox de búsqueda ahora recibe un nombre accesible localizado mediante `aria-label={t.search.placeholder}`, conservando sus atributos de combobox y autocompletado. Se añadió una aserción de contrato en `SearchBar.test.ts`. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/SearchBar.tsx`, campo `input[role="combobox"]` y lista `role="listbox"`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`, cobertura actual de interacción sin aserción del nombre accesible.
 
 
@@ -1216,7 +1218,7 @@ Este hallazgo es independiente de los hallazgos 55, 56 y 57: corresponde al over
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, decisión de montaje de `OnboardingOverlay` y callback `dismissOnboarding`; `packages/dashboard/src/components/OnboardingOverlay.tsx`, semántica `role="dialog"`, `aria-modal`, `aria-labelledby`, manejador de Escape, controles de pasos y ausencia de gestión de foco.
 
 
-### 41. El campo de token de acceso carece de nombre accesible [PENDIENTE]
+### 41. El campo de token de acceso carece de nombre accesible [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `7e40097b85d5b725084b6af5cd34522a7393eb24`.
 
@@ -1235,6 +1237,8 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Tok
 3. Anunciar el error de validación mediante una región apropiada, por ejemplo `role="alert"`, evitando anuncios duplicados.
 4. Añadir pruebas que comprueben el nombre accesible del campo y la asociación/anuncio de los errores 403 y de conexión.
 
+
+**Revalidación de remediación (2026-12-28):** el campo de token ahora declara `aria-label="Access token"`, `aria-invalid` y `aria-describedby` condicional; el mensaje de error usa `role="alert"` y el ID asociado. Se añadió `TokenGate.test.ts` para verificar nombre, asociación y anuncio del error. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, renderizado de `TokenGate` cuando `accessToken === null`; `packages/dashboard/src/components/TokenGate.tsx`, input de token, estado `error`, párrafo de error y formulario de validación.
 
 
@@ -10949,14 +10953,14 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PersonaSelector.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PortalNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ProjectOverview.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/SearchBar.tsx` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/SearchBar.tsx` | Inspección directa registrada; revalidación de remediación en A.109 y A.111 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/StalenessBanner.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/StepNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ThemePicker.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/TokenGate.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/TokenGate.tsx` | Inspección directa registrada; revalidación de remediación en A.111 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/WarningBanner.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/DiffToggle.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 y A.111 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/StalenessBanner.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/structuralVisibleTypes.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/contexts/I18nContext.tsx` | Inspección directa registrada | No |
@@ -12180,3 +12184,16 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/components/__tests__/ExportMenu.test.ts` | Contrato de selección de instancia y ciclo de vida de la instancia de dominio | #34 | Archivo de prueba añadido; ejecución pendiente |
 
 **Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama, además de `pnpm lint:md`. No se declara corregido #33 ni #34 hasta obtener esa evidencia.
+
+#### A.111. Revalidación de nombres accesibles y errores de formularios (#39 y #41)
+
+**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `3f2a8a5675c4f655eacce9d038274810ed6566d6`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/dashboard/src/components/SearchBar.tsx` | Nombre accesible localizado para el combobox, sin sustituir su placeholder ni atributos ARIA de resultados | #39 | Regresión de contrato añadida a `SearchBar.test.ts`; ejecución pendiente |
+| `packages/dashboard/src/components/TokenGate.tsx` | Nombre accesible del campo; `aria-invalid`, `aria-describedby` y anuncio del error mediante `role="alert"` | #41 | `TokenGate.test.ts` añadido; ejecución pendiente |
+| `packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Verifica que el combobox expone el nombre accesible | #39 | Prueba añadida; ejecución pendiente |
+| `packages/dashboard/src/components/__tests__/TokenGate.test.ts` | Verifica nombre del campo y asociación/anuncio de error | #41 | Archivo de prueba añadido; ejecución pendiente |
+
+**Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama y `pnpm lint:md`. No se declara corregido #39 ni #41 hasta obtener esa evidencia.
