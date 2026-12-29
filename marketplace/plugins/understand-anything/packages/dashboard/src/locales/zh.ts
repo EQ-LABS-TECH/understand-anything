@@ -187,6 +187,7 @@ export const zh = {
     fatal: "致命错误",
     autoCorrected: "已自动修正",
     dashboardHit: "仪表板遇到",
+    graphLoaded: "知识图谱已加载，包含",
     fatalErrors: "个严重错误",
     autoCorrections: "项自动修正",
     droppedItems: "项已丢弃",
