@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.7.0
+version: 0.8.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
@@ -419,10 +419,10 @@ El motor implementa los patrones y reglas utilizados por los escenarios cubierto
 | Causa raíz | Los comandos de las Skills asumían un nombre de ejecutable específico de Unix y no compartían una resolución de intérprete ni una versión mínima. |
 | Solución implementada | Añadir un runner Node sin shell que prueba `py -3`, `python` y `python3` en Windows y `python3`, `python` y `py -3` en Unix; exigir Python 3.10+; pasar script y argumentos como elementos separados a `spawn`; actualizar las tres invocaciones de las Skills y mostrar una advertencia no bloqueante en `install.ps1` si no se detecta Python compatible. |
 | Criterios de aceptación | Windows funciona con solo `py -3` o `python`; Unix prioriza `python3`; se rechazan versiones anteriores a 3.10; rutas/argumentos con espacios no se concatenan en un shell; si falta Python, el runner devuelve error claro y el instalador advierte sin bloquear la instalación del plugin. |
-| Pruebas | Nuevo `tests/skill/understand/test_run_python.test.mjs`: prioridad Windows, fallback a `python`, rechazo de Python 3.9, argumentos separados sin shell y error por intérprete ausente. Pendiente ejecución local. |
-| Evidencia | Cambios remotos: `f59479f620a1649a2dee67cec92cd2a604ef4bc0` (runner), `4a586ce362d8172cff290b0c81543a54ea040d84` y `b6227c3b62a4ea3cf893d5cbd48dfcb9d5a42e21` (pruebas), `99f7fb211c95e7f7ba98677c19799a10de7df19c`, `1f11829be9cfab06f096a2b7de9a0495d9606a3a`, `9d7a0227a984a25f81e763d96116d0219715e7a2` (Skills), `f86944547d3ffb8df6bd5a654953b1cc3e933ecd` (preflight PowerShell), `18291c8527c2469b917db47eb4b70f5e0100e1ea` y `cdd831dd0604df34c86b2440128f6f1ce7cea13d` (requisito documentado). No se han ejecutado pruebas locales ni PowerShell en Windows. |
-| Estado por hallazgo | #134: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; implementación remota y pruebas incorporadas, ejecución local pendiente. |
+| Pruebas | `tests/skill/understand/test_run_python.test.mjs`: 5/5 aprobadas (prioridad `py -3`, fallback `python`, rechazo de Python 3.9, argumentos separados sin shell y error por intérprete ausente). El archivo está incluido por `vitest.config.ts` (`tests/**/*.test.*`) en la suite integral del plugin: 707 aprobadas, 13 omitidas y 0 fallidas; `node scripts/validate.mjs` terminó con código 0 (A.127). |
+| Evidencia | Runner y pruebas incorporados en los commits registrados. La inspección confirma que `test_run_python.test.mjs` pertenece al patrón de inclusión de Vitest; la validación integral del plugin ejecutó 32 archivos, 707 pruebas aprobadas y 13 omitidas (A.127). |
+| Estado por hallazgo | #134: [CORREGIDO]. |
+| Estado | [CORREGIDO] Los cinco casos del runner aprobaron y la suite integral del plugin terminó sin fallos. CI y QA independiente siguen pendientes. |
 | Revisión QA | Pendiente |
 
 La instalación no falla si Python no está disponible porque otras Skills no dependen de él; el aviso informa que las Skills de dominio/conocimiento no podrán ejecutarse hasta instalar Python 3.10+. No se declara UA-REM-134 validada hasta completar pruebas locales, validación PowerShell/Windows, CI y revisión independiente.
@@ -699,10 +699,10 @@ La numeración #482 no se reutiliza para este defecto ELK: el catálogo principa
 | Causa raíz | Las cuatro Skills mantenían una taxonomía de nodos anterior a la incorporación de grafos Figma y no describían el discriminador opcional `kind`. |
 | Solución implementada | Añadir `kind?: "codebase" | "knowledge" | "design"` a la descripción de la raíz del grafo, enumerar `page`, `screen`, `component`, `componentSet`, `instance` y `token`, y aclarar que `kind` orienta la interpretación pero deben comprobarse los tipos realmente presentes. |
 | Criterios de aceptación | Las cuatro Skills enumeran los seis tipos de diseño sin alterar las familias de código, no-code, dominio y conocimiento; describen `kind` como opcional y no presuponen que todos los tipos estén presentes en cada grafo. |
-| Pruebas | Comparación estática de las cuatro referencias con `NodeType` y UA-CON-005; validación Markdown pendiente en el checkout local. |
-| Evidencia | Actualización documental incorporada en el mismo commit que este registro. No se modifican código de producto ni UA-VAL-005. |
-| Estado por hallazgo | #476: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación documental remota incorporada; validación local pendiente. |
+| Pruebas | Comparación directa de las cuatro Skills con `packages/core/src/types.ts` y `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md`: las cuatro enumeran `page`, `screen`, `component`, `componentSet`, `instance` y `token`, y describen `kind` como opcional. Markdownlint: 118/118 archivos, 0 incidencias (A.127). |
+| Evidencia | Inspección de `understand-chat`, `understand-diff`, `understand-explain` y `understand-onboard`; los seis tipos coinciden con `NodeType` y UA-CON-005. Validación Markdown integral 118/118, 0 incidencias. |
+| Estado por hallazgo | #476: [CORREGIDO]. |
+| Estado | [CORREGIDO] Las cuatro Skills reflejan el contrato vigente y superaron Markdownlint. CI y QA independiente siguen pendientes. |
 | Revisión QA | Pendiente |
 
 La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core y el contrato UA-CON-005. La presencia de `kind` no sustituye la inspección de los tipos concretos del grafo.
@@ -719,10 +719,10 @@ La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core
 | Causa raíz | UA-IMP-001 no se había reconciliado con la implementación que ya existía en App, store y GraphView. UA-IMP-003 se clasificó por su identificador IMP y ubicación histórica, no por su propósito operativo específico de integración. |
 | Solución implementada | UA-IMP-001 pasa a estado `in-progress`; las fases 1–4 registran implementación presente, sin atribuir ejecución de pruebas, y la fase 5 permanece pendiente. UA-IMP-003 se traslada a `docs/operations/`, con índice operativo; se retira del índice de ingeniería y se actualiza la referencia de repository-guide. |
 | Criterios de aceptación | El estado de UA-IMP-001 distingue implementación existente de validación no ejecutada. UA-IMP-003 conserva ID, contenido y trazabilidad en una ubicación fuera de `docs/engineering/`; los índices y enlaces vigentes apuntan a la nueva ruta. |
-| Pruebas | Inspección estática de App, store, GraphView y store.functions.test.ts; pruebas no ejecutadas. Comprobación de rutas y referencias Markdown pendiente en el checkout local. |
-| Evidencia | Cambios documentales agrupados en un único commit remoto; no se modifica UA-VAL-005 ni código de producto. |
-| Estado por hallazgo | #474: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #475: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación documental remota incorporada; validación local pendiente. |
+| Pruebas | `UA-IMP-001`: inspección de fases 1–4 confirma implementación presente y validación pendiente; las pruebas G5, G6 y G8 siguen pendientes hasta cubrir clases y funciones en varias capas. `UA-IMP-003`: comprobación de índices y enlace desde `repository-guide`. Markdownlint integral: 118/118 archivos, 0 incidencias (A.127). |
+| Evidencia | `docs/engineering/README.md` ya no lista UA-IMP-003; `docs/operations/README.md` sí lo registra y `skills/repository-guide/SKILL.md` apunta a su nueva ubicación operativa. UA-IMP-001 distingue fases 1–4 implementadas de la Fase 5 y pruebas de paridad aún pendientes. Markdownlint 118/118, 0 incidencias (A.127). |
+| Estado por hallazgo | #474: [CORREGIDO]; #475: [CORREGIDO]. |
+| Estado | [CORREGIDO] Se corrigieron ambos registros documentales. UA-IMP-001 conserva correctamente estado `in-progress`: no se declara terminado y mantiene pendientes la Fase 5 y las pruebas G5/G6/G8. |
 | Revisión QA | Pendiente |
 
 La actualización de UA-IMP-001 no declara conformes sus criterios de aceptación ni sustituye la ejecución de la matriz de pruebas. UA-IMP-003 conserva su contenido histórico y su destino TP-MONOREPO explícito, pero deja de figurar como especificación de ingeniería portable.
@@ -759,10 +759,10 @@ Los límites de uso permanecen documentados como bloqueos externos, sin atribuir
 | Causa raíz | El identificador y la constante de publicación conservaron el propietario y repositorio anteriores después de la migración de la fuente de verdad. |
 | Solución implementada | Se actualizó `REPORT_SCHEMA_URL`, los campos `$id` y `properties.schemaUrl.const` de ambas versiones y `schemaUrl` de la muestra histórica a `EQ-LABS-TECH/understand-anything`, conservando sus versiones. Se añadieron pruebas de consistencia entre productor, esquemas y muestra. |
 | Criterios de aceptación | El productor 1.1.0 apunta al esquema canónico 1.1.0; cada esquema tiene `$id` y `schemaUrl` idénticos; la muestra 1.0.0 referencia el esquema 1.0.0; ninguna referencia de estos artefactos apunta al repositorio anterior. |
-| Pruebas | Añadidas pruebas Vitest para ambas versiones, la muestra histórica y la constante exportada del productor. Ejecución local pendiente. |
-| Evidencia | Actualización de productor, esquemas, muestra y regresión automatizada incorporadas en un único commit remoto. |
-| Estado por hallazgo | #478: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas en remoto; ejecución local, CI y QA independiente pendientes. |
+| Pruebas | `benchmarks/tests/test_large_repo_report_schema.test.mjs`: 26/26 aprobadas en la suite raíz. La suite raíz completa aprobó 138 pruebas y omitió 1; `node scripts/validate.mjs` terminó con código 0 (A.127). |
+| Evidencia | La prueba de esquema forma parte de la suite raíz y se ejecutó con 26/26 aprobadas; la suite raíz terminó con 138 aprobadas/1 omitida. La validación integral posterior terminó con código 0 (A.127). |
+| Estado por hallazgo | #478: [CORREGIDO]. |
+| Estado | [CORREGIDO] La URL canónica del esquema quedó validada por la suite de benchmark 26/26 y la suite raíz aprobó. CI y QA independiente siguen pendientes. |
 | Revisión QA | Pendiente |
 
 La muestra histórica conserva el contrato 1.0.0 y los informes nuevos continúan utilizando 1.1.0. El cambio corrige la procedencia de las referencias sin alterar la estructura ni la semántica de los esquemas.
