@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.966.0
+version: 1.967.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12336,9 +12336,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 **Política:** una arista paralela es distinguible por todos sus atributos serializados; dos aristas con el mismo origen, destino y tipo no colisionan si difieren en metadatos. Las estadísticas de capa cuentan cada `nodeId` único una vez, incluso si la lista de pertenencias contiene duplicados.
 
 **Validación pendiente:** ejecutar `graph-edge-identity.test.ts`, `layerStats.test.ts` y la suite de Dashboard. No se declara corregido #56 ni #57 hasta obtener esa evidencia.
-#### A.117. Revalidación de recuperación de layout ELK en Stage 1 y Stage 2 (#59 y #60)
+#### A.119. Revalidación de recuperación de layout ELK en Stage 1 y Stage 2 (#59 y #60)
 
-**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip examinado:** `810008d25ace07a65bb3aff309b8cf89f27bc622`.
+**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida examinado:** `810008d25ace07a65bb3aff309b8cf89f27bc622`.
 
 | Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
 | --- | --- | --- | --- |
