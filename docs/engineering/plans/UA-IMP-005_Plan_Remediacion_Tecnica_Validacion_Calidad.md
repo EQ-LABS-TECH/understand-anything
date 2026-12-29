@@ -897,7 +897,7 @@ La actualización de UA-IMP-001 no declara conformes sus criterios de aceptació
 | Pruebas | Inspección textual y comprobación automática de patrones de cuenta, cuota y rutas; comprobación de separación de filas. Markdownlint aprobado por el usuario el 2026-12-28: 118/118 archivos validados, 0 pendientes y 0 incidencias. |
 | Evidencia | UA-VAL-003 actualizado. UA-VAL-001 y UA-VAL-004 revisados sin datos equivalentes de cuenta o rutas locales identificables. UA-VAL-005 permanece intacto. |
 | Estado por hallazgo | #477: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #486: [CORREGIDO]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación documental remota incorporada; validación local pendiente. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #477 conserva validación pendiente. #486 queda [CORREGIDO]: las filas DeepSeek Harness y Claude Code son independientes y markdownlint aprobó los 118 archivos del alcance. |
 | Revisión QA | Pendiente |
 
 Los límites de uso permanecen documentados como bloqueos externos, sin atribuirlos a incompatibilidades del plugin. La corrección de la matriz no altera los resultados técnicos de ninguna plataforma.
