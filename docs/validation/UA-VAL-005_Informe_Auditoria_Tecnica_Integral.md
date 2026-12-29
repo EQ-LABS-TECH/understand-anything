@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.969.0
+version: 1.970.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1675,7 +1675,7 @@ Las pruebas de `elk-layout.test.ts` comprueban que el fallback contiene una inci
 
 
 **Revalidación en la rama documental:** GraphView y DomainGraphView comprueban que cada nodo solicitado tenga coordenadas finitas. Ante resultados incompletos o rechazo de ELK, publican una incidencia fatal, aplican una cuadrícula determinista dimensionada según el nodo mayor y confirman el estado como listo. Se añadieron pruebas unitarias de coordenadas/cuadrícula y contratos de integración de ambos consumidores. La ejecución permanece pendiente.
-### 61. Cambiar a la persona Overview conserva activa la proyección global de símbolos [PENDIENTE]
+### 61. Cambiar a la persona Overview conserva activa la proyección global de símbolos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1d31730e76eca3f0d0e19a1a14914ea7d90ee552`.
 
@@ -1693,7 +1693,9 @@ El contrato funcional de `UA-IMP-001` distingue expresamente la persona Overview
 
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acción `setPersona()`; `packages/dashboard/src/components/GraphView.tsx`, selección entre `useProjectSymbolGraph()` y `useOverviewGraph()` mediante `projectSymbolViewActive`; `packages/dashboard/src/App.tsx`, disponibilidad de Files/Classes/FN/All según `persona`; `packages/dashboard/src/store.functions.test.ts`, pruebas de disponibilidad y transiciones globales sin cobertura del cambio de persona desde una proyección activa; `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md`, secciones 2 y 4.1–4.2.
 
-### 62. Los endpoints de configuración y metadatos pueden mezclar sidecars de proyectos distintos [PENDIENTE]
+
+**Revalidación en la rama documental:** `setPersona()` limpia las proyecciones de proyecto, el modo de funciones y la selección/foco al cambiar de persona. Se amplió la prueba para transiciones desde Files, Classes, FN y All hacia Overview; ejecución pendiente.
+### 62. Los endpoints de configuración y metadatos pueden mezclar sidecars de proyectos distintos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1d31730e76eca3f0d0e19a1a14914ea7d90ee552`.
 
@@ -1713,6 +1715,8 @@ La propia implementación ya aplica el criterio correcto a `/code-lessons.json`:
 
 **Referencias de implementación:** `packages/dashboard/vite.config.ts`, `graphFileCandidates()`, `findGraphFile()`, endpoint `/config.json` y resolución genérica de `/meta.json`; `packages/dashboard/src/App.tsx`, consumo de `config.outputLanguage` y `meta.theme`; `packages/dashboard/vite.config.ts`, resolución de `/code-lessons.json` junto al grafo seleccionado; `packages/viewer/bin/viewer.mjs`, lectura de `config.json` desde `graphDir`; `packages/dashboard/src/__tests__/vite-generations.test.ts`, sin casos de aislamiento de sidecars.
 
+
+**Revalidación en la rama documental:** `/config.json` y `/meta.json` usan `sidecarFileCandidates()`, que deriva la ruta exclusivamente del directorio del `knowledge-graph.json` seleccionado. Se añadió una prueba HTTP que coloca sidecars contradictorios en otro cwd y verifica defaults/404 en vez de filtrarlos; ejecución pendiente.
 ### 63. La exportación de nodos hijos de contenedores usa coordenadas relativas como absolutas [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e66c00de70824d8bab218d43038eff268ff48c47`.
@@ -12370,3 +12374,15 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/core/src/plugins/parsers/brace-scanner.ts` | Scanner léxico compartido parametrizado por lenguaje | #69, #70 y #67 | Pruebas unitarias añadidas; ejecución pendiente |
 
 **Resultado:** #67–#70 quedan implementados y registrados en UA-IMP-005 §6.70 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron pruebas Core ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+#### A.121. Revalidación de contexto de persona y sidecars por proyecto (#61 y #62)
+
+**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida:** `493c2a637e3d713f5357fc02776fe7e08cace52c`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/dashboard/src/store.ts` | La transición de persona limpia las proyecciones globales, estado de funciones, selección y foco | #61 | Implementación existente; regresión ampliada, ejecución pendiente |
+| `packages/dashboard/src/store.functions.test.ts` | Transiciones desde Files, Classes, FN y All hacia Overview | #61 | Pruebas añadidas; ejecución pendiente |
+| `packages/dashboard/vite.config.ts` | Config y meta se resuelven junto al grafo seleccionado, sin fallback a cwd | #62 | Implementación existente; regresión HTTP añadida, ejecución pendiente |
+| `packages/dashboard/src/__tests__/vite-generations.test.ts` | Sidecars contradictorios en otro proyecto no se filtran al proyecto activo | #62 | Prueba añadida; ejecución pendiente |
+
+**Resultado:** #61 y #62 quedan registrados en UA-IMP-005 §6.71 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron pruebas Dashboard ni Markdownlint en este entorno; CI y QA permanecen pendientes.

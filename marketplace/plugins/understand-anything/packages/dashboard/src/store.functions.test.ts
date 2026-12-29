@@ -480,6 +480,45 @@ describe("persona transitions reset temporary projection state", () => {
     expect(state.detailLevel).toBe(to === "non-technical" ? "file" : "function");
   });
 
+  it.each([
+    ["Files", "file", true, false, false],
+    ["Classes", "class", true, false, false],
+    ["FN", "class", true, false, true],
+    ["All", "file", false, true, false],
+  ] as const)(
+    "returns to Overview and clears projection state from %s",
+    (view, detailLevel, projectSymbolViewActive, projectAllViewActive, showFunctionsInClassView) => {
+      useDashboardStore.setState({
+        persona: "experienced",
+        navigationLevel: "overview",
+        activeLayerId: null,
+        detailLevel,
+        projectSymbolViewActive,
+        projectAllViewActive,
+        showFunctionsInClassView,
+        functionsReturnLayerOverviewId: showFunctionsInClassView ? "layer:alpha" : null,
+        selectedNodeId: "node:alpha",
+        focusNodeId: "node:alpha",
+      });
+
+      useDashboardStore.getState().setPersona("non-technical");
+
+      expect(useDashboardStore.getState()).toMatchObject({
+        persona: "non-technical",
+        navigationLevel: "overview",
+        activeLayerId: null,
+        detailLevel: "file",
+        projectSymbolViewActive: false,
+        projectAllViewActive: false,
+        showFunctionsInClassView: false,
+        functionsReturnLayerOverviewId: null,
+        selectedNodeId: null,
+        focusNodeId: null,
+      });
+      expect(view).not.toBe("");
+    },
+  );
+
   it("does not reset projection state when the selected persona is unchanged", () => {
     useDashboardStore.setState({
       persona: "experienced",

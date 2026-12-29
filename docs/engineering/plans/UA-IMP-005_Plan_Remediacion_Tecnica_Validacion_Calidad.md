@@ -1658,3 +1658,22 @@ La caché de error es terminal para el ciclo actual: no genera reintentos autom�
 | Revisión QA | Pendiente |
 
 El scanner recibe opciones léxicas por lenguaje para no confundir delimitadores de bloques con contenido textual; YAML conserva los offsets de origen del AST en vez de reconstruir rangos desde nombres.
+
+### 6.71. Coherencia de persona y aislamiento de sidecars por proyecto (#61 y #62)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-061-062 |
+| Hallazgos de origen | #61 — cambiar de persona desde una proyección global podía conservar el modo Files/Classes/FN/All; #62 — `/config.json` y `/meta.json` podían resolver sidecars desde otro proyecto cuando no existían junto al grafo seleccionado. |
+| Prioridad original | #61: P3; #62: P2. |
+| Componente | `packages/dashboard/src/store.ts`, `store.functions.test.ts`, `vite.config.ts` y `vite-generations.test.ts`. |
+| Causa raíz | La transición de persona debía limpiar las banderas de proyección temporal y selección; la resolución de sidecars debía estar ligada al directorio del `knowledge-graph.json` seleccionado, no a búsquedas globales del workspace. |
+| Solución implementada | `setPersona()` limpia `projectSymbolViewActive`, `projectAllViewActive`, estado de funciones, selección y foco. `sidecarFileCandidates()` limita config/meta al directorio del grafo seleccionado; no consulta el cwd como fallback. Se amplió la cobertura de transiciones y aislamiento entre proyectos. |
+| Criterios de aceptación | Cambiar a persona no técnica desde Files, Classes, FN o All vuelve a Overview sin selección ni proyección residual; sidecars de otro proyecto nunca se sirven como config/meta del grafo activo; los defaults y 404 se mantienen cuando faltan sidecars locales. |
+| Pruebas | Casos de store para las cuatro proyecciones globales y prueba HTTP con sidecars contradictorios en otro cwd; ejecución pendiente. |
+| Evidencia | La implementación ya estaba presente en la rama; se añadieron pruebas específicas para cubrir las transiciones y el aislamiento entre proyectos. No se ejecutaron Vitest ni Markdownlint en este entorno. |
+| Estado por hallazgo | #61: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #62: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pendientes pruebas Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Revisión QA | Pendiente |
+
+Las pruebas distinguen el estado de la UI del directorio físico del proyecto: una transición de persona limpia proyecciones y un sidecar solo puede pertenecer al grafo que lo acompaña.

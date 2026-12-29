@@ -3,10 +3,11 @@ import fs from "node:fs";
 import { createServer, request as httpRequest, type IncomingHttpHeaders, type Server } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDataEndpointsMiddleware } from "../../vite.config";
 
 let graphRoot: string;
+let otherProjectRoot: string | undefined;
 let originalGraphDir: string | undefined;
 const servers: Server[] = [];
 
@@ -109,9 +110,12 @@ afterEach(async () => {
   for (const server of servers.splice(0)) {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+  vi.restoreAllMocks();
   if (originalGraphDir === undefined) delete process.env.GRAPH_DIR;
   else process.env.GRAPH_DIR = originalGraphDir;
   fs.rmSync(graphRoot, { recursive: true, force: true });
+  if (otherProjectRoot) fs.rmSync(otherProjectRoot, { recursive: true, force: true });
+  otherProjectRoot = undefined;
 });
 
 describe("Dashboard graph generation endpoints", () => {
@@ -219,6 +223,30 @@ describe("Dashboard graph generation endpoints", () => {
       status: 200,
       body: { autoUpdate: false, outputLanguage: "en" },
     });
+  });
+
+  it("does not fall back to config or metadata sidecars from another project in cwd", async () => {
+    otherProjectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ua-dashboard-other-project-"));
+    const otherUaDir = path.join(otherProjectRoot, ".ua");
+    fs.mkdirSync(otherUaDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(otherUaDir, "config.json"),
+      JSON.stringify({ autoUpdate: true, outputLanguage: "fr", marker: "other-project" }),
+    );
+    fs.writeFileSync(
+      path.join(otherUaDir, "meta.json"),
+      JSON.stringify({ marker: "other-project" }),
+    );
+    vi.spyOn(process, "cwd").mockReturnValue(otherProjectRoot);
+
+    const base = await startServer("test-token");
+    const config = await getJson(base, "/config.json?token=test-token");
+    const meta = await getJson(base, "/meta.json?token=test-token");
+
+    expect(config.status).toBe(200);
+    expect(config.body).toEqual({ autoUpdate: false, outputLanguage: "en" });
+    expect(meta.status).toBe(404);
+    expect(meta.body).toEqual({ error: "Not found" });
   });
 
   it("rejects history when latest pointer provenance does not match", async () => {
