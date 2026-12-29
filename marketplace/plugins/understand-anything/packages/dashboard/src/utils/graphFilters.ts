@@ -45,6 +45,13 @@ export function matchesEdgeFilters(edge: GraphEdge, filters: FilterState): boole
   return matchesOptionalSelection(category, filters.edgeCategories);
 }
 
+export function filterEdgesByCategory(
+  edges: GraphEdge[],
+  filters: FilterState,
+): GraphEdge[] {
+  return edges.filter((edge) => matchesEdgeFilters(edge, filters));
+}
+
 export function filterKnowledgeGraph(
   graph: KnowledgeGraph,
   filters: FilterState,

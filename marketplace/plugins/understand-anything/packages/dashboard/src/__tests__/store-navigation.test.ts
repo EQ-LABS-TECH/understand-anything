@@ -457,6 +457,110 @@ describe("store layer navigation container cache resets", () => {
     expect(state.showFunctionsInClassView).toBe(false);
   });
 
+  it("clears active node filters when search navigation selects a filtered result", () => {
+    const store = useDashboardStore.getState();
+    store.setGraph(graph());
+    store.setFilters({
+      nodeTypes: new Set(["class"]),
+      complexities: new Set(["complex"]),
+      layerIds: new Set(["layer:b"]),
+      architectureCategories: new Set(["code"]),
+      testContexts: new Set(["unit"]),
+    });
+    useDashboardStore.setState({
+      nodeTypeFilters: {
+        code: true, config: true, docs: true, infra: true,
+        data: true, domain: true, knowledge: true, unknown: true,
+      },
+    });
+
+    useDashboardStore.getState().navigateToNodeInLayer("a1");
+
+    const state = useDashboardStore.getState();
+    expect(state.filters.nodeTypes.size).toBe(0);
+    expect(state.filters.complexities.size).toBe(0);
+    expect(state.filters.architectureCategories.size).toBe(0);
+    expect(state.filters.testContexts.size).toBe(0);
+    expect(state.filters.layerIds).toEqual(new Set(["layer:a"]));
+    expect(Object.values(state.nodeTypeFilters).every((enabled) => !enabled)).toBe(true);
+  });
+
+  it("excludes unlayered nodes without a containing file from search destinations", () => {
+    const visible = { ...node("file:visible"), name: "Visible File" };
+    const orphan = { ...node("file:orphan"), name: "Unlayered Orphan" };
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [visible, orphan],
+      layers: [{ id: "layer:visible", name: "Visible", description: "", nodeIds: [visible.id] }],
+    };
+    const store = useDashboardStore.getState();
+    store.setGraph(fixture);
+    store.setSearchMode("exact");
+    store.setSearchQuery("Unlayered Orphan");
+    expect(useDashboardStore.getState().searchResults).toEqual([]);
+    store.setSearchQuery("Visible File");
+    expect(useDashboardStore.getState().searchResults.map((result) => result.nodeId)).toEqual([visible.id]);
+  });
+
+  it.each(["class", "function"] as const)(
+    "restores %s projection when navigating back from a file",
+    (symbolType) => {
+      const fileNode = node("file:source", "file");
+      const symbolNode = node(symbolType + ":source", symbolType);
+      const fixture: KnowledgeGraph = {
+        ...graph(),
+        nodes: [fileNode, symbolNode],
+        edges: [{ source: fileNode.id, target: symbolNode.id, type: "contains", direction: "forward", weight: 1 }],
+        layers: [{ id: "layer:source", name: "Source", description: "", nodeIds: [fileNode.id] }],
+      };
+      const store = useDashboardStore.getState();
+      store.setGraph(fixture);
+      store.navigateToNodeInLayer(symbolNode.id);
+      store.navigateToNodeInLayer(fileNode.id);
+      store.goBackNode();
+
+      const state = useDashboardStore.getState();
+      expect(state.selectedNodeId).toBe(symbolNode.id);
+      expect(state.activeLayerId).toBe("layer:source");
+      expect(state.detailLevel).toBe("class");
+      expect(state.showFunctionsInClassView).toBe(symbolType === "function");
+    },
+  );
+
+  it("restores function projection when navigating to a history index", () => {
+    const fileNode = node("file:history", "file");
+    const functionNode = node("function:history", "function");
+    const fixture: KnowledgeGraph = {
+      ...graph(),
+      nodes: [fileNode, functionNode],
+      edges: [{ source: fileNode.id, target: functionNode.id, type: "contains", direction: "forward", weight: 1 }],
+      layers: [{ id: "layer:history", name: "History", description: "", nodeIds: [fileNode.id] }],
+    };
+    const store = useDashboardStore.getState();
+    store.setGraph(fixture);
+    store.navigateToNodeInLayer(functionNode.id);
+    store.navigateToNodeInLayer(fileNode.id);
+    store.navigateToHistoryIndex(0);
+
+    expect(useDashboardStore.getState()).toMatchObject({
+      selectedNodeId: functionNode.id,
+      activeLayerId: "layer:history",
+      detailLevel: "class",
+      showFunctionsInClassView: true,
+    });
+  });
+
+  it("preserves the selected node when focus mode is disabled", () => {
+    const store = useDashboardStore.getState();
+    store.setGraph(graph());
+    store.selectNode("a1");
+    store.setFocusNode("a1");
+    store.setFocusNode(null);
+
+    expect(useDashboardStore.getState().focusNodeId).toBeNull();
+    expect(useDashboardStore.getState().selectedNodeId).toBe("a1");
+  });
+
   it("includes the target layer when search navigation selects a filtered-out layer", () => {
     const fixture = graph();
     useDashboardStore.getState().setGraph(fixture);

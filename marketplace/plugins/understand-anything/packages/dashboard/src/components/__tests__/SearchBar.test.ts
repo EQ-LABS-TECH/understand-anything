@@ -80,6 +80,9 @@ describe("search results navigation", () => {
     );
 
     expect(selectionHandler).toContain("setSearchQuery(selectedNode.name)");
+    expect(selectionHandler).toContain('setViewMode("structural")');
+    expect(selectionHandler.indexOf('setViewMode("structural")'))
+      .toBeLessThan(selectionHandler.indexOf("navigateToNodeInLayer(nodeId)"));
     expect(selectionHandler).toContain("navigateToNodeInLayer(nodeId)");
   });
 

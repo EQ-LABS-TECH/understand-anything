@@ -10,6 +10,7 @@ import {
   getLayerCodeSymbolAvailability,
   filterKnowledgeGraph,
   filterLayerConnectionsGraph,
+  filterEdgesByCategory,
   matchesEdgeFilters,
   matchesLayerFilter,
 } from "./graphFilters";
@@ -124,6 +125,24 @@ describe("project-wide symbol neighborhood", () => {
 
     expect([...getRelatedSymbolNodeIds(edges, byId, "selected", "class")].sort())
       .toEqual(["related", "selected"]);
+  });
+});
+
+describe("edge-filtered neighborhoods", () => {
+  it("does not retain neighbors connected only by excluded edge categories", () => {
+    const files = [node("file-a", "file"), node("file-b", "file"), node("file-c", "file")];
+    const byId = new Map(files.map((item) => [item.id, item]));
+    const edges = [
+      { source: "file-a", target: "file-b", type: "imports" },
+      { source: "file-a", target: "file-c", type: "calls" },
+    ] as GraphEdge[];
+    const eligible = filterEdgesByCategory(edges, {
+      ...filters,
+      edgeCategories: new Set(["structural"]),
+    });
+
+    expect([...getRelatedFileNodeIds(eligible, byId, "file-a")].sort())
+      .toEqual(["file-a", "file-b"]);
   });
 });
 

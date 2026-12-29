@@ -167,6 +167,89 @@ function buildGraphIndexes(graph: KnowledgeGraph): {
   return { nodesById, nodeIdToLayerId, nodeIdToLayerIds };
 }
 
+function normalizeGraphFilePath(filePath: string): string {
+  return filePath.replace(/\\/g, "/").replace(/^\.\//, "");
+}
+
+function resolveNodeLayerId(
+  graph: KnowledgeGraph,
+  nodeId: string,
+  nodesById: ReadonlyMap<string, GraphNode>,
+  nodeIdToLayerId: ReadonlyMap<string, string>,
+): string | null {
+  const directLayerId = nodeIdToLayerId.get(nodeId);
+  if (directLayerId) return directLayerId;
+
+  const targetNode = nodesById.get(nodeId);
+  const targetFilePath = targetNode?.filePath
+    ? normalizeGraphFilePath(targetNode.filePath)
+    : null;
+  const fileNode = targetFilePath
+    ? graph.nodes.find((node) =>
+        node.type === "file"
+        && node.filePath
+        && normalizeGraphFilePath(node.filePath) === targetFilePath)
+    : undefined;
+
+  const parentsByChild = new Map<string, string[]>();
+  for (const edge of graph.edges) {
+    if (edge.type !== "contains") continue;
+    const parents = parentsByChild.get(edge.target) ?? [];
+    parents.push(edge.source);
+    parentsByChild.set(edge.target, parents);
+  }
+  const queue = [nodeId];
+  const visited = new Set(queue);
+  for (let index = 0; index < queue.length; index++) {
+    for (const parentId of parentsByChild.get(queue[index]) ?? []) {
+      const parentLayerId = nodeIdToLayerId.get(parentId);
+      if (parentLayerId) return parentLayerId;
+      if (!visited.has(parentId)) {
+        visited.add(parentId);
+        queue.push(parentId);
+      }
+    }
+  }
+
+  return (fileNode ? nodeIdToLayerId.get(fileNode.id) : undefined) ?? null;
+}
+
+function getNodeProjection(node: GraphNode | undefined): {
+  detailLevel: DetailLevel;
+  showFunctionsInClassView: boolean;
+} {
+  return {
+    detailLevel: node?.type === "function" || node?.type === "class" ? "class" : "file",
+    showFunctionsInClassView: node?.type === "function",
+  };
+}
+
+function getNavigableSearchNodes(
+  graph: KnowledgeGraph,
+  nodeIdToLayerId: ReadonlyMap<string, string>,
+): GraphNode[] {
+  const layeredFilePaths = new Set(
+    graph.nodes
+      .filter((node) => node.type === "file" && node.filePath && nodeIdToLayerId.has(node.id))
+      .map((node) => normalizeGraphFilePath(node.filePath!)),
+  );
+  return graph.nodes.filter((node) =>
+    nodeIdToLayerId.has(node.id)
+    || Boolean(node.filePath && layeredFilePaths.has(normalizeGraphFilePath(node.filePath))),
+  );
+}
+
+function createNodeNavigationFilters(filters: FilterState, layerId: string | null): FilterState {
+  return {
+    ...filters,
+    nodeTypes: new Set<NodeType>(),
+    complexities: new Set<Complexity>(),
+    architectureCategories: new Set<ArchitectureCategory>(),
+    testContexts: new Set<TestContext>(),
+    layerIds: new Set(layerId ? [layerId] : []),
+  };
+}
+
 /** Maximum number of entries in the sidebar navigation history. */
 const MAX_HISTORY = 50;
 
@@ -853,17 +936,18 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   setGraph: (incomingGraph) => {
     // Normalize every graph source at the dashboard boundary, including legacy and published graphs.
     const graph = normalizeGraph(incomingGraph) as KnowledgeGraph;
-    const searchEngine = new SearchEngine(graph.nodes);
+    const { nodesById, nodeIdToLayerId, nodeIdToLayerIds } = buildGraphIndexes(graph);
+    const searchableNodes = getNavigableSearchNodes(graph, nodeIdToLayerId);
+    const searchEngine = new SearchEngine(searchableNodes);
     const { searchQuery: query, searchMode, viewMode, domainGraph, activeDomainId } = get();
     const searchResults = !query.trim() || searchMode === "semantic"
       ? []
       : searchMode === "exact"
-        ? searchEngine.searchExact(query, { limit: graph.nodes.length })
-        : searchEngine.search(query, { limit: graph.nodes.length });
-    
+        ? searchEngine.searchExact(query, { limit: searchableNodes.length })
+        : searchEngine.search(query, { limit: searchableNodes.length });
+
     // Preserve domain view if a domain graph is already loaded
     const keepDomainView = viewMode === "domain" && domainGraph !== null;
-    const { nodesById, nodeIdToLayerId, nodeIdToLayerIds } = buildGraphIndexes(graph);
     set({
       graph,
       nodesById,
@@ -945,68 +1029,18 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     // Some extracted symbols have a filePath but no complete "contains"
     // ancestry. Resolve their layer through the matching file node so search
     // navigation still reaches the canvas that can render the symbol.
-    const normalizeFilePath = (filePath: string) =>
-      filePath.replace(/\\/g, "/").replace(/^\.\//, "");
-    const targetFilePath = targetNode?.filePath
-      ? normalizeFilePath(targetNode.filePath)
-      : null;
-    const fileNode = targetFilePath
-      ? graph.nodes.find(
-          (node) =>
-            node.type === "file"
-            && node.filePath
-            && normalizeFilePath(node.filePath) === targetFilePath,
-        )
-      : undefined;
-    // Resolve through incoming containment edges as well. This covers graphs
-    // where the layer index was built before a symbol's full ancestry could be
-    // inferred, while still preferring the symbol's own indexed layer.
-    const findAncestorLayer = (): string | undefined => {
-      const parentsByChild = new Map<string, string[]>();
-      for (const edge of graph.edges) {
-        if (edge.type !== "contains") continue;
-        const parents = parentsByChild.get(edge.target) ?? [];
-        parents.push(edge.source);
-        parentsByChild.set(edge.target, parents);
-      }
-      const queue = [nodeId];
-      const visited = new Set(queue);
-      for (let index = 0; index < queue.length; index++) {
-        for (const parentId of parentsByChild.get(queue[index]) ?? []) {
-          const parentLayerId = nodeIdToLayerId.get(parentId);
-          if (parentLayerId) return parentLayerId;
-          if (!visited.has(parentId)) {
-            visited.add(parentId);
-            queue.push(parentId);
-          }
-        }
-      }
-      return undefined;
-    };
-    const layerId = nodeIdToLayerId.get(nodeId)
-      ?? findAncestorLayer()
-      ?? (fileNode ? nodeIdToLayerId.get(fileNode.id) : undefined)
-      ?? null;
+    const layerId = resolveNodeLayerId(graph, nodeId, nodesById, nodeIdToLayerId);
     
     // Search navigation is resolved centrally from the semantic node type.
     // Functions require class-level detail with functions visible; classes use
     // class-level detail without expanding every function; files and other
     // structural nodes return to the architecture/file level while navigating
     // to their containing layer.
-    const nextDetailLevel = targetNode?.type === "function" || targetNode?.type === "class"
-      ? "class"
-      : "file";
-    const nextShowFunctions = targetNode?.type === "function";
+    const { detailLevel: nextDetailLevel, showFunctionsInClassView: nextShowFunctions } =
+      getNodeProjection(targetNode);
     const detailChanged =
       nextDetailLevel !== detailLevel || nextShowFunctions !== showFunctionsInClassView;
-    const nextFilters = {
-      ...filters,
-      nodeTypes: new Set<NodeType>(),
-      complexities: new Set<Complexity>(),
-      architectureCategories: new Set<ArchitectureCategory>(),
-      testContexts: new Set<TestContext>(),
-      layerIds: layerId ? new Set([layerId]) : new Set<string>(),
-    };
+    const nextFilters = createNodeNavigationFilters(filters, layerId);
     const newHistory =
       selectedNodeId && nodeId !== selectedNodeId
         ? [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY)
@@ -1055,7 +1089,14 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       });
     } else {
       set({
+        navigationLevel: "overview",
+        activeLayerId: null,
         selectedNodeId: nodeId,
+        focusNodeId: null,
+        detailLevel: nextDetailLevel,
+        showFunctionsInClassView: nextShowFunctions,
+        projectSymbolViewActive: false,
+        projectAllViewActive: false,
         nodeHistory: newHistory,
         projectionHistory: [],
         filters: nextFilters,
@@ -1065,22 +1106,38 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   navigateToHistoryIndex: (index) => {
-    const { nodeHistory, graph, nodeIdToLayerId, activeLayerId } = get();
+    const { nodeHistory, graph, nodeIdToLayerId, nodesById, activeLayerId, filters, detailLevel, showFunctionsInClassView } = get();
     if (!graph || index < 0 || index >= nodeHistory.length) return;
     const targetId = nodeHistory[index];
+    const targetNode = nodesById.get(targetId);
     const newHistory = nodeHistory.slice(0, index);
-    const layerId = nodeIdToLayerId.get(targetId) ?? null;
+    const layerId = resolveNodeLayerId(graph, targetId, nodesById, nodeIdToLayerId);
+    const projection = getNodeProjection(targetNode);
+    const detailChanged =
+      projection.detailLevel !== detailLevel
+      || projection.showFunctionsInClassView !== showFunctionsInClassView;
     const layerNav = layerId
       ? { navigationLevel: "layer-detail" as const, activeLayerId: layerId }
       : {};
+    const unlayeredCodeNode = !layerId
+      && (targetNode?.type === "file" || targetNode?.type === "class" || targetNode?.type === "function");
     set({
+      navigationLevel: layerId ? "layer-detail" : "overview",
+      activeLayerId: layerId,
       selectedNodeId: targetId,
+      focusNodeId: null,
+      detailLevel: projection.detailLevel,
+      showFunctionsInClassView: projection.showFunctionsInClassView,
       nodeHistory: newHistory,
       projectionHistory: [],
-      projectSymbolViewActive: false,
-      projectAllViewActive: false,
-      ...layerNav,
+      projectSymbolViewActive: unlayeredCodeNode,
+      projectAllViewActive: unlayeredCodeNode,
+      filters: createNodeNavigationFilters(filters, layerId),
+      nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
       ...layerResetIfChanged(layerNav, activeLayerId),
+      ...(detailChanged && layerId === activeLayerId
+        ? { containerLayoutCache: new Map(), containerSizeMemory: new Map(), expandedContainers: new Set(), pendingFocusContainer: null }
+        : {}),
     });
   },
 
@@ -1092,6 +1149,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       activeLayerId,
       selectedNodeId,
       nodesById,
+      filters,
+      detailLevel,
+      showFunctionsInClassView,
     } = get();
     if (nodeHistory.length === 0 || !graph) return;
 
@@ -1108,29 +1168,38 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
           pendingFocusContainer: null,
         }
       : {};
-    const layerId = nodeIdToLayerId.get(prevNodeId) ?? null;
-
-    if (layerId) {
-      const layerNav = {
-        navigationLevel: "layer-detail" as const,
-        activeLayerId: layerId,
-      };
-      set({
-        ...layerNav,
-        projectSymbolViewActive: false,
-        projectAllViewActive: false,
-        selectedNodeId: prevNodeId,
-        nodeHistory: newHistory,
-        ...layerResetIfChanged(layerNav, activeLayerId),
-        ...fileScopeReset,
-      });
-    } else {
-      set({
-        selectedNodeId: prevNodeId,
-        nodeHistory: newHistory,
-        ...fileScopeReset,
-      });
-    }
+    const layerId = resolveNodeLayerId(graph, prevNodeId, nodesById, nodeIdToLayerId);
+    const projection = getNodeProjection(previousNode);
+    const detailChanged =
+      projection.detailLevel !== detailLevel
+      || projection.showFunctionsInClassView !== showFunctionsInClassView;
+    const layerNav = layerId
+      ? { navigationLevel: "layer-detail" as const, activeLayerId: layerId }
+      : {};
+    const unlayeredCodeNode = !layerId
+      && (previousNode?.type === "file" || previousNode?.type === "class" || previousNode?.type === "function");
+    const cacheReset = layerId !== activeLayerId || detailChanged ? {
+      containerLayoutCache: new Map(),
+      containerSizeMemory: new Map(),
+      expandedContainers: new Set<string>(),
+      pendingFocusContainer: null,
+    } : {};
+    set({
+      navigationLevel: layerId ? "layer-detail" : "overview",
+      activeLayerId: layerId,
+      selectedNodeId: prevNodeId,
+      focusNodeId: null,
+      detailLevel: projection.detailLevel,
+      showFunctionsInClassView: projection.showFunctionsInClassView,
+      nodeHistory: newHistory,
+      projectSymbolViewActive: unlayeredCodeNode,
+      projectAllViewActive: unlayeredCodeNode,
+      filters: createNodeNavigationFilters(filters, layerId),
+      nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
+      ...layerResetIfChanged(layerNav, activeLayerId),
+      ...cacheReset,
+      ...fileScopeReset,
+    });
   },
 
   drillIntoLayer: (layerId) =>
@@ -1205,9 +1274,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     })),
 
   setFocusNode: (nodeId) =>
-    set({
+    set((state) => ({
       focusNodeId: nodeId,
-      selectedNodeId: nodeId,
+      ...(nodeId === null ? {} : { selectedNodeId: nodeId }),
       // Focus mode narrows filteredGraphNodes to focus + 1-hop; the
       // surviving containers have a subset of their original children,
       // and the cache must not return positions for filtered-out ids.

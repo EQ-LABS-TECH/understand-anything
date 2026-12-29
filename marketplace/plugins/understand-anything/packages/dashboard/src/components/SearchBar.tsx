@@ -27,6 +27,8 @@ export default function SearchBar() {
   const graph = useDashboardStore((s) => s.graph);
   const setSearchQuery = useDashboardStore((s) => s.setSearchQuery);
   const navigateToNodeInLayer = useDashboardStore((s) => s.navigateToNodeInLayer);
+  const viewMode = useDashboardStore((s) => s.viewMode);
+  const setViewMode = useDashboardStore((s) => s.setViewMode);
   const searchMode = useDashboardStore((s) => s.searchMode);
   const setSearchMode = useDashboardStore((s) => s.setSearchMode);
   const { t, localeKey } = useI18n();
@@ -89,11 +91,12 @@ export default function SearchBar() {
         setInputValue(selectedNode.name);
         setSearchQuery(selectedNode.name);
       }
+      if (viewMode !== "structural") setViewMode("structural");
       navigateToNodeInLayer(nodeId);
       setDropdownOpen(false);
       setActiveIndex(-1);
     },
-    [navigateToNodeInLayer, nodeMap, setSearchQuery],
+    [navigateToNodeInLayer, nodeMap, setSearchQuery, setViewMode, viewMode],
   );
 
   const handleInputKeyDown = useCallback(
