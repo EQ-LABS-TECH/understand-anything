@@ -183,7 +183,9 @@ describe.skipIf(!existsSync(VIEWER_DIST))("understand-anything-viewer", () => {
 
   it("aborts the Core Git freshness operation when the HTTP client disconnects", async () => {
     const preloadPath = join(root, "abort-git-preload.cjs");
+    const gitStubPath = join(root, "slow-git-child.mjs");
     const markerPath = join(root, "abort-git-marker.txt");
+    writeFileSync(gitStubPath, "setInterval(() => {}, 1_000);\\n");
     writeFileSync(preloadPath, `
 const childProcess = require("node:child_process");
 const { syncBuiltinESMExports } = require("node:module");
@@ -193,24 +195,25 @@ const originalExecFile = childProcess.execFile;
 childProcess.execFile = function (file, args, options, callback) {
   if (file !== "git") return originalExecFile.call(this, file, args, options, callback);
   fs.appendFileSync(process.env.UA_VIEWER_ABORT_MARKER, "started\\n");
-  const signal = options?.signal;
-  let settled = false;
-  const abort = () => {
-    if (settled) return;
-    settled = true;
-    fs.appendFileSync(process.env.UA_VIEWER_ABORT_MARKER, "aborted\\n");
-    callback(Object.assign(new Error("aborted"), { name: "AbortError", code: "ABORT_ERR" }), Buffer.alloc(0), Buffer.alloc(0));
-  };
-  if (signal?.aborted) abort();
-  else signal?.addEventListener("abort", abort, { once: true });
-  return { kill() {}, on() { return this; } };
+  return originalExecFile.call(
+    this,
+    process.execPath,
+    [process.env.UA_VIEWER_GIT_STUB],
+    options,
+    (error, stdout, stderr) => {
+      if (error && (error.name === "AbortError" || options?.signal?.aborted)) {
+        fs.appendFileSync(process.env.UA_VIEWER_ABORT_MARKER, "aborted\\n");
+      }
+      callback(error, stdout, stderr);
+    },
+  );
 };
 
 syncBuiltinESMExports();
 `);
     const abortViewer = await startViewer(root, {
       nodeArgs: ["--require", preloadPath],
-      env: { UA_VIEWER_ABORT_MARKER: markerPath },
+      env: { UA_VIEWER_ABORT_MARKER: markerPath, UA_VIEWER_GIT_STUB: gitStubPath },
     });
 
     const waitForMarker = async (expected) => {
@@ -236,6 +239,7 @@ syncBuiltinESMExports();
     } finally {
       abortViewer.proc.kill();
       rmSync(preloadPath, { force: true });
+      rmSync(gitStubPath, { force: true });
       rmSync(markerPath, { force: true });
     }
   });
