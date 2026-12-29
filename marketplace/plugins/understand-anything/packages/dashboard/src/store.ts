@@ -336,6 +336,7 @@ interface DashboardStore {
   exportMenuOpen: boolean;
   pathFinderOpen: boolean;
   reactFlowInstance: ReactFlowInstance | null;
+  domainReactFlowInstance: ReactFlowInstance | null;
 
   // Architectural category filters
   nodeTypeFilters: Record<NodeCategory, boolean>;
@@ -384,6 +385,7 @@ interface DashboardStore {
   toggleExportMenu: () => void;
   togglePathFinder: () => void;
   setReactFlowInstance: (instance: ReactFlowInstance | null) => void;
+  setDomainReactFlowInstance: (instance: ReactFlowInstance | null) => void;
   setFilters: (filters: Partial<FilterState>) => void;
   resetFilters: () => void;
   hasActiveFilters: () => boolean;
@@ -535,6 +537,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   exportMenuOpen: false,
   pathFinderOpen: false,
   reactFlowInstance: null,
+  domainReactFlowInstance: null,
 
   nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
 
@@ -1429,6 +1432,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   })),
 
   setReactFlowInstance: (instance) => set({ reactFlowInstance: instance }),
+  setDomainReactFlowInstance: (instance) => set({ domainReactFlowInstance: instance }),
 
   setFilters: (newFilters) => set((state) => {
     const filters = { ...state.filters, ...newFilters };
@@ -1568,10 +1572,21 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   navigateToDomain: (domainId) => {
     const currentState = get();
-    const { selectedNodeId, nodeHistory, nodeHistorySnapshots } = currentState;
-    const shouldPushHistory = Boolean(selectedNodeId);
+    const {
+      viewMode,
+      activeDomainId,
+      selectedNodeId,
+      nodeHistory,
+      nodeHistorySnapshots,
+    } = currentState;
+    if (viewMode === "domain" && activeDomainId === domainId) return;
+
+    // DomainClusterNode selects the domain before its double-click navigation.
+    // That selection has already recorded the previous node in history.
+    const previousNodeId = selectedNodeId ?? (viewMode === "domain" ? activeDomainId : null);
+    const shouldPushHistory = Boolean(previousNodeId && previousNodeId !== domainId);
     const newHistory = shouldPushHistory
-      ? [...nodeHistory, selectedNodeId!].slice(-MAX_HISTORY)
+      ? [...nodeHistory, previousNodeId!].slice(-MAX_HISTORY)
       : nodeHistory;
     const newHistorySnapshots = shouldPushHistory
       ? [...nodeHistorySnapshots, captureNodeNavigationSnapshot(currentState)].slice(-MAX_HISTORY)
@@ -1579,6 +1594,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     set({
       viewMode: "domain" as const,
       activeDomainId: domainId,
+      selectedNodeId: null,
       focusNodeId: null,
       nodeHistory: newHistory,
       nodeHistorySnapshots: newHistorySnapshots,

@@ -577,6 +577,21 @@ describe("store layer navigation container cache resets", () => {
     });
   });
 
+  it("records a domain once when opening its flow from the domain panel", () => {
+    const store = useDashboardStore.getState();
+    store.setGraph(graph());
+    store.selectNode("a1");
+    store.selectNode("domain:auth");
+    store.navigateToDomain("domain:auth");
+    store.navigateToDomain("domain:auth");
+    store.selectNode("flow:login");
+
+    const state = useDashboardStore.getState();
+    expect(state.selectedNodeId).toBe("flow:login");
+    expect(state.nodeHistory).toEqual(["a1"]);
+    expect(state.nodeHistorySnapshots).toHaveLength(1);
+  });
+
   it("restores the structural view context after returning from a domain", () => {
     const store = useDashboardStore.getState();
     store.setGraph(graph());

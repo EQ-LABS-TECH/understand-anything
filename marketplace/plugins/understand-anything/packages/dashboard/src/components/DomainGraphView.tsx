@@ -177,10 +177,16 @@ function DomainGraphViewInner() {
   );
   const activeDomainId = useDashboardStore((s) => s.activeDomainId);
   const clearActiveDomain = useDashboardStore((s) => s.clearActiveDomain);
+  const setDomainReactFlowInstance = useDashboardStore((s) => s.setDomainReactFlowInstance);
   const { t } = useI18n();
   const { fitView } = useReactFlow();
   const nodesInitialized = useNodesInitialized();
   const fittedGraphRef = useRef<BuiltGraph | null>(null);
+
+  useEffect(
+    () => () => setDomainReactFlowInstance(null),
+    [setDomainReactFlowInstance],
+  );
 
   // Build structural nodes/edges/dims synchronously; only the layout call
   // itself is async, so we memo the structural pieces and run ELK in an
@@ -294,6 +300,7 @@ function DomainGraphViewInner() {
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
+        onInit={setDomainReactFlowInstance}
         minZoom={0.1}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}

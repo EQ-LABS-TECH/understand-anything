@@ -25,7 +25,9 @@ export default function ExportMenu() {
   const filters = useDashboardStore((s) => s.filters);
   const exportMenuOpen = useDashboardStore((s) => s.exportMenuOpen);
   const toggleExportMenu = useDashboardStore((s) => s.toggleExportMenu);
-  const reactFlowInstance = useDashboardStore((s) => s.reactFlowInstance);
+  const reactFlowInstance = useDashboardStore((s) =>
+    s.viewMode === "domain" ? s.domainReactFlowInstance : s.reactFlowInstance,
+  );
   const persona = useDashboardStore((s) => s.persona);
   const { t } = useI18n();
 
