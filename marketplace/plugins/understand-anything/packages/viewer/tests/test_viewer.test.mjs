@@ -232,7 +232,7 @@ syncBuiltinESMExports();
       controller.abort();
       await expect(request).rejects.toMatchObject({ name: "AbortError" });
       await waitForMarker("aborted");
-      expect(readFileSync(markerPath, "utf8")).toContain("started\\naborted");
+      expect(readFileSync(markerPath, "utf8")).toContain("started\naborted");
     } finally {
       abortViewer.proc.kill();
       rmSync(preloadPath, { force: true });
