@@ -8,20 +8,23 @@ describe("graphEdgeIdentityKey", () => {
     expect(left).not.toBe(right);
   });
 
-  it("preserves parallel edges with different metadata", () => {
-    const left = graphEdgeIdentityKey({
+  it("preserves parallel edges with different direction, description, and weight", () => {
+    const base = {
       source: "source",
       target: "target",
       type: "imports",
-      weight: 0.2,
-    });
-    const right = graphEdgeIdentityKey({
-      source: "source",
-      target: "target",
-      type: "imports",
-      weight: 0.8,
-    });
-    expect(left).not.toBe(right);
+      direction: "forward",
+      description: "primary import",
+      weight: 0.5,
+    };
+    const identities = [
+      graphEdgeIdentityKey(base),
+      graphEdgeIdentityKey({ ...base, direction: "backward" }),
+      graphEdgeIdentityKey({ ...base, description: "secondary import" }),
+      graphEdgeIdentityKey({ ...base, weight: 0.8 }),
+    ];
+
+    expect(new Set(identities).size).toBe(4);
   });
 
   it("is stable when metadata property insertion order differs", () => {

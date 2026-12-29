@@ -37,6 +37,22 @@ describe("computeLayerStats", () => {
     expect(stats.resolvedCount).toBe(3);
   });
 
+  it("counts repeated node IDs once when calculating complexity", () => {
+    const nodes = [
+      node("complex", "complex"),
+      node("simple-a", "simple"),
+      node("simple-b", "simple"),
+      node("simple-c", "simple"),
+    ];
+    const stats = computeLayerStats(
+      layer("L", ["complex", "complex", "simple-a", "simple-b", "simple-c", "ghost", "ghost"]),
+      indexById(nodes),
+    );
+
+    expect(stats.resolvedCount).toBe(4);
+    expect(stats.aggregateComplexity).toBe("simple");
+  });
+
   it("returns 'simple' when no complexity passes the 30% threshold", () => {
     // 1 complex out of 4 = 25% — under threshold.
     const nodes = [

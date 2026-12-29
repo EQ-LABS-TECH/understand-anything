@@ -3,7 +3,7 @@ import type { GraphNode, Layer } from "@understand-anything/core/types";
 export type Complexity = "simple" | "moderate" | "complex";
 
 export interface LayerStats {
-  /** Number of layer.nodeIds that resolve to a node in the graph. */
+  /** Number of unique layer.nodeIds that resolve to a node in the graph. */
   resolvedCount: number;
   /** Aggregate label for the cluster card; matches the prior 30% threshold. */
   aggregateComplexity: Complexity;
@@ -23,7 +23,10 @@ export function computeLayerStats(
 ): LayerStats {
   const counts: Record<Complexity, number> = { simple: 0, moderate: 0, complex: 0 };
   let resolved = 0;
+  const visitedNodeIds = new Set<string>();
   for (const nid of layer.nodeIds) {
+    if (visitedNodeIds.has(nid)) continue;
+    visitedNodeIds.add(nid);
     const node = nodesById.get(nid);
     if (!node) continue;
     resolved++;
