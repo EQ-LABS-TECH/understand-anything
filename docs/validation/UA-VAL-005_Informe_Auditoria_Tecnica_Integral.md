@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.947.0
+version: 1.948.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12029,3 +12029,14 @@ Se registra la ejecución local comunicada el 2026-12-28 mediante `node scripts/
 | CI y QA independiente | No ejecutados | Pendientes |
 
 La ejecución integral confirma también que la corrección de visibilidad Kotlin compila y pasa dentro de Core. Las advertencias de build quedan registradas, sin convertirlas en fallos ni ocultarlas. No se incorpora un hallazgo nuevo ni se altera la numeración.
+
+
+#### A.103. Regresión E2E de cancelación HTTP de frescura en Viewer (#22)
+
+Se añadió una regresión en `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` para cubrir el tramo que faltaba en #22. La prueba inicia el proceso real del Viewer sobre el proyecto temporal, solicita `/staleness.json` y cancela el `fetch()` después de confirmar que Core inició la operación Git.
+
+Para hacer determinista la ventana de cancelación y mantener la prueba portable, el proceso del Viewer se inicia con un preload Node exclusivo de la prueba. El preload intercepta `child_process.execFile` únicamente cuando el ejecutable es `git`, registra el inicio y espera la señal recibida; al abortarse, registra la cancelación y devuelve un error `AbortError`. La prueba verifica tanto el rechazo de la petición HTTP como la llegada de la señal hasta la operación Git de Core. No modifica el ejecutable Git ni depende de tiempos de ejecución del repositorio.
+
+- **Cambios remotos:** commit `07ea7ee63f453fa75273a148386610b7310c0ce3` (regresión E2E) y `59bdbf9d825ff1af5e24d36afe8b4772aa9e7ae1` (ajuste de aserción).
+- **Validación:** pendiente de ejecución local. No se atribuyen aprobaciones a esta prueba ni se cierra #22.
+- **Estado:** #22 permanece `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`; #21 no cambia. CI y QA independiente siguen reservados para los cierres globales.
