@@ -3,6 +3,7 @@ import { Handle, Position } from "@xyflow/react";
 import type { Node, NodeProps } from "@xyflow/react";
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
+import { isNodeActivationKey } from "../utils/keyboard";
 
 export interface FlowNodeData extends Record<string, unknown> {
   label: string;
@@ -28,11 +29,9 @@ function FlowNode({ data }: NodeProps<FlowFlowNode>) {
       aria-label={data.label}
       aria-keyshortcuts="Enter Space"
       onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          selectNode(data.flowId);
-        }
+        if (!isNodeActivationKey(event.key, event.target, event.currentTarget)) return;
+        event.preventDefault();
+        selectNode(data.flowId);
       }}
       className={`rounded-lg border px-4 py-3 min-w-[240px] max-w-[320px] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         isSelected

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isInteractiveShortcutTarget } from "../utils/keyboard";
 
 export interface KeyboardShortcut {
   key: string;
@@ -20,29 +21,10 @@ export function useKeyboardShortcuts(
 
     const handleKeyDown = (event: KeyboardEvent) => {
       // Global shortcuts must not hijack keys from focused controls or custom graph nodes.
-      const target = event.target;
-      const interactiveSelector = [
-        "input",
-        "textarea",
-        "select",
-        "button",
-        "a[href]",
-        '[contenteditable="true"]',
-        '[role="button"]',
-        '[role="link"]',
-        '[role="combobox"]',
-        '[role="menuitem"]',
-        '[role="option"]',
-        '[role="tab"]',
-        '[role="checkbox"]',
-        '[role="radio"]',
-        '[role="switch"]',
-        '[role="slider"]',
-        '[role="spinbutton"]',
-        '[role="treeitem"]',
-        '[tabindex]:not([tabindex="-1"])',
-      ].join(",");
-      if (target instanceof Element && target.closest(interactiveSelector)) return;
+      if (
+        event.target instanceof Element
+        && isInteractiveShortcutTarget(event.target)
+      ) return;
 
       for (const shortcut of shortcuts) {
         const keyMatches = event.key.toLowerCase() === shortcut.key.toLowerCase();

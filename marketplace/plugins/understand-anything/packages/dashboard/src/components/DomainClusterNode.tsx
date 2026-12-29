@@ -3,6 +3,7 @@ import { Handle, Position } from "@xyflow/react";
 import type { Node, NodeProps } from "@xyflow/react";
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
+import { isNodeActivationKey } from "../utils/keyboard";
 
 export interface DomainClusterData extends Record<string, unknown> {
   label: string;
@@ -29,11 +30,9 @@ function DomainClusterNode({ data }: NodeProps<DomainClusterFlowNode>) {
       aria-label={data.label}
       aria-keyshortcuts="Enter Space"
       onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          selectNode(data.domainId);
-        }
+        if (!isNodeActivationKey(event.key, event.target, event.currentTarget)) return;
+        event.preventDefault();
+        selectNode(data.domainId);
       }}
       className={`rounded-xl border-2 px-5 py-4 min-w-[280px] max-w-[360px] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         isSelected

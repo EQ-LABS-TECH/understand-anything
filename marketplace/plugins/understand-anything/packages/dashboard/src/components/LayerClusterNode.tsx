@@ -4,6 +4,7 @@ import type { NodeProps, Node } from "@xyflow/react";
 import { getLayerColor } from "./LayerLegend";
 import { LAYER_CLUSTER_HEIGHT, LAYER_CLUSTER_WIDTH } from "../utils/layout";
 import { useI18n } from "../contexts/I18nContext";
+import { isNodeActivationKey } from "../utils/keyboard";
 
 const complexityColors: Record<string, string> = {
   simple: "text-[var(--color-status-success)]",
@@ -39,11 +40,9 @@ function LayerClusterNode({
       aria-label={`${t.nodeLabels.layer}: ${data.layerName}`}
       aria-keyshortcuts="Enter Space"
       onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          data.onDrillIn(data.layerId);
-        }
+        if (!isNodeActivationKey(event.key, event.target, event.currentTarget)) return;
+        event.preventDefault();
+        data.onDrillIn(data.layerId);
       }}
       className="relative rounded-xl bg-elevated border border-border-subtle overflow-hidden cursor-pointer transition-all duration-200 hover:border-accent/40 hover:shadow-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       style={{

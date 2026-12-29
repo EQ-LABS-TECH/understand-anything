@@ -3,6 +3,7 @@ import { Handle, Position } from "@xyflow/react";
 import type { NodeProps, Node } from "@xyflow/react";
 import type { NodeType } from "@understand-anything/core/types";
 import { useI18n } from "../contexts/I18nContext";
+import { isNodeActivationKey } from "../utils/keyboard";
 
 // Color maps keyed by NodeType — must be kept in sync with core NodeType union.
 const typeColors: Record<NodeType, string> = {
@@ -117,11 +118,9 @@ function CustomNodeComponent({
       aria-label={name}
       aria-keyshortcuts="Enter Space"
       onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          data.onNodeClick?.(id);
-        }
+        if (!isNodeActivationKey(event.key, event.target, event.currentTarget)) return;
+        event.preventDefault();
+        data.onNodeClick?.(id);
       }}
       className={`relative rounded-lg border ${extraClass} min-w-[180px] max-w-[220px] overflow-hidden transition-[box-shadow,outline,opacity,filter,background-color,border-color] duration-200 cursor-pointer shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
       style={{

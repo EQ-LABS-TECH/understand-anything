@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Handle, Position } from "@xyflow/react";
 import type { Node, NodeProps } from "@xyflow/react";
 import { useDashboardStore } from "../store";
+import { isNodeActivationKey } from "../utils/keyboard";
 
 export interface StepNodeData extends Record<string, unknown> {
   label: string;
@@ -25,11 +26,9 @@ function StepNode({ data }: NodeProps<StepFlowNode>) {
       aria-label={data.label}
       aria-keyshortcuts="Enter Space"
       onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          selectNode(data.stepId);
-        }
+        if (!isNodeActivationKey(event.key, event.target, event.currentTarget)) return;
+        event.preventDefault();
+        selectNode(data.stepId);
       }}
       className={`rounded-lg border px-3 py-2.5 min-w-[180px] max-w-[240px] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         isSelected

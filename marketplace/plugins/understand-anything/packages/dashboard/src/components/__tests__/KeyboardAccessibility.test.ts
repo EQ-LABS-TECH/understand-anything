@@ -20,10 +20,11 @@ describe("keyboard accessibility for graph controls", () => {
       expect(source).toContain('role="button"');
       expect(source).toContain("tabIndex={0}");
       expect(source).toContain('aria-keyshortcuts="Enter Space"');
-      expect(source).toContain('event.key === "Enter" || event.key === " "');
+      expect(source).toContain("isNodeActivationKey(event.key, event.target, event.currentTarget)");
     }
     expect(domainNode).toContain('role="group"');
     expect(domainNode).toContain('aria-keyshortcuts="Enter Space"');
+    expect(domainNode).toContain("isNodeActivationKey(event.key, event.target, event.currentTarget)");
     expect(domainNode).toContain("navigateToDomain(data.domainId)");
   });
 
@@ -38,10 +39,7 @@ describe("keyboard accessibility for graph controls", () => {
   });
 
   it("does not intercept shortcuts while focus is on an interactive element", () => {
-    expect(shortcuts).toContain('"select"');
-    expect(shortcuts).toContain('"button"');
-    expect(shortcuts).toContain('"a[href]"');
-    expect(shortcuts).toContain("'[tabindex]:not([tabindex=\"-1\"])'");
-    expect(shortcuts).toContain("target.closest(interactiveSelector)");
+    expect(shortcuts).toContain("isInteractiveShortcutTarget(event.target)");
+    expect(shortcuts).toContain("event.target instanceof Element");
   });
 });

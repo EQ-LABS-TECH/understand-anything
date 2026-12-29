@@ -3,6 +3,7 @@ import { Handle, Position } from "@xyflow/react";
 import type { NodeProps, Node } from "@xyflow/react";
 import { getLayerColor } from "./LayerLegend";
 import { useI18n } from "../contexts/I18nContext";
+import { isNodeActivationKey } from "../utils/keyboard";
 
 export interface PortalNodeData extends Record<string, unknown> {
   targetLayerId: string;
@@ -27,11 +28,9 @@ function PortalNode({
       aria-label={`${data.targetLayerName}, ${t.nodeLabels.clickToExplore}`}
       aria-keyshortcuts="Enter Space"
       onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          data.onNavigate(data.targetLayerId);
-        }
+        if (!isNodeActivationKey(event.key, event.target, event.currentTarget)) return;
+        event.preventDefault();
+        data.onNavigate(data.targetLayerId);
       }}
       className="relative rounded-lg bg-elevated/60 overflow-hidden cursor-pointer transition-all duration-200 hover:bg-elevated/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       style={{
