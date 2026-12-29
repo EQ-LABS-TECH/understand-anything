@@ -11,6 +11,7 @@ const state = (overrides: Partial<SelectionViewportState> = {}): SelectionViewpo
   projectSymbolViewActive: false,
   layerFilterKey: "",
   nodeTypeFilterKey: "all",
+  graphFilterKey: "",
   ...overrides,
 });
 
