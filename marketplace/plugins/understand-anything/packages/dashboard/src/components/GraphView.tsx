@@ -1471,7 +1471,7 @@ function useLayerDetailTopology(): LayerDetailTopology & {
             STAGE1_MAX_H,
             Math.max(NODE_HEIGHT, Math.sqrt(c.nodeIds.length) * NODE_HEIGHT * 1.2),
           );
-        const fallbackSize = memo ?? { width: stage1Width, height: stage1Height };
+        const fallbackSize = { width: stage1Width, height: stage1Height };
         let issues: Awaited<ReturnType<typeof applyElkLayout>>["issues"] = [];
         try {
           const result = await applyElkLayout(stage2Input, {

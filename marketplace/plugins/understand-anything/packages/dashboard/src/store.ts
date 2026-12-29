@@ -1340,7 +1340,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     })),
 
   setFocusNode: (nodeId) =>
-    set((state) => ({
+    set(() => ({
       focusNodeId: nodeId,
       ...(nodeId === null ? {} : { selectedNodeId: nodeId }),
       // Focus mode narrows filteredGraphNodes to focus + 1-hop; the

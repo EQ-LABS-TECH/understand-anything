@@ -224,7 +224,7 @@ describe("project and layer symbol view transitions", () => {
     useDashboardStore.setState({
       selectedNodeId: "class:alpha",
       focusNodeId: "class:alpha",
-      containerLayoutCache: new Map([["stale", { childPositions: new Map(), actualSize: { width: 10, height: 10 } }]]),
+      containerLayoutCache: new Map([["stale", { childPositions: new Map(), actualSize: { width: 10, height: 10 }, status: "success" }]]),
       containerSizeMemory: new Map([["stale", { width: 10, height: 10 }]]),
       expandedContainers: new Set(["stale"]),
       pendingFocusContainer: "stale",
@@ -268,7 +268,7 @@ describe("project and layer symbol view transitions", () => {
     useDashboardStore.setState({
       selectedNodeId: "class:alpha",
       focusNodeId: "class:alpha",
-      containerLayoutCache: new Map([["stale", { childPositions: new Map(), actualSize: { width: 10, height: 10 } }]]),
+      containerLayoutCache: new Map([["stale", { childPositions: new Map(), actualSize: { width: 10, height: 10 }, status: "success" }]]),
       containerSizeMemory: new Map([["stale", { width: 10, height: 10 }]]),
       expandedContainers: new Set(["stale"]),
       pendingFocusContainer: "stale",
@@ -299,7 +299,7 @@ describe("project and layer symbol view transitions", () => {
     useDashboardStore.setState({
       selectedNodeId: "function:alpha",
       focusNodeId: "function:alpha",
-      containerLayoutCache: new Map([["stale", { childPositions: new Map(), actualSize: { width: 10, height: 10 } }]]),
+      containerLayoutCache: new Map([["stale", { childPositions: new Map(), actualSize: { width: 10, height: 10 }, status: "success" }]]),
       containerSizeMemory: new Map([["stale", { width: 10, height: 10 }]]),
       expandedContainers: new Set(["stale"]),
       pendingFocusContainer: "stale",
@@ -456,7 +456,7 @@ describe("persona transitions reset temporary projection state", () => {
       persona: from,
       navigationLevel: "overview",
       activeLayerId: null,
-      detailLevel: "function",
+      detailLevel: "class",
       projectSymbolViewActive: true,
       projectAllViewActive: true,
       showFunctionsInClassView: true,
