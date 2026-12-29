@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.970.0
+version: 1.971.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1077,7 +1077,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Exp
 4. Añadir pruebas de exportación que inspeccionen el SVG generado y comprueben que contiene identificadores/etiquetas del grafo visible, no elementos de la vista anterior.
 
 
-**Revalidación de remediación (2026-12-28):** el store mantiene `domainReactFlowInstance` separada de la instancia estructural; `DomainGraphView` la registra mediante `onInit` y la limpia al desmontarse; `ExportMenu` elige la instancia correspondiente a `viewMode`. Se añadió una prueba de contrato para el selector de exportación y el registro/liberación de la instancia de dominio. Ejecución pendiente.
+**Revalidación de remediación (2026-12-28):** el store mantiene `domainReactFlowInstance` separada de la instancia estructural; `DomainGraphView` la registra mediante `onInit` y la limpia al desmontarse; `ExportMenu` elige la instancia correspondiente a `viewMode`. **Revalidación integrada (2026-12-29):** se añadió el contrato de selección de instancia y la exportación SVG/PNG ahora usa posiciones absolutas de React Flow, con acumulación de ancestros como fallback. Pruebas pendientes.
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje global de `ExportMenu` y selección de vistas; `packages/dashboard/src/components/GraphView.tsx`, registro de instancia mediante `onInit`; `packages/dashboard/src/components/DomainGraphView.tsx`, instancia React Flow independiente sin registro en el store; `packages/dashboard/src/components/ExportMenu.tsx`, lectura de `reactFlowInstance` en `buildCleanSvg()`, `exportPNG()` y `exportSVG()`; `packages/dashboard/src/store.ts`, estado `reactFlowInstance` y acción `setReactFlowInstance()`.
 
 ### 35. El drawer móvil cerrado mantiene controles accesibles mediante teclado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
@@ -1452,7 +1452,7 @@ El catálogo `export` ya contiene claves localizadas para el título y los forma
 3. Añadir pruebas de componente que provoquen cada condición de error y verifiquen el mensaje en los siete locales admitidos.
 
 
-**Revalidación de remediación (2026-12-28):** `ExportMenu` obtiene del catálogo activo todos los errores de PNG, SVG y JSON, incluidos grafo no preparado, ausencia de nodos, fallo de canvas/render/encoding y excepciones con `{error}`.
+**Revalidación de remediación (2026-12-28):** PNG y JSON ya consumían el catálogo activo; la revisión posterior detectó dos literales ingleses restantes en los errores SVG (grafo no preparado y ausencia de nodos). Ambos se sustituyeron por `t.export.errors.graphNotReady` y `t.export.errors.noNodes`. Se añadió una regresión que verifica las claves de error en los siete locales. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/ExportMenu.tsx`, funciones `exportPNG`, `exportSVG` y `exportJSON`; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, bloque `export` sin claves de error; árbol de pruebas de `packages/dashboard/src/components/__tests__`, sin prueba específica de `ExportMenu`.
 
 
@@ -1717,7 +1717,7 @@ La propia implementación ya aplica el criterio correcto a `/code-lessons.json`:
 
 
 **Revalidación en la rama documental:** `/config.json` y `/meta.json` usan `sidecarFileCandidates()`, que deriva la ruta exclusivamente del directorio del `knowledge-graph.json` seleccionado. Se añadió una prueba HTTP que coloca sidecars contradictorios en otro cwd y verifica defaults/404 en vez de filtrarlos; ejecución pendiente.
-### 63. La exportación de nodos hijos de contenedores usa coordenadas relativas como absolutas [PENDIENTE]
+### 63. La exportación de nodos hijos de contenedores usa coordenadas relativas como absolutas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e66c00de70824d8bab218d43038eff268ff48c47`.
 
@@ -1737,6 +1737,8 @@ Este defecto es distinto del hallazgo 53: aquel trata de utilizar la instancia R
 
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, construcción de `containerFlowNodes` y `expandedChildNodes` con `parentId`, `extent: "parent"` y posiciones Stage 2 relativas; `packages/dashboard/src/components/ExportMenu.tsx`, `buildCleanSvg()`, cálculo de límites y dibujo mediante `node.position`; no se identificaron pruebas específicas de exportación SVG/PNG con nodos anidados.
 
+
+**Revalidación en la rama documental:** `ExportMenu.buildCleanSvg()` obtiene posiciones absolutas mediante `getInternalNode().internals.positionAbsolute`; cuando faltan, acumula las posiciones relativas de los ancestros. El bounding box, las aristas y las primitivas SVG consumen el mismo layout absoluto y las dimensiones medidas. Se añadieron pruebas de posiciones anidadas y límites; ejecución pendiente.
 ### 64. La generación del diff omite el impacto de archivos eliminados [PENDIENTE]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `9bd032ce6dedcb4799c9a9e37ae1ce83070a4766`.
@@ -12386,3 +12388,15 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/__tests__/vite-generations.test.ts` | Sidecars contradictorios en otro proyecto no se filtran al proyecto activo | #62 | Prueba añadida; ejecución pendiente |
 
 **Resultado:** #61 y #62 quedan registrados en UA-IMP-005 §6.71 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron pruebas Dashboard ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+#### A.122. Revalidación integral de exportación PNG/SVG (#34, #50 y #63)
+
+**Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida:** `0b36927aa9389b645c1b0281fdf69361812c3dbf`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/dashboard/src/components/ExportMenu.tsx` | Selecciona instancia por vista, usa posiciones absolutas para nodos/aristas/límites y localiza errores SVG | #34, #50, #63 | Contrato añadido; ejecución pendiente |
+| `packages/dashboard/src/utils/export-layout.ts` | Resuelve posiciones absolutas, fallback por ancestros y límites compartidos | #63 | Pruebas unitarias añadidas; ejecución pendiente |
+| `packages/dashboard/src/components/DomainGraphView.tsx` | Registra la instancia de dominio y la limpia al desmontarse | #34 | Contrato añadido; ejecución pendiente |
+| `packages/dashboard/src/locales/` | Claves de error presentes en los siete catálogos | #50 | Cobertura de locales añadida; ejecución pendiente |
+
+**Resultado:** #34, #50 y #63 quedan integrados en UA-IMP-005 §6.72 (con trazabilidad previa de #34 en §6.62 y #50 en §6.67). Los tres permanecen `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`; no se ejecutaron pruebas Dashboard ni Markdownlint en este entorno.

@@ -3,6 +3,11 @@ import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 import type { KnowledgeGraph } from "@understand-anything/core/types";
 import { filterNodes, filterEdges } from "../utils/filters";
+import {
+  buildExportNodeLayouts,
+  calculateExportBounds,
+  selectExportInstance,
+} from "../utils/export-layout";
 
 function escapeXml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -26,7 +31,7 @@ export default function ExportMenu() {
   const exportMenuOpen = useDashboardStore((s) => s.exportMenuOpen);
   const toggleExportMenu = useDashboardStore((s) => s.toggleExportMenu);
   const reactFlowInstance = useDashboardStore((s) =>
-    s.viewMode === "domain" ? s.domainReactFlowInstance : s.reactFlowInstance,
+    selectExportInstance(s.viewMode, s.reactFlowInstance, s.domainReactFlowInstance),
   );
   const persona = useDashboardStore((s) => s.persona);
   const { t } = useI18n();
@@ -53,50 +58,49 @@ export default function ExportMenu() {
     const edges = reactFlowInstance.getEdges();
     if (nodes.length === 0) return null;
 
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    nodes.forEach((node) => {
-      const x = node.position.x;
-      const y = node.position.y;
-      const width = (node.width ?? 200);
-      const height = (node.height ?? 80);
-      minX = Math.min(minX, x);
-      minY = Math.min(minY, y);
-      maxX = Math.max(maxX, x + width);
-      maxY = Math.max(maxY, y + height);
-    });
+    const internalPositions = new Map<string, { x: number; y: number }>();
+    const measuredDimensions = new Map<string, { width: number; height: number }>();
+    for (const node of nodes) {
+      const internal = reactFlowInstance.getInternalNode(node.id);
+      const absolute = internal?.internals?.positionAbsolute;
+      if (absolute) {
+        internalPositions.set(node.id, { x: absolute.x, y: absolute.y });
+      }
+      measuredDimensions.set(node.id, {
+        width: internal?.measured?.width ?? node.width ?? 200,
+        height: internal?.measured?.height ?? node.height ?? 80,
+      });
+    }
 
-    const padding = 40;
-    const width = maxX - minX + padding * 2;
-    const height = maxY - minY + padding * 2;
-    const offsetX = -minX + padding;
-    const offsetY = -minY + padding;
+    const exportNodes = buildExportNodeLayouts(nodes, internalPositions, measuredDimensions);
+    const bounds = calculateExportBounds(exportNodes);
+    if (!bounds) return null;
+    const { width, height, offsetX, offsetY } = bounds;
+    const exportNodesById = new Map(exportNodes.map((layout) => [layout.node.id, layout] as const));
 
     let svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`;
     svgContent += `<rect width="100%" height="100%" fill="#0a0a0a"/>`;
 
     edges.forEach((edge) => {
-      const sourceNode = nodes.find((n) => n.id === edge.source);
-      const targetNode = nodes.find((n) => n.id === edge.target);
+      const sourceNode = exportNodesById.get(edge.source);
+      const targetNode = exportNodesById.get(edge.target);
       if (!sourceNode || !targetNode) return;
 
-      const sx = sourceNode.position.x + (sourceNode.width ?? 200) / 2 + offsetX;
-      const sy = sourceNode.position.y + (sourceNode.height ?? 80) / 2 + offsetY;
-      const tx = targetNode.position.x + (targetNode.width ?? 200) / 2 + offsetX;
-      const ty = targetNode.position.y + (targetNode.height ?? 80) / 2 + offsetY;
-
+      const sx = sourceNode.position.x + sourceNode.width / 2 + offsetX;
+      const sy = sourceNode.position.y + sourceNode.height / 2 + offsetY;
+      const tx = targetNode.position.x + targetNode.width / 2 + offsetX;
+      const ty = targetNode.position.y + targetNode.height / 2 + offsetY;
       svgContent += `<line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}" stroke="rgba(212,165,116,0.3)" stroke-width="1.5"/>`;
     });
 
-    nodes.forEach((node) => {
+    exportNodes.forEach((layout) => {
+      const { node, position, width: nodeWidth, height: nodeHeight } = layout;
       if (node.type === "group") return;
 
-      const x = node.position.x + offsetX;
-      const y = node.position.y + offsetY;
-      const w = node.width ?? 200;
-      const h = node.height ?? 80;
-
-      svgContent += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#1a1a1a" stroke="rgba(212,165,116,0.2)" stroke-width="1"/>`;
-      svgContent += `<text x="${x + w / 2}" y="${y + h / 2}" fill="#d4a574" text-anchor="middle" dominant-baseline="middle" font-size="12">${escapeXml(String(node.data.label ?? node.id))}</text>`;
+      const x = position.x + offsetX;
+      const y = position.y + offsetY;
+      svgContent += `<rect x="${x}" y="${y}" width="${nodeWidth}" height="${nodeHeight}" rx="8" fill="#1a1a1a" stroke="rgba(212,165,116,0.2)" stroke-width="1"/>`;
+      svgContent += `<text x="${x + nodeWidth / 2}" y="${y + nodeHeight / 2}" fill="#d4a574" text-anchor="middle" dominant-baseline="middle" font-size="12">${escapeXml(String(node.data.label ?? node.id))}</text>`;
     });
 
     svgContent += `</svg>`;
@@ -157,14 +161,14 @@ export default function ExportMenu() {
 
   const exportSVG = () => {
     if (!reactFlowInstance) {
-      alert("Graph not ready for export");
+      alert(t.export.errors.graphNotReady);
       return;
     }
 
     try {
       const result = buildCleanSvg();
       if (!result) {
-        alert("No nodes to export");
+        alert(t.export.errors.noNodes);
         return;
       }
 

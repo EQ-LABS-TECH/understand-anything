@@ -1504,7 +1504,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | ID de remediación | UA-REM-033-034 |
 | Hallazgos de origen | #33 — abrir un flujo desde el panel de dominio duplica el dominio en el historial; #34 — PNG/SVG exporta la instancia estructural mientras se visualiza el grafo de dominio. |
 | Prioridad original | P3 para ambos hallazgos. |
-| Componente | `packages/dashboard/src/store.ts`, `components/DomainClusterNode.tsx`, `components/DomainGraphView.tsx`, `components/NodeInfo.tsx`, `components/ExportMenu.tsx`; regresiones en `__tests__/store-navigation.test.ts` y `components/__tests__/ExportMenu.test.ts`. |
+| Componente | `packages/dashboard/src/store.ts`, `components/DomainClusterNode.tsx`, `components/DomainGraphView.tsx`, `components/NodeInfo.tsx`, `components/ExportMenu.tsx`; regresiones en `__tests__/store-navigation.test.ts` y `components/__tests__/ExportMenu.contract.test.ts` y `utils/export-layout.test.ts`. |
 | Vigencia | Confirmada en el tip previo al bloque: la secuencia `navigateToDomain()` + `selectNode()` podía registrar dos veces el dominio; `ExportMenu` leía exclusivamente `reactFlowInstance`, registrada por `GraphView`, aunque `DomainGraphView` monta otra instancia React Flow. |
 | Causa raíz | Las transiciones de contexto y selección se registraban como acciones independientes sin reconocer el dominio ya seleccionado; la exportación dependía de una instancia global sin distinguir qué vista la había creado. |
 | Solución implementada | `navigateToDomain()` evita registrar de nuevo el dominio seleccionado por `DomainClusterNode`, no vuelve a insertar el mismo dominio al abrir un flujo dentro del dominio activo y limpia `selectedNodeId` al entrar al detalle. Se añade `domainReactFlowInstance` independiente; `DomainGraphView` la registra con `onInit` y la limpia al desmontarse; `ExportMenu` selecciona la instancia de acuerdo con `viewMode`. La exportación JSON conserva su contrato estructural y no se modifica. |
@@ -1598,7 +1598,7 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 | Causa raíz | Varios componentes mezclaban el catálogo de i18n con literales ingleses; StalenessBanner construía los mensajes fuera del catálogo; los tests sólo comparaban la forma de claves de Vietnamese contra English. |
 | Solución implementada | Los componentes consumen el catálogo activo; los mensajes con parámetros interpolan `{step}`, `{path}`, `{error}`, `{count}`, `{subject}` y `{fileSummary}`. StalenessBanner recibe las traducciones seleccionadas. La cobertura de `locales.test.ts` compara todos los catálogos contra English. |
 | Corrección de alcance | WarningBanner ya utilizaba `t.warningBanner` y sus claves estaban presentes en los siete idiomas; no se cambió. La brecha real de #48 estaba en StalenessBanner. VAL-005 registra esta precisión en A.117. |
-| Pruebas | `LocalizationCoverage.test.ts`, `locales.test.ts`, `DiffToggle.test.ts`, `ExportMenu.test.ts` y `StalenessBanner.test.ts` actualizados. Incluye prueba de StalenessBanner con catálogo chino. No ejecutadas todavía. |
+| Pruebas | `LocalizationCoverage.test.ts`, `locales.test.ts`, `DiffToggle.test.ts`, `ExportMenu.contract.test.ts`, `locales.test.ts` y `StalenessBanner.test.ts` actualizados. Incluye prueba de StalenessBanner con catálogo chino. No ejecutadas todavía. |
 | Evidencia | Commit `20a66d341888b9d0b76494cdf2a64ac9608cc977`. |
 | Estado por hallazgo | #44, #46, #47, #48, #49, #50, #52 y #54: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA de traducciones en UI. |
@@ -1677,3 +1677,22 @@ El scanner recibe opciones léxicas por lenguaje para no confundir delimitadores
 | Revisión QA | Pendiente |
 
 Las pruebas distinguen el estado de la UI del directorio físico del proyecto: una transición de persona limpia proyecciones y un sidecar solo puede pertenecer al grafo que lo acompaña.
+
+### 6.72. Fidelidad integral de exportación PNG/SVG: vista activa, coordenadas anidadas e i18n (#34, #50 y #63)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-034-050-063-EXPORT |
+| Hallazgos de origen | #34 — exportar desde dominio usaba la instancia estructural; #50 — los errores SVG conservaban literales en inglés; #63 — nodos hijos de contenedores se exportaban con coordenadas relativas. Las remediaciones base de #34 y #50 constan en §§6.62 y 6.67. |
+| Prioridad original | P3 para los tres hallazgos. |
+| Componente | `packages/dashboard/src/components/ExportMenu.tsx`, `utils/export-layout.ts`, `DomainGraphView.tsx` y catálogos `src/locales/`. |
+| Causa raíz | El menú debía seleccionar la instancia de la vista activa; el cálculo SVG usaba `node.position` local para límites, aristas y nodos; dos alertas de exportación SVG no consumían el catálogo. |
+| Solución implementada | Selector explícito de instancia estructural/dominio; posiciones absolutas obtenidas de `getInternalNode().internals.positionAbsolute` con acumulación de ancestros como fallback; dimensiones medidas compartidas por bounding box, aristas y primitivas SVG; errores SVG conectados a `t.export.errors`. |
+| Criterios de aceptación | PNG/SVG usan la instancia de la vista visible; hijos anidados se dibujan en coordenadas absolutas y el bounding box usa esas mismas coordenadas; las alertas SVG usan el locale activo; la salida PNG rasteriza el SVG corregido. |
+| Pruebas | `export-layout.test.ts`: selección de instancia, acumulación de ancestros, preferencia por posición absoluta y límites; `ExportMenu.contract.test.ts`: registro/limpieza de instancia, uso de coordenadas absolutas, errores localizados y claves en los siete locales. Ejecución pendiente. |
+| Evidencia | Implementación y regresiones añadidas en este bloque; no se ejecutaron Vitest ni Markdownlint en este entorno. |
+| Estado por hallazgo | #34: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #50: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #63: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pendientes pruebas Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Revisión QA | Pendiente |
+
+Este registro integra sin duplicar el seguimiento previo de #34 (§6.62) y #50 (§6.67); el cambio funcional nuevo de coordenadas anidadas corresponde a #63.
