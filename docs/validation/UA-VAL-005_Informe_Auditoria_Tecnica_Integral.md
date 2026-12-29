@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.955.0
+version: 1.956.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10426,7 +10426,7 @@ Un patrón vacío satisface `startsWith("")` para cualquier ruta. Si aparece en 
 
 **Evidencia:** inspección estática de `parseLayerDetectionResponse()` y `applyLLMLayers()`; no se ejecutaron pruebas ni se modificó código.
 
-### 484. La matriz de cobertura mantuvo pendientes documentos ya cotejados en anexos anteriores [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 484. La matriz de cobertura mantuvo pendientes documentos ya cotejados en anexos anteriores [CORREGIDO]
 
 **Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, matriz de cobertura A.3 y su versión intermedia; evidencia previa en A.53, A.62, A.63, A.65, A.68 y A.69.
 
@@ -10447,7 +10447,7 @@ La matriz de esa revisión conservaba esos documentos como pendientes pese a que
 **Evidencia:** tablas de A.53, A.62, A.63, A.65, A.68 y A.69, contrastadas con la versión intermedia de la matriz de cobertura y su reconciliación posterior en A.78/A.79. No se modificaron documentos fuente, contratos, implementación ni pruebas.
 
 
-### 485. La matriz A.3 contiene filas de arquitectura y contratos fuera de la estructura tabular [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 485. La matriz A.3 contiene filas de arquitectura y contratos fuera de la estructura tabular [CORREGIDO]
 
 **Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, anexo A.3.
 
@@ -10468,7 +10468,7 @@ La evidencia de inspección ya existía en A.53, A.62, A.63, A.65, A.68 y A.69; 
 **Corrección aplicada en esta actualización:** las 17 filas se reconstruyeron en A.3; sus descripciones quedaron incorporadas en la celda de estado junto con la referencia de evidencia. No se modificaron documentos fuente, código, contratos, workflows ni pruebas.
 
 
-### 486. UA-VAL-003 contiene dos registros de plataforma concatenados en una sola fila Markdown [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 486. UA-VAL-003 contiene dos registros de plataforma concatenados en una sola fila Markdown [CORREGIDO]
 
 **Archivo:** `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`, sección 3, matriz de compatibilidad.
 
@@ -10489,7 +10489,7 @@ La discrepancia se confirma en el contenido versionado: la secuencia escapada ap
 **Evidencia:** sección 3 de UA-VAL-003; la secuencia literal aparece entre las dos filas y no se encontraron otras secuencias `\\n` en ese documento. No se modificó el documento fuente.
 
 
-### 487. El anexo A.10 contradice los estados de cobertura de la matriz A.3 [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 487. El anexo A.10 contradice los estados de cobertura de la matriz A.3 [CORREGIDO]
 
 **Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, anexos A.3 y A.10.
 
@@ -12104,3 +12104,13 @@ Se registra la validación local comunicada el 2026-12-28 desde Windows, despué
 - **CI y QA:** no ejecutados; se reservan para los cierres globales.
 
 **Resultado:** los hallazgos #339–#355 cumplen la validación de desarrollo y pasan a `[CORREGIDO]` en UA-IMP-005 §6.59. No se incorpora un hallazgo nuevo ni se altera la numeración. CI y QA independiente permanecen pendientes.
+
+#### A.108. Validación documental de la matriz de cobertura y compatibilidad (#484–#487)
+
+**Fecha:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`.
+
+**Ejecución:** el usuario sincronizó la rama mediante `git pull --ff-only` desde la raíz del repositorio y ejecutó `node scripts/lint-markdown.mjs`. El validador terminó con estado OK: grupo 1, 47/47; grupo 2, 39/39; grupo 3, 32/32. Total: **118/118 archivos validados, 0 pendientes, 0 archivos con incidencias y 0 incidencias**.
+
+**Cotejos estructurales focalizados previos al lint:** A.3 contiene las 17 filas UA-ARC/UA-CON afectadas por #485 como filas Markdown de tres columnas; conserva exactamente dos filas «Sí», correspondientes a los binarios WASM Dart y Swift. A.10 distingue la inspección documental ya completada de la validación semántica WASM aún pendiente. UA-VAL-003 contiene DeepSeek Harness y Claude Code en filas físicas independientes y no conserva secuencias literales `\\n` entre ellas. La evidencia de A.53, A.62, A.63, A.65, A.68 y A.69 continúa referenciada en A.3.
+
+**Resultado:** la validación Markdown y los cotejos focalizados respaldan el cierre de desarrollo documental de #484, #485, #486 y #487. Sus estados se actualizan a `[CORREGIDO]` en este informe y en UA-IMP-005 §§6.31 y 6.53. No se alteran los estados funcionales ni la validación semántica pendiente de los dos WASM. CI y QA independiente no se ejecutaron y permanecen reservados para sus ciclos globales.
