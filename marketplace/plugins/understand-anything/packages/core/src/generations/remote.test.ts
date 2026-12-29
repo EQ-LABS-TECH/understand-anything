@@ -32,7 +32,7 @@ const graphText = JSON.stringify(graph, null, 2) + "\n";
 const generationId = "2026-12-06T00-00-30-000Z-abcdef123456";
 const pointer: GenerationPointer = {
   generationId,
-  commitSha: manifest.commitSha,
+  commitSha: "abc123",
   updatedAt: "2026-12-06T00:00:30.000Z",
 };
 const manifest: GenerationManifest = {
