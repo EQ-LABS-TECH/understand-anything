@@ -86,6 +86,14 @@ describe("search results navigation", () => {
     expect(selectionHandler).toContain("navigateToNodeInLayer(nodeId)");
   });
 
+  it("applies edge-category filters before deriving project-symbol neighborhoods", () => {
+    expect(graphViewSource).toContain("const eligibleEdges = filterEdgesByCategory(graph.edges, filters)");
+    expect(graphViewSource).toContain("getRelatedFileNodeIds(eligibleEdges, nodesById, selectedNodeId)");
+    expect(graphViewSource).toContain("getRelatedSymbolNodeIds(eligibleEdges, nodesById, selectedNodeId, selectedSymbolType)");
+    expect(graphViewSource).toContain("getRelatedNodeIds(eligibleEdges, nodesById, selectedNodeId)");
+    expect(graphViewSource).toContain("const matchingEdges = eligibleEdges.filter");
+  });
+
   it("expands the selected node's container and raises it above the container", () => {
     const detailGraph = graphViewSource.slice(
       graphViewSource.indexOf("function useLayerDetailGraph"),

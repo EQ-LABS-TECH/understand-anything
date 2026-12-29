@@ -1088,6 +1088,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
           : {}),
       });
     } else {
+      const unlayeredCodeNode =
+        targetNode?.type === "file" || targetNode?.type === "class" || targetNode?.type === "function";
       set({
         navigationLevel: "overview",
         activeLayerId: null,
@@ -1095,12 +1097,18 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         focusNodeId: null,
         detailLevel: nextDetailLevel,
         showFunctionsInClassView: nextShowFunctions,
-        projectSymbolViewActive: false,
-        projectAllViewActive: false,
+        projectSymbolViewActive: unlayeredCodeNode,
+        projectAllViewActive: unlayeredCodeNode,
         nodeHistory: newHistory,
         projectionHistory: [],
         filters: nextFilters,
         nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
+        ...(activeLayerId ? {
+          containerLayoutCache: new Map(),
+          containerSizeMemory: new Map(),
+          expandedContainers: new Set(),
+          pendingFocusContainer: null,
+        } : {}),
       });
     }
   },
@@ -1135,6 +1143,9 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       filters: createNodeNavigationFilters(filters, layerId),
       nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
       ...layerResetIfChanged(layerNav, activeLayerId),
+      ...(layerId === null && activeLayerId !== null
+        ? { containerLayoutCache: new Map(), containerSizeMemory: new Map(), expandedContainers: new Set(), pendingFocusContainer: null }
+        : {}),
       ...(detailChanged && layerId === activeLayerId
         ? { containerLayoutCache: new Map(), containerSizeMemory: new Map(), expandedContainers: new Set(), pendingFocusContainer: null }
         : {}),

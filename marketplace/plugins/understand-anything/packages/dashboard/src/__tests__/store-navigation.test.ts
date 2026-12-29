@@ -343,6 +343,10 @@ describe("store layer navigation container cache resets", () => {
     };
 
     useDashboardStore.getState().setGraph(fixture);
+    useDashboardStore.getState().setSearchMode("exact");
+    useDashboardStore.getState().setSearchQuery(functionNode.name);
+    expect(useDashboardStore.getState().searchResults.map((result) => result.nodeId))
+      .toContain(functionNode.id);
     useDashboardStore.getState().navigateToNodeInLayer(functionNode.id);
 
     const state = useDashboardStore.getState();
