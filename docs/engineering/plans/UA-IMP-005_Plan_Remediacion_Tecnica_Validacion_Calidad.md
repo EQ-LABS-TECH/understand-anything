@@ -1532,3 +1532,20 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #39 y #41: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y regresiones incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
 | Revisión QA | Pendiente |
+
+### 6.64. Gestión de foco y aislamiento de diálogos (#35–38 y #40)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-035-040 |
+| Hallazgos de origen | #35 — drawer móvil cerrado sigue expuesto al teclado; #36 — Path Finder sin gestión de foco/modal; #37 — Code Viewer expandido sin aislamiento/foco; #38 — ayuda de atajos sin trampa de foco; #40 — onboarding sin aislamiento de fondo. |
+| Prioridad original | #35 P2; #36 P2; #37 P2; #38 P2; #40 P2. |
+| Componente | `hooks/useDialogFocus.ts`, `App.tsx`, `components/MobileLayout.tsx`, `MobileDrawer.tsx`, `PathFinderModal.tsx`, `CodeViewer.tsx`, `KeyboardShortcutsHelp.tsx`, `OnboardingOverlay.tsx`; contrato en `components/__tests__/DialogAccessibility.test.ts`. |
+| Causa raíz | Los overlays compartían estilos visuales, pero no un contrato común de foco, navegación por teclado ni aislamiento semántico del contenido de fondo; el drawer cerrado permanecía montado y alcanzable. |
+| Solución implementada | Se añade `useDialogFocus()` para foco inicial, trampa Tab/Shift+Tab, redirección de foco externo y restauración. El contenido de fondo se marca `inert` y `aria-hidden` mientras un diálogo está abierto. El drawer cerrado es `inert`/`aria-hidden`; Path Finder, Code Viewer, ayuda de atajos y onboarding declaran semántica modal y título accesible. Escape se procesa en el diálogo activo para evitar que el atajo global ejecute una segunda transición. |
+| Criterios de aceptación | Al abrir cada diálogo el foco entra en su panel y no escapa con Tab; al cerrar vuelve al disparador disponible; el fondo no recibe foco ni se expone al lector de pantalla; el drawer cerrado no aporta controles tabulables; Escape cierra sólo el diálogo activo. |
+| Pruebas | `DialogAccessibility.test.ts` verifica contratos de hook, inert, ARIA y registro de foco. No ejecutada todavía; se requiere validación Vitest y revisión manual con teclado/lector de pantalla en QA. |
+| Evidencia | Commits `df5ee522f867af647c2cf3935ba8ae198f290e3a`, `515d081cb5fb1bb2b7bbf8508e3d82525353ba7c`, `5987bce661ec82363f7efbb7d7c7bf134749e516` y `75d630220e056e49973ca893ebca88fa8d390eeb`. |
+| Estado por hallazgo | #35–38 y #40: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas de contrato incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA manual de teclado/lector de pantalla. |
+| Revisión QA | Pendiente |

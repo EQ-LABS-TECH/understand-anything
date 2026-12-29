@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.959.0
+version: 1.960.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1080,7 +1080,7 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Exp
 **Revalidación de remediación (2026-12-28):** el store mantiene `domainReactFlowInstance` separada de la instancia estructural; `DomainGraphView` la registra mediante `onInit` y la limpia al desmontarse; `ExportMenu` elige la instancia correspondiente a `viewMode`. Se añadió una prueba de contrato para el selector de exportación y el registro/liberación de la instancia de dominio. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje global de `ExportMenu` y selección de vistas; `packages/dashboard/src/components/GraphView.tsx`, registro de instancia mediante `onInit`; `packages/dashboard/src/components/DomainGraphView.tsx`, instancia React Flow independiente sin registro en el store; `packages/dashboard/src/components/ExportMenu.tsx`, lectura de `reactFlowInstance` en `buildCleanSvg()`, `exportPNG()` y `exportSVG()`; `packages/dashboard/src/store.ts`, estado `reactFlowInstance` y acción `setReactFlowInstance()`.
 
-### 35. El drawer móvil cerrado mantiene controles accesibles mediante teclado [PENDIENTE]
+### 35. El drawer móvil cerrado mantiene controles accesibles mediante teclado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1d2a5c850463dc1f116727d8cfb28b18180fdc2e`.
 
@@ -1099,9 +1099,11 @@ El recorrido de montaje está confirmado en `MobileLayout.tsx`: `MobileDrawer` s
 3. Al cerrar, devolver el foco al botón que abrió el menú y asegurar que el diálogo cerrado no permanezca en el árbol de accesibilidad.
 4. Añadir pruebas de componente con navegación por teclado para comprobar que ningún descendiente recibe foco cerrado, que el foco queda gestionado durante la apertura y que se restaura al cerrar.
 
+
+**Revalidación de remediación (2026-12-28):** `MobileDrawer` queda `inert` y `aria-hidden` cuando está cerrado; al abrirse actúa como diálogo modal, recibe foco inicial, mantiene el foco dentro y lo devuelve al disparador. `MobileLayout` vuelve inerte el contenido de fondo mientras el drawer está abierto. Se añadió contrato de accesibilidad en `DialogAccessibility.test.ts`. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/MobileLayout.tsx`, montaje persistente de `MobileDrawer` y estado `drawerOpen`; `packages/dashboard/src/components/MobileDrawer.tsx`, atributos `aria-hidden`, `pointer-events-none`, panel `role="dialog"` y controles descendientes.
 
-### 36. Path Finder no gestiona el foco ni expone semántica de diálogo accesible [PENDIENTE]
+### 36. Path Finder no gestiona el foco ni expone semántica de diálogo accesible [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `9b25c1e5d14b977cb229bf059532069d96a75a99`.
 
@@ -1121,10 +1123,12 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Pat
 4. Restaurar el foco al elemento invocador al cerrar, tanto mediante Escape como mediante el botón de cierre o la selección de un nodo.
 5. Añadir pruebas de componente que validen semántica, foco inicial, confinamiento, aislamiento del fondo y restauración del foco en todos los caminos de cierre.
 
+
+**Revalidación de remediación (2026-12-28):** `PathFinderModal` ahora expone `role="dialog"`, `aria-modal`, `aria-labelledby`, nombre accesible para cerrar y gestión de foco con trampa/restauración. `App` y `MobileLayout` aplican `inert`/`aria-hidden` al fondo durante la apertura. Escape se gestiona desde el diálogo para no duplicar el atajo global. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje condicional de `PathFinderModal` mediante `pathFinderOpen`; `packages/dashboard/src/components/PathFinderModal.tsx`, contenedor visual, manejadores de Escape y clic exterior, controles internos y acciones de cierre.
 
 
-### 37. El modal ampliado de Code Viewer no expone semántica de diálogo ni gestiona el foco [PENDIENTE]
+### 37. El modal ampliado de Code Viewer no expone semántica de diálogo ni gestiona el foco [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `ed0c3597eed6edc85f5b40c52eceb073ba28923f`.
 
@@ -1144,10 +1148,12 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Cod
 4. Restaurar el foco al control invocador al cerrar mediante Escape, backdrop o botón de cierre.
 5. Añadir pruebas de componente que validen semántica, foco inicial, confinamiento, aislamiento del fondo y restauración en todos los caminos de cierre.
 
+
+**Revalidación de remediación (2026-12-28):** el contenedor modal de `CodeViewer` en desktop y móvil ahora declara rol/modal/título, captura Escape y usa `useDialogFocus`; el título interno recibe el ID accesible. Los contenedores de fondo quedan inertes mientras el visor expandido está abierto. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje del modal ampliado y cierre mediante backdrop; `packages/dashboard/src/components/CodeViewer.tsx`, presentación modal, botón de cierre y ausencia de gestión de foco; `packages/dashboard/src/App.tsx`, atajo Escape y acción `collapseCodeViewer()`.
 
 
-### 38. La ayuda de atajos de teclado no expone semántica de diálogo ni gestiona el foco [PENDIENTE]
+### 38. La ayuda de atajos de teclado no expone semántica de diálogo ni gestiona el foco [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5d1e7a9ea07b1af390e6aa99f2fc158399727ee6`.
 
@@ -1167,6 +1173,8 @@ La inspección del árbol de pruebas no identificó pruebas específicas de `Key
 4. Guardar el elemento que invocó la ayuda y restaurar el foco al cerrarla mediante Escape, backdrop o botón.
 5. Añadir pruebas de componente que validen semántica, nombre del botón, foco inicial, confinamiento, aislamiento del fondo y restauración del foco.
 
+
+**Revalidación de remediación (2026-12-28):** `KeyboardShortcutsHelp` ahora es un diálogo modal etiquetado, con nombre accesible para el botón de cierre y gestión de foco inicial, trampa y restauración. El contenido de fondo se vuelve inerte mientras está abierto. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, estado `showKeyboardHelp`, acción del atajo `Shift+?` y montaje condicional; `packages/dashboard/src/components/KeyboardShortcutsHelp.tsx`, backdrop, panel, encabezado, botón de cierre y lista de atajos.
 
 
@@ -1193,7 +1201,7 @@ Existe `components/__tests__/SearchBar.test.ts`, que cubre navegación con flech
 **Referencias de implementación:** `packages/dashboard/src/components/SearchBar.tsx`, campo `input[role="combobox"]` y lista `role="listbox"`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`, cobertura actual de interacción sin aserción del nombre accesible.
 
 
-### 40. El onboarding modal no gestiona el ciclo de foco [PENDIENTE]
+### 40. El onboarding modal no gestiona el ciclo de foco [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `768b0081ef6218ba06c177fcfa2e270550531a09`.
 
@@ -1215,6 +1223,8 @@ Este hallazgo es independiente de los hallazgos 55, 56 y 57: corresponde al over
 4. Restaurar el foco al elemento previamente activo al cerrar, sin alterar la distinción de persistencia entre `onDismiss(true)` y `onDismiss(false)`.
 5. Añadir pruebas de componente para apertura, navegación Tab/Shift+Tab y cierre por Escape, backdrop, Skip y Finish, verificando el ciclo de foco.
 
+
+**Revalidación de remediación (2026-12-28):** `OnboardingOverlay` conserva su semántica `role="dialog"`/`aria-modal` y ahora usa la misma gestión de foco; `App` vuelve inerte y oculta al árbol de accesibilidad el contenido de fondo mientras el onboarding está visible. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, decisión de montaje de `OnboardingOverlay` y callback `dismissOnboarding`; `packages/dashboard/src/components/OnboardingOverlay.tsx`, semántica `role="dialog"`, `aria-modal`, `aria-labelledby`, manejador de Escape, controles de pasos y ausencia de gestión de foco.
 
 
@@ -10916,7 +10926,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/scripts/benchmark-layout.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/scripts/prepare-demo-data.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/scripts/prepare-demo-data.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/App.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/App.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/allNodeTypes.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/edgeCategories.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/freshness.test.ts` | Inspección directa registrada | No |
@@ -10926,7 +10936,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-lessons-scope.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-staleness.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/Breadcrumb.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/CodeViewer.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/CodeViewer.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ContainerNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/CustomNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/DiffToggle.tsx` | Inspección directa registrada | No |
@@ -10938,18 +10948,18 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/FlowNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/GenerationHistory.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/GraphView.tsx` | Inspección directa registrada; revalidación de remediación en A.109 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/KeyboardShortcutsHelp.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/KeyboardShortcutsHelp.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/KnowledgeGraphView.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerClusterNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerLegend.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/LearnPanel.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileBottomNav.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileDrawer.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileLayout.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileDrawer.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileLayout.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/NodeInfo.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/NodeTooltip.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/OnboardingOverlay.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PathFinderModal.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/OnboardingOverlay.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/PathFinderModal.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PersonaSelector.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PortalNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ProjectOverview.tsx` | Inspección directa registrada | No |
@@ -12197,3 +12207,19 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/components/__tests__/TokenGate.test.ts` | Verifica nombre del campo y asociación/anuncio de error | #41 | Archivo de prueba añadido; ejecución pendiente |
 
 **Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama y `pnpm lint:md`. No se declara corregido #39 ni #41 hasta obtener esa evidencia.
+
+#### A.112. Revalidación de foco, aislamiento e interacción de diálogos (#35–38 y #40)
+
+**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `75d630220e056e49973ca893ebca88fa8d390eeb`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/dashboard/src/hooks/useDialogFocus.ts` | Hook compartido: foco inicial, ciclo Tab/Shift+Tab, redirección de foco externo y restauración al disparador o fallback móvil | #35–38, #40 | Implementación añadida; contrato estático añadido; ejecución pendiente |
+| `packages/dashboard/src/components/MobileDrawer.tsx` y `components/MobileLayout.tsx` | Drawer cerrado inerte; fondo móvil inerte cuando un modal está abierto; foco atrapado/restaurado al abrir/cerrar | #35 | Regresión de contrato añadida; ejecución pendiente |
+| `packages/dashboard/src/components/PathFinderModal.tsx` | Semántica modal, nombre de diálogo, foco, Escape local y restauración | #36 | Regresión de contrato añadida; ejecución pendiente |
+| `packages/dashboard/src/components/CodeViewer.tsx`, `App.tsx` y `MobileLayout.tsx` | Nombre del diálogo, captura de Escape, foco en panel expandido y aislamiento del fondo | #37 | Regresión de contrato añadida; ejecución pendiente |
+| `packages/dashboard/src/components/KeyboardShortcutsHelp.tsx` | Semántica modal, título accesible, cierre y ciclo de foco | #38 | Regresión de contrato añadida; ejecución pendiente |
+| `packages/dashboard/src/components/OnboardingOverlay.tsx` y `App.tsx` | Conserva rol/etiqueta modal; foco atrapado y fondo inerte mientras se muestra | #40 | Regresión de contrato añadida; ejecución pendiente |
+| `packages/dashboard/src/components/__tests__/DialogAccessibility.test.ts` | Contratos de foco, aislamiento del fondo, semántica modal y ciclo de vida del drawer | #35–38, #40 | Archivo de prueba añadido; ejecución pendiente |
+
+**Validación pendiente:** ejecutar las suites Vitest de Dashboard y `pnpm lint:md` después de sincronizar la rama. No se declara corregido ninguno de estos hallazgos hasta obtener la evidencia.
