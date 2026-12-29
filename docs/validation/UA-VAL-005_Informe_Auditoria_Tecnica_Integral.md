@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.954.0
+version: 1.955.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12099,8 +12099,8 @@ Se registra la validación local comunicada el 2026-12-28 desde Windows, despué
 - **Plugin:** **705 aprobadas y 13 omitidas**, 0 fallidas; 32 archivos aprobados y 2 omitidos.
 - **Total:** **2.263 aprobadas, 21 omitidas y 0 fallidas**. Las omisiones se mantienen separadas y no se cuentan como aprobaciones.
 - **Build:** Vite/Rolldown emitió advertencias no bloqueantes sobre `__dirname` y un import sin extensión con `configLoader: 'native'`, chunks mayores a 500 kB y la directiva `use no memo` de React Compiler. El build terminó correctamente.
-- **Markdownlint:** la salida posterior a `node scripts/lint-markdown.mjs` indicó ejecutar el validador mediante `pnpm lint:md`; no se recibió un resultado final de lint. Se mantiene pendiente y no se contabiliza como aprobado.
+- **Markdownlint:** `node scripts/lint-markdown.mjs`, ejecutado desde la raíz del repositorio, aprobó los tres grupos: 47/47, 39/39 y 32/32 archivos. Total: **118/118 validados, 0 pendientes, 0 archivos con incidencias y 0 incidencias; estado OK**.
 - **Archivos locales no rastreados:** permanecieron fuera de los cambios `.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`.
 - **CI y QA:** no ejecutados; se reservan para los cierres globales.
 
-**Resultado:** los hallazgos #339–#355 cumplen la validación de desarrollo y pasan a `[CORREGIDO]` en UA-IMP-005 §6.59. No se incorpora un hallazgo nuevo ni se altera la numeración. Markdownlint, CI y QA independiente permanecen pendientes.
+**Resultado:** los hallazgos #339–#355 cumplen la validación de desarrollo y pasan a `[CORREGIDO]` en UA-IMP-005 §6.59. No se incorpora un hallazgo nuevo ni se altera la numeración. CI y QA independiente permanecen pendientes.
