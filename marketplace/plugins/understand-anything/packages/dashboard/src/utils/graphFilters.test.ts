@@ -138,7 +138,7 @@ describe("edge-filtered neighborhoods", () => {
     ] as GraphEdge[];
     const eligible = filterEdgesByCategory(edges, {
       ...filters,
-      edgeCategories: new Set(["structural"]),
+      edgeCategories: new Set(ALL_EDGE_CATEGORIES.filter((category) => category === "structural")),
     });
 
     expect([...getRelatedFileNodeIds(eligible, byId, "file-a")].sort())
