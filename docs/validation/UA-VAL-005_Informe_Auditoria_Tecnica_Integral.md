@@ -10668,7 +10668,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `.github/ISSUE_TEMPLATE/question.yml` | Cotejo de idioma y campos registrado; #405 | No |
 | `.github/PULL_REQUEST_TEMPLATE.md` | Inspección y cotejo de validación y staging registrados (A.72) | No |
 | `.github/plugin/plugin.json` | Cotejo de rutas y versión de plataforma registrado (A.74) | No |
-| `.github/workflows/ci.yml` | Disparador PR y matriz Ubuntu/Windows con Node 26 cotejados (A.32); cobertura de suites en A.95; límites en #436 y #472; revalidación de cobertura Python en A.109 | No |
+| `.github/workflows/ci.yml` | Disparador PR y matriz Ubuntu/Windows con Node 26 cotejados (A.32); cobertura de suites en A.95; límites en #436 y #472 | No |
 | `.github/workflows/deploy-homepage.yml` | Cotejo de generación y despliegue registrado (A.69); variables remotas en #406 | No |
 | `.github/workflows/lock-merged-pr-branch.yml` | Cotejo de permisos y preservación de protección registrado; #7 y #10 | No |
 | `.github/workflows/ua-graph-generation.yml` | Cotejo de publicación y revalidación registrado (A.69 y A.75); #443–#449 | No |
