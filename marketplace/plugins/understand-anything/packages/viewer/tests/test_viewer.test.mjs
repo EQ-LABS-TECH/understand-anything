@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync, existsSync, symlinkSync } from "node:fs";
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync, readFileSync, existsSync, symlinkSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve, basename } from "node:path";
@@ -96,12 +96,12 @@ function setupProject(dataDirName) {
 }
 
 /** Start the viewer and wait for the printed URL. Returns { proc, url, token, port }. */
-function startViewer(projectRoot) {
+function startViewer(projectRoot, options = {}) {
   return new Promise((resolvePromise, rejectPromise) => {
     const proc = spawn(
       process.execPath,
-      [VIEWER_BIN, projectRoot, "--no-open", "--port", "0"],
-      { env: { ...process.env }, stdio: ["ignore", "pipe", "pipe"] },
+      [...(options.nodeArgs ?? []), VIEWER_BIN, projectRoot, "--no-open", "--port", "0"],
+      { env: { ...process.env, ...(options.env ?? {}) }, stdio: ["ignore", "pipe", "pipe"] },
     );
     let out = "";
     const timer = setTimeout(() => {
@@ -179,6 +179,65 @@ describe.skipIf(!existsSync(VIEWER_DIST))("understand-anything-viewer", () => {
         },
       },
     });
+  });
+
+  it("aborts the Core Git freshness operation when the HTTP client disconnects", async () => {
+    const preloadPath = join(root, "abort-git-preload.cjs");
+    const markerPath = join(root, "abort-git-marker.txt");
+    writeFileSync(preloadPath, `
+const childProcess = require("node:child_process");
+const { syncBuiltinESMExports } = require("node:module");
+const fs = require("node:fs");
+const originalExecFile = childProcess.execFile;
+
+childProcess.execFile = function (file, args, options, callback) {
+  if (file !== "git") return originalExecFile.call(this, file, args, options, callback);
+  fs.appendFileSync(process.env.UA_VIEWER_ABORT_MARKER, "started\\n");
+  const signal = options?.signal;
+  let settled = false;
+  const abort = () => {
+    if (settled) return;
+    settled = true;
+    fs.appendFileSync(process.env.UA_VIEWER_ABORT_MARKER, "aborted\\n");
+    callback(Object.assign(new Error("aborted"), { name: "AbortError", code: "ABORT_ERR" }), Buffer.alloc(0), Buffer.alloc(0));
+  };
+  if (signal?.aborted) abort();
+  else signal?.addEventListener("abort", abort, { once: true });
+  return { kill() {}, on() { return this; } };
+};
+
+syncBuiltinESMExports();
+`);
+    const abortViewer = await startViewer(root, {
+      nodeArgs: ["--require", preloadPath],
+      env: { UA_VIEWER_ABORT_MARKER: markerPath },
+    });
+
+    const waitForMarker = async (expected) => {
+      const deadline = Date.now() + 5_000;
+      while (Date.now() < deadline) {
+        if (existsSync(markerPath) && readFileSync(markerPath, "utf8").includes(expected)) return;
+        await new Promise((resolvePromise) => setTimeout(resolvePromise, 10));
+      }
+      throw new Error(`Timed out waiting for Git operation marker: ${expected}`);
+    };
+
+    try {
+      const controller = new AbortController();
+      const request = fetch(
+        `http://127.0.0.1:${abortViewer.port}/staleness.json?token=${abortViewer.token}`,
+        { signal: controller.signal },
+      );
+      await waitForMarker("started");
+      controller.abort();
+      await expect(request).rejects.toMatchObject({ name: "AbortError" });
+      await waitForMarker("aborted");
+      expect(readFileSync(markerPath, "utf8")).toContain("started\\naborted");
+    } finally {
+      abortViewer.proc.kill();
+      rmSync(preloadPath, { force: true });
+      rmSync(markerPath, { force: true });
+    }
   });
 
   it("marks every protected data endpoint as private and non-cacheable", async () => {
