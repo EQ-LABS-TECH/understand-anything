@@ -1,11 +1,11 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.1.0
-status: proposed
+version: 0.2.0
+status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Plan de remediación técnica y validación de calidad
@@ -1473,10 +1473,10 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Causa raíz | Se confundía JSON sintácticamente válido con un objeto que cumple el contrato; los arrays se validaban superficialmente o sus elementos se recorrían directamente; la validación no estaba aplicada también en los puntos de entrada directos de las funciones de merge. |
 | Solución implementada | `load_batch()` y `load_graph()` rechazan raíces que no sean objetos y colecciones `nodes`/`edges` que no sean arrays. Los loaders filtran elementos no objeto y registran advertencias. `merge_and_normalize()` y `merge_graphs()` aplican defensas equivalentes para llamadas directas; el merger de subdominios también valida los informes `merge-report.json` y sus `droppedEdges`. `sanitize_analysis_batch()` valida la raíz/colecciones del merger de conocimiento, filtra nodos sin ID y aristas sin endpoints válidos, conserva los elementos válidos y comunica los descartes por archivo. |
 | Criterios de aceptación | Las raíces `null`, listas, cadenas y números no provocan excepciones ni abortan el procesamiento de otros archivos. Las colecciones que no sean arrays se rechazan con advertencia. Las entradas no objeto se descartan individualmente y no impiden procesar los hermanos válidos. Los objetos incompletos se someten a las validaciones semánticas ya existentes; no se convierten en relaciones o nodos válidos por defecto. |
-| Pruebas | Añadidos casos para raíces JSON no objeto y entradas no objeto en `test_merge_batch_graphs.py`; loaders, `merge_graphs()` y reportes inválidos en `test_merge_subdomain_graphs.py`; filtrado parcial de entradas en `test_parse_knowledge_base.py`. Las nuevas pruebas no se han ejecutado todavía. |
+| Pruebas | Añadidos casos para raíces JSON no objeto y entradas no objeto en `test_merge_batch_graphs.py`; loaders, `merge_graphs()` y reportes inválidos en `test_merge_subdomain_graphs.py`; filtrado parcial de entradas en `test_parse_knowledge_base.py`. Las nuevas pruebas no se han ejecutado todavía. | Ejecución local: Descubrimiento Python: 20 pruebas, 14 pasaron y 6 quedaron omitidas por limitaciones del entorno Windows; 0 fallos.
 | Evidencia | Implementación y pruebas remotas en `90892ee3e6253507898aea6d19905a4b3cf7a83e` y `ff64973974df79b49ecde80e448b4e91310606b1`. El workflow CI ya ejecuta las tres suites Python. La validación local comunicada para `node scripts/validate.mjs` no incluye pruebas Python; no se atribuye como evidencia de este bloque. |
-| Estado por hallazgo | #91: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #92: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #95: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y regresiones incorporadas. Pendientes ejecución focalizada de las suites Python, CI y QA independiente. |
+| Estado por hallazgo | #91: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #92: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #95: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Implementación y regresiones incorporadas. Pendientes ejecución focalizada de las suites Python, CI y QA independiente. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 ### 6.61. Coherencia de filtros, historial y navegación de búsqueda del Dashboard (#26–31)
@@ -1491,10 +1491,10 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Causa raíz | Estado de navegación distribuido entre selección, foco, historial, proyección, filtros y modo de vista sin un contrato único de transición; el buscador indexaba nodos que no tenían destino navegable y las proyecciones de símbolos calculaban vecinos antes de aplicar el filtro de aristas. |
 | Solución implementada | Se centraliza el filtrado de aristas mediante `filterEdgesByCategory()` y se reutiliza el mismo conjunto para expansión, vecindarios y renderizado. El historial mantiene snapshots del modo de vista, dominio, capa, detalle, visibilidad de funciones, proyección global, foco y filtros; `selectNode()`, `navigateToNodeInLayer()` y `navigateToDomain()` los capturan, y las acciones de retorno los restauran. Desactivar foco sólo limpia `focusNodeId`. El índice de búsqueda se limita a nodos con capa o archivo contenedor resoluble; los símbolos con `filePath` conservan el fallback al archivo. `navigateToNodeInLayer()` limpia filtros de nodos que excluirían el destino. SearchBar cambia a modo estructural antes de navegar a un resultado estructural. |
 | Criterios de aceptación | Los vecindarios sólo incluyen conexiones permitidas por `edgeCategories`; volver por ESC o índice restaura el contexto de proyección y filtros; desactivar foco conserva la selección; resultados sin destino visible no se ofrecen; la selección de búsqueda limpia los filtros de nodo incompatibles; resultados estructurales seleccionados desde dominio/conocimiento abren la vista estructural antes de navegar. |
-| Pruebas | Añadidas regresiones para aristas excluidas, historial de función/archivo y snapshots de proyección/filtros, vuelta desde dominio, foco, nodos sin capa, fallback `filePath`, limpieza de filtros y orden de cambio de modo/navegación. No ejecutadas después de su incorporación. |
+| Pruebas | Añadidas regresiones para aristas excluidas, historial de función/archivo y snapshots de proyección/filtros, vuelta desde dominio, foco, nodos sin capa, fallback `filePath`, limpieza de filtros y orden de cambio de modo/navegación. No ejecutadas después de su incorporación. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Commits de implementación y pruebas: `82f15e60fe55b7e323ad2511bcddcc51e8c1ecd6`, `2a2eba5908d01710f48b898d0903bd45b47b002a`, `284d862fdc8d30843102438d5ef887779c493a23`, `a07dd102722231ae9aa36d80832a369c6802b2a4`, `b21bcb7f36ad6e967dc68b3d74844458960f7c68`, `5fd110e87c15eabfc5303ef7999d2bbb00558d2f` y `70ad5c820a00b2ac089be876491008089f874f5b`. La validación local previa no cubre estos cambios posteriores. |
-| Estado por hallazgo | #26–#31: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Código y regresiones incorporados; pendientes ejecución de Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Estado por hallazgo | #26–#31: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Código y regresiones incorporados; pendientes ejecución de Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 ### 6.62. Navegación de flujos y exportación de la vista de dominio (#33–34)
@@ -1509,10 +1509,10 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Causa raíz | Las transiciones de contexto y selección se registraban como acciones independientes sin reconocer el dominio ya seleccionado; la exportación dependía de una instancia global sin distinguir qué vista la había creado. |
 | Solución implementada | `navigateToDomain()` evita registrar de nuevo el dominio seleccionado por `DomainClusterNode`, no vuelve a insertar el mismo dominio al abrir un flujo dentro del dominio activo y limpia `selectedNodeId` al entrar al detalle. Se añade `domainReactFlowInstance` independiente; `DomainGraphView` la registra con `onInit` y la limpia al desmontarse; `ExportMenu` selecciona la instancia de acuerdo con `viewMode`. La exportación JSON conserva su contrato estructural y no se modifica. |
 | Criterios de aceptación | Abrir el detalle de un dominio y seleccionar un flujo produce una sola entrada de historial para el estado anterior; navegar entre flujos del mismo dominio no vuelve a insertar el dominio; PNG/SVG en vista de dominio obtienen nodos/aristas de la instancia de dominio; al salir de la vista, la referencia de dominio se limpia y la exportación estructural vuelve a usar la instancia estructural. |
-| Pruebas | Añadida regresión de store para la secuencia de selección/doble clic/flujo; añadida prueba de contrato para selección de instancia por modo y limpieza en desmontaje. No ejecutadas todavía. |
+| Pruebas | Añadida regresión de store para la secuencia de selección/doble clic/flujo; añadida prueba de contrato para selección de instancia por modo y limpieza en desmontaje. No ejecutadas todavía. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Commit de implementación y regresiones `68077e48e72eb147e76ba6e3bfde764e1f0a74b1`. |
-| Estado por hallazgo | #33–34: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Estado por hallazgo | #33–34: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 ### 6.63. Nombres accesibles y anuncio de errores en formularios (#39 y #41)
@@ -1527,10 +1527,10 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Causa raíz | Se consideró el placeholder suficiente para identificar los controles y no se relacionaron los mensajes de validación con el campo ni con una región de anuncio. |
 | Solución implementada | SearchBar añade un `aria-label` localizado derivado de `t.search.placeholder`. TokenGate añade `aria-label="Access token"`, `aria-invalid`, `aria-describedby` condicional y `role="alert"` con ID estable en el mensaje de error. |
 | Criterios de aceptación | Ambos campos tienen nombre accesible; el estado inválido del token se comunica; cuando existe error, el campo referencia el mensaje y el lector de pantalla recibe el anuncio. |
-| Pruebas | Añadidas aserciones de contrato para SearchBar y TokenGate. No ejecutadas todavía. |
+| Pruebas | Añadidas aserciones de contrato para SearchBar y TokenGate. No ejecutadas todavía. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Commit `3f2a8a5675c4f655eacce9d038274810ed6566d6`. |
-| Estado por hallazgo | #39 y #41: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y regresiones incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Estado por hallazgo | #39 y #41: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Implementación y regresiones incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 ### 6.64. Gestión de foco y aislamiento de diálogos (#35–38 y #40)
@@ -1544,10 +1544,10 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Causa raíz | Los overlays compartían estilos visuales, pero no un contrato común de foco, navegación por teclado ni aislamiento semántico del contenido de fondo; el drawer cerrado permanecía montado y alcanzable. |
 | Solución implementada | Se añade `useDialogFocus()` para foco inicial, trampa Tab/Shift+Tab, redirección de foco externo y restauración. El contenido de fondo se marca `inert` y `aria-hidden` mientras un diálogo está abierto. El drawer cerrado es `inert`/`aria-hidden`; Path Finder, Code Viewer, ayuda de atajos y onboarding declaran semántica modal y título accesible. Escape se procesa en el diálogo activo para evitar que el atajo global ejecute una segunda transición. |
 | Criterios de aceptación | Al abrir cada diálogo el foco entra en su panel y no escapa con Tab; al cerrar vuelve al disparador disponible; el fondo no recibe foco ni se expone al lector de pantalla; el drawer cerrado no aporta controles tabulables; Escape cierra sólo el diálogo activo. |
-| Pruebas | `DialogAccessibility.test.ts` verifica contratos de hook, inert, ARIA y registro de foco. No ejecutada todavía; se requiere validación Vitest y revisión manual con teclado/lector de pantalla en QA. |
+| Pruebas | `DialogAccessibility.test.ts` verifica contratos de hook, inert, ARIA y registro de foco. No ejecutada todavía; se requiere validación Vitest y revisión manual con teclado/lector de pantalla en QA. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Commits `df5ee522f867af647c2cf3935ba8ae198f290e3a`, `515d081cb5fb1bb2b7bbf8508e3d82525353ba7c`, `5987bce661ec82363f7efbb7d7c7bf134749e516`, `75d630220e056e49973ca893ebca88fa8d390eeb` y `58a5c78a0e7d0d49bdac310226d9d6f7b357f4e2`. |
-| Estado por hallazgo | #35–38 y #40: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas de contrato incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA manual de teclado/lector de pantalla. |
+| Estado por hallazgo | #35–38 y #40: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Implementación y pruebas de contrato incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA manual de teclado/lector de pantalla. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 ### 6.65. Activación por teclado y estado accesible de controles (#43, #51, #53 y #55)
@@ -1561,10 +1561,10 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Causa raíz | Las acciones de los nodos se asociaban sólo a `onClick`/doble clic; los controles de cabecera comunicaban el estado sólo visualmente; el listener global filtraba únicamente algunos campos de texto y no el resto de controles enfocados. |
 | Solución implementada | Se centraliza la detección Enter/Espacio y se añade activación por teclado con foco visible a nodos estructurales y de dominio. DomainCluster incorpora un botón interno explícito para navegar, manteniendo la selección del grupo separada. ThemePicker expone `aria-expanded`/`aria-controls` y devuelve foco al disparador con Escape. PersonaSelector expone `aria-pressed`. Los atajos globales se omiten cuando el foco está en controles nativos, roles interactivos o elementos con `tabIndex`; Escape queda como excepción contextual y los diálogos/popovers activos detienen su propagación. |
 | Criterios de aceptación | Selección, drill-in y navegación se pueden activar con teclado; los handles no disparan accidentalmente la acción del nodo; ThemePicker comunica estado y restaura foco; PersonaSelector comunica selección; las teclas usadas dentro de controles no activan atajos globales incompatibles, mientras Escape conserva los cierres intencionales. |
-| Pruebas | `keyboard.test.ts` verifica Enter/Espacio, exclusión de eventos originados en hijos, detección de controles y excepción Escape. `KeyboardAccessibility.test.ts` verifica el contrato de componentes. No ejecutadas todavía. |
+| Pruebas | `keyboard.test.ts` verifica Enter/Espacio, exclusión de eventos originados en hijos, detección de controles y excepción Escape. `KeyboardAccessibility.test.ts` verifica el contrato de componentes. No ejecutadas todavía. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Commits `eea508c5533e33addfbffce2588e39275ca09aed`, `e84add6e885c48a19e9a977e8dba8c8e13d84647` y `b123ee3fc490feef68686a758c74ba08388ec0d7`. |
-| Estado por hallazgo | #43, #51, #53 y #55: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA manual de teclado/lector de pantalla. |
+| Estado por hallazgo | #43, #51, #53 y #55: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA manual de teclado/lector de pantalla. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 ### 6.66. Agregación de conexiones entre capas y claves de pares no ambiguas (#45 y #58)
@@ -1578,10 +1578,10 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Causa raíz | El índice nodo→capa modelaba una pertenencia exclusiva mediante `Map<string,string>`; además, la clave concatenada no codificaba inequívocamente ambos IDs y podía fusionar pares distintos. |
 | Solución implementada | El índice pasa a `Map<string,Set<string>>`. Para cada arista original se generan todos los pares no ordenados y distintos entre pertenencias de ambos extremos; un `Set` local deduplica el mismo par dentro de esa arista. La clave canónica codifica la longitud de ambos IDs antes de sus valores, evitando colisiones por separadores. |
 | Criterios de aceptación | Un nodo compartido contribuye a todas sus conexiones de capa; una arista no duplica el mismo par por aparecer en ambas orientaciones; aristas originales diferentes incrementan el contador; pares cuyos IDs contienen separadores permanecen independientes; `computePortals()` refleja los destinos correctos para cada capa. |
-| Pruebas | Cinco pruebas de `aggregateLayerEdges()`: pertenencias múltiples, deduplicación por arista, acumulación de aristas, portales y colisión de pares cuyos IDs contienen separadores. La prueba de colisión comprueba también los portales de ambos pares. Ejecución pendiente. |
+| Pruebas | Cinco pruebas de `aggregateLayerEdges()`: pertenencias múltiples, deduplicación por arista, acumulación de aristas, portales y colisión de pares cuyos IDs contienen separadores. La prueba de colisión comprueba también los portales de ambos pares. Ejecución pendiente. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Implementación de pertenencias múltiples y clave con longitud prefijada en `edgeAggregation.ts`, commit `fb327b4da800517ee55dac85ef450996379d1f88`; regresión específica de #58 incorporada en `edgeAggregation.test.ts` en esta actualización. |
-| Estado por hallazgo | #45: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #58: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La implementación cubre ambas causas y las regresiones están incorporadas. Pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. |
+| Estado por hallazgo | #45: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #58: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] La implementación cubre ambas causas y las regresiones están incorporadas. Pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 La clave de pares usa longitud prefijada para conservar la identidad aun cuando los IDs contengan el separador que utilizaba la implementación anterior. La regresión específica utiliza los pares `("a|b", "c")` y `("a", "b|c")`. #45 y #58 comparten la misma función y el mismo ciclo de validación; no se duplican cambios en `GraphView.tsx`.
@@ -1598,10 +1598,10 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 | Causa raíz | Varios componentes mezclaban el catálogo de i18n con literales ingleses; StalenessBanner construía los mensajes fuera del catálogo; los tests sólo comparaban la forma de claves de Vietnamese contra English. |
 | Solución implementada | Los componentes consumen el catálogo activo; los mensajes con parámetros interpolan `{step}`, `{path}`, `{error}`, `{count}`, `{subject}` y `{fileSummary}`. StalenessBanner recibe las traducciones seleccionadas. La cobertura de `locales.test.ts` compara todos los catálogos contra English. |
 | Corrección de alcance | WarningBanner ya utilizaba `t.warningBanner` y sus claves estaban presentes en los siete idiomas; no se cambió. La brecha real de #48 estaba en StalenessBanner. VAL-005 registra esta precisión en A.117. |
-| Pruebas | `LocalizationCoverage.test.ts`, `locales.test.ts`, `DiffToggle.test.ts`, `ExportMenu.contract.test.ts`, `locales.test.ts` y `StalenessBanner.test.ts` actualizados. Incluye prueba de StalenessBanner con catálogo chino. No ejecutadas todavía. |
+| Pruebas | `LocalizationCoverage.test.ts`, `locales.test.ts`, `DiffToggle.test.ts`, `ExportMenu.contract.test.ts`, `locales.test.ts` y `StalenessBanner.test.ts` actualizados. Incluye prueba de StalenessBanner con catálogo chino. No ejecutadas todavía. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Commit `20a66d341888b9d0b76494cdf2a64ac9608cc977`. |
-| Estado por hallazgo | #44, #46, #47, #48, #49, #50, #52 y #54: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA de traducciones en UI. |
+| Estado por hallazgo | #44, #46, #47, #48, #49, #50, #52 y #54: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA de traducciones en UI. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 ### 6.68. Identidad de aristas paralelas y deduplicación de estadísticas de capa (#56 y #57)
@@ -1615,10 +1615,10 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 | Causa raíz | La identidad de las aristas necesita incorporar sus metadatos; las estadísticas recorrían `layer.nodeIds` sin deduplicar IDs repetidos. |
 | Solución implementada | Se confirma el uso de `graphEdgeIdentityKey()` para construir IDs de aristas con sus metadatos y se amplían sus pruebas para `direction`, `description` y `weight`. `computeLayerStats()` añade un conjunto de IDs visitados y contabiliza cada nodo resuelto una vez. |
 | Criterios de aceptación | Aristas paralelas con metadatos distintos tienen IDs distintos; la identidad se mantiene determinista; nodos duplicados no alteran `resolvedCount` ni la proporción de complejidad. |
-| Pruebas | `graph-edge-identity.test.ts` ampliado; `layerStats.test.ts` añade regresión de ID duplicado con resultado de complejidad y conteo únicos. No ejecutadas todavía. |
+| Pruebas | `graph-edge-identity.test.ts` ampliado; `layerStats.test.ts` añade regresión de ID duplicado con resultado de complejidad y conteo únicos. No ejecutadas todavía. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Commit `dd3a1ce3ec0b8122aa19f261d519f6f28873c467`. |
-| Estado por hallazgo | #56 y #57: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación/regresiones incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. |
+| Estado por hallazgo | #56 y #57: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Implementación/regresiones incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 ### 6.69. Recuperación determinista ante fallos ELK en Stage 1 y Stage 2 (#59 y #60)
@@ -1632,10 +1632,10 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 | Causa raíz | Stage 2 descartaba el error sin publicar incidencia ni crear una entrada de caché, por lo que el contenedor seguía pendiente. Stage 1 fusionaba resultados incompletos con posiciones iniciales y sus capturas estrictas no confirmaban un estado terminal. DomainGraphView tampoco recuperaba el rechazo estricto. |
 | Solución implementada | Se valida que cada nodo solicitado tenga coordenadas finitas. Los consumidores Stage 1 usan un fallback de cuadrícula determinista y publican una incidencia fatal antes de confirmar el layout como listo. Stage 2 registra una entrada terminal `status: error`, publica el error y deja de bloquear el viewport; colapsar y expandir elimina esa entrada para permitir un reintento. DomainGraphView aplica el mismo fallback ante resultado incompleto o rechazo. |
 | Criterios de aceptación | Ninguna vista confirma un layout ELK incompleto como coordenadas válidas; los fallos Stage 1 dejan una topología visible con posiciones deterministas y diagnóstico; los fallos Stage 2 no mantienen `stage2Pending`; el error es visible y el usuario puede reintentar mediante colapsar/expandir; una ejecución exitosa sustituye el estado de error. |
-| Pruebas | Pruebas de coordenadas finitas, cuadrícula sin solapamiento para dimensiones variables, programación Stage 2 ante caché ausente/incompleta/error, transición del store para reintento y contratos de integración de GraphView/DomainGraphView. Ejecución pendiente. |
+| Pruebas | Pruebas de coordenadas finitas, cuadrícula sin solapamiento para dimensiones variables, programación Stage 2 ante caché ausente/incompleta/error, transición del store para reintento y contratos de integración de GraphView/DomainGraphView. Ejecución pendiente. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Implementación y regresiones añadidas en esta actualización de la rama; no se ejecutaron Vitest ni Markdownlint en este entorno. |
-| Estado por hallazgo | #59: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #60: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Estado por hallazgo | #59: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #60: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 La caché de error es terminal para el ciclo actual: no genera reintentos automáticos ni bloquea el ajuste del viewport. El usuario puede solicitar un nuevo cálculo colapsando y expandiendo el contenedor; el cambio de vista o de filtros también limpia las cachés existentes.
@@ -1651,10 +1651,10 @@ La caché de error es terminal para el ciclo actual: no genera reintentos autom�
 | Causa raíz | Los parsers calculaban límites con búsquedas de `}` o contadores de llaves sin estado léxico; YAML descartaba los offsets de los nodos AST al convertir el documento a objetos JavaScript. |
 | Solución implementada | GraphQL extrae campos solo de definiciones con bloque y calcula límites con cierre balanceado; YAML usa `parseDocument()` y los rangos de cada nodo de secuencia; Terraform y Protobuf usan un scanner compartido que ignora strings/comentarios y, en HCL, heredocs. |
 | Criterios de aceptación | Union/scalar no absorben campos ni líneas de otras definiciones; cada elemento de array YAML conserva su propio rango; llaves en literales, comentarios o heredocs no cierran bloques; bloques posteriores conservan rangos correctos. |
-| Pruebas | Regresiones de GraphQL union/scalar, YAML array multilínea LF/CRLF, Terraform string/comment/heredoc, Protobuf string/comments y scanner compartido para los modos léxicos. Ejecución pendiente. |
+| Pruebas | Regresiones de GraphQL union/scalar, YAML array multilínea LF/CRLF, Terraform string/comment/heredoc, Protobuf string/comments y scanner compartido para los modos léxicos. Ejecución pendiente. | Ejecución local: Suite completa Core: 53 archivos, 1.196 pruebas pasaron y 4 quedaron omitidas; 0 fallos.
 | Evidencia | Código y regresiones incorporados en esta actualización de la rama; no se ejecutaron Vitest ni Markdownlint en este entorno. |
-| Estado por hallazgo | #67: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #68: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #69: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #70: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pendientes pruebas Core, `pnpm lint:md`, CI y QA independiente. |
+| Estado por hallazgo | #67: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #68: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #69: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #70: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Pendientes pruebas Core, `pnpm lint:md`, CI y QA independiente. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 El scanner recibe opciones léxicas por lenguaje para no confundir delimitadores de bloques con contenido textual; YAML conserva los offsets de origen del AST en vez de reconstruir rangos desde nombres.
@@ -1670,10 +1670,10 @@ El scanner recibe opciones léxicas por lenguaje para no confundir delimitadores
 | Causa raíz | La transición de persona debía limpiar las banderas de proyección temporal y selección; la resolución de sidecars debía estar ligada al directorio del `knowledge-graph.json` seleccionado, no a búsquedas globales del workspace. |
 | Solución implementada | `setPersona()` limpia `projectSymbolViewActive`, `projectAllViewActive`, estado de funciones, selección y foco. `sidecarFileCandidates()` limita config/meta al directorio del grafo seleccionado; no consulta el cwd como fallback. Se amplió la cobertura de transiciones y aislamiento entre proyectos. |
 | Criterios de aceptación | Cambiar a persona no técnica desde Files, Classes, FN o All vuelve a Overview sin selección ni proyección residual; sidecars de otro proyecto nunca se sirven como config/meta del grafo activo; los defaults y 404 se mantienen cuando faltan sidecars locales. |
-| Pruebas | Casos de store para las cuatro proyecciones globales y prueba HTTP con sidecars contradictorios en otro cwd; ejecución pendiente. |
+| Pruebas | Casos de store para las cuatro proyecciones globales y prueba HTTP con sidecars contradictorios en otro cwd; ejecución pendiente. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | La implementación ya estaba presente en la rama; se añadieron pruebas específicas para cubrir las transiciones y el aislamiento entre proyectos. No se ejecutaron Vitest ni Markdownlint en este entorno. |
-| Estado por hallazgo | #61: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #62: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pendientes pruebas Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Estado por hallazgo | #61: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #62: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Pendientes pruebas Dashboard, `pnpm lint:md`, CI y QA independiente. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 Las pruebas distinguen el estado de la UI del directorio físico del proyecto: una transición de persona limpia proyecciones y un sidecar solo puede pertenecer al grafo que lo acompaña.
@@ -1689,10 +1689,10 @@ Las pruebas distinguen el estado de la UI del directorio físico del proyecto: u
 | Causa raíz | El menú debía seleccionar la instancia de la vista activa; el cálculo SVG usaba `node.position` local para límites, aristas y nodos; dos alertas de exportación SVG no consumían el catálogo. |
 | Solución implementada | Selector explícito de instancia estructural/dominio; posiciones absolutas obtenidas de `getInternalNode().internals.positionAbsolute` con acumulación de ancestros como fallback; dimensiones medidas compartidas por bounding box, aristas y primitivas SVG; errores SVG conectados a `t.export.errors`. |
 | Criterios de aceptación | PNG/SVG usan la instancia de la vista visible; hijos anidados se dibujan en coordenadas absolutas y el bounding box usa esas mismas coordenadas; las alertas SVG usan el locale activo; la salida PNG rasteriza el SVG corregido. |
-| Pruebas | `export-layout.test.ts`: selección de instancia, acumulación de ancestros, preferencia por posición absoluta y límites; `ExportMenu.contract.test.ts`: registro/limpieza de instancia, uso de coordenadas absolutas, errores localizados y claves en los siete locales. Ejecución pendiente. |
+| Pruebas | `export-layout.test.ts`: selección de instancia, acumulación de ancestros, preferencia por posición absoluta y límites; `ExportMenu.contract.test.ts`: registro/limpieza de instancia, uso de coordenadas absolutas, errores localizados y claves en los siete locales. Ejecución pendiente. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Implementación y regresiones añadidas en este bloque; no se ejecutaron Vitest ni Markdownlint en este entorno. |
-| Estado por hallazgo | #34: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #50: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #63: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pendientes pruebas Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Estado por hallazgo | #34: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #50: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #63: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Pendientes pruebas Dashboard, `pnpm lint:md`, CI y QA independiente. | La suite automatizada local correspondiente pasó; CI y QA independiente/manual continúan pendientes.
 | Revisión QA | Pendiente |
 
 Este registro integra sin duplicar el seguimiento previo de #34 (§6.62) y #50 (§6.67); el cambio funcional nuevo de coordenadas anidadas corresponde a #63.

@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.971.0
+version: 1.972.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12230,6 +12230,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 **Relación con A.3:** las filas existentes de los archivos revalidados incluyen la referencia a A.109. `tests/skill/domain/test_extract_domain_context.py` se registra como archivo añadido/revalidado posterior al snapshot, por lo que no se incorpora retroactivamente al inventario histórico de 609 rutas.
 
+
+**Actualización de validación local (2026-12-29):** Suites Dashboard y Python: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. Descubrimiento Python: 20 pruebas, 14 pasaron y 6 quedaron omitidas por limitaciones del entorno Windows; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 #### A.110. Revalidación de navegación y exportación de la vista de dominio (#33–34)
 
 **Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `68077e48e72eb147e76ba6e3bfde764e1f0a74b1`.
@@ -12245,6 +12248,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 **Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama, además de `pnpm lint:md`. No se declara corregido #33 ni #34 hasta obtener esa evidencia.
 
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 #### A.111. Revalidación de nombres accesibles y errores de formularios (#39 y #41)
 
 **Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `3f2a8a5675c4f655eacce9d038274810ed6566d6`.
@@ -12257,6 +12263,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/components/__tests__/TokenGate.test.ts` | Verifica nombre del campo y asociación/anuncio de error | #41 | Archivo de prueba añadido; ejecución pendiente |
 
 **Validación pendiente:** ejecutar las suites Vitest de Dashboard después de sincronizar la rama y `pnpm lint:md`. No se declara corregido #39 ni #41 hasta obtener esa evidencia.
+
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
 
 #### A.112. Revalidación de foco, aislamiento e interacción de diálogos (#35–38 y #40)
 
@@ -12274,6 +12283,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 **Validación pendiente:** ejecutar las suites Vitest de Dashboard y `pnpm lint:md` después de sincronizar la rama. No se declara corregido ninguno de estos hallazgos hasta obtener la evidencia.
 
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 #### A.114. Revalidación de controles de teclado y estado accesible (#43, #51, #53 y #55)
 
 **Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `b123ee3fc490feef68686a758c74ba08388ec0d7`.
@@ -12289,6 +12301,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 **Validación pendiente:** ejecutar las suites Vitest de Dashboard y `pnpm lint:md` después de sincronizar la rama. La verificación manual de navegación por teclado y lector de pantalla también queda pendiente de QA. No se declara corregido ninguno de estos hallazgos todavía.
 
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 #### A.115. Revalidación de agregación de aristas entre capas con pertenencias múltiples (#45)
 
 **Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `fb327b4da800517ee55dac85ef450996379d1f88`.
@@ -12303,6 +12318,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 **Validación pendiente:** ejecutar `edgeAggregation.test.ts` y la suite de Dashboard, además de `pnpm lint:md`. No se declara corregido #45 hasta obtener esa evidencia.
 
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 #### A.116. Revalidación de identidad de pares de capas y pertenencias múltiples (#45 y #58)
 
 **Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip examinado:** `c643dd2af01ebf685d04ec22807124761fca11b4`.
@@ -12314,6 +12332,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/components/GraphView.tsx` | Consumo de la agregación para aristas de overview y portales; no requiere cambio adicional | #45, #58 | Inspección directa; sin cambio adicional |
 
 **Resultado:** la implementación de `aggregateLayerEdges()` cubre las dos causas raíz: pertenencias múltiples y colisiones de claves compuestas. La regresión utiliza los pares `("a|b", "c")` y `("a", "b|c")`. La regresión de #58 verifica que ambos pares y sus portales permanezcan independientes. #45 y #58 se agrupan en UA-IMP-005 §6.66 y ambos quedan `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron Vitest ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
 
 #### A.117. Revalidación de localización del dashboard (#44, #46–50, #52 y #54)
 
@@ -12336,6 +12357,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 
 **Validación pendiente:** ejecutar suites Vitest de Dashboard y `pnpm lint:md`. No se declara corregido ninguno de estos hallazgos hasta obtener evidencia de ejecución.
 
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 #### A.118. Revalidación de identidad de aristas y estadísticas de capas (#56 y #57)
 
 **Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `dd3a1ce3ec0b8122aa19f261d519f6f28873c467`.
@@ -12350,6 +12374,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 **Política:** una arista paralela es distinguible por todos sus atributos serializados; dos aristas con el mismo origen, destino y tipo no colisionan si difieren en metadatos. Las estadísticas de capa cuentan cada `nodeId` único una vez, incluso si la lista de pertenencias contiene duplicados.
 
 **Validación pendiente:** ejecutar `graph-edge-identity.test.ts`, `layerStats.test.ts` y la suite de Dashboard. No se declara corregido #56 ni #57 hasta obtener esa evidencia.
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 #### A.119. Revalidación de recuperación de layout ELK en Stage 1 y Stage 2 (#59 y #60)
 
 **Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida examinado:** `810008d25ace07a65bb3aff309b8cf89f27bc622`.
@@ -12363,6 +12390,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/utils/stage2-layout.ts` y `store.ts` | Error terminal no se reprograma; colapsar/expandir limpia el error para reintentar | #59 | Pruebas de helper y transición de store añadidas; ejecución pendiente |
 
 **Resultado:** #59 y #60 quedan implementados con recuperación terminal y fallback determinista. Ambos se registran en UA-IMP-005 §6.69 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron Vitest ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 #### A.120. Revalidación de rangos y delimitadores léxicos de parsers (#67–#70)
 
 **Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida:** `d221458ef945a26be2dcf944199eb8145e45acb9`.
@@ -12376,6 +12406,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/core/src/plugins/parsers/brace-scanner.ts` | Scanner léxico compartido parametrizado por lenguaje | #69, #70 y #67 | Pruebas unitarias añadidas; ejecución pendiente |
 
 **Resultado:** #67–#70 quedan implementados y registrados en UA-IMP-005 §6.70 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron pruebas Core ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+
+**Actualización de validación local (2026-12-29):** Suite completa Core: 53 archivos, 1.196 pruebas pasaron y 4 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 #### A.121. Revalidación de contexto de persona y sidecars por proyecto (#61 y #62)
 
 **Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida:** `493c2a637e3d713f5357fc02776fe7e08cace52c`.
@@ -12388,6 +12421,9 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/__tests__/vite-generations.test.ts` | Sidecars contradictorios en otro proyecto no se filtran al proyecto activo | #62 | Prueba añadida; ejecución pendiente |
 
 **Resultado:** #61 y #62 quedan registrados en UA-IMP-005 §6.71 como `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron pruebas Dashboard ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
+
 #### A.122. Revalidación integral de exportación PNG/SVG (#34, #50 y #63)
 
 **Corte:** 2026-12-29. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de partida:** `0b36927aa9389b645c1b0281fdf69361812c3dbf`.
@@ -12400,3 +12436,6 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/locales/` | Claves de error presentes en los siete catálogos | #50 | Cobertura de locales añadida; ejecución pendiente |
 
 **Resultado:** #34, #50 y #63 quedan integrados en UA-IMP-005 §6.72 (con trazabilidad previa de #34 en §6.62 y #50 en §6.67). Los tres permanecen `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`; no se ejecutaron pruebas Dashboard ni Markdownlint en este entorno.
+
+
+**Actualización de validación local (2026-12-29):** Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos. La ejecución no acredita CI ni QA manual; las omisiones se conservan como tales.
