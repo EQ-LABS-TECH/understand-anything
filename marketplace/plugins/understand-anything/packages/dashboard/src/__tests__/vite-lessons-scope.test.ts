@@ -110,6 +110,27 @@ describe("dashboard /code-lessons.json project scoping", () => {
     expect(result.body).not.toContain("ROGUE");
   });
 
+
+  it("does not serve config from another project when the selected graph has no config", async () => {
+    writeProjectFile(
+      projectA,
+      ".ua/knowledge-graph.json",
+      JSON.stringify({ project: { gitCommitHash: "a".repeat(40) }, nodes: [], edges: [] }),
+    );
+    writeProjectFile(
+      projectB,
+      ".ua/config.json",
+      JSON.stringify({ autoUpdate: true, outputLanguage: "fr", marker: "ROGUE CONFIG" }),
+    );
+
+    const baseUrl = await startServer("test-token");
+    const result = await requestJson(baseUrl, "/config.json?token=test-token");
+
+    expect(result.status).toBe(200);
+    expect(JSON.parse(result.body)).toEqual({ autoUpdate: false, outputLanguage: "en" });
+    expect(result.body).not.toContain("ROGUE CONFIG");
+  });
+
   it("serves lessons from beside the selected graph when present", async () => {
     writeProjectFile(
       projectA,

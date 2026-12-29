@@ -1389,16 +1389,24 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   setPersona: (persona) =>
-    set({
-      persona,
-      ...(persona === "non-technical"
-        ? { detailLevel: "file" as const, showFunctionsInClassView: false, projectAllViewActive: false }
-        : {}),
-      // Persona changes filter node types, which shifts container.nodeIds.
-      containerLayoutCache: new Map(),
-      containerSizeMemory: new Map(),
-      expandedContainers: new Set(),
-      pendingFocusContainer: null,
+    set((state) => {
+      if (state.persona === persona) return state;
+      return {
+        persona,
+        // A persona transition changes the visible node projection. Clear all
+        // temporary project/function view state so it cannot leak to the next persona.
+        projectSymbolViewActive: false,
+        projectAllViewActive: false,
+        showFunctionsInClassView: false,
+        functionsReturnLayerOverviewId: null,
+        ...(persona === "non-technical" ? { detailLevel: "file" as const } : {}),
+        selectedNodeId: null,
+        focusNodeId: null,
+        containerLayoutCache: new Map(),
+        containerSizeMemory: new Map(),
+        expandedContainers: new Set(),
+        pendingFocusContainer: null,
+      };
     }),
 
   openCodeViewer: (nodeId) =>

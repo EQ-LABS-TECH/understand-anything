@@ -445,3 +445,55 @@ describe("project and layer symbol view transitions", () => {
     expect(useDashboardStore.getState()).toMatchObject({ projectSymbolViewActive: false, navigationLevel: "layer-detail" });
   });
 });
+
+
+describe("persona transitions reset temporary projection state", () => {
+  it.each([
+    ["experienced", "non-technical"],
+    ["non-technical", "experienced"],
+  ] as const)("clears project and function projection flags when switching %s to %s", (from, to) => {
+    useDashboardStore.setState({
+      persona: from,
+      navigationLevel: "overview",
+      activeLayerId: null,
+      detailLevel: "function",
+      projectSymbolViewActive: true,
+      projectAllViewActive: true,
+      showFunctionsInClassView: true,
+      functionsReturnLayerOverviewId: "layer:alpha",
+      selectedNodeId: "function:alpha",
+      focusNodeId: "function:alpha",
+    });
+
+    useDashboardStore.getState().setPersona(to);
+
+    const state = useDashboardStore.getState();
+    expect(state).toMatchObject({
+      persona: to,
+      projectSymbolViewActive: false,
+      projectAllViewActive: false,
+      showFunctionsInClassView: false,
+      functionsReturnLayerOverviewId: null,
+      selectedNodeId: null,
+      focusNodeId: null,
+    });
+    expect(state.detailLevel).toBe(to === "non-technical" ? "file" : "function");
+  });
+
+  it("does not reset projection state when the selected persona is unchanged", () => {
+    useDashboardStore.setState({
+      persona: "experienced",
+      projectSymbolViewActive: true,
+      projectAllViewActive: false,
+      functionsReturnLayerOverviewId: "layer:alpha",
+    });
+
+    useDashboardStore.getState().setPersona("experienced");
+
+    expect(useDashboardStore.getState()).toMatchObject({
+      projectSymbolViewActive: true,
+      projectAllViewActive: false,
+      functionsReturnLayerOverviewId: "layer:alpha",
+    });
+  });
+});
