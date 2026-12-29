@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.952.0
+version: 1.953.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12070,3 +12070,18 @@ Se consolidaron cambios remotos en la rama `docs/ua-val-005-documentary-findings
 - **#355:** GenerationHistory consume el catálogo de idioma y formatea fechas con el locale activo.
 
 **Validación:** no se ejecutaron Vitest, build, lint Markdown, CI ni QA independiente durante esta modificación remota. Los hallazgos del bloque quedan en `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`; los cambios de código y las regresiones unitarias añadidas no se contabilizan como pruebas aprobadas. La ejecución local de desarrollo queda pendiente antes de marcar cualquiera de estos hallazgos como `[CORREGIDO]`.
+
+
+#### A.106. Resultado de validación del bloque Dashboard #339–#355
+
+Se registra la validación local comunicada el 2026-12-28 desde Windows, después de sincronizar la rama `docs/ua-val-005-documentary-findings` hasta `d05275cdeb4ce18fcb422e361637f1f4bd86e0f0`.
+
+- **Comando de validación:** `pnpm run validate`, ejecutado desde la raíz del workspace `marketplace/plugins/understand-anything`. Terminó con código de salida **1** durante la compilación TypeScript del Dashboard; no completó build ni suites.
+- **Error TS2719 (seis apariciones):** los catálogos `zh`, `zh-TW`, `ja`, `ko`, `ru` y `vi` no implementaban la propiedad obligatoria `warningBanner.graphLoaded` definida por `en.ts`. El resolver de locales rechazó los seis objetos por incompatibilidad estructural.
+- **Error TS2322 (una aparición):** el helper `state()` de `src/utils/selection-viewport.test.ts` construía un `SelectionViewportState` sin `graphFilterKey`, campo obligatorio del contrato. La propagación de `Partial<SelectionViewportState>` hacía que el valor resultante pudiera ser `undefined`.
+- **Corrección remota:** se añadió `warningBanner.graphLoaded` a los seis catálogos con texto localizado y se incorporó `graphFilterKey: ""` al estado base del helper de pruebas. Estas correcciones resuelven las causas directas de los siete diagnósticos observados; la compilación posterior todavía debe confirmarlas.
+- **Lint Markdown:** `node scripts/lint-markdown.mjs`, ejecutado desde la raíz del repositorio, terminó con estado **OK**: 118 archivos seleccionados y validados, 0 pendientes, 0 archivos con incidencias y 0 incidencias.
+- **Archivos locales no rastreados:** se mantuvieron fuera de los cambios `.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`. No se añadieron ni eliminaron.
+- **Límite de evidencia:** no se completaron build, Vitest, CI ni QA independiente. No se considera aprobada ninguna suite por el hecho de haber corregido los diagnósticos estáticos.
+
+**Resultado:** los hallazgos #339–#355 conservan `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. El lint Markdown está aprobado; la validación integral del Dashboard debe repetirse después de sincronizar las correcciones remotas. No se incorpora un hallazgo funcional nuevo ni se altera la numeración.
