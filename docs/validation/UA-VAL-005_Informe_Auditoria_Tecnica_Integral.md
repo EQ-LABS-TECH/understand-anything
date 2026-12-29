@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.976.0
+version: 1.977.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -55,7 +55,7 @@ La revisión detectó defectos en los contratos del grafo, el ciclo de vida MCP,
 | Core: esquema del grafo | Defecto confirmado | `validateGraph()` pierde el campo `kind` |
 | Core/Skill: metadatos cualificados | Defecto confirmado | `qualifiedName` y `parentQualifiedName` no se validan en los límites de Core y Skill |
 | Dependencias | Parcial | Versiones directas examinadas alineadas; transitivas y compatibilidad no demostradas |
-| Seguridad de dependencias | Parcial | `minimumReleaseAge: 1440` está declarado en ambos workspaces; el lockfile no registra íntegramente los importers |
+| Seguridad de dependencias | Parcial | `minimumReleaseAge: 1440` está declarado en ambos workspaces; el cotejo multi-documento confirma los importers de ambos workspaces (#410: no reproducible) |
 | Tree-sitter WASM | Riesgo de integración | ABI declarada 0.26.x frente a runtime Core 0.27.3; reproducibilidad y validación semántica pendientes |
 | Viewer | Coherente en rutas revisadas | Build, binario y artefactos empaquetados presentan rutas alineadas |
 | Paquetes y releases | Brecha de validación | No se identificó instalación e invocación de los seis tarballs en un consumidor aislado |
@@ -79,7 +79,7 @@ Esta sección conserva la evaluación ejecutiva de las áreas revisadas. La evid
 
 En la consulta de registros npm del 19/12/2026, las versiones directas examinadas incluían `@modelcontextprotocol/server` 2.6.0, `@dagrejs/dagre` 3.1.5, `@xyflow/react` 13.1.0, `web-tree-sitter` 0.27.3, Vite 8.4.5, Astro 7.5.3 y React 19.3.1. También se contrastaron Graphology, Fuse.js, ELK, React Markdown, TypeScript, Vitest, tipos de Node/React y gramáticas Tree-sitter. Esto no acredita la actualización ni compatibilidad de todas las dependencias transitivas.
 
-Ambos workspaces fijan `pnpm@12.30.1`, mantienen lockfiles y declaran `minimumReleaseAge: 1440`, además de sus exclusiones justificadas. `minimumReleaseAgeStrict` no está habilitado. La presencia de lockfiles no acredita que sus importers representen todas las dependencias de los workspaces. También persisten limitaciones en la integridad de los pins, la comprobación de versiones npm y la aceptación de prereleases como estables.
+Ambos workspaces fijan `pnpm@12.30.1`, mantienen lockfiles y declaran `minimumReleaseAge: 1440`, además de sus exclusiones justificadas. `minimumReleaseAgeStrict` no está habilitado. El cotejo multi-documento confirmó que los importers de ambos workspaces están registrados en sus lockfiles (#410: no reproducible). Persisten limitaciones independientes en la integridad de los pins, la comprobación de versiones npm y la aceptación de prereleases como estables.
 
 No se identificó configuración de Dependabot, Renovate u otro actualizador equivalente. Su incorporación es una recomendación operativa, no un defecto funcional confirmado.
 
@@ -131,7 +131,7 @@ La tabla recoge una selección de remediaciones prioritarias; no sustituye el in
 | --- | --- | --- |
 | P1 | #472 — No hay validación automatizada de los tarballs en consumidor limpio | Los seis paquetes se instalan; MCP completa una sesión JSON-RPC y Viewer responde por HTTP desde sus tarballs |
 | P1 | `validateGraph()` pierde `kind` | Pruebas de round-trip conservan las tres familias en Core y consumidores |
-| P1 | #410 — Los lockfiles no registran las dependencias/importers de ambos workspaces | Los lockfiles representan los manifiestos y `pnpm install --frozen-lockfile` pasa en ambos workspaces |
+| P1 original — [NO REPRODUCIBLE] | #410 — Diagnóstico falso positivo sobre importers de lockfiles pnpm mult-documento | El segundo documento YAML de ambos lockfiles contiene los importers; las instalaciones congeladas pasan sin modificar los archivos |
 | P1 | Compatibilidad runtime/WASM sin validar en el tip | Pruebas reales pasan y matriz de versiones queda documentada |
 | P1 | Sanitización de rutas externas permite prefijos de directorio hermano | Validar contención real con `relative()` y probar rutas con prefijos coincidentes en ambos sistemas operativos |
 | P1 | Vista previa de archivos puede seguir symlinks fuera del proyecto | Rechazar enlaces simbólicos y validar `realpath` antes de leer; probar rutas externas |
@@ -540,7 +540,7 @@ Los errores HTTP se convierten en errores genéricos de lectura/listado. No se o
 5. Leer y respetar `x-ratelimit-remaining`, `x-ratelimit-reset` y `retry-after`; no reintentar inmediatamente ante 403/429.
 6. Documentar el uso opcional de `UA_GRAPH_READ_TOKEN` para consumidores públicos con uso frecuente, sin convertirlo en requisito para repositorios públicos.
 
-### 12. Las comparaciones de grafos colapsan identidades por claves concatenadas con delimitadores [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 12. Las comparaciones de grafos colapsan identidades por claves concatenadas con delimitadores [CORREGIDO]
 
 **Archivos:** `packages/core/src/generations/index.ts`, `compareGenerations()`; `packages/core/src/generations/remote.ts`, `comparePublishedGenerations()`; `scripts/compare-knowledge-graphs.mjs`, `nodeKey()` y `edgeKey()`; `packages/viewer/bin/viewer.mjs`, `compareGenerationGraphs()`.
 
@@ -564,7 +564,7 @@ Las pruebas de generaciones no incluyen aristas paralelas con metadatos diferent
 
 **Referencias de implementación:** `packages/core/src/generations/index.ts` y `remote.ts`, mapas de aristas en `compareGenerations()`/`comparePublishedGenerations()`; `scripts/compare-knowledge-graphs.mjs`, `nodeKey()` y `edgeKey()`; `packages/viewer/bin/viewer.mjs`, `compareGenerationGraphs()`; `packages/core/src/schema.ts`, `GraphEdgeSchema`; `infrastructure/qa/graph-comparison.test.mjs` y `packages/viewer/tests/test_viewer.test.mjs`, sin casos de colisión por separadores ni aristas paralelas. No se ejecutaron pruebas durante esta auditoría.
 
-### 13. El validador no exige unicidad ni contenido de IDs de nodos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 13. El validador no exige unicidad ni contenido de IDs de nodos [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `20850a676a0d6ce9a965ca75dca44dbf186d10a5`.
 
@@ -583,7 +583,7 @@ Los consumidores que indexan nodos por ID o construyen mapas pueden sobrescribir
 3. Añadir pruebas con IDs vacíos, duplicados y contenido diferente, además de referencias y capas que apunten a esos IDs.
 4. Verificar el comportamiento en persistencia, carga, comparación de generaciones y consumidores MCP/Viewer.
 
-### 14. Colisiones de IDs en tokens Figma [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 14. Colisiones de IDs en tokens Figma [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `f7b29116ffd8ff25d8a8921364cce1e4a3544f18`.
 
@@ -813,7 +813,7 @@ No se identificó una prueba específica de `CodeViewer` que compruebe que imág
 
 **Referencias de implementación:** `packages/dashboard/src/components/CodeViewer.tsx`, funciones `MarkdownView` y `LessonMarkdown`; `packages/dashboard/package.json` (dependencias `react-markdown` y `remark-gfm`).
 
-### 24. Los endpoints protegidos no impiden el almacenamiento en caché HTTP de los datos del proyecto [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 24. Los endpoints protegidos no impiden el almacenamiento en caché HTTP de los datos del proyecto [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e0b2629649432e63192a14281d181e2bfd8a624b`.
 
@@ -1739,7 +1739,7 @@ Este defecto es distinto del hallazgo 53: aquel trata de utilizar la instancia R
 
 
 **Revalidación en la rama documental:** `ExportMenu.buildCleanSvg()` obtiene posiciones absolutas mediante `getInternalNode().internals.positionAbsolute`; cuando faltan, acumula las posiciones relativas de los ancestros. El bounding box, las aristas y las primitivas SVG consumen el mismo layout absoluto y las dimensiones medidas. Se añadieron pruebas de posiciones anidadas y límites; ejecución pendiente.
-### 64. La generación del diff omite el impacto de archivos eliminados [PENDIENTE]
+### 64. La generación del diff omite el impacto de archivos eliminados [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `9bd032ce6dedcb4799c9a9e37ae1ce83070a4766`.
 
@@ -1762,7 +1762,7 @@ El publicador conserva generaciones inmutables y conoce la generación anterior 
 **Revalidación en la rama documental:** el publicador compara los nodos y las aristas de ambas generaciones. Los IDs asociados a rutas cambiadas se obtienen de la unión de los grafos anterior y actual; el impacto se calcula sobre la unión de aristas y sólo conserva como afectados los nodos que sobreviven en el grafo actual. `git diff --no-renames` conserva por separado las rutas de origen y destino de un renombre. El overlay mantiene los IDs eliminados para habilitar Diff, mientras la lista visual continúa mostrando únicamente nodos navegables del grafo actual. Se añadió una regresión de eliminación con un importador superviviente; ejecución local pendiente.
 
 
-### 65. Viewer no valida la coherencia de los manifiestos de generaciones históricas [PENDIENTE]
+### 65. Viewer no valida la coherencia de los manifiestos de generaciones históricas [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `1ae8ac0bdcf831247716b042872ca0d5dd270e80`.
 
@@ -1787,7 +1787,7 @@ Las pruebas `packages/viewer/tests/test_viewer.test.mjs` y `packages/dashboard/s
 **Revalidación en la rama documental:** `readGeneration()` utiliza `validateGraph()` de `@understand-anything/core/schema` y contrasta estado `success`, checksum, versión de esquema, commit, contadores y validez estructural. `readGenerationHistory()` valida cada generación antes de incluirla y omite entradas históricas incoherentes; una generación apuntada por `latest.json` que no supere la validación hace fallar la lectura del historial. Viewer declara Core como dependencia de ejecución para compartir el contrato canónico. Se añadieron regresiones para manifiestos inconsistentes y grafos inválidos con checksum coincidente; ejecución local pendiente.
 
 
-### 66. El historial remoto de MCP publica manifiestos sin validar el grafo de cada generación [PENDIENTE]
+### 66. El historial remoto de MCP publica manifiestos sin validar el grafo de cada generación [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `53c13393192ab77a40d67269a18a4b3ddb274f31`.
 
@@ -2823,7 +2823,7 @@ El parser dispone de `extract_code_blocks()`, pero esa función solo recoge etiq
 3. Añadir pruebas con wikilinks y encabezados falsos dentro de fences de backticks y tildes, spans inline y comentarios HTML, además de controles positivos fuera de ellos.
 
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, `WIKILINK_RE`, `HEADING_RE`, `extract_wikilinks()`, `extract_headings()`, `parse_index()` y `parse_wiki()`; `tests/skill/knowledge/test_parse_knowledge_base.py`, cobertura sin casos que exijan ignorar estructura dentro de código inline, fences o comentarios HTML. No se ejecutaron pruebas durante esta auditoría.
-### 112. La fusión Figma aborta por completo ante un lote de análisis JSON inválido [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 112. La fusión Figma aborta por completo ante un lote de análisis JSON inválido [CORREGIDO]
 
 **Archivo:** `skills/understand-figma/figma-merge.mjs`, carga de `analysis-batch-*.json`.
 
@@ -2845,7 +2845,7 @@ No se identificó una suite de pruebas para `figma-merge.mjs` que cubra un lote 
 **Referencias de implementación:** `skills/understand-figma/figma-merge.mjs`, lectura de `analysis-batch-*.json`; `skills/understand-figma/SKILL.md`, Fase 2, política de continuar tras fallo de lote; `packages/core/src/figma/merge.ts`, contrato de `DesignAnalysis` y `mergeDesignGraph()`; `packages/core/src/figma/__tests__/merge.test.ts`, pruebas de merge sin lectura de lotes desde disco.
 
 
-### 113. Figma informa UP_TO_DATE aunque el grafo persistido no exista o sea ilegible [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 113. Figma informa UP_TO_DATE aunque el grafo persistido no exista o sea ilegible [CORREGIDO]
 
 **Archivo:** `skills/understand-figma/figma-scan.mjs`, condición de versión y función `refreshThumbnailsInPlace()`.
 
@@ -7543,7 +7543,7 @@ Aunque el workflow publicado se ejecuta en un runner Ubuntu controlado, el scrip
 **Referencias de implementación:** `scripts/generation/generate-graph.mjs`, `walk()` ordena `Dirent.name` con `localeCompare()`, `sourceFiles` ordena `relativePath` con `localeCompare()` y `graph.layers` ordena nombres con `localeCompare()`; `docs/engineering/specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md`, alcance descrito como grafo estructural determinista. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 339. repairElkInput debe validar aristas contra los nodos retenidos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 339. repairElkInput debe validar aristas contra los nodos retenidos [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`; regresión: `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`.
 
@@ -7554,7 +7554,7 @@ El diagnóstico original describía una validación de aristas basada en IDs rec
 **Clasificación:** P3. No se requiere una segunda implementación; se requiere validar la regresión existente y conservar la trazabilidad.
 
 
-### 340. buildLayerInspectorData recorre todas las aristas por cada nodo alcanzable [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 340. buildLayerInspectorData recorre todas las aristas por cada nodo alcanzable [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/utils/layerInspector.ts`, función `buildLayerInspectorData()`; consumidor: `components/NodeInfo.tsx`.
 
@@ -7573,7 +7573,7 @@ La expansión de nodos contenidos inicia con los nodos de la capa y, por cada ID
 **Referencias de implementación:** `packages/dashboard/src/utils/layerInspector.ts`, bucle `while (pendingIds.length > 0)` contiene un `for (const edge of graph.edges)` completo; `packages/dashboard/src/components/NodeInfo.tsx`, llamada directa a `buildLayerInspectorData()` dentro del render; `packages/dashboard/src/utils/layerInspector.test.ts`, fixtures pequeños sin cobertura de escalabilidad. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 341. Los nodos de dominio, clusters y contenedores muestran etiquetas inglesas fuera del catálogo de idiomas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 341. Los nodos de dominio, clusters y contenedores muestran etiquetas inglesas fuera del catálogo de idiomas [CORREGIDO]
 
 **Archivos:** `packages/dashboard/src/components/PortalNode.tsx`, `FlowNode.tsx`, `ContainerNode.tsx`, `LayerClusterNode.tsx` y `DomainClusterNode.tsx`.
 
@@ -7592,7 +7592,7 @@ Al seleccionar un idioma distinto de inglés, el resto del Dashboard cambia de i
 **Referencias de implementación:** `PortalNode.tsx`, interpolación inglesa de `connection(s)`; `FlowNode.tsx`, interpolación inglesa de `step(s)`; `ContainerNode.tsx`, etiquetas `(root)` y `aria-label` en inglés; `LayerClusterNode.tsx`, etiquetas `Layer`, `match(es)`, `node(s)` y `Click to explore`; `DomainClusterNode.tsx`, etiquetas `Entities` y `flow(s)`; `packages/dashboard/src/locales/index.ts`, catálogo de siete idiomas; los componentes inspeccionados no consumen `useI18n()`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 342. GraphView no solicita un nuevo ajuste de viewport al cambiar filtros que alteran nodos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 342. GraphView no solicita un nuevo ajuste de viewport al cambiar filtros que alteran nodos [CORREGIDO]
 
 **Archivos:** `packages/dashboard/src/components/GraphView.tsx`, efectos de solicitud de ajuste de viewport; `utils/selection-viewport.ts`, `SelectionViewportState` y `shouldRefitAfterSelectionCleared()`.
 
@@ -7612,7 +7612,7 @@ La prueba `selection-viewport.test.ts` verifica cambios de navegación, capa, pr
 
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, `filterNodes()` recibe el objeto completo `filters`, pero los efectos de viewport solo dependen de `layerFilterKey` y `nodeTypeFilterKey`; `nodeTypeFilterKey` se calcula desde `nodeTypeFilters`, no desde `filters.nodeTypes`; `utils/selection-viewport.ts`, `SelectionViewportState` no incluye los cuatro grupos omitidos; `components/FilterPanel.tsx`, controles de esos filtros; `utils/selection-viewport.test.ts`, cobertura limitada a las claves existentes. No se ejecutaron pruebas durante esta auditoría.
 
-### 343. resolveLocaleKey descarta zh-HK aunque la Skill acepta ese idioma de salida [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 343. resolveLocaleKey descarta zh-HK aunque la Skill acepta ese idioma de salida [CORREGIDO]
 
 **Archivos:** `packages/dashboard/src/locales/index.ts`, función `resolveLocaleKey()`; contrato de idioma: `skills/understand/SKILL.md`.
 
@@ -7631,7 +7631,7 @@ Por tanto, al ejecutar `/understand --language zh-HK`, el contenido generado pue
 **Referencias de implementación:** `skills/understand/SKILL.md`, opción `--language` acepta `zh-TW` y `zh-HK` y persiste `outputLanguage`; `packages/dashboard/src/App.tsx`, carga `config.json` y pasa `outputLanguage` a `I18nProvider`; `packages/dashboard/src/contexts/I18nContext.tsx`, usa `resolveLocaleKey()`; `packages/dashboard/src/locales/index.ts`, reconoce `zh-TW` pero no `zh-HK` y retorna `en` por defecto. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 344. ProjectOverview omite los tipos de conocimiento y diseño del desglose de nodos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 344. ProjectOverview omite los tipos de conocimiento y diseño del desglose de nodos [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/components/ProjectOverview.tsx`, cálculo de `categoryBreakdown` y `hasNonCodeNodes`.
 
@@ -7652,7 +7652,7 @@ La prueba de `ProjectOverview` no cubre los grupos de nodos de diseño ni conoci
 **Referencias de implementación:** `packages/dashboard/src/components/ProjectOverview.tsx`, `categoryBreakdown` solo suma 18 tipos distribuidos en seis grupos y `hasNonCodeNodes` depende de esos grupos; `packages/core/src/types.ts`, unión `NodeType` de 27 tipos que incluye conocimiento y diseño; `agents/design-analyzer.md` y `agents/article-analyzer.md`, generación de esos tipos; `packages/dashboard/src/components/__tests__`, sin cobertura de desglose de nodos de diseño/conocimiento. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 345. DomainGraphView confirma un layout ELK vacío y superpone todos los nodos en el origen [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 345. DomainGraphView confirma un layout ELK vacío y superpone todos los nodos en el origen [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/components/DomainGraphView.tsx`, efecto de layout asíncrono y llamada a `mergeElkPositions()`.
 
@@ -7671,7 +7671,7 @@ El problema es específico de este consumidor: el flujo Stage 1 de `GraphView` y
 **Referencias de implementación:** `packages/dashboard/src/components/DomainGraphView.tsx`, nodos de overview/detail inicializados en `(0, 0)`, llamada a `applyElkLayout()` y aceptación incondicional del resultado mediante `mergeElkPositions()`/`setLayoutFor(built)`; `packages/dashboard/src/utils/elk-layout.ts`, fallback no estricto con `positioned` vacío e incidencia fatal; `packages/dashboard/src/utils/layout.ts`, `mergeElkPositions()` conserva la posición original si no existe una calculada; `packages/dashboard/src/components/GraphView.tsx`, validación de posiciones ausentes en Stage 1 como contraste. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 346. GenerationHistory permite que respuestas de comparación obsoletas sobrescriban la selección actual [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 346. GenerationHistory permite que respuestas de comparación obsoletas sobrescriban la selección actual [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/components/GenerationHistory.tsx`, segundo `useEffect()` que consulta `/graph-diff.json`.
 
@@ -7690,7 +7690,7 @@ El mismo efecto también puede dejar un error de una solicitud antigua en el est
 **Referencias de implementación:** `packages/dashboard/src/components/GenerationHistory.tsx`, efecto dependiente de `[accessToken, from, to]` ejecuta `fetch()` y `setDiff()` sin cancelación ni control de vigencia; `vite-generations.test.ts`, pruebas de endpoints sin cobertura de concurrencia del componente. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 347. App bloquea el Dashboard cuando Web Storage no está disponible [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 347. App bloquea el Dashboard cuando Web Storage no está disponible [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/App.tsx`, funciones `resolveInitialToken()`, `handleTokenValid()`, `shouldShowOnboarding()` y `dismissOnboarding()`.
 
@@ -7709,7 +7709,7 @@ El token ya está disponible en memoria como parámetro de URL o como valor del 
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, `resolveInitialToken()` ejecuta `sessionStorage.setItem/getItem` sin captura; `handleTokenValid()` persiste antes de `setAccessToken()` y tampoco captura errores; `shouldShowOnboarding()` y `dismissOnboarding()` ejecutan `localStorage.getItem/setItem` sin captura; `packages/dashboard/src/themes/ThemeContext.tsx` protege su propio acceso a almacenamiento mediante `try/catch` como contraste. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 348. CodeViewer no adapta el estado del panel de lecciones al cambiar el ancho de ventana [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 348. CodeViewer no adapta el estado del panel de lecciones al cambiar el ancho de ventana [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/components/CodeViewer.tsx`, inicialización de `lessonPanelOpen` y renderizado del panel lateral.
 
@@ -7728,7 +7728,7 @@ Si el visor se abre en escritorio, `lessonPanelOpen` queda en `true`; al reducir
 **Referencias de implementación:** `packages/dashboard/src/components/CodeViewer.tsx`, `lessonPanelOpen` se inicializa con `useState()` y `matchMedia()` sin suscripción a cambios; el `<aside>` usa `${lessonPanelOpen ? "block" : "hidden"} xl:block` y limita su altura en pantallas estrechas; no se identificó una prueba de componente que simule redimensionamiento. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 349. CodeViewer pierde el resaltado de sintaxis en la demo para extensiones soportadas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 349. CodeViewer pierde el resaltado de sintaxis en la demo para extensiones soportadas [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/components/CodeViewer.tsx`, función `fallbackLanguage()`.
 
@@ -7747,7 +7747,7 @@ El producto incluye extractores para esos lenguajes y el servidor local ya manti
 **Referencias de implementación:** `packages/dashboard/src/components/CodeViewer.tsx`, `fallbackLanguage()` devuelve `text` para extensiones no incluidas; `packages/dashboard/vite.config.ts`, `detectLanguage()` reconoce `c`, `cc`, `cpp`, `cs`, `h`, `hpp` y `java`; `packages/core/src/types.ts`/extractores, soporte de lenguajes correspondiente; no se identificaron pruebas de mapeo de lenguaje para el modo demo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 350. navigateToNodeInLayer no revela nodos ocultos por filtros distintos de capa [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 350. navigateToNodeInLayer no revela nodos ocultos por filtros distintos de capa [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/store.ts`, acción `navigateToNodeInLayer()`; consumidores: `SearchBar.tsx` y navegación desde resultados.
 
@@ -7766,7 +7766,7 @@ La acción resuelve la capa del nodo y, si es necesario, añade esa capa a `filt
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, `navigateToNodeInLayer()` solo añade `layerId` a `filters.layerIds` y conserva los demás filtros; `packages/dashboard/src/components/SearchBar.tsx`, búsqueda sobre el índice estructural completo y selección mediante `navigateToNodeInLayer()`; `packages/dashboard/src/utils/filters.ts`, `filterNodes()` aplica los demás filtros; `packages/dashboard/src/__tests__/store-navigation.test.ts`, cobertura de filtro de capa sin filtros de nodo activos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 351. PathFinder usa BFS con cola shift y copia la ruta completa por cada vecino [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 351. PathFinder usa BFS con cola shift y copia la ruta completa por cada vecino [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/components/PathFinderModal.tsx`, función `findPath()`.
 
@@ -7788,7 +7788,7 @@ La prueba de PathFinder no cubre complejidad ni grafos grandes; tampoco existe u
 **Referencias de implementación:** `packages/dashboard/src/components/PathFinderModal.tsx`, `queue.shift()`, `path: [...currentPath, neighbor]` y BFS síncrono dentro de `findPath()`; `setSearching(true/false)` se ejecuta en la misma pila de eventos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 352. SearchBar añade el sufijo plural inglés a todos los idiomas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 352. SearchBar añade el sufijo plural inglés a todos los idiomas [CORREGIDO]
 
 **Archivos:** `packages/dashboard/src/components/SearchBar.tsx`, contador de resultados; catálogos `packages/dashboard/src/locales/*.ts`.
 
@@ -7805,7 +7805,7 @@ El contador de resultados construye el texto mediante `t.search.result` y añade
 **Referencias de implementación:** `packages/dashboard/src/components/SearchBar.tsx`, expresión `{t.search.result}{searchResults.length !== 1 ? "s" : ""}`; `packages/dashboard/src/locales/en.ts` y los otros seis catálogos, clave `search.result` en singular; no se identificó una clave plural ni una prueba de pluralización del contador. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 353. SearchBar ejecuta búsquedas síncronas en cada pulsación sin debounce [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 353. SearchBar ejecuta búsquedas síncronas en cada pulsación sin debounce [CORREGIDO]
 
 **Archivos:** `packages/dashboard/src/components/SearchBar.tsx`, manejador `onChange`; `packages/dashboard/src/store.ts`, acción `setSearchQuery()`.
 
@@ -7824,7 +7824,7 @@ En repositorios con grafos grandes, el coste acumulado de las búsquedas sucesiv
 **Referencias de implementación:** `packages/dashboard/src/components/SearchBar.tsx`, `onChange` llama directamente a `setSearchQuery()`; `packages/dashboard/src/store.ts`, `setSearchQuery()` ejecuta `searchEngine.search()` en la misma pila; `packages/core/src/search.ts`, búsqueda Fuse sobre el índice completo; sin debounce ni worker en la ruta del buscador. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 354. WarningBanner mantiene todo el mensaje de diagnóstico en inglés [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 354. WarningBanner mantiene todo el mensaje de diagnóstico en inglés [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/components/WarningBanner.tsx`.
 
@@ -7843,7 +7843,7 @@ Cuando la validación del grafo genera incidencias, este banner es el principal 
 **Referencias de implementación:** `packages/dashboard/src/components/WarningBanner.tsx`, literales ingleses en `buildCopyText()`, `summary`, `footerCopy`, botones y etiquetas de niveles; URL de reporte obsoleta `github.com/Egonex-AI/Understand-Anything/issues`; el componente no usa `useI18n()`; `packages/dashboard/src/locales/index.ts`, catálogo de siete idiomas; no se identificó cobertura de localización para el banner. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 355. GenerationHistory presenta sus controles y resultados solo en inglés [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 355. GenerationHistory presenta sus controles y resultados solo en inglés [CORREGIDO]
 
 **Archivo:** `packages/dashboard/src/components/GenerationHistory.tsx`.
 
@@ -8989,7 +8989,7 @@ Los textos se muestran directamente en controles y mensajes del Dashboard cuando
 
 **Referencias:** `locales/index.ts` registra ambos recursos; `ko.ts` y `zh-TW.ts` contienen los textos afectados. No se ejecutaron pruebas.
 
-### 408. La guía de instalación presenta pnpm como requisito de ejecución del plugin [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 408. La guía de instalación presenta pnpm como requisito de ejecución del plugin [CORREGIDO]
 
 **Archivos:**
 - `marketplace/plugins/understand-anything/docs/installation/README.md`, sección «Requisitos de ejecución».
@@ -9019,29 +9019,22 @@ Los usuarios que han solicitado movimiento reducido a nivel del sistema operativ
 
 
 
-### 410. Los lockfiles no registran las dependencias de ninguno de los dos workspaces [PENDIENTE]
+### 410. Diagnóstico falso positivo sobre importers de lockfiles pnpm mult-documento [NO REPRODUCIBLE]
 
 **Archivos:**
 - `pnpm-lock.yaml`, lockfile de la raíz.
 - `marketplace/plugins/understand-anything/pnpm-lock.yaml`, lockfile del plugin.
 - Manifiestos y workspaces contrastados: `package.json`, `pnpm-workspace.yaml`, `homepage/package.json`, `marketplace/plugins/understand-anything/package.json` y `marketplace/plugins/understand-anything/pnpm-workspace.yaml`.
 
-Los dos lockfiles declaran únicamente un importer `.` con `packageManagerDependencies.pnpm@12.30.1`. Sus secciones `packages` contienen solo los 16 binarios `@pnpm/exe.*` y el paquete `pnpm@12.30.1`; no aparecen dependencias del producto como React, Vite, Astro, TypeScript, Vitest, Graphology, Core ni las gramáticas Tree-sitter. Tampoco aparecen importers para `homepage` ni para los paquetes del workspace del plugin.
+La inspección original leyó únicamente el primer documento YAML de cada lockfile. pnpm 12 utiliza documentos YAML múltiples: el primero registra la resolución de pnpm y sus binarios; el último contiene `settings`, los importers del workspace y el grafo de dependencias. La ausencia de importers en el primer documento no demuestra que falten en el lockfile.
 
-Esto contradice los manifiestos: la raíz declara dependencias de desarrollo y un workspace `homepage`; el plugin declara dependencias de ejecución y desarrollo, y su workspace incluye `packages/*`. Los lockfiles versionados, por tanto, no fijan las dependencias declaradas de ninguno de los dos workspaces. La instalación queda dependiente de resolver nuevamente los rangos de los manifiestos y no puede considerarse reproducible a partir de los lockfiles actuales.
+El cotejo del documento de proyecto confirmó los importers `.` y `homepage` en la raíz y los siete importers declarados en el workspace del plugin: `.`, `packages/core`, `packages/dashboard`, `packages/mcp`, `packages/tree-sitter-dart-wasm`, `packages/tree-sitter-swift-wasm` y `packages/viewer`. Los dos importers WASM tienen mapas vacíos porque sus manifiestos no declaran dependencias.
 
-El hallazgo es independiente de la ausencia de `--frozen-lockfile` documentada en la sección 7: aunque se añadiera esa opción a CI, los lockfiles actuales seguirían sin representar los importers y dependencias del producto. No se ejecutó una instalación para provocar el error; la conclusión se limita a la inspección estática de los manifiestos y lockfiles.
+La verificación local con pnpm 12.30.1 reconoció dos proyectos en la raíz y siete en el plugin. `pnpm install --frozen-lockfile --ignore-scripts` terminó correctamente en ambos workspaces, con `Lockfile is up to date`; los hashes SHA-256 de ambos lockfiles permanecieron idénticos antes y después.
 
-**Clasificación:** integridad y reproducibilidad de dependencias, P1.
+**Disposición:** no se regenera ningún lockfile ni se añade una validación correctiva por este diagnóstico. Si se incorpora una herramienta propia de inspección, deberá procesar documentos YAML múltiples y validar el último documento para el grafo del proyecto. La revisión QA puede confirmar la evidencia, pero no existe un defecto de importers reproducible en el corte cotejado.
 
-**Acciones propuestas:**
-
-1. Regenerar ambos lockfiles desde sus respectivos directorios de workspace para que incluyan todos los importers y dependencias declaradas.
-2. Verificar en CI `pnpm install --frozen-lockfile` para la raíz y el plugin, y comprobar que no se producen cambios en los lockfiles.
-3. Añadir una validación estática que rechace lockfiles de workspace sin los importers esperados o sin las dependencias declaradas por los manifiestos.
-
-**Referencias:** ambos lockfiles tienen solo el importer de pnpm; los manifiestos de raíz y plugin declaran dependencias del producto y los archivos `pnpm-workspace.yaml` definen sus respectivos workspaces. No se ejecutaron pruebas ni instalaciones.
-
+**Referencias:** UA-IMP-005, §6.3; evidencia de inspección e instalaciones congeladas registrada en la misma sección.
 
 ### 411. El sitio publica aproximadamente 20,8 MB de recursos estáticos sin uso en el código actual [PENDIENTE]
 
@@ -10479,7 +10472,7 @@ Por tanto, una regla local normal (sin `overrideContainer`) puede imponerse a un
 
 **Evidencia:** `classifyArchitectureNodes()` retorna el resultado de `applyRepositoryRule()` antes de ejecutar `inferFromEvidence()`; UA-CON-006 sección 5.2 sitúa la evidencia semántica antes de las convenciones locales. `isAuthoritativeExplicit` incluye `explicitSource === "repository_rule"` sin exigir `classificationOverride === true`; UA-CON-006 sección 6.2 exige que una excepción a la herencia sea explícita y trazable. `architecture-classifier.test.ts` no contiene casos de precedencia contradictoria ni de re-normalización de una regla no override.
 
-### 482. La reparación ELK no elimina hijos huérfanos anidados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 482. La reparación ELK no elimina hijos huérfanos anidados [CORREGIDO]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`; `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`; especificación `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md`, sección 4.
 
@@ -11131,7 +11124,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/viewer/package.json` | Manifiesto, runtime, binario y scripts cotejados (A.95) | No |
 | `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/plugin.json` | Cotejo de metadatos del plugin portable registrado (A.74) | No |
-| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Importers y dependencias ausentes corroborados (A.95); #410 | No |
+| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.126); #410 no reproducible | No |
 | `marketplace/plugins/understand-anything/pnpm-workspace.yaml` | Workspace, allowBuilds y política de antigüedad cotejados (A.95) | No |
 | `marketplace/plugins/understand-anything/scripts/generation/audit-imports.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/audit-imports.test.mjs` | Inspección directa registrada | No |
@@ -11262,7 +11255,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/tsconfig.json` | Configuración TypeScript cotejada (A.95) | No |
 | `marketplace/plugins/understand-anything/vitest.config.ts` | Alcance de suite del plugin cotejado con scripts recursivos (A.95) | No |
 | `package.json` | Manifiesto raíz, packageManager, runtime y scripts cotejados (A.95) | No |
-| `pnpm-lock.yaml` | Importers y dependencias ausentes corroborados (A.95); #410 | No |
+| `pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.126); #410 no reproducible | No |
 | `pnpm-workspace.yaml` | Workspace, allowBuilds y política de antigüedad cotejados (A.95) | No |
 | `scripts/benchmark-large-repo.mjs` | Inspección directa registrada | No |
 | `scripts/compare-knowledge-graphs.mjs` | Inspección directa registrada | No |
@@ -11273,98 +11266,6 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `scripts/lint-markdown.mjs` | Resolución de pnpm, lotes y salida cotejados estáticamente (A.95); Windows en #139 | No |
 | `tsconfig.json` | Configuración TypeScript cotejada (A.95) | No |
 | `vitest.config.ts` | Alcance de suite raíz cotejado con `package.json` y CI (A.95); dependencia Python en #404 | No |
-
-#### A.41. Reconciliación del snapshot auditado con main
-Se comparó el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4` con `main` en `80900960529f7e0b25902b3fd03126276cd9e90f`. El grafo de commits informa estado divergente: `main` contiene 8 commits que no estaban en el snapshot y el commit auditado conserva 497 commits que no están en `main`. Para medir diferencias de contenido se compararon directamente los árboles Git completos, no el listado de archivos del endpoint de comparación de commits (que en ramas divergentes usa la base común). El árbol auditado contiene 609 blobs y el de `main` 611: hay 37 blobs modificados, 2 archivos añadidos y ninguno eliminado. Uno de los blobs modificados es este informe; excluyéndolo, 38 archivos del repositorio presentan diferencias (36 modificados y 2 añadidos). Por tanto, ya no es correcto afirmar que el árbol actual de producto coincide íntegramente con el snapshot auditado.
-
-Entre los archivos que requieren cotejo actualizado se encuentran los manifiestos raíz y del plugin, los manifiestos Core/MCP/Viewer, los README de instalación/desarrollo, las Skills de guía del repositorio y Figma, workflows, lockfiles, el ejecutable MCP y componentes del Dashboard. La comparación de commits identifica diferencias de contenido, pero no determina por sí sola si cada cambio introduce, resuelve o modifica un hallazgo.
-
-**Revalidación de Node.js.** El `package.json` raíz y los cuatro manifiestos del plugin ahora declaran Node.js `>=26`; `README.md`, `CONTRIBUTING.md`, el README general del plugin y el README MCP publican Node 26. Persisten cuatro referencias a `>=22` en `docs/development/README.md`, `docs/installation/README.md`, `skills/repository-guide/SKILL.md` y `skills/understand-figma/SKILL.md`. Esta discrepancia se incorpora al hallazgo #8, sin crear un número nuevo. La parte de #8 relativa a la ausencia de `engines.node` en la raíz y al README raíz que indicaba Node 18 se considera resuelta en `main`; el hallazgo permanece activo por la documentación del plugin aún desalineada.
-
-La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. Los dos archivos añadidos que no están en esa matriz son `.gitattributes` y `marketplace/plugins/understand-anything/scripts/validate.mjs`. La revisión del workflow actual confirma que la matriz de CI quedó en Node 26 y que el template `docs/engineering/templates/UA-graph-generation.yml` también usa Node 26; ambos coinciden con los manifiestos. El cotejo individual de los 38 archivos distintos del informe se documenta en la matriz delta–la revisión de archivos añadidos; la reconciliación de contenido de este conjunto queda completada, sin que ello equivalga a ejecutar las pruebas o workflows afectados. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
-
-#### A.49. Matriz delta de archivos distintos entre el snapshot y main
-
-La matriz A.3 conserva su alcance histórico de 609 rutas en `d0f26cc`. Para no mezclar ese inventario con el árbol actual, esta matriz delta registra por separado los 38 archivos de producto/documentación que cambiaron o se añadieron en `main` respecto del snapshot, excluyendo el propio informe. Todos fueron cotejados estáticamente; «sin hallazgo nuevo» no significa validación dinámica.
-
-| Archivo | Estado de cotejo | Resultado / trazabilidad |
-| --- | --- | --- |
-| `.github/workflows/ci.yml` | Cotejado | Matriz Node 26 alineada con `engines`; limitaciones de disparadores y evidencia CI siguen en #436. |
-| `.github/workflows/deploy-homepage.yml` | Cotejado | Despliegue tras workflow de generación; sin hallazgo nuevo en esta pasada. |
-| `.github/workflows/ua-graph-generation.yml` | Cotejado | Cambio a PR merged; revalidación de #443, #444, #446 y #449. |
-| `CONTRIBUTING.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta en `main`. |
-| `README.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta en `main`. |
-| `docs/engineering/templates/UA-graph-generation.yml` | Cotejado | Conserva `push` a `main`; diferencia frente al workflow instalado documentada en #443 y el cotejo de la plantilla. |
-| `homepage/package.json` | Cotejado | Node `>=26` y Astro `^7.5.3`; sin hallazgo adicional. |
-| `infrastructure/test-harness/install/platform-table-consistency.test.mjs` | Cotejado | Expectativas actualizadas a PR merged y Node 26; no se ejecutó. |
-| `marketplace/plugins/understand-anything/README.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta. |
-| `marketplace/plugins/understand-anything/package.json` | Cotejado | Node `>=26`; `validate` delegado al nuevo script; sin hallazgo adicional. |
-| `marketplace/plugins/understand-anything/packages/core/README.md` | Cotejado | Requisito Node 26 alineado; sin hallazgo adicional. |
-| `marketplace/plugins/understand-anything/packages/core/package.json` | Cotejado | Node `>=26`; actualización de `tree-sitter-c-sharp`; sin validación dinámica. |
-| `marketplace/plugins/understand-anything/packages/core/src/__tests__/graph-freshness.integration.test.ts` | Cotejado | Normaliza `core.autocrlf` en el repositorio temporal; sin cambio de lógica productiva. |
-| `marketplace/plugins/understand-anything/packages/core/src/generations/generations.test.ts` | Cotejado | Añade caso de trigger `pull_request`; la matriz delta. |
-| `marketplace/plugins/understand-anything/packages/core/src/generations/index.ts` | Cotejado | Amplía el tipo de trigger con `pull_request`; la matriz delta y trazabilidad de #444. |
-| `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/csharp-extractor.ts` | Cotejado | Recorrido file-scoped parcialmente corregido; #275 permanece activo por falta de FQN. |
-| `marketplace/plugins/understand-anything/packages/dashboard/package.json` | Cotejado | Actualizaciones de dependencias y Node `>=26`; sin hallazgo adicional. |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-staleness.test.ts` | Cotejado | Normaliza `core.autocrlf` en fixture; sin cambio de lógica productiva. |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/elk-layout.test.ts` | Cotejado | Aísla métricas de consola y restaura mocks; no se ejecutó. |
-| `marketplace/plugins/understand-anything/packages/mcp/README.md` | Cotejado | Requisito Node 26 alineado; sin hallazgo adicional. |
-| `marketplace/plugins/understand-anything/packages/mcp/bin/understand-anything-mcp.mjs` | Cotejado | Migración al paquete server v2; brecha de validación de consumidor limpio permanece en #472. |
-| `marketplace/plugins/understand-anything/packages/mcp/package.json` | Cotejado | Node `>=26`; sin cambio de dependencias en este diff. |
-| `marketplace/plugins/understand-anything/packages/mcp/tests/changed-files.test.mjs` | Cotejado | Normaliza `core.autocrlf`; cobertura de renombrados/nombres especiales sigue en #175. |
-| `marketplace/plugins/understand-anything/packages/viewer/README.md` | Cotejado | Requisito Node 26 alineado; sin hallazgo adicional. |
-| `marketplace/plugins/understand-anything/packages/viewer/package.json` | Cotejado | Node `>=26` y filtro de dependencias previo al build; sin validación dinámica. |
-| `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Cotejado | Normaliza `core.autocrlf` en fixture; sin cambio de lógica productiva. |
-| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Cotejado | Lockfile v9 y pnpm 12.30.1; instalación congelada pendiente. |
-| `marketplace/plugins/understand-anything/pnpm-workspace.yaml` | Cotejado | `minimumReleaseAge: 1440`, exclusiones y `allowBuilds` presentes. |
-| `marketplace/plugins/understand-anything/scripts/generation/generation-pipeline.test.mjs` | Cotejado | Añade cobertura del trigger PR merged; no cubre eliminación/renombrado ya registrados. |
-| `marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs` | Cotejado | Acepta `pull_request`; riesgos de overlay y procedencia continúan en hallazgos existentes. |
-| `marketplace/plugins/understand-anything/src/__tests__/worktree-redirect.test.mjs` | Cotejado | Normaliza `core.autocrlf` en repositorio temporal; sin cambio productivo. |
-| `marketplace/plugins/understand-anything/tests/hooks/session-start-stale-check.test.mjs` | Cotejado | Normaliza `core.autocrlf` en fixture; sin cambio productivo. |
-| `marketplace/plugins/understand-anything/tests/skill/understand/test_scan_project.test.mjs` | Cotejado | Configuración Git temporal con comprobación explícita de error; no se ejecutó. |
-| `package.json` | Cotejado | Node `>=26` y dependencias de tooling actualizadas; parte correspondiente de #8 resuelta. |
-| `pnpm-lock.yaml` | Cotejado | Lockfile v9 y pnpm 12.30.1; instalación congelada pendiente. |
-| `pnpm-workspace.yaml` | Cotejado | `minimumReleaseAge: 1440` y exclusiones conservadas. |
-| `.gitattributes` | Cotejado (añadido) | Normalización de texto a LF; no formaba parte del snapshot. |
-| `marketplace/plugins/understand-anything/scripts/validate.mjs` | Cotejado (añadido) | Ejecuta build y después tests, con propagación de código de salida y soporte Windows; la revisión de archivos añadidos. |
-
-#### A.60. Reconciliación del inventario documental Markdown
-
-Se contrastó el árbol Git recursivo de la rama con las matrices de inspección y los bloques A.35, A.49, A.53, A.59, A.62–A.69, A.71–A.74, A.77–A.79, A.85 y A.93–A.95. El inventario contiene 115 archivos Markdown. La distribución por áreas es:
-
-| Área | Archivos Markdown | Cobertura documental |
-| --- | ---: | --- |
-| Raíz del repositorio y plantilla de PR | 5 | README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT y plantilla cotejados en A.72. |
-| `docs/benchmarks` | 1 | Procedimiento UA-RUN-001 cotejado en A.79. |
-| `docs/engineering` | 23 | Contratos cotejados en A.62–A.63; especificaciones en A.65 y A.68–A.69; estándar y planes en A.79. |
-| `docs/validation` | 6 | README e informes UA-VAL-001..004 cotejados en A.94; UA-VAL-005 es este informe. |
-| `homepage` | 1 | README de sitio cotejado en A.59. |
-| README del plugin | 1 | Cotejado en A.71. |
-| Agentes | 12 | Inspección de contenido y consistencia transversal sintetizadas en A.94. |
-| Documentación portable del plugin | 6 | Consistencia de los índices y requisitos sintetizada en A.94. |
-| Hooks | 1 | Prompt de actualización automática cotejado en A.75. |
-| Documentación de paquetes | 8 | READMEs, DEMO y BUILD cotejados en A.71. |
-| Skills, guías de lenguaje/framework y localización | 51 | Skills y agentes sintetizados en A.94; fragmentos de lenguaje, framework y localización en A.93. |
-| **Total** | **115** | **Inventario Markdown reconciliado.** |
-
-No se encontraron archivos `.mdx`, `.rst`, `.txt` o `.adoc` adicionales. El único HTML identificado en el árbol es `marketplace/plugins/understand-anything/packages/dashboard/index.html`, un recurso de la aplicación y no un documento de contenido. El catálogo documental contempla ADR y RFC como tipos disponibles, pero el árbol actual no contiene documentos de esos tipos; UA-STD-001 no exige crear tipos o directorios sin contenido que lo justifique.
-
-Esta reconciliación confirma cobertura del inventario, no ejecución de pruebas ni validación funcional de todas las capacidades descritas. Las limitaciones de alcance de cada pasada permanecen expresas en sus respectivas matrices. No se detectó un hallazgo nuevo independiente.
-
-
-La reconciliación de identificadores confirma que `UA-ARC-002` solo aparece en `UA-IMP-004`, que documenta su reclasificación histórica como `UA-CON-006`; no se encontraron referencias a `UA-IMP-005`, `UA-CON-007` ni `UA-VAL-006`. Tampoco existen documentos UA-ADR o UA-RFC en el árbol actual: el catálogo y las guías los contemplan como tipos/patrones disponibles, no como documentos concretos que deban existir. Esta comprobación no justifica crear documentos vacíos ni registrar un hallazgo.
-
-#### A.61. Integridad de enlaces y destinos internos del inventario documental
-
-Se revisaron los enlaces Markdown inline y las referencias relativas de los 115 archivos Markdown inventariados en A.60. Los destinos internos se resolvieron contra el árbol Git, normalizando segmentos de ruta, directorios, anchors y query strings.
-
-No se detectaron destinos relativos rotos. Las dos referencias relativas identificadas en `UA-CON-005` y `UA-RUN-001` resuelven respectivamente a `UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md` y `large-repo-report-1.1.0.schema.json`, ambos presentes en el árbol. Tampoco se encontraron definiciones de enlaces de referencia Markdown ni destinos de fragmento en enlaces Markdown o HTML.
-
-**Límites:** no se verificó la disponibilidad HTTP(S) de destinos externos ni se ejecutó un renderer Markdown. El resultado acredita la resolución estática de destinos internos detectables, no la validez de todas las construcciones posibles del formato.
-
-**Resultado:** no se identificó un hallazgo nuevo. A.61 conserva la conclusión de integridad de enlaces internos; A.3 mantiene la cobertura por archivo y A.60 el inventario documental.
-
-### Grupo II — Inspección técnica y evidencia de implementación
 
 #### A.4. Inspección completa de fuentes WOFF2
 Se recuperaron los ocho archivos del artefacto de despliegue de GitHub Actions y se verificó que cada SHA Git blob coincide exactamente con el archivo de la rama auditada. Los ocho WOFF2 se decodificaron con FontTools y se cargaron todas sus tablas; `TTFont(checkChecksums=2)` terminó sin errores en los ocho archivos. Se leyeron tablas `name`, `OS/2`, `head`, `maxp`, `cmap` y `fvar` cuando correspondía.
@@ -11485,7 +11386,7 @@ Se revisaron el constructor, normalizador, clasificador arquitectónico, detecto
 - Las colisiones de identidad y deduplicación de `normalizeBatchOutput()` se relacionan con #357, #417 y #426. Los patrones glob y las colisiones de IDs de capa de `applyLLMLayers()` permanecen en #77 y #221.
 - `parseTourGenerationResponse()` conserva las brechas ya registradas en #185 y #189. La inspección confirma que `generateHeuristicTour()` sí agrega los nodos de código sin capa en el paso «Supporting Components»; se corrige la observación anterior que afirmaba lo contrario.
 - Los prompts y parsers que procesan contenido del repositorio mantienen las referencias de confianza y validación de #108, #166, #167 y #175. El límite de 50 aristas del prompt de tour acota el contexto y no se clasifica por sí solo como defecto.
-- **Hallazgo nuevo #482:** `parseLayerDetectionResponse()` acepta patrones vacíos y `applyLLMLayers()` los evalúa con `startsWith("")`, lo que puede asignar todos los archivos a la primera capa. También acepta prefijos sin validar límites de segmento, capaces de coincidir con rutas de nombre similar.
+- **Hallazgo #483 (inicialmente numerado #482 en este corte):** `parseLayerDetectionResponse()` acepta patrones vacíos y `applyLLMLayers()` los evalúa con `startsWith("")`, lo que puede asignar todos los archivos a la primera capa. También acepta prefijos sin validar límites de segmento, capaces de coincidir con rutas de nombre similar. La numeración vigente reserva #482 para la reparación ELK de hijos huérfanos anidados.
 
 La revisión fue estática; no se ejecutaron suites. Esta matriz conserva la trazabilidad de las áreas examinadas y no sustituye los hallazgos numerados.
 
@@ -11577,20 +11478,59 @@ Se reexaminaron directamente el store de Dashboard, las vistas estructural y de 
 
 **Matriz A.3.** Se actualizan 13 filas con evidencia directa de este bloque; se conservan las 609 filas y los 18 «Sí». No se añade hallazgo nuevo ni se cierra un pendiente por falta de evidencia suficiente.
 
-#### A.75. Revalidación de hooks de actualización y automatización de generaciones
+#### A.41. Reconciliación del snapshot auditado con main
+Se comparó el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4` con `main` en `80900960529f7e0b25902b3fd03126276cd9e90f`. El grafo de commits informa estado divergente: `main` contiene 8 commits que no estaban en el snapshot y el commit auditado conserva 497 commits que no están en `main`. Para medir diferencias de contenido se compararon directamente los árboles Git completos, no el listado de archivos del endpoint de comparación de commits (que en ramas divergentes usa la base común). El árbol auditado contiene 609 blobs y el de `main` 611: hay 37 blobs modificados, 2 archivos añadidos y ninguno eliminado. Uno de los blobs modificados es este informe; excluyéndolo, 38 archivos del repositorio presentan diferencias (36 modificados y 2 añadidos). Por tanto, ya no es correcto afirmar que el árbol actual de producto coincide íntegramente con el snapshot auditado.
 
-Se cotejaron los scripts de hooks, su prompt operativo, las pruebas asociadas y los workflows de generación remota frente a los hallazgos ya registrados. La revisión fue estática: no se ejecutaron hooks, workflows ni pruebas.
+Entre los archivos que requieren cotejo actualizado se encuentran los manifiestos raíz y del plugin, los manifiestos Core/MCP/Viewer, los README de instalación/desarrollo, las Skills de guía del repositorio y Figma, workflows, lockfiles, el ejecutable MCP y componentes del Dashboard. La comparación de commits identifica diferencias de contenido, pero no determina por sí sola si cada cambio introduce, resuelve o modifica un hallazgo.
 
-- **PostToolUse:** el hook procesa el comando recibido, selecciona el directorio de datos, comprueba `autoUpdate` y la presencia del grafo, y emite el contexto adicional con la ruta del prompt. La expresión de detección de comandos Git conserva el falso positivo por búsqueda de subcadena descrito en #103. La selección de `.understand-anything` mediante `existsSync()` conserva el caso de entrada no-directorio y precedencia descrito en #104.
-- **SessionStart:** el hook requiere configuración habilitada, grafo y metadatos con `gitCommitHash`; compara ese valor con `git rev-parse HEAD`. La ausencia de diagnóstico ante metadatos corruptos o sin hash permanece en #16. La comparación global contra HEAD, sin limitarse al subdirectorio analizado, permanece en #89. La selección del directorio de datos también queda comprendida en #104.
-- **Pruebas de hooks:** las pruebas cubren activaciones positivas, comandos ajenos, configuración deshabilitada, archivos ausentes, rutas Windows y el directorio heredado. No cubren los casos negativos de subcadena de #103, metadatos corruptos de #16, cambios en directorios hermanos de #89 ni colisiones entre entradas heredadas y modernas de #104. No se crea un hallazgo adicional: son escenarios de cobertura asociados a defectos existentes.
-- **Prompt de actualización:** define preparación incremental, clasificación de cambios, control de coste, despacho selectivo de agentes y finalización. Sus instrucciones delegan el diff y la normalización al helper incremental, sin sustituirlo por una implementación paralela. La inspección no demuestra que los hosts inyecten o ejecuten correctamente el contexto.
-- **Generación remota:** el workflow de repositorio genera desde una revisión exacta de la rama fuente, restaura el historial de la rama de almacenamiento, publica una generación y vuelve a comprobar la referencia fuente antes del push. El template de ingeniería conserva el mismo flujo general, pero usa `push` como disparador de ejemplo mientras el workflow del repositorio usa PR fusionado y ejecución manual; la diferencia corresponde a sus propósitos declarados.
-- **Retención y publicación:** la conversión permisiva de `UA_GENERATION_RETENTION` y el tratamiento de errores de poda permanecen registrados en el hallazgo #450. Las limitaciones de enumeración de generaciones y el límite de Contents API se mantienen en #444 y #446. No se duplican.
-- **Límites:** no se verificaron permisos efectivos de repositorios consumidores, protección de ramas, ejecución real en hosts ni comportamiento ante carreras concurrentes; la lectura del YAML no equivale a una ejecución CI.
+**Revalidación de Node.js.** El `package.json` raíz y los cuatro manifiestos del plugin ahora declaran Node.js `>=26`; `README.md`, `CONTRIBUTING.md`, el README general del plugin y el README MCP publican Node 26. Persisten cuatro referencias a `>=22` en `docs/development/README.md`, `docs/installation/README.md`, `skills/repository-guide/SKILL.md` y `skills/understand-figma/SKILL.md`. Esta discrepancia se incorpora al hallazgo #8, sin crear un número nuevo. La parte de #8 relativa a la ausencia de `engines.node` en la raíz y al README raíz que indicaba Node 18 se considera resuelta en `main`; el hallazgo permanece activo por la documentación del plugin aún desalineada.
 
-**Resultado:** no se identificó un hallazgo nuevo independiente. Las limitaciones y defectos observados quedan trazados en #16, #89, #103, #104, #444, #446 y #450; la matriz A.3 conserva la cobertura por archivo.
-### Grupo III — Cotejo documental, normativo y de gobierno
+La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. Los dos archivos añadidos que no están en esa matriz son `.gitattributes` y `marketplace/plugins/understand-anything/scripts/validate.mjs`. La revisión del workflow actual confirma que la matriz de CI quedó en Node 26 y que el template `docs/engineering/templates/UA-graph-generation.yml` también usa Node 26; ambos coinciden con los manifiestos. El cotejo individual de los 38 archivos distintos del informe se documenta en la matriz delta–la revisión de archivos añadidos; la reconciliación de contenido de este conjunto queda completada, sin que ello equivalga a ejecutar las pruebas o workflows afectados. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
+
+#### A.49. Matriz delta de archivos distintos entre el snapshot y main
+
+La matriz A.3 conserva su alcance histórico de 609 rutas en `d0f26cc`. Para no mezclar ese inventario con el árbol actual, esta matriz delta registra por separado los 38 archivos de producto/documentación que cambiaron o se añadieron en `main` respecto del snapshot, excluyendo el propio informe. Todos fueron cotejados estáticamente; «sin hallazgo nuevo» no significa validación dinámica.
+
+| Archivo | Estado de cotejo | Resultado / trazabilidad |
+| --- | --- | --- |
+| `.github/workflows/ci.yml` | Cotejado | Matriz Node 26 alineada con `engines`; limitaciones de disparadores y evidencia CI siguen en #436. |
+| `.github/workflows/deploy-homepage.yml` | Cotejado | Despliegue tras workflow de generación; sin hallazgo nuevo en esta pasada. |
+| `.github/workflows/ua-graph-generation.yml` | Cotejado | Cambio a PR merged; revalidación de #443, #444, #446 y #449. |
+| `CONTRIBUTING.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta en `main`. |
+| `README.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta en `main`. |
+| `docs/engineering/templates/UA-graph-generation.yml` | Cotejado | Conserva `push` a `main`; diferencia frente al workflow instalado documentada en #443 y el cotejo de la plantilla. |
+| `homepage/package.json` | Cotejado | Node `>=26` y Astro `^7.5.3`; sin hallazgo adicional. |
+| `infrastructure/test-harness/install/platform-table-consistency.test.mjs` | Cotejado | Expectativas actualizadas a PR merged y Node 26; no se ejecutó. |
+| `marketplace/plugins/understand-anything/README.md` | Cotejado | Requisito Node 26 alineado; parte correspondiente de #8 resuelta. |
+| `marketplace/plugins/understand-anything/package.json` | Cotejado | Node `>=26`; `validate` delegado al nuevo script; sin hallazgo adicional. |
+| `marketplace/plugins/understand-anything/packages/core/README.md` | Cotejado | Requisito Node 26 alineado; sin hallazgo adicional. |
+| `marketplace/plugins/understand-anything/packages/core/package.json` | Cotejado | Node `>=26`; actualización de `tree-sitter-c-sharp`; sin validación dinámica. |
+| `marketplace/plugins/understand-anything/packages/core/src/__tests__/graph-freshness.integration.test.ts` | Cotejado | Normaliza `core.autocrlf` en el repositorio temporal; sin cambio de lógica productiva. |
+| `marketplace/plugins/understand-anything/packages/core/src/generations/generations.test.ts` | Cotejado | Añade caso de trigger `pull_request`; la matriz delta. |
+| `marketplace/plugins/understand-anything/packages/core/src/generations/index.ts` | Cotejado | Amplía el tipo de trigger con `pull_request`; la matriz delta y trazabilidad de #444. |
+| `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/csharp-extractor.ts` | Cotejado | Recorrido file-scoped parcialmente corregido; #275 permanece activo por falta de FQN. |
+| `marketplace/plugins/understand-anything/packages/dashboard/package.json` | Cotejado | Actualizaciones de dependencias y Node `>=26`; sin hallazgo adicional. |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-staleness.test.ts` | Cotejado | Normaliza `core.autocrlf` en fixture; sin cambio de lógica productiva. |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/__tests__/elk-layout.test.ts` | Cotejado | Aísla métricas de consola y restaura mocks; no se ejecutó. |
+| `marketplace/plugins/understand-anything/packages/mcp/README.md` | Cotejado | Requisito Node 26 alineado; sin hallazgo adicional. |
+| `marketplace/plugins/understand-anything/packages/mcp/bin/understand-anything-mcp.mjs` | Cotejado | Migración al paquete server v2; brecha de validación de consumidor limpio permanece en #472. |
+| `marketplace/plugins/understand-anything/packages/mcp/package.json` | Cotejado | Node `>=26`; sin cambio de dependencias en este diff. |
+| `marketplace/plugins/understand-anything/packages/mcp/tests/changed-files.test.mjs` | Cotejado | Normaliza `core.autocrlf`; cobertura de renombrados/nombres especiales sigue en #175. |
+| `marketplace/plugins/understand-anything/packages/viewer/README.md` | Cotejado | Requisito Node 26 alineado; sin hallazgo adicional. |
+| `marketplace/plugins/understand-anything/packages/viewer/package.json` | Cotejado | Node `>=26` y filtro de dependencias previo al build; sin validación dinámica. |
+| `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Cotejado | Normaliza `core.autocrlf` en fixture; sin cambio de lógica productiva. |
+| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Cotejado | Lockfile v9 y pnpm 12.30.1; instalación congelada pendiente. |
+| `marketplace/plugins/understand-anything/pnpm-workspace.yaml` | Cotejado | `minimumReleaseAge: 1440`, exclusiones y `allowBuilds` presentes. |
+| `marketplace/plugins/understand-anything/scripts/generation/generation-pipeline.test.mjs` | Cotejado | Añade cobertura del trigger PR merged; no cubre eliminación/renombrado ya registrados. |
+| `marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs` | Cotejado | Acepta `pull_request`; riesgos de overlay y procedencia continúan en hallazgos existentes. |
+| `marketplace/plugins/understand-anything/src/__tests__/worktree-redirect.test.mjs` | Cotejado | Normaliza `core.autocrlf` en repositorio temporal; sin cambio productivo. |
+| `marketplace/plugins/understand-anything/tests/hooks/session-start-stale-check.test.mjs` | Cotejado | Normaliza `core.autocrlf` en fixture; sin cambio productivo. |
+| `marketplace/plugins/understand-anything/tests/skill/understand/test_scan_project.test.mjs` | Cotejado | Configuración Git temporal con comprobación explícita de error; no se ejecutó. |
+| `package.json` | Cotejado | Node `>=26` y dependencias de tooling actualizadas; parte correspondiente de #8 resuelta. |
+| `pnpm-lock.yaml` | Cotejado | Lockfile v9 y pnpm 12.30.1; instalación congelada pendiente. |
+| `pnpm-workspace.yaml` | Cotejado | `minimumReleaseAge: 1440` y exclusiones conservadas. |
+| `.gitattributes` | Cotejado (añadido) | Normalización de texto a LF; no formaba parte del snapshot. |
+| `marketplace/plugins/understand-anything/scripts/validate.mjs` | Cotejado (añadido) | Ejecuta build y después tests, con propagación de código de salida y soporte Windows; la revisión de archivos añadidos. |
 
 #### A.53. Cotejo de UA-CON-001 con la implementación de filtros
 
@@ -11621,6 +11561,44 @@ Se cotejó `homepage/README.md` con `homepage/package.json`, `homepage/astro.con
 | `homepage/README.md` | Estructura, estilos, tipografía y comandos cotejados con el workspace y los recursos presentes. |
 | `homepage/package.json` y `homepage/astro.config.mjs` | Scripts, `site` y `base` cotejados con la guía y el despliegue documentado. |
 
+
+#### A.60. Reconciliación del inventario documental Markdown
+
+Se contrastó el árbol Git recursivo de la rama con las matrices de inspección y los bloques A.35, A.49, A.53, A.59, A.62, A.63, A.65, A.66, A.68, A.69, A.71–A.74, A.77–A.79, A.85 y A.93–A.95. El inventario contiene 115 archivos Markdown. La distribución por áreas es:
+
+| Área | Archivos Markdown | Cobertura documental |
+| --- | ---: | --- |
+| Raíz del repositorio y plantilla de PR | 5 | README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT y plantilla cotejados en A.72. |
+| `docs/benchmarks` | 1 | Procedimiento UA-RUN-001 cotejado en A.79. |
+| `docs/engineering` | 23 | Contratos cotejados en A.62–A.63; especificaciones en A.65 y A.68–A.69; estándar y planes en A.79. |
+| `docs/validation` | 6 | README e informes UA-VAL-001..004 cotejados en A.94; UA-VAL-005 es este informe. |
+| `homepage` | 1 | README de sitio cotejado en A.59. |
+| README del plugin | 1 | Cotejado en A.71. |
+| Agentes | 12 | Inspección de contenido y consistencia transversal sintetizadas en A.94. |
+| Documentación portable del plugin | 6 | Consistencia de los índices y requisitos sintetizada en A.94. |
+| Hooks | 1 | Prompt de actualización automática cotejado en A.75. |
+| Documentación de paquetes | 8 | READMEs, DEMO y BUILD cotejados en A.71. |
+| Skills, guías de lenguaje/framework y localización | 51 | Skills y agentes sintetizados en A.94; fragmentos de lenguaje, framework y localización en A.93. |
+| **Total** | **115** | **Inventario Markdown reconciliado.** |
+
+No se encontraron archivos `.mdx`, `.rst`, `.txt` o `.adoc` adicionales. El único HTML identificado en el árbol es `marketplace/plugins/understand-anything/packages/dashboard/index.html`, un recurso de la aplicación y no un documento de contenido. El catálogo documental contempla ADR y RFC como tipos disponibles, pero el árbol actual no contiene documentos de esos tipos; UA-STD-001 no exige crear tipos o directorios sin contenido que lo justifique.
+
+Esta reconciliación confirma cobertura del inventario, no ejecución de pruebas ni validación funcional de todas las capacidades descritas. Las limitaciones de alcance de cada pasada permanecen expresas en sus respectivas matrices. No se detectó un hallazgo nuevo independiente.
+
+
+La reconciliación de identificadores confirma que `UA-ARC-002` solo aparece en `UA-IMP-004`, que documenta su reclasificación histórica como `UA-CON-006`; no se encontraron referencias a `UA-IMP-005`, `UA-CON-007` ni `UA-VAL-006`. Tampoco existen documentos UA-ADR o UA-RFC en el árbol actual: el catálogo y las guías los contemplan como tipos/patrones disponibles, no como documentos concretos que deban existir. Esta comprobación no justifica crear documentos vacíos ni registrar un hallazgo.
+
+#### A.61. Integridad de enlaces y destinos internos del inventario documental
+
+Se revisaron los enlaces Markdown inline y las referencias relativas de los 115 archivos Markdown inventariados en A.60. Los destinos internos se resolvieron contra el árbol Git, normalizando segmentos de ruta, directorios, anchors y query strings.
+
+No se detectaron destinos relativos rotos. Las dos referencias relativas identificadas en `UA-CON-005` y `UA-RUN-001` resuelven respectivamente a `UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md` y `large-repo-report-1.1.0.schema.json`, ambos presentes en el árbol. Tampoco se encontraron definiciones de enlaces de referencia Markdown ni destinos de fragmento en enlaces Markdown o HTML.
+
+**Límites:** no se verificó la disponibilidad HTTP(S) de destinos externos ni se ejecutó un renderer Markdown. El resultado acredita la resolución estática de destinos internos detectables, no la validez de todas las construcciones posibles del formato.
+
+**Resultado:** no se identificó un hallazgo nuevo. A.61 conserva la conclusión de integridad de enlaces internos; A.3 mantiene la cobertura por archivo y A.60 el inventario documental.
+
+### Grupo II — Inspección técnica y evidencia de implementación
 
 #### A.62. Cotejo integral de UA-CON-002 con la implementación y matriz de pruebas
 
@@ -11857,6 +11835,21 @@ Se cotejaron los manifiestos de integración del repositorio y del plugin distri
 
 No se detectó un hallazgo nuevo independiente en la paridad estática de manifiestos. No se modificaron manifiestos, Skills, agentes ni hooks; esta actualización añade únicamente la matriz A.74 a UA-VAL-005.
 
+#### A.75. Revalidación de hooks de actualización y automatización de generaciones
+
+Se cotejaron los scripts de hooks, su prompt operativo, las pruebas asociadas y los workflows de generación remota frente a los hallazgos ya registrados. La revisión fue estática: no se ejecutaron hooks, workflows ni pruebas.
+
+- **PostToolUse:** el hook procesa el comando recibido, selecciona el directorio de datos, comprueba `autoUpdate` y la presencia del grafo, y emite el contexto adicional con la ruta del prompt. La expresión de detección de comandos Git conserva el falso positivo por búsqueda de subcadena descrito en #103. La selección de `.understand-anything` mediante `existsSync()` conserva el caso de entrada no-directorio y precedencia descrito en #104.
+- **SessionStart:** el hook requiere configuración habilitada, grafo y metadatos con `gitCommitHash`; compara ese valor con `git rev-parse HEAD`. La ausencia de diagnóstico ante metadatos corruptos o sin hash permanece en #16. La comparación global contra HEAD, sin limitarse al subdirectorio analizado, permanece en #89. La selección del directorio de datos también queda comprendida en #104.
+- **Pruebas de hooks:** las pruebas cubren activaciones positivas, comandos ajenos, configuración deshabilitada, archivos ausentes, rutas Windows y el directorio heredado. No cubren los casos negativos de subcadena de #103, metadatos corruptos de #16, cambios en directorios hermanos de #89 ni colisiones entre entradas heredadas y modernas de #104. No se crea un hallazgo adicional: son escenarios de cobertura asociados a defectos existentes.
+- **Prompt de actualización:** define preparación incremental, clasificación de cambios, control de coste, despacho selectivo de agentes y finalización. Sus instrucciones delegan el diff y la normalización al helper incremental, sin sustituirlo por una implementación paralela. La inspección no demuestra que los hosts inyecten o ejecuten correctamente el contexto.
+- **Generación remota:** el workflow de repositorio genera desde una revisión exacta de la rama fuente, restaura el historial de la rama de almacenamiento, publica una generación y vuelve a comprobar la referencia fuente antes del push. El template de ingeniería conserva el mismo flujo general, pero usa `push` como disparador de ejemplo mientras el workflow del repositorio usa PR fusionado y ejecución manual; la diferencia corresponde a sus propósitos declarados.
+- **Retención y publicación:** la conversión permisiva de `UA_GENERATION_RETENTION` y el tratamiento de errores de poda permanecen registrados en el hallazgo #450. Las limitaciones de enumeración de generaciones y el límite de Contents API se mantienen en #444 y #446. No se duplican.
+- **Límites:** no se verificaron permisos efectivos de repositorios consumidores, protección de ramas, ejecución real en hosts ni comportamiento ante carreras concurrentes; la lectura del YAML no equivale a una ejecución CI.
+
+**Resultado:** no se identificó un hallazgo nuevo independiente. Las limitaciones y defectos observados quedan trazados en #16, #89, #103, #104, #444, #446 y #450; la matriz A.3 conserva la cobertura por archivo.
+### Grupo III — Cotejo documental, normativo y de gobierno
+
 #### A.77. Revisión de vigencia de los registros de migración documental
 
 Se profundizó el cotejo de contenido de UA-IMP-002 y UA-IMP-004, que la matriz previa había dejado con revisión integral de contenido pendiente. Se contrastaron sus estados y afirmaciones sobre el manifiesto OpenAI con el estado estático documentado en A.74.
@@ -11959,11 +11952,11 @@ La revisión conjunta de las diez Skills, doce agentes, seis páginas de documen
 Esta síntesis conserva las conclusiones que afectan la interpretación de los contratos de instalación, calidad y validación. La matriz A.3 mantiene la cobertura por ruta; este anexo no registra una secuencia de archivos revisados ni presume ejecución de los comandos.
 
 - **Entorno y workspaces:** los manifiestos raíz y del plugin declaran `pnpm@12.30.1`, Node.js `>=26` y scripts separados para sus respectivos ámbitos. Los archivos de workspace conservan `minimumReleaseAge: 1440`, exclusiones y políticas de instalación. La separación entre ambos workspaces descrita en CONTRIBUTING.md coincide con sus manifiestos; la declaración no demuestra que una instalación real resuelva correctamente todas las dependencias.
-- **Integridad de lockfiles:** ambos lockfiles conservan el formato v9 y la referencia de pnpm, pero no representan los importers ni las dependencias de producto declarados por los workspaces. La inconsistencia está registrada en #410. La inspección estática no sustituye una instalación congelada.
+- **Integridad de lockfiles:** ambos lockfiles conservan el formato v9 y la referencia de pnpm. El diagnóstico de importers ausentes (#410) se descarta: la revisión inicial leyó solo el documento de arranque y A.126 confirma los importers del documento de proyecto, las instalaciones congeladas y los hashes sin cambios.
 - **Alcance de calidad:** ESLint y markdownlint declaran reglas y exclusiones concretas; el script de lint Markdown enumera archivos versionados y divide la invocación en lotes. La cobertura de ESLint sobre el workspace distribuible sigue trazada en #436 y la resolución de pnpm en Windows en #139. La presencia de configuración no acredita que CI ejecute todas las superficies previstas.
 - **Fronteras de las suites:** la configuración Vitest raíz limita su alcance a benchmarks e infraestructura; no equivale a ejecutar las suites del plugin. El script de pruebas del plugin incorpora recursión hacia paquetes, mientras Core y Dashboard tienen configuraciones propias. Las pruebas de preparación de datos del Dashboard usan el runner nativo de Node y no forman parte del patrón Vitest del paquete. Los defectos conocidos de ese preparador permanecen en #101 y #438; la dependencia de Python 3 en la suite de infraestructura y su omisión en los requisitos documentados permanecen en #404.
 - **Build y despliegue:** las configuraciones Vite distinguen el servidor de desarrollo del modo demo, y Astro declara los valores de sitio/base para GitHub Pages. Son contratos de configuración; no prueban builds correctos, artefactos completos ni despliegues funcionales.
-- **Resultado y límite:** no se identifica un defecto independiente adicional. Las discrepancias ya tienen trazabilidad en #101, #139, #404, #410, #436 y #438. No se instalaron dependencias ni se ejecutaron pruebas, builds, validadores o workflows. Esta síntesis no cambia el estado de esos hallazgos ni cierra brechas de validación.
+- **Resultado y límite:** no se identifica un defecto independiente adicional. Las discrepancias ya tienen trazabilidad en #101, #139, #404, #436 y #438. La conclusión histórica de #410 queda supersedida por el cotejo multi-documento y las instalaciones congeladas registrados en A.126. Esta síntesis no acredita CI ni QA independiente.
 
 
 #### A.96. Validación local de workflows y procedencia de generaciones (#7, #10, #443 y #444)
@@ -12450,7 +12443,7 @@ Esta actualización incorpora los resultados locales comunicados para los bloque
 
 - `e62f59d111782b6276b0d1697765ad1e3968d22b`: rechaza `parentId` explícitamente vacío en ELK y añade regresión para el nodo y su descendiente dependiente. La nueva regresión está pendiente de ejecución.
 - `f23c7092c1167a0b7504a1aab379835617ee41ff`: añade pruebas Figma para directorios donde se esperan archivos JSON regulares, tanto en lotes como en el grafo persistido. Las nuevas pruebas están pendientes de ejecución.
-- La observación ELK de A.69 no se identifica como #482: ese número pertenece al detector de capas LLM en el catálogo principal. La reconciliación de identificadores permanece pendiente.
+- La observación ELK de A.69 corresponde al hallazgo #482; el detector de capas LLM corresponde al #483. La referencia histórica #482 para el detector en A.22 se actualizó al incorporar el hallazgo ELK independiente.
 
 **Estado global:** las ejecuciones locales citadas son evidencia del corte en que se ejecutaron; no prueban automáticamente los commits posteriores. CI, ejecución de las regresiones recién añadidas y QA manual integral del Dashboard siguen pendientes.
 
@@ -12504,3 +12497,27 @@ Esta actualización incorpora los resultados locales comunicados para los bloque
 **Diagnóstico del fixture:** `pointer` se inicializaba antes que `manifest`; se sustituyó la referencia prematura por el valor literal de commit compartido por ambos fixtures (`abc123`). La suite Core posterior aprobó íntegramente.
 
 **Estado:** #64, #65 y #66 quedan [VALIDADO] por sus regresiones focalizadas y la validación del Viewer/Core. Las 2 omisiones del Viewer se mantienen explícitas. CI, QA manual independiente y validación integral del producto no quedan acreditadas por esta evidencia.
+
+#### A.127. Validación técnica integral del plugin y suite raíz (2026-12-29)
+
+**Rama:** `docs/ua-val-005-documentary-findings`. **Commit probado:** `e1438622ef70714f5b220a72a4183d4b134d042b`. **Entorno:** checkout local Windows sincronizado con la rama remota.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Suite raíz `pnpm test` | 5 archivos; 138 pruebas aprobadas, 1 omitida y 0 fallidas. |
+| ESLint raíz | Sin incidencias reportadas. |
+| Markdownlint | 118/118 archivos validados; 0 pendientes y 0 incidencias. |
+| Build de paquetes y TypeScript | Build recursivo y compilación TypeScript completados correctamente. |
+| Core | 53 archivos; 1.197 pruebas aprobadas y 4 omitidas. |
+| Dashboard | 48 archivos; 391 pruebas aprobadas y 2 omitidas. |
+| Viewer | 1 archivo; 18 pruebas aprobadas y 2 omitidas. |
+| MCP | 7 archivos; 29 pruebas aprobadas. |
+| Plugin | 32 archivos aprobados, 2 omitidos; 707 pruebas aprobadas y 13 omitidas. |
+| `node scripts/validate.mjs` | Finalizó con código de salida 0. |
+
+La ejecución integral incluye las suites actualizadas tras las regresiones de Figma y ELK incorporadas en los commits `f23c7092c1167a0b7504a1aab379835617ee41ff` y `e62f59d111782b6276b0d1697765ad1e3968d22b`. Junto con las pruebas focalizadas de A.126, esta ejecución acredita la validación técnica de los bloques #64–#66; las pruebas de los paquetes cubren también los cambios de #12–#14, #24, #112–#113, #339–#355 y #482. El lint Markdown acredita la revisión documental de #408.
+
+Los tests omitidos son *skips*, no fallos. El build emitió advertencias no bloqueantes de Vite/Rolldown sobre configuración nativa, tamaño de chunks y directivas de React Compiler; no impidieron la compilación. Los resultados por workspace se mantienen separados y no se suman con la suite raíz para evitar doble contabilización.
+
+**Estado:** validación técnica local integral aprobada. CI remota y QA independiente continúan siendo controles separados y no se declaran ejecutados por esta evidencia.
+
