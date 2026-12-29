@@ -45,12 +45,45 @@ interface ProjectionSnapshot {
   focusNodeId: string | null;
 }
 
+interface NodeNavigationSnapshot {
+  navigationLevel: NavigationLevel;
+  activeLayerId: string | null;
+  detailLevel: DetailLevel;
+  showFunctionsInClassView: boolean;
+  projectSymbolViewActive: boolean;
+  projectAllViewActive: boolean;
+  focusNodeId: string | null;
+  filters: FilterState;
+  nodeTypeFilters: Record<NodeCategory, boolean>;
+}
+
 function captureProjection(state: DashboardStore): ProjectionSnapshot {
   return {
     detailLevel: state.detailLevel,
     showFunctionsInClassView: state.showFunctionsInClassView,
     selectedNodeId: state.selectedNodeId,
     focusNodeId: state.focusNodeId,
+  };
+}
+
+function captureNodeNavigationSnapshot(state: DashboardStore): NodeNavigationSnapshot {
+  return {
+    navigationLevel: state.navigationLevel,
+    activeLayerId: state.activeLayerId,
+    detailLevel: state.detailLevel,
+    showFunctionsInClassView: state.showFunctionsInClassView,
+    projectSymbolViewActive: state.projectSymbolViewActive,
+    projectAllViewActive: state.projectAllViewActive,
+    focusNodeId: state.focusNodeId,
+    filters: {
+      nodeTypes: new Set(state.filters.nodeTypes),
+      complexities: new Set(state.filters.complexities),
+      layerIds: new Set(state.filters.layerIds),
+      edgeCategories: new Set(state.filters.edgeCategories),
+      architectureCategories: new Set(state.filters.architectureCategories),
+      testContexts: new Set(state.filters.testContexts),
+    },
+    nodeTypeFilters: { ...state.nodeTypeFilters },
   };
 }
 
@@ -289,8 +322,9 @@ interface DashboardStore {
   // Focus mode: isolate a node's 1-hop neighborhood
   focusNodeId: string | null;
 
-  // Sidebar navigation history (stack of visited node IDs)
+  // Sidebar navigation history and the view context that produced each entry.
   nodeHistory: string[];
+  nodeHistorySnapshots: NodeNavigationSnapshot[];
 
   // Filter & Export features
   filters: FilterState;
@@ -482,6 +516,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
 
   focusNodeId: null,
   nodeHistory: [],
+  nodeHistorySnapshots: [],
 
   filters: {
     ...DEFAULT_FILTERS,
@@ -967,6 +1002,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       selectedNodeId: null,
       focusNodeId: null,
       nodeHistory: [],
+      nodeHistorySnapshots: [],
       viewMode: keepDomainView ? "domain" as const : "structural" as const,
       activeDomainId: keepDomainView ? activeDomainId : null,
       containerLayoutCache: new Map(),
@@ -979,7 +1015,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   selectNode: (nodeId) => {
-    const { selectedNodeId, nodeHistory, nodesById } = get();
+    const currentState = get();
+    const { selectedNodeId, nodeHistory, nodeHistorySnapshots, nodesById } = currentState;
     const previousNode = selectedNodeId ? nodesById.get(selectedNodeId) : undefined;
     const nextNode = nodeId ? nodesById.get(nodeId) : undefined;
     const changesFileScope = previousNode?.type === "file" || nextNode?.type === "file";
@@ -1000,6 +1037,10 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       set({
         selectedNodeId: nodeId,
         nodeHistory: [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY),
+        nodeHistorySnapshots: [
+          ...nodeHistorySnapshots,
+          captureNodeNavigationSnapshot(currentState),
+        ].slice(-MAX_HISTORY),
         ...fileScopeReset,
       });
     } else {
@@ -1022,6 +1063,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       detailLevel,
       showFunctionsInClassView,
       filters,
+      nodeHistorySnapshots,
     } = get();
     if (!graph) return;
     const targetNode = nodesById.get(nodeId);
@@ -1041,10 +1083,14 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     const detailChanged =
       nextDetailLevel !== detailLevel || nextShowFunctions !== showFunctionsInClassView;
     const nextFilters = createNodeNavigationFilters(filters, layerId);
-    const newHistory =
-      selectedNodeId && nodeId !== selectedNodeId
-        ? [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY)
-        : nodeHistory;
+    const currentState = get();
+    const shouldPushHistory = Boolean(selectedNodeId && nodeId !== selectedNodeId);
+    const newHistory = shouldPushHistory
+      ? [...nodeHistory, selectedNodeId!].slice(-MAX_HISTORY)
+      : nodeHistory;
+    const newHistorySnapshots = shouldPushHistory
+      ? [...nodeHistorySnapshots, captureNodeNavigationSnapshot(currentState)].slice(-MAX_HISTORY)
+      : nodeHistorySnapshots;
     if (layerId) {
       const layerNav = {
         navigationLevel: "layer-detail" as const,
@@ -1064,6 +1110,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         codeViewerNodeId: null,
         codeViewerExpanded: false,
         nodeHistory: newHistory,
+        nodeHistorySnapshots: newHistorySnapshots,
         projectionHistory: [],
         ...layerResetIfChanged(layerNav, activeLayerId),
         ...(detailChanged && layerId === activeLayerId
@@ -1100,6 +1147,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         projectSymbolViewActive: unlayeredCodeNode,
         projectAllViewActive: unlayeredCodeNode,
         nodeHistory: newHistory,
+        nodeHistorySnapshots: newHistorySnapshots,
         projectionHistory: [],
         filters: nextFilters,
         nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
@@ -1114,102 +1162,92 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
   },
 
   navigateToHistoryIndex: (index) => {
-    const { nodeHistory, graph, nodeIdToLayerId, nodesById, activeLayerId, filters, detailLevel, showFunctionsInClassView } = get();
+    const {
+      nodeHistory,
+      nodeHistorySnapshots,
+      graph,
+      nodeIdToLayerId,
+      nodesById,
+    } = get();
     if (!graph || index < 0 || index >= nodeHistory.length) return;
+
     const targetId = nodeHistory[index];
+    const snapshot = nodeHistorySnapshots[index];
     const targetNode = nodesById.get(targetId);
-    const newHistory = nodeHistory.slice(0, index);
-    const layerId = resolveNodeLayerId(graph, targetId, nodesById, nodeIdToLayerId);
-    const projection = getNodeProjection(targetNode);
-    const detailChanged =
-      projection.detailLevel !== detailLevel
-      || projection.showFunctionsInClassView !== showFunctionsInClassView;
-    const layerNav = layerId
-      ? { navigationLevel: "layer-detail" as const, activeLayerId: layerId }
-      : {};
+    const layerId = snapshot
+      ? snapshot.activeLayerId
+      : resolveNodeLayerId(graph, targetId, nodesById, nodeIdToLayerId);
+    const projection = snapshot ?? getNodeProjection(targetNode);
     const unlayeredCodeNode = !layerId
       && (targetNode?.type === "file" || targetNode?.type === "class" || targetNode?.type === "function");
+
     set({
-      navigationLevel: layerId ? "layer-detail" : "overview",
+      navigationLevel: snapshot?.navigationLevel ?? (layerId ? "layer-detail" : "overview"),
       activeLayerId: layerId,
       selectedNodeId: targetId,
-      focusNodeId: null,
+      focusNodeId: snapshot?.focusNodeId ?? null,
       detailLevel: projection.detailLevel,
       showFunctionsInClassView: projection.showFunctionsInClassView,
-      nodeHistory: newHistory,
+      nodeHistory: nodeHistory.slice(0, index),
+      nodeHistorySnapshots: nodeHistorySnapshots.slice(0, index),
       projectionHistory: [],
-      projectSymbolViewActive: unlayeredCodeNode,
-      projectAllViewActive: unlayeredCodeNode,
-      filters: createNodeNavigationFilters(filters, layerId),
-      nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
-      ...layerResetIfChanged(layerNav, activeLayerId),
-      ...(layerId === null && activeLayerId !== null
-        ? { containerLayoutCache: new Map(), containerSizeMemory: new Map(), expandedContainers: new Set(), pendingFocusContainer: null }
-        : {}),
-      ...(detailChanged && layerId === activeLayerId
-        ? { containerLayoutCache: new Map(), containerSizeMemory: new Map(), expandedContainers: new Set(), pendingFocusContainer: null }
-        : {}),
+      projectSymbolViewActive: snapshot?.projectSymbolViewActive ?? unlayeredCodeNode,
+      projectAllViewActive: snapshot?.projectAllViewActive ?? unlayeredCodeNode,
+      filters: snapshot?.filters ?? createNodeNavigationFilters(get().filters, layerId),
+      nodeTypeFilters: snapshot?.nodeTypeFilters ?? {
+        code: false, config: false, docs: false, infra: false,
+        data: false, domain: false, knowledge: false, unknown: false,
+      },
+      containerLayoutCache: new Map(),
+      containerSizeMemory: new Map(),
+      expandedContainers: new Set(),
+      pendingFocusContainer: null,
     });
   },
 
   goBackNode: () => {
     const {
       nodeHistory,
+      nodeHistorySnapshots,
       graph,
       nodeIdToLayerId,
-      activeLayerId,
       selectedNodeId,
       nodesById,
       filters,
-      detailLevel,
-      showFunctionsInClassView,
     } = get();
     if (nodeHistory.length === 0 || !graph) return;
 
-    const prevNodeId = nodeHistory[nodeHistory.length - 1];
-    const newHistory = nodeHistory.slice(0, -1);
+    const historyIndex = nodeHistory.length - 1;
+    const prevNodeId = nodeHistory[historyIndex];
+    const snapshot = nodeHistorySnapshots[historyIndex];
     const previousNode = nodesById.get(prevNodeId);
-    const currentNode = selectedNodeId ? nodesById.get(selectedNodeId) : undefined;
-    const changesFileScope = previousNode?.type === "file" || currentNode?.type === "file";
-    const fileScopeReset = changesFileScope
-      ? {
-          containerLayoutCache: new Map(),
-          containerSizeMemory: new Map(),
-          expandedContainers: new Set<string>(),
-          pendingFocusContainer: null,
-        }
-      : {};
-    const layerId = resolveNodeLayerId(graph, prevNodeId, nodesById, nodeIdToLayerId);
-    const projection = getNodeProjection(previousNode);
-    const detailChanged =
-      projection.detailLevel !== detailLevel
-      || projection.showFunctionsInClassView !== showFunctionsInClassView;
-    const layerNav = layerId
-      ? { navigationLevel: "layer-detail" as const, activeLayerId: layerId }
-      : {};
+    const layerId = snapshot
+      ? snapshot.activeLayerId
+      : resolveNodeLayerId(graph, prevNodeId, nodesById, nodeIdToLayerId);
+    const projection = snapshot ?? getNodeProjection(previousNode);
     const unlayeredCodeNode = !layerId
       && (previousNode?.type === "file" || previousNode?.type === "class" || previousNode?.type === "function");
-    const cacheReset = layerId !== activeLayerId || detailChanged ? {
-      containerLayoutCache: new Map(),
-      containerSizeMemory: new Map(),
-      expandedContainers: new Set<string>(),
-      pendingFocusContainer: null,
-    } : {};
+
     set({
-      navigationLevel: layerId ? "layer-detail" : "overview",
+      navigationLevel: snapshot?.navigationLevel ?? (layerId ? "layer-detail" : "overview"),
       activeLayerId: layerId,
       selectedNodeId: prevNodeId,
-      focusNodeId: null,
+      focusNodeId: snapshot?.focusNodeId ?? null,
       detailLevel: projection.detailLevel,
       showFunctionsInClassView: projection.showFunctionsInClassView,
-      nodeHistory: newHistory,
-      projectSymbolViewActive: unlayeredCodeNode,
-      projectAllViewActive: unlayeredCodeNode,
-      filters: createNodeNavigationFilters(filters, layerId),
-      nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
-      ...layerResetIfChanged(layerNav, activeLayerId),
-      ...cacheReset,
-      ...fileScopeReset,
+      nodeHistory: nodeHistory.slice(0, historyIndex),
+      nodeHistorySnapshots: nodeHistorySnapshots.slice(0, historyIndex),
+      projectSymbolViewActive: snapshot?.projectSymbolViewActive ?? unlayeredCodeNode,
+      projectAllViewActive: snapshot?.projectAllViewActive ?? unlayeredCodeNode,
+      filters: snapshot?.filters ?? createNodeNavigationFilters(filters, layerId),
+      nodeTypeFilters: snapshot?.nodeTypeFilters ?? {
+        code: false, config: false, docs: false, infra: false,
+        data: false, domain: false, knowledge: false, unknown: false,
+      },
+      containerLayoutCache: new Map(),
+      containerSizeMemory: new Map(),
+      expandedContainers: new Set(),
+      pendingFocusContainer: null,
     });
   },
 
