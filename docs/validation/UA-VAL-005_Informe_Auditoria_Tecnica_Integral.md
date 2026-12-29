@@ -10917,7 +10917,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/edgeCategories.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/freshness.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/locales.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/store-navigation.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/store-navigation.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 y A.110 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-generations.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-lessons-scope.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-staleness.test.ts` | Inspección directa registrada | No |
@@ -10974,7 +10974,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/locales/zh.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/main.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/store.functions.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/store.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/store.ts` | Inspección directa registrada; revalidación de remediación en A.109 y A.110 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/themes/ThemeContext.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/themes/index.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/themes/presets.ts` | Inspección directa registrada | No |
