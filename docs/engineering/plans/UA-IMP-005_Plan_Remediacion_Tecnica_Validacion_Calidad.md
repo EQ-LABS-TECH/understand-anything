@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.8.0
+version: 0.9.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
@@ -687,7 +687,7 @@ La compilación con `WebAssembly.compile()` acredita la validación del módulo 
 | Estado | [CORREGIDO] La regresión ELK quedó incluida en la suite completa Dashboard aprobada. CI y QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
-La numeración #482 no se reutiliza para este defecto ELK: el catálogo principal la asigna al detector de capas LLM. La asignación de un ID independiente requiere reconciliar el inventario de hallazgos; mientras tanto, se mantiene trazabilidad a la observación A.69 sin duplicar el identificador.
+La numeración vigente asigna #482 a este defecto ELK, documentado en A.69; el detector de capas LLM está identificado como #483. La reasignación histórica quedó reconciliada en UA-VAL-005 A.22, A.69 y A.123.
 ### 6.26. Referencia de tipos de diseño en las Skills de consulta (#476)
 
 | Campo | Registro |
@@ -737,12 +737,12 @@ La actualización de UA-IMP-001 no declara conformes sus criterios de aceptació
 | Prioridad original | P2 para #477; P3 para #486. |
 | Componente | `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`. |
 | Causa raíz | La evidencia conservó detalles de cuenta y rutas del entorno de prueba que no eran necesarios; además, una secuencia escapada sustituyó el salto de línea real entre dos filas de la matriz. |
-| Solución implementada | Se retiraron nombres de planes, porcentajes y fechas/horas de restablecimiento, cifras de consumo de cuotas y rutas locales/variables de perfil. Los bloqueos se expresan como límites de uso del proveedor. Se restauró el salto de línea Markdown entre DeepSeek Harness y Claude Code. |
+| Solución implementada | Se sustituyeron los mensajes literales de saldo/cuota y códigos internos por descripciones genéricas de límites de uso del host; se omitieron la dirección loopback, la ruta bajo `%LOCALAPPDATA%` y la ruta interna de consulta de sesión. Se conserva la evidencia técnica necesaria para distinguir bloqueos externos de fallos del plugin. Se restauró el salto de línea Markdown entre DeepSeek Harness y Claude Code. |
 | Criterios de aceptación | UA-VAL-003 no expone planes contratados, saldos, tiempos de restablecimiento ni rutas locales identificables; conserva la evidencia técnica; y cada plataforma de la matriz ocupa una fila Markdown independiente. |
-| Pruebas | Inspección textual y comprobación automática de patrones de cuenta, cuota y rutas; comprobación de separación de filas. Markdownlint aprobado por el usuario el 2026-12-28: 118/118 archivos validados, 0 pendientes y 0 incidencias. |
-| Evidencia | UA-VAL-003 actualizado; UA-VAL-005 registra el cierre de #486 en el anexo A.108. UA-VAL-001 y UA-VAL-004 revisados sin datos equivalentes de cuenta o rutas locales identificables. |
+| Pruebas | Inspección textual posterior al commit `52da2e0887c7862cca19cce21fbcc24a845a705c`: no aparecen códigos de cuota, mensajes literales de saldo, ruta `%LOCALAPPDATA%`, dirección loopback exacta ni ruta interna de autenticación. Markdownlint 118/118 de A.127 corresponde a la versión anterior a esta redacción; debe repetirse sobre el cambio actual. |
+| Evidencia | Redacción aplicada en `UA-VAL-003` mediante el commit `52da2e0887c7862cca19cce21fbcc24a845a705c`; UA-VAL-005 A.128 registra los patrones retirados y la inspección posterior. #486 permanece validado en A.108. |
 | Estado por hallazgo | #477: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #486: [CORREGIDO]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #477 conserva validación pendiente. #486 queda [CORREGIDO]: las filas DeepSeek Harness y Claude Code son independientes y markdownlint aprobó los 118 archivos del alcance. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #477 conserva validación Markdown pendiente. #486 queda [CORREGIDO]: las filas DeepSeek Harness y Claude Code son independientes y la validación previa de Markdownlint cubrió 118 archivos. |
 | Revisión QA | Pendiente |
 
 Los límites de uso permanecen documentados como bloqueos externos, sin atribuirlos a incompatibilidades del plugin. La corrección de la matriz no altera los resultados técnicos de ninguna plataforma.
