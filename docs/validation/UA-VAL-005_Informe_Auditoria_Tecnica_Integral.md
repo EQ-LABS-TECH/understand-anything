@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.977.0
+version: 1.978.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -3165,7 +3165,7 @@ No se identificó una prueba de `test_parse_knowledge_base.py` ni otra suite que
 
 **Referencias de implementación:** `skills/understand-knowledge/merge-knowledge-graph.py`, `sanitize_analysis_batch()`, `is_valid_analysis_batch()` y procesamiento de `analysis-batch-*.json`; `skills/understand-knowledge/SKILL.md`, Fase 3, política de continuar tras fallo de lote.
 
-**Revalidación de remediación (2026-12-28):** la validación de raíz y colecciones se mantiene en `sanitize_analysis_batch()`. El helper ahora filtra elementos individuales inválidos y conserva los hermanos válidos, con contadores de nodos y aristas descartados; `merge()` registra la advertencia por archivo y continúa. Se añadieron pruebas unitarias para el filtrado parcial. Esta ampliación se comparte con #95 y se registra también en §6.60 de UA-IMP-005. Ejecución Python pendiente.
+**Revalidación de remediación (2026-12-28):** la validación de raíz y colecciones se mantiene en `sanitize_analysis_batch()`. El helper ahora filtra elementos individuales inválidos y conserva los hermanos válidos, con contadores de nodos y aristas descartados; `merge()` registra la advertencia por archivo y continúa. Se añadieron pruebas unitarias para el filtrado parcial. Esta ampliación se comparte con #95 y se registra también en §6.56 de UA-IMP-005. Ejecución Python pendiente.
 
 
 ### 128. La fusión de conocimiento incorpora batches antiguos que no pertenecen al escaneo actual [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
@@ -11972,7 +11972,7 @@ Se ejecutaron las suites de regresión asociadas al bloque UA-REM-007-010-443-44
 - **Protección efectiva:** la API de rulesets devolvió una lista vacía. Las consultas de protección clásica de ramas no fueron autorizadas por la integración (HTTP 403, `Resource not accessible by integration`). Esto no demuestra ausencia de protección: su configuración efectiva permanece sin verificar.
 - **Riesgo residual:** `GITHUB_TOKEN` conserva `contents: write` a nivel de repositorio; el YAML no limita criptográficamente ese permiso a una rama concreta. La validación del destino en el job reduce el riesgo de error de configuración, pero no sustituye una regla efectiva de protección de la rama de almacenamiento ni una identidad con alcance más estrecho.
 
-**Resultado:** las pruebas locales del bloque pasan salvo dos casos omitidos; no se añade un hallazgo nuevo ni se duplica #7, #10, #443 o #444. La implementación y la validación local quedan acreditadas en UA-IMP-005 §6.35. La verificación de reglas efectivas, CI y QA independiente continúa pendiente.
+**Resultado:** las pruebas locales del bloque pasan salvo dos casos omitidos; no se añade un hallazgo nuevo ni se duplica #7, #10, #443 o #444. La implementación y la validación local quedan acreditadas en UA-IMP-005 §6.32. La verificación de reglas efectivas, CI y QA independiente continúa pendiente.
 
 | Superficie | Evidencia obtenida | Estado |
 | --- | --- | --- |
@@ -11998,7 +11998,7 @@ Se registran las ejecuciones locales comunicadas el 2026-12-28 para el bloque de
 - **Resultado agregado:** Dashboard, 11 pruebas aprobadas; Viewer, 15 aprobadas y 2 omitidas. Total del bloque: **26 aprobadas, 2 omitidas y 0 fallidas**.
 - **Límite:** no se ejecutó la suite completa automática del Dashboard ni la validación integrada del plugin; CI y QA independiente no se ejecutaron. No se añade un hallazgo nuevo ni se cierra la remediación global. La matriz A.3 conserva su alcance histórico de 609 rutas y no se altera con archivos incorporados después del snapshot auditado. El test TSX y los resultados de ejecución actuales se registran en este anexo.
 
-**Resultado:** la validación focalizada de las regresiones del bloque está aprobada con dos omisiones explícitas del Viewer. Se actualiza la trazabilidad en UA-IMP-005 §§6.36–6.37; los hallazgos #6, #23 y #24 conservan su numeración y alcance.
+**Resultado:** la validación focalizada de las regresiones del bloque está aprobada con dos omisiones explícitas del Viewer. Se actualiza la trazabilidad en UA-IMP-005 §§6.33–6.37; los hallazgos #6, #23 y #24 conservan su numeración y alcance.
 
 
 #### A.98. Validación focalizada de paginación del historial remoto (#11 y #446)
@@ -12014,7 +12014,7 @@ Se registra la ejecución local comunicada el 2026-12-28 después de sincronizar
 - **Resultado agregado:** 18 aprobadas, 0 omitidas y 0 fallidas en el archivo ejecutado.
 - **Límite:** no se ejecutaron la suite completa de Core, la integración MCP, CI ni QA independiente. La prueba de 1.005 entradas usa respuestas simuladas; la verificación de la rama real de almacenamiento y su árbol no truncado se registró durante el cotejo técnico, pero no sustituye una prueba de cuota ni garantiza ausencia de truncamiento para árboles futuros.
 
-**Resultado:** la validación focalizada respalda la corrección del fallback de historial extenso (#446) y las rutas de paginación/manejo de cuota cubiertas por las pruebas (#11). No se declara validada la cuota real ni el cierre global de ambos hallazgos. La trazabilidad de implementación y criterios se registra en UA-IMP-005 §6.49.
+**Resultado:** la validación focalizada respalda la corrección del fallback de historial extenso (#446) y las rutas de paginación/manejo de cuota cubiertas por las pruebas (#11). No se declara validada la cuota real ni el cierre global de ambos hallazgos. La trazabilidad de implementación y criterios se registra en UA-IMP-005 §6.45.
 
 | Superficie | Evidencia obtenida | Estado |
 | --- | --- | --- |
@@ -12040,7 +12040,7 @@ Se registran los resultados locales comunicados el 2026-12-28 desde Windows, des
 - **Estado del checkout:** HEAD local y remoto en `a9e11e4b`; `git diff --check` no interrumpió la secuencia; el estado mostró tres archivos no rastreados preexistentes, que permanecieron intactos.
 - **Límite:** las pruebas de #138 simulan la llamada a `spawn`; no se ejecutó `release:stage`, no se activó `--confirm-stage`, no se consultó ni publicó en npm y no se validó el staging de tarballs. No se ejecutó CI ni QA independiente.
 
-**Resultado:** la evidencia focalizada respalda la corrección de #138 y #139. #139 cuenta además con ejecución real del validador Markdown en Windows. #138 no se considera validado mediante un staging completo; las pruebas demuestran los contratos del wrapper y de SemVer. No se incorpora un hallazgo nuevo ni se altera la numeración. La trazabilidad de implementación y criterios se registra en UA-IMP-005 §6.50.
+**Resultado:** la evidencia focalizada respalda la corrección de #138 y #139. #139 cuenta además con ejecución real del validador Markdown en Windows. #138 no se considera validado mediante un staging completo; las pruebas demuestran los contratos del wrapper y de SemVer. No se incorpora un hallazgo nuevo ni se altera la numeración. La trazabilidad de implementación y criterios se registra en UA-IMP-005 §6.46.
 
 
 #### A.100. Validación focalizada de identidad compuesta, unicidad de nodos y tokens Figma (#12, #13 y #14)
@@ -12057,7 +12057,7 @@ Se registran los resultados locales comunicados el 2026-12-28 desde Windows, con
 - **Integridad del checkout:** `git diff --check` terminó sin error. El estado mostró únicamente los tres archivos no rastreados preexistentes (`.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`), que permanecieron intactos. HEAD local y remoto coincidían en `f6efc4bf3ceba30551aad2e98abca4a004cb1dfd`.
 - **Límite:** las pruebas de symlink omitidas no se validaron en Windows. No se ejecutaron la suite completa del plugin, CI ni QA independiente; no se declara cierre global de los hallazgos.
 
-**Resultado:** la validación focalizada local respalda las regresiones de identidad compuesta, unicidad de nodos y tokens Figma cubiertas por los archivos ejecutados. Las cuatro omisiones se conservan explícitamente como pendientes de plataforma y no se cuentan como aprobaciones. La trazabilidad de implementación y criterios se mantiene en UA-IMP-005 §6.34. No se incorpora un hallazgo nuevo ni se altera la numeración.
+**Resultado:** la validación focalizada local respalda las regresiones de identidad compuesta, unicidad de nodos y tokens Figma cubiertas por los archivos ejecutados. Las cuatro omisiones se conservan explícitamente como pendientes de plataforma y no se cuentan como aprobaciones. La trazabilidad de implementación y criterios se mantiene en UA-IMP-005 §6.31. No se incorpora un hallazgo nuevo ni se altera la numeración.
 
 #### A.101. Validación integral del bloque de aislamiento, identidad, workflows y privacidad (#176, #12–#14, #7, #10, #443, #444 y #24)
 
@@ -12075,7 +12075,7 @@ Se registra la validación local comunicada el 2026-12-28 tras sincronizar la ra
 - **Advertencias de build:** Vite informó usos no compatibles con `configLoader: 'native'`, chunks mayores a 500 kB y una directiva de módulo cuyo significado puede no preservarse. No bloquearon la compilación ni el código de salida.
 - **CI:** la consulta de ejecuciones del evento `push` para el commit `4edb92ba` devolvió cero ejecuciones. El workflow vigente no declara trigger `push` ni `workflow_dispatch`; no se atribuye validación CI al bloque.
 
-**Resultado por remediación:** #12, #13 y #14 cuentan con validación de desarrollo aprobada y se reflejan como `[CORREGIDO]` en UA-IMP-005 §6.34. #24 cuenta con validación integral de no-cache y se refleja como `[CORREGIDO]` en §6.37. #176 permanece `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]` por escenarios de symlink omitidos en Windows. #7, #10, #443 y #444 conservan ese estado porque la protección efectiva de ramas no pudo verificarse y persiste el permiso `contents: write` a nivel de repositorio. #6 y #23 no se reabren; #11 permanece consolidado en §6.49 junto con #446.
+**Resultado por remediación:** #12, #13 y #14 cuentan con validación de desarrollo aprobada y se reflejan como `[CORREGIDO]` en UA-IMP-005 §6.31. #24 cuenta con validación integral de no-cache y se refleja como `[CORREGIDO]` en §6.34. #176 permanece `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]` por escenarios de symlink omitidos en Windows. #7, #10, #443 y #444 conservan ese estado porque la protección efectiva de ramas no pudo verificarse y persiste el permiso `contents: write` a nivel de repositorio. #6 y #23 no se reabren; #11 permanece consolidado en §6.45 junto con #446.
 
 No se ejecutó CI ni QA independiente. Las omisiones no se contabilizan como aprobaciones y los resultados de desarrollo no sustituyen los cierres globales.
 
@@ -12092,7 +12092,7 @@ Se registra la ejecución local comunicada el 2026-12-28 mediante `node scripts/
 - **Build:** terminó correctamente. Vite emitió advertencias no bloqueantes sobre `__dirname` y la extensión de un import con `configLoader: 'native'`, tamaño de chunks superior a 500 kB y una directiva de módulo de `react-compiler-runtime` cuyo significado puede no preservarse. No hubo error de compilación.
 - **CI y QA:** esta ejecución es validación local de desarrollo. No acredita CI ni QA independiente.
 
-**Resultado por remediación:** #21 cuenta con regresiones de paginación MCP ejecutadas y aprobadas, además de la suite integral; se refleja como `[CORREGIDO]` en UA-IMP-005 §6.58. #22 cuenta con la prueba unitaria de Core y la prueba HTTP de Dashboard aprobadas, pero la cobertura E2E específica del Viewer sigue pendiente; conserva `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se cierra #22 por inferencia a partir de pruebas generales del Viewer.
+**Resultado por remediación:** #21 cuenta con regresiones de paginación MCP ejecutadas y aprobadas, además de la suite integral; se refleja como `[CORREGIDO]` en UA-IMP-005 §6.54. #22 cuenta con la prueba unitaria de Core y la prueba HTTP de Dashboard aprobadas, pero la cobertura E2E específica del Viewer sigue pendiente; conserva `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se cierra #22 por inferencia a partir de pruebas generales del Viewer.
 
 | Superficie | Evidencia | Estado |
 | --- | --- | --- |
@@ -12190,7 +12190,7 @@ Se registra la validación local comunicada el 2026-12-28 desde Windows, despué
 - **Archivos locales no rastreados:** permanecieron fuera de los cambios `.agents/skills.json`, `marketplace/plugins/understand-anything/pnpm-workspace.yaml.before-age-exceptions` y `pnpm-workspace.yaml.before-age-exceptions`.
 - **CI y QA:** no ejecutados; se reservan para los cierres globales.
 
-**Resultado:** los hallazgos #339–#355 cumplen la validación de desarrollo y pasan a `[CORREGIDO]` en UA-IMP-005 §6.59. No se incorpora un hallazgo nuevo ni se altera la numeración. CI y QA independiente permanecen pendientes.
+**Resultado:** los hallazgos #339–#355 cumplen la validación de desarrollo y pasan a `[CORREGIDO]` en UA-IMP-005 §6.55. No se incorpora un hallazgo nuevo ni se altera la numeración. CI y QA independiente permanecen pendientes.
 
 #### A.108. Validación documental de la matriz de cobertura y compatibilidad (#484–#487)
 
@@ -12200,7 +12200,7 @@ Se registra la validación local comunicada el 2026-12-28 desde Windows, despué
 
 **Cotejos estructurales focalizados previos al lint:** A.3 contiene las 17 filas UA-ARC/UA-CON afectadas por #485 como filas Markdown de tres columnas; conserva exactamente dos filas «Sí», correspondientes a los binarios WASM Dart y Swift. A.10 distingue la inspección documental ya completada de la validación semántica WASM aún pendiente. UA-VAL-003 contiene DeepSeek Harness y Claude Code en filas físicas independientes y no conserva secuencias literales `\\n` entre ellas. La evidencia de A.53, A.62, A.63, A.65, A.68 y A.69 continúa referenciada en A.3.
 
-**Resultado:** la validación Markdown y los cotejos focalizados respaldan el cierre de desarrollo documental de #484, #485, #486 y #487. Sus estados se actualizan a `[CORREGIDO]` en este informe y en UA-IMP-005 §§6.31 y 6.53. No se alteran los estados funcionales ni la validación semántica pendiente de los dos WASM. CI y QA independiente no se ejecutaron y permanecen reservados para sus ciclos globales.
+**Resultado:** la validación Markdown y los cotejos focalizados respaldan el cierre de desarrollo documental de #484, #485, #486 y #487. Sus estados se actualizan a `[CORREGIDO]` en este informe y en UA-IMP-005 §§6.28 y 6.53. No se alteran los estados funcionales ni la validación semántica pendiente de los dos WASM. CI y QA independiente no se ejecutaron y permanecen reservados para sus ciclos globales.
 
 #### A.109. Revalidación de remediaciones de navegación, filtros y mergers (#26–31, #91–95, #418–422)
 
@@ -12431,7 +12431,7 @@ Esta actualización incorpora los resultados locales comunicados para los bloque
 
 | Alcance | Evidencia ejecutada | Resultado | Límite de la evidencia |
 | --- | --- | --- | --- |
-| Python: mergers de grafos y parser de conocimiento (§§6.60 y 6.9) | `test_merge_batch_graphs`, `test_merge_subdomain_graphs`, `test_parse_knowledge_base` | 139 pruebas aprobadas, 0 fallidas, 8 omitidas | Las omisiones corresponden a limitaciones del filesystem Windows; no valida el pipeline Figma JavaScript. |
+| Python: mergers de grafos y parser de conocimiento (§§6.56 y 6.9) | `test_merge_batch_graphs`, `test_merge_subdomain_graphs`, `test_parse_knowledge_base` | 139 pruebas aprobadas, 0 fallidas, 8 omitidas | Las omisiones corresponden a limitaciones del filesystem Windows; no valida el pipeline Figma JavaScript. |
 | Parsers Core (#67–#70) | `parsers.test.ts` y `brace-scanner.test.ts` | 73 pruebas aprobadas, 0 fallidas | Ejecución focalizada; no equivale a CI. |
 | Dashboard (suite completa, corte previo) | Vitest Dashboard | 48 archivos; 390 pruebas aprobadas, 2 omitidas, 0 fallidas | Ejecutada antes de la regresión de `parentId: ""` del commit `e62f59d`; esa nueva prueba queda pendiente. |
 | Plugin (suite completa, corte previo) | `pnpm --dir marketplace/plugins/understand-anything test` | Core 1.196 aprobadas/4 omitidas; Dashboard 390/2; Viewer 16/2; MCP 29/0; Plugin 705/13; sin fallos | Las regresiones Figma del commit `f23c709` se añadieron después; requieren ejecución focalizada. |
