@@ -999,9 +999,14 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
     const nextShowFunctions = targetNode?.type === "function";
     const detailChanged =
       nextDetailLevel !== detailLevel || nextShowFunctions !== showFunctionsInClassView;
-    const nextFilters = layerId && !filters.layerIds.has(layerId)
-      ? { ...filters, layerIds: new Set([...filters.layerIds, layerId]) }
-      : filters;
+    const nextFilters = {
+      ...filters,
+      nodeTypes: new Set<NodeType>(),
+      complexities: new Set<Complexity>(),
+      architectureCategories: new Set<ArchitectureCategory>(),
+      testContexts: new Set<TestContext>(),
+      layerIds: layerId ? new Set([layerId]) : new Set<string>(),
+    };
     const newHistory =
       selectedNodeId && nodeId !== selectedNodeId
         ? [...nodeHistory, selectedNodeId].slice(-MAX_HISTORY)
@@ -1020,6 +1025,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         detailLevel: nextDetailLevel,
         showFunctionsInClassView: nextShowFunctions,
         filters: nextFilters,
+        nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
         codeViewerOpen: false,
         codeViewerNodeId: null,
         codeViewerExpanded: false,
@@ -1052,6 +1058,8 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
         selectedNodeId: nodeId,
         nodeHistory: newHistory,
         projectionHistory: [],
+        filters: nextFilters,
+        nodeTypeFilters: { code: false, config: false, docs: false, infra: false, data: false, domain: false, knowledge: false, unknown: false },
       });
     }
   },

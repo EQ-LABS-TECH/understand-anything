@@ -2012,8 +2012,15 @@ function GraphViewInner() {
   const showFunctionsInClassView = useDashboardStore((s) => s.showFunctionsInClassView);
   const layerIds = useDashboardStore((s) => s.filters.layerIds);
   const nodeTypeFilters = useDashboardStore((s) => s.nodeTypeFilters);
+  const filters = useDashboardStore((s) => s.filters);
   const layerFilterKey = [...layerIds].sort().join("\n");
   const nodeTypeFilterKey = createNodeTypeFilterKey(nodeTypeFilters);
+  const graphFilterKey = JSON.stringify({
+    nodeTypes: [...filters.nodeTypes].sort(),
+    complexities: [...filters.complexities].sort(),
+    architectureCategories: [...filters.architectureCategories].sort(),
+    testContexts: [...filters.testContexts].sort(),
+  });
   const selectNode = useDashboardStore((s) => s.selectNode);
   const drillIntoLayer = useDashboardStore((s) => s.drillIntoLayer);
   const focusNodeId = useDashboardStore((s) => s.focusNodeId);
@@ -2115,6 +2122,7 @@ function GraphViewInner() {
     projectSymbolViewActive,
     layerFilterKey,
     nodeTypeFilterKey,
+    graphFilterKey,
   });
 
   useEffect(() => {
@@ -2127,6 +2135,7 @@ function GraphViewInner() {
       projectSymbolViewActive,
       layerFilterKey,
       nodeTypeFilterKey,
+      graphFilterKey,
     };
     const previous = previousSelectionViewportState.current;
     previousSelectionViewportState.current = current;
@@ -2156,6 +2165,7 @@ function GraphViewInner() {
     projectSymbolViewActive,
     layerFilterKey,
     nodeTypeFilterKey,
+    graphFilterKey,
     viewportFitRun,
   ]);
 
@@ -2181,7 +2191,7 @@ function GraphViewInner() {
       layerFilterKey,
       nodeTypeFilterKey,
     });
-  }, [navigationLevel, activeLayerId, projectSymbolViewActive, detailLevel, showFunctionsInClassView, layerFilterKey, nodeTypeFilterKey]);
+  }, [navigationLevel, activeLayerId, projectSymbolViewActive, detailLevel, showFunctionsInClassView, layerFilterKey, nodeTypeFilterKey, graphFilterKey]);
 
   // This is the actual React Flow node set in overview. Detail topology has
   // its own diagnostic and must not be mistaken for the overview node count.

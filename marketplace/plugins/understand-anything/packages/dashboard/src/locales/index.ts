@@ -27,7 +27,7 @@ export function resolveLocaleKey(lang: string | undefined): LocaleKey {
   if (!lang) return "en";
   const normalized = lang.toLowerCase().replace(/[_\s]/g, "-");
   if (normalized === "zh" || normalized === "chinese" || normalized === "zh-cn") return "zh";
-  if (normalized === "zh-tw" || normalized === "traditional-chinese") return "zh-TW";
+  if (["zh-tw", "zh-hk", "zh-mo", "traditional-chinese"].includes(normalized)) return "zh-TW";
   if (normalized === "ja" || normalized === "japanese") return "ja";
   if (normalized === "ko" || normalized === "korean") return "ko";
   if (normalized === "ru" || normalized === "russian" || normalized === "ru-ru") return "ru";

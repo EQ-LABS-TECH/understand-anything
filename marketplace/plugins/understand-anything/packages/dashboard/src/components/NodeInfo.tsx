@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
 import type { NodeType, EdgeType, KnowledgeGraph, GraphNode } from "@understand-anything/core/types";
@@ -295,6 +295,10 @@ export default function NodeInfo() {
   const activeGraph = viewMode === "domain" && domainGraph ? domainGraph : graph;
   const node = activeGraph?.nodes.find((n) => n.id === selectedNodeId) ?? null;
   const selectedLayer = activeGraph?.layers.find((layer) => layer.id === selectedNodeId) ?? null;
+  const layerInspectorData = useMemo(
+    () => selectedLayer && activeGraph ? buildLayerInspectorData(selectedLayer, activeGraph) : null,
+    [selectedLayer, activeGraph],
+  );
 
   // Resolve history node names for the breadcrumb trail
   const historyNodes = nodeHistory.map((id) => {
@@ -304,7 +308,7 @@ export default function NodeInfo() {
   });
 
   if (!node && selectedLayer && activeGraph) {
-    const { nodes: layerNodes, contentCounts, relationships } = buildLayerInspectorData(selectedLayer, activeGraph);
+    const { nodes: layerNodes, contentCounts, relationships } = layerInspectorData!;
     const internalRelationships = relationships.filter((item) => item.scope === "internal");
     const externalRelationships = relationships.filter((item) => item.scope === "external");
 

@@ -57,16 +57,21 @@ export function buildLayerInspectorData(
   // A layer commonly contains file nodes only. Include their nested definitions
   // by following "contains" edges so the summary reflects the code inside them.
   const containedNodes = new Map<string, GraphNode>();
+  const containsBySource = new Map<string, string[]>();
+  for (const edge of graph.edges) {
+    if (edge.type !== "contains") continue;
+    const children = containsBySource.get(edge.source) ?? [];
+    children.push(edge.target);
+    containsBySource.set(edge.source, children);
+  }
   const pendingIds = nodes.map((node) => node.id);
   const visitedIds = new Set(pendingIds);
 
   while (pendingIds.length > 0) {
     const parentId = pendingIds.pop()!;
-    for (const edge of graph.edges) {
-      if (edge.type !== "contains" || edge.source !== parentId || visitedIds.has(edge.target)) {
-        continue;
-      }
-      const child = nodesById.get(edge.target);
+    for (const childId of containsBySource.get(parentId) ?? []) {
+      if (visitedIds.has(childId)) continue;
+      const child = nodesById.get(childId);
       if (!child) continue;
       visitedIds.add(child.id);
       containedNodes.set(child.id, child);

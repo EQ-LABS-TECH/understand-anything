@@ -214,14 +214,29 @@ function DomainGraphViewInner() {
     applyElkLayout(elkInput, { strict: import.meta.env.DEV })
       .then(({ positioned, issues }) => {
         if (cancelled) return;
-        if (issues.length > 0) {
-          // Funnel into store so WarningBanner surfaces them.
-          useDashboardStore.getState().appendLayoutIssues(issues);
+        const positionedIds = new Set(
+          positioned.children
+            .filter((child) => Number.isFinite(child.x) && Number.isFinite(child.y))
+            .map((child) => child.id),
+        );
+        const missingPositions = nodesArray.filter((node) => !positionedIds.has(node.id));
+        if (issues.length > 0 || missingPositions.length > 0) {
+          useDashboardStore.getState().appendLayoutIssues([
+            ...issues,
+            ...(missingPositions.length > 0 ? [{
+              level: "fatal" as const,
+              category: "domain-layout-incomplete",
+              message: `ELK returned no coordinates for ${missingPositions.length} domain node(s); a grid fallback was used.`,
+            }] : []),
+          ]);
         }
-        setLayout({
-          nodes: mergeElkPositions(nodesArray, positioned),
-          edges: edgesArray,
-        });
+        const laidOutNodes = missingPositions.length === 0
+          ? mergeElkPositions(nodesArray, positioned)
+          : nodesArray.map((node, index) => ({
+              ...node,
+              position: { x: (index % 4) * 280, y: Math.floor(index / 4) * 180 },
+            }));
+        setLayout({ nodes: laidOutNodes, edges: edgesArray });
         setLayoutFor(built);
       })
       .catch((err) => {

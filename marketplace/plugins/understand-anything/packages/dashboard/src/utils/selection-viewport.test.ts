@@ -67,6 +67,14 @@ describe("shouldRefitAfterSelectionCleared", () => {
         state({ selectedNodeId: null, nodeTypeFilterKey: "code" }),
       ),
     ).toBe(false);
+    for (const graphFilterKey of ["nodeTypes:function", "complexities:complex", "architectureCategories:code", "testContexts:unit"]) {
+      expect(
+        shouldRefitAfterSelectionCleared(
+          state(),
+          state({ selectedNodeId: null, graphFilterKey }),
+        ),
+      ).toBe(false);
+    }
   });
 
   it("does not request a fit when there was no previous selection", () => {

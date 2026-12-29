@@ -3,6 +3,7 @@ import { Handle, Position } from "@xyflow/react";
 import type { NodeProps, Node } from "@xyflow/react";
 import { getLayerColor } from "./LayerLegend";
 import { LAYER_CLUSTER_HEIGHT, LAYER_CLUSTER_WIDTH } from "../utils/layout";
+import { useI18n } from "../contexts/I18nContext";
 
 const complexityColors: Record<string, string> = {
   simple: "text-[var(--color-status-success)]",
@@ -27,6 +28,7 @@ function LayerClusterNode({
   data,
 }: NodeProps<LayerClusterFlowNode>) {
   const color = getLayerColor(data.layerColorIndex);
+  const { t } = useI18n();
   const complexityColor =
     complexityColors[data.aggregateComplexity] ?? complexityColors.simple;
 
@@ -59,12 +61,12 @@ function LayerClusterNode({
             className="text-[10px] font-semibold uppercase tracking-wider"
             style={{ color: color.label }}
           >
-            Layer
+            {t.nodeLabels.layer}
           </span>
           <div className="flex items-center gap-2">
             {data.searchMatchCount != null && data.searchMatchCount > 0 && (
               <span className="text-[10px] font-mono bg-accent/20 text-accent px-1.5 py-0.5 rounded">
-                {data.searchMatchCount} match{data.searchMatchCount !== 1 ? "es" : ""}
+                {data.searchMatchCount} {data.searchMatchCount === 1 ? t.nodeLabels.match : t.nodeLabels.matches}
               </span>
             )}
             <span className={`text-[10px] font-mono ${complexityColor}`}>
@@ -86,10 +88,10 @@ function LayerClusterNode({
         {/* Footer */}
         <div className="flex items-center justify-between">
           <span className="text-[11px] text-text-muted">
-            {data.fileCount} node{data.fileCount !== 1 ? "s" : ""}
+            {data.fileCount} {data.fileCount === 1 ? t.nodeLabels.node : t.nodeLabels.nodes}
           </span>
           <span className="text-[10px] text-text-muted opacity-0 group-hover:opacity-100 transition-opacity">
-            Click to explore →
+            {t.nodeLabels.clickToExplore} →
           </span>
         </div>
       </div>

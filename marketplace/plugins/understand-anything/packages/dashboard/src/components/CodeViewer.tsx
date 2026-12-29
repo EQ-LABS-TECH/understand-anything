@@ -69,9 +69,17 @@ function fileContentUrl(filePath: string, token: string): string {
 function fallbackLanguage(filePath: string | undefined): string {
   const ext = filePath?.split(".").pop()?.toLowerCase();
   const byExt: Record<string, string> = {
+    c: "c",
+    cc: "cpp",
+    cpp: "cpp",
+    cs: "csharp",
     css: "css",
     go: "go",
+    h: "c",
+    hh: "cpp",
+    hpp: "cpp",
     html: "markup",
+    java: "java",
     js: "javascript",
     jsx: "jsx",
     json: "json",
@@ -235,6 +243,13 @@ export default function CodeViewer({
   const [lessonPanelOpen, setLessonPanelOpen] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(min-width: 1280px)").matches,
   );
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1280px)");
+    const update = (event: MediaQueryListEvent | MediaQueryList) => setLessonPanelOpen(event.matches);
+    update(media);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const codeScrollRef = useRef<HTMLDivElement | null>(null);
   const { t } = useI18n();
 

@@ -72,26 +72,28 @@ export default function PathFinderModal({ isOpen, onClose }: PathFinderModalProp
     }
 
     // BFS
-    const queue: Array<{ nodeId: string; path: string[] }> = [
-      { nodeId: fromNodeId, path: [fromNodeId] },
-    ];
-    const visited = new Set<string>([fromNodeId]);
+    const queue = [fromNodeId];
+    const parents = new Map<string, string | null>([[fromNodeId, null]]);
+    let head = 0;
 
-    while (queue.length > 0) {
-      const { nodeId, path: currentPath } = queue.shift()!;
-
+    while (head < queue.length) {
+      const nodeId = queue[head++]!;
       if (nodeId === toNodeId) {
-        setPath(currentPath);
+        const path: string[] = [];
+        let current: string | null = nodeId;
+        while (current !== null) {
+          path.push(current);
+          current = parents.get(current) ?? null;
+        }
+        setPath(path.reverse());
         setSearching(false);
         return;
       }
 
-      const neighbors = adjacency.get(nodeId) ?? [];
-      for (const neighbor of neighbors) {
-        if (!visited.has(neighbor)) {
-          visited.add(neighbor);
-          queue.push({ nodeId: neighbor, path: [...currentPath, neighbor] });
-        }
+      for (const neighbor of adjacency.get(nodeId) ?? []) {
+        if (parents.has(neighbor)) continue;
+        parents.set(neighbor, nodeId);
+        queue.push(neighbor);
       }
     }
 

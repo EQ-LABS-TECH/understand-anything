@@ -52,6 +52,8 @@ export default function ProjectOverview({ accessToken }: { accessToken: string }
     { label: t.projectOverview.infra, color: "var(--color-node-service)", count: (typeCounts["service"] ?? 0) + (typeCounts["resource"] ?? 0) + (typeCounts["pipeline"] ?? 0) },
     { label: t.projectOverview.data, color: "var(--color-node-table)", count: (typeCounts["table"] ?? 0) + (typeCounts["endpoint"] ?? 0) + (typeCounts["schema"] ?? 0) },
     { label: t.projectOverview.domain, color: "var(--color-node-concept)", count: (typeCounts["domain"] ?? 0) + (typeCounts["flow"] ?? 0) + (typeCounts["step"] ?? 0) },
+    { label: t.projectOverview.knowledge, color: "var(--color-node-article)", count: (typeCounts["article"] ?? 0) + (typeCounts["entity"] ?? 0) + (typeCounts["topic"] ?? 0) + (typeCounts["claim"] ?? 0) + (typeCounts["source"] ?? 0) },
+    { label: t.projectOverview.design, color: "var(--color-node-concept)", count: (typeCounts["page"] ?? 0) + (typeCounts["screen"] ?? 0) + (typeCounts["component"] ?? 0) + (typeCounts["componentSet"] ?? 0) + (typeCounts["instance"] ?? 0) + (typeCounts["token"] ?? 0) },
   ];
   const hasNonCodeNodes = categoryBreakdown.some((c) => c.label !== t.projectOverview.code && c.count > 0);
 

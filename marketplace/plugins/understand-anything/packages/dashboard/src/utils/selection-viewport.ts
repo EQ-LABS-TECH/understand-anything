@@ -7,6 +7,7 @@ export interface SelectionViewportState {
   projectSymbolViewActive: boolean;
   layerFilterKey: string;
   nodeTypeFilterKey: string;
+  graphFilterKey: string;
 }
 
 /**
@@ -26,7 +27,8 @@ export function shouldRefitAfterSelectionCleared(
     && previous.showFunctionsInClassView === current.showFunctionsInClassView
     && previous.projectSymbolViewActive === current.projectSymbolViewActive
     && previous.layerFilterKey === current.layerFilterKey
-    && previous.nodeTypeFilterKey === current.nodeTypeFilterKey;
+    && previous.nodeTypeFilterKey === current.nodeTypeFilterKey
+    && previous.graphFilterKey === current.graphFilterKey;
 }
 
 export interface SelectionViewportEdge {

@@ -22,6 +22,12 @@ describe("resolveLocaleKey", () => {
     expect(resolveLocaleKey("Vietnamese")).toBe("vi");
   });
 
+  it("maps Hong Kong and Macau traditional Chinese to the Traditional Chinese catalog", () => {
+    expect(resolveLocaleKey("zh-HK")).toBe("zh-TW");
+    expect(resolveLocaleKey("zh_hk")).toBe("zh-TW");
+    expect(resolveLocaleKey("zh-MO")).toBe("zh-TW");
+  });
+
   it("falls back to English for unknown languages", () => {
     expect(resolveLocaleKey("xx")).toBe("en");
     expect(resolveLocaleKey(undefined)).toBe("en");

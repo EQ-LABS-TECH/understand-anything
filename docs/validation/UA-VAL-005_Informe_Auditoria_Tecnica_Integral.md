@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.950.0
+version: 1.951.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -7449,28 +7449,18 @@ Aunque el workflow publicado se ejecuta en un runner Ubuntu controlado, el scrip
 **Referencias de implementación:** `scripts/generation/generate-graph.mjs`, `walk()` ordena `Dirent.name` con `localeCompare()`, `sourceFiles` ordena `relativePath` con `localeCompare()` y `graph.layers` ordena nombres con `localeCompare()`; `docs/engineering/specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md`, alcance descrito como grafo estructural determinista. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 339. repairElkInput conserva aristas que apuntan a nodos que acaba de descartar [PENDIENTE]
+### 339. repairElkInput debe validar aristas contra los nodos retenidos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
-**Archivo:** `packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`.
+**Archivo:** `packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`; regresión: `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`.
 
-La función construye `allIds` recorriendo `childrenB` antes de retirar los hijos cuyo `parentId` apunta a un padre inexistente. Después crea `childrenC` filtrando esos hijos, pero valida `edges` contra el conjunto anterior `allIds`. Por tanto, una arista que apunta a un nodo que acaba de ser eliminado sigue considerándose válida y permanece en el `ElkInput` devuelto.
+El diagnóstico original describía una validación de aristas basada en IDs recolectados antes de retirar nodos huérfanos. En el tip cotejado, la implementación ya construye `retainedIds` mientras filtra `childrenC` y valida las aristas contra ese conjunto posterior a la eliminación. La prueba `drops nested orphan children and descendants that reference removed parents` combina la eliminación de descendientes huérfanos con una arista incidente y comprueba que sólo permanezca la arista válida.
 
-Escenario: un nodo raíz `orphan` tiene `parentId: "missing-parent"` y existe una arista con `sources: ["orphan"]` o `targets: ["orphan"]`. `childrenC` elimina `orphan`, pero `allIds.has("orphan")` sigue siendo verdadero, de modo que `dropOrphanEdges` conserva la arista. El resultado contiene una referencia a un ID ausente, precisamente la inconsistencia que la etapa de reparación pretende eliminar; ELK puede rechazar el input o producir un fallback de layout innecesario.
+**Resultado del cotejo:** la condición de código descrita originalmente ya no está presente y existe la regresión combinada. No se ha ejecutado la prueba en este bloque; se conserva el estado pendiente de validación hasta ejecutar las pruebas de desarrollo.
 
-La prueba `elk-layout.test.ts` verifica por separado la eliminación de una arista que apunta a un ID que nunca estuvo en el árbol y la eliminación de un hijo con padre inexistente, pero no combina ambos casos para comprobar que también se retire la arista del hijo descartado.
-
-**Clasificación:** reparación incompleta de aristas tras descartar nodos huérfanos, P3.
-
-**Acciones propuestas:**
-
-1. Construir el conjunto de IDs válidos después de aplicar la eliminación de hijos huérfanos y usar ese conjunto para validar las aristas.
-2. Recalcular también la validez de las aristas después de cualquier etapa que elimine nodos, incluida la eliminación de ciclos.
-3. Añadir una prueba combinada con un hijo huérfano y una arista incidente, verificando que el nodo y la arista desaparezcan y que se emita el diagnóstico correspondiente.
-
-**Referencias de implementación:** `packages/dashboard/src/utils/elk-layout.ts`, `allIds` se construye sobre `childrenB`, `childrenC` elimina huérfanos y `edges` se filtra usando el `allIds` anterior; `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`, pruebas independientes de aristas con IDs inexistentes y nodos con padre inexistente, sin caso combinado. No se ejecutaron pruebas durante esta auditoría.
+**Clasificación:** P3. No se requiere una segunda implementación; se requiere validar la regresión existente y conservar la trazabilidad.
 
 
-### 340. buildLayerInspectorData recorre todas las aristas por cada nodo alcanzable [PENDIENTE]
+### 340. buildLayerInspectorData recorre todas las aristas por cada nodo alcanzable [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/utils/layerInspector.ts`, función `buildLayerInspectorData()`; consumidor: `components/NodeInfo.tsx`.
 
@@ -7489,7 +7479,7 @@ La expansión de nodos contenidos inicia con los nodos de la capa y, por cada ID
 **Referencias de implementación:** `packages/dashboard/src/utils/layerInspector.ts`, bucle `while (pendingIds.length > 0)` contiene un `for (const edge of graph.edges)` completo; `packages/dashboard/src/components/NodeInfo.tsx`, llamada directa a `buildLayerInspectorData()` dentro del render; `packages/dashboard/src/utils/layerInspector.test.ts`, fixtures pequeños sin cobertura de escalabilidad. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 341. Los nodos de dominio, clusters y contenedores muestran etiquetas inglesas fuera del catálogo de idiomas [PENDIENTE]
+### 341. Los nodos de dominio, clusters y contenedores muestran etiquetas inglesas fuera del catálogo de idiomas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/dashboard/src/components/PortalNode.tsx`, `FlowNode.tsx`, `ContainerNode.tsx`, `LayerClusterNode.tsx` y `DomainClusterNode.tsx`.
 
@@ -7508,7 +7498,7 @@ Al seleccionar un idioma distinto de inglés, el resto del Dashboard cambia de i
 **Referencias de implementación:** `PortalNode.tsx`, interpolación inglesa de `connection(s)`; `FlowNode.tsx`, interpolación inglesa de `step(s)`; `ContainerNode.tsx`, etiquetas `(root)` y `aria-label` en inglés; `LayerClusterNode.tsx`, etiquetas `Layer`, `match(es)`, `node(s)` y `Click to explore`; `DomainClusterNode.tsx`, etiquetas `Entities` y `flow(s)`; `packages/dashboard/src/locales/index.ts`, catálogo de siete idiomas; los componentes inspeccionados no consumen `useI18n()`. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 342. GraphView no solicita un nuevo ajuste de viewport al cambiar filtros que alteran nodos [PENDIENTE]
+### 342. GraphView no solicita un nuevo ajuste de viewport al cambiar filtros que alteran nodos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/dashboard/src/components/GraphView.tsx`, efectos de solicitud de ajuste de viewport; `utils/selection-viewport.ts`, `SelectionViewportState` y `shouldRefitAfterSelectionCleared()`.
 
@@ -7528,7 +7518,7 @@ La prueba `selection-viewport.test.ts` verifica cambios de navegación, capa, pr
 
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, `filterNodes()` recibe el objeto completo `filters`, pero los efectos de viewport solo dependen de `layerFilterKey` y `nodeTypeFilterKey`; `nodeTypeFilterKey` se calcula desde `nodeTypeFilters`, no desde `filters.nodeTypes`; `utils/selection-viewport.ts`, `SelectionViewportState` no incluye los cuatro grupos omitidos; `components/FilterPanel.tsx`, controles de esos filtros; `utils/selection-viewport.test.ts`, cobertura limitada a las claves existentes. No se ejecutaron pruebas durante esta auditoría.
 
-### 343. resolveLocaleKey descarta zh-HK aunque la Skill acepta ese idioma de salida [PENDIENTE]
+### 343. resolveLocaleKey descarta zh-HK aunque la Skill acepta ese idioma de salida [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/dashboard/src/locales/index.ts`, función `resolveLocaleKey()`; contrato de idioma: `skills/understand/SKILL.md`.
 
@@ -7547,7 +7537,7 @@ Por tanto, al ejecutar `/understand --language zh-HK`, el contenido generado pue
 **Referencias de implementación:** `skills/understand/SKILL.md`, opción `--language` acepta `zh-TW` y `zh-HK` y persiste `outputLanguage`; `packages/dashboard/src/App.tsx`, carga `config.json` y pasa `outputLanguage` a `I18nProvider`; `packages/dashboard/src/contexts/I18nContext.tsx`, usa `resolveLocaleKey()`; `packages/dashboard/src/locales/index.ts`, reconoce `zh-TW` pero no `zh-HK` y retorna `en` por defecto. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 344. ProjectOverview omite los tipos de conocimiento y diseño del desglose de nodos [PENDIENTE]
+### 344. ProjectOverview omite los tipos de conocimiento y diseño del desglose de nodos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/components/ProjectOverview.tsx`, cálculo de `categoryBreakdown` y `hasNonCodeNodes`.
 
@@ -7568,7 +7558,7 @@ La prueba de `ProjectOverview` no cubre los grupos de nodos de diseño ni conoci
 **Referencias de implementación:** `packages/dashboard/src/components/ProjectOverview.tsx`, `categoryBreakdown` solo suma 18 tipos distribuidos en seis grupos y `hasNonCodeNodes` depende de esos grupos; `packages/core/src/types.ts`, unión `NodeType` de 27 tipos que incluye conocimiento y diseño; `agents/design-analyzer.md` y `agents/article-analyzer.md`, generación de esos tipos; `packages/dashboard/src/components/__tests__`, sin cobertura de desglose de nodos de diseño/conocimiento. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 345. DomainGraphView confirma un layout ELK vacío y superpone todos los nodos en el origen [PENDIENTE]
+### 345. DomainGraphView confirma un layout ELK vacío y superpone todos los nodos en el origen [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/components/DomainGraphView.tsx`, efecto de layout asíncrono y llamada a `mergeElkPositions()`.
 
@@ -7587,7 +7577,7 @@ El problema es específico de este consumidor: el flujo Stage 1 de `GraphView` y
 **Referencias de implementación:** `packages/dashboard/src/components/DomainGraphView.tsx`, nodos de overview/detail inicializados en `(0, 0)`, llamada a `applyElkLayout()` y aceptación incondicional del resultado mediante `mergeElkPositions()`/`setLayoutFor(built)`; `packages/dashboard/src/utils/elk-layout.ts`, fallback no estricto con `positioned` vacío e incidencia fatal; `packages/dashboard/src/utils/layout.ts`, `mergeElkPositions()` conserva la posición original si no existe una calculada; `packages/dashboard/src/components/GraphView.tsx`, validación de posiciones ausentes en Stage 1 como contraste. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 346. GenerationHistory permite que respuestas de comparación obsoletas sobrescriban la selección actual [PENDIENTE]
+### 346. GenerationHistory permite que respuestas de comparación obsoletas sobrescriban la selección actual [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/components/GenerationHistory.tsx`, segundo `useEffect()` que consulta `/graph-diff.json`.
 
@@ -7606,7 +7596,7 @@ El mismo efecto también puede dejar un error de una solicitud antigua en el est
 **Referencias de implementación:** `packages/dashboard/src/components/GenerationHistory.tsx`, efecto dependiente de `[accessToken, from, to]` ejecuta `fetch()` y `setDiff()` sin cancelación ni control de vigencia; `vite-generations.test.ts`, pruebas de endpoints sin cobertura de concurrencia del componente. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 347. App bloquea el Dashboard cuando Web Storage no está disponible [PENDIENTE]
+### 347. App bloquea el Dashboard cuando Web Storage no está disponible [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/App.tsx`, funciones `resolveInitialToken()`, `handleTokenValid()`, `shouldShowOnboarding()` y `dismissOnboarding()`.
 
@@ -7625,7 +7615,7 @@ El token ya está disponible en memoria como parámetro de URL o como valor del 
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, `resolveInitialToken()` ejecuta `sessionStorage.setItem/getItem` sin captura; `handleTokenValid()` persiste antes de `setAccessToken()` y tampoco captura errores; `shouldShowOnboarding()` y `dismissOnboarding()` ejecutan `localStorage.getItem/setItem` sin captura; `packages/dashboard/src/themes/ThemeContext.tsx` protege su propio acceso a almacenamiento mediante `try/catch` como contraste. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 348. CodeViewer no adapta el estado del panel de lecciones al cambiar el ancho de ventana [PENDIENTE]
+### 348. CodeViewer no adapta el estado del panel de lecciones al cambiar el ancho de ventana [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/components/CodeViewer.tsx`, inicialización de `lessonPanelOpen` y renderizado del panel lateral.
 
@@ -7644,7 +7634,7 @@ Si el visor se abre en escritorio, `lessonPanelOpen` queda en `true`; al reducir
 **Referencias de implementación:** `packages/dashboard/src/components/CodeViewer.tsx`, `lessonPanelOpen` se inicializa con `useState()` y `matchMedia()` sin suscripción a cambios; el `<aside>` usa `${lessonPanelOpen ? "block" : "hidden"} xl:block` y limita su altura en pantallas estrechas; no se identificó una prueba de componente que simule redimensionamiento. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 349. CodeViewer pierde el resaltado de sintaxis en la demo para extensiones soportadas [PENDIENTE]
+### 349. CodeViewer pierde el resaltado de sintaxis en la demo para extensiones soportadas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/components/CodeViewer.tsx`, función `fallbackLanguage()`.
 
@@ -7663,7 +7653,7 @@ El producto incluye extractores para esos lenguajes y el servidor local ya manti
 **Referencias de implementación:** `packages/dashboard/src/components/CodeViewer.tsx`, `fallbackLanguage()` devuelve `text` para extensiones no incluidas; `packages/dashboard/vite.config.ts`, `detectLanguage()` reconoce `c`, `cc`, `cpp`, `cs`, `h`, `hpp` y `java`; `packages/core/src/types.ts`/extractores, soporte de lenguajes correspondiente; no se identificaron pruebas de mapeo de lenguaje para el modo demo. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 350. navigateToNodeInLayer no revela nodos ocultos por filtros distintos de capa [PENDIENTE]
+### 350. navigateToNodeInLayer no revela nodos ocultos por filtros distintos de capa [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/store.ts`, acción `navigateToNodeInLayer()`; consumidores: `SearchBar.tsx` y navegación desde resultados.
 
@@ -7682,7 +7672,7 @@ La acción resuelve la capa del nodo y, si es necesario, añade esa capa a `filt
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, `navigateToNodeInLayer()` solo añade `layerId` a `filters.layerIds` y conserva los demás filtros; `packages/dashboard/src/components/SearchBar.tsx`, búsqueda sobre el índice estructural completo y selección mediante `navigateToNodeInLayer()`; `packages/dashboard/src/utils/filters.ts`, `filterNodes()` aplica los demás filtros; `packages/dashboard/src/__tests__/store-navigation.test.ts`, cobertura de filtro de capa sin filtros de nodo activos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 351. PathFinder usa BFS con cola shift y copia la ruta completa por cada vecino [PENDIENTE]
+### 351. PathFinder usa BFS con cola shift y copia la ruta completa por cada vecino [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/components/PathFinderModal.tsx`, función `findPath()`.
 
@@ -7704,7 +7694,7 @@ La prueba de PathFinder no cubre complejidad ni grafos grandes; tampoco existe u
 **Referencias de implementación:** `packages/dashboard/src/components/PathFinderModal.tsx`, `queue.shift()`, `path: [...currentPath, neighbor]` y BFS síncrono dentro de `findPath()`; `setSearching(true/false)` se ejecuta en la misma pila de eventos. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 352. SearchBar añade el sufijo plural inglés a todos los idiomas [PENDIENTE]
+### 352. SearchBar añade el sufijo plural inglés a todos los idiomas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/dashboard/src/components/SearchBar.tsx`, contador de resultados; catálogos `packages/dashboard/src/locales/*.ts`.
 
@@ -7721,7 +7711,7 @@ El contador de resultados construye el texto mediante `t.search.result` y añade
 **Referencias de implementación:** `packages/dashboard/src/components/SearchBar.tsx`, expresión `{t.search.result}{searchResults.length !== 1 ? "s" : ""}`; `packages/dashboard/src/locales/en.ts` y los otros seis catálogos, clave `search.result` en singular; no se identificó una clave plural ni una prueba de pluralización del contador. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 353. SearchBar ejecuta búsquedas síncronas en cada pulsación sin debounce [PENDIENTE]
+### 353. SearchBar ejecuta búsquedas síncronas en cada pulsación sin debounce [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `packages/dashboard/src/components/SearchBar.tsx`, manejador `onChange`; `packages/dashboard/src/store.ts`, acción `setSearchQuery()`.
 
@@ -7740,7 +7730,7 @@ En repositorios con grafos grandes, el coste acumulado de las búsquedas sucesiv
 **Referencias de implementación:** `packages/dashboard/src/components/SearchBar.tsx`, `onChange` llama directamente a `setSearchQuery()`; `packages/dashboard/src/store.ts`, `setSearchQuery()` ejecuta `searchEngine.search()` en la misma pila; `packages/core/src/search.ts`, búsqueda Fuse sobre el índice completo; sin debounce ni worker en la ruta del buscador. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 354. WarningBanner mantiene todo el mensaje de diagnóstico en inglés [PENDIENTE]
+### 354. WarningBanner mantiene todo el mensaje de diagnóstico en inglés [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/components/WarningBanner.tsx`.
 
@@ -7759,7 +7749,7 @@ Cuando la validación del grafo genera incidencias, este banner es el principal 
 **Referencias de implementación:** `packages/dashboard/src/components/WarningBanner.tsx`, literales ingleses en `buildCopyText()`, `summary`, `footerCopy`, botones y etiquetas de niveles; URL de reporte obsoleta `github.com/Egonex-AI/Understand-Anything/issues`; el componente no usa `useI18n()`; `packages/dashboard/src/locales/index.ts`, catálogo de siete idiomas; no se identificó cobertura de localización para el banner. No se ejecutaron pruebas durante esta auditoría.
 
 
-### 355. GenerationHistory presenta sus controles y resultados solo en inglés [PENDIENTE]
+### 355. GenerationHistory presenta sus controles y resultados solo en inglés [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `packages/dashboard/src/components/GenerationHistory.tsx`.
 
@@ -12055,3 +12045,28 @@ Se registra la ejecución local comunicada el 2026-12-28 desde Windows, con pnpm
 - **CI y QA:** no ejecutados; se mantienen reservados para los cierres globales.
 
 **Resultado por hallazgo:** #21 y #22 cumplen los criterios de desarrollo y quedan registrados como `[CORREGIDO]`. La regresión E2E del Viewer cierra la cobertura que faltaba para comprobar que la desconexión HTTP termina el proceso Git, no sólo que el cliente recibe un aborto. No se declara CI ni QA independiente.
+
+
+#### A.105. Implementación del bloque Dashboard #339–#355
+
+Se consolidaron cambios remotos en la rama `docs/ua-val-005-documentary-findings` para el bloque funcional Dashboard. El alcance incluye layout y rendimiento (#339, #340, #342, #345, #351), navegación/estado/concurrencia (#346, #347, #350), CodeViewer y búsqueda (#348, #349, #352, #353), localización y experiencia de usuario (#341, #343, #344, #354, #355).
+
+- **#339:** el cotejo corrigió el diagnóstico previo: el código ya filtra edges contra `retainedIds` y existe una prueba combinada para descendientes huérfanos y aristas incidentes.
+- **#340:** se creó un índice de adyacencia `contains` de una sola pasada y se memoizó el resultado del inspector por grafo/capa.
+- **#341:** se añadieron claves localizadas para nodos de portal, flujo, contenedor, capa y dominio en los siete catálogos.
+- **#342:** el estado de viewport ahora incorpora los filtros de tipos, complejidad, categoría arquitectónica y contexto de pruebas; se amplió la regresión unitaria.
+- **#343:** `zh-HK` y `zh-MO` se resuelven al catálogo `zh-TW`; se amplió la prueba del resolver.
+- **#344:** el desglose del proyecto incorpora los tipos de conocimiento y diseño.
+- **#345:** la vista de dominio valida que ELK haya devuelto coordenadas para todos los nodos y usa una cuadrícula determinista si faltan posiciones.
+- **#346:** las peticiones de historial y comparación usan `AbortController`; las respuestas abortadas no actualizan el estado.
+- **#347:** los accesos a Web Storage están protegidos y el Dashboard conserva el funcionamiento en memoria si el navegador bloquea el almacenamiento.
+- **#348:** CodeViewer escucha cambios del breakpoint de 1280 px para sincronizar el panel de lecciones.
+- **#349:** el mapa de lenguajes de demo incluye C, C++, C# y Java.
+- **#350:** navegar a un nodo limpia los filtros de visibilidad que podrían ocultarlo, incluidos los filtros de tipo separados.
+- **#351:** BFS usa un índice de cola y un mapa de predecesores; reconstruye la ruta al encontrar el destino sin copiar rutas parciales.
+- **#352:** el contador de búsqueda utiliza reglas de pluralización por locale, con formas específicas para ruso.
+- **#353:** la búsqueda se aplica con debounce de 180 ms y el valor del input se actualiza inmediatamente.
+- **#354:** WarningBanner consume el catálogo de idioma para resumen, instrucciones, niveles, ayuda y acciones de copia; la referencia de reporte apunta al repositorio EQ-LABS-TECH.
+- **#355:** GenerationHistory consume el catálogo de idioma y formatea fechas con el locale activo.
+
+**Validación:** no se ejecutaron Vitest, build, lint Markdown, CI ni QA independiente durante esta modificación remota. Los hallazgos del bloque quedan en `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`; los cambios de código y las regresiones unitarias añadidas no se contabilizan como pruebas aprobadas. La ejecución local de desarrollo queda pendiente antes de marcar cualquiera de estos hallazgos como `[CORREGIDO]`.

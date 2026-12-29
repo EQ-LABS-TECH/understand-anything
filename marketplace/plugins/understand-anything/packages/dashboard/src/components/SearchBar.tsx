@@ -29,10 +29,11 @@ export default function SearchBar() {
   const navigateToNodeInLayer = useDashboardStore((s) => s.navigateToNodeInLayer);
   const searchMode = useDashboardStore((s) => s.searchMode);
   const setSearchMode = useDashboardStore((s) => s.setSearchMode);
-  const { t } = useI18n();
+  const { t, localeKey } = useI18n();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [inputValue, setInputValue] = useState(searchQuery);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -44,13 +45,23 @@ export default function SearchBar() {
     [graph],
   );
 
+  useEffect(() => {
+    setInputValue(searchQuery);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (inputValue === searchQuery) return;
+    const timeout = window.setTimeout(() => setSearchQuery(inputValue), 180);
+    return () => window.clearTimeout(timeout);
+  }, [inputValue, searchQuery, setSearchQuery]);
+
   const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      setSearchQuery(e.target.value);
+      setInputValue(e.target.value);
       setActiveIndex(-1);
       setDropdownOpen(true);
     },
-    [setSearchQuery],
+    [],
   );
 
   const handleSearchModeChange = useCallback(
@@ -63,6 +74,7 @@ export default function SearchBar() {
   );
 
   const handleClearSearch = useCallback(() => {
+    setInputValue("");
     setSearchQuery("");
     setDropdownOpen(false);
     setActiveIndex(-1);
@@ -73,7 +85,10 @@ export default function SearchBar() {
     (nodeId: string) => {
       const selectedNode = nodeMap.get(nodeId);
       
-      if (selectedNode) setSearchQuery(selectedNode.name);
+      if (selectedNode) {
+        setInputValue(selectedNode.name);
+        setSearchQuery(selectedNode.name);
+      }
       navigateToNodeInLayer(nodeId);
       setDropdownOpen(false);
       setActiveIndex(-1);
@@ -168,7 +183,7 @@ export default function SearchBar() {
           <input
             ref={inputRef}
             type="text"
-            value={searchQuery}
+            value={inputValue}
             onChange={handleInputChange}
             onKeyDown={handleInputKeyDown}
             onFocus={() => setDropdownOpen(true)}
@@ -244,7 +259,10 @@ export default function SearchBar() {
         </div>
         {searchQuery.trim() && (
           <span className="hidden sm:inline text-xs text-text-muted shrink-0">
-            {searchResults.length} {t.search.result}{searchResults.length !== 1 ? "s" : ""}{" "}
+            {searchResults.length} {localeKey === "ru"
+                ? new Intl.PluralRules("ru").select(searchResults.length) === "one" ? t.search.result
+                  : new Intl.PluralRules("ru").select(searchResults.length) === "few" ? "результата" : "результатов"
+                : new Intl.PluralRules(localeKey).select(searchResults.length) === "one" ? t.search.result : t.search.results}{" "}
             <span className="text-text-muted">({searchMode})</span>
           </span>
         )}

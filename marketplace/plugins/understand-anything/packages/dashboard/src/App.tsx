@@ -61,11 +61,27 @@ function changeGraphSource(source: GraphSource): void {
 const ONBOARDING_DISMISSED_KEY = "ua-onboarding-dismissed-v1";
 type SidebarTab = "info" | "files";
 
+function safeStorageGet(kind: "local" | "session", key: string): string | null {
+  try {
+    return (kind === "local" ? window.localStorage : window.sessionStorage).getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(kind: "local" | "session", key: string, value: string): void {
+  try {
+    (kind === "local" ? window.localStorage : window.sessionStorage).setItem(key, value);
+  } catch {
+    // Web Storage is optional; in-memory application state remains authoritative.
+  }
+}
+
 function shouldShowOnboarding(): boolean {
   if (typeof window === "undefined") return false;
   const params = new URLSearchParams(window.location.search);
   if (params.get("onboard") === "force") return true;
-  return window.localStorage.getItem(ONBOARDING_DISMISSED_KEY) !== "1";
+  return safeStorageGet("local", ONBOARDING_DISMISSED_KEY) !== "1";
 }
 
 /** Resolve data URLs for the demo build or the selected local/remote graph source. */
@@ -96,7 +112,7 @@ function resolveInitialToken(): string | null {
   const params = new URLSearchParams(window.location.search);
   const urlToken = params.get("token");
   if (urlToken) {
-    sessionStorage.setItem(SESSION_TOKEN_KEY, urlToken);
+    safeStorageSet("session", SESSION_TOKEN_KEY, urlToken);
     // Clean the URL
     params.delete("token");
     const cleanSearch = params.toString();
@@ -105,14 +121,14 @@ function resolveInitialToken(): string | null {
     window.history.replaceState(null, "", newUrl);
     return urlToken;
   }
-  return sessionStorage.getItem(SESSION_TOKEN_KEY);
+  return safeStorageGet("session", SESSION_TOKEN_KEY);
 }
 
 function App() {
   const [accessToken, setAccessToken] = useState<string | null>(resolveInitialToken);
 
   const handleTokenValid = useCallback((token: string) => {
-    sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+    safeStorageSet("session", SESSION_TOKEN_KEY, token);
     setAccessToken(token);
   }, []);
 
@@ -373,7 +389,7 @@ function DashboardContent({
   const [showOnboarding, setShowOnboarding] = useState(shouldShowOnboarding);
   const dismissOnboarding = useCallback((remember: boolean) => {
     if (remember && typeof window !== "undefined") {
-      window.localStorage.setItem(ONBOARDING_DISMISSED_KEY, "1");
+      safeStorageSet("local", ONBOARDING_DISMISSED_KEY, "1");
     }
     setShowOnboarding(false);
   }, []);
