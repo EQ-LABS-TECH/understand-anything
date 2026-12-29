@@ -403,7 +403,7 @@ function DashboardContent({
   const { t } = useI18n();
   const modalOpen =
     showKeyboardHelp
-    || pathFinderOpen
+    || (pathFinderOpen && Boolean(graph))
     || (codeViewerOpen && codeViewerExpanded)
     || showOnboarding;
   const codeViewerModalRef = useDialogFocus<HTMLDivElement>(

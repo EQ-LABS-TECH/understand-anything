@@ -63,7 +63,11 @@ export default function MobileLayout({
   const [activeTab, setActiveTab] = useState<MobileTab>("graph");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const modalOpen = drawerOpen || codeViewerOpen || showKeyboardHelp || pathFinderOpen;
+  const modalOpen =
+    drawerOpen
+    || codeViewerOpen
+    || showKeyboardHelp
+    || (pathFinderOpen && Boolean(graph));
   const codeViewerModalRef = useDialogFocus<HTMLDivElement>(codeViewerOpen);
 
   // Auto-pivot to Info when a node is selected — keeps feedback visible
@@ -229,7 +233,7 @@ export default function MobileLayout({
         onClose={() => setDrawerOpen(false)}
         onTogglePathFinder={togglePathFinder}
         onShowKeyboardHelp={() => setShowKeyboardHelp(true)}
-        returnFocus={!pathFinderOpen && !showKeyboardHelp && !codeViewerOpen}
+        returnFocus={!(pathFinderOpen && Boolean(graph)) && !showKeyboardHelp && !codeViewerOpen}
       />
 
       {/* Code viewer — always fullscreen on mobile */}
