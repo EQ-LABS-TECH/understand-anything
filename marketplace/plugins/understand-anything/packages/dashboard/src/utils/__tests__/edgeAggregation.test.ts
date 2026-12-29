@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { aggregateContainerEdges } from "../edgeAggregation";
-import type { GraphEdge, EdgeType } from "@understand-anything/core/types";
+import {
+  aggregateContainerEdges,
+  aggregateLayerEdges,
+  computePortals,
+} from "../edgeAggregation";
+import type { GraphEdge, EdgeType, KnowledgeGraph } from "@understand-anything/core/types";
 
 const ce = (source: string, target: string, type: EdgeType = "calls"): GraphEdge => ({
   source,
@@ -75,5 +79,91 @@ describe("aggregateContainerEdges", () => {
     ]);
     const r = aggregateContainerEdges([ce("a", "b"), ce("c", "d")], m);
     expect(r.interContainerAggregated).toHaveLength(2);
+  });
+});
+
+describe("aggregateLayerEdges", () => {
+  const graphWith = (
+    memberships: Array<[string, string[]]>,
+    edges: GraphEdge[],
+  ): KnowledgeGraph =>
+    ({
+      nodes: [],
+      edges,
+      layers: memberships.map(([id, nodeIds]) => ({
+        id,
+        name: id,
+        nodeIds,
+      })),
+    }) as unknown as KnowledgeGraph;
+
+  it("attributes a shared endpoint to every distinct connected layer", () => {
+    const graph = graphWith(
+      [
+        ["L1", ["shared"]],
+        ["L2", ["shared"]],
+        ["L3", ["external"]],
+      ],
+      [ce("shared", "external")],
+    );
+
+    const result = aggregateLayerEdges(graph);
+    expect(result.map((item) => [item.sourceLayerId, item.targetLayerId, item.count])).toEqual([
+      ["L1", "L3", 1],
+      ["L2", "L3", 1],
+    ]);
+  });
+
+  it("deduplicates a layer pair once per original edge when both endpoints are shared", () => {
+    const graph = graphWith(
+      [
+        ["L1", ["source", "target"]],
+        ["L2", ["source", "target"]],
+      ],
+      [ce("source", "target")],
+    );
+
+    expect(aggregateLayerEdges(graph)).toEqual([
+      {
+        sourceLayerId: "L1",
+        targetLayerId: "L2",
+        count: 1,
+        edgeTypes: ["calls"],
+      },
+    ]);
+  });
+
+  it("counts repeated graph edges independently for each resulting pair", () => {
+    const graph = graphWith(
+      [
+        ["L1", ["shared"]],
+        ["L2", ["shared"]],
+        ["L3", ["external"]],
+      ],
+      [ce("shared", "external"), ce("shared", "external", "imports")],
+    );
+
+    const result = aggregateLayerEdges(graph);
+    expect(result).toHaveLength(2);
+    expect(result.every((item) => item.count === 2)).toBe(true);
+    expect(result.every((item) => item.edgeTypes.sort().join(",") === "calls,imports")).toBe(true);
+  });
+
+  it("uses the full aggregation for portals from every membership layer", () => {
+    const graph = graphWith(
+      [
+        ["L1", ["shared"]],
+        ["L2", ["shared"]],
+        ["L3", ["external"]],
+      ],
+      [ce("shared", "external")],
+    );
+
+    expect(computePortals(graph, "L1")).toEqual([
+      { layerId: "L3", layerName: "L3", connectionCount: 1 },
+    ]);
+    expect(computePortals(graph, "L2")).toEqual([
+      { layerId: "L3", layerName: "L3", connectionCount: 1 },
+    ]);
   });
 });
