@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -67,12 +67,14 @@ describe("Figma analysis batch validation", () => {
     writeFileSync(join(directory, "analysis-batch-05.json"), JSON.stringify({
       edges: [{ source: "screen:1", target: "component:1", type: "uses" }],
     }));
+    mkdirSync(join(directory, "analysis-batch-06.json"));
     const warnings = [];
     const batches = loadAnalysisBatches(directory, { warn: (message) => warnings.push(message) });
     expect(batches).toHaveLength(2);
     expect(batches[0].nodes[0].id).toBe("screen:1");
     expect(batches[1].edges[0].type).toBe("uses");
-    expect(warnings).toHaveLength(3);
+    expect(warnings).toHaveLength(4);
+    expect(warnings.some((warning) => warning.includes("non-regular files"))).toBe(true);
   });
 });
 
@@ -98,6 +100,16 @@ describe("Figma persisted graph validation", () => {
       exists: () => true,
       readFile: () => JSON.stringify(graph),
       validateGraph: () => ({ success: false }),
+    })).toBeNull();
+  });
+
+  it("rejects a directory where the persisted graph file is expected", () => {
+    const graphPath = join(createTempDirectory(), "graph.json");
+    mkdirSync(graphPath);
+    expect(loadUsableDesignGraph(graphPath, {
+      exists: () => true,
+      readFile: () => JSON.stringify({ kind: "design", nodes: [], edges: [] }),
+      validateGraph: () => ({ success: true }),
     })).toBeNull();
   });
 
