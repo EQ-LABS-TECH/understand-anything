@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.949.0
+version: 1.950.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -743,7 +743,7 @@ El entrypoint sí envía el mensaje de disponibilidad a `console.error`, por lo 
 
 **Referencias del SDK:** [Opciones de serveStdio](https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/server/server/serveStdio.html), [implementación de stdio en v2.6.0](https://github.com/modelcontextprotocol/typescript-sdk/blob/v2.6.0/packages/server/src/server/stdio.ts) y [notas de versión 2.6.0](https://github.com/modelcontextprotocol/typescript-sdk/blob/v2.6.0/packages/server/CHANGELOG.md).
 
-### 21. Las respuestas de herramientas MCP no tienen límite de tamaño [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 21. Las respuestas de herramientas MCP no tienen límite de tamaño [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `e376f2d21cd2d14287013772ee67876eb96b7e96`.
 
@@ -764,13 +764,11 @@ Las pruebas existentes de Skill verifican el contenido y los casos funcionales c
 
 **Clasificación:** defecto confirmado de ausencia de límites de salida y paginación en las herramientas MCP de onboarding, explicación, diff, historial y búsqueda, P3; el impacto en disponibilidad y usabilidad depende del tamaño del grafo y del cliente.
 
-**Implementación incorporada (2026-12-28, pendiente de validación local):** todas las respuestas `textResult()` pasan por un paginador UTF-8 con presupuesto máximo de 48 KiB; búsqueda, explicación, diff, onboarding e historial admiten `cursor` y `pageBytes` para continuar la salida. El cursor cuenta puntos de código Unicode y la respuesta comunica `nextCursor` y el total, de modo que concatenar páginas reconstruye el texto original. `understand_search` limita nodos y aristas expandidos; `understand_explain` limita nodos relacionados y aristas; `understand_diff` limita archivos, nodos y relaciones; `understand_onboard` limita entradas por sección y reporta las omitidas. `understand_history` pagina generaciones y utiliza lectura validada de manifiestos sin cargar los JSON completos de cada grafo histórico. Se añadieron pruebas para paginación UTF-8, límites de contexto y listado de manifiestos sin grafo. No se han ejecutado pruebas en esta sesión.
-
-**Acciones pendientes:** ejecutar las suites focalizadas de Skill, Core y MCP; corregir fallos; comprobar con grafos sintéticos de alta conectividad y volumen que los presupuestos y cursores se mantienen estables.
+**Implementación incorporada y validación de desarrollo completada (2026-12-28):** todas las respuestas `textResult()` pasan por un paginador UTF-8 con presupuesto máximo de 48 KiB; búsqueda, explicación, diff, onboarding e historial admiten `cursor` y `pageBytes` para continuar la salida. El cursor cuenta puntos de código Unicode y la respuesta comunica `nextCursor` y el total, de modo que concatenar páginas reconstruye el texto original. `understand_search` limita nodos y aristas expandidos; `understand_explain` limita nodos relacionados y aristas; `understand_diff` limita archivos, nodos y relaciones; `understand_onboard` limita entradas por sección y reporta las omitidas. `understand_history` pagina generaciones y utiliza lectura validada de manifiestos sin cargar los JSON completos de cada grafo histórico. Las pruebas focalizadas y la suite integral aprobaron: MCP `output-pagination.test.mjs` 2/2; suite MCP 29/29; suite Core 1.189 aprobadas/4 omitidas; Dashboard 323/2; Viewer 16/2; Plugin 705/13. Total: 2.262 aprobadas, 21 omitidas y 0 fallidas. No se identifican acciones de desarrollo pendientes para #21; CI y QA independiente se mantienen como cierres globales.
 
 **Referencias de implementación:** `packages/mcp/bin/understand-anything-mcp.mjs`, `packages/core/src/generations/index.ts`, `src/context-builder.ts`, `src/explain-builder.ts`, `src/diff-analyzer.ts` y `src/onboard-builder.ts`.
 
-### 22. Las peticiones de frescura abortadas no cancelan los procesos Git del servidor [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 22. Las peticiones de frescura abortadas no cancelan los procesos Git del servidor [CORREGIDO]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `895a4ce699e03b7a5b998a7dd153d95801419a04`.
 
@@ -784,9 +782,9 @@ Las pruebas de `startFreshnessRefresh()` verifican que se aborta la señal del c
 
 **Clasificación:** defecto confirmado de propagación incompleta de cancelación entre el cliente Dashboard, el endpoint HTTP y los procesos Git; el impacto en recursos depende de la frecuencia de solicitudes y duración de los comandos, P3.
 
-**Implementación incorporada (2026-12-28, pendiente de validación local):** `getGraphFreshnessBatch()` y `getGraphFreshness()` aceptan opciones con `AbortSignal`; la señal se propaga a cada `execFile()` de Git mediante su opción nativa `signal`, que termina el proceso al abortar. Los errores de cancelación se propagan como `AbortError` y no se convierten en un resultado `unknown`. El middleware Vite y el Viewer autónomo crean un controlador por petición `/staleness.json`, abortan cuando el cliente cierra la conexión y evitan escribir una respuesta después de la desconexión. Se conserva el timeout individual de cinco segundos. Se añadió una prueba de Core para verificar la señal y el rechazo al abortar, y una prueba HTTP del middleware para verificar la cancelación por desconexión. Estas pruebas aún no se han ejecutado.
+**Implementación incorporada y validación de desarrollo completada (2026-12-28):** `getGraphFreshnessBatch()` y `getGraphFreshness()` aceptan opciones con `AbortSignal`; la señal se propaga a cada `execFile()` de Git mediante su opción nativa `signal`, que termina el proceso al abortar. Los errores de cancelación se propagan como `AbortError` y no se convierten en un resultado `unknown`. El middleware Vite y el Viewer autónomo crean un controlador por petición `/staleness.json`, abortan cuando el cliente cierra la conexión y evitan escribir una respuesta después de la desconexión. Se conserva el timeout individual de cinco segundos. Las pruebas Core (2/2) y Dashboard (8/8) aprobaron; la regresión E2E del Viewer también aprobó: inicia el Viewer real, cancela la petición HTTP durante una operación Git auxiliar y verifica tanto `AbortError` como la terminación del proceso. La suite Viewer registró 16 aprobadas y 2 omitidas.
 
-**Acciones pendientes:** ejecutar las pruebas focalizadas de Core, Dashboard y Viewer en el entorno local; añadir o ampliar una prueba E2E del Viewer si el entorno permite observar de forma determinista la cancelación del proceso Git.
+**Resultado:** los criterios de cancelación de extremo a extremo quedan cubiertos por pruebas de desarrollo aprobadas. No quedan acciones de implementación o validación de desarrollo pendientes para #22. CI y QA independiente se reservan para los cierres globales.
 
 **Referencias de implementación:** `packages/dashboard/src/freshness.ts`, `packages/dashboard/vite.config.ts`, `packages/viewer/bin/viewer.mjs` y `packages/core/src/staleness.ts`.
 
@@ -12040,3 +12038,20 @@ Para hacer determinista la ventana de cancelación y mantener la prueba portable
 - **Cambios remotos:** commit `07ea7ee63f453fa75273a148386610b7310c0ce3` (regresión E2E) y `59bdbf9d825ff1af5e24d36afe8b4772aa9e7ae1` (ajuste de aserción).
 - **Validación:** pendiente de ejecución local. No se atribuyen aprobaciones a esta prueba ni se cierra #22.
 - **Estado:** #22 permanece `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`; #21 no cambia. CI y QA independiente siguen reservados para los cierres globales.
+
+#### A.104. Validación integral y regresión E2E de cancelación de frescura (#21 y #22)
+
+Se registra la ejecución local comunicada el 2026-12-28 desde Windows, con pnpm `12.30.1`, después de sincronizar la rama `docs/ua-val-005-documentary-findings` hasta `b8ad5eabbd42a12532e7c577346f1ea7ebb12459`.
+
+- **Comando:** `pnpm run validate`, ejecutado desde la raíz del workspace `marketplace/plugins/understand-anything`. Terminó con código de salida **0**. Completó `build:packages`, TypeScript, builds recursivos, Vite, dashboard embebido del Viewer y suites de pruebas.
+- **Core:** 52 archivos; **1.189 aprobadas y 4 omitidas**, 0 fallidas.
+- **Dashboard:** 38 archivos; **323 aprobadas y 2 omitidas**, 0 fallidas. `vite-staleness.test.ts`: 8/8, incluida la cancelación al desconectar el cliente.
+- **Viewer:** 1 archivo; **16 aprobadas y 2 omitidas**, 0 fallidas. Aprobó `aborts the Core Git freshness operation when the HTTP client disconnects`: la prueba inicia el Viewer real, cancela la petición HTTP mientras un proceso Git auxiliar permanece activo y verifica la propagación de `AbortError` y la terminación del proceso. Las dos omisiones corresponden a escenarios de symlink externo condicionados a plataformas distintas de Windows.
+- **MCP:** 7 archivos; **29/29 aprobadas**, 0 omitidas. `output-pagination.test.mjs`: 2/2.
+- **Plugin:** 32 archivos aprobados y 2 omitidos; **705 aprobadas y 13 omitidas**, 0 fallidas.
+- **Total:** **2.262 aprobadas, 21 omitidas y 0 fallidas**. Las omisiones se conservan separadas y no se cuentan como aprobaciones.
+- **Build:** Vite emitió advertencias no bloqueantes sobre `__dirname` y un import sin extensión con `configLoader: 'native'`, chunks mayores a 500 kB y la directiva de módulo `use no memo` de React Compiler. El build terminó correctamente.
+- **Markdownlint:** se intentó ejecutar `pnpm lint:md` desde el workspace del plugin y pnpm informó que ese script no existe allí. La inspección del manifiesto confirma que `lint:md` está declarado en el `package.json` de la raíz del repositorio. La validación Markdown queda pendiente de ejecutar desde la raíz; este resultado no altera el código de salida 0 de `validate`.
+- **CI y QA:** no ejecutados; se mantienen reservados para los cierres globales.
+
+**Resultado por hallazgo:** #21 y #22 cumplen los criterios de desarrollo y quedan registrados como `[CORREGIDO]`. La regresión E2E del Viewer cierra la cobertura que faltaba para comprobar que la desconexión HTTP termina el proceso Git, no sólo que el cliente recibe un aborto. No se declara CI ni QA independiente.
