@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.956.0
+version: 1.957.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -861,7 +861,7 @@ Los tests de `containers.test.ts` comprueban el bucket `~` para nodos sin ruta, 
 
 **Referencias de implementación:** `packages/dashboard/src/utils/containers.ts`, funciones `groupByFolder()` y `buildContainers()`; `packages/dashboard/src/components/GraphView.tsx`, construcción de `containerFlowNodes`; `packages/dashboard/src/utils/elk-layout.ts`, función `repairElkInput()`; `packages/dashboard/src/utils/__tests__/containers.test.ts`.
 
-### 26. La proyección global de símbolos conserva vecinos conectados sólo por categorías de aristas excluidas [PENDIENTE]
+### 26. La proyección global de símbolos conserva vecinos conectados sólo por categorías de aristas excluidas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `8088e3889fb0d68483d4cbee7935bde1c3eef203`.
 
@@ -880,9 +880,11 @@ El contrato compartido de filtros en `utils/filter-contract.ts` establece que ca
 3. Añadir pruebas para cada proyección: un vecino conectado únicamente por una categoría excluida no debe permanecer visible; otro conectado por una categoría permitida sí debe permanecer.
 4. Verificar que el cambio no altera la navegación por selección explícita ni la semántica de filtros neutrales (selección vacía).
 
+
+**Revalidación de remediación (2026-12-28):** `filterEdgesByCategory()` construye las aristas elegibles antes de expandir jerarquías y calcular vecindarios de archivo, clase, función y vista global. `GraphView.tsx` reutiliza ese conjunto para los nodos relacionados y las aristas renderizadas. Se añadieron pruebas de vecindario filtrado en `graphFilters.test.ts` y una regresión de uso en `SearchBar.test.ts`. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, hook `useProjectSymbolGraph()`; `packages/dashboard/src/utils/graphFilters.ts`, función `matchesEdgeFilters()`; `packages/dashboard/src/utils/filter-contract.ts`; `packages/dashboard/src/__tests__/edgeCategories.test.ts`.
 
-### 27. El historial de navegación restaura la selección sin restaurar su proyección [PENDIENTE]
+### 27. El historial de navegación restaura la selección sin restaurar su proyección [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `4deb89426573be3cdb542bdf567e9ca9ebc31108`.
 
@@ -903,9 +905,11 @@ Las pruebas de `__tests__/store-navigation.test.ts` cubren la restauración de s
 3. Añadir pruebas que naveguen función → archivo → volver y clase → archivo → volver, verificando `selectedNodeId`, `detailLevel`, `showFunctionsInClassView` y visibilidad efectiva del nodo.
 4. Añadir cobertura equivalente para selección de historial mediante índice y para el flujo ESC, sin alterar el comportamiento de vuelta dentro de la misma proyección.
 
+
+**Revalidación de remediación (2026-12-28):** el historial ahora conserva snapshots de modo de vista, dominio activo, capa, nivel de detalle, visibilidad de funciones, proyección global, foco y filtros. `selectNode()`, `navigateToNodeInLayer()` y `navigateToDomain()` guardan el contexto; `goBackNode()` y `navigateToHistoryIndex()` lo restauran. Se añadieron regresiones de restauración de proyección, filtros y vuelta desde dominio en `store-navigation.test.ts`. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acciones `navigateToNodeInLayer()`, `navigateToHistoryIndex()` y `goBackNode()`; `packages/dashboard/src/components/GraphView.tsx`, construcción de la proyección de capa; `packages/dashboard/src/__tests__/store-navigation.test.ts`.
 
-### 28. Desactivar el modo de foco también elimina la selección del nodo [PENDIENTE]
+### 28. Desactivar el modo de foco también elimina la selección del nodo [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `a66b6f509b84bc7e02019517ea52419a5abd1fca`.
 
@@ -926,9 +930,11 @@ Las pruebas existentes de `store.functions.test.ts` verifican que varias transic
 3. Añadir pruebas de store para activar y desactivar el foco, verificando que el nodo permanece seleccionado tras `setFocusNode(null)`.
 4. Añadir una prueba de componente para confirmar que pulsar `Unfocus` restaura la vista completa del grafo y conserva el panel de información del nodo.
 
+
+**Revalidación de remediación (2026-12-28):** `setFocusNode(null)` limpia únicamente `focusNodeId` y conserva `selectedNodeId`; activar el foco sigue seleccionando el nodo. Se añadió una regresión de store para activar/desactivar el foco y verificar que la selección persiste. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, acción `setFocusNode()`; `packages/dashboard/src/components/NodeInfo.tsx`, botón `Focus/Unfocus` y resolución del nodo desde `selectedNodeId`; `packages/dashboard/src/components/GraphView.tsx`, filtrado de vecindario y expansión por `focusNodeId`; `packages/dashboard/src/store.functions.test.ts`.
 
-### 29. Los resultados de búsqueda de nodos sin capa no se pueden localizar en el canvas [PENDIENTE]
+### 29. Los resultados de búsqueda de nodos sin capa no se pueden localizar en el canvas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `c6ba023e1dd2874ee405d52e70de820e164f72b7`.
 
@@ -949,9 +955,11 @@ Las pruebas de `store-navigation.test.ts` cubren resultados de funciones anidada
 3. Añadir una prueba de store con un nodo sin capa ni ascendencia, verificando el contexto de navegación y el estado resultante.
 4. Añadir una prueba de integración del buscador que seleccione ese resultado y compruebe que el nodo queda visible en el canvas o que no se ofrece como resultado.
 
+
+**Revalidación de remediación (2026-12-28):** `setGraph()` construye `SearchEngine` sólo con destinos navegables: nodos con capa resuelta o símbolos cuyo `filePath` coincide con un archivo perteneciente a una capa. Los nodos sin capa, ancestros ni archivo contenedor dejan de aparecer como resultados. Se añadieron pruebas de exclusión y de fallback por `filePath` en `store-navigation.test.ts`. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, inicialización de `SearchEngine`, acción `setSearchQuery()` y acción `navigateToNodeInLayer()`; `packages/dashboard/src/components/SearchBar.tsx`, función `handleResultClick()`; `packages/dashboard/src/components/GraphView.tsx`, hook `useOverviewGraph()`; `packages/core/src/types.ts`, interfaces `KnowledgeGraph` y `Layer`; `packages/dashboard/src/__tests__/store-navigation.test.ts`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
 
-### 30. La búsqueda permite navegar a nodos excluidos por filtros activos [PENDIENTE]
+### 30. La búsqueda permite navegar a nodos excluidos por filtros activos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `5cbe8bb8189e50d20c59a42b22538e98dbecb695`.
 
@@ -970,9 +978,11 @@ La proyección del Dashboard aplica `filterKnowledgeGraph()`, cuya función `mat
 3. Añadir pruebas de store para cada dimensión de filtro y verificar que el nodo seleccionado queda incluido en la proyección.
 4. Añadir una prueba de integración del buscador que compruebe la visibilidad efectiva del resultado después de navegar.
 
+
+**Revalidación de remediación (2026-12-28):** `navigateToNodeInLayer()` ya limpia `nodeTypes`, `complexities`, `architectureCategories`, `testContexts` y `nodeTypeFilters`, conservando la categoría de aristas y fijando la capa destino. Se añadió una regresión que activa todas las dimensiones de filtro y verifica que el nodo de destino queda libre de los filtros que lo excluían. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, inicialización de `SearchEngine`, acciones `setSearchQuery()`, `setSearchMode()` y `navigateToNodeInLayer()`; `packages/dashboard/src/components/SearchBar.tsx`, función `handleResultClick()`; `packages/dashboard/src/utils/graphFilters.ts`, funciones `matchesNodeFilters()` y `filterKnowledgeGraph()`; `packages/dashboard/src/components/GraphView.tsx`, construcción de la proyección Overview; `packages/dashboard/src/__tests__/store-navigation.test.ts`; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
 
-### 31. La búsqueda estructural no navega en la vista de dominio [PENDIENTE]
+### 31. La búsqueda estructural no navega en la vista de dominio [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `bdcf0fb6b32d63bfd488b50fc2e6d79fe71d1fc3`.
 
@@ -993,6 +1003,8 @@ Las pruebas de `components/__tests__/SearchBar.test.ts` verifican que el resulta
 3. Añadir pruebas para la selección de resultados con `viewMode` estructural y de dominio, verificando modo activo, grafo consultado, selección y representación efectiva del destino.
 4. Añadir una prueba de integración que cubra el flujo completo desde el buscador hasta el canvas y el panel lateral en ambos modos.
 
+
+**Revalidación de remediación (2026-12-28):** `SearchBar.handleResultClick()` cambia explícitamente a `viewMode: structural` antes de ejecutar `navigateToNodeInLayer()`, evitando actualizar sólo el store estructural mientras permanece visible `DomainGraphView` o `KnowledgeGraphView`. Se añadió una prueba de contrato que verifica el orden de ambas acciones. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/App.tsx`, montaje global de `SearchBar` y selección de vistas; `packages/dashboard/src/components/SearchBar.tsx`, fuentes de nodos y `handleResultClick()`; `packages/dashboard/src/store.ts`, acciones `setGraph()`, `navigateToNodeInLayer()` y `setViewMode()`; `packages/dashboard/src/components/DomainGraphView.tsx`, construcción del grafo de dominio; `packages/dashboard/src/components/__tests__/SearchBar.test.ts`.
 
 ### 32. El historial de navegación mezcla nodos de los grafos estructural y de dominio [CORREGIDO]
@@ -10719,11 +10731,11 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/domain-types.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/embedding-search.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/fingerprint.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/__tests__/framework-registry.test.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/core/src/__tests__/framework-registry.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/graph-freshness-timeout.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/graph-freshness.integration.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/ignore-filter.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/__tests__/ignore-generator.test.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/core/src/__tests__/ignore-generator.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/language-lesson.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/language-registry.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/layer-detector.test.ts` | Inspección directa registrada | No |
@@ -10810,7 +10822,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/typescript.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/xml.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/yaml.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/languages/framework-registry.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/core/src/languages/framework-registry.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/frameworks/django.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/frameworks/express.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/frameworks/fastapi.ts` | Inspección directa registrada | No |
@@ -10876,7 +10888,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/symbol-evidence.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/symbol-scopes.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/symbol-scopes.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.test.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.ts` | Cotejo de resolución/carga de gramáticas registrado (A.85); ciclo de parser en #399 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/schema.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/search.test.ts` | Inspección directa registrada | No |
@@ -10901,7 +10913,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/edgeCategories.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/freshness.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/locales.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/store-navigation.test.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/store-navigation.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-generations.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-lessons-scope.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/__tests__/vite-staleness.test.ts` | Inspección directa registrada | No |
@@ -10917,7 +10929,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/FilterPanel.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/FlowNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/GenerationHistory.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/GraphView.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/GraphView.tsx` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/KeyboardShortcutsHelp.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/KnowledgeGraphView.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerClusterNode.tsx` | Inspección directa registrada | No |
@@ -10933,14 +10945,14 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PersonaSelector.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PortalNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ProjectOverview.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/SearchBar.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/SearchBar.tsx` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/StalenessBanner.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/StepNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ThemePicker.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/TokenGate.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/WarningBanner.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/DiffToggle.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/StalenessBanner.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/structuralVisibleTypes.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/contexts/I18nContext.tsx` | Inspección directa registrada | No |
@@ -10958,7 +10970,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/locales/zh.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/main.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/store.functions.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/store.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/store.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/themes/ThemeContext.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/themes/index.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/themes/presets.ts` | Inspección directa registrada | No |
@@ -10989,8 +11001,8 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/force-layout.worker.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graph-source.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graph-source.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graphFilters.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graphFilters.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graphFilters.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/utils/graphFilters.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/layerInspector.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/layerInspector.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/layerStats.ts` | Inspección directa registrada | No |
@@ -11071,14 +11083,14 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand-diff/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand-domain/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/skills/understand-domain/extract-domain-context.py` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/skills/understand-domain/extract-domain-context.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/skills/understand-explain/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand-figma/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand-figma/figma-merge.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand-figma/figma-scan.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand-knowledge/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/skills/understand-knowledge/merge-knowledge-graph.py` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-knowledge/parse-knowledge-base.py` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/skills/understand-knowledge/merge-knowledge-graph.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/skills/understand-knowledge/parse-knowledge-base.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/skills/understand-onboard/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
 | `marketplace/plugins/understand-anything/skills/understand/build-fingerprints.mjs` | Inspección directa registrada | No |
@@ -11129,30 +11141,30 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/skills/understand/locales/vi.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
 | `marketplace/plugins/understand-anything/skills/understand/locales/zh-TW.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
 | `marketplace/plugins/understand-anything/skills/understand/locales/zh.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/merge-batch-graphs.py` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand/merge-subdomain-graphs.py` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/skills/understand/merge-batch-graphs.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/skills/understand/merge-subdomain-graphs.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/skills/understand/normalize-tour.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand/prepare-incremental.mjs` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/skills/understand/prepare-incremental.mjs` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/skills/understand/prepare-symbol-retry.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/prune-code-lessons.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/scan-project.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/validate-incremental-symbols.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/context-builder.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/diff-analyzer.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/src/__tests__/explain-builder.test.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/src/__tests__/explain-builder.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/src/__tests__/extract-structure.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/merge-recover-imports.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/onboard-builder.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/__tests__/worktree-redirect.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/context-builder.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/diff-analyzer.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/src/explain-builder.ts` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/src/explain-builder.ts` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/src/index.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/onboard-builder.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/src/understand-chat.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/hooks/post-tool-use-auto-update.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/hooks/session-start-stale-check.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/tests/skill/knowledge/test_parse_knowledge_base.py` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/tests/skill/knowledge/test_parse_knowledge_base.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/fixtures/scan-result-3-cliques.json` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/fixtures/scan-result-large-community.json` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/fixtures/scan-result-merge-respects-non-mergeable.json` | Inspección directa registrada | No |
@@ -11164,8 +11176,8 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_extract_structure_outcomes.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_incremental_skill_contract.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_incremental_symbols.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/tests/skill/understand/test_merge_batch_graphs.py` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/tests/skill/understand/test_merge_subdomain_graphs.py` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/tests/skill/understand/test_merge_batch_graphs.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
+| `marketplace/plugins/understand-anything/tests/skill/understand/test_merge_subdomain_graphs.py` | Inspección directa registrada; revalidación de remediación en A.109 | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_normalize_tour.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_prepare_incremental.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_prune_code_lessons.test.mjs` | Inspección directa registrada | No |
@@ -12122,3 +12134,30 @@ Se registra la validación local comunicada el 2026-12-28 desde Windows, despué
 **Cotejos estructurales focalizados previos al lint:** A.3 contiene las 17 filas UA-ARC/UA-CON afectadas por #485 como filas Markdown de tres columnas; conserva exactamente dos filas «Sí», correspondientes a los binarios WASM Dart y Swift. A.10 distingue la inspección documental ya completada de la validación semántica WASM aún pendiente. UA-VAL-003 contiene DeepSeek Harness y Claude Code en filas físicas independientes y no conserva secuencias literales `\\n` entre ellas. La evidencia de A.53, A.62, A.63, A.65, A.68 y A.69 continúa referenciada en A.3.
 
 **Resultado:** la validación Markdown y los cotejos focalizados respaldan el cierre de desarrollo documental de #484, #485, #486 y #487. Sus estados se actualizan a `[CORREGIDO]` en este informe y en UA-IMP-005 §§6.31 y 6.53. No se alteran los estados funcionales ni la validación semántica pendiente de los dos WASM. CI y QA independiente no se ejecutaron y permanecen reservados para sus ciclos globales.
+
+#### A.109. Revalidación de remediaciones de navegación, filtros y mergers (#26–31, #91–95, #418–422)
+
+**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código/documentación:** `5fd110e87c15eabfc5303ef7999d2bbb00558d2f`.
+
+Esta matriz delta registra la inspección directa de los archivos modificados o revalidados después del snapshot histórico de A.3. Las filas de A.3 conservan el inventario y el estado de inspección del snapshot; esta tabla añade la trazabilidad de los bloques de remediación sin alterar el recuento histórico de 609 archivos.
+
+| Archivo | Revalidación directa | Hallazgo/bloque | Estado de pruebas |
+| --- | --- | --- | --- |
+| `packages/core/src/languages/framework-registry.ts` y `packages/core/src/__tests__/framework-registry.test.ts` | Detección de dependencias JSON y regresiones Express/Next.js con espacios | #418 | Suite Vitest incluida en la validación local comunicada: aprobada |
+| `skills/understand/prepare-incremental.mjs`, `packages/core/src/plugins/tree-sitter-plugin.test.ts` y suites de fingerprints/extracción | Gramáticas cargadas realmente y propagación de fallos Tree-sitter | #419 | Suites Vitest incluidas en la validación local comunicada: aprobadas |
+| `src/explain-builder.ts` y `src/__tests__/explain-builder.test.ts` | Contexto multicapa y prompt con todas las capas | #420 | Suite Vitest incluida en la validación local comunicada: aprobada |
+| `packages/core/src/__tests__/ignore-generator.test.ts`, `skills/understand-domain/extract-domain-context.py` y `tests/skill/domain/test_extract_domain_context.py` | Preservación de espacios finales escapados en parsers TypeScript y Python | #421 | Parser TypeScript incluido en validación local; suite Python añadida a CI, ejecución pendiente |
+| `skills/understand-knowledge/parse-knowledge-base.py` y `tests/skill/knowledge/test_parse_knowledge_base.py` | Resolución exacta y rechazo de wikilinks ambiguos en rutas sensibles a mayúsculas | #422 | Suite Python no incluida en `node scripts/validate.mjs`; CI la ejecutará, pendiente |
+| `skills/understand/merge-batch-graphs.py` y `tests/skill/understand/test_merge_batch_graphs.py` | Validación de raíces JSON y entradas individuales | #91, #95 | Pruebas Python añadidas; ejecución pendiente |
+| `skills/understand/merge-subdomain-graphs.py` y `tests/skill/understand/test_merge_subdomain_graphs.py` | Validación de raíces, arrays, entradas y reportes de aristas pendientes | #92, #95 | Pruebas Python añadidas; ejecución pendiente |
+| `skills/understand-knowledge/merge-knowledge-graph.py` y `tests/skill/knowledge/test_parse_knowledge_base.py` | Filtrado parcial de lotes de conocimiento y conservación de entradas válidas; seguimiento compartido con #127 | #95 | Pruebas Python añadidas; ejecución pendiente |
+| `packages/dashboard/src/components/GraphView.tsx`, `packages/dashboard/src/utils/graphFilters.ts` y `packages/dashboard/src/utils/graphFilters.test.ts` | Vecindarios y aristas de proyección calculados con la misma categoría elegible | #26 | Pruebas Vitest añadidas; ejecución pendiente |
+| `packages/dashboard/src/store.ts` y `packages/dashboard/src/__tests__/store-navigation.test.ts` | Snapshots de historial, restauración de proyección, foco independiente, destinos navegables y limpieza de filtros | #27–30 | Pruebas Vitest añadidas; ejecución pendiente |
+| `packages/dashboard/src/components/SearchBar.tsx` y `packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Cambio explícito a vista estructural antes de navegar a un resultado | #31 | Prueba de contrato Vitest añadida; ejecución pendiente |
+| `.github/workflows/ci.yml` | Inclusión de `tests.skill.domain.test_extract_domain_context` y las suites de mergers/knowledge en el job Python | #91, #92, #95, #421, #422 | Workflow actualizado; ejecución CI pendiente |
+
+**Validación local disponible:** el usuario comunicó `node scripts/validate.mjs` con código de salida 0, 2.263 pruebas aprobadas, 21 omitidas y 0 fallidas. Esa ejecución precede a los cambios de #26–31 y #91–95 y no ejecuta las suites Python; sólo se atribuye como evidencia para las suites incluidas en aquella ejecución, en particular #418–420.
+
+**Validación pendiente:** ejecutar las suites Python incorporadas/ampliadas y las suites Vitest de Dashboard después de sincronizar esta rama; ejecutar el lint Markdown mediante `pnpm lint:md` desde la raíz del repositorio. No se declara corregido ningún hallazgo de los bloques #26–31 y #91–95 hasta obtener esa evidencia.
+
+**Relación con A.3:** las filas existentes de los archivos revalidados incluyen la referencia a A.109. `tests/skill/domain/test_extract_domain_context.py` se registra como archivo añadido/revalidado posterior al snapshot, por lo que no se incorpora retroactivamente al inventario histórico de 609 rutas.

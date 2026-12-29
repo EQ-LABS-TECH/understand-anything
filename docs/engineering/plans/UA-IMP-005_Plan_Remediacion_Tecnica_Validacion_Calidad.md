@@ -1478,3 +1478,21 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado por hallazgo | #91: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #92: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #95: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y regresiones incorporadas. Pendientes ejecución focalizada de las suites Python, CI y QA independiente. |
 | Revisión QA | Pendiente |
+
+### 6.61. Coherencia de filtros, historial y navegación de búsqueda del Dashboard (#26–31)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-026-031 |
+| Hallazgos de origen | #26 — vecindarios globales ignoran filtros de aristas; #27 — historial restaura sólo el ID; #28 — desactivar foco elimina selección; #29 — búsqueda incluye nodos sin destino visible; #30 — resultados pueden quedar excluidos por filtros de nodos; #31 — búsqueda estructural no cambia el modo de dominio. |
+| Prioridad original | #26 P3; #27 P2; #28 P3; #29 P3; #30 P3; #31 P3. |
+| Componente | `packages/dashboard/src/store.ts`, `components/GraphView.tsx`, `components/SearchBar.tsx`, `utils/graphFilters.ts`; regresiones en `__tests__/store-navigation.test.ts`, `utils/graphFilters.test.ts` y `components/__tests__/SearchBar.test.ts`. |
+| Vigencia | Confirmada en el tip previo al bloque: GraphView derivaba vecindarios desde `graph.edges` sin filtrar; el historial sólo conservaba IDs; `setFocusNode(null)` limpiaba también la selección; SearchEngine indexaba todos los nodos; la selección de resultados no cambiaba `viewMode`. #30 ya tenía limpieza de filtros en `navigateToNodeInLayer()`, pero carecía de prueba específica que acreditara todas las dimensiones. |
+| Causa raíz | Estado de navegación distribuido entre selección, foco, historial, proyección, filtros y modo de vista sin un contrato único de transición; el buscador indexaba nodos que no tenían destino navegable y las proyecciones de símbolos calculaban vecinos antes de aplicar el filtro de aristas. |
+| Solución implementada | Se centraliza el filtrado de aristas mediante `filterEdgesByCategory()` y se reutiliza el mismo conjunto para expansión, vecindarios y renderizado. El historial mantiene snapshots del modo de vista, dominio, capa, detalle, visibilidad de funciones, proyección global, foco y filtros; `selectNode()`, `navigateToNodeInLayer()` y `navigateToDomain()` los capturan, y las acciones de retorno los restauran. Desactivar foco sólo limpia `focusNodeId`. El índice de búsqueda se limita a nodos con capa o archivo contenedor resoluble; los símbolos con `filePath` conservan el fallback al archivo. `navigateToNodeInLayer()` limpia filtros de nodos que excluirían el destino. SearchBar cambia a modo estructural antes de navegar a un resultado estructural. |
+| Criterios de aceptación | Los vecindarios sólo incluyen conexiones permitidas por `edgeCategories`; volver por ESC o índice restaura el contexto de proyección y filtros; desactivar foco conserva la selección; resultados sin destino visible no se ofrecen; la selección de búsqueda limpia los filtros de nodo incompatibles; resultados estructurales seleccionados desde dominio/conocimiento abren la vista estructural antes de navegar. |
+| Pruebas | Añadidas regresiones para aristas excluidas, historial de función/archivo y snapshots de proyección/filtros, vuelta desde dominio, foco, nodos sin capa, fallback `filePath`, limpieza de filtros y orden de cambio de modo/navegación. No ejecutadas después de su incorporación. |
+| Evidencia | Commits de implementación y pruebas: `82f15e60fe55b7e323ad2511bcddcc51e8c1ecd6`, `2a2eba5908d01710f48b898d0903bd45b47b002a`, `284d862fdc8d30843102438d5ef887779c493a23`, `a07dd102722231ae9aa36d80832a369c6802b2a4`, `b21bcb7f36ad6e967dc68b3d74844458960f7c68` y `5fd110e87c15eabfc5303ef7999d2bbb00558d2f`. La validación local previa no cubre estos cambios posteriores. |
+| Estado por hallazgo | #26–#31: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Código y regresiones incorporados; pendientes ejecución de Vitest Dashboard, `pnpm lint:md`, CI y QA independiente. |
+| Revisión QA | Pendiente |
