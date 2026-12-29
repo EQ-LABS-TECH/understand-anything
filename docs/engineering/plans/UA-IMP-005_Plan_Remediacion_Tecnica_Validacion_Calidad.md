@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.6.0
+version: 0.7.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
@@ -50,8 +50,10 @@ UA-VAL-005 puede corregirse o ampliarse cuando el cotejo vigente demuestre que e
 | `[PENDIENTE]` | Remediación no iniciada, no implementada o disposición técnica todavía no resuelta. |
 | `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]` | Código o documentación modificados; faltan pruebas de desarrollo, cobertura de criterios o validaciones técnicas pendientes. |
 | `[CORREGIDO]` | Remediación implementada y validada mediante pruebas de desarrollo. No exige CI ni QA para esta marca. |
+| `[NO REPRODUCIBLE]` | El cotejo vigente no reproduce el defecto original; la causa del diagnóstico y la evidencia quedan registradas. No requiere una corrección de producto. |
+| `[NO APLICA]` | El escenario no corresponde al alcance o contrato vigente; la exclusión debe justificarse con evidencia. |
 
-Las disposiciones `No reproducible` y `No aplica` se conservan como conclusiones técnicas con su evidencia; hasta resolver su disposición, el marcador permanece `[PENDIENTE]`.
+Las disposiciones `[NO REPRODUCIBLE]` y `[NO APLICA]` requieren evidencia y trazabilidad explícitas; no equivalen a una remediación `[CORREGIDO]`.
 
 **Secuencia de controles globales:** CI se ejecutará al finalizar todas las remediaciones. QA independiente se realizará al cierre de la etapa de desarrollo. Ninguno de esos dos controles bloquea `[CORREGIDO]` cuando las pruebas de desarrollo correspondientes ya están superadas.
 
@@ -229,121 +231,6 @@ El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquete
 La corrección está incorporada en la rama de trabajo y la suite completa de Core pasó en la ejecución local documentada. La validación CI y la revisión independiente de QA siguen pendientes; por tanto, la remediación no se declara `Validado` ni cerrada.
 
 
-### 6.17. Invocación nativa de pnpm y contabilización de Markdownlint en Windows (#139)
-
-| Campo | Registro |
-| --- | --- |
-| ID de remediación | UA-REM-139 |
-| Hallazgo de origen | #139 — el validador Markdown no distingue entre el script JavaScript de pnpm y el ejecutable nativo `pnpm.exe` en Windows; además, informa como validados archivos cuyo proceso no llegó a iniciarse. |
-| Prioridad original | P2. |
-| Componente | `scripts/lib/node-script-invocation.mjs`, `scripts/lint-markdown.mjs` y `infrastructure/test-harness/lint-markdown-invocation.test.mjs`. |
-| Vigencia | Reproducido en Windows: `npm_execpath` apuntaba a `pnpm.exe`, pero el helper construía `node.exe pnpm.exe ...`; Node devolvía `ERR_UNKNOWN_FILE_EXTENSION`. El resumen global contabilizaba todos los archivos seleccionados como validados aunque los tres procesos fallaran al arrancar. |
-| Causa raíz | El helper trataba cualquier ruta de `npm_execpath` como un script JavaScript. El resumen no distinguía entre selección, ejecución completada y fallo de lanzamiento. |
-| Solución implementada | Invocar rutas terminadas en `.exe` directamente con argumentos separados y `shell: false`; continuar ejecutando scripts `.cjs`/JavaScript mediante `process.execPath`. El resumen por grupo y global separa archivos seleccionados, validados y pendientes; un fallo de lanzamiento o proceso interrumpido no cuenta archivos como validados. |
-| Criterios de aceptación | `pnpm.exe` se ejecuta directamente; `pnpm.cjs` sigue ejecutándose mediante Node; rutas con espacios conservan sus límites de argumento; si un grupo no completa la ejecución, sus archivos aparecen como pendientes y no como validados; un lint completado con incidencias sigue contando como validado y devuelve estado de error. |
-| Pruebas | Pruebas unitarias de construcción de invocación para `pnpm.cjs` y `pnpm.exe`; ejecución local de las pruebas y del validador Markdown pendiente tras sincronizar. |
-| Evidencia | Implementación y pruebas incorporadas en esta rama. La ejecución Windows que motivó el cambio informó `ERR_UNKNOWN_FILE_EXTENSION` para `pnpm.exe`; los tres grupos terminaron con error y el informe anterior mostró cero incidencias y todos los archivos como validados, por lo que esa ejecución no constituye validación Markdown. |
-| Estado por hallazgo | #139: [CORREGIDO]. |
-| Estado | [CORREGIDO] Registro anterior de #139; estado y evidencia vigentes consolidados en §6.50. |
-| Revisión QA | Pendiente |
-
-El contador de archivos validados representa procesos de lint completados, aunque el resultado contenga incidencias. Los archivos de grupos cuyo proceso no pudo arrancar o terminó interrumpido se contabilizan como pendientes. No se declara UA-REM-139 validada hasta completar pruebas locales, CI y revisión independiente.
-
-## 7. Estrategia de pruebas
-
-La selección de pruebas depende del tipo de cambio y del riesgo que introduce.
-
-| Nivel | Propósito | Evidencia |
-| --- | --- | --- |
-| Estático | Tipos, lint, formato, configuración y contratos declarados. | Salida del comando y archivos analizados. |
-| Unitario | Reglas, transformaciones, validaciones y casos límite. | Resultado de la suite y cobertura pertinente. |
-| Integración | Interacción entre paquetes, servicios y componentes. | Resultado reproducible del escenario. |
-| Funcional | Comportamiento observable desde el producto. | Pasos, datos de entrada y resultado observado. |
-| Distribución | Instalación y consumo desde un entorno limpio. | Artefactos, manifiestos y resultado de instalación. |
-| Regresión | Ausencia de alteraciones en capacidades relacionadas. | Suites ejecutadas y resultados. |
-| Compatibilidad | Funcionamiento en runtimes, plataformas o hosts soportados. | Matriz de entornos y resultados por entorno. |
-
-No se considera validación funcional una comprobación exclusivamente estática. Tampoco se considera validación de distribución una compilación ejecutada únicamente dentro del workspace de desarrollo.
-
-## 8. Criterios de cierre
-
-Una remediación solo puede alcanzar el estado `Validado` cuando cumple todas estas condiciones:
-
-1. El hallazgo de origen está identificado y su vigencia fue comprobada.
-2. La causa raíz está documentada.
-3. La solución implementada corresponde a la causa identificada.
-4. Los criterios de aceptación están definidos y satisfechos.
-5. Las pruebas específicas pasan.
-6. Se ejecutaron las pruebas de regresión pertinentes.
-7. La evidencia permite reproducir o verificar los resultados.
-8. QA revisó la solución y la evidencia.
-9. No quedan bloqueos o limitaciones sin declarar.
-
-La evidencia de cierre debe incluir, cuando corresponda:
-
-- Commit que contiene la corrección.
-- Rama y referencia de revisión.
-- Entorno y versiones utilizadas.
-- Comandos exactos ejecutados.
-- Resultado y código de salida.
-- Identificación de suites y casos probados.
-- Enlaces a workflows y artefactos.
-- Fecha de ejecución y resultado de QA.
-
-Un commit, una compilación exitosa o una revisión visual aislada no constituyen por sí solos evidencia suficiente de cierre.
-
-## 9. Control de cambios
-
-- La rama `main` es la fuente de verdad del proyecto.
-- Las remediaciones se desarrollan en ramas de trabajo y se integran mediante el flujo de revisión acordado.
-- Cada cambio debe ser acotado, revisable y trazable a este plan.
-- Se preservan las adaptaciones propias de EQ-LABS-TECH.
-- No se modifican dependencias o configuraciones ajenas al alcance sin justificación.
-- No se altera UA-VAL-005 para reflejar el avance de implementación.
-- Los resultados de validación se registran en este plan o en evidencias específicas enlazadas desde él.
-- Ninguna publicación, despliegue, integración o modificación de `main` se realiza sin la autorización correspondiente.
-
-## 10. Reporte de avance
-
-El avance se informa a partir del registro maestro, no mediante estimaciones subjetivas.
-
-Como mínimo, el reporte debe distinguir:
-
-- Hallazgos pendientes de cotejo.
-- Hallazgos confirmados.
-- Hallazgos corregidos previamente.
-- Remediaciones en análisis o implementación.
-- Remediaciones en validación.
-- Remediaciones validadas.
-- Casos no reproducibles o no aplicables.
-- Casos bloqueados.
-- Riesgos y dependencias que afectan la secuencia.
-
-Los porcentajes de avance deben indicar el denominador utilizado. No se deben contar como validados los hallazgos meramente corregidos.
-
-## 11. Relación con UA-VAL-005
-
-UA-VAL-005 y UA-IMP-005 tienen responsabilidades diferentes:
-
-| Documento | Responsabilidad |
-| --- | --- |
-| UA-VAL-005 | Diagnóstico, hallazgos, riesgos y brechas identificadas durante la auditoría. |
-| UA-IMP-005 | Planificación, ejecución, trazabilidad y seguimiento de las remediaciones. |
-| Evidencias específicas | Resultados reproducibles de pruebas y validaciones realizadas. |
-
-La resolución de un hallazgo no elimina su registro histórico en UA-VAL-005. Ambos documentos mantienen sincronizado el mismo universo de hallazgos y el estado vigente de cada uno.
-
-Reglas obligatorias de sincronización:
-
-1. Todo hallazgo de UA-VAL-005 que se seleccione para un bloque debe figurar en UA-IMP-005 con su ID exacto, bloque, vigencia, causa raíz, solución, criterios, pruebas, evidencia y estado.
-2. Todo cambio de estado registrado en UA-IMP-005 debe reflejarse en la etiqueta de seguimiento del hallazgo correspondiente en UA-VAL-005, sin borrar ni sustituir su diagnóstico histórico.
-3. Toda corrección o ampliación del diagnóstico en UA-VAL-005 debe actualizar el registro relacionado en UA-IMP-005, incluidos alcance, dependencias y criterios afectados.
-4. Si un hallazgo aparece en más de un bloque, UA-IMP-005 debe identificar cuál es el registro vigente y cómo se relacionan los seguimientos anteriores; no puede mantener estados contradictorios.
-5. Un bloque no se considera reconciliado hasta comprobar correspondencia de IDs, estados y evidencia en ambos documentos.
-6. Las pruebas de desarrollo, CI y QA independiente se registran por separado. `[CORREGIDO]` requiere pruebas de desarrollo superadas; CI se ejecuta al cierre de las remediaciones y QA al cierre de la etapa de desarrollo.
-
-La auditoría puede reabrirse o ampliarse cuando el cotejo y la evidencia lo justifiquen; la actualización coordinada de ambos documentos forma parte de la remediación.
-
 ### 6.3. Integridad de lockfiles de ambos workspaces (#410)
 
 | Campo | Registro |
@@ -358,8 +245,8 @@ La auditoría puede reabrirse o ampliarse cuando el cotejo y la evidencia lo jus
 | Criterios de aceptación | El documento de proyecto de cada lockfile contiene todos los importers declarados por su workspace; la inspección distingue el documento de arranque del documento de proyecto; no se introducen cambios innecesarios en lockfiles válidos. La revisión QA debe cotejar las dependencias directas de los manifiestos y confirmar la evidencia de instalación congelada. |
 | Pruebas | Inspección del último documento YAML de ambos lockfiles; cotejo de los siete importers del plugin y los dos de la raíz con los manifiestos y patrones de workspace; comparación de dependencias directas y sus specifiers; `pnpm list -r --depth -1 --json` en ambos workspaces; `pnpm install --frozen-lockfile --ignore-scripts` en raíz y plugin; hashes SHA-256 antes/después para confirmar que las instalaciones no modificaron los lockfiles. |
 | Evidencia | En el commit `04ce032a7240c1a618c17663b7dcba44e2640f58`, el segundo documento del lockfile raíz contiene los importers `.` y `homepage`; el del plugin contiene `.`, `packages/core`, `packages/dashboard`, `packages/mcp`, `packages/tree-sitter-dart-wasm`, `packages/tree-sitter-swift-wasm` y `packages/viewer`. Los dos importers WASM están presentes con mapas vacíos (`{}`), porque sus manifiestos no declaran dependencias; el inventario previo que mostró solo cinco importers del plugin omitió esas entradas vacías por su patrón de extracción, no por ausencia en el lockfile. El cotejo remoto de los cinco importers con dependencias confirmó que los nombres y specifiers directos coinciden con los manifiestos raíz del plugin, Core, Dashboard, MCP y Viewer; los importers raíz y `homepage` también coinciden con sus manifiestos. En local, Node `v26.15.1` y pnpm `12.30.1`: `pnpm list -r --depth -1 --json` reconoció dos proyectos en la raíz y siete en el plugin. Ambas instalaciones `pnpm install --frozen-lockfile --ignore-scripts` terminaron correctamente (`Lockfile is up to date`; códigos de salida 0). Los hashes SHA-256 de ambos lockfiles permanecieron idénticos antes y después. La salida del plugin mostró el aviso de aprobación pendiente para `@understand-anything/skill (local)`; no se ejecutó `pnpm approve`. Árbol Git sin cambios rastreados y con los tres archivos no rastreados preexistentes preservados. |
-| Estado por hallazgo | #410: [PENDIENTE]. |
-| Estado | [PENDIENTE] No reproducible; diagnóstico original explicado por lectura exclusiva del documento de arranque. Revisión QA pendiente. |
+| Estado por hallazgo | #410: [NO REPRODUCIBLE]. |
+| Estado | [NO REPRODUCIBLE] El diagnóstico original leyó solo el documento de arranque; el segundo documento contiene los importers y ambas instalaciones congeladas pasaron sin modificar los lockfiles. Revisión QA pendiente. |
 | Revisión QA | Pendiente |
 
 No se modifican los lockfiles ni UA-VAL-005. La evidencia local y el cotejo remoto no reproducen la brecha descrita en el hallazgo: los importers y las dependencias directas están registrados y las instalaciones congeladas pasan sin alterar los archivos. La revisión QA independiente sigue pendiente antes del cierre formal de UA-REM-410.
@@ -475,10 +362,10 @@ El parser conserva el contenido original de los artículos para contexto; la má
 | Causa raíz | La fusión no aislaba fallos de lectura por lote y la comprobación de vigencia no verificaba de forma suficiente la legibilidad/validez del artefacto persistido. |
 | Solución implementada | La fusión tolera y diagnostica lotes inválidos sin abortar el resto; la comprobación de grafo persistido rechaza artefactos ausentes, ilegibles o no utilizables. |
 | Criterios de aceptación | Un lote inválido no impide procesar lotes válidos; el flujo no declara `UP_TO_DATE` si el grafo persistido no es un archivo regular, legible y válido. |
-| Pruebas | La suite Python focalizada de mergers/parser ejecutó 139 pruebas: 139 aprobadas, 0 fallidas y 8 omitidas por limitaciones del sistema de archivos Windows; no corresponde a la suite Figma JavaScript. La suite completa del plugin (705 aprobadas, 13 omitidas) se ejecutó antes de las dos regresiones añadidas en el commit `f23c7092c1167a0b7504a1aab379835617ee41ff`. Ese commit incorpora cobertura de directorio en lugar de JSON regular para lotes y grafo persistido; las nuevas pruebas Figma quedan pendientes de ejecución focalizada. |
-| Evidencia | Implementación en la rama. Regresiones nuevas en `f23c7092c1167a0b7504a1aab379835617ee41ff`; validación previa de suites generales no se atribuye a esas nuevas regresiones. |
-| Estado por hallazgo | #112: [IMPLEMENTADO - VALIDACIÓN FOCALIZADA PENDIENTE]; #113: [IMPLEMENTADO - VALIDACIÓN FOCALIZADA PENDIENTE]. |
-| Estado | [IMPLEMENTADO - VALIDACIÓN FOCALIZADA PENDIENTE] Las regresiones nuevas aún no se han ejecutado. CI y QA independiente permanecen pendientes. |
+| Pruebas | La ejecución integral de A.127 terminó con código 0: suite del plugin, 32 archivos aprobados y 2 omitidos; 707 pruebas aprobadas, 13 omitidas y 0 fallidas. Incluye `tests/skill/understand/test_figma_pipeline.test.mjs`, con cobertura para directorios no regulares en lotes y grafo persistido. |
+| Evidencia | Implementación y regresiones en el commit `f23c7092c1167a0b7504a1aab379835617ee41ff`. La suite integral del plugin posterior aprobó 707 pruebas y omitió 13 (A.127); los skips no son fallos. |
+| Estado por hallazgo | #112: [CORREGIDO]; #113: [CORREGIDO]. |
+| Estado | [CORREGIDO] Las regresiones de lotes y grafo persistido quedaron incluidas en la suite integral aprobada. CI y QA independiente siguen pendientes. |
 | Revisión QA | Pendiente |
 
 La evidencia de la suite Python de 139 pruebas valida los mergers de grafos y el parser de conocimiento, no el pipeline Figma. Se conserva esa distinción para no atribuir cobertura cruzada.
@@ -492,7 +379,7 @@ La evidencia de la suite Python de 139 pruebas valida los mergers de grafos y el
 | Componente | `skills/understand-knowledge/parse-knowledge-base.py`, `merge-knowledge-graph.py`, `SKILL.md`; `skills/understand-domain/extract-domain-context.py`; pruebas Python de conocimiento y dominio. |
 | Vigencia | Confirmada en el tip remoto anterior al bloque: el merge llamaba `.get()` sobre cualquier raíz y asumía arrays/objetos en sus elementos; el parser conservaba lotes de ejecuciones previas; el extractor asumía que raíz y campos de `package.json` eran diccionarios. |
 | Causa raíz | Falta de validación estructural de datos JSON después del parseo sintáctico; ausencia de ciclo de vida por ejecución para los lotes intermedios; acceso directo a métodos de diccionario sin comprobar tipos. |
-| Solución implementada | Validar raíz y colecciones de cada batch; filtrar entradas inválidas y conservar las entradas válidas restantes; aislar errores por archivo. Eliminar `analysis-batch-*.json` anteriores después de escribir correctamente el nuevo manifiesto; documentar esa limpieza; tratar raíces `package.json` no objeto como metadato textual y considerar vacíos los campos scripts/dependencies que no sean objetos. La ampliación del filtrado individual del merger de conocimiento se consolida con #95 en §6.60. |
+| Solución implementada | Validar raíz y colecciones de cada batch; filtrar entradas inválidas y conservar las entradas válidas restantes; aislar errores por archivo. Eliminar `analysis-batch-*.json` anteriores después de escribir correctamente el nuevo manifiesto; documentar esa limpieza; tratar raíces `package.json` no objeto como metadato textual y considerar vacíos los campos scripts/dependencies que no sean objetos. La ampliación del filtrado individual del merger de conocimiento se consolida con #95 en §6.56. |
 | Criterios de aceptación | Raíz `null`/lista/string, colecciones no-array y elementos no objeto no abortan el merge ni bloquean otros lotes; los lotes anteriores no llegan a la siguiente ejecución; `scan-manifest.json` y archivos no relacionados se conservan; `package.json` con raíz/campos incorrectos no impide producir el resto del contexto. |
 | Pruebas | Ejecutadas dentro de las suites Python: validación de raíz, colecciones y elementos de batches; limpieza selectiva de batches antiguos; y `package.json` con raíz/campos inválidos. Conocimiento: 22 ejecutadas, 4 omitidas; dominio: 8 ejecutadas, 2 omitidas; 0 fallidas. |
 | Evidencia | Cambios remotos: `8768ff9be48984210d00128931aa25ee3a9cc333`, `41d696367e5285f7d7c1e087e2d12a345fd997c6`, `7edad7c0eb25721ff527537781bb2b6ec1cd36f2`, `e594910991b744cb36954bd1ef6c011f031cf1c5`, `8f3330f360bb2fcd11611067da162484d4d0efd0` y `6cf7a4299fdd788c063cdf853d3e6b41f4671703`. Validación local: suites Python de conocimiento y dominio con 22 y 8 pruebas, respectivamente; 6 omitidas por limitación de symlinks en Windows y 0 fallidas. |
@@ -500,7 +387,7 @@ La evidencia de la suite Python de 139 pruebas valida los mergers de grafos y el
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; pruebas locales de batches y metadatos superadas, con omisiones de symlink documentadas; QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
-La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo manifiesto; elimina solo archivos directos que coinciden con `analysis-batch-*.json`. Los metadatos de `package.json` conservan texto original cuando la raíz no es un objeto, sin detener la extracción del resto de archivos. La validación adicional de entradas individuales del merger de conocimiento se registra en §6.60 para evitar duplicar el seguimiento. No se declara UA-REM-127 validada hasta completar pruebas locales, CI y revisión independiente.
+La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo manifiesto; elimina solo archivos directos que coinciden con `analysis-batch-*.json`. Los metadatos de `package.json` conservan texto original cuando la raíz no es un objeto, sin detener la extracción del resto de archivos. La validación adicional de entradas individuales del merger de conocimiento se registra en §6.56 para evitar duplicar el seguimiento. No se declara UA-REM-127 validada hasta completar pruebas locales, CI y revisión independiente.
 ### 6.11. Semántica Gitignore y reglas anidadas en la extracción de dominio (#129 y #133)
 
 | Campo | Registro |
@@ -516,7 +403,7 @@ La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo
 | Pruebas | Ejecutadas: negación, límites de componentes, anclaje, exclusión de directorios, reglas `.gitignore` anidadas y normalización POSIX. `test_extract_domain_context.py`: 8 ejecutadas, 2 omitidas, 0 fallidas. |
 | Evidencia | Cambios remotos: `7fc9994e091263232dfed8fc6eb34f6d455a9e55`, `73423d9537f3d32896e68fca7287237f7296a79f`, `06b4d8608ca21a1845b1a5bc5df92089e4a7bbeb` y `023a97c23519a1f54f6b055b1a9e2c6d17f4a7a9`. Validación local: 8 pruebas ejecutadas, 2 omitidas y 0 fallidas. La comparación con el comportamiento completo de `git check-ignore` queda para QA independiente. |
 | Estado por hallazgo | #129: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #133: [CORREGIDO]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #129 conserva la comparación pendiente con Git real; el estado y la evidencia vigentes de #133 se consolidan en §6.39. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #129 conserva la comparación pendiente con Git real; el estado y la evidencia vigentes de #133 se consolidan en §6.36. |
 | Revisión QA | Pendiente |
 
 El motor implementa los patrones y reglas utilizados por los escenarios cubiertos; no sustituye íntegramente el comando `git check-ignore` para todas las extensiones históricas de Git. La revisión QA deberá contrastar los casos con Git real y ampliar cualquier diferencia relevante antes del cierre. No se declara UA-REM-129 validada hasta completar pruebas locales, CI y revisión independiente.
@@ -579,50 +466,12 @@ El ID compacto de una declaración sin colisiones se mantiene sin cambios; solo 
 
 La resolución por nombre simple no adivina entre clases homónimas; cuando no hay un único propietario, la arista permanece conectada al archivo. No se declara UA-REM-136 validada hasta completar las pruebas locales, CI y revisión independiente.
 
-### 6.15. Ejecución segura de comandos del staging de release en Windows (#138)
-
-| Campo | Registro |
-| --- | --- |
-| ID de remediación | UA-REM-138 |
-| Hallazgo de origen | #138 — el wrapper de release permite inyección de comandos en Windows mediante argumentos entrecomillados. |
-| Prioridad original | P2. |
-| Componente | `scripts/release/run-command.mjs`, `run-command.test.mjs`, `stage-packages.mjs` y nuevo `semver.mjs` con pruebas. |
-| Vigencia | Confirmada en el tip remoto previo al bloque: el wrapper concatenaba argumentos en una cadena para `cmd.exe`, activaba `shell: true` y escapaba comillas con barras inversas; el staging interpolaba `manifest.version` en el argumento de `npm view` sin validación SemVer estricta. |
-| Causa raíz | La ejecución de shims Windows dependía de quoting manual de `cmd.exe`, que no neutraliza de forma fiable comillas ni metacaracteres; los metadatos de versión se incorporaban al comando sin validar su gramática. |
-| Solución implementada | Eliminar el shell: ejecutar los CLIs JavaScript de pnpm y npm mediante `process.execPath` y pasar cada argumento como elemento independiente; resolver el CLI de pnpm desde `npm_execpath` y el CLI de npm junto a Node.js; rechazar si no se puede resolver el ejecutable. Añadir validación SemVer estricta antes de usar la versión del manifiesto en el staging. |
-| Criterios de aceptación | Ningún comando usa `shell: true`; comillas, ampersand, pipe, redirecciones, expansión de variables y espacios llegan como argumentos literales; rutas de CLI no resolubles fallan de forma explícita; versiones inválidas se rechazan antes de invocar `npm view` o empaquetar. |
-| Pruebas | Pruebas de invocación Windows sin shell para pnpm/npm, argumentos adversariales, resolución ausente de CLI y versiones SemVer válidas/inválidas. Pendiente ejecución local. |
-| Evidencia | Implementación y pruebas incorporadas en commits remotos de la rama; ejecución local pendiente. |
-| Estado por hallazgo | #138: [CORREGIDO]. |
-| Estado | [CORREGIDO] Registro anterior de #138; estado y evidencia vigentes consolidados en §6.50. |
-| Revisión QA | Pendiente |
-
-### 6.16. Ejecución de pnpm.cjs mediante Node en el validador Markdown de Windows (#139)
-
-| Campo | Registro |
-| --- | --- |
-| ID de remediación | UA-REM-139 |
-| Hallazgo de origen | #139 — el validador Markdown intenta ejecutar directamente el archivo `pnpm.cjs` en Windows. |
-| Prioridad original | P2. |
-| Componente | `scripts/lint-markdown.mjs`, nuevo `scripts/lib/node-script-invocation.mjs`, prueba `infrastructure/test-harness/lint-markdown-invocation.test.mjs` y workflow CI existente. |
-| Vigencia | Confirmada en el tip remoto previo al bloque: `npm_execpath` se pasaba directamente a `spawnSync` como ejecutable, aunque en Windows apunta a un script JavaScript que no puede iniciarse directamente con shell desactivado. |
-| Causa raíz | El validador confundía la ruta al script CLI de pnpm con la ruta de un ejecutable nativo de Windows. |
-| Solución implementada | Invocar `process.execPath` con `npm_execpath` como primer argumento y el resto de argumentos separados; encapsular la construcción de la invocación en un helper probado; mantener `shell: false` y la propagación del código de salida. |
-| Criterios de aceptación | En Windows, Node inicia `pnpm.cjs` directamente; rutas con espacios se mantienen como un solo argumento; los argumentos del comando no se interpretan por un shell; el estado de salida de markdownlint sigue determinando el resultado del validador. |
-| Pruebas | Prueba unitaria de construcción de invocación con ruta Windows que contiene espacios y argumentos separados. La ejecución local de `pnpm lint:md` ya está aprobada (118/118 archivos); queda pendiente únicamente comprobar ese paso dentro de CI en Windows. |
-| Evidencia | Implementación y prueba incorporadas en commits remotos de la rama; ejecución local pendiente. |
-| Estado por hallazgo | #139: [CORREGIDO]. |
-| Estado | [CORREGIDO] Registro anterior de #139; estado y evidencia vigentes consolidados en §6.50. |
-| Revisión QA | Pendiente |
-
-
-
-### 6.18. Contención de rutas y rechazo de symlinks en persistencia y vista previa
+### 6.15. Contención de rutas y rechazo de symlinks en persistencia y vista previa (#4 y #9)
 
 | Campo | Registro |
 | --- | --- |
 | ID de remediación | UA-REM-473 |
-| Hallazgos de origen | Sanitización incompleta de rutas externas por comparación textual de prefijos; endpoints de vista previa de Dashboard y Viewer siguen enlaces simbólicos después de validar únicamente la ruta léxica. |
+| Hallazgos de origen | #4 — sanitización incompleta de rutas externas por comparación textual de prefijos; #9 — endpoints de vista previa de Dashboard y Viewer siguen enlaces simbólicos fuera del proyecto. |
 | Prioridad original | P2 según la clasificación de los apartados de diagnóstico detallado. |
 | Componente | Core packages/core/src/persistence/index.ts; Dashboard packages/dashboard/vite.config.ts; Viewer packages/viewer/bin/viewer.mjs; pruebas de persistencia, middleware y servidor Viewer. |
 | Vigencia | Confirmada en la rama de trabajo: sanitiseFilePaths() y los serializadores del Dashboard/Viewer utilizaban startsWith(projectRoot); readSourceFile() en ambos servidores usaba statSync() y readFileSync() sobre rutas léxicas, siguiendo symlinks que podían sustituir archivos o directorios después de generar el grafo. |
@@ -631,7 +480,6 @@ La resolución por nombre simple no adivina entre clases homónimas; cuando no h
 | Criterios de aceptación | Una ruta externa con prefijo coincidente no se clasifica como interna ni filtra directorios hermanos; rutas Windows absolutas no se publican completas desde hosts POSIX; la vista previa rechaza symlinks en el archivo y en directorios padres, incluso si la ruta figura en el grafo; archivos regulares internos siguen sirviéndose. |
 | Pruebas | Añadidas pruebas Core para directorios hermanos y rutas Windows absolutas; pruebas Dashboard para sanitización del grafo y symlinks de archivo/directorio; pruebas end-to-end Viewer para los mismos escenarios. Ejecución local completada: TreeSitterPlugin 27/27; Core 52 archivos, 1.131 aprobados y 1 omitido; Dashboard 36 archivos, 312 aprobados y 2 omitidos; Viewer 13 aprobados y 2 omitidos; MCP 18/18; cero fallos. Las cuatro omisiones de Dashboard/Viewer corresponden a pruebas de symlinks no ejecutables en Windows. |
 | Evidencia | Commits remotos: 1f879297715e2ff7b86208fa5450de86632bc57a (sanitización Core), de5fafdb9ba0b536de9693f030069678defae237 (prueba Core), df193819ab5ee657862f081a63887c32411015be (Dashboard), 42dde5d317180a5f652bc65cacda714e3ad46d4c (pruebas Dashboard), 6cf13442ea51cb210ddc8feede3490cba375ea6d (Viewer), 8b7e68b96f1c1dc6c64ca024f26f155b5ad4efba, 63686969350de0ab8626c3a0c700c8c224ba808a y 80b353679fc7446157433bd0413ebcf18a39f9ce (pruebas Viewer); `4b98da136ed62a1cd099e209744c9a23f501035b` y `1b8da6a68a6ffd02e53b07299b412008655d61d6` (compatibilidad multiplataforma y límite de lectura Dashboard); `5ea2435acd07d023e7d3c5e9cf40e03259bf49f6` y `c86b6d0e4ca3173c5fe5e8b020a8aac2a1159cb7` (compatibilidad multiplataforma y límite de lectura Viewer); `38465cb5541583d46a531695797606585c508897` (tipo de symlink portable en prueba Dashboard). |
-| Hallazgos de origen | #4 — sanitización incompleta de rutas externas por comparación textual de prefijos; #9 — endpoints de vista previa de Dashboard y Viewer siguen enlaces simbólicos fuera del proyecto. |
 | Estado por hallazgo | #4: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #9: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pruebas de symlinks omitidas en Windows (WinError 1314); falta ejecutarlas en un entorno que permita crear enlaces simbólicos. |
 | Revisión QA | Pendiente |
@@ -639,7 +487,7 @@ La resolución por nombre simple no adivina entre clases homónimas; cuando no h
 La validación por realpath, lstatSync() y descriptor reduce la exposición a sustituciones mediante symlinks. Node.js no ofrece una operación portable equivalente a openat() con descriptores de directorio para eliminar todas las carreras entre la inspección de componentes y la apertura; QA debe revisar esta limitación y el comportamiento de O_NOFOLLOW por plataforma. No se declara UA-REM-473 validada hasta completar las pruebas locales, CI y revisión independiente.
 
 
-### 6.19. Validación estructural de los artefactos de la demo estática (#101 y #438)
+### 6.16. Validación estructural de los artefactos de la demo estática (#101 y #438)
 
 | Campo | Registro |
 | --- | --- |
@@ -660,7 +508,7 @@ La validación por realpath, lstatSync() y descriptor reduce la exposición a su
 La validación estática del esquema no ejecuta el Dashboard ni sustituye la prueba de integración del workflow de publicación. No se declara UA-REM-101-438 validada hasta completar la ejecución local y la revisión independiente; CI queda pendiente según el cierre global autorizado.
 
 
-### 6.20. Coherencia del ejemplo de Node en la plantilla de incidencias (#488)
+### 6.17. Coherencia del ejemplo de Node en la plantilla de incidencias (#488)
 
 | Campo | Registro |
 | --- | --- |
@@ -680,7 +528,7 @@ La validación estática del esquema no ejecuta el Dashboard ni sustituye la pru
 Esta corrección afecta únicamente el texto de ejemplo de la plantilla. No modifica compatibilidad, engines ni configuración de Node del proyecto.
 
 
-### 6.21. Coherencia de runtime, requisitos de instalación e índice de validación (#8, #408 y #473)
+### 6.18. Coherencia de runtime, requisitos de instalación e índice de validación (#8, #408 y #473)
 
 | Campo | Registro |
 | --- | --- |
@@ -701,7 +549,7 @@ Esta corrección afecta únicamente el texto de ejemplo de la plantilla. No modi
 La corrección documental no cambia los manifiestos, el runtime ni el script de staging. La comprobación local debe confirmar que las referencias relativas del índice resuelven a archivos existentes. No se declara la remediación validada hasta completar las verificaciones locales y la revisión independiente de QA.
 
 
-### 6.22. Identidad no ambigua de aristas y deduplicación de nodos raíz (#415, #416 y #417)
+### 6.19. Identidad no ambigua de aristas y deduplicación de nodos raíz (#415, #416 y #417)
 
 | Campo | Registro |
 | --- | --- |
@@ -722,7 +570,7 @@ La corrección documental no cambia los manifiestos, el runtime ni el script de 
 La política first-write-wins evita que una segunda incorporación de la misma ruta reemplace o mezcle silenciosamente la raíz ya registrada. No se declara UA-REM-415-416-417 validada hasta ejecutar las suites locales y completar QA independiente; CI queda pendiente según el cierre global autorizado.
 
 
-### 6.23. Detección de frameworks, contexto multicapa y semántica de rutas y patrones (#418, #420, #421 y #422)
+### 6.20. Detección de frameworks, contexto multicapa y semántica de rutas y patrones (#418, #420, #421 y #422)
 
 | Campo | Registro |
 | --- | --- |
@@ -743,7 +591,7 @@ La política first-write-wins evita que una segunda incorporación de la misma r
 El caso #422 requiere un sistema de archivos sensible a mayúsculas para crear simultáneamente los dos archivos de prueba; en sistemas case-insensitive la prueba se omite de forma explícita. La validación integral local comunicada cubre las regresiones TypeScript, pero el script `validate.mjs` no ejecuta los módulos Python. El workflow CI incorpora la suite de dominio (#421) y la suite de conocimiento (#422), por lo que la validación de ambos hallazgos queda pendiente de esa ejecución. #419 mantiene seguimiento independiente en UA-REM-419.
 
 
-### 6.24. Propagación de fallos Tree-sitter a extracción y fingerprints (#419)
+### 6.21. Propagación de fallos Tree-sitter a extracción y fingerprints (#419)
 
 | Campo | Registro |
 | --- | --- |
@@ -763,7 +611,7 @@ El caso #422 requiere un sistema de archivos sensible a mayúsculas para crear s
 La API estricta conserva la distinción `unsupported`/`failed`; las APIs de `TreeSitterPlugin` propagan la indisponibilidad o el error mediante excepción y `PluginRegistry` lo representa como `null`, sin convertirlo en un resultado estructural válido. La validación local integral comunicada el 2026-12-28 aprobó las suites de desarrollo. CI y QA independiente permanecen pendientes de sus ciclos globales.
 
 
-### 6.25. Liberación garantizada de recursos WASM en pruebas Dart y Swift (#463 y #464)
+### 6.22. Liberación garantizada de recursos WASM en pruebas Dart y Swift (#463 y #464)
 
 | Campo | Registro |
 | --- | --- |
@@ -782,7 +630,7 @@ La API estricta conserva la distinción `unsupported`/`failed`; las APIs de `Tre
 
 La corrección afecta al teardown de las suites de prueba, no cambia el comportamiento de los extractores en producción. Las suites Dart/Swift y la suite completa Core, junto con el build TypeScript, pasaron localmente. La remediación queda técnicamente validada; el cierre definitivo requiere QA independiente y CI global.
 
-### 6.26. Contrato de runtime y validación de módulos WASM Dart/Swift (#465, #466, #467, #469 y #470)
+### 6.23. Contrato de runtime y validación de módulos WASM Dart/Swift (#465, #466, #467, #469 y #470)
 
 | Campo | Registro |
 | --- | --- |
@@ -802,7 +650,7 @@ La corrección afecta al teardown de las suites de prueba, no cambia el comporta
 La compilación con `WebAssembly.compile()` acredita la validación del módulo por el motor WebAssembly de Node, mientras que `Language.load()` y los tests de extracción comprueban su compatibilidad con el runtime Tree-sitter. Estas verificaciones no resuelven la procedencia del artefacto Swift ni la discrepancia legal del paquete Dart. No se declara cerrado el conjunto mientras permanezcan esas limitaciones.
 
 
-### 6.27. Contratos de navegación, identidad incremental y precedencia de clasificación (#479, #480, #481 y #483)
+### 6.24. Contratos de navegación, identidad incremental y precedencia de clasificación (#479, #480, #481 y #483)
 
 | Campo | Registro |
 | --- | --- |
@@ -819,28 +667,28 @@ La compilación con `WebAssembly.compile()` acredita la validación del módulo 
 | Estado | [CORREGIDO] **Validación técnica local completada**: build correcto, 159/159 pruebas focalizadas aprobadas, 44/44 escenarios y 10/10 invariantes del contrato comprobados, `git diff --check` sin errores. CI global y revisión independiente de QA pendientes; no se declara cerrada la remediación. |
 | Revisión QA | Pendiente |
 
-El hallazgo #482 no se incorpora a este bloque: el informe le atribuye tanto el defecto de reparación ELK de hijos huérfanos anidados como el defecto de prefijos del detector de capas. Se mantiene separado hasta reconciliar esa colisión de trazabilidad; no se modifica UA-VAL-005.
+#482 corresponde a la reparación ELK de hijos huérfanos anidados y se sigue en §6.25. El detector de capas LLM tiene el identificador #483 y permanece en este bloque; la numeración quedó reconciliada en UA-VAL-005.
 
 
-### 6.28. Reparación recursiva de referencias parentId en jerarquías ELK (observación A.69)
+### 6.25. Reparación recursiva de referencias parentId en jerarquías ELK (#482; observación A.69)
 
 | Campo | Registro |
 | --- | --- |
 | ID de remediación | UA-REM-ELK-NESTED-PARENT |
-| Hallazgo de origen | Observación de A.69 sobre referencias `parentId` huérfanas en niveles anidados. No se asigna #482: ese identificador corresponde en el catálogo principal al defecto de prefijos vacíos del detector de capas LLM. |
-| Prioridad | P2 provisional; confirmar al reconciliar el catálogo de hallazgos. |
+| Hallazgo de origen | #482 — la reparación ELK no elimina hijos huérfanos anidados y no descarta descendientes que dependen de un padre inválido. |
+| Prioridad | P2 |
 | Componente | `packages/dashboard/src/utils/elk-layout.ts` y `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`. |
 | Causa raíz | La validación de referencias se limitaba a comprobar valores truthy y no rechazaba una referencia explícita vacía; además, la reparación debía propagarse a descendientes dependientes. |
 | Solución implementada | Validar referencias `parentId` en todos los niveles, rechazar referencias explícitas vacías y eliminar descendientes cuya referencia dependa de un nodo descartado. Los extremos de aristas se validan contra los nodos retenidos. |
 | Criterios de aceptación | Se eliminan huérfanos anidados, descendientes dependientes y aristas hacia nodos descartados; se conservan hijos válidos; una referencia explícita vacía se considera inválida. |
-| Pruebas | El commit `e62f59d111782b6276b0d1697765ad1e3968d22b` incorpora la regresión para `parentId: ""` y descendiente dependiente, además de la reparación. La suite completa Dashboard comunicada previamente (48 archivos, 390 aprobadas, 2 omitidas) precede a esta regresión y no se atribuye a ella. La nueva prueba focalizada queda pendiente de ejecución. |
-| Evidencia | Implementación y regresiones en `e62f59d111782b6276b0d1697765ad1e3968d22b`; evidencia previa de suite general conservada con su alcance temporal. |
-| Estado por hallazgo | Observación A.69: [IMPLEMENTADO - VALIDACIÓN FOCALIZADA PENDIENTE]. #482 permanece reservado al detector de capas LLM. |
-| Estado | [IMPLEMENTADO - VALIDACIÓN FOCALIZADA PENDIENTE] La regresión añadida no se ha ejecutado todavía. CI y QA independiente pendientes. |
+| Pruebas | La suite completa Dashboard de A.127 aprobó 391 pruebas y omitió 2, sin fallos. Incluye la regresión añadida en `e62f59d111782b6276b0d1697765ad1e3968d22b` para `parentId: ""` y el descendiente dependiente. |
+| Evidencia | Implementación y regresión en `e62f59d111782b6276b0d1697765ad1e3968d22b`; ejecución integral posterior de Dashboard 391 aprobadas/2 omitidas en A.127. |
+| Estado por hallazgo | #482: [CORREGIDO]. |
+| Estado | [CORREGIDO] La regresión ELK quedó incluida en la suite completa Dashboard aprobada. CI y QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
 La numeración #482 no se reutiliza para este defecto ELK: el catálogo principal la asigna al detector de capas LLM. La asignación de un ID independiente requiere reconciliar el inventario de hallazgos; mientras tanto, se mantiene trazabilidad a la observación A.69 sin duplicar el identificador.
-### 6.29. Referencia de tipos de diseño en las Skills de consulta (#476)
+### 6.26. Referencia de tipos de diseño en las Skills de consulta (#476)
 
 | Campo | Registro |
 | --- | --- |
@@ -860,7 +708,7 @@ La numeración #482 no se reutiliza para este defecto ELK: el catálogo principa
 La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core y el contrato UA-CON-005. La presencia de `kind` no sustituye la inspección de los tipos concretos del grafo.
 
 
-### 6.30. Reconciliación de planes de ingeniería y registros operativos (#474 y #475)
+### 6.27. Reconciliación de planes de ingeniería y registros operativos (#474 y #475)
 
 | Campo | Registro |
 | --- | --- |
@@ -880,7 +728,7 @@ La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core
 La actualización de UA-IMP-001 no declara conformes sus criterios de aceptación ni sustituye la ejecución de la matriz de pruebas. UA-IMP-003 conserva su contenido histórico y su destino TP-MONOREPO explícito, pero deja de figurar como especificación de ingeniería portable.
 
 
-### 6.31. Protección de evidencia pública y estructura de la matriz de compatibilidad (#477 y #486)
+### 6.28. Protección de evidencia pública y estructura de la matriz de compatibilidad (#477 y #486)
 
 | Campo | Registro |
 | --- | --- |
@@ -900,7 +748,7 @@ La actualización de UA-IMP-001 no declara conformes sus criterios de aceptació
 Los límites de uso permanecen documentados como bloqueos externos, sin atribuirlos a incompatibilidades del plugin. La corrección de la matriz no altera los resultados técnicos de ninguna plataforma.
 
 
-### 6.32. URL canónica del esquema de benchmark (#478)
+### 6.29. URL canónica del esquema de benchmark (#478)
 
 | Campo | Registro |
 | --- | --- |
@@ -920,7 +768,7 @@ Los límites de uso permanecen documentados como bloqueos externos, sin atribuir
 La muestra histórica conserva el contrato 1.0.0 y los informes nuevos continúan utilizando 1.1.0. El cambio corrige la procedencia de las referencias sin alterar la estructura ni la semántica de los esquemas.
 
 
-### 6.33. Aislamiento de directorios de datos UA frente a enlaces simbólicos (#176)
+### 6.30. Aislamiento de directorios de datos UA frente a enlaces simbólicos (#176)
 
 | Campo | Registro |
 | --- | --- |
@@ -940,7 +788,7 @@ La muestra histórica conserva el contrato 1.0.0 y los informes nuevos continúa
 Las pruebas omitidas se contabilizan como omitidas, no como aprobadas. La ejecución Windows no valida los escenarios protegidos por `process.platform !== 'win32'`; el resultado Python tampoco permite atribuir las ocho omisiones a una causa concreta sin el desglose individual. La validación reduce la lectura/escritura accidental fuera del proyecto, pero no elimina todas las carreras TOCTOU posibles en plataformas sin primitivas portables equivalentes a `openat()`; esa limitación debe considerarse durante QA.
 
 
-### 6.34. Identidad compuesta, unicidad de nodos y tokens Figma (#12, #13 y #14)
+### 6.31. Identidad compuesta, unicidad de nodos y tokens Figma (#12, #13 y #14)
 
 | Campo | Registro |
 | --- | --- |
@@ -951,8 +799,8 @@ Las pruebas omitidas se contabilizan como omitidas, no como aprobadas. La ejecuc
 | Causa raíz | Las identidades se construían concatenando campos con `|`, los mapas sobrescribían entradas paralelas y los IDs de token dependían únicamente de un slug normalizado. El esquema no imponía unicidad ni contenido no vacío en los identificadores. |
 | Solución implementada | Las claves compuestas usan serialización de tuplas JSON. Los comparadores agrupan valores por identidad y conservan aristas paralelas con metadatos distintos. El Dashboard usa `graphEdgeIdentityKey()` para deduplicar y generar IDs de aristas sin colisiones por delimitadores, conservando metadatos distintos. El comparador de informes incluye el contenido normalizado de la arista. El esquema rechaza IDs vacíos/blancos, detecta duplicados en validación estricta y `validateGraph` conserva el primer nodo y descarta duplicados. Los IDs de token incluyen la clave publicada codificada y un fallback para slugs vacíos. |
 | Criterios de aceptación | No hay colisiones por delimitadores en nodos/aristas; las aristas paralelas con metadatos diferentes se reflejan como cambio; los IDs de nodos son únicos y no vacíos; source/target no pueden estar vacíos; estilos Figma con nombres normalizados iguales conservan IDs distintos. |
-| Pruebas | Validación focalizada previa: Core 113/113, Dashboard `graph-edge-identity.test.ts` 3/3 y comparador raíz 6/6; Viewer 15 aprobadas/2 omitidas y Figma merge helpers 2 omitidas. Validación integral adicional el 2026-12-28: `pnpm run validate` terminó con código 0; Core 1.189 aprobadas/4 omitidas, Dashboard 323/2, Viewer 15/2, MCP 29/0 y Plugin 705/13, sin fallos. La suite completa confirma la ejecución de los contratos Core y Dashboard dentro de sus paquetes; las omisiones de Viewer/Figma siguen contabilizadas aparte y no se presentan como aprobadas. |
-| Evidencia | Implementación y regresiones incorporadas en los commits de la rama, incluido `f2c7acb5d5722cea78887ca36a13e9a90c003504`. Validación comunicada desde Windows el 2026-12-28, con checkout sincronizado en `f6efc4bf3ceba30551aad2e98abca4a004cb1dfd`: Core 113/113; Dashboard 3/3; Viewer 15 aprobadas y 2 omitidas; Figma merge helpers 2 omitidas; comparador 6/6. Los intentos iniciales con `node --test` para Figma y comparador fueron invocaciones incorrectas porque ambos archivos importan API de Vitest; Figma se reintentó con Vitest y sus dos pruebas quedaron omitidas por plataforma, y el comparador se reejecutó con Vitest y aprobó 6/6. `git diff --check` terminó sin error; `git status --short` mostró solo los tres archivos no rastreados preexistentes, que se conservaron; HEAD local y remoto coincidían en `f6efc4bf`. |
+| Pruebas | Validación focalizada previa: Core 113/113; Dashboard `graph-edge-identity.test.ts` 3/3; comparador raíz 6/6; Viewer 15 aprobadas/2 omitidas. La validación integral posterior de A.127 terminó con código 0: Core 1.197/4 omitidas y Dashboard 391/2 omitidas, sin fallos. |
+| Evidencia | Implementación y regresiones en los commits de la rama, incluido `f2c7acb5d5722cea78887ca36a13e9a90c003504`. La ejecución focalizada aprobó Core 113/113, Dashboard 3/3 y comparador 6/6. La ejecución integral posterior aprobó Core 1.197 pruebas y Dashboard 391 (A.127); las omisiones se mantienen explícitas. |
 | Estado por hallazgo | #12: [CORREGIDO]; #13: [CORREGIDO]; #14: [CORREGIDO]. |
 | Estado | [CORREGIDO] La validación focalizada y la suite integral local de desarrollo aprobaron los contratos de identidad compuesta, unicidad de nodos y tokens Figma. Las omisiones de Viewer/Figma corresponden a escenarios de symlink ajenos a los criterios de estos tres hallazgos y se conservan como omitidas. CI y QA independiente quedan reservados para sus cierres globales. |
 | Revisión QA | Pendiente |
@@ -960,7 +808,7 @@ Las pruebas omitidas se contabilizan como omitidas, no como aprobadas. La ejecuc
 Los cambios de metadatos en aristas paralelas se presentan como diferencias del conjunto asociado a la misma tupla de extremos/tipo; no se colapsan ni se sobrescriben silenciosamente.
 
 
-### 6.35. Endurecimiento de workflows y procedencia del analizador (#7, #10, #443 y #444)
+### 6.32. Endurecimiento de workflows y procedencia del analizador (#7, #10, #443 y #444)
 
 | Campo | Registro |
 | --- | --- |
@@ -980,7 +828,7 @@ Los cambios de metadatos en aristas paralelas se presentan como diferencias del 
 El commit del analizador acredita exactamente el código que produjo cada grafo nuevo; no se infiere desde una etiqueta o rama mutable.
 
 
-### 6.36. Aislamiento de sidecars en Dashboard por grafo seleccionado (#6)
+### 6.33. Aislamiento de sidecars en Dashboard por grafo seleccionado (#6)
 
 | Campo | Registro |
 | --- | --- |
@@ -1000,7 +848,7 @@ El commit del analizador acredita exactamente el código que produjo cada grafo 
 El fallback multi-raíz queda limitado a la selección del grafo; no se utiliza para completar datos laterales de otro proyecto.
 
 
-### 6.37. Privacidad de Markdown y caché de endpoints de datos (#23 y #24)
+### 6.34. Privacidad de Markdown y caché de endpoints de datos (#23 y #24)
 
 | Campo | Registro |
 | --- | --- |
@@ -1011,8 +859,8 @@ El fallback multi-raíz queda limitado a la selección del grafo; no se utiliza 
 | Causa raíz | El renderer delegaba imágenes externas directamente a `<img>`, provocando conexiones de terceros sin interacción. Los encabezados `Cache-Control` se aplicaban sólo a algunos endpoints, dejando otros datos de proyecto almacenables por navegador o proxy. |
 | Solución implementada | Imágenes HTTP(S) requieren interacción explícita para cargarse; las imágenes cargadas usan `referrerPolicy="no-referrer"` y `loading="lazy"`. Se rechazan esquemas no HTTP. Todos los endpoints protegidos aplican `Cache-Control: no-store, private, max-age=0`, `Pragma: no-cache` y `Expires: 0`, incluso ante respuestas 403/404. |
 | Criterios de aceptación | El render inicial no crea solicitudes para imágenes externas; imágenes locales siguen visibles; ningún endpoint protegido responde sin los encabezados no-cache. |
-| Pruebas | `ExternalMarkdownImage.test.tsx`: 3/3 aprobadas. La suite integral `pnpm run validate` terminó con código 0: Dashboard 38 archivos, 323 aprobadas y 2 omitidas; Viewer 15 aprobadas y 2 omitidas. En Viewer aprobó `marks every protected data endpoint as private and non-cacheable`; las dos omisiones corresponden a pruebas de symlink externo. |
-| Evidencia | Validación local focalizada previa: Dashboard/Viewer 18 aprobadas, 2 omitidas. Validación integral posterior, en el tip `4edb92bab42b69468be3a0ed327f595043b04fd1`: Dashboard 323 aprobadas/2 omitidas y Viewer 15 aprobadas/2 omitidas, sin fallos; `ExternalMarkdownImage.test.tsx` aparece en la salida y el test de Viewer que verifica los encabezados no-cache de todos los endpoints protegidos aprobó. El patrón Vitest dedicado de Dashboard incluye TSX. |
+| Pruebas | `ExternalMarkdownImage.test.tsx`: 3/3 aprobadas. La suite Viewer aprobó la prueba de política `private`/`no-store`; la validación integral de A.127 terminó con código 0: Dashboard 391 aprobadas/2 omitidas y Viewer 18 aprobadas/2 omitidas. La alineación transversal de comparadores, React DOM, symlinks Windows y fixtures Figma quedó recogida en la validación histórica A.123 y en la ejecución integral posterior. |
+| Evidencia | Validación focalizada de imágenes externas 3/3 y prueba HTTP de endpoints protegidos aprobada. A.127 confirma las suites completas Dashboard y Viewer sin fallos; las omisiones de Viewer corresponden a symlinks externos y se mantienen contabilizadas aparte. |
 | Estado por hallazgo | #23: [CORREGIDO]; #24: [CORREGIDO]. |
 | Estado | [CORREGIDO] La suite integral de Dashboard y Viewer aprobó las regresiones de privacidad Markdown y no-cache de endpoints protegidos. Las cuatro omisiones Viewer corresponden a symlink externo y no afectan el criterio de #24; no se cuentan como aprobadas. CI y QA independiente quedan reservados para los cierres globales. |
 | Revisión QA | Pendiente |
@@ -1020,7 +868,9 @@ El fallback multi-raíz queda limitado a la selección del grafo; no se utiliza 
 La carga externa queda bajo decisión explícita del usuario; las respuestas de datos de proyecto no se almacenan en cachés HTTP.
 
 
-### 6.38. Cuota y eficiencia de lectura de generaciones remotas (#11)
+
+La alineación de expectativas de comparación semántica y `Cache-Control`, la resolución de React DOM, los helpers de symlinks en Windows y los fixtures de scan-project/Figma fueron validaciones transversales, no hallazgos adicionales. Sus resultados históricos se conservan en A.123; la validación integral posterior está en A.127.
+### 6.35. Cuota y eficiencia de lectura de generaciones remotas (#11)
 
 | Campo | Registro |
 | --- | --- |
@@ -1034,18 +884,18 @@ La carga externa queda bajo decisión explícita del usuario; las respuestas de 
 | Pruebas | Añadidas pruebas del índice local, latest en dos solicitudes, paginación, caché/ETag, rate limit y fallback legacy. Ejecución local pendiente. |
 | Evidencia | Cambios de Core, cliente remoto, script de publicación, MCP y plan agrupados en un único commit remoto. UA-VAL-005 permanece intacto. |
 | Estado por hallazgo | #11: [CORREGIDO]. |
-| Estado | [CORREGIDO] Registro anterior de #11; estado y evidencia vigentes consolidados en §6.49. |
+| Estado | [CORREGIDO] Registro anterior de #11; estado y evidencia vigentes consolidados en §6.45. |
 | Revisión QA | Pendiente |
 
 El índice conserva compatibilidad con manifiestos históricos sin `analyzerCommitSha`; ese campo sólo es obligatorio al publicar generaciones nuevas.
 
 
-### 6.39. Consistencia de exclusiones y enumeración de archivos (#94, #100, #133, #237 y #373)
+### 6.36. Consistencia de exclusiones y enumeración de archivos (#94, #100, #237 y #373)
 
 | Campo | Registro |
 | --- | --- |
 | ID de remediación | UA-REM-094-100-133-237-373 |
-| Hallazgos de origen | #94 — patrones Gitignore recursivos; #100 — el extractor de dominio no aplicaba `.understandignore`; #133 — reglas `.gitignore` anidadas; #237 — inclusión de datos persistentes UA en inventarios; #373 — una enumeración Git vacía activaba incorrectamente el walker. |
+| Hallazgos de origen | #94 — patrones Gitignore recursivos; #100 — el extractor de dominio no aplicaba `.understandignore`; #237 — inclusión de datos persistentes UA en inventarios; #373 — una enumeración Git vacía activaba incorrectamente el walker. |
 | Prioridad original | P2 para los cinco hallazgos. |
 | Componente | Core `ignore-filter`, `scan-project.mjs`, agente `project-scanner` y extractor Python de contexto de dominio. |
 | Causa raíz | Las exclusiones no eran uniformes entre los escáneres. El extractor de dominio aplicaba únicamente `.gitignore`; el escáner Core no excluía por defecto ambos directorios de datos UA; y `enumerateViaGit` confundía una salida vacía válida con un fallo de Git. |
@@ -1053,33 +903,16 @@ El índice conserva compatibilidad con manifiestos históricos sin `analyzerComm
 | Criterios de aceptación | Reglas root/UA y negaciones se aplican al extractor; `**/secrets/**` y reglas anidadas filtran cualquier profundidad; datos UA quedan excluidos por defecto; una lista Git vacía no activa el walker. |
 | Pruebas | Regresiones incorporadas para `.understandignore` root/UA/legacy, `**/secrets/**`, `.gitignore` anidados, exclusión de datos UA y enumeración Git vacía. Validación local posterior: `test_scan_project.test.mjs` 43/43; suites Python de domain/knowledge: 16 ejecutadas, 5 omitidas por limitaciones de symlinks en Windows y 0 fallidas. La validación integral del plugin también finalizó correctamente. La evidencia agregada no sustituye una revisión QA criterio por criterio. |
 | Evidencia | Validación local del plugin: Core 1.162 aprobadas/4 omitidas; Dashboard 319/2; Viewer 15/2; MCP 18/0; suite Vitest 689 aprobadas/13 omitidas. Los tests dirigidos de scan-project y las suites Python finalizaron sin fallos. Los tests de symlink omitidos no se consideran ejecutados ni aprobados. UA-VAL-005 permanece intacto. |
-| Estado por hallazgo | #94: [CORREGIDO]; #100: [CORREGIDO]; #133: [CORREGIDO]; #237: [CORREGIDO]; #373: [CORREGIDO]. |
+| Estado por hallazgo | #94: [CORREGIDO]; #100: [CORREGIDO]; #237: [CORREGIDO]; #373: [CORREGIDO]. |
 | Estado | [CORREGIDO] Implementación y validación local integral completadas; revisión QA independiente y CI autorizada pendientes. Los criterios específicos de exclusión y enumeración deben ser confirmados por QA antes de declarar validada o cerrada la remediación. |
 | Revisión QA | Pendiente |
 
 La enumeración Git sigue siendo autoritativa cuando termina correctamente, incluso sin rutas; el walker queda reservado para errores reales o ausencia de Git.
 
 
-### 6.40. Alineación de pruebas y validación local de contratos (#23 y comparación de grafos)
 
-| Campo | Registro |
-| --- | --- |
-| ID de remediación | UA-REM-QA-023-COMPARE |
-| Hallazgos de origen | #23 — política de no caché; se relaciona además con la validación de comparación semántica de grafos ya cubierta por las pruebas de infraestructura. |
-| Prioridad original | Se conserva la prioridad de los hallazgos de origen. |
-| Componente | Pruebas de comparación semántica de grafos; pruebas HTTP de política de caché del Viewer (`packages/viewer/tests/test_viewer.test.mjs`); suites Python de knowledge/domain y pruebas de scan-project/Figma del plugin. |
-| Causa raíz | Las pruebas de comparación esperaban claves concatenadas con `|` aunque el contrato serializa identidades como arrays JSON. La prueba HTTP del Viewer esperaba únicamente `no-store` en lugar de comprobar la directiva sin imponer igualdad textual al valor completo. La prueba SSR de `ExternalMarkdownImage` importa `react-dom/server`, dependencia declarada en el manifiesto y lockfile del Dashboard; el fallo local se debió a una instalación incompleta de `react-dom`, reparada con instalación congelada. Las pruebas Python de symlinks no contemplaban que Windows puede denegar su creación sin privilegios. Los fixtures de scan-project/Figma también requerían rutas y archivos temporales reales para probar correctamente las APIs de filesystem. |
-| Solución implementada | Alinear las expectativas de comparación con `JSON.stringify(["function", "src/config.ts", "loadConfig"])` y verificar la política HTTP mediante la presencia de `no-store`, sin exigir igualdad textual que descarte directivas adicionales de privacidad. Para React DOM, conservar manifiesto y lockfile y reparar la instalación local mediante instalación congelada, sin cambios de dependencias. Centralizar la creación de symlinks en `tests/skill/symlink_utils.py`, compartida por las suites `unittest` de knowledge y domain. El helper omite únicamente ante errores que indican capacidad no disponible (incluido Windows `WinError 1314`); otros errores de configuración se propagan para no ocultar fallos reales. Las aserciones de seguridad permanecen activas cuando el entorno permite crear enlaces. |
-| Criterios de aceptación | Las pruebas de comparación validan la identidad serializada real; la prueba HTTP del Viewer comprueba que `Cache-Control` contiene `no-store` y permite directivas adicionales como `private, max-age=0`, sin exigir igualdad textual del encabezado; `ExternalMarkdownImage.test.tsx` resuelve `react-dom/server` con la instalación sincronizada al lockfile; el helper Python omite únicamente cuando la plataforma/permisos no permiten crear symlinks y propaga errores no relacionados con esa limitación; las comprobaciones de seguridad se ejecutan cuando el entorno admite symlinks; los fixtures de exclusión usan saltos de línea reales; las pruebas Figma usan archivos temporales reales compatibles con `lstatSync()`; el filtro de valores predeterminados crea y limpia un directorio temporal real. |
-| Pruebas | QA dirigido de los módulos afectados: `test_figma_pipeline.test.mjs` 6/6; `test_scan_project.test.mjs` 43/43; `test_prepare_incremental.test.mjs` 67 aprobados y 2 omitidos. Validación Python `unittest` del plugin: 16 pruebas, 5 omitidas, 0 fallidas. Validación integral del plugin: Core 52 archivos (1.162 aprobadas, 4 omitidas); Dashboard 37 archivos (319 aprobadas, 2 omitidas); Viewer 1 archivo (15 aprobadas, 2 omitidas); MCP 3 archivos (18 aprobadas); suite Vitest del plugin 31 archivos aprobados y 2 omitidos (689 pruebas aprobadas, 13 omitidas). Validación raíz: 5 archivos Vitest, 135 pruebas aprobadas y 1 omitida; ESLint aprobado; Markdown lint 117/117 archivos sin incidencias; build raíz aprobado; `git diff --check` limpio. Todas las ejecuciones finalizaron con código 0. |
-| Evidencia | Cambios remotos en `docs/ua-val-005-documentary-findings`: `e07e8d29170add534fe62eac326ab27803743196` (manejo portable de creación de symlinks), `4a747b0bc9923a29af1eeef3f94d6a4222072d` (helper compartido `tests/skill/symlink_utils.py`), `f415a87f02a4c43a3d9af11e483a4c497f571ba5` (fixtures de exclusión), `7c1bf27b9779613a12f51f73a8c99cac1e58d53f` (expectativas de caché Viewer) y `605f1abf0e8aabbd25569bd92562959a05a41d5a` (fixtures Figma/scan y directorio temporal real). Las validaciones dirigidas, Python, Vitest del plugin, suite raíz, ESLint, Markdown lint y builds raíz/plugin finalizaron correctamente; `git diff --check` no reportó errores. |
-| Estado por hallazgo | #23: [CORREGIDO]. |
-| Estado | [CORREGIDO] Implementación y validación local completadas en el checkout sincronizado con la rama remota; todas las suites y builds ejecutados finalizaron con código 0. Permanecen pendientes la revisión independiente de QA y las comprobaciones CI que requieran autorización explícita. No se declara cerrado ningún hallazgo original. |
-| Revisión QA | Pendiente |
-
-Esta remediación no modifica UA-VAL-005 ni declara cerrado ningún hallazgo original. La política de caché y la serialización JSON de claves se mantienen como contratos de implementación.
-
-### 6.41. Actualización de la gramática Swift WASM (#468)
+El seguimiento específico de reglas `.gitignore` anidadas del extractor permanece en §6.11; este bloque conserva la cobertura adicional de exclusiones y enumeración.
+### 6.37. Actualización de la gramática Swift WASM (#468)
 
 | Campo | Registro |
 | --- | --- |
@@ -1099,7 +932,7 @@ Esta remediación no modifica UA-VAL-005 ni declara cerrado ningún hallazgo ori
 Los tests omitidos se registran como omitidos, no como aprobados. Los warnings de Vite/Rolldown observados en la validación no bloquearon build ni pruebas y no se consideran fallos de esta remediación. UA-VAL-005 permanece intacto.
 
 
-### 6.42. Anotaciones de efectos secundarios del dashboard remoto MCP (#451)
+### 6.38. Anotaciones de efectos secundarios del dashboard remoto MCP (#451)
 
 | Campo | Registro |
 | --- | --- |
@@ -1120,7 +953,7 @@ Los tests omitidos se registran como omitidos, no como aprobados. Los warnings d
 La herramienta continúa siendo de solo lectura respecto de los datos publicados, pero no respecto del entorno local donde se ejecuta el servidor MCP.
 
 
-### 6.43. Conservación del contenido original de generaciones remotas (#452)
+### 6.39. Conservación del contenido original de generaciones remotas (#452)
 
 | Campo | Registro |
 | --- | --- |
@@ -1141,7 +974,7 @@ La herramienta continúa siendo de solo lectura respecto de los datos publicados
 El objeto `graph` continúa siendo el resultado validado para los consumidores; `graphText` conserva la representación original únicamente para operaciones que dependen de su integridad criptográfica.
 
 
-### 6.44. Aceptación de nombres de rama válidos de Git en generaciones remotas (#445)
+### 6.40. Aceptación de nombres de rama válidos de Git en generaciones remotas (#445)
 
 | Campo | Registro |
 | --- | --- |
@@ -1162,7 +995,7 @@ El objeto `graph` continúa siendo el resultado validado para los consumidores; 
 La validación cubre el subconjunto de reglas de formato de referencias necesario para nombres de rama remotos; la codificación del parámetro `ref` se mantiene separada de la validación semántica del nombre.
 
 
-### 6.45. Protección de destinos compartidos personalizados en los instaladores (#447)
+### 6.41. Protección de destinos compartidos personalizados en los instaladores (#447)
 
 | Campo | Registro |
 | --- | --- |
@@ -1183,7 +1016,7 @@ La validación cubre el subconjunto de reglas de formato de referencias necesari
 La detección conservadora considera compartido cualquier destino personalizado aplicado globalmente a la tabla de plataformas; no intenta inferir qué plataformas están instaladas porque los instaladores no mantienen un registro de instalaciones activas.
 
 
-### 6.46. Ciclo de vida integral de enlaces y checkout en los instaladores (#99, #131, #335, #336, #442 y #448)
+### 6.42. Ciclo de vida integral de enlaces y checkout en los instaladores (#99, #131, #335, #336, #442 y #448)
 
 | Campo | Registro |
 | --- | --- |
@@ -1204,7 +1037,7 @@ La detección conservadora considera compartido cualquier destino personalizado 
 La limpieza solo considera enlaces cuyo destino corresponde al árbol del plugin y al estilo solicitado. La detección de enlaces rotos utiliza una comparación léxica restringida a las raíces del checkout configurado; los destinos existentes siguen pasando por resolución física para evitar aceptar rutas que escapen mediante enlaces de directorio.
 
 
-### 6.47. Ciclo de vida acotado y cierre ordenado de sesiones MCP (#18, #19, #20 y #121)
+### 6.43. Ciclo de vida acotado y cierre ordenado de sesiones MCP (#18, #19, #20 y #121)
 
 | Campo | Registro |
 | --- | --- |
@@ -1225,7 +1058,7 @@ La limpieza solo considera enlaces cuyo destino corresponde al árbol del plugin
 Los límites de cinco entradas son límites operativos iniciales, no garantías de memoria máxima: el tamaño de cada grafo/snapshot puede variar. La expiración por inactividad no se introduce; la política aplicada es LRU por capacidad. El cierre por EOF queda delegado al transporte stdio del SDK y el entrypoint no lo sustituye por `process.exit()`.
 
 
-### 6.48. Retirada de fuentes de terceros de la homepage y delimitación de la licencia MIT (#440, #441 y #453–#462)
+### 6.44. Retirada de fuentes de terceros de la homepage y delimitación de la licencia MIT (#440, #441 y #453–#462)
 
 | Campo | Registro |
 | --- | --- |
@@ -1246,28 +1079,28 @@ Los límites de cinco entradas son límites operativos iniciales, no garantías 
 La eliminación del tip impide que Astro vuelva a publicar esos binarios desde la rama corregida, pero no revoca copias históricas ya descargadas ni elimina los objetos Git accesibles desde commits anteriores. Los hallazgos relacionados se marcan como mitigación parcial, no como cierre legal definitivo. No se concluye que existiera infracción de licencia.
 
 
-### 6.49. Enumeración paginada del historial remoto y fallback Git Trees (#11 y #446)
+### 6.45. Enumeración paginada del historial remoto y fallback Git Trees (#446)
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-011-446 |
-| Hallazgos de origen | #11 — límites operativos y consumo de cuota al consultar generaciones remotas; #446 — el fallback histórico basado en Contents API no podía enumerar de forma fiable más de 1.000 entradas. |
+| ID de remediación | UA-REM-446 |
+| Hallazgos de origen | #446 — el fallback histórico basado en Contents API no podía enumerar de forma fiable más de 1.000 entradas. |
 | Prioridad original | Según los hallazgos de UA-VAL-005. |
 | Componente | Core `packages/core/src/generations/remote.ts` y `remote.test.ts`; consumidores MCP de historial y Dashboard. |
 | Vigencia | Cotejo de la implementación remota: el índice compacto permite paginación sin enumerar directorios mediante Contents API; cuando el índice no existe, el fallback obtiene la referencia y el árbol Git de la rama mediante Git Refs, Commits y Trees API. La rama de almacenamiento inspeccionada tenía un árbol no truncado. |
-| Causa raíz | El fallback legado dependía de la enumeración de Contents API, cuyo límite por directorio no permitía cubrir historiales extensos. Además, las consultas remotas deben limitar lecturas repetidas y exponer los límites de cuota sin reintentos inmediatos que agraven el consumo. |
+| Causa raíz | La Contents API limita la enumeración de directorios grandes y no ofrece una garantía suficiente para árboles con más de 1.000 entradas. La optimización de cuota y caché se sigue en §6.35; este bloque se limita a la enumeración del fallback histórico. |
 | Solución implementada | Mantener el índice compacto como ruta preferente; añadir enumeración recursiva mediante Git Trees cuando no existe índice; ordenar generaciones, aplicar cursor `before` y límite de página, y leer solo los manifiestos solicitados. Rechazar explícitamente árboles con `truncated: true`. Las respuestas conservan caché y revalidación ETag; los errores 403/429 exponen diagnóstico de cuota y `Retry-After` sin reintento inmediato. |
 | Criterios de aceptación | El historial legado con más de 1.000 generaciones se pagina correctamente; el fallback no descarga todos los manifiestos de una vez; las páginas respetan orden, cursor y límite; un árbol truncado no se presenta como historial completo; los límites 403/429 se diagnostican sin reintento inmediato. |
 | Pruebas | `pnpm exec vitest run src/generations/remote.test.ts`, ejecutado desde `marketplace/plugins/understand-anything/packages/core` después de sincronizar el tip remoto `8a436e6ba219014246952c87fbc197801d995739`: 18/18 aprobadas. Incluye paginación del fallback con 1.005 generaciones, rechazo de árbol truncado, paginación del índice por encima del límite de Contents API y diagnóstico de rate limit. |
 | Evidencia | Ejecución local comunicada el 2026-12-28: archivo `src/generations/remote.test.ts`, 1 archivo aprobado, 18 pruebas aprobadas, 0 fallidas; duración total 786 ms. El checkout avanzó por fast-forward de `4b92eb17` a `8a436e6b`. No se ejecutó en esta validación la suite completa de Core, la integración MCP ni una prueba contra cuota real de GitHub. |
-| Estado por hallazgo | #11: [CORREGIDO]; #446: [CORREGIDO]. |
+| Estado por hallazgo | #446: [CORREGIDO]. |
 | Estado | [CORREGIDO] **Validación focalizada local aprobada** para paginación, fallback de más de 1.000 generaciones y manejo simulado de rate limits. El límite de árbol truncado falla explícitamente y no devuelve un historial parcial como completo. La cuota real y la integración extremo a extremo permanecen sin validar; CI y QA independiente pendientes para el cierre global. |
 | Revisión QA | Pendiente |
 
 La prueba de 1.005 generaciones valida el algoritmo contra respuestas simuladas de GitHub; no demuestra que un repositorio real mantenga un árbol no truncado para cualquier tamaño. Si GitHub marca el árbol como truncado, el comportamiento deliberado es fallar de forma explícita, no degradar silenciosamente a un resultado incompleto.
 
 
-### 6.50. Ejecución segura de comandos de release y lanzamiento del validador Markdown en Windows (#138 y #139)
+### 6.46. Ejecución segura de comandos de release y lanzamiento del validador Markdown en Windows (#138 y #139)
 
 | Campo | Registro |
 | --- | --- |
@@ -1277,8 +1110,8 @@ La prueba de 1.005 generaciones valida el algoritmo contra respuestas simuladas 
 | Componente | `marketplace/plugins/understand-anything/scripts/release/run-command.mjs`, `run-command.test.mjs`, `semver.mjs`, `semver.test.mjs`; `scripts/lib/node-script-invocation.mjs`, `infrastructure/test-harness/lint-markdown-invocation.test.mjs` y `scripts/lint-markdown.mjs`. |
 | Vigencia | Cotejo del tip remoto: el wrapper de release ya normaliza pnpm/npm en Windows y ejecuta procesos con `shell: false`; las versiones de paquetes pasan por `assertSemVer()` antes de construir el argumento de consulta al registry. El validador Markdown resuelve la invocación mediante `buildNodeScriptInvocation()`, que usa `process.execPath` para scripts JavaScript y ejecuta directamente archivos `.exe`. |
 | Causa raíz | #138: la construcción manual de una cadena para el shell mezclaba argumentos de datos con sintaxis de comandos y la validación de versión ocurría demasiado tarde. #139: se confundía la ruta del script JavaScript devuelta por `npm_execpath` con la ruta de un ejecutable nativo de Windows. |
-| Solución implementada | #138: sustituir el shell por invocaciones de proceso con argumentos separados y `shell: false`; resolver las CLI JavaScript de pnpm/npm mediante Node; validar SemVer antes de usar la versión del manifiesto en argumentos externos. #139: centralizar la resolución de invocación Node/ejecutable y usarla en el validador Markdown, conservando cada ruta con espacios como un argumento independiente. |
-| Criterios de aceptación | Los argumentos con comillas, espacios y metacaracteres se transmiten como datos sin interpretación de shell; pnpm/npm se resuelven de forma compatible con Windows; versiones inválidas se rechazan antes de consultar el registry; `pnpm lint:md` puede iniciar markdownlint en Windows y valida todos los archivos seleccionados. |
+| Solución implementada | #138: sustituir el shell por invocaciones de proceso con argumentos separados y `shell: false`; resolver las CLI JavaScript de pnpm/npm mediante Node; validar SemVer antes de usar la versión del manifiesto en argumentos externos. #139: centralizar la resolución Node/ejecutable, ejecutar scripts JavaScript mediante `process.execPath` y `.exe` directamente; el resumen por grupo y global distingue archivos seleccionados, validados y pendientes, y los fallos de lanzamiento/interrupción no cuentan archivos como validados. |
+| Criterios de aceptación | Los argumentos con comillas, espacios y metacaracteres se transmiten como datos sin interpretación de shell; pnpm/npm se resuelven de forma compatible con Windows; versiones inválidas se rechazan antes de consultar el registry; `pnpm lint:md` inicia markdownlint en Windows y valida todos los archivos seleccionados; los archivos de grupos que no completan la ejecución quedan pendientes, no validados; un lint completado con incidencias cuenta como validado y devuelve error. |
 | Pruebas | `infrastructure/test-harness/lint-markdown-invocation.test.mjs`: 2/2 aprobadas. `scripts/release/run-command.test.mjs`: 18/18 aprobadas. `scripts/release/semver.test.mjs`: 17/17 aprobadas. Ejecución comunicada el 2026-12-28 desde Windows, con Vitest 5.1.2. |
 | Evidencia | Checkout en `a9e11e4b0ffeda676ae6ff213520203312f89730`. El validador real `pnpm run lint:md` completó en Windows sus tres grupos: 47 + 39 + 32 archivos, **118/118 validados, 0 incidencias y 0 pendientes**. Las pruebas focalizadas suman **37/37 aprobadas**. `git diff --check` no produjo error; el estado mostró únicamente los tres archivos no rastreados preexistentes y HEAD local/remoto en `a9e11e4b`. |
 | Estado por hallazgo | #138: [CORREGIDO]; #139: [CORREGIDO]. |
@@ -1287,7 +1120,7 @@ La prueba de 1.005 generaciones valida el algoritmo contra respuestas simuladas 
 
 La evidencia no autoriza publicar paquetes ni ejecutar el modo `--confirm-stage`. El staging de release y la aprobación en npm son operaciones separadas y no forman parte de esta validación.
 
-### 6.51. Resolución determinista de artículos y categorías en bases de conocimiento (#423 y #424)
+### 6.47. Resolución determinista de artículos y categorías en bases de conocimiento (#423 y #424)
 
 | Campo | Registro |
 | --- | --- |
@@ -1308,7 +1141,7 @@ La evidencia no autoriza publicar paquetes ni ejecutar el modo `--confirm-stage`
 La enumeración mantiene la validación de rutas seguras; el cambio no relaja las fronteras frente a symlinks. Los artículos incluidos en más de una categoría conservan todas las categorías en tags y metadatos, mientras que el campo singular `category` sólo se emite cuando hay una categoría inequívoca.
 
 
-### 6.52. Detección y orden determinista de puntos de entrada del dominio (#188, #255 y #425)
+### 6.48. Detección y orden determinista de puntos de entrada del dominio (#188, #255 y #425)
 
 | Campo | Registro |
 | --- | --- |
@@ -1327,7 +1160,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Revisión QA | Pendiente |
 
 
-### 6.53. Reconciliación de integridad de la matriz de cobertura y sus anexos (#484, #485 y #487)
+### 6.49. Reconciliación de integridad de la matriz de cobertura y sus anexos (#484, #485 y #487)
 
 | Campo | Registro |
 | --- | --- |
@@ -1348,7 +1181,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 #486 no se incorpora a esta unidad porque su registro existente UA-REM-477-486 está en la sección 6.31, donde queda [CORREGIDO] tras la validación Markdown. #488 queda fuera: su estado y evidencia existentes no se modifican.
 
 
-### 6.54. Cobertura de sintaxis TypeScript/CommonJS y configuración JavaScript en auditoría de imports (#147, #148, #149 y #150)
+### 6.50. Cobertura de sintaxis TypeScript/CommonJS y configuración JavaScript en auditoría de imports (#147, #148, #149 y #150)
 
 | Campo | Registro |
 | --- | --- |
@@ -1366,7 +1199,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] Validación focalizada local aprobada: 13/13 pruebas, 0 fallidas; markdownlint validó 118/118 archivos sin incidencias. CI y QA independiente permanecen reservados para sus cierres globales. |
 | Revisión QA | Pendiente |
 
-### 6.55. Validación estricta de la retención de generaciones publicadas (#449)
+### 6.51. Validación estricta de la retención de generaciones publicadas (#449)
 
 | Campo | Registro |
 | --- | --- |
@@ -1385,7 +1218,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Revisión QA | Pendiente |
 
 
-### 6.56. Normalización runtime de configuración persistida (#434)
+### 6.52. Normalización runtime de configuración persistida (#434)
 
 | Campo | Registro |
 | --- | --- |
@@ -1403,7 +1236,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] Validación focalizada local aprobada: 29 pruebas aprobadas, 1 omitida y 0 fallidas; los seis casos nuevos de normalización pasaron. CI queda para el cierre de remediaciones y QA independiente para el cierre de desarrollo. |
 | Revisión QA | Pendiente |
 
-### 6.57. Visibilidad efectiva de exportaciones en extractores de lenguajes (#382, #384–#388 y #390)
+### 6.53. Visibilidad efectiva de exportaciones en extractores de lenguajes (#382, #384–#388 y #390)
 
 | Campo | Registro |
 | --- | --- |
@@ -1421,7 +1254,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] Las siete suites focalizadas aprobaron con 244/244 pruebas y 0 fallos. La validación de desarrollo queda satisfecha. CI se reserva para el cierre global de remediaciones y QA independiente para el cierre de desarrollo. |
 | Revisión QA | Pendiente |
 
-### 6.58. Límites de salida MCP y cancelación de evaluaciones de frescura (#21 y #22)
+### 6.54. Límites de salida MCP y cancelación de evaluaciones de frescura (#21 y #22)
 
 | Campo | Registro |
 | --- | --- |
@@ -1440,7 +1273,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Revisión QA | Pendiente |
 
 
-### 6.59. Correcciones funcionales del Dashboard: layout, navegación, búsqueda y localización (#339–#355)
+### 6.55. Correcciones funcionales del Dashboard: layout, navegación, búsqueda y localización (#339–#355)
 
 | Campo | Registro |
 | --- | --- |
@@ -1452,18 +1285,18 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Causa raíz | Índices y claves de estado incompletos; consumidores que no validaban resultados asíncronos o de layout; navegación que no coordinaba selección y filtros; detección responsive y lenguajes de demo incompletos; cadenas de interfaz codificadas fuera del sistema de locales; trabajo síncrono redundante en búsqueda y BFS. |
 | Solución implementada | #339: confirmar el filtrado de edges contra IDs retenidos. #340: indexar edges `contains` por origen y memoizar el inspector. #341: localizar las etiquetas de nodos en los siete catálogos. #342: incluir todos los filtros de nodos en la clave del viewport. #343: mapear `zh-HK`/`zh-MO` a `zh-TW`. #344: incorporar familias knowledge y design al desglose. #345: validar coordenadas ELK y aplicar fallback de cuadrícula. #346: cancelar fetches obsoletos. #347: proteger lecturas/escrituras Web Storage. #348: escuchar el cambio de `matchMedia(1280px)`. #349: ampliar extensiones C/C++/C#/Java. #350: limpiar filtros de visibilidad durante navegación. #351: sustituir `shift()` y copias de rutas por índice de cola y predecesores; dividir la construcción de adyacencia y BFS en tareas de 500 operaciones, con cancelación al desmontar el modal. #352: usar `Intl.PluralRules`. #353: separar valor inmediato del input y búsqueda con debounce. #354–#355: consumir los catálogos localizados en WarningBanner y GenerationHistory. |
 | Criterios de aceptación | Las aristas no deben apuntar a nodos eliminados; el inspector debe recorrer la adyacencia sin volver a escanear todas las aristas por nodo; todas las etiquetas y mensajes de estos componentes deben proceder del locale activo; cambios de filtros relevantes deben solicitar ajuste del viewport; `zh-HK` debe seleccionar chino tradicional; los grupos de nodos knowledge/design deben reflejarse en el resumen; DomainGraphView no debe publicar nodos superpuestos por posiciones ELK ausentes; respuestas canceladas no deben mutar estado; Web Storage no debe ser requisito de funcionamiento; CodeViewer debe responder al breakpoint; C/C++/C#/Java deben detectar lenguaje en demo; navegación debe revelar el nodo; BFS debe mantener coste O(V + E); búsqueda debe pluralizar por locale y aplicar debounce sin retrasar la escritura. |
-| Pruebas | Validación integral local comunicada el 2026-12-28 desde Windows mediante `pnpm run validate`, ejecutada desde `marketplace/plugins/understand-anything`: código de salida 0. Build de paquetes, TypeScript, Dashboard/Vite y Viewer completados. Core: 52 archivos, 1.189 aprobadas y 4 omitidas; Dashboard: 38 archivos, 324 aprobadas y 2 omitidas; Viewer: 16 aprobadas y 2 omitidas; MCP: 29 aprobadas; Plugin: 705 aprobadas y 13 omitidas. Total: **2.263 aprobadas, 21 omitidas y 0 fallidas**. |
-| Evidencia | Los seis catálogos incorporan `warningBanner.graphLoaded` y el helper de `selection-viewport.test.ts` inicializa `graphFilterKey`. La validación integral posterior terminó con código 0: build y suites completados, 2.263 aprobadas, 21 omitidas y 0 fallidas. Vite/Rolldown emitió advertencias no bloqueantes sobre `configLoader: 'native'`, chunks mayores a 500 kB y la directiva `use no memo`. `node scripts/lint-markdown.mjs`, ejecutado desde la raíz del repositorio, aprobó los tres grupos: 47/47, 39/39 y 32/32 archivos. Total: 118/118 validados, 0 pendientes, 0 archivos con incidencias y 0 incidencias; estado OK. Los tres archivos no rastreados preexistentes permanecieron fuera de los cambios. CI y QA independiente no ejecutados. |
+| Pruebas | La validación integral local de A.127 terminó con código 0. Build de paquetes, TypeScript, Dashboard/Vite y Viewer completados. Dashboard: 48 archivos, 391 aprobadas y 2 omitidas; Core 1.197/4, Viewer 18/2, MCP 29 y plugin 707/13. Markdownlint: 118/118 archivos, 0 incidencias. |
+| Evidencia | La validación integral A.127 aprobó build y suites: Dashboard 391/2 omitidas, Core 1.197/4, Viewer 18/2, MCP 29 y plugin 707/13; ESLint sin incidencias y Markdownlint 118/118. Los warnings de Vite/Rolldown fueron no bloqueantes. CI y QA independiente no se declaran ejecutados. |
 | Estado por hallazgo | #339–#355: [CORREGIDO]. |
 | Estado | [CORREGIDO] La validación integral de desarrollo aprobó build, TypeScript y las suites: 2.263 pruebas aprobadas, 21 omitidas y 0 fallidas. Markdownlint también aprobó: 118/118 archivos, 0 pendientes y 0 incidencias. CI se reserva para el cierre global de remediaciones y QA independiente para el cierre de desarrollo. |
 | Revisión QA | Pendiente |
 
-### 6.60. Validación defensiva de raíces JSON y entradas de nodos/aristas en los mergers (#91, #92 y #95)
+### 6.56. Validación defensiva de raíces JSON y entradas de nodos/aristas en los mergers (#91, #92 y #95)
 
 | Campo | Registro |
 | --- | --- |
 | ID de remediación | UA-REM-091-092-095 |
-| Hallazgos de origen | #91 — `merge-batch-graphs.py` no valida la raíz JSON; #92 — los loaders de grafos de subdominio e informes de aristas pendientes no validan la raíz; #95 — los tres mergers acceden a elementos de nodos/aristas sin garantizar que sean objetos. El flujo del merger de conocimiento también se coteja con #127 (§6.10), sin duplicar su seguimiento. |
+| Hallazgos de origen | #91 — `merge-batch-graphs.py` no valida la raíz JSON; #92 — los loaders de grafos de subdominio e informes de aristas pendientes no validan la raíz; #95 — los tres mergers acceden a elementos de nodos/aristas sin garantizar que sean objetos. El flujo del merger de conocimiento también se coteja en §6.10, sin duplicar su seguimiento. |
 | Prioridad original | P3 para los tres hallazgos. |
 | Componente | `skills/understand/merge-batch-graphs.py`, `skills/understand/merge-subdomain-graphs.py`, `skills/understand-knowledge/merge-knowledge-graph.py`; suites `tests/skill/understand/test_merge_batch_graphs.py`, `tests/skill/understand/test_merge_subdomain_graphs.py` y `tests/skill/knowledge/test_parse_knowledge_base.py`. |
 | Vigencia | Confirmada en el tip `85ea9ea987d0360b2655f28358c990b910f6ab2a`: `load_batch()` y `load_graph()` accedían a `.get()` sin validar la raíz; `load_pending_structural_edges()` hacía lo mismo con informes JSON; `merge_and_normalize()` y `merge_graphs()` recorrían entradas sin validar objetos. El merger de conocimiento ya tenía validación de lote para #127, pero rechazaba el lote completo si una entrada individual era inválida. |
@@ -1476,7 +1309,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] Las suites focalizadas Python aprobaron 139 pruebas; 8 quedaron omitidas por limitaciones del filesystem Windows y 0 fallaron. |
 | Revisión QA | Pendiente |
 
-### 6.61. Coherencia de filtros, historial y navegación de búsqueda del Dashboard (#26–31)
+### 6.57. Coherencia de filtros, historial y navegación de búsqueda del Dashboard (#26–31)
 
 | Campo | Registro |
 | --- | --- |
@@ -1494,7 +1327,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] La suite completa Dashboard aprobó 390 pruebas, con 2 omitidas y 0 fallidas. |
 | Revisión QA | Pendiente |
 
-### 6.62. Navegación de flujos y exportación de la vista de dominio (#33–34)
+### 6.58. Navegación de flujos y exportación de la vista de dominio (#33–34)
 
 | Campo | Registro |
 | --- | --- |
@@ -1512,7 +1345,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] La suite completa Dashboard aprobó 390 pruebas, con 2 omitidas y 0 fallidas. |
 | Revisión QA | Pendiente |
 
-### 6.63. Nombres accesibles y anuncio de errores en formularios (#39 y #41)
+### 6.59. Nombres accesibles y anuncio de errores en formularios (#39 y #41)
 
 | Campo | Registro |
 | --- | --- |
@@ -1530,7 +1363,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] La suite completa Dashboard aprobó 390 pruebas, con 2 omitidas y 0 fallidas. |
 | Revisión QA | Pendiente |
 
-### 6.64. Gestión de foco y aislamiento de diálogos (#35–38 y #40)
+### 6.60. Gestión de foco y aislamiento de diálogos (#35–38 y #40)
 
 | Campo | Registro |
 | --- | --- |
@@ -1547,7 +1380,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] La suite completa Dashboard aprobó 390 pruebas, con 2 omitidas y 0 fallidas. |
 | Revisión QA | Pendiente |
 
-### 6.65. Activación por teclado y estado accesible de controles (#43, #51, #53 y #55)
+### 6.61. Activación por teclado y estado accesible de controles (#43, #51, #53 y #55)
 
 | Campo | Registro |
 | --- | --- |
@@ -1564,7 +1397,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] La suite completa Dashboard aprobó 390 pruebas, con 2 omitidas y 0 fallidas. La revisión manual de teclado/lector de pantalla corresponde al QA global. |
 | Revisión QA | Pendiente |
 
-### 6.66. Agregación de conexiones entre capas y claves de pares no ambiguas (#45 y #58)
+### 6.62. Agregación de conexiones entre capas y claves de pares no ambiguas (#45 y #58)
 
 | Campo | Registro |
 | --- | --- |
@@ -1583,7 +1416,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 
 La clave de pares usa longitud prefijada para conservar la identidad aun cuando los IDs contengan el separador que utilizaba la implementación anterior. La regresión específica utiliza los pares `("a|b", "c")` y `("a", "b|c")`. #45 y #58 comparten la misma función y el mismo ciclo de validación; no se duplican cambios en `GraphView.tsx`.
 
-### 6.67. Localización integral de paneles y diagnósticos (#44, #46–50, #52 y #54)
+### 6.63. Localización integral de paneles y diagnósticos (#44, #46–50, #52 y #54)
 
 | Campo | Registro |
 | --- | --- |
@@ -1601,7 +1434,7 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 | Estado | [CORREGIDO] La suite completa Dashboard aprobó 390 pruebas, con 2 omitidas y 0 fallidas. |
 | Revisión QA | Pendiente |
 
-### 6.68. Identidad de aristas paralelas y deduplicación de estadísticas de capa (#56 y #57)
+### 6.64. Identidad de aristas paralelas y deduplicación de estadísticas de capa (#56 y #57)
 
 | Campo | Registro |
 | --- | --- |
@@ -1618,7 +1451,7 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 | Estado | [CORREGIDO] La suite completa Dashboard aprobó 390 pruebas, con 2 omitidas y 0 fallidas. |
 | Revisión QA | Pendiente |
 
-### 6.69. Recuperación determinista ante fallos ELK en Stage 1 y Stage 2 (#59 y #60)
+### 6.65. Recuperación determinista ante fallos ELK en Stage 1 y Stage 2 (#59 y #60)
 
 | Campo | Registro |
 | --- | --- |
@@ -1637,7 +1470,7 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 
 La caché de error es terminal para el ciclo actual: no genera reintentos automáticos ni bloquea el ajuste del viewport. El usuario puede solicitar un nuevo cálculo colapsando y expandiendo el contenedor; el cambio de vista o de filtros también limpia las cachés existentes.
 
-### 6.70. Integridad léxica y rangos de origen en parsers GraphQL, YAML, Terraform y Protobuf (#67–#70)
+### 6.66. Integridad léxica y rangos de origen en parsers GraphQL, YAML, Terraform y Protobuf (#67–#70)
 
 | Campo | Registro |
 | --- | --- |
@@ -1656,7 +1489,7 @@ La caché de error es terminal para el ciclo actual: no genera reintentos autom�
 
 El scanner recibe opciones léxicas por lenguaje para no confundir delimitadores de bloques con contenido textual; YAML conserva los offsets de origen del AST en vez de reconstruir rangos desde nombres.
 
-### 6.71. Coherencia de persona y aislamiento de sidecars por proyecto (#61 y #62)
+### 6.67. Coherencia de persona y aislamiento de sidecars por proyecto (#61 y #62)
 
 | Campo | Registro |
 | --- | --- |
@@ -1675,12 +1508,12 @@ El scanner recibe opciones léxicas por lenguaje para no confundir delimitadores
 
 Las pruebas distinguen el estado de la UI del directorio físico del proyecto: una transición de persona limpia proyecciones y un sidecar solo puede pertenecer al grafo que lo acompaña.
 
-### 6.72. Fidelidad integral de exportación PNG/SVG: vista activa, coordenadas anidadas e i18n (#34, #50 y #63)
+### 6.68. Coordenadas absolutas de nodos hijos en exportaciones PNG/SVG (#63)
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-034-050-063-EXPORT |
-| Hallazgos de origen | #34 — exportar desde dominio usaba la instancia estructural; #50 — los errores SVG conservaban literales en inglés; #63 — nodos hijos de contenedores se exportaban con coordenadas relativas. Las remediaciones base de #34 y #50 constan en §§6.62 y 6.67. |
+| ID de remediación | UA-REM-063-EXPORT-COORDS |
+| Hallazgos de origen | #63 — nodos hijos de contenedores se exportaban con coordenadas relativas en lugar de posiciones absolutas. |
 | Prioridad original | P3 para los tres hallazgos. |
 | Componente | `packages/dashboard/src/components/ExportMenu.tsx`, `utils/export-layout.ts`, `DomainGraphView.tsx` y catálogos `src/locales/`. |
 | Causa raíz | El menú debía seleccionar la instancia de la vista activa; el cálculo SVG usaba `node.position` local para límites, aristas y nodos; dos alertas de exportación SVG no consumían el catálogo. |
@@ -1688,14 +1521,14 @@ Las pruebas distinguen el estado de la UI del directorio físico del proyecto: u
 | Criterios de aceptación | PNG/SVG usan la instancia de la vista visible; hijos anidados se dibujan en coordenadas absolutas y el bounding box usa esas mismas coordenadas; las alertas SVG usan el locale activo; la salida PNG rasteriza el SVG corregido. |
 | Pruebas | La suite completa Vitest Dashboard se ejecutó después de incorporar las regresiones de este bloque: 48 archivos, 390 pruebas aprobadas, 2 omitidas y 0 fallidas. Este resultado no incluye las regresiones añadidas posteriormente para ELK `parentId` vacío (commit `e62f59d`) ni las pruebas Figma (commit `f23c709`). |
 | Evidencia | La suite completa Dashboard posterior a la incorporación de las regresiones aprobó 390 pruebas, omitió 2 y no registró fallos; resultado registrado en UA-VAL-005 A.123. |
-| Estado por hallazgo | #34: [CORREGIDO]; #50: [CORREGIDO]; #63: [CORREGIDO]. |
+| Estado por hallazgo | #63: [CORREGIDO]. |
 | Estado | [CORREGIDO] La suite completa Dashboard aprobó 390 pruebas, con 2 omitidas y 0 fallidas. |
 | Revisión QA | Pendiente |
 
-Este registro integra sin duplicar el seguimiento previo de #34 (§6.62) y #50 (§6.67); el cambio funcional nuevo de coordenadas anidadas corresponde a #63.
+Las correcciones base de vista activa (#34) y localización (#50) permanecen en sus bloques canónicos; este bloque sigue únicamente el cambio de coordenadas absolutas anidadas (#63).
 
 
-### 6.73. Diff de eliminaciones e integridad compartida del historial de generaciones (#64–#66)
+### 6.69. Diff de eliminaciones e integridad compartida del historial de generaciones (#64–#66)
 
 | Campo | Registro |
 | --- | --- |
@@ -1706,10 +1539,10 @@ Este registro integra sin duplicar el seguimiento previo de #34 (§6.62) y #50 (
 | Causa raíz | El diff incremental sólo consultaba el grafo nuevo; Viewer mantenía una ruta de lectura histórica independiente y menos estricta que Core; el listado remoto validaba manifiestos sin descargar los grafos correspondientes. |
 | Solución implementada | El diff compara nodos y aristas de las generaciones anterior y actual, conserva los IDs eliminados en el overlay y calcula el impacto sólo sobre nodos supervivientes. Viewer importa `validateGraph()` desde el subpath de esquema de Core, valida checksum, estado, esquema, commit y contadores en cada generación histórica y excluye entradas inválidas. El historial remoto valida el grafo de cada entrada de la página mediante el cargador `readGeneration()`, tanto con índice compacto como con enumeración Git de fallback. |
 | Criterios de aceptación | Una eliminación activa Diff y marca dependientes supervivientes sin intentar navegar a nodos ausentes; Viewer no presenta manifiestos históricos incoherentes ni compara grafos estructuralmente inválidos; MCP no devuelve entradas de historial cuyo checksum, esquema, commit, contadores o estructura no coincidan. |
-| Pruebas | Core `remote.test.ts`: 19/19 aprobadas; Viewer `test_viewer.test.mjs`: 18 aprobadas, 2 omitidas y 0 fallidas; build Viewer con `build:with-deps` aprobado; pipeline `generation-pipeline.test.mjs`: 4/4 aprobadas; `pnpm lint:md`: 118/118 archivos validados, 0 incidencias. |
-| Evidencia | Implementación y pruebas registradas en UA-VAL-005 A.124–A.126. Commit de implementación `dd9c94437aa399659c2dee379767dc3d8349e99a`; correcciones de fixtures y expectativas `4300fcda3c046173584bda45f2651a26b198da65` y `bc09794b3c59be7d5b318169d7ced08f450d00cb`. La suite Core aprobó 19/19 tras corregir la inicialización del fixture con el SHA literal compartido `abc123`. |
-| Estado por hallazgo | #64: [VALIDADO]; #65: [VALIDADO]; #66: [VALIDADO]. |
-| Estado | [VALIDADO] Pruebas focalizadas y lint documental aprobados. CI, QA manual independiente y validación integral del producto pendientes. |
+| Pruebas | Core `remote.test.ts`: 19/19 aprobadas; Viewer `test_viewer.test.mjs`: 18 aprobadas, 2 omitidas y 0 fallidas; build Viewer con `build:with-deps` aprobado; pipeline `generation-pipeline.test.mjs`: 4/4 aprobadas; `pnpm lint:md`: 118/118 archivos, 0 incidencias. La validación integral posterior A.127 terminó con código 0: Core 1.197/4 omitidas; Dashboard 391/2; Viewer 18/2; MCP 29; plugin 707/13; build y TypeScript correctos. |
+| Evidencia | Implementación y pruebas registradas en UA-VAL-005 A.124–A.127. Commits: `dd9c94437aa399659c2dee379767dc3d8349e99a`, `4300fcda3c046173584bda45f2651a26b198da65` y `bc09794b3c59be7d5b318169d7ced08f450d00cb`. Las suites focalizadas Core 19/19, Viewer 18 aprobadas/2 omitidas y pipeline 4/4 aprobaron; la validación integral de A.127 terminó con código 0. |
+| Estado por hallazgo | #64: [CORREGIDO]; #65: [CORREGIDO]; #66: [CORREGIDO]. |
+| Estado | [CORREGIDO] Pruebas focalizadas, lint documental y validación técnica integral aprobados. CI remota y QA independiente permanecen pendientes. |
 | Revisión QA | Pendiente |
 
 El overlay conserva los IDs de nodos eliminados para que el control Diff detecte el cambio; la lista del Dashboard sigue limitada a nodos del grafo actual, por lo que los IDs ausentes no se convierten en destinos de navegación. Los nodos supervivientes conectados en cualquiera de las dos topologías sí se incluyen como afectados.
