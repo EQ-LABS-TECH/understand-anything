@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.978.0
+version: 1.979.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -3299,7 +3299,7 @@ No se identificó una prueba de `extract-domain-context.py` con `.gitignore` ani
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()` lee solo `project_root / '.gitignore'`; `scan_file_tree()` aplica el mismo `gitignore_patterns` durante todo el recorrido; `packages/core/src/ignore-filter.ts` y `scan-project.mjs`, enumeración basada en Git.
 
 
-### 134. Las Skills de dominio y conocimiento invocan `python3` sin resolver el ejecutable en Windows [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 134. Las Skills de dominio y conocimiento invocan `python3` sin resolver el ejecutable en Windows [CORREGIDO]
 
 **Archivos:** `skills/understand-domain/SKILL.md`; `skills/understand-knowledge/SKILL.md`; `install.ps1`.
 
@@ -10312,7 +10312,7 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 
 **Relación con hallazgos anteriores:** amplía el alcance del hallazgo #473 original; no se crea un hallazgo duplicado.
 
-### 474. UA-IMP-001 mantiene todas las fases pendientes pese a que la exploración global de símbolos ya tiene implementación [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 474. UA-IMP-001 mantiene todas las fases pendientes pese a que la exploración global de símbolos ya tiene implementación [CORREGIDO]
 
 **Archivos:** `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md`; contraste con `packages/dashboard/src/App.tsx`, `packages/dashboard/src/store.ts`, `packages/dashboard/src/components/GraphView.tsx` y `packages/dashboard/src/store.functions.test.ts`.
 
@@ -10332,7 +10332,7 @@ Esto no demuestra que todos los criterios del plan estén satisfechos ni que las
 
 **Evidencia:** inspección estática de UA-IMP-001, App.tsx, store.ts, GraphView.tsx y store.functions.test.ts en la rama documental actual. No se ejecutaron pruebas ni se modificó código de producto.
 
-### 475. UA-IMP-003 permanece en el directorio de ingeniería pese a ser un registro operativo específico de integración [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 475. UA-IMP-003 permanece en el directorio de ingeniería pese a ser un registro operativo específico de integración [CORREGIDO]
 
 **Archivos:** `docs/engineering/README.md`, sección «Registros operativos específicos de repositorio»; `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md`.
 
@@ -10352,7 +10352,7 @@ Por tanto, UA-IMP-003 corresponde al tipo de registro operativo que la regla del
 
 **Evidencia:** lectura directa de la regla de ubicación en `docs/engineering/README.md` y del alcance, destino y contenido de UA-IMP-003. No se modificó el documento ni la estructura del repositorio.
 
-### 476. Las Skills de consulta omiten los seis tipos de nodo de diseño del esquema vigente [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 476. Las Skills de consulta omiten los seis tipos de nodo de diseño del esquema vigente [CORREGIDO]
 
 **Archivos:** `skills/understand-chat/SKILL.md`, `skills/understand-diff/SKILL.md`, `skills/understand-explain/SKILL.md` y `skills/understand-onboard/SKILL.md`; contraste con `packages/core/src/types.ts`, `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md` y `agents/knowledge-graph-guide.md`.
 
@@ -10391,7 +10391,7 @@ Estos detalles no son necesarios para demostrar la compatibilidad del plugin. La
 
 **Evidencia:** inspección directa de UA-VAL-003 en la rama documental actual y comprobación de que el repositorio es público. No se modificó UA-VAL-003 ni ningún otro archivo.
 
-### 478. El benchmark publica una URL de esquema de un repositorio ajeno [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 478. El benchmark publica una URL de esquema de un repositorio ajeno [CORREGIDO]
 
 **Archivos:** `scripts/lib/large-repo-benchmark.mjs`, constante `REPORT_SCHEMA_URL`; esquemas `docs/benchmarks/large-repo-report-1.0.0.schema.json` y `docs/benchmarks/large-repo-report-1.1.0.schema.json`; muestra `docs/benchmarks/samples/understand-anything-pr587-full-sample.json`.
 
@@ -12515,7 +12515,7 @@ Esta actualización incorpora los resultados locales comunicados para los bloque
 | Plugin | 32 archivos aprobados, 2 omitidos; 707 pruebas aprobadas y 13 omitidas. |
 | `node scripts/validate.mjs` | Finalizó con código de salida 0. |
 
-La ejecución integral incluye las suites actualizadas tras las regresiones de Figma y ELK incorporadas en los commits `f23c7092c1167a0b7504a1aab379835617ee41ff` y `e62f59d111782b6276b0d1697765ad1e3968d22b`. Junto con las pruebas focalizadas de A.126, esta ejecución acredita la validación técnica de los bloques #64–#66; las pruebas de los paquetes cubren también los cambios de #12–#14, #24, #112–#113, #339–#355 y #482. El lint Markdown acredita la revisión documental de #408.
+La ejecución integral incluye las suites actualizadas tras las regresiones de Figma y ELK incorporadas en los commits `f23c7092c1167a0b7504a1aab379835617ee41ff` y `e62f59d111782b6276b0d1697765ad1e3968d22b`. Junto con las pruebas focalizadas de A.126, esta ejecución acredita la validación técnica de los bloques #64–#66; las suites de paquetes cubren también #12–#14, #24, #112–#113, #134, #339–#355 y #482. La suite raíz incluye `benchmarks/tests/test_large_repo_report_schema.test.mjs` (26/26), que valida #478; la suite del plugin incluye `tests/skill/understand/test_run_python.test.mjs` (5/5), que valida #134. La revisión documental confirma que UA-IMP-001 distingue implementación presente de validación pendiente (#474), que UA-IMP-003 se encuentra en el índice operativo y no en el de ingeniería (#475), y que las cuatro Skills enumeran los seis tipos de diseño del contrato vigente (#476). Markdownlint acredita 118/118 archivos y respalda también #408. En UA-IMP-001 las pruebas G5, G6 y G8 siguen expresamente pendientes hasta cubrir clases y funciones en varias capas; este cierre se limita a corregir la trazabilidad del plan.
 
 Los tests omitidos son *skips*, no fallos. El build emitió advertencias no bloqueantes de Vite/Rolldown sobre configuración nativa, tamaño de chunks y directivas de React Compiler; no impidieron la compilación. Los resultados por workspace se mantienen separados y no se suman con la suite raíz para evitar doble contabilización.
 
