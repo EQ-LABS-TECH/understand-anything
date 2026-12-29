@@ -877,7 +877,7 @@ La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core
 | Pruebas | Inspección estática de App, store, GraphView y store.functions.test.ts; pruebas no ejecutadas. Comprobación de rutas y referencias Markdown pendiente en el checkout local. |
 | Evidencia | Cambios documentales agrupados en un único commit remoto; no se modifica UA-VAL-005 ni código de producto. |
 | Estado por hallazgo | #474: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #475: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación documental remota incorporada; validación local pendiente. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #477 conserva validación pendiente. #486 queda [CORREGIDO]: las filas DeepSeek Harness y Claude Code son independientes y markdownlint aprobó los 118 archivos del alcance. |
 | Revisión QA | Pendiente |
 
 La actualización de UA-IMP-001 no declara conformes sus criterios de aceptación ni sustituye la ejecución de la matriz de pruebas. UA-IMP-003 conserva su contenido histórico y su destino TP-MONOREPO explícito, pero deja de figurar como especificación de ingeniería portable.
@@ -1348,7 +1348,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Estado | [CORREGIDO] Los cotejos estructurales y markdownlint aprobaron. #484, #485 y #487 quedan corregidos. CI y QA independiente se reservan para los cierres globales. |
 | Revisión QA | Pendiente |
 
-#486 no se incorpora a esta unidad: su registro existente UA-REM-477-486 en la sección 6.31 ya refleja [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] y la evidencia de la corrección de UA-VAL-003. Se conserva sin cambio. #488 también queda fuera: su estado y evidencia existentes no se modifican.
+#486 no se incorpora a esta unidad porque su registro existente UA-REM-477-486 está en la sección 6.31, donde queda [CORREGIDO] tras la validación Markdown. #488 queda fuera: su estado y evidencia existentes no se modifican.
 
 
 ### 6.54. Cobertura de sintaxis TypeScript/CommonJS y configuración JavaScript en auditoría de imports (#147, #148, #149 y #150)
