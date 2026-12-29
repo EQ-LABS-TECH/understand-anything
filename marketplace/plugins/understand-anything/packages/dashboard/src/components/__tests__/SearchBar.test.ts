@@ -11,6 +11,10 @@ const graphViewSource = fs.readFileSync(
 );
 
 describe("search results navigation", () => {
+  it("provides an accessible name for the search combobox", () => {
+    expect(searchBarSource).toContain("aria-label={t.search.placeholder}");
+  });
+
   it("renders the complete result set instead of truncating it to five", () => {
     expect(searchBarSource).toContain("searchResults.map((result, index)");
     expect(searchBarSource).not.toContain("searchResults.slice(0, 5)");

@@ -51,6 +51,9 @@ export default function TokenGate({ onTokenValid }: TokenGateProps) {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
             type="text"
+            aria-label="Access token"
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "token-gate-error" : undefined}
             value={input}
             onChange={(e) => {
               setInput(e.target.value);
@@ -62,7 +65,9 @@ export default function TokenGate({ onTokenValid }: TokenGateProps) {
           />
 
           {error && (
-            <p className="text-red-400 text-sm">{error}</p>
+            <p id="token-gate-error" role="alert" className="text-red-400 text-sm">
+              {error}
+            </p>
           )}
 
           <button

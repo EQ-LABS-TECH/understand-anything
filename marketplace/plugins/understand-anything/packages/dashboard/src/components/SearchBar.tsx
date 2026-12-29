@@ -191,6 +191,7 @@ export default function SearchBar() {
             onKeyDown={handleInputKeyDown}
             onFocus={() => setDropdownOpen(true)}
             placeholder={t.search.placeholder}
+            aria-label={t.search.placeholder}
             data-testid="search-input"
             role="combobox"
             aria-autocomplete="list"
