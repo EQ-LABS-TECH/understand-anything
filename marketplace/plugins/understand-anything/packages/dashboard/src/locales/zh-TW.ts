@@ -187,6 +187,7 @@ export const zhTW = {
     fatal: "致命錯誤",
     autoCorrected: "已自動修正",
     dashboardHit: "儀表板發生",
+    graphLoaded: "知識圖譜已載入，包含",
     fatalErrors: "個嚴重錯誤",
     autoCorrections: "項自動修正",
     droppedItems: "項已捨棄",
