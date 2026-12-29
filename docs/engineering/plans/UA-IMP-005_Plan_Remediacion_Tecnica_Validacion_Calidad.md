@@ -1578,7 +1578,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Pruebas | Cinco pruebas de `aggregateLayerEdges()`: pertenencias múltiples, deduplicación por arista, acumulación de aristas, portales y colisión de pares cuyos IDs contienen separadores. La prueba de colisión comprueba también los portales de ambos pares. Ejecución pendiente. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Implementación de pertenencias múltiples y clave con longitud prefijada en `edgeAggregation.ts`, commit `fb327b4da800517ee55dac85ef450996379d1f88`; regresión específica de #58 incorporada en `edgeAggregation.test.ts` en esta actualización. |
 | Estado por hallazgo | #45: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #58: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
-| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] La implementación cubre ambas causas y las regresiones están incorporadas. Pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] La implementación cubre ambas causas y las regresiones están incorporadas. Pendientes Vitest Dashboard; CI y QA se reservan para los cierres globales. |
 | Revisión QA | Pendiente |
 
 La clave de pares usa longitud prefijada para conservar la identidad aun cuando los IDs contengan el separador que utilizaba la implementación anterior. La regresión específica utiliza los pares `("a|b", "c")` y `("a", "b|c")`. #45 y #58 comparten la misma función y el mismo ciclo de validación; no se duplican cambios en `GraphView.tsx`.
@@ -1598,7 +1598,7 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 | Pruebas | `LocalizationCoverage.test.ts`, `locales.test.ts`, `DiffToggle.test.ts`, `ExportMenu.contract.test.ts`, `locales.test.ts` y `StalenessBanner.test.ts` actualizados. Incluye prueba de StalenessBanner con catálogo chino. No ejecutadas todavía. | Ejecución local: Suite completa Dashboard: 48 archivos, 390 pruebas pasaron y 2 quedaron omitidas; 0 fallos.
 | Evidencia | Commit `20a66d341888b9d0b76494cdf2a64ac9608cc977`. |
 | Estado por hallazgo | #44, #46, #47, #48, #49, #50, #52 y #54: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
-| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA de traducciones en UI. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Implementación y pruebas incorporadas; pendientes Vitest Dashboard; la revisión de traducciones en UI se reserva para QA. |
 | Revisión QA | Pendiente |
 
 ### 6.68. Identidad de aristas paralelas y deduplicación de estadísticas de capa (#56 y #57)
@@ -1651,7 +1651,7 @@ La caché de error es terminal para el ciclo actual: no genera reintentos autom�
 | Pruebas | Regresiones de GraphQL union/scalar, YAML array multilínea LF/CRLF, Terraform string/comment/heredoc, Protobuf string/comments y scanner compartido para los modos léxicos. Ejecución pendiente. | Ejecución local: Suite completa Core: 53 archivos, 1.196 pruebas pasaron y 4 quedaron omitidas; 0 fallos.
 | Evidencia | Código y regresiones incorporados en esta actualización de la rama; no se ejecutaron Vitest ni Markdownlint en este entorno. |
 | Estado por hallazgo | #67: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #68: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #69: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]; #70: [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES]. |
-| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Pendientes pruebas Core, `pnpm lint:md`, CI y QA independiente. |
+| Estado | [PRUEBAS AUTOMATIZADAS LOCALES OK - CI/QA PENDIENTES] Pendientes pruebas Core; CI y QA independiente se reservan para los cierres globales. |
 | Revisión QA | Pendiente |
 
 El scanner recibe opciones léxicas por lenguaje para no confundir delimitadores de bloques con contenido textual; YAML conserva los offsets de origen del AST en vez de reconstruir rangos desde nombres.
