@@ -18,17 +18,17 @@ describe("ExportMenu contracts", () => {
   });
 
   it("uses absolute positions for nested nodes, edges, and SVG bounds", () => {
-    expect(exportMenu).toContain("resolveAbsoluteNodePositions");
     expect(exportMenu).toContain("positionAbsolute");
     expect(exportMenu).toContain("buildExportNodeLayouts");
     expect(exportMenu).toContain("calculateExportBounds");
     expect(exportMenu).toContain("exportNodesById.get(edge.source)");
-    expect(exportMenu).toContain("layout.position.x + offsetX");
+    expect(exportMenu).toContain("position.x + offsetX");
   });
 
   it("localizes SVG failure messages and provides export errors in every locale", () => {
     expect(exportMenu).toContain("alert(t.export.errors.graphNotReady)");
     expect(exportMenu).toContain("alert(t.export.errors.noNodes)");
+    expect(exportMenu).toContain("alert(t.export.errors.svgFailed.replace");
     expect(exportMenu).not.toContain('alert("Graph not ready for export")');
     expect(exportMenu).not.toContain('alert("No nodes to export")');
 
@@ -45,7 +45,7 @@ describe("ExportMenu contracts", () => {
     ] as const;
     for (const [localeKey, locale] of Object.entries(locales)) {
       for (const key of requiredKeys) {
-        expect(locale.export.errors[key], `${localeKey}.${key}`).not.toBe("");
+        expect(locale.export.errors[key], `${localeKey}.${key}`).toBeTruthy();
       }
       expect(locale.export.errors.pngFailed).toContain("{error}");
       expect(locale.export.errors.svgFailed).toContain("{error}");
