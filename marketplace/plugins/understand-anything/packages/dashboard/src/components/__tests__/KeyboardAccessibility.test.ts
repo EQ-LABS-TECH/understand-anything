@@ -39,7 +39,7 @@ describe("keyboard accessibility for graph controls", () => {
   });
 
   it("does not intercept shortcuts while focus is on an interactive element", () => {
-    expect(shortcuts).toContain("isInteractiveShortcutTarget(event.target)");
+    expect(shortcuts).toContain("shouldSkipGlobalShortcut(event.target, event.key)");
     expect(shortcuts).toContain("event.target instanceof Element");
   });
 });

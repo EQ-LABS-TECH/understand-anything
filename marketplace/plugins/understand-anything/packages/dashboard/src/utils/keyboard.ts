@@ -33,3 +33,10 @@ export function isInteractiveShortcutTarget(
 ): boolean {
   return target !== null && Boolean(target.closest(INTERACTIVE_SELECTOR));
 }
+
+export function shouldSkipGlobalShortcut(
+  target: { closest: (selector: string) => unknown } | null,
+  key: string,
+): boolean {
+  return isInteractiveShortcutTarget(target) && key !== "Escape";
+}

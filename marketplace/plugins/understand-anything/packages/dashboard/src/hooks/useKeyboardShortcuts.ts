@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { isInteractiveShortcutTarget } from "../utils/keyboard";
+import { shouldSkipGlobalShortcut } from "../utils/keyboard";
 
 export interface KeyboardShortcut {
   key: string;
@@ -23,7 +23,7 @@ export function useKeyboardShortcuts(
       // Global shortcuts must not hijack keys from focused controls or custom graph nodes.
       if (
         event.target instanceof Element
-        && isInteractiveShortcutTarget(event.target)
+        && shouldSkipGlobalShortcut(event.target, event.key)
       ) return;
 
       for (const shortcut of shortcuts) {

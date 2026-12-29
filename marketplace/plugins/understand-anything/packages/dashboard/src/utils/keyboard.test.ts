@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isInteractiveShortcutTarget,
   isNodeActivationKey,
+  shouldSkipGlobalShortcut,
 } from "./keyboard";
 
 describe("keyboard interaction helpers", () => {
@@ -31,6 +32,13 @@ describe("keyboard interaction helpers", () => {
     expect(selector).toContain("select");
     expect(selector).toContain("button");
     expect(selector).toContain('[tabindex]:not([tabindex="-1"])');
+  });
+
+  it("allows Escape to reach intentional global close handlers", () => {
+    const target = { closest: () => ({}) };
+    expect(shouldSkipGlobalShortcut(target, "d")).toBe(true);
+    expect(shouldSkipGlobalShortcut(target, "Escape")).toBe(false);
+    expect(shouldSkipGlobalShortcut(null, "d")).toBe(false);
   });
 
   it("allows global shortcuts when the target is not interactive", () => {
