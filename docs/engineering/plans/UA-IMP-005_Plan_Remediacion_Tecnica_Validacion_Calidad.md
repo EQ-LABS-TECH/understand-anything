@@ -857,7 +857,7 @@ La corrección mantiene la jerarquía de los nodos válidos y evita que referenc
 | Pruebas | Comparación estática de las cuatro referencias con `NodeType` y UA-CON-005; validación Markdown pendiente en el checkout local. |
 | Evidencia | Actualización documental incorporada en el mismo commit que este registro. No se modifican código de producto ni UA-VAL-005. |
 | Estado por hallazgo | #476: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación documental remota incorporada; validación local pendiente. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #477 conserva su validación pendiente. #486 queda [CORREGIDO]: la matriz tiene filas físicas independientes y markdownlint aprobó los 118 archivos del alcance. |
 | Revisión QA | Pendiente |
 
 La referencia de las Skills queda alineada con la taxonomía de 27 tipos de Core y el contrato UA-CON-005. La presencia de `kind` no sustituye la inspección de los tipos concretos del grafo.
@@ -894,9 +894,9 @@ La actualización de UA-IMP-001 no declara conformes sus criterios de aceptació
 | Causa raíz | La evidencia conservó detalles de cuenta y rutas del entorno de prueba que no eran necesarios; además, una secuencia escapada sustituyó el salto de línea real entre dos filas de la matriz. |
 | Solución implementada | Se retiraron nombres de planes, porcentajes y fechas/horas de restablecimiento, cifras de consumo de cuotas y rutas locales/variables de perfil. Los bloqueos se expresan como límites de uso del proveedor. Se restauró el salto de línea Markdown entre DeepSeek Harness y Claude Code. |
 | Criterios de aceptación | UA-VAL-003 no expone planes contratados, saldos, tiempos de restablecimiento ni rutas locales identificables; conserva la evidencia técnica; y cada plataforma de la matriz ocupa una fila Markdown independiente. |
-| Pruebas | Inspección textual y comprobación automática de patrones de cuenta, cuota y rutas; comprobación de separación de filas. Markdownlint pendiente en el checkout local. |
+| Pruebas | Inspección textual y comprobación automática de patrones de cuenta, cuota y rutas; comprobación de separación de filas. Markdownlint aprobado por el usuario el 2026-12-28: 118/118 archivos validados, 0 pendientes y 0 incidencias. |
 | Evidencia | UA-VAL-003 actualizado. UA-VAL-001 y UA-VAL-004 revisados sin datos equivalentes de cuenta o rutas locales identificables. UA-VAL-005 permanece intacto. |
-| Estado por hallazgo | #477: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #486: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado por hallazgo | #477: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #486: [CORREGIDO]. |
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación documental remota incorporada; validación local pendiente. |
 | Revisión QA | Pendiente |
 
@@ -1342,10 +1342,10 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Causa raíz | Las reconciliaciones históricas actualizaron partes de la matriz y sus anexos, pero los encabezados de tres hallazgos conservaron el estado anterior; además, el seguimiento de remediación no tenía una unidad que reflejara conjuntamente esas correcciones documentales ya incorporadas. |
 | Solución implementada | Registrar los tres hallazgos en una unidad de remediación; alinear sus estados en UA-VAL-005 con el estado de implementación documental; conservar las referencias y límites de evidencia de A.78/A.79 y A.10; no alterar los estados funcionales ni las filas WASM que continúan pendientes de validación semántica. |
 | Criterios de aceptación | A.3 refleja los cotejos acreditados en los anexos; las 17 filas afectadas tienen estructura Markdown válida de tres columnas; A.10 y el resumen de A.3 coinciden en que sólo los dos binarios WASM requieren revisión adicional; los tres hallazgos tienen estado y trazabilidad correspondientes en ambos documentos. |
-| Pruebas | Pendientes de validación local. Comprobar estructura de las 17 filas, consistencia de las dos filas «Sí» entre A.3 y A.10, y ejecutar markdownlint sobre UA-VAL-005 y UA-IMP-005. No se declara ninguna prueba ejecutada en esta actualización remota. |
+| Pruebas | Cotejo remoto: 17 filas afectadas de A.3 con tres columnas; exactamente dos filas «Sí» para WASM Dart/Swift; A.10 separa inspección documental y validación semántica pendiente; UA-VAL-003 presenta DeepSeek Harness y Claude Code en filas físicas independientes, sin secuencia literal `\\n` entre ambas. Markdownlint ejecutado por el usuario desde la raíz del repositorio: 118/118 archivos validados, 0 pendientes y 0 incidencias; estado OK. |
 | Evidencia | UA-VAL-005: A.3 (matriz completa), A.10 (compatibilidad WASM), A.78 (reconciliación de contratos/arquitectura) y A.79 (inspección documental); estados de #484, #485 y #487 alineados con esta unidad. |
-| Estado por hallazgo | #484: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #485: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #487: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Las correcciones documentales están presentes en UA-VAL-005 y la trazabilidad queda incorporada; la comprobación estructural y markdownlint local siguen pendientes. CI y QA independiente quedan reservados para los cierres globales. |
+| Estado por hallazgo | #484: [CORREGIDO]; #485: [CORREGIDO]; #487: [CORREGIDO]. |
+| Estado | [CORREGIDO] Los cotejos estructurales y markdownlint aprobaron. #484, #485 y #487 quedan corregidos. CI y QA independiente se reservan para los cierres globales. |
 | Revisión QA | Pendiente |
 
 #486 no se incorpora a esta unidad: su registro existente UA-REM-477-486 en la sección 6.31 ya refleja [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] y la evidencia de la corrección de UA-VAL-003. Se conserva sin cambio. #488 también queda fuera: su estado y evidencia existentes no se modifican.
