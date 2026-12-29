@@ -1350,7 +1350,7 @@ export const useDashboardStore = create<DashboardStore>()((set, get) => ({
       containerSizeMemory: new Map(),
       expandedContainers: new Set(),
       pendingFocusContainer: null,
-    }),
+    })),
   setSearchMode: (mode) => {
     const { searchEngine, searchQuery, graph } = get();
     
