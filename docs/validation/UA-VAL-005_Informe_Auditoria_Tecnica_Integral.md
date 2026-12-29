@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.963.0
+version: 1.964.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -1297,7 +1297,7 @@ La limitación afecta tanto a la navegación estructural como a la vista de domi
 **Revalidación de remediación (2026-12-28):** los nodos `CustomNode`, `LayerClusterNode`, `PortalNode`, `FlowNode` y `StepNode` exponen nombre, `role="button"`, foco por teclado y activación Enter/Espacio mediante `isNodeActivationKey()`, que evita activar la acción desde elementos hijos como los handles. `DomainClusterNode` usa un grupo enfocable para selección y un botón interno explícito para navegar al dominio, además de conservar la navegación por doble clic. Se añadieron pruebas unitarias del helper y contratos de los seis componentes. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/CustomNode.tsx`, selección mediante `onClick`; `LayerClusterNode.tsx`, drill-in mediante `onClick`; `PortalNode.tsx`, navegación mediante `onClick`; `DomainClusterNode.tsx`, selección mediante `onClick` y navegación mediante `onDoubleClick`; `FlowNode.tsx` y `StepNode.tsx`, selección mediante `onClick`; `ContainerNode.tsx`, implementación de referencia con `role="button"`, `tabIndex={0}` y Enter/Espacio.
 
-### 44. FilterPanel mezcla inglés fijo con los idiomas seleccionados [PENDIENTE]
+### 44. FilterPanel mezcla inglés fijo con los idiomas seleccionados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `464997b12d1cf9684ea7a96a84d41fdeeb0fd428`.
 
@@ -1315,6 +1315,8 @@ Existe `src/__tests__/locales.test.ts`, que comprueba la resolución de locales 
 2. Traducir las nuevas claves en los siete locales admitidos y consumirlas desde `FilterPanel`, sin literales visibles en inglés.
 3. Ampliar las pruebas de locales para comprobar las claves y valores requeridos, y añadir pruebas del panel que verifiquen su renderizado bajo cada locale.
 
+
+**Revalidación de remediación (2026-12-28):** `FilterPanel` usa ahora claves para el título, categorías arquitectónicas, contexto de pruebas, opciones Any/Clear/Select all y estado Unclassified. Las etiquetas de nodos, complejidad, capas y categorías de aristas conservan sus catálogos existentes.
 **Referencias de implementación:** `packages/dashboard/src/components/FilterPanel.tsx`, encabezados y acciones literales del panel; `packages/dashboard/src/locales/index.ts`, locales admitidos y resolución; `packages/dashboard/src/locales/en.ts`, catálogo base; `packages/dashboard/src/locales/ja.ts`, `ko.ts`, `ru.ts`, `vi.ts`, `zh.ts` y `zh-TW.ts`, catálogos sin las claves citadas; `packages/dashboard/src/__tests__/locales.test.ts`, pruebas actuales de resolución y forma de claves.
 
 ### 45. La agregación de aristas entre capas descarta pertenencias múltiples y oculta portales [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
@@ -1342,7 +1344,7 @@ La inspección de `edgeAggregation.test.ts` identificó pruebas para `aggregateC
 **Revalidación de remediación (2026-12-28):** `aggregateLayerEdges()` ahora indexa todas las pertenencias por nodo y genera cada par de capas distinto formado por las pertenencias de origen/destino. Cada par se deduplica por arista original (incluida la inversión A→B/B→A), mientras que aristas originales repetidas siguen incrementando el contador. La política se documenta en el contrato de la función y se añaden pruebas para pertenencias múltiples, deduplicación por arista, conteo de aristas repetidas y portales en cada capa. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/store.ts`, `buildGraphIndexes()` y los índices `nodeIdToLayerId`/`nodeIdToLayerIds`; `packages/dashboard/src/utils/graphFilters.ts`, `filterKnowledgeGraph()`; `packages/dashboard/src/utils/edgeAggregation.ts`, `aggregateLayerEdges()`; `packages/dashboard/src/components/GraphView.tsx`, `useOverviewGraph()` y su llamada a `aggregateLayerEdges(filteredGraph)`; `packages/dashboard/src/utils/__tests__/edgeAggregation.test.ts` y `packages/dashboard/src/utils/graphFilters.test.ts`, cobertura actual sin caso de pertenencia múltiple.
 
-### 46. LearnPanel mezcla textos fijos en inglés con los idiomas seleccionados [PENDIENTE]
+### 46. LearnPanel mezcla textos fijos en inglés con los idiomas seleccionados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `dfa306a7a3b11fe6f5de12c11724dbc9827fc328`.
 
@@ -1358,9 +1360,11 @@ Los siete catálogos contienen el bloque `learnPanel` con las etiquetas generale
 2. Traducir las nuevas claves en los siete locales y consumirlas desde `LearnPanel`, interpolando el número de paso mediante el mecanismo de localización establecido.
 3. Añadir pruebas del componente que verifiquen los tres textos en cada locale, incluida la etiqueta accesible de los botones de pasos, y ampliar la validación de catálogos para exigir las nuevas claves.
 
+
+**Revalidación de remediación (2026-12-28):** `LearnPanel` obtiene Language Lesson, Referenced Components y la etiqueta accesible Go to step {step} del catálogo activo; el número se interpola sin dejar texto inglés en el componente.
 **Referencias de implementación:** `packages/dashboard/src/components/LearnPanel.tsx`, encabezados literales y atributo `aria-label` de los botones de pasos; `packages/dashboard/src/locales/en.ts`, `zh.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts`, `ru.ts` y `vi.ts`, bloques `learnPanel` sin las claves requeridas; `packages/dashboard/src/__tests__/locales.test.ts`, cobertura actual de resolución y forma de claves.
 
-### 47. La vista de capas mantiene etiquetas fijas en inglés [PENDIENTE]
+### 47. La vista de capas mantiene etiquetas fijas en inglés [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `42f86a3e5e90c0c657e4afb2fbbe90833bb2743f`.
 
@@ -1379,9 +1383,11 @@ Los catálogos admitidos contienen claves para los detalles generales de nodos, 
 3. Traducir las nuevas claves en los siete locales y consumirlas desde `LayerClusterNode` y `NodeInfo`, evitando literales visibles o accesibles en inglés.
 4. Añadir pruebas de renderizado para tarjeta e inspector bajo los siete locales, incluidas las etiquetas accesibles y las variantes singulares/plurales.
 
+
+**Revalidación de remediación (2026-12-28):** `LayerClusterNode` localiza complejidad y conteo de archivos con formas singular/plural. `NodeInfo` localiza encabezados de capa, resumen, archivos, clases, funciones, contenidos, relaciones, grupos internos/externos y nombres accesibles para nodos/conexiones.
 **Referencias de implementación:** `packages/dashboard/src/components/GraphView.tsx`, construcción de nodos de capa y conexión de `drillIntoLayer`; `packages/dashboard/src/components/LayerClusterNode.tsx`, etiquetas y textos literales de la tarjeta; `packages/dashboard/src/components/NodeInfo.tsx`, rama de inspector de capa y nombres accesibles; `packages/dashboard/src/locales/en.ts`, bloque `nodeInfo` y catálogos equivalentes; `packages/dashboard/src/__tests__/locales.test.ts`, cobertura actual de forma de claves sin validación de contenido.
 
-### 48. Los banners de diagnóstico no respetan el idioma seleccionado [PENDIENTE]
+### 48. Los banners de diagnóstico no respetan el idioma seleccionado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `b0df7f1dcd21a301aa7988cdb5b443765821ddb1`.
 
@@ -1402,9 +1408,11 @@ La prueba `components/__tests__/StalenessBanner.test.ts` cubre la lógica de sel
 3. Traducir las nuevas claves en los siete locales, evitando construir frases mediante concatenación que impida el orden gramatical propio de cada idioma.
 4. Mantener pruebas unitarias de las decisiones de frescura, adaptándolas a mensajes localizados, y añadir pruebas de renderizado de ambos banners en los siete locales, incluyendo pluralización, acciones y texto copiado.
 
+
+**Revalidación de remediación (2026-12-28):** `StalenessBanner` deja de construir títulos, causas, resúmenes, acciones de refresco y etiquetas de archivos en inglés; usa `t.stalenessBanner` en los siete catálogos. La inspección confirma que `WarningBanner` ya consumía `t.warningBanner` y que sus claves estaban presentes; se corrige el alcance del hallazgo para no atribuirle una brecha inexistente. Se amplía la prueba de estructura para cubrir todos los catálogos.
 **Referencias de implementación:** `packages/dashboard/src/components/WarningBanner.tsx`, resumen, categorías, acciones y texto de copia; `packages/dashboard/src/components/StalenessBanner.tsx`, generación y presentación de mensajes de frescura; `packages/dashboard/src/App.tsx` y `components/MobileLayout.tsx`, montaje de ambos banners; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, cobertura parcial de `warningBanner` y ausencia de `stalenessBanner`; `packages/dashboard/src/components/__tests__/StalenessBanner.test.ts`, pruebas actuales de lógica con mensajes fijos en inglés; `packages/dashboard/src/__tests__/locales.test.ts`, validación estructural de catálogos sin verificación de contenido localizado.
 
-### 49. Los controles móviles y la ayuda de FileExplorer mezclan inglés con el idioma seleccionado [PENDIENTE]
+### 49. Los controles móviles y la ayuda de FileExplorer mezclan inglés con el idioma seleccionado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `f623c6a9e665049994791d0ec01e69f1de7ad50d`.
 
@@ -1423,9 +1431,11 @@ Los siete catálogos contienen el bloque `fileExplorer`, pero ninguno declara un
 3. Añadir una clave localizada para la ayuda contextual de apertura de archivos en `fileExplorer` y consumirla desde `FileExplorer`.
 4. Añadir pruebas de renderizado de `MobileLayout` y `FileExplorer` en los siete locales, verificando nombres accesibles, opciones del selector y atributos `title`.
 
+
+**Revalidación de remediación (2026-12-28):** `MobileLayout` localiza los nombres accesibles y la ayuda del selector de origen de grafo, así como las opciones Local/Published y los controles de búsqueda. `FileExplorer` localiza el tooltip de apertura de archivo con interpolación de ruta.
 **Referencias de implementación:** `packages/dashboard/src/components/MobileLayout.tsx`, controles superiores y selector de origen; `packages/dashboard/src/components/FileExplorer.tsx`, atributo `title` de los archivos; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, claves reutilizables de `ariaLabels` y bloque `fileExplorer`; `packages/dashboard/src/__tests__/locales.test.ts`, validación estructural sin detección de literales en componentes.
 
-### 50. Los errores de exportación se muestran siempre en inglés [PENDIENTE]
+### 50. Los errores de exportación se muestran siempre en inglés [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `ecf7be539e5d9303c90d15e05cac8c6bfd4395fd`.
 
@@ -1441,6 +1451,8 @@ El catálogo `export` ya contiene claves localizadas para el título y los forma
 2. Sustituir los literales de los manejadores por las claves del catálogo, manteniendo el detalle técnico de la excepción como parámetro interpolado y sin traducir datos dinámicos.
 3. Añadir pruebas de componente que provoquen cada condición de error y verifiquen el mensaje en los siete locales admitidos.
 
+
+**Revalidación de remediación (2026-12-28):** `ExportMenu` obtiene del catálogo activo todos los errores de PNG, SVG y JSON, incluidos grafo no preparado, ausencia de nodos, fallo de canvas/render/encoding y excepciones con `{error}`.
 **Referencias de implementación:** `packages/dashboard/src/components/ExportMenu.tsx`, funciones `exportPNG`, `exportSVG` y `exportJSON`; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, bloque `export` sin claves de error; árbol de pruebas de `packages/dashboard/src/components/__tests__`, sin prueba específica de `ExportMenu`.
 
 
@@ -1464,7 +1476,7 @@ Al pulsar Escape mientras el foco está en uno de los botones del panel, el list
 **Revalidación de remediación (2026-12-28):** `ThemePicker` comunica `aria-expanded` y `aria-controls`, da nombre accesible al disparador y al panel, y al pulsar Escape cierra el panel y devuelve el foco a `triggerRef`. El cierre por clic exterior mantiene el foco en el destino de ese clic. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/ThemePicker.tsx`, disparador, renderizado condicional del panel y listener Escape; `packages/dashboard/src/App.tsx`, montaje de `ThemePicker` en la cabecera de escritorio; `packages/dashboard/src/components/__tests__`, ausencia de pruebas específicas del selector.
 
-### 52. DiffToggle mezcla etiquetas inglesas con el idioma seleccionado [PENDIENTE]
+### 52. DiffToggle mezcla etiquetas inglesas con el idioma seleccionado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `387e29f3d24ff7afd92840c87bd9b59cba4c38f9`.
 
@@ -1480,6 +1492,8 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 2. Traducir las claves en los siete locales y consumirlas desde DiffToggle, evitando etiquetas fijas en la constante NODE_GROUPS.
 3. Añadir pruebas de renderizado bajo los siete locales que cubran los dos ámbitos, grupos, contador, nombre accesible, cierre y estado vacío.
 
+
+**Revalidación de remediación (2026-12-28):** `DiffToggle` deriva los encabezados Files/Classes/Functions/Other nodes, nombres accesibles, resumen de conteo y estado vacío del catálogo `t.diffToggle`; deja de mantener etiquetas inglesas en `NODE_GROUPS`.
 **Referencias de implementación:** packages/dashboard/src/components/DiffToggle.tsx, constante NODE_GROUPS, región de resultados, contador, botón de cierre y estado vacío; packages/dashboard/src/App.tsx y components/MobileDrawer.tsx, callsites de escritorio y móvil; packages/dashboard/src/locales/en.ts y los seis catálogos restantes, bloque diffToggle sin las claves necesarias; packages/dashboard/src/components/__tests__/DiffToggle.test.ts, cobertura estructural sin renderizado localizado.
 
 ### 53. PersonaSelector no comunica la persona seleccionada a tecnologías de asistencia [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
@@ -1501,7 +1515,7 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 **Revalidación de remediación (2026-12-28):** cada botón de `PersonaSelector` ahora expone `aria-pressed={persona === p.id}` y `type="button"`, comunicando cuál de las tres opciones está activa. Se añadió una prueba de contrato. Ejecución pendiente.
 **Referencias de implementación:** `packages/dashboard/src/components/PersonaSelector.tsx`, botones de selección y clases visuales; `packages/dashboard/src/App.tsx`, montaje del selector y consumidores del estado `persona`; `packages/dashboard/src/components/__tests__`, sin prueba específica del selector.
 
-### 54. ProjectOverview mantiene en inglés las métricas Files, Classes y Functions [PENDIENTE]
+### 54. ProjectOverview mantiene en inglés las métricas Files, Classes y Functions [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Referencia de revisión:** rama `qa/close-ai-provider-quota-campaign`, tip `2e263b4211d1c612bd86d5317c6b49016ddb22b8`.
 
@@ -1516,6 +1530,8 @@ El componente se monta tanto en la cabecera de escritorio (App.tsx) como dentro 
 1. Añadir claves para Files, Classes y Functions al bloque `projectOverview` de los siete locales y consumirlas desde el componente.
 2. Añadir pruebas de renderizado que comprueben las tres etiquetas bajo cada locale admitido.
 
+
+**Revalidación de remediación (2026-12-28):** `ProjectOverview` obtiene Files, Classes y Functions del catálogo; se agregan también formas singular/plural para el conteo de archivos mostrado en `LayerClusterNode`.
 **Referencias de implementación:** `packages/dashboard/src/components/ProjectOverview.tsx`, tarjetas de resumen y etiquetas literales; `packages/dashboard/src/App.tsx`, montaje de `ProjectOverview` en la pestaña Info; `packages/dashboard/src/locales/en.ts` y los seis catálogos restantes, bloque `projectOverview` sin claves para estas métricas; `packages/dashboard/src/components/__tests__`, sin prueba específica de `ProjectOverview`.
 
 
@@ -10951,12 +10967,12 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/CodeViewer.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ContainerNode.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/CustomNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DiffToggle.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/DiffToggle.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainClusterNode.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/DomainGraphView.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ExportMenu.tsx` | Inspección directa registrada; revalidación de remediación en A.110 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FileExplorer.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FilterPanel.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FileExplorer.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/FilterPanel.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/FlowNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/GenerationHistory.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/GraphView.tsx` | Inspección directa registrada; revalidación de remediación en A.109 | No |
@@ -10964,7 +10980,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/KnowledgeGraphView.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerClusterNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/LayerLegend.tsx` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/LearnPanel.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/LearnPanel.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileBottomNav.tsx` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileDrawer.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/MobileLayout.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
@@ -10974,13 +10990,13 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PathFinderModal.tsx` | Inspección directa registrada; revalidación de remediación en A.112 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PersonaSelector.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/PortalNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ProjectOverview.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/ProjectOverview.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/SearchBar.tsx` | Inspección directa registrada; revalidación de remediación en A.109 y A.111 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/StalenessBanner.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/StalenessBanner.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/StepNode.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/ThemePicker.tsx` | Inspección directa registrada; revalidación de remediación en A.114 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/TokenGate.tsx` | Inspección directa registrada; revalidación de remediación en A.111 | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/src/components/WarningBanner.tsx` | Inspección directa registrada | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/src/components/WarningBanner.tsx` | Inspección directa registrada; revalidación de remediación en A.117 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/DiffToggle.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/SearchBar.test.ts` | Inspección directa registrada; revalidación de remediación en A.109 y A.111 | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/components/__tests__/StalenessBanner.test.ts` | Inspección directa registrada | No |
@@ -12276,3 +12292,24 @@ Esta matriz delta registra la inspección directa de los archivos modificados o 
 | `packages/dashboard/src/components/GraphView.tsx` | Consumo de la agregación para aristas de overview y portales; no requiere cambio adicional | #45, #58 | Inspección directa; sin cambio adicional |
 
 **Resultado:** la implementación de `aggregateLayerEdges()` cubre las dos causas raíz: pertenencias múltiples y colisiones de claves compuestas. La regresión utiliza los pares `("a|b", "c")` y `("a", "b|c")`. La regresión de #58 verifica que ambos pares y sus portales permanezcan independientes. #45 y #58 se agrupan en UA-IMP-005 §6.66 y ambos quedan `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`. No se ejecutaron Vitest ni Markdownlint en este entorno; CI y QA permanecen pendientes.
+
+#### A.117. Revalidación de localización del dashboard (#44, #46–50, #52 y #54)
+
+**Corte:** 2026-12-28. **Rama:** `docs/ua-val-005-documentary-findings`. **Tip de código:** `20a66d341888b9d0b76494cdf2a64ac9608cc977`.
+
+| Archivo | Revalidación directa | Hallazgo | Estado de pruebas |
+| --- | --- | --- | --- |
+| `components/FilterPanel.tsx` y `locales/*` | Título, categorías, contexto, opciones y estado sin clasificar localizados | #44 | Contrato de localización añadido; ejecución pendiente |
+| `components/LearnPanel.tsx` y `locales/*` | Lección de lenguaje, componentes referenciados y aria-label de paso localizados | #46 | Contrato de localización añadido; ejecución pendiente |
+| `components/LayerClusterNode.tsx`, `components/NodeInfo.tsx` y `locales/*` | Métricas, complejidad, secciones, relaciones y nombres accesibles localizados | #47 | Contrato de localización añadido; ejecución pendiente |
+| `components/WarningBanner.tsx`, `components/StalenessBanner.tsx` y `locales/*` | WarningBanner ya usaba el catálogo; StalenessBanner pasa a consumir `t.stalenessBanner` para todos sus estados | #48 | Contrato de localización y cobertura de catálogos añadidos; ejecución pendiente |
+| `components/MobileLayout.tsx`, `components/FileExplorer.tsx` y `locales/*` | Selector de fuente del grafo, opciones y tooltip de apertura de archivo localizados | #49 | Contrato de localización añadido; ejecución pendiente |
+| `components/ExportMenu.tsx` y `locales/*` | Errores de PNG/SVG/JSON localizados, incluidos fallos de renderizado y excepciones | #50 | Contrato de localización añadido; ejecución pendiente |
+| `components/DiffToggle.tsx` y `locales/*` | Grupos, nombres accesibles, conteos y estado vacío localizados | #52 | Regresión de etiquetas traducidas añadida; ejecución pendiente |
+| `components/ProjectOverview.tsx`, `LayerClusterNode.tsx` y `locales/*` | Métricas Files/Classes/Functions y conteo singular/plural localizados | #54 | Contrato de localización añadido; ejecución pendiente |
+| `src/locales/en.ts`, `zh.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts`, `ru.ts`, `vi.ts` | Se amplían los catálogos con las mismas claves nuevas, incluidas causas y acciones de frescura | #44, #46–50, #52, #54 | Comparación de forma de claves para los siete catálogos añadida; ejecución pendiente |
+| `src/__tests__/locales.test.ts`, `components/__tests__/LocalizationCoverage.test.ts`, `DiffToggle.test.ts`, `ExportMenu.test.ts`, `StalenessBanner.test.ts` | Verificación de forma de catálogos y contratos de uso de traducciones; StalenessBanner prueba catálogo chino | #44, #46–50, #52, #54 | Pruebas añadidas; ejecución pendiente |
+
+**Corrección del alcance de #48:** `WarningBanner` ya consumía `t.warningBanner`; no se cambió su implementación. La brecha reproducible estaba en `StalenessBanner`, que construía el contenido en inglés. La prueba de catálogos se amplía para evitar divergencias futuras entre los siete idiomas.
+
+**Validación pendiente:** ejecutar suites Vitest de Dashboard y `pnpm lint:md`. No se declara corregido ninguno de estos hallazgos hasta obtener evidencia de ejecución.

@@ -1585,3 +1585,21 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 | Revisión QA | Pendiente |
 
 La clave de pares usa longitud prefijada para conservar la identidad aun cuando los IDs contengan el separador que utilizaba la implementación anterior. La regresión específica utiliza los pares `("a|b", "c")` y `("a", "b|c")`. #45 y #58 comparten la misma función y el mismo ciclo de validación; no se duplican cambios en `GraphView.tsx`.
+
+### 6.67. Localización integral de paneles y diagnósticos (#44, #46–50, #52 y #54)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-044-054-LOCALIZATION |
+| Hallazgos de origen | #44 — FilterPanel con encabezados/opciones en inglés; #46 — LearnPanel con etiquetas en inglés; #47 — LayerClusterNode/NodeInfo con textos y nombres accesibles sin traducir; #48 — StalenessBanner no localizado; #49 — controles móviles y tooltip de archivos en inglés; #50 — errores de exportación en inglés; #52 — grupos y estado vacío de DiffToggle en inglés; #54 — métricas Files/Classes/Functions sin traducir. |
+| Prioridad original | P2/P3 según hallazgo. |
+| Componentes | `FilterPanel.tsx`, `LearnPanel.tsx`, `LayerClusterNode.tsx`, `NodeInfo.tsx`, `WarningBanner.tsx` (inspección), `StalenessBanner.tsx`, `MobileLayout.tsx`, `FileExplorer.tsx`, `ExportMenu.tsx`, `DiffToggle.tsx`, `ProjectOverview.tsx`. |
+| Catálogos | `src/locales/en.ts`, `zh.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts`, `ru.ts`, `vi.ts`. Se añaden claves equivalentes en los siete idiomas para paneles, aria-labels, errores de exportación, diffs, métricas y frescura de grafos. |
+| Causa raíz | Varios componentes mezclaban el catálogo de i18n con literales ingleses; StalenessBanner construía los mensajes fuera del catálogo; los tests sólo comparaban la forma de claves de Vietnamese contra English. |
+| Solución implementada | Los componentes consumen el catálogo activo; los mensajes con parámetros interpolan `{step}`, `{path}`, `{error}`, `{count}`, `{subject}` y `{fileSummary}`. StalenessBanner recibe las traducciones seleccionadas. La cobertura de `locales.test.ts` compara todos los catálogos contra English. |
+| Corrección de alcance | WarningBanner ya utilizaba `t.warningBanner` y sus claves estaban presentes en los siete idiomas; no se cambió. La brecha real de #48 estaba en StalenessBanner. VAL-005 registra esta precisión en A.117. |
+| Pruebas | `LocalizationCoverage.test.ts`, `locales.test.ts`, `DiffToggle.test.ts`, `ExportMenu.test.ts` y `StalenessBanner.test.ts` actualizados. Incluye prueba de StalenessBanner con catálogo chino. No ejecutadas todavía. |
+| Evidencia | Commit `20a66d341888b9d0b76494cdf2a64ac9608cc977`. |
+| Estado por hallazgo | #44, #46, #47, #48, #49, #50, #52 y #54: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Implementación y pruebas incorporadas; pendientes Vitest Dashboard, `pnpm lint:md`, CI y QA de traducciones en UI. |
+| Revisión QA | Pendiente |
