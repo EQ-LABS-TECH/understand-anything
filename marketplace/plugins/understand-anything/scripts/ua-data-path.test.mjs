@@ -58,6 +58,7 @@ describe("UA data path CLI", () => {
   });
   it("refuses to remove the UA data root", () => {
     projectRoot = mkdtempSync(join(tmpdir(), "ua-path-cli-project-"));
+    mkdirSync(join(projectRoot, ".ua"));
     const result = run("remove", ".");
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("Refusing to remove the UA data root");
