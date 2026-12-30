@@ -403,7 +403,7 @@ La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo
 | Pruebas | Ejecutadas: negación, límites de componentes, anclaje, exclusión de directorios, reglas `.gitignore` anidadas y normalización POSIX. `test_extract_domain_context.py`: 8 ejecutadas, 2 omitidas, 0 fallidas. |
 | Evidencia | Cambios remotos: `7fc9994e091263232dfed8fc6eb34f6d455a9e55`, `73423d9537f3d32896e68fca7287237f7296a79f`, `06b4d8608ca21a1845b1a5bc5df92089e4a7bbeb` y `023a97c23519a1f54f6b055b1a9e2c6d17f4a7a9`. Validación local: 8 pruebas ejecutadas, 2 omitidas y 0 fallidas. La comparación con el comportamiento completo de `git check-ignore` queda para QA independiente. |
 | Estado por hallazgo | #129: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #133: [CORREGIDO]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #129 conserva la comparación pendiente con Git real; el estado y la evidencia vigentes de #133 se consolidan en §6.36. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #129 conserva la comparación pendiente con Git real; #133 está [CORREGIDO] según las pruebas locales descritas. |
 | Revisión QA | Pendiente |
 
 El motor implementa los patrones y reglas utilizados por los escenarios cubiertos; no sustituye íntegramente el comando `git check-ignore` para todas las extensiones históricas de Git. La revisión QA deberá contrastar los casos con Git real y ampliar cualquier diferencia relevante antes del cierre. La comparación completa con `git check-ignore` sigue pendiente para #129; #133 está corregido y conserva su seguimiento canónico en esta sección.
@@ -904,7 +904,7 @@ El índice conserva compatibilidad con manifiestos históricos sin `analyzerComm
 | Pruebas | Regresiones incorporadas para `.understandignore` root/UA/legacy, `**/secrets/**`, `.gitignore` anidados, exclusión de datos UA y enumeración Git vacía. Validación local posterior: `test_scan_project.test.mjs` 43/43; suites Python de domain/knowledge: 16 ejecutadas, 5 omitidas por limitaciones de symlinks en Windows y 0 fallidas. La validación integral del plugin también finalizó correctamente. La evidencia agregada no sustituye una revisión QA criterio por criterio. |
 | Evidencia | Validación local del plugin: Core 1.162 aprobadas/4 omitidas; Dashboard 319/2; Viewer 15/2; MCP 18/0; suite Vitest 689 aprobadas/13 omitidas. Los tests dirigidos de scan-project y las suites Python finalizaron sin fallos. Los tests de symlink omitidos no se consideran ejecutados ni aprobados. UA-VAL-005 permanece intacto. |
 | Estado por hallazgo | #94: [CORREGIDO]; #100: [CORREGIDO]; #237: [CORREGIDO]; #373: [CORREGIDO]. |
-| Estado | [CORREGIDO] Implementación y validación local integral completadas; revisión QA independiente y CI autorizada pendientes. Los criterios específicos de exclusión y enumeración deben ser confirmados por QA antes de declarar validada o cerrada la remediación. |
+| Estado | [CORREGIDO] Implementación y validación local integral completadas. CI y QA independiente permanecen pendientes como controles globales; no degradan el estado técnico de los cuatro hallazgos. |
 | Revisión QA | Pendiente |
 
 La enumeración Git sigue siendo autoritativa cuando termina correctamente, incluso sin rutas; el walker queda reservado para errores reales o ausencia de Git.
