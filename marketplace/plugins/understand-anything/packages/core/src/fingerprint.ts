@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { realpathSync } from "node:fs";
+import { assertSafeProjectPath } from "./persistence/index.js";
 import type { StructuralAnalysis } from "./types.js";
 import type { PluginRegistry } from "./plugins/registry.js";
 
@@ -497,12 +499,14 @@ export function buildFingerprintStore(
   options: FingerprintBuildOptions = {},
 ): FingerprintStore {
   const files: Record<string, FileFingerprint> = {};
+  const realProjectDir = realpathSync(projectDir);
 
   for (const filePath of filePaths) {
-    const absolutePath = join(projectDir, filePath);
+    const absolutePath = join(realProjectDir, filePath);
     if (!existsSync(absolutePath)) continue;
 
-    const content = readFileSync(absolutePath, "utf-8");
+    const safePath = assertSafeProjectPath(realProjectDir, absolutePath);
+    const content = readFileSync(safePath, "utf-8");
     const analysis = analyzeFileConservatively(registry, filePath, content);
     let fingerprintCoversAnalysis = true;
     if (options.structuralFingerprintLanguages !== undefined) {
@@ -546,6 +550,7 @@ export function analyzeChanges(
   existingStore: FingerprintStore,
   registry: PluginRegistry,
 ): ChangeAnalysis {
+  const realProjectDir = realpathSync(projectDir);
   const fileChanges: FileChangeResult[] = [];
   const newFiles: string[] = [];
   const deletedFiles: string[] = [];
@@ -554,7 +559,7 @@ export function analyzeChanges(
   const unchangedFiles: string[] = [];
 
   for (const filePath of changedFiles) {
-    const absolutePath = join(projectDir, filePath);
+    const absolutePath = join(realProjectDir, filePath);
     const existedBefore = filePath in existingStore.files;
     const existsNow = existsSync(absolutePath);
 
@@ -583,7 +588,8 @@ export function analyzeChanges(
     }
 
     // File exists in both — compare fingerprints
-    const content = readFileSync(absolutePath, "utf-8");
+    const safePath = assertSafeProjectPath(realProjectDir, absolutePath);
+    const content = readFileSync(safePath, "utf-8");
     const analysis = analyzeFileConservatively(registry, filePath, content);
     const oldFp = existingStore.files[filePath];
 

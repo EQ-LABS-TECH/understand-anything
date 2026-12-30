@@ -40,6 +40,11 @@ function assertNoSymlinkPath(projectRoot: string, targetPath: string): void {
   }
 }
 
+export function assertSafeProjectPath(projectRoot: string, targetPath: string): string {
+  assertNoSymlinkPath(projectRoot, targetPath);
+  return resolve(targetPath);
+}
+
 /**
  * Resolve the data directory NAME for a project. Projects analyzed before
  * the `.ua` rename keep their existing `.understand-anything/` for both

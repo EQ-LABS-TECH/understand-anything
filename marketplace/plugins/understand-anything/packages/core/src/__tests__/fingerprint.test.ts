@@ -16,6 +16,8 @@ import {
 vi.mock("node:fs", () => ({
   readFileSync: vi.fn(),
   existsSync: vi.fn(),
+  lstatSync: vi.fn(() => ({ isSymbolicLink: () => false })),
+  realpathSync: vi.fn((path: string) => path),
 }));
 
 import { readFileSync, existsSync } from "node:fs";
