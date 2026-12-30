@@ -145,30 +145,18 @@ ENTRY_POINT_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
 # ── Gitignore support ──────────────────────────────────────────────────────
 
 def _gitignore_glob_regex(pattern: str) -> re.Pattern[str]:
-    """Compile Gitignore globs, honoring only Git's special ** positions."""
+    """Compile a Gitignore glob to a slash-aware regular expression."""
     output = ["^"]
     index = 0
     while index < len(pattern):
         char = pattern[index]
         if char == "*":
             if index + 1 < len(pattern) and pattern[index + 1] == "*":
-                followed_by_slash = (
-                    index + 2 < len(pattern) and pattern[index + 2] == "/"
-                )
-                trailing_recursive = (
-                    index > 0
-                    and pattern[index - 1] == "/"
-                    and index + 2 == len(pattern)
-                )
-                if followed_by_slash:
+                if index + 2 < len(pattern) and pattern[index + 2] == "/":
                     output.append("(?:.*/)?")
                     index += 3
-                elif trailing_recursive:
-                    output.append(".*")
-                    index += 2
                 else:
-                    # Outside Git's recursive **/ and /** forms, ** behaves like *.
-                    output.append("[^/]*")
+                    output.append(".*")
                     index += 2
             else:
                 output.append("[^/]*")
