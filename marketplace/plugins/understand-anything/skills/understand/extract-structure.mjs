@@ -113,7 +113,7 @@ async function main() {
     // Read file content
     let content;
     try {
-      content = readFileSync(absolutePath, 'utf-8');
+      content = readFileSync(assertNoSymlinkComponents(absolutePath), 'utf-8');
     } catch (err) {
       // Keep the path in filesSkipped so "every batch file is accounted for"
       // still holds for callers that only read that field, but also record it

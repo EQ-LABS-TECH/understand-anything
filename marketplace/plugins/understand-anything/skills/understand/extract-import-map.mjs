@@ -59,7 +59,8 @@ async function readFilesParallel(paths) {
   return Promise.all(
     paths.map(async ({ key, absPath }) => {
       try {
-        const raw = await readFile(absPath, 'utf-8');
+        const safePath = assertNoSymlinkComponents(absPath);
+        const raw = await readFile(safePath, 'utf-8');
         return { key, raw, err: null };
       } catch (err) {
         return { key, raw: null, err };

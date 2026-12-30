@@ -22,6 +22,7 @@
 
 import { createRequire } from 'node:module';
 import { createUaFileOps } from './ua-file-ops.mjs';
+import { assertNoSymlinkComponents } from '../../hooks/ua-data-path.mjs';
 import { dirname, basename, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
@@ -259,7 +260,8 @@ function inventoryFrom(scan, graph, fingerprints) {
 }
 
 function contentOnlyFingerprint(filePath) {
-  const content = readFileSync(filePath.absolutePath, 'utf-8');
+  const safePath = assertNoSymlinkComponents(filePath.absolutePath);
+  const content = readFileSync(safePath, 'utf-8');
   const contentHash = require('node:crypto').createHash('sha256').update(content).digest('hex');
   return {
     filePath: filePath.relativePath,

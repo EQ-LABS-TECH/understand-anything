@@ -29,9 +29,10 @@
  */
 
 import { createRequire } from 'node:module';
-import { dirname, resolve } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { assertNoSymlinkComponents } from '../../hooks/ua-data-path.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // skills/understand/ -> plugin root is two dirs up
@@ -57,6 +58,8 @@ const {
   registerAllParsers,
   buildFingerprintStore,
   saveFingerprints,
+  resolveUaDir,
+  resolveUaPath,
 } = core;
 
 async function main() {
@@ -66,9 +69,8 @@ async function main() {
     process.exit(1);
   }
 
-  const input = JSON.parse(
-    readFileSync(inputPath, 'utf-8'),
-  );
+  const safeInputPath = assertNoSymlinkComponents(inputPath);
+  const input = JSON.parse(readFileSync(safeInputPath, 'utf-8'));
   const { projectRoot, gitCommitHash } = input;
   const filePaths = input.filePaths ?? input.sourceFilePaths;
 
@@ -77,6 +79,12 @@ async function main() {
       'Invalid input: requires { projectRoot: string, filePaths: string[], gitCommitHash: string }',
     );
   }
+
+  const uaDir = resolveUaDir(projectRoot);
+  resolveUaPath(
+    projectRoot,
+    ...relative(uaDir, safeInputPath).split(sep).filter(Boolean),
+  );
 
   // Create tree-sitter plugin with all configs that have WASM grammars,
   // mirroring extract-structure.mjs so the baseline matches the comparison
