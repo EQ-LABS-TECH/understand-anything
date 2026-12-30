@@ -173,16 +173,19 @@ export function saveGraph(projectRoot: string, graph: KnowledgeGraph): void {
     );
   }
 
-  const dir = ensureDir(projectRoot);
+  ensureDir(projectRoot);
   const targetPath = resolveUaPath(projectRoot, GRAPH_FILE);
-  const temporaryPath = join(dir, `.${GRAPH_FILE}.${process.pid}.${randomUUID()}.tmp`);
+  const temporaryName = `.${GRAPH_FILE}.${process.pid}.${randomUUID()}.tmp`;
+  const temporaryPath = resolveUaPath(projectRoot, temporaryName);
 
   try {
-    writeFileSync(temporaryPath, JSON.stringify(sanitised, null, 2), "utf-8");
-    renameSync(temporaryPath, targetPath);
+    writeFileSync(temporaryPath, JSON.stringify(sanitised, null, 2), { encoding: "utf-8", flag: "wx" });
+    const verifiedTargetPath = resolveUaPath(projectRoot, GRAPH_FILE);
+    renameSync(temporaryPath, verifiedTargetPath);
   } catch (error) {
     try {
-      if (existsSync(temporaryPath)) unlinkSync(temporaryPath);
+      const safeTemporaryPath = resolveUaPath(projectRoot, temporaryName);
+      if (existsSync(safeTemporaryPath)) unlinkSync(safeTemporaryPath);
     } catch {
       // Preserve the original write/rename error.
     }
