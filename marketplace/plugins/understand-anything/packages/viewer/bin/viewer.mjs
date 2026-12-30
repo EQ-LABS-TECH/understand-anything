@@ -21,6 +21,7 @@ import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import { validateGraph } from "@understand-anything/core/schema";
+import { resolveUaPath } from "@understand-anything/core";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,10 +29,6 @@ import { getGraphFreshnessBatch } from "./dist/staleness.js";
 
 const DIST_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const MAX_SOURCE_FILE_BYTES = 1024 * 1024;
-// Legacy directory first — projects analyzed before the `.ua` rename keep
-// their existing `.understand-anything/` data.
-const UA_DIR_CANDIDATES = [".understand-anything", ".ua"];
-
 // ── CLI args ───────────────────────────────────────────────────────────────
 
 const args = process.argv.slice(2);
@@ -78,11 +75,18 @@ if (!fs.existsSync(DIST_DIR)) {
   process.exit(1);
 }
 
-const graphDir = UA_DIR_CANDIDATES
-  .map((d) => path.join(projectRoot, d))
-  .find((d) => fs.existsSync(path.join(d, "knowledge-graph.json")));
+projectRoot = fs.realpathSync(projectRoot);
+let graphDir;
+let graphPath;
+try {
+  graphDir = resolveUaPath(projectRoot);
+  graphPath = resolveUaPath(projectRoot, "knowledge-graph.json");
+} catch (error) {
+  console.error(`Error: unsafe UA data path: ${error.message}`);
+  process.exit(1);
+}
 
-if (!graphDir) {
+if (!fs.existsSync(graphPath)) {
   console.error(
     `Error: no knowledge graph found under ${projectRoot}\n` +
     "Expected .ua/knowledge-graph.json (or legacy .understand-anything/). " +
@@ -131,7 +135,7 @@ function normalizeGraphPath(filePath) {
 function graphFilePathSet() {
   const allowed = new Set();
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(graphDir, "knowledge-graph.json"), "utf-8"));
+    const raw = JSON.parse(fs.readFileSync(resolveUaPath(projectRoot, "knowledge-graph.json"), "utf-8"));
     for (const node of raw.nodes ?? []) {
       if (typeof node.filePath !== "string") continue;
       const normalized = normalizeGraphPath(node.filePath);
@@ -254,10 +258,16 @@ function readSourceFile(url) {
 }
 
 function serveGraphJson(res, fileName) {
-  const candidate = path.join(graphDir, fileName);
+  let candidate;
+  try {
+    candidate = resolveUaPath(projectRoot, fileName);
+  } catch {
+    sendJson(res, 500, { error: "Unsafe UA data path" });
+    return;
+  }
   if (fs.existsSync(candidate)) {
     try {
-      const raw = JSON.parse(fs.readFileSync(candidate, "utf-8"));
+      const raw = JSON.parse(fs.readFileSync(resolveUaPath(projectRoot, fileName), "utf-8"));
       // Sanitise absolute node filePaths so the developer's directory
       // layout is never sent to the browser.
       if (Array.isArray(raw.nodes)) {
@@ -283,7 +293,7 @@ function serveGraphJson(res, fileName) {
 
 function readGraphMetadata(fileName) {
   const graph = JSON.parse(
-    fs.readFileSync(path.join(graphDir, fileName), "utf-8"),
+    fs.readFileSync(resolveUaPath(projectRoot, fileName), "utf-8"),
   );
   return {
     graphCommitHash:
@@ -298,7 +308,17 @@ function readGraphMetadata(fileName) {
 }
 
 async function readGraphFreshness(signal) {
-  const knowledgeGraph = path.join(graphDir, "knowledge-graph.json");
+  let knowledgeGraph;
+  let domainGraph;
+  try {
+    knowledgeGraph = resolveUaPath(projectRoot, "knowledge-graph.json");
+    domainGraph = resolveUaPath(projectRoot, "domain-graph.json");
+  } catch {
+    return {
+      statusCode: 500,
+      payload: { error: "Unsafe UA data path" },
+    };
+  }
   if (!fs.existsSync(knowledgeGraph)) {
     return {
       statusCode: 404,
@@ -306,7 +326,6 @@ async function readGraphFreshness(signal) {
     };
   }
 
-  const domainGraph = path.join(graphDir, "domain-graph.json");
   let inputs;
   try {
     inputs = {
@@ -345,9 +364,8 @@ function readGeneration(generationId) {
   if (!GENERATION_ID_PATTERN.test(generationId)) {
     throw Object.assign(new Error("Invalid generation ID"), { statusCode: 400 });
   }
-  const generationDir = path.join(graphDir, "generations", generationId);
-  const graphPath = path.join(generationDir, "knowledge-graph.json");
-  const manifestPath = path.join(generationDir, "manifest.json");
+  const graphPath = resolveUaPath(projectRoot, "generations", generationId, "knowledge-graph.json");
+  const manifestPath = resolveUaPath(projectRoot, "generations", generationId, "manifest.json");
   if (!fs.existsSync(graphPath) || !fs.existsSync(manifestPath)) {
     throw Object.assign(new Error("Generation not found"), { statusCode: 404 });
   }
@@ -370,9 +388,9 @@ function readGeneration(generationId) {
 }
 
 function readGenerationHistory() {
-  const historyDir = path.join(graphDir, "generations");
+  const historyDir = resolveUaPath(projectRoot, "generations");
   if (!fs.existsSync(historyDir)) return { latest: null, generations: [] };
-  const latestPath = path.join(graphDir, "latest.json");
+  const latestPath = resolveUaPath(projectRoot, "latest.json");
   const latest = fs.existsSync(latestPath)
     ? JSON.parse(fs.readFileSync(latestPath, "utf8"))
     : null;
@@ -538,10 +556,16 @@ const server = createServer((req, res) => {
   }
 
   if (pathname === "/config.json") {
-    const candidate = path.join(graphDir, "config.json");
+    let candidate;
+    try {
+      candidate = resolveUaPath(projectRoot, "config.json");
+    } catch {
+      sendJson(res, 500, { error: "Unsafe UA data path" });
+      return;
+    }
     if (fs.existsSync(candidate)) {
       try {
-        sendJson(res, 200, JSON.parse(fs.readFileSync(candidate, "utf-8")));
+        sendJson(res, 200, JSON.parse(fs.readFileSync(resolveUaPath(projectRoot, "config.json"), "utf-8")));
       } catch {
         sendJson(res, 500, { error: "Failed to read config file" });
       }
@@ -552,10 +576,16 @@ const server = createServer((req, res) => {
   }
 
   if (pathname === "/code-lessons.json") {
-    const candidate = path.join(graphDir, "code-lessons.json");
+    let candidate;
+    try {
+      candidate = resolveUaPath(projectRoot, "code-lessons.json");
+    } catch {
+      sendJson(res, 500, { error: "Unsafe UA data path" });
+      return;
+    }
     if (fs.existsSync(candidate)) {
       try {
-        sendJson(res, 200, JSON.parse(fs.readFileSync(candidate, "utf-8")));
+        sendJson(res, 200, JSON.parse(fs.readFileSync(resolveUaPath(projectRoot, "code-lessons.json"), "utf-8")));
       } catch {
         sendJson(res, 500, { error: "Failed to read code lessons file" });
       }
