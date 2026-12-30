@@ -73,6 +73,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { assertNoSymlinkComponents } from '../../hooks/ua-data-path.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // skills/understand/ -> plugin root is two dirs up
@@ -94,7 +95,7 @@ try {
   core = await import(pathToFileURL(resolve(pluginRoot, 'packages/core/dist/index.js')).href);
 }
 
-const { createIgnoreFilter, resolveUaDir, resolveUaPath } = core;
+const { createIgnoreFilter } = core;
 
 // ---------------------------------------------------------------------------
 // Language detection
@@ -855,11 +856,9 @@ async function main() {
 
   const estimatedComplexity = estimateComplexity(fileEntries.length);
 
-  const uaDir = resolveUaDir(projectRoot);
-  const safeOutputPath = resolveUaPath(
-    projectRoot,
-    ...relative(uaDir, resolve(outputPath)).split(sep).filter(Boolean),
-  );
+  // Output artifacts are caller-owned and may live outside the project.
+  // Validate every existing path component without restricting their location.
+  const safeOutputPath = assertNoSymlinkComponents(outputPath);
 
   const output = {
     scriptCompleted: true,
