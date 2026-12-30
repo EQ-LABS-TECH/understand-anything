@@ -80,7 +80,7 @@ async function main() {
   }
 
   const uaDir = resolveUaDir(projectRoot);
-  const safeInputPath = resolveUaPath(
+  resolveUaPath(
     projectRoot,
     ...relative(uaDir, absoluteInputPath).split(sep).filter(Boolean),
   );
@@ -88,7 +88,6 @@ async function main() {
     projectRoot,
     ...relative(uaDir, absoluteOutputPath).split(sep).filter(Boolean),
   );
-  readFileSync(safeInputPath, 'utf-8');
 
   // Create tree-sitter plugin with all configs that have WASM grammars
   const tsConfigs = builtinLanguageConfigs.filter(c => c.treeSitter);
