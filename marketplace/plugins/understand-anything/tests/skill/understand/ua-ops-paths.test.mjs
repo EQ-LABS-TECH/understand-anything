@@ -52,7 +52,7 @@ describe("incremental UA path boundaries", () => {
     expect(existsSync(join(externalRoot, "incremental-plan.json"))).toBe(false);
   });
 
-  it("prune-code-lessons rejects a symlinked graph input", () => {
+  it.skipIf(process.platform === "win32")("prune-code-lessons rejects a symlinked graph input", () => {
     projectRoot = mkdtempSync(join(tmpdir(), "ua-ops-project-"));
     externalRoot = mkdtempSync(join(tmpdir(), "ua-ops-external-"));
     mkdirSync(join(projectRoot, ".ua"));
@@ -70,7 +70,7 @@ describe("incremental UA path boundaries", () => {
     expect(readFileSync(join(externalRoot, "knowledge-graph.json"), "utf8")).toBe('{"nodes":[]}');
   });
 
-  it("generate-ignore rejects a symlinked .understandignore destination", () => {
+  it.skipIf(process.platform === "win32")("generate-ignore rejects a symlinked .understandignore destination", () => {
     projectRoot = mkdtempSync(join(tmpdir(), "ua-ops-project-"));
     externalRoot = mkdtempSync(join(tmpdir(), "ua-ops-external-"));
     mkdirSync(join(projectRoot, ".ua"));
