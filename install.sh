@@ -315,8 +315,8 @@ file_uri() {
     else
       encoded+="%${byte^^}"
     fi
-  done < <(printf '%s' "$path" | LC_ALL=C od -An -v -tx1 | tr ' ' '\\n' | sed '/^$/d')
-  printf 'file://%s\\n' "$encoded"
+  done < <(printf '%s' "$path" | LC_ALL=C od -An -v -tx1 | tr ' ' '\n' | sed '/^$/d')
+  printf 'file://%s\n' "$encoded"
 }
 
 sha256_file() {

@@ -204,6 +204,8 @@ describe('installer platform table consistency', () => {
 
   it('encodes Kiro file URIs instead of concatenating raw filesystem paths', () => {
     expect(installSh).toContain('file_uri()');
+    expect(installSh).toContain("tr ' ' '\\n'");
+    expect(installSh).toContain("printf 'file://%s\\n'");
     expect(installSh).toContain('LC_ALL=C od -An -v -tx1');
     expect(installSh).toContain('$(file_uri "$agent_md")');
     expect(installSh).toContain('$(file_uri "$plugin_root/skills/understand/SKILL.md")');

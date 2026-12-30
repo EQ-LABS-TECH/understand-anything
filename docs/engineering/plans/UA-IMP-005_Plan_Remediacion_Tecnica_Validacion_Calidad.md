@@ -1547,8 +1547,6 @@ Las correcciones base de vista activa (#34) y localización (#50) permanecen en 
 
 El overlay conserva los IDs de nodos eliminados para que el control Diff detecte el cambio; la lista del Dashboard sigue limitada a nodos del grafo actual, por lo que los IDs ausentes no se convierten en destinos de navegación. Los nodos supervivientes conectados en cualquiera de las dos topologías sí se incluyen como afectados.
 
-
-
 ### 6.70. Portabilidad de rutas de instalación y URI de recursos Kiro (#383 y #412)
 
 | Campo | Registro |
