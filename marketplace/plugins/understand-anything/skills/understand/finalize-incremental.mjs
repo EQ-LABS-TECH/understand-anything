@@ -13,6 +13,7 @@
  */
 
 import { createRequire } from 'node:module';
+import { createUaFileOps } from './ua-file-ops.mjs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
@@ -58,17 +59,14 @@ const WHOLE_FILE_TYPES = new Set([
   'resource',
 ]);
 
+let uaFileOps;
+
 function readJson(path, fallback = null) {
-  if (!existsSync(path)) return fallback;
-  return JSON.parse(readFileSync(path, 'utf-8'));
+  return uaFileOps.readJson(path, fallback);
 }
 
 function atomicWriteJson(path, value) {
-  const tempPath = `${path}.tmp-${process.pid}-${Date.now()}`;
-  writeFileSync(tempPath, `${JSON.stringify(value, null, 2)}\n`, 'utf-8');
-  renameSync(tempPath, path);
-  // Verify the durable target, not the temporary file.
-  JSON.parse(readFileSync(path, 'utf-8'));
+  return uaFileOps.writeJsonAtomic(path, value);
 }
 
 function normalizeRelativePath(value) {
@@ -400,8 +398,9 @@ async function main() {
     throw new Error('Usage: node finalize-incremental.mjs <projectRoot>');
   }
   const projectRoot = realpathSync(args[0]);
+  uaFileOps = createUaFileOps(projectRoot);
   const uaDir = resolveUaDir(projectRoot);
-  const intermediateDir = join(uaDir, 'intermediate');
+  const intermediateDir = uaFileOps.resolvePath(join(uaDir, 'intermediate'));
   const plan = readJson(join(intermediateDir, 'incremental-plan.json'));
   const patch = readJson(join(intermediateDir, 'fingerprint-patch.json'));
   const scan = readJson(join(intermediateDir, 'scan-result.json'), { totalFiles: 0 });

@@ -53,11 +53,11 @@ try {
   core = await import(pathToFileURL(resolve(pluginRoot, 'packages/core/dist/index.js')).href);
 }
 
-const { generateStarterIgnoreFile, resolveUaDir } = core;
+const { generateStarterIgnoreFile, resolveUaDir, resolveUaPath } = core;
 
 const projectRoot = resolve(process.argv[2] ?? process.cwd());
 const outDir = resolveUaDir(projectRoot);
-const outPath = join(outDir, '.understandignore');
+const outPath = resolveUaPath(projectRoot, '.understandignore');
 
 if (existsSync(outPath)) {
   console.error(`generate-ignore: ${outPath} already exists — skipping`);
@@ -65,5 +65,6 @@ if (existsSync(outPath)) {
 }
 
 if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
-writeFileSync(outPath, generateStarterIgnoreFile(projectRoot));
+const safeOutPath = resolveUaPath(projectRoot, '.understandignore');
+writeFileSync(safeOutPath, generateStarterIgnoreFile(projectRoot));
 console.error(`generate-ignore: wrote ${outPath}`);

@@ -18,6 +18,7 @@
  */
 
 import { createRequire } from 'node:module';
+import { createUaFileOps } from './ua-file-ops.mjs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
@@ -43,16 +44,14 @@ function normalizeRelativePath(value) {
   return path;
 }
 
+let uaFileOps;
+
 function readJson(path) {
-  return JSON.parse(readFileSync(path, 'utf-8'));
+  return uaFileOps.readJson(path);
 }
 
 function atomicWriteJson(path, value) {
-  const tempPath = `${path}.tmp-${process.pid}-${Date.now()}`;
-  writeFileSync(tempPath, `${JSON.stringify(value, null, 2)}\n`, 'utf-8');
-  renameSync(tempPath, path);
-  // Verify the durable target, not the temporary file.
-  JSON.parse(readFileSync(path, 'utf-8'));
+  return uaFileOps.writeJsonAtomic(path, value);
 }
 
 const args = process.argv.slice(2);
@@ -62,6 +61,7 @@ if (args.length !== 1 || args[0].startsWith('--')) {
 }
 
 const projectRoot = realpathSync(args[0]);
+uaFileOps = createUaFileOps(projectRoot);
 const uaDir = resolveUaDir(projectRoot);
 const graphPath = join(uaDir, 'knowledge-graph.json');
 const lessonsPath = join(uaDir, 'code-lessons.json');

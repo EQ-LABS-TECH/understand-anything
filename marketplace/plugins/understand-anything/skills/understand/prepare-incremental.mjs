@@ -21,6 +21,7 @@
  */
 
 import { createRequire } from 'node:module';
+import { createUaFileOps } from './ua-file-ops.mjs';
 import { dirname, basename, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
@@ -101,19 +102,18 @@ function isImportResolverConfig(path) {
     || name === 'Package.swift';
 }
 
+let uaFileOps;
+
 function readJson(path, fallback = null) {
-  if (!existsSync(path)) return fallback;
   try {
-    return JSON.parse(readFileSync(path, 'utf-8'));
+    return uaFileOps.readJson(path, fallback);
   } catch (error) {
-    throw new Error(`Could not parse ${path}: ${error.message}`);
+    throw new Error(`Could not read ${path}: ${error.message}`);
   }
 }
 
 function atomicWriteJson(path, value) {
-  const tempPath = `${path}.tmp-${process.pid}-${Date.now()}`;
-  writeFileSync(tempPath, `${JSON.stringify(value, null, 2)}\n`, 'utf-8');
-  renameSync(tempPath, path);
+  return uaFileOps.writeJsonAtomic(path, value);
 }
 
 function clearIncrementalScratch(intermediateDir) {
@@ -128,9 +128,9 @@ function clearIncrementalScratch(intermediateDir) {
     'incremental-symbol-report.json',
     'incremental-edge-candidates.json',
   ]);
-  for (const name of readdirSync(intermediateDir)) {
+  for (const name of uaFileOps.readDirectory(intermediateDir)) {
     if (exactNames.has(name) || /^batch-\d+(?:-part-\d+)?\.json$/.test(name)) {
-      unlinkSync(join(intermediateDir, name));
+      uaFileOps.remove(join(intermediateDir, name));
     }
   }
 }
@@ -478,9 +478,9 @@ function parseArgs(argv) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const projectRoot = realpathSync(args.projectRoot);
+  uaFileOps = createUaFileOps(projectRoot);
   const uaDir = resolveUaDir(projectRoot);
-  const intermediateDir = join(uaDir, 'intermediate');
-  mkdirSync(intermediateDir, { recursive: true });
+  const intermediateDir = uaFileOps.ensureDirectory(join(uaDir, 'intermediate'));
 
   const baseCommit = resolveCommit(projectRoot, args.baseCommit);
   const headCommit = resolveCommit(projectRoot, 'HEAD');
@@ -690,7 +690,7 @@ async function main() {
   const retryPath = join(intermediateDir, 'incremental-symbol-retry.json');
   const retry = readJson(retryPath);
   if (retry && (retry.baseCommit !== baseCommit || retry.headCommit !== headCommit)) {
-    unlinkSync(retryPath);
+    uaFileOps.remove(retryPath);
   } else if (retry) {
     // Retain the attempt limit, but never import current-analysis candidates
     // from a discarded batch generation into a fresh prepare run.
