@@ -52,6 +52,14 @@ describe("incremental UA path boundaries", () => {
     expect(existsSync(join(externalRoot, "incremental-plan.json"))).toBe(false);
   });
 
+  it("validate-incremental-symbols rejects a symlinked intermediate directory", async () => {
+    createLinkedIntermediate();
+    const { validateIncrementalSymbols } = await import("../../../skills/understand/validate-incremental-symbols.mjs");
+
+    await expect(validateIncrementalSymbols(projectRoot))
+      .rejects.toThrow(/symbolic links are not allowed/);
+  });
+
   it.skipIf(process.platform === "win32")("prune-code-lessons rejects a symlinked graph input", () => {
     projectRoot = mkdtempSync(join(tmpdir(), "ua-ops-project-"));
     externalRoot = mkdtempSync(join(tmpdir(), "ua-ops-external-"));
