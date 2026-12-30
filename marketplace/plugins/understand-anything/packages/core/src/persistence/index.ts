@@ -174,7 +174,7 @@ export function saveGraph(projectRoot: string, graph: KnowledgeGraph): void {
   }
 
   ensureDir(projectRoot);
-  const targetPath = resolveUaPath(projectRoot, GRAPH_FILE);
+  resolveUaPath(projectRoot, GRAPH_FILE);
   const temporaryName = `.${GRAPH_FILE}.${process.pid}.${randomUUID()}.tmp`;
   const temporaryPath = resolveUaPath(projectRoot, temporaryName);
 
