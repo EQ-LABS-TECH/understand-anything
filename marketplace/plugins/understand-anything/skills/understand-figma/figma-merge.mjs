@@ -34,8 +34,10 @@ if (!result.success || !result.data) {
 
 const graphPath = resolveUaPath(projectRoot, "knowledge-graph.json");
 const metaPath = resolveUaPath(projectRoot, "meta.json");
-writeFileSync(graphPath, JSON.stringify(result.data, null, 2));
-writeFileSync(metaPath, JSON.stringify({
+const verifiedGraphPath = resolveUaPath(projectRoot, "knowledge-graph.json");
+const verifiedMetaPath = resolveUaPath(projectRoot, "meta.json");
+writeFileSync(verifiedGraphPath, JSON.stringify(result.data, null, 2));
+writeFileSync(verifiedMetaPath, JSON.stringify({
   lastAnalyzedAt: new Date().toISOString(),
   gitCommitHash: "",
   figmaVersion: manifest.figmaVersion ?? "",

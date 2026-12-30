@@ -76,6 +76,7 @@ const manifest = {
 
 const interDir = resolveUaPath(projectRoot, "intermediate");
 mkdirSync(interDir, { recursive: true });
+const manifestPath = resolveUaPath(projectRoot, "intermediate", "scan-manifest.json");
 writeFileSync(resolveUaPath(projectRoot, "intermediate", "scan-manifest.json"), JSON.stringify(manifest, null, 2));
 
 const count = (t) => nodes.filter((n) => n.type === t).length;
@@ -101,7 +102,8 @@ async function refreshThumbnailsInPlace(projectRoot, source, graph) {
     if (screens.length === 0) return;
     const images = await source.renderImages(screens.map((node) => node.figmaMeta.nodeId));
     if (applyScreenThumbnails(graph.nodes, images) > 0) {
-      writeFileSync(graphPath, JSON.stringify(graph, null, 2));
+      const verifiedGraphPath = resolveUaPath(projectRoot, "knowledge-graph.json");
+      writeFileSync(verifiedGraphPath, JSON.stringify(graph, null, 2));
     }
   } catch {
     // Thumbnail rendering is optional; the validated primary graph remains usable.

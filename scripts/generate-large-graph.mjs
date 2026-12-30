@@ -16,12 +16,8 @@
  * when that directory already exists).
  */
 
-import { writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { resolve, join } from "node:path";
-
-// Mirror core's resolveUaDir: the legacy `.understand-anything/` dir wins for
-// both reads and writes when it already exists; otherwise use `.ua/`.
-const uaDir = (root) => { const legacy = join(root, ".understand-anything"); return existsSync(legacy) ? legacy : join(root, ".ua"); };
+import { writeFileSync, mkdirSync } from "node:fs";
+import { resolveUaDir, resolveUaPath } from "../marketplace/plugins/understand-anything/hooks/ua-data-path.mjs";
 
 const args = process.argv.slice(2);
 const MESSY = args.includes("--messy");
@@ -284,10 +280,12 @@ const graph = {
   tour: MESSY && Math.random() < 0.5 ? null : tour,
 };
 
-const outDir = resolve(uaDir(process.cwd()));
+const projectRoot = process.cwd();
+const outDir = resolveUaDir(projectRoot);
 mkdirSync(outDir, { recursive: true });
-const outPath = resolve(outDir, "knowledge-graph.json");
-writeFileSync(outPath, JSON.stringify(graph, null, 2));
+const outPath = resolveUaPath(projectRoot, "knowledge-graph.json");
+const verifiedOutPath = resolveUaPath(projectRoot, "knowledge-graph.json");
+writeFileSync(verifiedOutPath, JSON.stringify(graph, null, 2));
 
 console.log(`Generated knowledge graph${MESSY ? " (messy mode)" : ""}:`);
 console.log(`  Nodes: ${nodes.length}`);
@@ -300,4 +298,4 @@ if (messyStats) {
   console.log(`    Tier 2 (auto-correct): ~${messyStats.tier2} items`);
   console.log(`    Tier 3 (will be dropped): ~${messyStats.tier3} items`);
 }
-console.log(`  Written to: ${outPath}`);
+console.log(`  Written to: ${verifiedOutPath}`);

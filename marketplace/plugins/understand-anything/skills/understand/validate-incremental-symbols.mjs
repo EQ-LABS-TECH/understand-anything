@@ -2,7 +2,8 @@
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
+import { createUaFileOps } from './ua-file-ops.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
@@ -10,6 +11,7 @@ const skillDir = dirname(fileURLToPath(import.meta.url));
 const pluginRoot = resolve(skillDir, '../..');
 const require = createRequire(join(pluginRoot, 'package.json'));
 let corePromise;
+let uaFileOps;
 async function getCore() {
   corePromise ??= (async () => {
     try {
@@ -22,17 +24,19 @@ async function getCore() {
 }
 
 export async function getIntermediateDir(projectRoot) {
-  return join((await getCore()).resolveUaDir(projectRoot), 'intermediate');
+  const core = await getCore();
+  uaFileOps = createUaFileOps(projectRoot);
+  return uaFileOps.resolvePath(join(core.resolveUaDir(projectRoot), 'intermediate'));
 }
 
 export function readJson(path) {
-  return JSON.parse(readFileSync(path, 'utf8'));
+  if (!uaFileOps) throw new Error('UA file operations are not initialized');
+  return uaFileOps.readJson(path);
 }
 
 export function atomicWriteJson(path, value) {
-  const temp = `${path}.tmp-${process.pid}`;
-  writeFileSync(temp, `${JSON.stringify(value, null, 2)}\n`);
-  renameSync(temp, path);
+  if (!uaFileOps) throw new Error('UA file operations are not initialized');
+  return uaFileOps.writeJsonAtomic(path, value);
 }
 
 export function normalizePath(value) {
@@ -313,8 +317,10 @@ export function loadSymbolContext(projectRoot, intermediateDir) {
 
 export async function validateIncrementalSymbols(projectRoot, { graph, intermediateDir } = {}) {
   const core = await getCore();
-  intermediateDir ??= join(core.resolveUaDir(projectRoot), 'intermediate');
-  const reportPath = join(intermediateDir, 'incremental-symbol-report.json');
+  uaFileOps = createUaFileOps(projectRoot);
+  intermediateDir ??= uaFileOps.resolvePath(join(core.resolveUaDir(projectRoot), 'intermediate'));
+  intermediateDir = uaFileOps.resolvePath(intermediateDir);
+  const reportPath = uaFileOps.resolvePath(join(intermediateDir, 'incremental-symbol-report.json'));
   const report = { version: 1, ok: false, files: [], unresolvedFiles: [], errors: [] };
   const graphFromDisk = graph === undefined;
   try {
