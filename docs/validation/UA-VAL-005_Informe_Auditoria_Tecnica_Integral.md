@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.989.0
+version: 1.990.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -161,7 +161,7 @@ La tabla recoge una selección de remediaciones prioritarias; no sustituye el in
 | P3 | #134 — Las Skills de dominio y conocimiento no resuelven `python3` en Windows | Resolver el intérprete multiplataforma y probar la ejecución en Windows PowerShell |
 | P2 | #138 — El staging de release permite inyección de comandos en Windows | Eliminar `shell: true` o aplicar quoting específico seguro y validar SemVer antes de construir comandos |
 | P2 | #139 — El validador Markdown no inicia `pnpm.cjs` directamente en Windows | Invocar el script mediante `process.execPath` y validar el paso en la matriz Windows |
-| P2 | #176 — Los directorios UA simbólicos permiten leer, sobrescribir y eliminar datos externos | Rechazar symlinks no autorizados y verificar la contención física antes de leer, escribir o podar |
+| P2 | #176 — Los directorios UA simbólicos permiten leer, sobrescribir y eliminar datos externos | Rechazar symlinks y rutas externas en persistencia, generación y publicación; validar `--output`, `UA_GRAPH_PATH` y destinos derivados antes de leer o escribir |
 | P2 | #180 — La canalización lee archivos fuente sin límite de tamaño | Aplicar límites por archivo y por tanda, y omitir fuentes grandes con diagnóstico sin sustituir el grafo válido |
 | P3 | Automatización de actualización de dependencias ausente | Mecanismo de actualización configurado o decisión documentada |
 | P3 | Similitud semántica presupone dimensiones iguales | Validación explícita y prueba negativa de dimensiones incompatibles |
