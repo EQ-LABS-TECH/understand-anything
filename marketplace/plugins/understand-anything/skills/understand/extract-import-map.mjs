@@ -1998,7 +1998,7 @@ async function main() {
       failures: [],
       importMap: {},
     };
-    writeFileSync(safeOutputPath, JSON.stringify(output, null, 2), 'utf-8');
+    writeFileSync(absoluteOutputPath, JSON.stringify(output, null, 2), 'utf-8');
     process.stderr.write(
       'extract-import-map: filesScanned=0 filesWithImports=0 totalEdges=0\n',
     );
