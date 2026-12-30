@@ -11,16 +11,14 @@ import {
   type GraphFreshnessInput,
   type GraphFreshnessResult,
 } from "../core/src/staleness";
+import { resolveUaPath } from "../core/src/persistence/index";
+import { assertNoSymlinkComponents } from "../../hooks/ua-data-path.mjs";
 
 // Generate a one-time token when the server process starts.
 // This token is printed to the terminal and must be in the URL
 // to fetch knowledge-graph.json or diff-overlay.json.
 const ACCESS_TOKEN = process.env.UNDERSTAND_ACCESS_TOKEN || crypto.randomBytes(16).toString("hex");
 const MAX_SOURCE_FILE_BYTES = 1024 * 1024;
-
-// Legacy directory first — projects analyzed before the `.ua` rename keep
-// their existing `.understand-anything/` data.
-const UA_DIR_CANDIDATES = [".understand-anything", ".ua"];
 
 function graphFileCandidates(fileName: string): string[] {
   const graphDir = process.env.GRAPH_DIR;
@@ -29,9 +27,13 @@ function graphFileCandidates(fileName: string): string[] {
     process.cwd(),
     path.resolve(process.cwd(), "../../.."),
   ];
-  return roots.flatMap((root) =>
-    UA_DIR_CANDIDATES.map((dir) => path.resolve(root, dir, fileName)),
-  );
+  return roots.flatMap((root) => {
+    try {
+      return [resolveUaPath(root, fileName)];
+    } catch {
+      return [];
+    }
+  });
 }
 
 function findGraphFile(fileName: string): string | null {
@@ -40,7 +42,12 @@ function findGraphFile(fileName: string): string | null {
 
 function sidecarFileCandidates(fileName: string): string[] {
   const graphFile = findGraphFile("knowledge-graph.json");
-  return graphFile ? [path.join(path.dirname(graphFile), fileName)] : [];
+  if (!graphFile) return [];
+  try {
+    return [resolveUaPath(projectRootFromGraphFile(graphFile), fileName)];
+  } catch {
+    return [];
+  }
 }
 
 function projectRootFromGraphFile(candidate: string): string {
@@ -126,7 +133,8 @@ function normalizeGraphPath(filePath: string, projectRoot: string): string | nul
 function graphFilePathSet(graphFile: string, projectRoot: string): Set<string> {
   const allowed = new Set<string>();
   try {
-    const raw = JSON.parse(fs.readFileSync(graphFile, "utf-8")) as {
+    const safeGraphFile = resolveUaPath(projectRootFromGraphFile(graphFile), path.basename(graphFile));
+    const raw = JSON.parse(fs.readFileSync(safeGraphFile, "utf-8")) as {
       nodes?: Array<Record<string, unknown>>;
     };
     for (const node of raw.nodes ?? []) {
@@ -322,14 +330,14 @@ function readGeneration(graphDir: string, generationId: string) {
   if (!GENERATION_ID_PATTERN.test(generationId)) {
     throw Object.assign(new Error("Invalid generation ID"), { statusCode: 400 });
   }
-  const generationDir = path.join(graphDir, "generations", generationId);
-  const graphPath = path.join(generationDir, "knowledge-graph.json");
-  const manifestPath = path.join(generationDir, "manifest.json");
+  const projectRoot = path.dirname(graphDir);
+  const graphPath = resolveUaPath(projectRoot, "generations", generationId, "knowledge-graph.json");
+  const manifestPath = resolveUaPath(projectRoot, "generations", generationId, "manifest.json");
   if (!fs.existsSync(graphPath) || !fs.existsSync(manifestPath)) {
     throw Object.assign(new Error("Generation not found"), { statusCode: 404 });
   }
-  const graphText = fs.readFileSync(graphPath, "utf8");
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const graphText = fs.readFileSync(resolveUaPath(projectRoot, "generations", generationId, "knowledge-graph.json"), "utf8");
+  const manifest = JSON.parse(fs.readFileSync(resolveUaPath(projectRoot, "generations", generationId, "manifest.json"), "utf8"));
   const checksum = crypto.createHash("sha256").update(graphText).digest("hex");
   if (manifest.generationId !== generationId || manifest.graphSha256 !== checksum
     || (manifest.analyzerCommitSha !== undefined
@@ -345,19 +353,19 @@ function readGeneration(graphDir: string, generationId: string) {
 function readGenerationHistory() {
   const graphFile = findGraphFile("knowledge-graph.json");
   if (!graphFile) return { latest: null, generations: [] };
-  const graphDir = path.dirname(graphFile);
-  const historyDir = path.join(graphDir, "generations");
+  const projectRoot = projectRootFromGraphFile(graphFile);
+  const historyDir = resolveUaPath(projectRoot, "generations");
   if (!fs.existsSync(historyDir)) return { latest: null, generations: [] };
-  const latestPath = path.join(graphDir, "latest.json");
+  const latestPath = resolveUaPath(projectRoot, "latest.json");
   const latest = fs.existsSync(latestPath)
-    ? JSON.parse(fs.readFileSync(latestPath, "utf8"))
+    ? JSON.parse(fs.readFileSync(resolveUaPath(projectRoot, "latest.json"), "utf8"))
     : null;
   const generations = fs.readdirSync(historyDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && GENERATION_ID_PATTERN.test(entry.name))
     .map((entry) => {
-      const manifestPath = path.join(historyDir, entry.name, "manifest.json");
+      const manifestPath = resolveUaPath(projectRoot, "generations", entry.name, "manifest.json");
       if (!fs.existsSync(manifestPath)) return null;
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+      const manifest = JSON.parse(fs.readFileSync(resolveUaPath(projectRoot, "generations", entry.name, "manifest.json"), "utf8"));
       return manifest.generationId === entry.name && manifest.status === "success"
         && (manifest.analyzerCommitSha === undefined
           || ANALYZER_COMMIT_SHA_PATTERN.test(manifest.analyzerCommitSha)) ? manifest : null;
@@ -374,7 +382,7 @@ function readGenerationHistory() {
       || latestGeneration.completedAt !== latest.updatedAt) {
       throw new Error("Latest generation pointer provenance does not match its manifest");
     }
-    readGeneration(graphDir, latest.generationId);
+    readGeneration(projectRoot, latest.generationId);
   }
   return { latest, generations };
 }
@@ -382,9 +390,9 @@ function readGenerationHistory() {
 function compareGenerationGraphs(fromId: string, toId: string) {
   const graphFile = findGraphFile("knowledge-graph.json");
   if (!graphFile) throw Object.assign(new Error("No knowledge graph found"), { statusCode: 404 });
-  const graphDir = path.dirname(graphFile);
-  const from = readGeneration(graphDir, fromId);
-  const to = readGeneration(graphDir, toId);
+  const projectRoot = projectRootFromGraphFile(graphFile);
+  const from = readGeneration(projectRoot, fromId);
+  const to = readGeneration(projectRoot, toId);
   const keyed = <T>(items: T[], key: (item: T) => string) =>
     new Map(items.map((item) => [key(item), stableGenerationJson(item)]));
   const compare = (before: Map<string, string>, after: Map<string, string>) => {
@@ -524,7 +532,7 @@ export function createDataEndpointsMiddleware(
       for (const candidate of configCandidates) {
         if (fs.existsSync(candidate)) {
           try {
-            const raw = JSON.parse(fs.readFileSync(candidate, "utf-8"));
+            const raw = JSON.parse(fs.readFileSync(assertNoSymlinkComponents(candidate), "utf-8"));
             sendJson(res, 200, raw);
             return;
           } catch {
@@ -550,7 +558,7 @@ export function createDataEndpointsMiddleware(
       for (const candidate of lessonsCandidates) {
         if (!fs.existsSync(candidate)) continue;
         try {
-          const raw = fs.readFileSync(candidate, "utf-8");
+          const raw = fs.readFileSync(assertNoSymlinkComponents(candidate), "utf-8");
           res.setHeader("Content-Type", "application/json");
           res.end(raw);
         } catch {
@@ -586,7 +594,8 @@ export function createDataEndpointsMiddleware(
       // We convert those to relative paths (src/auth.ts) so the developer's
       // home directory and company directory layout are not leaked.
       try {
-        const raw = JSON.parse(fs.readFileSync(candidate, "utf-8")) as {
+        const safeCandidate = assertNoSymlinkComponents(candidate);
+        const raw = JSON.parse(fs.readFileSync(safeCandidate, "utf-8")) as {
           nodes?: Array<Record<string, unknown>>;
           [key: string]: unknown;
         };
