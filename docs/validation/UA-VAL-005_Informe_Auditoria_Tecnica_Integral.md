@@ -3201,7 +3201,7 @@ La ruta de ejecución documentada solo crea batches nuevos y luego invoca el mer
 
 `parse_gitignore()` convierte cada línea no vacía en una regex simple, pero no interpreta el prefijo `!` como negación. `is_ignored()` devuelve verdadero si cualquier regex coincide, sin mantener el estado de exclusiones y re-inclusiones que define Git. Además, usa `pattern.search(rel_path)` sin respetar límites de componentes: un patrón `build` coincide con cualquier subcadena, como `src/building.ts`, aunque Git solo ignora el componente/ruta que coincide exactamente. Tampoco implementa completamente patrones anclados y reglas de directorio. La extracción de dominio usa esta implementación en lugar del motor `ignore` utilizado por Core.
 
-Escenario: el proyecto contiene `.gitignore` con `generated/` y `!generated/public-api/`. Git re-incluye los archivos bajo `generated/public-api/`, pero el extractor aplica la regla positiva `generated/` y trata la regla `!generated/public-api/` como un patrón literal que nunca coincide. Los archivos re-incluidos quedan excluidos de `fileTree`, `entryPoints` y `fileSignatures`; el agente `domain-analyzer` recibe un contexto incompleto y puede omitir flujos o integraciones presentes en esos archivos.
+Escenario reproducible: el `.gitignore` contiene `*.generated.ts` y `!important.generated.ts`. `skip.generated.ts` debe excluirse y `important.generated.ts` debe conservarse; además, `build` no debe coincidir con `building.ts` y `/root-only.ts` debe limitarse a la raíz. El extractor anterior no interpretaba la negación ni respetaba los límites de componentes y el anclaje, por lo que podía excluir archivos que Git conserva. Aclaración semántica: una regla `generated/` no puede revertirse con `!generated/public-api/` si `generated/` ya está excluido; Git no recorre descendientes de directorios excluidos. Ese caso no es un criterio válido de re-inclusión.
 
 No se identificó una prueba del extractor de dominio que compare el resultado con la semántica de Git para patrones negados, anclados o re-incluidos. No se ejecutaron pruebas durante esta auditoría.
 
@@ -3210,7 +3210,7 @@ No se identificó una prueba del extractor de dominio que compare el resultado c
 **Acciones propuestas:**
 
 1. Reutilizar el motor `ignore` de Core o implementar el orden/negación de reglas con semántica Git completa.
-2. Añadir pruebas con patrones positivos/negados, coincidencia exacta de componentes (`build` frente a `building`), patrones anclados y re-inclusión dentro de directorios ignorados.
+2. Añadir pruebas con patrones positivos/negados, coincidencia exacta de componentes (`build` frente a `building`), patrones anclados y re-inclusión de archivos cuando sus directorios padre no están excluidos; comprobar también que no se re-incluyen descendientes de un directorio excluido.
 3. Comparar el conjunto extraído con `git check-ignore`/`git ls-files` para los casos soportados.
 
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()` y `is_ignored()`; `packages/core/src/ignore-filter.ts`, motor de reglas de exclusión usado por el escáner Core.
