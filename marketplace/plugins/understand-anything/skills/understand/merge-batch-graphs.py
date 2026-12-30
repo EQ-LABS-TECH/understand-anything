@@ -22,6 +22,7 @@ import os
 import re
 import subprocess
 import sys
+from uuid import uuid4
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -1441,12 +1442,16 @@ def main() -> None:
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
         if plan.get("action") in ("PARTIAL_UPDATE", "ARCHITECTURE_UPDATE"):
             candidate_path = resolve_ua_path(project_root, "intermediate", "incremental-edge-candidates.json")
-            candidate_temp = candidate_path.with_name(f"{candidate_path.name}.tmp-{os.getpid()}")
-            candidate_temp.write_text(json.dumps({
-                "baseCommit": plan["baseCommit"],
-                "headCommit": plan["headCommit"],
-                "edges": dangling_candidates,
-            }, indent=2, ensure_ascii=False), encoding="utf-8")
+            candidate_temp_name = f"{candidate_path.name}.tmp-{uuid4().hex}"
+            candidate_temp = resolve_ua_path(project_root, "intermediate", candidate_temp_name)
+            with candidate_temp.open("x", encoding="utf-8") as temp_file:
+                json.dump({
+                    "baseCommit": plan["baseCommit"],
+                    "headCommit": plan["headCommit"],
+                    "edges": dangling_candidates,
+                }, temp_file, indent=2, ensure_ascii=False)
+            candidate_temp = resolve_ua_path(project_root, "intermediate", candidate_temp_name)
+            candidate_path = resolve_ua_path(project_root, "intermediate", "incremental-edge-candidates.json")
             candidate_temp.replace(candidate_path)
             validator = Path(__file__).resolve().with_name("validate-incremental-symbols.mjs")
             result = subprocess.run(["node", str(validator), str(project_root)], check=False)
