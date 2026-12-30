@@ -1986,18 +1986,10 @@ async function main() {
     throw new Error('Invalid input: must contain projectRoot and files array');
   }
 
-  const uaDir = resolveUaDir(projectRoot);
-  const safeInputPath = resolveUaPath(
-    projectRoot,
-    ...relative(uaDir, absoluteInputPath).split(sep).filter(Boolean),
-  );
-  const safeOutputPath = resolveUaPath(
-    projectRoot,
-    ...relative(uaDir, absoluteOutputPath).split(sep).filter(Boolean),
-  );
-  const verifiedInput = readFileSync(safeInputPath, 'utf-8');
-  const verifiedData = JSON.parse(verifiedInput);
-  const analysisFiles = selectAnalysisFiles(verifiedData.files, verifiedData.analysisPaths);
+  // CLI artifacts may live outside the project data directory (for example,
+  // temporary files created by callers). Their paths were already checked
+  // with assertNoSymlinkComponents above.
+  const analysisFiles = selectAnalysisFiles(files, input.analysisPaths);
 
   if (analysisFiles.length === 0) {
     const output = {
