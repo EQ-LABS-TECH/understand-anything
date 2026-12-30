@@ -152,11 +152,28 @@ def _gitignore_glob_regex(pattern: str) -> re.Pattern[str]:
         char = pattern[index]
         if char == "*":
             if index + 1 < len(pattern) and pattern[index + 1] == "*":
-                if index + 2 < len(pattern) and pattern[index + 2] == "/":
+                followed_by_slash = (
+                    index + 2 < len(pattern) and pattern[index + 2] == "/"
+                )
+                leading_recursive = index == 0 and followed_by_slash
+                middle_recursive = (
+                    index > 0
+                    and pattern[index - 1] == "/"
+                    and followed_by_slash
+                )
+                trailing_recursive = (
+                    index > 0
+                    and pattern[index - 1] == "/"
+                    and index + 2 == len(pattern)
+                )
+                if leading_recursive or middle_recursive:
                     output.append("(?:.*/)?")
                     index += 3
-                else:
+                elif trailing_recursive:
                     output.append(".*")
+                    index += 2
+                else:
+                    output.append("[^/]*")
                     index += 2
             else:
                 output.append("[^/]*")
