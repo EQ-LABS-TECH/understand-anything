@@ -48,7 +48,7 @@ export function createUaFileOps(projectRoot) {
     try {
       const verifiedTarget = resolvePath(path);
       renameSync(safeTemp, verifiedTarget);
-      JSON.parse(readFileSync(verifiedTarget, 'utf-8'));
+      return JSON.parse(readFileSync(verifiedTarget, 'utf-8'));
     } catch (error) {
       rmSync(safeTemp, { force: true });
       throw error;
