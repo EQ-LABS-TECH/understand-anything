@@ -1,5 +1,26 @@
 import { lstatSync, realpathSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
+
+export function assertNoSymlinkComponents(targetPath) {
+  const absoluteTarget = resolve(targetPath);
+  const root = parse(absoluteTarget).root;
+  let current = root;
+
+  for (const segment of relative(root, absoluteTarget).split(sep).filter(Boolean)) {
+    current = join(current, segment);
+    try {
+      const entry = lstatSync(current);
+      if (entry.isSymbolicLink()) {
+        throw new Error('Unsafe UA data path: symbolic links are not allowed');
+      }
+    } catch (error) {
+      if (error?.code === 'ENOENT') break;
+      throw error;
+    }
+  }
+
+  return absoluteTarget;
+}
 
 function assertNoSymlinkPath(projectRoot, targetPath) {
   const realRoot = realpathSync(projectRoot);

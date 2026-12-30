@@ -25,6 +25,7 @@ import { createRequire } from 'node:module';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { assertNoSymlinkComponents } from '../../hooks/ua-data-path.mjs';
 import {
   analyzeFileWithOutcomes,
   buildResult as buildExtractResult,
@@ -55,7 +56,7 @@ try {
   core = await import(pathToFileURL(resolve(pluginRoot, 'packages/core/dist/index.js')).href);
 }
 
-const { TreeSitterPlugin, PluginRegistry, builtinLanguageConfigs, registerAllParsers } = core;
+const { TreeSitterPlugin, PluginRegistry, builtinLanguageConfigs, registerAllParsers, resolveUaDir, resolveUaPath } = core;
 
 // ---------------------------------------------------------------------------
 // Main
@@ -67,14 +68,27 @@ async function main() {
     process.exit(1);
   }
 
-  // Read input
-  const inputRaw = readFileSync(inputPath, 'utf-8');
+  // Validate CLI artifact paths before reading or writing them.
+  const absoluteInputPath = assertNoSymlinkComponents(inputPath);
+  const absoluteOutputPath = assertNoSymlinkComponents(outputPath);
+  const inputRaw = readFileSync(absoluteInputPath, 'utf-8');
   const input = JSON.parse(inputRaw);
   const { projectRoot, batchFiles, batchImportData } = input;
 
   if (!projectRoot || !Array.isArray(batchFiles)) {
     throw new Error('Invalid input: must contain projectRoot and batchFiles array');
   }
+
+  const uaDir = resolveUaDir(projectRoot);
+  const safeInputPath = resolveUaPath(
+    projectRoot,
+    ...relative(uaDir, absoluteInputPath).split(sep).filter(Boolean),
+  );
+  const safeOutputPath = resolveUaPath(
+    projectRoot,
+    ...relative(uaDir, absoluteOutputPath).split(sep).filter(Boolean),
+  );
+  const verifiedInput = JSON.parse(readFileSync(safeInputPath, 'utf-8'));
 
   // Create tree-sitter plugin with all configs that have WASM grammars
   const tsConfigs = builtinLanguageConfigs.filter(c => c.treeSitter);
@@ -147,10 +161,10 @@ async function main() {
     results,
   };
 
-  writeFileSync(outputPath, JSON.stringify(output, null, 2), 'utf-8');
+  writeFileSync(safeOutputPath, JSON.stringify(output, null, 2), 'utf-8');
 
-  if (!existsSync(outputPath)) {
-    throw new Error(`output file missing after write: ${outputPath}`);
+  if (!existsSync(safeOutputPath)) {
+    throw new Error(`output file missing after write: ${safeOutputPath}`);
   }
 
   if (filesUnreadable.length > 0) {

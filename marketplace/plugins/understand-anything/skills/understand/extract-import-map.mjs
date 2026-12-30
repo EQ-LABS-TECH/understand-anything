@@ -43,6 +43,7 @@ import { createRequire } from 'node:module';
 import { dirname, resolve, join, posix, isAbsolute } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { assertNoSymlinkComponents } from '../../hooks/ua-data-path.mjs';
 import { readFile } from 'node:fs/promises';
 
 /**
@@ -87,7 +88,7 @@ try {
   core = await import(pathToFileURL(resolve(pluginRoot, 'packages/core/dist/index.js')).href);
 }
 
-const { TreeSitterPlugin, PluginRegistry, builtinLanguageConfigs, registerAllParsers } = core;
+const { TreeSitterPlugin, PluginRegistry, builtinLanguageConfigs, registerAllParsers, resolveUaDir, resolveUaPath } = core;
 
 // ---------------------------------------------------------------------------
 // Path helpers
@@ -1974,7 +1975,9 @@ async function main() {
     process.exit(1);
   }
 
-  const inputRaw = readFileSync(inputPath, 'utf-8');
+  const absoluteInputPath = assertNoSymlinkComponents(inputPath);
+  const absoluteOutputPath = assertNoSymlinkComponents(outputPath);
+  const inputRaw = readFileSync(absoluteInputPath, 'utf-8');
   const input = JSON.parse(inputRaw);
   const { projectRoot, files, analysisPaths } = input;
 
@@ -1982,7 +1985,18 @@ async function main() {
     throw new Error('Invalid input: must contain projectRoot and files array');
   }
 
-  const analysisFiles = selectAnalysisFiles(files, analysisPaths);
+  const uaDir = resolveUaDir(projectRoot);
+  const safeInputPath = resolveUaPath(
+    projectRoot,
+    ...relative(uaDir, absoluteInputPath).split(sep).filter(Boolean),
+  );
+  const safeOutputPath = resolveUaPath(
+    projectRoot,
+    ...relative(uaDir, absoluteOutputPath).split(sep).filter(Boolean),
+  );
+  const verifiedInput = readFileSync(safeInputPath, 'utf-8');
+  const verifiedData = JSON.parse(verifiedInput);
+  const analysisFiles = selectAnalysisFiles(verifiedData.files, verifiedData.analysisPaths);
 
   if (analysisFiles.length === 0) {
     const output = {
@@ -1991,7 +2005,7 @@ async function main() {
       failures: [],
       importMap: {},
     };
-    writeFileSync(outputPath, JSON.stringify(output, null, 2), 'utf-8');
+    writeFileSync(safeOutputPath, JSON.stringify(output, null, 2), 'utf-8');
     process.stderr.write(
       'extract-import-map: filesScanned=0 filesWithImports=0 totalEdges=0\n',
     );
@@ -2140,10 +2154,10 @@ async function main() {
     importMap,
   };
 
-  writeFileSync(outputPath, JSON.stringify(output, null, 2), 'utf-8');
+  writeFileSync(safeOutputPath, JSON.stringify(output, null, 2), 'utf-8');
 
-  if (!existsSync(outputPath)) {
-    throw new Error(`output file missing after write: ${outputPath}`);
+  if (!existsSync(safeOutputPath)) {
+    throw new Error(`output file missing after write: ${safeOutputPath}`);
   }
 
   process.stderr.write(

@@ -94,7 +94,7 @@ try {
   core = await import(pathToFileURL(resolve(pluginRoot, 'packages/core/dist/index.js')).href);
 }
 
-const { createIgnoreFilter, resolveUaDir } = core;
+const { createIgnoreFilter, resolveUaDir, resolveUaPath } = core;
 
 // ---------------------------------------------------------------------------
 // Language detection
@@ -855,6 +855,12 @@ async function main() {
 
   const estimatedComplexity = estimateComplexity(fileEntries.length);
 
+  const uaDir = resolveUaDir(projectRoot);
+  const safeOutputPath = resolveUaPath(
+    projectRoot,
+    ...relative(uaDir, resolve(outputPath)).split(sep).filter(Boolean),
+  );
+
   const output = {
     scriptCompleted: true,
     contentDigest,
@@ -870,10 +876,10 @@ async function main() {
     },
   };
 
-  writeFileSync(outputPath, JSON.stringify(output, null, 2), 'utf-8');
+  writeFileSync(safeOutputPath, JSON.stringify(output, null, 2), 'utf-8');
 
-  if (!existsSync(outputPath)) {
-    throw new Error(`output file missing after write: ${outputPath}`);
+  if (!existsSync(safeOutputPath)) {
+    throw new Error(`output file missing after write: ${safeOutputPath}`);
   }
 
   process.stderr.write(
