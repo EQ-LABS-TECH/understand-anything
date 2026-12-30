@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -177,5 +178,51 @@ describe("import audit fixtures", () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+describe("audit-imports path safety", () => {
+  it.skipIf(process.platform === "win32")("rejects a symlinked output path before writing the report", () => {
+    const projectRoot = mkdtempSync(join(tmpdir(), "ua-import-audit-project-"));
+    const externalRoot = mkdtempSync(join(tmpdir(), "ua-import-audit-external-"));
+    try {
+      const externalReport = join(externalRoot, "report.json");
+      const outputPath = join(projectRoot, "report.json");
+      writeFileSync(externalReport, "preserve");
+      symlinkSync(externalReport, outputPath, "file");
+
+      const result = spawnSync(process.execPath, [
+        join(here, "audit-imports.mjs"),
+        "--project-root", projectRoot,
+        "--output", outputPath,
+        "--commit", "test-commit",
+        "--ref", "test-ref",
+      ], { cwd: projectRoot, encoding: "utf8" });
+
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain("symbolic links are not allowed");
+      expect(readFileSync(externalReport, "utf8")).toBe("preserve");
+    } finally {
+      rmSync(projectRoot, { recursive: true, force: true });
+      rmSync(externalRoot, { recursive: true, force: true });
+    }
+  });
+
+  it.skipIf(process.platform === "win32")("rejects symlinked workspace manifests before reading them", () => {
+    const projectRoot = mkdtempSync(join(tmpdir(), "ua-import-audit-project-"));
+    const externalRoot = mkdtempSync(join(tmpdir(), "ua-import-audit-external-"));
+    try {
+      const workspaceRoot = join(projectRoot, "marketplace", "plugins", "understand-anything");
+      mkdirSync(workspaceRoot, { recursive: true });
+      writeFileSync(join(projectRoot, "pnpm-workspace.yaml"), "packages: []");
+      writeFileSync(join(externalRoot, "package.json"), JSON.stringify({ name: "external" }));
+      symlinkSync(join(externalRoot, "package.json"), join(workspaceRoot, "package.json"), "file");
+
+      expect(() => collectWorkspacePackages(projectRoot))
+        .toThrow(/symbolic links are not allowed/);
+    } finally {
+      rmSync(projectRoot, { recursive: true, force: true });
+      rmSync(externalRoot, { recursive: true, force: true });
+    }
+  });
+});
 
 });
