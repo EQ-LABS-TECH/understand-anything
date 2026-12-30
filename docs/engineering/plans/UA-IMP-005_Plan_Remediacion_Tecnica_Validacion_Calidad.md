@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.11.0
+version: 0.12.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
@@ -228,7 +228,7 @@ El smoke test no ejecuta `release:stage`, `npm stage publish` ni publica paquete
 | Estado | [CORREGIDO] Pruebas de desarrollo superadas; pruebas técnicas superadas, revisión QA pendiente |
 | Revisión QA | Pendiente |
 
-La corrección está incorporada en la rama de trabajo y la suite completa de Core pasó en la ejecución local documentada. La validación CI y la revisión independiente de QA siguen pendientes; por tanto, la remediación no se declara `Validado` ni cerrada.
+La corrección está incorporada en la rama de trabajo y la suite completa de Core pasó en la ejecución local documentada. La validación CI y la revisión independiente de QA siguen pendientes; por tanto, la remediación La marca `[CORREGIDO]` refleja que las pruebas de desarrollo descritas están superadas; CI y QA independiente permanecen pendientes como controles globales y no degradan el estado técnico.
 
 
 ### 6.3. Integridad de lockfiles de ambos workspaces (#410)
@@ -270,7 +270,7 @@ No se modifican los lockfiles ni UA-VAL-005. La evidencia local y el cotejo remo
 | Estado | [CORREGIDO] Pruebas de desarrollo superadas; pruebas y build locales superadas, revisión QA independiente pendiente. |
 | Revisión QA | Pendiente |
 
-La evidencia acredita la validación técnica local de la implementación, pero no sustituye la revisión independiente de QA ni la validación CI. UA-REM-471 no se declara `Validado` ni cerrada hasta completar ambas revisiones.
+La evidencia acredita la validación técnica local de la implementación, pero no sustituye la revisión independiente de QA ni la validación CI. UA-REM-471 La marca `[CORREGIDO]` refleja que las pruebas de desarrollo descritas están superadas; CI y QA independiente permanecen pendientes como controles globales y no degradan el estado técnico.
 
 
 ### 6.5. Validación y persistencia atómica del grafo de dominio (#32)
@@ -291,14 +291,14 @@ La evidencia acredita la validación técnica local de la implementación, pero 
 | Estado | [CORREGIDO] Pruebas de desarrollo superadas; pruebas y build locales superadas, revisión QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
-La prueba negativa cubre el rechazo previo a la publicación y la preservación del último grafo válido. La revisión QA debe confirmar además la limpieza del temporal ante un fallo de escritura o renombrado; no se declara la remediación `Validada` hasta completar la evidencia local, CI y QA independiente.
+La prueba negativa cubre el rechazo previo a la publicación y la preservación del último grafo válido. La revisión QA debe confirmar además la limpieza del temporal ante un fallo de escritura o renombrado; La marca `[CORREGIDO]` refleja que las pruebas de desarrollo descritas están superadas; CI y QA independiente permanecen pendientes como controles globales y no degradan el estado técnico.
 
 
 ### 6.6. Rechazo de enlaces simbólicos externos en Skills Python (#97, #98 y #126)
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-097 |
+| ID de remediación | UA-REM-097-098-126 |
 | Hallazgos de origen | #97 — extracción de metadatos del proyecto sigue symlinks externos; #98 — parser de wiki incorpora Markdown y fuentes raw enlazados fuera de la raíz; #126 — parser de conocimiento sigue symlinks Markdown fuera de la wiki. Los hallazgos #98 y #126 comparten el mismo bucle de artículos y se cubren con una única corrección. |
 | Prioridad original | P2 en los tres hallazgos. |
 | Componente | Skills Python: `skills/understand-domain/extract-domain-context.py`, `skills/understand-knowledge/parse-knowledge-base.py`; pruebas Python de dominio y conocimiento. |
@@ -317,7 +317,7 @@ La política de seguridad rechaza los enlaces simbólicos en estas rutas de lect
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-108 |
+| ID de remediación | UA-REM-108-109 |
 | Hallazgos de origen | #108 — Skills, agentes y herramientas MCP no aíslan el contenido externo como datos no confiables; #109 — prompts de análisis LLM insertan código fuente y contexto de proyecto sin delimitarlo como contenido no confiable. |
 | Prioridad original | P2 en ambos hallazgos. |
 | Componente | Skills de consulta/dominio/Figma; doce agentes; `src/understand-chat.ts`; prompts Core de análisis de archivo/proyecto, lecciones de lenguaje y tour; instrucciones del servidor MCP; pruebas de seguridad y de construcción de prompts. |
@@ -331,12 +331,12 @@ La política de seguridad rechaza los enlaces simbólicos en estas rutas de lect
 | Estado | [CORREGIDO] Pruebas de desarrollo superadas; suites locales del plugin y Python superadas; QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
-La regla documental no sustituye controles de ejecución ni convierte el contenido adversarial en seguro. La revisión QA deberá verificar que las instrucciones aparecen en todos los puntos de consumo y que las pruebas cubren cada constructor de prompt y las respuestas MCP. No se declara UA-REM-108 validada hasta completar las pruebas locales, CI y revisión independiente.
+La regla documental no sustituye controles de ejecución ni convierte el contenido adversarial en seguro. La revisión QA deberá verificar que las instrucciones aparecen en todos los puntos de consumo y que las pruebas cubren cada constructor de prompt y las respuestas MCP. La marca `[CORREGIDO]` refleja que las pruebas de desarrollo descritas están superadas; CI y QA independiente permanecen pendientes como controles globales y no degradan el estado técnico.
 ### 6.8. Portabilidad de rutas y extracción semántica de wikis (#110, #111 y #114)
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-110 |
+| ID de remediación | UA-REM-110-111-114 |
 | Hallazgos de origen | #110 — IDs y rutas de conocimiento/dominio dependen del separador del SO; #111 — extracción de wikilinks y encabezados dentro de código/comentarios Markdown; #114 — fallback de sufijos vuelve a resolver basenames ambiguos. |
 | Prioridad original | P3 en los tres hallazgos. |
 | Componente | `skills/understand-knowledge/parse-knowledge-base.py`; `skills/understand-domain/extract-domain-context.py`; pruebas Python de ambos componentes. |
@@ -350,7 +350,7 @@ La regla documental no sustituye controles de ejecución ni convierte el conteni
 | Estado | [CORREGIDO] Pruebas de desarrollo superadas; pruebas locales superadas; QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
-El parser conserva el contenido original de los artículos para contexto; la máscara se utiliza solo para detectar estructura. La resolución ambigua no elige un destino arbitrario: el enlace queda sin resolver y se conserva la advertencia existente. No se declara UA-REM-110 validada hasta completar pruebas locales, CI y revisión independiente.
+El parser conserva el contenido original de los artículos para contexto; la máscara se utiliza solo para detectar estructura. La resolución ambigua no elige un destino arbitrario: el enlace queda sin resolver y se conserva la advertencia existente. La marca `[CORREGIDO]` refleja que las pruebas de desarrollo descritas están superadas; CI y QA independiente permanecen pendientes como controles globales y no degradan el estado técnico.
 ### 6.9. Resiliencia de la fusión y vigencia del grafo Figma (#112 y #113)
 
 | Campo | Registro |
@@ -373,7 +373,7 @@ La evidencia de la suite Python de 139 pruebas valida los mergers de grafos y el
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-127 |
+| ID de remediación | UA-REM-127-128-130 |
 | Hallazgos de origen | #127 — `merge-knowledge-graph.py` aborta ante batches JSON con raíz o colecciones de forma incorrecta; #128 — el merge incorpora batches antiguos de escaneos anteriores; #130 — `extract-domain-context.py` aborta ante `package.json` JSON válido con raíz/campos de tipo incorrecto. |
 | Prioridad original | P3 en los tres hallazgos. |
 | Componente | `skills/understand-knowledge/parse-knowledge-base.py`, `merge-knowledge-graph.py`, `SKILL.md`; `skills/understand-domain/extract-domain-context.py`; pruebas Python de conocimiento y dominio. |
@@ -383,16 +383,16 @@ La evidencia de la suite Python de 139 pruebas valida los mergers de grafos y el
 | Criterios de aceptación | Raíz `null`/lista/string, colecciones no-array y elementos no objeto no abortan el merge ni bloquean otros lotes; los lotes anteriores no llegan a la siguiente ejecución; `scan-manifest.json` y archivos no relacionados se conservan; `package.json` con raíz/campos incorrectos no impide producir el resto del contexto. |
 | Pruebas | Ejecutadas dentro de las suites Python: validación de raíz, colecciones y elementos de batches; limpieza selectiva de batches antiguos; y `package.json` con raíz/campos inválidos. Conocimiento: 22 ejecutadas, 4 omitidas; dominio: 8 ejecutadas, 2 omitidas; 0 fallidas. |
 | Evidencia | Cambios remotos: `8768ff9be48984210d00128931aa25ee3a9cc333`, `41d696367e5285f7d7c1e087e2d12a345fd997c6`, `7edad7c0eb25721ff527537781bb2b6ec1cd36f2`, `e594910991b744cb36954bd1ef6c011f031cf1c5`, `8f3330f360bb2fcd11611067da162484d4d0efd0` y `6cf7a4299fdd788c063cdf853d3e6b41f4671703`. Validación local: suites Python de conocimiento y dominio con 22 y 8 pruebas, respectivamente; 6 omitidas por limitación de symlinks en Windows y 0 fallidas. |
-| Estado por hallazgo | #127: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #128: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #130: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] En validación; pruebas locales de batches y metadatos superadas, con omisiones de symlink documentadas; QA independiente y CI pendientes. |
+| Estado por hallazgo | #127: [CORREGIDO]; #128: [CORREGIDO]; #130: [CORREGIDO]. |
+| Estado | [CORREGIDO] Las pruebas locales de batches y metadatos superaron los criterios de este bloque. Las omisiones de symlink corresponden a otros criterios y no degradan estos hallazgos; CI y QA independiente siguen pendientes como controles globales. |
 | Revisión QA | Pendiente |
 
-La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo manifiesto; elimina solo archivos directos que coinciden con `analysis-batch-*.json`. Los metadatos de `package.json` conservan texto original cuando la raíz no es un objeto, sin detener la extracción del resto de archivos. La validación adicional de entradas individuales del merger de conocimiento se registra en §6.56 para evitar duplicar el seguimiento. No se declara UA-REM-127 validada hasta completar pruebas locales, CI y revisión independiente.
+La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo manifiesto; elimina solo archivos directos que coinciden con `analysis-batch-*.json`. Los metadatos de `package.json` conservan texto original cuando la raíz no es un objeto, sin detener la extracción del resto de archivos. La validación adicional de entradas individuales del merger de conocimiento se registra en §6.56 para evitar duplicar el seguimiento. La marca `[CORREGIDO]` refleja que las pruebas de desarrollo descritas están superadas; CI y QA independiente permanecen pendientes como controles globales y no degradan el estado técnico.
 ### 6.11. Semántica Gitignore y reglas anidadas en la extracción de dominio (#129 y #133)
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-129 |
+| ID de remediación | UA-REM-129-133 |
 | Hallazgos de origen | #129 — el parser simplificado ignora negaciones y límites de componentes; #133 — el extractor no descubre ni aplica `.gitignore` anidados. |
 | Prioridad original | P3 en ambos hallazgos. |
 | Componente | `skills/understand-domain/extract-domain-context.py`; pruebas Python de extracción de dominio. |
@@ -406,7 +406,7 @@ La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #129 conserva la comparación pendiente con Git real; el estado y la evidencia vigentes de #133 se consolidan en §6.36. |
 | Revisión QA | Pendiente |
 
-El motor implementa los patrones y reglas utilizados por los escenarios cubiertos; no sustituye íntegramente el comando `git check-ignore` para todas las extensiones históricas de Git. La revisión QA deberá contrastar los casos con Git real y ampliar cualquier diferencia relevante antes del cierre. No se declara UA-REM-129 validada hasta completar pruebas locales, CI y revisión independiente.
+El motor implementa los patrones y reglas utilizados por los escenarios cubiertos; no sustituye íntegramente el comando `git check-ignore` para todas las extensiones históricas de Git. La revisión QA deberá contrastar los casos con Git real y ampliar cualquier diferencia relevante antes del cierre. La comparación completa con `git check-ignore` sigue pendiente para #129; #133 está corregido y conserva su seguimiento canónico en esta sección.
 ### 6.12. Resolución multiplataforma del intérprete Python para Skills (#134)
 
 | Campo | Registro |
@@ -421,16 +421,16 @@ El motor implementa los patrones y reglas utilizados por los escenarios cubierto
 | Criterios de aceptación | Windows funciona con solo `py -3` o `python`; Unix prioriza `python3`; se rechazan versiones anteriores a 3.10; rutas/argumentos con espacios no se concatenan en un shell; si falta Python, el runner devuelve error claro y el instalador advierte sin bloquear la instalación del plugin. |
 | Pruebas | `tests/skill/understand/test_run_python.test.mjs`: 5/5 aprobadas (prioridad `py -3`, fallback `python`, rechazo de Python 3.9, argumentos separados sin shell y error por intérprete ausente). El archivo está incluido por `vitest.config.ts` (`tests/**/*.test.*`) en la suite integral del plugin: 707 aprobadas, 13 omitidas y 0 fallidas; `node scripts/validate.mjs` terminó con código 0 (A.56). |
 | Evidencia | Runner y pruebas incorporados en los commits registrados. La inspección confirma que `test_run_python.test.mjs` pertenece al patrón de inclusión de Vitest; la validación integral del plugin ejecutó 32 archivos, 707 pruebas aprobadas y 13 omitidas (A.56). |
-| Estado por hallazgo | #134: [CORREGIDO]. |
-| Estado | [CORREGIDO] Los cinco casos del runner aprobaron y la suite integral del plugin terminó sin fallos. CI y QA independiente siguen pendientes. |
+| Estado por hallazgo | #134: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Las cinco pruebas del runner y la suite integral del plugin aprobaron; falta una prueba funcional específica de la advertencia de `install.ps1`, criterio de aceptación del hallazgo #134. |
 | Revisión QA | Pendiente |
 
-La instalación no falla si Python no está disponible porque otras Skills no dependen de él; el aviso informa que las Skills de dominio/conocimiento no podrán ejecutarse hasta instalar Python 3.10+. No se declara UA-REM-134 validada hasta completar pruebas locales, validación PowerShell/Windows, CI y revisión independiente.
+La instalación no falla si Python no está disponible porque otras Skills no dependen de él; el aviso informa que las Skills de dominio/conocimiento no podrán ejecutarse hasta instalar Python 3.10+. El runner y sus cinco pruebas están superados; la prueba funcional específica de la advertencia de `install.ps1` sigue pendiente y mantiene #134 en `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`.
 ### 6.13. Identidad única para claims y declaraciones homónimas (#132 y #135)
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-132 |
+| ID de remediación | UA-REM-132-135 |
 | Hallazgos de origen | #132 — IDs de claims basados en título de artículo colisionan entre artículos con títulos duplicados; #135 — GraphBuilder usa solo el nombre cuando falta `qualifiedName`, colapsando declaraciones homónimas del mismo archivo. |
 | Prioridad original | P3 en ambos hallazgos. |
 | Componente | `agents/article-analyzer.md`; `skills/understand-knowledge/merge-knowledge-graph.py`; `packages/core/src/analyzer/graph-builder.ts` y pruebas. |
@@ -438,13 +438,13 @@ La instalación no falla si Python no está disponible porque otras Skills no de
 | Causa raíz | La identidad semántica de claims no incluía el ID de artículo; el fallback de declaraciones no incorporaba alcance, firma ni rango cuando los extractores no proporcionaban `qualifiedName`. |
 | Solución implementada | Exigir `sourceArticleId` exacto en cada claim; canonicalizar el ID como `claim:{sourceArticleId}:{slug}` durante la fusión, rechazar referencias a artículos inexistentes y remapear aristas que usaban el ID anterior; generar slug SHA-1 determinista para títulos sin caracteres ASCII alfanuméricos. En GraphBuilder, conservar el ID histórico cuando el nombre es único y añadir owner/parent, parámetros y rango solo cuando hay homónimos sin identidad cualificada. |
 | Criterios de aceptación | Dos artículos con el mismo título producen IDs de claim diferentes y sus aristas apuntan al claim correcto; un claim sin `sourceArticleId` válido se omite con advertencia; declaraciones homónimas de función/clase producen IDs distintos; nombres únicos conservan el formato anterior para compatibilidad. |
-| Pruebas | Prueba de integración Python con dos artículos de igual título, claims y aristas remapeadas; caso Unicode para IDs; prueba Vitest de GraphBuilder con funciones y clases homónimas en un archivo. Pendiente ejecución local. |
-| Evidencia | Cambios remotos: `6e39d54def0f1f43636c696fce9d6944f4e320bc` y `8ed6cae37c2b8080aa98f07909ff07203cc5a513` (IDs de GraphBuilder), `759ebab2dd4173c1e14033c94d7cbbc93437e8d0` (pruebas GraphBuilder), `7874e3ee90a363786139d39113b8eb884e974748` (contrato article-analyzer), `a59627e566839da83559caf919c195bc72dcca42` y `87154f1a88a154ab76d657d89dd1e8a0ae78f1e6` (canonicalización de claims), `722ee5bef3bbe737964015b20b3d190cdbc5fe10` (slug Unicode), `ecb1f60fb677f7c729113f56e00686930c8014b2` y `4afb90dbab3e841ebe532d3d46aabca5cd67bcfd` (pruebas). No se han ejecutado pruebas locales ni QA. |
+| Pruebas | Validación de desarrollo local (2026-12-28): `TestClaimIdentity.test_claim_ids_are_scoped_to_source_article_and_edges_are_remapped` superada; suite Python de conocimiento: 25 ejecutadas, 18 aprobadas, 7 omitidas y 0 fallidas. `graph-builder.test.ts`: 28 pruebas aprobadas, 0 fallidas. |
+| Evidencia | Cambios remotos: `6e39d54def0f1f43636c696fce9d6944f4e320bc` y `8ed6cae37c2b8080aa98f07909ff07203cc5a513` (IDs de GraphBuilder), `759ebab2dd4173c1e14033c94d7cbbc93437e8d0` (pruebas GraphBuilder), `7874e3ee90a363786139d39113b8eb884e974748` (contrato article-analyzer), `a59627e566839da83559caf919c195bc72dcca42` y `87154f1a88a154ab76d657d89dd1e8a0ae78f1e6` (canonicalización de claims), `722ee5bef3bbe737964015b20b3d190cdbc5fe10` (slug Unicode), `ecb1f60fb677f7c729113f56e00686930c8014b2` y `4afb90dbab3e841ebe532d3d46aabca5cd67bcfd` (pruebas). Validación local (2026-12-28): la prueba Python de identidad de claims aprobó dentro de una suite de 25 pruebas (18 aprobadas, 7 omitidas, 0 fallidas); `graph-builder.test.ts` aprobó 28/28. Evidencia de los hallazgos #132 y #135 en UA-VAL-005. |
 | Estado por hallazgo | #132: [CORREGIDO]; #135: [CORREGIDO]. |
 | Estado | [CORREGIDO] Pruebas de desarrollo superadas el 2026-12-28: identidad de claims y GraphBuilder. CI al cierre de remediaciones; QA al cierre de desarrollo. |
 | Revisión QA | Pendiente |
 
-El ID compacto de una declaración sin colisiones se mantiene sin cambios; solo los nombres homónimos reciben componentes adicionales. Los claims requieren procedencia verificable en el manifiesto para evitar IDs ambiguos y las aristas antiguas se remapean antes de validar endpoints. No se declara UA-REM-132 validada hasta completar pruebas locales, CI y revisión independiente.
+El ID compacto de una declaración sin colisiones se mantiene sin cambios; solo los nombres homónimos reciben componentes adicionales. Los claims requieren procedencia verificable en el manifiesto para evitar IDs ambiguos y las aristas antiguas se remapean antes de validar endpoints. La marca `[CORREGIDO]` refleja que las pruebas de desarrollo descritas están superadas; CI y QA independiente permanecen pendientes como controles globales y no degradan el estado técnico.
 
 ### 6.14. Contención de métodos extraídos en Java, C# y C++ (#136)
 
@@ -464,13 +464,13 @@ El ID compacto de una declaración sin colisiones se mantiene sin cambios; solo 
 | Estado | [CORREGIDO] Pruebas de desarrollo de extractores Java, C# y C++ superadas el 2026-12-28. CI y QA quedan para sus etapas globales. |
 | Revisión QA | Pendiente |
 
-La resolución por nombre simple no adivina entre clases homónimas; cuando no hay un único propietario, la arista permanece conectada al archivo. No se declara UA-REM-136 validada hasta completar las pruebas locales, CI y revisión independiente.
+La resolución por nombre simple no adivina entre clases homónimas; cuando no hay un único propietario, la arista permanece conectada al archivo. La marca `[CORREGIDO]` refleja que las pruebas de desarrollo descritas están superadas; CI y QA independiente permanecen pendientes como controles globales y no degradan el estado técnico.
 
 ### 6.15. Contención de rutas y rechazo de symlinks en persistencia y vista previa (#4 y #9)
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-473 |
+| ID de remediación | UA-REM-004-009 |
 | Hallazgos de origen | #4 — sanitización incompleta de rutas externas por comparación textual de prefijos; #9 — endpoints de vista previa de Dashboard y Viewer siguen enlaces simbólicos fuera del proyecto. |
 | Prioridad original | P2 según la clasificación de los apartados de diagnóstico detallado. |
 | Componente | Core packages/core/src/persistence/index.ts; Dashboard packages/dashboard/vite.config.ts; Viewer packages/viewer/bin/viewer.mjs; pruebas de persistencia, middleware y servidor Viewer. |
@@ -484,7 +484,7 @@ La resolución por nombre simple no adivina entre clases homónimas; cuando no h
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Pruebas de symlinks omitidas en Windows (WinError 1314); falta ejecutarlas en un entorno que permita crear enlaces simbólicos. |
 | Revisión QA | Pendiente |
 
-La validación por realpath, lstatSync() y descriptor reduce la exposición a sustituciones mediante symlinks. Node.js no ofrece una operación portable equivalente a openat() con descriptores de directorio para eliminar todas las carreras entre la inspección de componentes y la apertura; QA debe revisar esta limitación y el comportamiento de O_NOFOLLOW por plataforma. No se declara UA-REM-473 validada hasta completar las pruebas locales, CI y revisión independiente.
+La validación por realpath, lstatSync() y descriptor reduce la exposición a sustituciones mediante symlinks. Node.js no ofrece una operación portable equivalente a openat() con descriptores de directorio para eliminar todas las carreras entre la inspección de componentes y la apertura; QA debe revisar esta limitación y el comportamiento de O_NOFOLLOW por plataforma. La cobertura de symlinks externos sigue pendiente: las pruebas correspondientes se omitieron en Windows por falta de privilegios y requieren un entorno que permita crear enlaces simbólicos.
 
 
 ### 6.16. Validación estructural de los artefactos de la demo estática (#101 y #438)
@@ -505,7 +505,7 @@ La validación por realpath, lstatSync() y descriptor reduce la exposición a su
 | Estado | [CORREGIDO] Validación focalizada local aprobada: 9/9 pruebas, 0 fallidas; la suite cubre los criterios de distinción entre ausencia y JSON null, validación estructural de grafos y validación de IDs del overlay. CI queda para el cierre global de remediaciones y QA independiente para el cierre de desarrollo. |
 | Revisión QA | Pendiente |
 
-La validación estática del esquema no ejecuta el Dashboard ni sustituye la prueba de integración del workflow de publicación. No se declara UA-REM-101-438 validada hasta completar la ejecución local y la revisión independiente; CI queda pendiente según el cierre global autorizado.
+La validación estática del esquema no ejecuta el Dashboard ni sustituye la prueba de integración del workflow de publicación. La marca `[CORREGIDO]` refleja que las pruebas de desarrollo descritas están superadas; CI y QA independiente permanecen pendientes como controles globales y no degradan el estado técnico.
 
 
 ### 6.17. Coherencia del ejemplo de Node en la plantilla de incidencias (#488)
@@ -546,7 +546,7 @@ Esta corrección afecta únicamente el texto de ejemplo de la plantilla. No modi
 | Estado | [CORREGIDO] Los requisitos de runtime, la distinción de herramientas de desarrollo y el índice de validación quedan alineados con los manifiestos y documentos existentes. La validación de desarrollo está satisfecha por cotejo estático y lint Markdown; CI y QA independiente se reservan para sus cierres globales. |
 | Revisión QA | Pendiente |
 
-La corrección documental no cambia los manifiestos, el runtime ni el script de staging. La comprobación local debe confirmar que las referencias relativas del índice resuelven a archivos existentes. No se declara la remediación validada hasta completar las verificaciones locales y la revisión independiente de QA.
+La corrección documental no cambia los manifiestos, el runtime ni el script de staging. La comprobación local debe confirmar que las referencias relativas del índice resuelven a archivos existentes. La marca `[CORREGIDO]` refleja que el cotejo estático y Markdownlint descritos están superados; CI y QA independiente permanecen pendientes como controles globales.
 
 
 ### 6.19. Identidad no ambigua de aristas y deduplicación de nodos raíz (#415, #416 y #417)
@@ -561,13 +561,13 @@ La corrección documental no cambia los manifiestos, el runtime ni el script de 
 | Causa raíz | La identidad compuesta se representaba mediante concatenación ambigua, y el conjunto `nodeIds` se utilizaba para deduplicar hijos pero no protegía la inserción de nodos raíz. |
 | Solución implementada | Sustituir las claves de imports, calls y aristas normalizadas por `JSON.stringify()` sobre tuplas de componentes; aplicar política first-write-wins a raíces repetidas en `addFile()`, `addFileWithAnalysis()`, `addNonCodeFile()` y `addNonCodeFileWithAnalysis()`. |
 | Criterios de aceptación | Componentes con los separadores previos no colisionan; aristas realmente idénticas siguen deduplicándose; ninguna API de inserción genera dos nodos raíz con el mismo ID; una segunda inserción del mismo archivo no incorpora hijos de un análisis distinto. |
-| Pruebas | Añadidas pruebas de colisión en imports/calls, inserción repetida mediante las cuatro APIs de raíz y colisión de aristas en normalizeBatchOutput, conservando la deduplicación de duplicados reales. Ejecución local pendiente. |
-| Evidencia | Cambios remotos incorporados en esta rama; commits y validación local pendientes de sincronización. |
+| Pruebas | Ejecución local de desarrollo (2026-12-28): `graph-builder.test.ts` y `normalize-graph.test.ts` superadas dentro de la ejecución Core; 115 pruebas aprobadas en los cinco archivos seleccionados, 0 fallidas. |
+| Evidencia | Cambios remotos incorporados en la rama; validación local del 2026-12-28: `graph-builder.test.ts` y `normalize-graph.test.ts` superadas dentro de la ejecución Core, con 115 pruebas aprobadas en los cinco archivos seleccionados y 0 fallidas. La evidencia de #415–#417 consta en UA-VAL-005. |
 | Estado por hallazgo | #415: [CORREGIDO]; #416: [CORREGIDO]; #417: [CORREGIDO]. |
 | Estado | [CORREGIDO] Pruebas de desarrollo de GraphBuilder y normalización superadas el 2026-12-28. CI y QA se reservan para los cierres globales. |
 | Revisión QA | Pendiente |
 
-La política first-write-wins evita que una segunda incorporación de la misma ruta reemplace o mezcle silenciosamente la raíz ya registrada. No se declara UA-REM-415-416-417 validada hasta ejecutar las suites locales y completar QA independiente; CI queda pendiente según el cierre global autorizado.
+La política first-write-wins evita que una segunda incorporación de la misma ruta reemplace o mezcle silenciosamente la raíz ya registrada. La marca `[CORREGIDO]` refleja que las pruebas de desarrollo descritas están superadas; CI y QA independiente permanecen pendientes como controles globales y no degradan el estado técnico.
 
 
 ### 6.20. Detección de frameworks, contexto multicapa y semántica de rutas y patrones (#418, #420, #421 y #422)
@@ -644,7 +644,7 @@ La corrección afecta al teardown de las suites de prueba, no cambia el comporta
 | Pruebas | Tests Dart y Swift ejecutaron `WebAssembly.compile()`; las suites específicas pasaron 91/91 tests. `Language.load()` y el parseo real quedaron cubiertos por esas mismas suites. Build TypeScript (`tsc`) completada y suite completa Core: 1.133 aprobados, 1 omitido. |
 | Evidencia | Commits `254fbddcbae449024e752f08f08ad8edd7a3748f` y `e3c5d0531e749ac1eae7ee9c634ac0e1fd8a9507` (manifiestos); `59d6ea6205424d080f87d983ce77c2417869b197` y `76ea06af080706306de82eed89de31f0124151cc` (recetas/documentación); `14dd38da4ffe7bc9ca9736326b23ee9e8472871c`, `9d799e4491c27c6006c5e12414e6af2a6ed36566`, `eba398ac96e8634e535a41168fa20c9c0d12e631` y `d458c4b018ba83e4b8ae59d611549a9c76bc2662` (validación WASM y teardown); `65a8829b82609337ed3b1168a0661fd0a6ebc883` y `f4853267eeef5809fd718715b478275dc4749e56` (acceso tipado a WebAssembly en tests). Validación local sobre HEAD `f4853267eeef5809fd718715b478275dc4749e56`. |
 | Estado por hallazgo | #465: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #466: [CORREGIDO]; #467: [CORREGIDO]; #469: [CORREGIDO]; #470: [CORREGIDO]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Validación técnica local completada para ABI, compilación WASM y parseo. #465 permanece parcialmente abierto por la discrepancia de licencia ISC/MIT, que requiere evidencia upstream; #468 sigue separado y pendiente porque la procedencia del WASM Swift distribuido no se reproduce todavía desde la fuente fijada. QA independiente y CI pendientes. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Validación técnica local completada para ABI, compilación WASM y parseo. #465 permanece parcialmente abierto por la discrepancia de licencia ISC/MIT, que requiere evidencia upstream; #468 tiene seguimiento independiente en §6.37 y no forma parte de este bloque. QA independiente y CI pendientes. |
 | Revisión QA | Pendiente |
 
 La compilación con `WebAssembly.compile()` acredita la validación del módulo por el motor WebAssembly de Node, mientras que `Language.load()` y los tests de extracción comprueban su compatibilidad con el runtime Tree-sitter. Estas verificaciones no resuelven la procedencia del artefacto Swift ni la discrepancia legal del paquete Dart. No se declara cerrado el conjunto mientras permanezcan esas limitaciones.
@@ -674,7 +674,7 @@ La compilación con `WebAssembly.compile()` acredita la validación del módulo 
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-ELK-NESTED-PARENT |
+| ID de remediación | UA-REM-482-ELK-NESTED-PARENT |
 | Hallazgo de origen | #482 — la reparación ELK no elimina hijos huérfanos anidados y no descarta descendientes que dependen de un padre inválido. |
 | Prioridad | P2 |
 | Componente | `packages/dashboard/src/utils/elk-layout.ts` y `packages/dashboard/src/utils/__tests__/elk-layout.test.ts`. |
@@ -792,7 +792,7 @@ Las pruebas omitidas se contabilizan como omitidas, no como aprobadas. La ejecuc
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-012-014 |
+| ID de remediación | UA-REM-012-013-014 |
 | Hallazgos de origen | #12 — colisiones de claves compuestas al comparar nodos/aristas; #13 — el esquema permitía IDs de nodos duplicados y extremos de arista vacíos; #14 — nombres Figma distintos podían generar el mismo ID de token. |
 | Prioridad original | P2 para los tres hallazgos. |
 | Componente | Core schema y comparación de generaciones local/remota; Dashboard Viewer; `scripts/compare-knowledge-graphs.mjs`; extracción de tokens Figma. |
@@ -883,8 +883,8 @@ La alineación de expectativas de comparación semántica y `Cache-Control`, la 
 | Criterios de aceptación | Nueva publicación y prune actualizan el índice de forma consistente; índices inválidos se rechazan; ramas históricas sin índice mantienen fallback; historial pagina; dashboard no descarga diez grafos; respuestas se reutilizan y revalidan; rate limits no generan reintentos inmediatos ni exponen tokens. |
 | Pruebas | Añadidas pruebas del índice local, latest en dos solicitudes, paginación, caché/ETag, rate limit y fallback legacy. Ejecución local pendiente. |
 | Evidencia | Cambios de Core, cliente remoto, script de publicación, MCP y plan agrupados en un único commit remoto. UA-VAL-005 permanece intacto. |
-| Estado por hallazgo | #11: [CORREGIDO]. |
-| Estado | [CORREGIDO] Registro anterior de #11; estado y evidencia vigentes consolidados en §6.45. |
+| Estado por hallazgo | #11: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La implementación está registrada, pero la ejecución local de las pruebas del índice, paginación, caché/ETag, rate limit y fallback legacy sigue pendiente. §6.45 corresponde exclusivamente a #446 y no sustituye el seguimiento de #11. |
 | Revisión QA | Pendiente |
 
 El índice conserva compatibilidad con manifiestos históricos sin `analyzerCommitSha`; ese campo sólo es obligatorio al publicar generaciones nuevas.
@@ -894,9 +894,9 @@ El índice conserva compatibilidad con manifiestos históricos sin `analyzerComm
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-094-100-133-237-373 |
+| ID de remediación | UA-REM-094-100-237-373 |
 | Hallazgos de origen | #94 — patrones Gitignore recursivos; #100 — el extractor de dominio no aplicaba `.understandignore`; #237 — inclusión de datos persistentes UA en inventarios; #373 — una enumeración Git vacía activaba incorrectamente el walker. |
-| Prioridad original | P2 para los cinco hallazgos. |
+| Prioridad original | P2 para los cuatro hallazgos. |
 | Componente | Core `ignore-filter`, `scan-project.mjs`, agente `project-scanner` y extractor Python de contexto de dominio. |
 | Causa raíz | Las exclusiones no eran uniformes entre los escáneres. El extractor de dominio aplicaba únicamente `.gitignore`; el escáner Core no excluía por defecto ambos directorios de datos UA; y `enumerateViaGit` confundía una salida vacía válida con un fallo de Git. |
 | Solución implementada | El extractor de dominio aplica primero reglas `.gitignore` raíz/anidadas (con negaciones, anclaje y `**`) y después `.understandignore` de UA y raíz; un archivo excluido por Git no se reintroduce mediante una negación de `.understandignore`. Core excluye por defecto `.ua/` y `.understand-anything/`; el agente invoca `--exclude-analysis-data`. Una enumeración Git exitosa devuelve `[]` si no hay archivos, y sólo falla a walker cuando Git falla realmente. |
@@ -911,7 +911,7 @@ La enumeración Git sigue siendo autoritativa cuando termina correctamente, incl
 
 
 
-El seguimiento específico de reglas `.gitignore` anidadas del extractor permanece en §6.11; este bloque conserva la cobertura adicional de exclusiones y enumeración.
+El seguimiento de #133 sobre reglas `.gitignore` anidadas permanece en §6.11; este bloque conserva únicamente #94, #100, #237 y #373.
 ### 6.37. Actualización de la gramática Swift WASM (#468)
 
 | Campo | Registro |
@@ -1240,7 +1240,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-382-390 |
+| ID de remediación | UA-REM-382-384-385-386-387-388-390 |
 | Hallazgos de origen | #382: exportaciones Go omiten iniciales mayúsculas Unicode; #384: casos Swift no llegan a `exports[]`; #385: miembros de clases/objetos Kotlin privados se exportan; #386: métodos `pub` de tipos Rust privados se exportan; #387: símbolos de namespaces anónimos C++ se exportan; #388: miembros públicos de tipos C# no públicos se exportan; #390: miembros de clases/mixins Dart privados se exportan. |
 | Prioridad original | P3 para los siete hallazgos. |
 | Componente | Los siete extractores y sus pruebas en `packages/core/src/plugins/extractors/` y `packages/core/src/plugins/extractors/__tests__/`: Go, Swift, Kotlin, Rust, C++, C# y Dart. |
@@ -1367,7 +1367,7 @@ La enumeración mantiene la validación de rutas seguras; el cambio no relaja la
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-035-040 |
+| ID de remediación | UA-REM-035-036-037-038-040 |
 | Hallazgos de origen | #35 — drawer móvil cerrado sigue expuesto al teclado; #36 — Path Finder sin gestión de foco/modal; #37 — Code Viewer expandido sin aislamiento/foco; #38 — ayuda de atajos sin trampa de foco; #40 — onboarding sin aislamiento de fondo. |
 | Prioridad original | #35 P2; #36 P2; #37 P2; #38 P2; #40 P2. |
 | Componente | `hooks/useDialogFocus.ts`, `App.tsx`, `components/MobileLayout.tsx`, `MobileDrawer.tsx`, `PathFinderModal.tsx`, `CodeViewer.tsx`, `KeyboardShortcutsHelp.tsx`, `OnboardingOverlay.tsx`; contrato en `components/__tests__/DialogAccessibility.test.ts`. |
@@ -1420,14 +1420,14 @@ La clave de pares usa longitud prefijada para conservar la identidad aun cuando 
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-044-054-LOCALIZATION |
+| ID de remediación | UA-REM-044-046-047-048-049-050-052-054-LOCALIZATION |
 | Hallazgos de origen | #44 — FilterPanel con encabezados/opciones en inglés; #46 — LearnPanel con etiquetas en inglés; #47 — LayerClusterNode/NodeInfo con textos y nombres accesibles sin traducir; #48 — StalenessBanner no localizado; #49 — controles móviles y tooltip de archivos en inglés; #50 — errores de exportación en inglés; #52 — grupos y estado vacío de DiffToggle en inglés; #54 — métricas Files/Classes/Functions sin traducir. |
 | Prioridad original | P2/P3 según hallazgo. |
 | Componentes | `FilterPanel.tsx`, `LearnPanel.tsx`, `LayerClusterNode.tsx`, `NodeInfo.tsx`, `WarningBanner.tsx` (inspección), `StalenessBanner.tsx`, `MobileLayout.tsx`, `FileExplorer.tsx`, `ExportMenu.tsx`, `DiffToggle.tsx`, `ProjectOverview.tsx`. |
 | Catálogos | `src/locales/en.ts`, `zh.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts`, `ru.ts`, `vi.ts`. Se añaden claves equivalentes en los siete idiomas para paneles, aria-labels, errores de exportación, diffs, métricas y frescura de grafos. |
 | Causa raíz | Varios componentes mezclaban el catálogo de i18n con literales ingleses; StalenessBanner construía los mensajes fuera del catálogo; los tests sólo comparaban la forma de claves de Vietnamese contra English. |
 | Solución implementada | Los componentes consumen el catálogo activo; los mensajes con parámetros interpolan `{step}`, `{path}`, `{error}`, `{count}`, `{subject}` y `{fileSummary}`. StalenessBanner recibe las traducciones seleccionadas. La cobertura de `locales.test.ts` compara todos los catálogos contra English. |
-| Corrección de alcance | WarningBanner ya utilizaba `t.warningBanner` y sus claves estaban presentes en los siete idiomas; no se cambió. La brecha real de #48 estaba en StalenessBanner. La brecha real de #48 estaba en StalenessBanner; WarningBanner ya utilizaba `t.warningBanner` y no requirió cambios. |
+| Corrección de alcance | WarningBanner ya utilizaba `t.warningBanner` y sus claves estaban presentes en los siete idiomas; no se cambió. La brecha real de #48 estaba en StalenessBanner; WarningBanner ya utilizaba `t.warningBanner` y no requirió cambios. |
 | Pruebas | La suite completa Vitest Dashboard se ejecutó después de incorporar las regresiones de este bloque: 48 archivos, 390 pruebas aprobadas, 2 omitidas y 0 fallidas. Este resultado no incluye las regresiones añadidas posteriormente para ELK `parentId` vacío (commit `e62f59d`) ni las pruebas Figma (commit `f23c709`). |
 | Evidencia | Commit `20a66d341888b9d0b76494cdf2a64ac9608cc977`. |
 | Estado por hallazgo | #44, #46, #47, #48, #49, #50, #52 y #54: [CORREGIDO]. |
@@ -1474,7 +1474,7 @@ La caché de error es terminal para el ciclo actual: no genera reintentos autom�
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-067-070 |
+| ID de remediación | UA-REM-067-068-069-070 |
 | Hallazgos de origen | #67 — union/scalar GraphQL heredaban campos y rangos de bloques posteriores; #68 — cada elemento YAML de raíz array recibía el rango de todo el documento; #69 — Terraform contaba llaves dentro de strings, comentarios y heredocs; #70 — Protobuf contaba llaves dentro de strings y comentarios. |
 | Prioridad original | #67: P3; #68: P3; #69: P2; #70: P2. |
 | Componente | Parsers `graphql-parser.ts`, `yaml-parser.ts`, `terraform-parser.ts`, `protobuf-parser.ts` y nuevo scanner léxico compartido `brace-scanner.ts`. |
@@ -1514,7 +1514,7 @@ Las pruebas distinguen el estado de la UI del directorio físico del proyecto: u
 | --- | --- |
 | ID de remediación | UA-REM-063-EXPORT-COORDS |
 | Hallazgos de origen | #63 — nodos hijos de contenedores se exportaban con coordenadas relativas en lugar de posiciones absolutas. |
-| Prioridad original | P3 para los tres hallazgos. |
+| Prioridad original | P3 para el hallazgo #63. |
 | Componente | `packages/dashboard/src/components/ExportMenu.tsx`, `utils/export-layout.ts`, `DomainGraphView.tsx` y catálogos `src/locales/`. |
 | Causa raíz | El menú debía seleccionar la instancia de la vista activa; el cálculo SVG usaba `node.position` local para límites, aristas y nodos; dos alertas de exportación SVG no consumían el catálogo. |
 | Solución implementada | Selector explícito de instancia estructural/dominio; posiciones absolutas obtenidas de `getInternalNode().internals.positionAbsolute` con acumulación de ancestros como fallback; dimensiones medidas compartidas por bounding box, aristas y primitivas SVG; errores SVG conectados a `t.export.errors`. |
@@ -1532,7 +1532,7 @@ Las correcciones base de vista activa (#34) y localización (#50) permanecen en 
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-064-066 |
+| ID de remediación | UA-REM-064-065-066 |
 | Hallazgos de origen | #64 — las eliminaciones no activaban Diff ni marcaban dependientes supervivientes; #65 — Viewer no validaba cada manifiesto histórico contra su grafo; #66 — el historial remoto MCP devolvía manifiestos sin verificar el snapshot. |
 | Prioridad original | P3 para los tres hallazgos. |
 | Componentes | `scripts/generation/publish-graph.mjs`, `scripts/generation/generation-pipeline.test.mjs`, `packages/viewer/bin/viewer.mjs`, `packages/viewer/package.json`, `packages/viewer/tests/test_viewer.test.mjs`, `packages/core/src/generations/remote.ts` y `remote.test.ts`. |
