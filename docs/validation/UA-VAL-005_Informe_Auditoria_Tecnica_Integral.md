@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.988.0
+version: 1.989.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10384,7 +10384,7 @@ Las cuatro Skills enumeran los tipos de nodo como familias de código, no-code y
 
 **Evidencia:** inspección estática de las cuatro Skills, `packages/core/src/types.ts`, UA-CON-005 y `agents/knowledge-graph-guide.md`. No se ejecutaron pruebas ni se modificó código de producto.
 
-### 477. UA-VAL-003 publica datos de cuenta y rutas locales identificables de una persona [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 477. UA-VAL-003 publica datos de cuenta y rutas locales identificables de una persona [CORREGIDO]
 
 **Archivo:** `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`, matriz de compatibilidad y resultados de las pruebas de OpenAI, Microsoft y DeepSeek.
 
@@ -10403,7 +10403,7 @@ Estos detalles no son necesarios para demostrar la compatibilidad del plugin. La
 3. Revisar el resto de UA-VAL-003 y los informes relacionados para retirar tokens, identificadores personales, rutas locales y detalles de cuenta que no sean necesarios para la evidencia técnica.
 4. Mantener los resultados de compatibilidad y sus límites sin atribuirlos a una cuenta identificable.
 
-**Evidencia:** redacción aplicada en UA-VAL-003; se omitieron los detalles de plan, saldo, restablecimiento, dirección loopback, ruta local y ruta interna de sesión. La segunda inspección detectó y eliminó el código interno residual de límite de uso en la evidencia de Grok CLI. La búsqueda estática posterior no encuentra los patrones sensibles concretos revisados. La validación Markdownlint sobre esta versión sigue pendiente; #477 conserva el estado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN].
+**Evidencia:** redacción aplicada en UA-VAL-003; se omitieron los detalles de plan, saldo, restablecimiento, dirección loopback, ruta local y ruta interna de sesión. La segunda inspección detectó y eliminó el código interno residual de límite de uso en la evidencia de Grok CLI. La búsqueda estática posterior no encuentra los patrones sensibles concretos revisados. Tras sincronizar el commit `23fa9eeee1dc2a4d1f9eed006a8978ba32ea4283`, Markdownlint validó 118/118 archivos sin incidencias.
 
 ### 478. El benchmark publica una URL de esquema de un repositorio ajeno [CORREGIDO]
 
@@ -11983,7 +11983,7 @@ La evidencia de validación de remediaciones se resume aquí por resultado vigen
 | Integridad de generaciones y diff incremental (#64–#66) | Pipeline de generación: 4/4; Core remoto: 19/19; Viewer: 18 aprobadas, 2 omitidas y 0 fallidas; build de Viewer aprobado. | Validación focalizada aprobada para los tres hallazgos. | CI y QA independiente pendientes. |
 | Importers de lockfiles (#410) | El cotejo de ambos lockfiles confirma los importers de ambos workspaces; las instalaciones congeladas terminaron sin modificar los lockfiles. | Diagnóstico original no reproducible. | No acredita por sí solo la integridad de todas las dependencias ni sustituye los controles de cadena de suministro. |
 | Integridad documental de la matriz (#484–#487) | Cotejo estructural de las filas UA-ARC/UA-CON afectadas, conservación de las dos filas que requieren revisión adicional para WASM y separación de las filas de compatibilidad de plataformas; Markdownlint aprobó 118/118 archivos en ese corte. | Validación documental aprobada; #484–#487 se mantienen corregidos. | No equivale a CI ni QA independiente; la validación semántica de WASM permanece pendiente. |
-| Evidencia pública de compatibilidad (#477) | Se redactaron datos de cuenta y entorno local; una segunda inspección detectó y eliminó un código interno de límite de uso residual en la evidencia de Grok CLI. La búsqueda estática posterior no encuentra los patrones sensibles revisados. | Redacción aplicada e inspección estática posterior completada. | Markdownlint sobre esta versión permanece pendiente; #477 no se declara validado. |
+| Evidencia pública de compatibilidad (#477) | Se redactaron datos de cuenta y entorno local; una segunda inspección detectó y eliminó un código interno de límite de uso residual en la evidencia de Grok CLI. La búsqueda estática posterior no encuentra los patrones sensibles revisados. Markdownlint validó 118/118 archivos, sin incidencias, tras sincronizar la redacción. | #477 y #486 corregidos; validación documental aprobada. | No equivale a CI ni QA independiente. |
 
 Las suites integrales también incluyen las regresiones de Figma y ELK incorporadas antes del corte de validación. Los resultados anteriores se atribuyen únicamente al árbol efectivamente probado; no se extrapolan a cambios posteriores. La validación CI remota y la revisión QA independiente siguen siendo controles separados.
 

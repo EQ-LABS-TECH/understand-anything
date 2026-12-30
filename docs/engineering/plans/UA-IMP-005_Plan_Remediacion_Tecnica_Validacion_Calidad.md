@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.12.6
+version: 0.12.7
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
@@ -739,10 +739,10 @@ La actualización de UA-IMP-001 no declara conformes sus criterios de aceptació
 | Causa raíz | La evidencia conservó detalles de cuenta y rutas del entorno de prueba que no eran necesarios; además, una secuencia escapada sustituyó el salto de línea real entre dos filas de la matriz. |
 | Solución implementada | Se sustituyeron los mensajes literales de saldo/cuota y códigos internos por descripciones genéricas de límites de uso del host; se omitieron la dirección loopback, la ruta bajo `%LOCALAPPDATA%` y la ruta interna de consulta de sesión. En la segunda revisión se eliminó el código interno de límite de uso que aún aparecía en la evidencia de Grok CLI. Se conserva la evidencia técnica necesaria para distinguir bloqueos externos de fallos del plugin. Se restauró el salto de línea Markdown entre DeepSeek Harness y Claude Code y se retiró el espacio final de la fila. |
 | Criterios de aceptación | UA-VAL-003 no expone planes contratados, saldos, tiempos de restablecimiento ni rutas locales identificables; conserva la evidencia técnica; y cada plataforma de la matriz ocupa una fila Markdown independiente. |
-| Pruebas | Inspección estática posterior a la segunda redacción: no aparecen códigos internos de cuota, mensajes literales de saldo, ruta `%LOCALAPPDATA%`, dirección loopback ni rutas internas de autenticación. La matriz contiene filas físicas independientes para DeepSeek Harness y Claude Code, con cuatro columnas cada una. Markdownlint sobre esta versión permanece pendiente. |
-| Evidencia | Redacción inicial aplicada en `UA-VAL-003` mediante el commit `52da2e0887c7862cca19cce21fbcc24a845a705c`. La segunda inspección encontró un código interno residual en la evidencia de Grok CLI y se eliminó; la búsqueda estática posterior no detecta los patrones sensibles revisados. #486 conserva dos filas físicas independientes y cuatro columnas por registro. Markdownlint debe repetirse sobre esta versión para validar #477. |
-| Estado por hallazgo | #477: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #486: [CORREGIDO]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #477 conserva validación Markdown pendiente. #486 queda [CORREGIDO]: las filas DeepSeek Harness y Claude Code son independientes y la validación previa de Markdownlint cubrió 118 archivos. |
+| Pruebas | Inspección estática posterior a la segunda redacción: no aparecen códigos internos de cuota, mensajes literales de saldo, ruta `%LOCALAPPDATA%`, dirección loopback ni rutas internas de autenticación. La matriz contiene filas físicas independientes para DeepSeek Harness y Claude Code, con cuatro columnas cada una. Markdownlint: 118/118 archivos validados, 0 incidencias, tras sincronizar el commit `23fa9eeee1dc2a4d1f9eed006a8978ba32ea4283`. |
+| Evidencia | Redacción inicial aplicada en `UA-VAL-003` mediante el commit `52da2e0887c7862cca19cce21fbcc24a845a705c`. La segunda inspección encontró un código interno residual en la evidencia de Grok CLI y se eliminó; la búsqueda estática posterior no detecta los patrones sensibles revisados. #486 conserva dos filas físicas independientes y cuatro columnas por registro. Markdownlint aprobó 118/118 archivos, sin incidencias, después de sincronizar la versión redactada de UA-VAL-003. |
+| Estado por hallazgo | #477: [CORREGIDO]; #486: [CORREGIDO]. |
+| Estado | [CORREGIDO] La evidencia pública quedó redactada y superó la inspección estática y Markdownlint (118/118, 0 incidencias). #486 conserva filas Markdown independientes para DeepSeek Harness y Claude Code. CI y QA independiente permanecen pendientes como controles globales. |
 | Revisión QA | Pendiente |
 
 Los límites de uso permanecen documentados como bloqueos externos, sin atribuirlos a incompatibilidades del plugin. La corrección de la matriz no altera los resultados técnicos de ninguna plataforma.
