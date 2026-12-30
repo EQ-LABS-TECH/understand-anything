@@ -4,12 +4,12 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
-import { realpathSync } from 'node:fs';
 import { resolveUaDir, resolveUaPath } from '../../hooks/ua-data-path.mjs';
 
 export function createUaFileOps(projectRoot) {
