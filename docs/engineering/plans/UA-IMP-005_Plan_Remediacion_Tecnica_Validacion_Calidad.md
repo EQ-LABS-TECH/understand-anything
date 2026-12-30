@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.12.0
+version: 0.12.1
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
@@ -406,7 +406,7 @@ La limpieza de lotes ocurre únicamente después de generar y persistir el nuevo
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] #129 conserva la comparación pendiente con Git real; #133 está [CORREGIDO] según las pruebas locales descritas. |
 | Revisión QA | Pendiente |
 
-El motor implementa los patrones y reglas utilizados por los escenarios cubiertos; no sustituye íntegramente el comando `git check-ignore` para todas las extensiones históricas de Git. La revisión QA deberá contrastar los casos con Git real y ampliar cualquier diferencia relevante antes del cierre. La comparación completa con `git check-ignore` sigue pendiente para #129; #133 está corregido y conserva su seguimiento canónico en esta sección.
+El motor implementa los patrones y reglas utilizados por los escenarios cubiertos; no sustituye íntegramente el comando `git check-ignore` para todas las extensiones históricas de Git. La revisión QA deberá contrastar los casos con Git real y ampliar cualquier diferencia relevante; esta comparación permanece pendiente para #129. #133 está corregido y conserva su seguimiento canónico en esta sección.
 ### 6.12. Resolución multiplataforma del intérprete Python para Skills (#134)
 
 | Campo | Registro |
@@ -822,7 +822,7 @@ Los cambios de metadatos en aristas paralelas se presentan como diferencias del 
 | Pruebas | Validación focalizada adicional en el tip `4edb92bab42b69468be3a0ed327f595043b04fd1`: `branch-protection-payload.test.mjs` 2/2; `generation-pipeline.test.mjs` 3/3; `generations.test.ts` 23 tests, 21 aprobados y 2 omitidos; `remote.test.ts` 18/18. Total de estas superficies: 44 aprobadas, 2 omitidas y 0 fallidas. La suite integral `pnpm run validate` terminó además con código 0; Core 1.189/4 omitidas y Plugin 705/13, sin fallos. |
 | Evidencia | Implementación y pruebas agrupadas en los commits de la rama. Validación local adicional en el tip `4edb92bab42b69468be3a0ed327f595043b04fd1`: 44 aprobadas y 2 omitidas en las cuatro superficies focalizadas; suite integral `pnpm run validate` con código 0. La consulta de Actions para el evento `push` del tip `4edb92ba` devolvió cero ejecuciones. La API de rulesets devolvió `[]`; la consulta de protección clásica de ramas respondió 403 (`Resource not accessible by integration`). Por tanto, la protección efectiva de la rama de almacenamiento no pudo verificarse. El token de generación conserva `contents: write` a nivel de repositorio: el job valida el destino, pero la restricción efectiva depende de reglas de protección no verificadas mediante esta integración. |
 | Estado por hallazgo | #7: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #10: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #443: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #444: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] **Validación local completada**: 40 pruebas aprobadas, 2 omitidas y 0 fallidas. El riesgo residual de `contents: write` a nivel de repositorio permanece abierto porque no se pudo verificar la protección efectiva de ramas. CI y QA independiente pendientes. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] **Validación local completada**: 44 pruebas aprobadas, 2 omitidas y 0 fallidas. El riesgo residual de `contents: write` a nivel de repositorio permanece abierto porque no se pudo verificar la protección efectiva de ramas. CI y QA independiente pendientes. |
 | Revisión QA | Pendiente |
 
 El commit del analizador acredita exactamente el código que produjo cada grafo nuevo; no se infiere desde una etiqueta o rama mutable.
@@ -1062,7 +1062,7 @@ Los límites de cinco entradas son límites operativos iniciales, no garantías 
 
 | Campo | Registro |
 | --- | --- |
-| ID de remediación | UA-REM-440-441-453-462 |
+| ID de remediación | UA-REM-440-441-453-454-455-456-457-458-459-460-461-462 |
 | Hallazgos de origen | #440 y #460–#461: Mazzard H se autoalojaba sin evidencia de licencia Webfont para redistribución; #441 y #454–#459: seis fuentes OFL no tenían avisos visibles; #453: el LICENSE raíz no delimitaba los activos de terceros; #462: fonts.css publicaba las ocho fuentes desde Astro. |
 | Prioridad original | P1–P3, según hallazgo. |
 | Componente | `LICENSE`; `homepage/src/layouts/Layout.astro`; `homepage/src/styles/global.css`; `homepage/README.md`; `homepage/public/styles/fonts.css`; ocho WOFF2 de `homepage/public/fonts/`. |
