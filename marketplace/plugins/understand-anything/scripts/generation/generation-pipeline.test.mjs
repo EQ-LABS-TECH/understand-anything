@@ -274,4 +274,56 @@ describe("graph generation pipeline", () => {
       expect(existsSync(join(externalRoot, "knowledge-graph.json"))).toBe(false);
     },
   );
+
+  it("rejects a symlinked graph input before reading outside the project", () => {
+    const commitSha = createProject();
+    generateGraph(commitSha);
+    externalRoot = mkdtempSync(join(tmpdir(), "ua-generation-external-"));
+    const externalGraph = join(externalRoot, "graph.json");
+    writeFileSync(externalGraph, "not-json", "utf8");
+    const graphPath = join(projectRoot, ".ua", "knowledge-graph.json");
+    rmSync(graphPath);
+    symlinkSync(externalGraph, graphPath, "file");
+
+    expect(() => execFileSync(process.execPath, [publisherPath], {
+      cwd: pluginRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      env: {
+        ...process.env,
+        GITHUB_REPOSITORY: "",
+        UA_PROJECT_ROOT: projectRoot,
+        UA_GRAPH_PATH: ".ua/knowledge-graph.json",
+        UA_SOURCE_REF: "main",
+        UA_SOURCE_SHA: commitSha,
+      },
+    })).toThrow(/symbolic links are not allowed/);
+    expect(readFileSync(externalGraph, "utf8")).toBe("not-json");
+  });
+
+  it.skipIf(process.platform === "win32")("rejects a symlinked diff overlay destination", () => {
+    const commitSha = createProject();
+    generateGraph(commitSha);
+    externalRoot = mkdtempSync(join(tmpdir(), "ua-generation-external-"));
+    const externalOverlay = join(externalRoot, "diff-overlay.json");
+    writeFileSync(externalOverlay, "preserve-external-content", "utf8");
+    const overlayPath = join(projectRoot, ".ua", "diff-overlay.json");
+    symlinkSync(externalOverlay, overlayPath, "file");
+
+    expect(() => execFileSync(process.execPath, [publisherPath], {
+      cwd: pluginRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      env: {
+        ...process.env,
+        GITHUB_REPOSITORY: "",
+        UA_PROJECT_ROOT: projectRoot,
+        UA_GRAPH_PATH: ".ua/knowledge-graph.json",
+        UA_SOURCE_REF: "main",
+        UA_SOURCE_SHA: commitSha,
+      },
+    })).toThrow(/symbolic links are not allowed/);
+    expect(readFileSync(externalOverlay, "utf8")).toBe("preserve-external-content");
+  });
+
 });

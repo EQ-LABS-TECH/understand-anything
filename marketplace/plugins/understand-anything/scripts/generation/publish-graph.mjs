@@ -1,10 +1,16 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
-import { resolve, basename, dirname, join } from "node:path";
+import { resolve, basename, dirname, join, relative } from "node:path";
 import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { publishGeneration, pruneGenerations, loadLatestGeneration } from "@understand-anything/core";
+import {
+  publishGeneration,
+  pruneGenerations,
+  loadLatestGeneration,
+  resolveUaDir,
+  resolveUaPath,
+} from "@understand-anything/core";
 
 function git(args, cwd) {
   try {
@@ -51,8 +57,10 @@ const analyzerRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../
 const analyzerCommitSha = process.env.UA_ANALYZER_COMMIT_SHA || git(["rev-parse", "HEAD"], analyzerRoot);
 const projectRoot = resolve(process.env.UA_PROJECT_ROOT ?? process.env.GITHUB_WORKSPACE ?? process.cwd());
 const retention = parseGenerationRetention(process.env.UA_GENERATION_RETENTION);
+const uaDir = resolveUaDir(projectRoot);
 const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowledge-graph.json");
-const graph = JSON.parse(await readFile(graphPath, "utf8"));
+const safeGraphPath = resolveUaPath(projectRoot, relative(uaDir, graphPath));
+const graph = JSON.parse(await readFile(safeGraphPath, "utf8"));
 const previousGeneration = loadLatestGeneration(projectRoot);
 const completedAt = new Date().toISOString();
 const trigger = process.env.GITHUB_EVENT_NAME ?? "manual";
@@ -113,14 +121,12 @@ const diffOverlay = {
   changedNodeIds,
   affectedNodeIds: [...affectedNodeIds].sort(),
 };
-const uaDirectory = dirname(graphPath);
+const uaDirectory = dirname(safeGraphPath);
 const serializedOverlay = JSON.stringify(diffOverlay, null, 2) + "\n";
-writeFileSync(join(uaDirectory, "diff-overlay.json"), serializedOverlay, "utf8");
-writeFileSync(
-  join(uaDirectory, "generations", manifest.generationId, "diff-overlay.json"),
-  serializedOverlay,
-  "utf8",
-);
+const overlayPath = resolveUaPath(projectRoot, relative(uaDir, join(uaDirectory, "diff-overlay.json")));
+const generationOverlayPath = resolveUaPath(projectRoot, "generations", manifest.generationId, "diff-overlay.json");
+writeFileSync(overlayPath, serializedOverlay, "utf8");
+writeFileSync(generationOverlayPath, serializedOverlay, "utf8");
 const removed = pruneGenerations(projectRoot, retention);
 process.stdout.write(JSON.stringify({
   manifest,
