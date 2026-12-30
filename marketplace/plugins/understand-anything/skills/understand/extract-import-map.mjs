@@ -2149,7 +2149,7 @@ async function main() {
 
   writeFileSync(safeOutputPath, JSON.stringify(output, null, 2), 'utf-8');
 
-  if (!existsSync(safeOutputPath)) {
+  if (!existsSync(absoluteOutputPath)) {
     throw new Error(`output file missing after write: ${safeOutputPath}`);
   }
 
