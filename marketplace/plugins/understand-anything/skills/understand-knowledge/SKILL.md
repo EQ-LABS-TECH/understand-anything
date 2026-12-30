@@ -67,7 +67,7 @@ Despacha subagentes article-analyzer para extraer conocimiento implícito:
    - la lista completa de IDs existentes;
    - el número del lote;
    - UA_DIR/intermediate como directorio de salida.
-4. El agente escribe analysis-batch-N.json.
+4. Antes de cada escritura, resuelve la ruta exacta con `node "$UA_PATH_HELPER" resolve "$TARGET_DIR" intermediate analysis-batch-N.json` y pasa esa ruta al agente; no uses una ruta construida desde UA_DIR.
 5. Ejecuta hasta tres lotes en paralelo y espera a que terminen.
 6. Si un lote falla, registra una advertencia y continúa: scan-manifest.json proporciona una base estructural incluso sin el análisis LLM.
 

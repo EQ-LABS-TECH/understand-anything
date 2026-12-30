@@ -126,6 +126,8 @@ node "$SKILL_DIR/../../scripts/run-python.mjs" "$SKILL_DIR/extract-domain-contex
 El runner exige Python 3.10+ y resuelve `py -3`, `python` o `python3` según los ejecutables disponibles.
 ~~~
 
+El script escribe el contexto en una ruta validada por `ua_data_path.py`. Para leerlo, resuelve antes `DOMAIN_CONTEXT="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" intermediate domain-context.json)"` y utiliza esa ruta.
+
 Genera UA_DIR/intermediate/domain-context.json con:
 
 - árbol de archivos que respeta .gitignore;
@@ -148,15 +150,15 @@ Lee domain-context.json y continúa en la fase 4.
 
 1. Lee el prompt del agente PLUGIN_ROOT/agents/domain-analyzer.md.
 2. Despacha un subagente con el prompt y el contexto de la fase 2 o 3.
-3. El agente escribe UA_DIR/intermediate/domain-analysis.json.
+3. Antes de despachar el agente, resuelve `DOMAIN_ANALYSIS="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" intermediate domain-analysis.json)"` y pásale esa ruta exacta como destino de escritura.
 
 ### Fase 5: validar y guardar
 
 1. Lee el resultado del análisis.
 2. Valida el grafo con el pipeline estándar; el esquema admite domain, flow y step.
 3. Si la validación falla, registra advertencias y conserva solo los elementos válidos.
-4. Guarda UA_DIR/domain-graph.json.
-5. Elimina domain-analysis.json y domain-context.json de intermediate.
+4. Resuelve `DOMAIN_GRAPH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" domain-graph.json)"` y guarda el grafo únicamente en esa ruta.
+5. Elimina los artefactos intermedios mediante el helper: `node "$UA_PATH_HELPER" remove "$PROJECT_ROOT" intermediate domain-analysis.json` y `node "$UA_PATH_HELPER" remove "$PROJECT_ROOT" intermediate domain-context.json`.
 
 ### Fase 6: abrir el dashboard
 
