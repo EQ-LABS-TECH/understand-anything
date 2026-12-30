@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.986.0
+version: 1.987.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -135,7 +135,7 @@ La tabla recoge una selección de remediaciones prioritarias; no sustituye el in
 | P1 | Compatibilidad runtime/WASM sin validar en el tip | Pruebas reales pasan y matriz de versiones queda documentada |
 | P1 | Sanitización de rutas externas permite prefijos de directorio hermano | Validar contención real con `relative()` y probar rutas con prefijos coincidentes en ambos sistemas operativos |
 | P1 | Vista previa de archivos puede seguir symlinks fuera del proyecto | Rechazar enlaces simbólicos y validar `realpath` antes de leer; probar rutas externas |
-| P2 | #465 — Validación del manifiesto y LICENSE del tarball WASM Dart | El tarball vendorizado conserva `license: MIT` y el archivo LICENSE MIT; staging validado |
+| P2 | #465 — Validación del manifiesto y LICENSE del tarball WASM Dart | `npm pack` validado: manifiesto `MIT`, `package/LICENSE` incluido y contenido MIT estándar confirmado |
 | P2 | Reconstrucción WASM Dart no reproducible de forma determinista | Fijar versión de CLI, commit fuente y evidencia/hash del artefacto reconstruido |
 | P2 | Pin de pnpm sin hash de integridad | Definir y verificar el hash en ambos manifiestos y ajustar la comprobación de staging |
 | P2 | Liberación de árboles WASM no garantizada ante excepciones | Usar `finally` en todos los métodos de análisis y añadir pruebas de liberación |
@@ -11120,10 +11120,10 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/mcp/tests/changed-files.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/mcp/tests/remote-dashboard-snapshot.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/mcp/tests/viewer-runtime.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md` | Procedencia y licencia MIT alineadas con el manifiesto; validación del tarball en #465 | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/LICENSE` | Licencia MIT cotejada con el manifiesto vendorizado; validación del tarball en #465 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md` | Procedencia y licencia MIT alineadas; tarball validado en #465 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/LICENSE` | Texto MIT estándar cotejado con el archivo empaquetado; tarball validado en #465 | No |
 | `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/README.md` | Inspección integral de contenido registrada (A.52) | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json` | Manifiesto declara MIT coherente con LICENSE; validación del tarball en #465 y ABI en #466 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json` | Manifiesto `MIT` confirmado dentro del tarball (#465); ABI en #466 | No |
 | `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/tree-sitter-dart.wasm` | Inspección binaria estática ampliada (A.52); validación semántica independiente pendiente | Sí |
 | `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/.swift-grammar-pin` | Cotejo de pin registrado (A.52); procedencia en #468 | No |
 | `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/BUILD.md` | Inspección integral de contenido registrada (A.52); reproducibilidad/procedencia en #468 | No |
@@ -11920,12 +11920,12 @@ Se completó la lectura integral de cuatro documentos cuya matriz anterior regis
 
 Se amplió la revisión de los dos paquetes WASM pendientes y de su integración declarativa en Core. Se leyeron los manifiestos, READMEs, instrucciones de reconstrucción, licencias, pin de gramática, configuración de lenguajes, registro de extractores y cargador de Tree-sitter. También se decodificaron estáticamente ambos binarios para inventariar su cabecera, secciones, secciones personalizadas, imports y exports. No se instanciaron módulos, no se ejecutó código WASM, no se corrieron pruebas ni se validó la carga con `web-tree-sitter`.
 
-- **Dart:** el manifiesto Core declara `web-tree-sitter@^0.27.3`, mientras el paquete de gramática describe compatibilidad con `^0.26`; la discrepancia ya está en #466. La observación de licencia y receta no reproducible corresponde al corte histórico de A.52; #465 registra la corrección posterior del manifiesto a MIT y la fijación de `tree-sitter-cli@0.26.9`, con validación del tarball pendiente. El binario contiene cabecera WASM v1, secciones `dylink.0`, `name`, `producers` y `target_features`, cinco imports y los exports `tree_sitter_dart` y `__wasm_apply_data_relocs`. El SHA del blob es `4154b05abcb7ed2e1e32c9abe6fae65f700ad322`.
+- **Dart:** el manifiesto Core declara `web-tree-sitter@^0.27.3`, mientras el paquete de gramática describe compatibilidad con `^0.26`; la discrepancia ya está en #466. La observación de licencia y receta no reproducible corresponde al corte histórico de A.52; #465 registra la corrección posterior del manifiesto a MIT, la fijación de `tree-sitter-cli@0.26.9` y la validación posterior satisfactoria del tarball. El binario contiene cabecera WASM v1, secciones `dylink.0`, `name`, `producers` y `target_features`, cinco imports y los exports `tree_sitter_dart` y `__wasm_apply_data_relocs`. El SHA del blob es `4154b05abcb7ed2e1e32c9abe6fae65f700ad322`.
 - **Swift:** el manifiesto Core declara `web-tree-sitter@^0.27.3`, mientras el paquete de gramática describe compatibilidad con `^0.26`; la discrepancia ya está en #469. El pin `d42e9bb24646c4dbf1f5ec476a35b96d817da448`, la procedencia del binario y la diferencia entre la fuente fijada y el artefacto distribuido permanecen en #468. El binario contiene cabecera WASM v1, secciones `dylink.0`, `name`, `producers` y `target_features`, nueve imports y los exports `tree_sitter_swift` y `__wasm_apply_data_relocs`. El SHA del blob es `210e2c886d47d1a3c953720c399db931ccc3cec2`.
 - **Integración declarativa:** `dart.ts` y `swift.ts` apuntan a los paquetes y nombres de archivo WASM presentes; ambos se incluyen en `builtinLanguageConfigs`. Los extractores Dart y Swift se registran en `builtinExtractors`. `TreeSitterPlugin.init()` resuelve las rutas de los paquetes con `createRequire` y delega la carga a `Language.load`; ante un error de carga, la implementación omite esa gramática y continúa con degradación controlada. La inspección del código no acredita que la carga real funcione.
 - **Cobertura de pruebas documentada:** `tree-sitter-plugin.test.ts` inicializa el plugin sin configuración explícita y ejercita TypeScript/JavaScript; no se identificaron en ese archivo casos específicos de inicialización, parseo o extracción para Dart y Swift. Esto no demuestra ausencia de pruebas en otros archivos ni sustituye su ejecución.
 - **Límite de validación binaria:** el análisis de bytes confirma estructura externa, nombres de secciones y símbolos importados/exportados; no comprueba validación semántica completa del módulo, compatibilidad ABI efectiva, instanciación, resolución de imports ni parseo de muestras Dart/Swift. Por tanto, se mantienen pendientes los estados Sí de ambas filas WASM en A.3 y los hallazgos #467 y #470.
-- **Resultado:** no se incorpora un hallazgo nuevo independiente. Las observaciones históricas de licencia y reproducibilidad están trazadas en #465, cuya actualización posterior al corte A.52 alinea el manifiesto vendorizado con MIT. La validación del tarball permanece pendiente; las validaciones semánticas de Dart y Swift siguen en #467 y #470.
+- **Resultado:** no se incorpora un hallazgo nuevo independiente. Las observaciones históricas de licencia y reproducibilidad están trazadas en #465, cuya actualización posterior al corte A.52 alinea el manifiesto vendorizado con MIT y cuya validación de tarball se completó satisfactoriamente. Las validaciones semánticas de Dart y Swift siguen en #467 y #470.
 
 | Superficie | Resultado de inspección | Estado / trazabilidad |
 | --- | --- | --- |
@@ -11987,3 +11987,15 @@ La evidencia de validación de remediaciones se resume aquí por resultado vigen
 
 Las suites integrales también incluyen las regresiones de Figma y ELK incorporadas antes del corte de validación. Los resultados anteriores se atribuyen únicamente al árbol efectivamente probado; no se extrapolan a cambios posteriores. La validación CI remota y la revisión QA independiente siguen siendo controles separados.
 
+
+#### A.57. Validación del tarball y cierre técnico de licencia MIT Dart (#465)
+
+Se ejecutó en Windows, desde la raíz del repositorio, la validación del paquete mediante `npm pack --json` en `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm`. El resultado confirmó las tres condiciones del criterio de aceptación:
+
+- El manifiesto extraído de `package/package.json` declara `license: MIT`.
+- El inventario del tarball contiene `package/LICENSE`.
+- El contenido extraído de `package/LICENSE` incluye `Permission is hereby granted` y corresponde al texto íntegro de la licencia MIT estándar, cotejado además con el archivo LICENSE del repositorio.
+
+La salida final del comando fue: `PASS: manifiesto MIT y LICENSE MIT presentes en el tarball.` La comprobación cubre el artefacto realmente empaquetado, no solo los archivos fuente. El intento previo de extracción falló porque se reutilizó una variable de ruta después de cambiar de directorio; no representa un defecto del paquete y quedó subsanado al generar una ruta nueva en la ejecución satisfactoria.
+
+**Resultado:** #465 queda técnicamente [CORREGIDO]. La alineación del manifiesto, la presencia del archivo y su contenido están demostrados en el tarball. La QA independiente y CI global continúan reservadas para el cierre global; no se ejecutaron en esta validación. No se añade un hallazgo nuevo ni se modifica la conclusión de #466, #467, #469 o #470.
