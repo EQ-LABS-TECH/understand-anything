@@ -16,7 +16,7 @@ import { createRequire } from 'node:module';
 import { createUaFileOps } from './ua-file-ops.mjs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { existsSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { validateIncrementalSymbols, formatSymbolReport } from './validate-incremental-symbols.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -519,7 +519,7 @@ async function main() {
       } else if (!fingerprintsExisted && existsSync(fingerprintPath)) {
         // The patch created the store after the graph was written; a failed
         // run must not leave fresh fingerprints beside a rolled-back graph.
-        rmSync(fingerprintPath);
+        uaFileOps.remove(fingerprintPath);
       }
       process.stderr.write('Rolled back knowledge-graph.json and fingerprints.json to their previous state\n');
     }
