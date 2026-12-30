@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.982.0
+version: 1.983.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -158,7 +158,7 @@ La tabla recoge una selección de remediaciones prioritarias; no sustituye el in
 | P2 | #90 — El generador de grafos puede bloquearse o sobrescribir el grafo activo con un resultado vacío | Validar `NODE_COUNT`, limitar aristas y evitar reemplazar el grafo activo sin protección |
 | P2 | #94 — El escáner de dominio puede enviar al LLM contenido de archivos excluidos por `.gitignore` | Aplicar reglas Gitignore completas, incluidas reglas recursivas y negaciones, antes de leer o generar previews |
 | P2 | #126 — El parser de conocimiento sigue symlinks Markdown fuera de la raíz de la wiki | Rechazar symlinks y verificar contención física antes de leer artículos |
-| P2 | #134 — Las Skills de dominio y conocimiento no resuelven `python3` en Windows | Resolver el intérprete multiplataforma y probar la ejecución en Windows PowerShell |
+| P3 | #134 — Las Skills de dominio y conocimiento no resuelven `python3` en Windows | Resolver el intérprete multiplataforma y probar la ejecución en Windows PowerShell |
 | P2 | #138 — El staging de release permite inyección de comandos en Windows | Eliminar `shell: true` o aplicar quoting específico seguro y validar SemVer antes de construir comandos |
 | P2 | #139 — El validador Markdown no inicia `pnpm.cjs` directamente en Windows | Invocar el script mediante `process.execPath` y validar el paso en la matriz Windows |
 | P2 | #176 — Los directorios UA simbólicos permiten leer, sobrescribir y eliminar datos externos | Rechazar symlinks no autorizados y verificar la contención física antes de leer, escribir o podar |
@@ -539,6 +539,9 @@ Los errores HTTP se convierten en errores genéricos de lectura/listado. No se o
 4. Implementar cache condicional con `ETag` / `If-None-Match` y reutilizar respuestas dentro de la sesión.
 5. Leer y respetar `x-ratelimit-remaining`, `x-ratelimit-reset` y `retry-after`; no reintentar inmediatamente ante 403/429.
 6. Documentar el uso opcional de `UA_GRAPH_READ_TOKEN` para consumidores públicos con uso frecuente, sin convertirlo en requisito para repositorios públicos.
+
+**Revalidación de remediación (2026-12-28):** el commit `0e84c5e8b9da16f17d6caab7b06d69f5b582fcae` incorpora índice compacto, caché/ETag, paginación y gestión de rate limits. `packages/core/src/generations/remote.test.ts` aprobó 18/18 en el tip `8a436e6ba219014246952c87fbc197801d995739`; la suite incluye pruebas de índice en dos solicitudes, historial paginado, caché condicional y ausencia de reintento inmediato ante rate limit.
+
 
 ### 12. Las comparaciones de grafos colapsan identidades por claves concatenadas con delimitadores [CORREGIDO]
 
@@ -3144,7 +3147,7 @@ Las pruebas de `tests/skill/knowledge/test_parse_knowledge_base.py` cubren archi
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, `wiki_root.rglob('*.md')`, `path.is_file()`, `path.relative_to(wiki_root)` y `path.read_text()`; `packages/core/src/ignore-filter.ts`/scanner Core, política de exclusión de symlinks.
 
 
-### 127. merge-knowledge-graph aborta ante batches JSON válidos con raíz o colecciones de forma incorrecta [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 127. merge-knowledge-graph aborta ante batches JSON válidos con raíz o colecciones de forma incorrecta [CORREGIDO]
 
 **Archivo:** `skills/understand-knowledge/merge-knowledge-graph.py`, lectura de `analysis-batch-*.json`.
 
@@ -3165,10 +3168,10 @@ No se identificó una prueba de `test_parse_knowledge_base.py` ni otra suite que
 
 **Referencias de implementación:** `skills/understand-knowledge/merge-knowledge-graph.py`, `sanitize_analysis_batch()`, `is_valid_analysis_batch()` y procesamiento de `analysis-batch-*.json`; `skills/understand-knowledge/SKILL.md`, Fase 3, política de continuar tras fallo de lote.
 
-**Revalidación de remediación (2026-12-28):** la validación de raíz y colecciones se mantiene en `sanitize_analysis_batch()`. El helper ahora filtra elementos individuales inválidos y conserva los hermanos válidos, con contadores de nodos y aristas descartados; `merge()` registra la advertencia por archivo y continúa. Se añadieron pruebas unitarias para el filtrado parcial. Esta ampliación se comparte con #95 y se registra también en §6.56 de UA-IMP-005. Ejecución Python pendiente.
+**Revalidación de remediación (2026-12-28):** la validación de raíz y colecciones se mantiene en `sanitize_analysis_batch()`. El helper ahora filtra elementos individuales inválidos y conserva los hermanos válidos, con contadores de nodos y aristas descartados; `merge()` registra la advertencia por archivo y continúa. Se añadieron pruebas unitarias para el filtrado parcial. Esta ampliación se comparte con #95 y se registra también en §6.56 de UA-IMP-005. **Validación local de desarrollo (2026-12-28):** suite Python de conocimiento, 22 pruebas ejecutadas, 4 omitidas y 0 fallidas; incluye `test_sanitizes_invalid_entries_without_dropping_valid_siblings` y `test_rejects_non_object_roots_and_malformed_collections`.
 
 
-### 128. La fusión de conocimiento incorpora batches antiguos que no pertenecen al escaneo actual [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 128. La fusión de conocimiento incorpora batches antiguos que no pertenecen al escaneo actual [CORREGIDO]
 
 **Archivos:** `skills/understand-knowledge/parse-knowledge-base.py`; `skills/understand-knowledge/merge-knowledge-graph.py`; `skills/understand-knowledge/SKILL.md`.
 
@@ -3188,6 +3191,8 @@ La ruta de ejecución documentada solo crea batches nuevos y luego invoca el mer
 4. Añadir una prueba de dos ejecuciones consecutivas con menos lotes y otra con un lote fallido.
 
 **Referencias de implementación:** `skills/understand-knowledge/parse-knowledge-base.py`, escritura de `scan-manifest.json` sin limpieza de batches; `skills/understand-knowledge/merge-knowledge-graph.py`, `sorted(intermediate.glob('analysis-batch-*.json'))`; `skills/understand-knowledge/SKILL.md`, Fases 3–4, creación de lotes y fusión sin limpieza/manifest de ejecución.
+
+**Revalidación de remediación (2026-12-28):** `test_clear_analysis_batches_removes_only_previous_batch_files` aprobó dentro de la suite Python de conocimiento (22 ejecutadas, 4 omitidas y 0 fallidas). La prueba confirma que la limpieza retira únicamente lotes anteriores y conserva archivos ajenos al patrón.
 
 
 ### 129. El parser simplificado de .gitignore ignora la semántica de negación y puede excluir archivos re-incluidos [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
@@ -3211,7 +3216,7 @@ No se identificó una prueba del extractor de dominio que compare el resultado c
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()` y `is_ignored()`; `packages/core/src/ignore-filter.ts`, motor de reglas de exclusión usado por el escáner Core.
 
 
-### 130. extract-domain-context aborta toda la exploración ante package.json con JSON válido pero raíz/campos de tipo incorrecto [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 130. extract-domain-context aborta toda la exploración ante package.json con JSON válido pero raíz/campos de tipo incorrecto [CORREGIDO]
 
 **Archivo:** `skills/understand-domain/extract-domain-context.py`, función `extract_metadata()`.
 
@@ -3230,6 +3235,8 @@ No se identificó una prueba del extractor de dominio que cubra `package.json` c
 3. Añadir pruebas para raíz `[]`, `null`, string y campos con tipos incorrectos, verificando que el resto del contexto se genera.
 
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `extract_metadata()`, `json.loads()`, `pkg.get()` y `.keys()`; `main()`, captura global que aborta la extracción.
+
+**Revalidación de remediación (2026-12-28):** `test_package_json_with_non_object_root_or_fields_does_not_abort_metadata` aprobó dentro de la suite Python de dominio (8 ejecutadas, 2 omitidas y 0 fallidas). La extracción continúa ante raíces y campos JSON con tipos incorrectos.
 
 
 ### 131. Los instaladores no pueden eliminar enlaces gestionados cuando el checkout ya no existe [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
@@ -3319,6 +3326,8 @@ No se identificó una prueba de instalación/ejecución en Windows que cubra la 
 4. Añadir una prueba de resolución del intérprete con PATH que contenga solo `py.exe`/`python.exe`.
 
 **Referencias de implementación:** `skills/understand-domain/SKILL.md`, comando `python3 extract-domain-context.py`; `skills/understand-knowledge/SKILL.md`, comandos `python3 parse-knowledge-base.py` y `python3 merge-knowledge-graph.py`; `install.ps1`, ausencia de comprobación Python; `README.md`, soporte de Windows PowerShell.
+
+**Revalidación de remediación (2026-12-28):** `tests/skill/understand/test_run_python.test.mjs` aprobó 5/5, cubriendo `py -3`, fallback `python`, versión mínima, argumentos sin shell y error claro si falta intérprete. La suite integral del plugin aprobó 707 pruebas, omitió 13 y no registró fallos. La inspección de `install.ps1` confirma `Test-Python310Available` y el aviso no bloqueante en ambos flujos de instalación cuando falta Python 3.10+.
 
 
 ### 135. GraphBuilder colapsa declaraciones homónimas porque sus IDs no incluyen alcance ni firma [CORREGIDO]

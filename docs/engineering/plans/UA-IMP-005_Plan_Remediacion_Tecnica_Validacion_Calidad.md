@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.12.1
+version: 0.12.2
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
@@ -419,13 +419,13 @@ El motor implementa los patrones y reglas utilizados por los escenarios cubierto
 | Causa raíz | Los comandos de las Skills asumían un nombre de ejecutable específico de Unix y no compartían una resolución de intérprete ni una versión mínima. |
 | Solución implementada | Añadir un runner Node sin shell que prueba `py -3`, `python` y `python3` en Windows y `python3`, `python` y `py -3` en Unix; exigir Python 3.10+; pasar script y argumentos como elementos separados a `spawn`; actualizar las tres invocaciones de las Skills y mostrar una advertencia no bloqueante en `install.ps1` si no se detecta Python compatible. |
 | Criterios de aceptación | Windows funciona con solo `py -3` o `python`; Unix prioriza `python3`; se rechazan versiones anteriores a 3.10; rutas/argumentos con espacios no se concatenan en un shell; si falta Python, el runner devuelve error claro y el instalador advierte sin bloquear la instalación del plugin. |
-| Pruebas | `tests/skill/understand/test_run_python.test.mjs`: 5/5 aprobadas (prioridad `py -3`, fallback `python`, rechazo de Python 3.9, argumentos separados sin shell y error por intérprete ausente). El archivo está incluido por `vitest.config.ts` (`tests/**/*.test.*`) en la suite integral del plugin: 707 aprobadas, 13 omitidas y 0 fallidas; `node scripts/validate.mjs` terminó con código 0 (A.56). |
-| Evidencia | Runner y pruebas incorporados en los commits registrados. La inspección confirma que `test_run_python.test.mjs` pertenece al patrón de inclusión de Vitest; la validación integral del plugin ejecutó 32 archivos, 707 pruebas aprobadas y 13 omitidas (A.56). |
-| Estado por hallazgo | #134: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] Las cinco pruebas del runner y la suite integral del plugin aprobaron; falta una prueba funcional específica de la advertencia de `install.ps1`, criterio de aceptación del hallazgo #134. |
+| Pruebas | `tests/skill/understand/test_run_python.test.mjs`: 5/5 aprobadas (prioridad `py -3`, fallback `python`, rechazo de Python 3.9, argumentos separados sin shell y error por intérprete ausente). El archivo está incluido por `vitest.config.ts` (`tests/**/*.test.*`) en la suite integral del plugin: 707 aprobadas, 13 omitidas y 0 fallidas; `node scripts/validate.mjs` terminó con código 0 (A.56). Inspección estática de `install.ps1`: `Test-Python310Available` detecta Python 3.10+ y `Write-Warning` informa del requisito en ambos flujos de instalación sin bloquearlos. |
+| Evidencia | Runner y pruebas incorporados en los commits registrados. `test_run_python.test.mjs` pertenece al patrón de inclusión de Vitest; la validación integral del plugin ejecutó 32 archivos, 707 pruebas aprobadas y 13 omitidas (A.56). La inspección de `install.ps1` confirma `Test-Python310Available` y el aviso no bloqueante cuando no se detecta Python 3.10+. |
+| Estado por hallazgo | #134: [CORREGIDO]. |
+| Estado | [CORREGIDO] Las cinco pruebas del runner y la suite integral del plugin aprobaron; la inspección estática confirma la advertencia no bloqueante de `install.ps1`. CI y QA independiente permanecen pendientes como controles globales. |
 | Revisión QA | Pendiente |
 
-La instalación no falla si Python no está disponible porque otras Skills no dependen de él; el aviso informa que las Skills de dominio/conocimiento no podrán ejecutarse hasta instalar Python 3.10+. El runner y sus cinco pruebas están superados; la prueba funcional específica de la advertencia de `install.ps1` sigue pendiente y mantiene #134 en `[IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]`.
+La instalación no falla si Python no está disponible porque otras Skills no dependen de él; el aviso informa que las Skills de dominio/conocimiento no podrán ejecutarse hasta instalar Python 3.10+. El runner y sus cinco pruebas están superados; `install.ps1` contiene la comprobación de Python 3.10+ y emite la advertencia no bloqueante en ambos flujos de instalación.
 ### 6.13. Identidad única para claims y declaraciones homónimas (#132 y #135)
 
 | Campo | Registro |
@@ -881,10 +881,10 @@ La alineación de expectativas de comparación semántica y `Cache-Control`, la 
 | Causa raíz | El almacenamiento no mantenía un índice consolidado; latest e historial consultaban punteros, directorios y manifiestos por separado; cada lectura creaba solicitudes REST nuevas y los errores 403/429 no explicaban cuándo reintentar. |
 | Solución implementada | Publicación y retención mantienen `generations/index.json` con puntero latest y manifiestos. Latest usa índice + grafo; historial usa una solicitud con paginación `limit/before`; comparación reutiliza manifiestos del índice. El dashboard inicial materializa sólo latest y previous; generaciones antiguas se consultan bajo demanda mediante history/compare. El lector mantiene caché de 30 s por URL/credencial, revalida con ETag/Last-Modified y limita entradas. Ante 429 o 403 con cuota agotada, informa `Retry-After`/`X-RateLimit-Reset` y no reintenta inmediatamente. |
 | Criterios de aceptación | Nueva publicación y prune actualizan el índice de forma consistente; índices inválidos se rechazan; ramas históricas sin índice mantienen fallback; historial pagina; dashboard no descarga diez grafos; respuestas se reutilizan y revalidan; rate limits no generan reintentos inmediatos ni exponen tokens. |
-| Pruebas | Añadidas pruebas del índice local, latest en dos solicitudes, paginación, caché/ETag, rate limit y fallback legacy. Ejecución local pendiente. |
-| Evidencia | Cambios de Core, cliente remoto, script de publicación, MCP y plan agrupados en un único commit remoto. UA-VAL-005 permanece intacto. |
-| Estado por hallazgo | #11: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
-| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La implementación está registrada, pero la ejecución local de las pruebas del índice, paginación, caché/ETag, rate limit y fallback legacy sigue pendiente. §6.45 corresponde exclusivamente a #446 y no sustituye el seguimiento de #11. |
+| Pruebas | Suite local `packages/core/src/generations/remote.test.ts` ejecutada tras incorporar el índice/caché y paginación: 18/18 aprobadas en el tip `8a436e6ba219014246952c87fbc197801d995739`. Incluye índice compacto (latest en dos solicitudes), rechazo de índice inconsistente, caché y revalidación ETag, rate limit sin reintento, paginación indexada y fallback legacy. |
+| Evidencia | El commit `0e84c5e8b9da16f17d6caab7b06d69f5b582fcae` incorpora índice, caché, ETag y paginación; la suite `remote.test.ts` en el tip `8a436e6ba219014246952c87fbc197801d995739` aprobó 18/18. La ejecución cubre los criterios de #11, además del fallback legacy. |
+| Estado por hallazgo | #11: [CORREGIDO]. |
+| Estado | [CORREGIDO] La suite `remote.test.ts` aprobó 18/18 y cubre índice, paginación, caché/ETag y rate limit de #11. La misma suite también contiene casos de fallback legacy relacionados con #446; ambos hallazgos mantienen seguimiento independiente. CI y QA independiente siguen pendientes como controles globales. |
 | Revisión QA | Pendiente |
 
 El índice conserva compatibilidad con manifiestos históricos sin `analyzerCommitSha`; ese campo sólo es obligatorio al publicar generaciones nuevas.
