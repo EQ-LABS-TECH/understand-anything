@@ -11,7 +11,6 @@ import {
   loadLatestGeneration,
   resolveUaDir,
   resolveUaPath,
-  assertSafeProjectPath,
 } from "@understand-anything/core";
 
 function git(args, cwd) {
