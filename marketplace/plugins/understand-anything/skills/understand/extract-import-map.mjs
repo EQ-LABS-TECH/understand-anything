@@ -1980,7 +1980,7 @@ async function main() {
   const absoluteOutputPath = assertNoSymlinkComponents(outputPath);
   const inputRaw = readFileSync(absoluteInputPath, 'utf-8');
   const input = JSON.parse(inputRaw);
-  const { projectRoot } = input;
+  const { projectRoot, files } = input;
 
   if (!projectRoot || !Array.isArray(files)) {
     throw new Error('Invalid input: must contain projectRoot and files array');
