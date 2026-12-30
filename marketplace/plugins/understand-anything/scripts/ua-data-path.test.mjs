@@ -56,4 +56,12 @@ describe("UA data path CLI", () => {
     expect(result.stderr).toContain("symbolic links are not allowed");
     expect(existsSync(join(externalRoot, "preserve.txt"))).toBe(true);
   });
+  it("refuses to remove the UA data root", () => {
+    projectRoot = mkdtempSync(join(tmpdir(), "ua-path-cli-project-"));
+    const result = run("remove", ".");
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("Refusing to remove the UA data root");
+    expect(existsSync(join(projectRoot, ".ua"))).toBe(true);
+  });
+
 });

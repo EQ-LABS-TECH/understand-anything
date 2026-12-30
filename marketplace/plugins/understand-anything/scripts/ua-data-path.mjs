@@ -29,9 +29,14 @@ if (action !== "resolve" && parts.length === 0) {
 }
 
 try {
+  const dataDir = resolveUaDir(projectRoot);
   const target = parts.length === 0
-    ? resolveUaDir(projectRoot)
+    ? dataDir
     : resolveUaPath(projectRoot, ...parts);
+
+  if (action === "remove" && target === dataDir) {
+    throw new Error("Refusing to remove the UA data root");
+  }
 
   if (action === "mkdir") {
     mkdirSync(target, { recursive: true });
