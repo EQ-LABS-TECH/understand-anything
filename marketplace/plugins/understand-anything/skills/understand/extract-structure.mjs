@@ -56,7 +56,7 @@ try {
   core = await import(pathToFileURL(resolve(pluginRoot, 'packages/core/dist/index.js')).href);
 }
 
-const { TreeSitterPlugin, PluginRegistry, builtinLanguageConfigs, registerAllParsers, resolveUaDir, resolveUaPath } = core;
+const { TreeSitterPlugin, PluginRegistry, builtinLanguageConfigs, registerAllParsers } = core;
 
 // ---------------------------------------------------------------------------
 // Main
@@ -79,15 +79,9 @@ async function main() {
     throw new Error('Invalid input: must contain projectRoot and batchFiles array');
   }
 
-  const uaDir = resolveUaDir(projectRoot);
-  resolveUaPath(
-    projectRoot,
-    ...relative(uaDir, absoluteInputPath).split(sep).filter(Boolean),
-  );
-  const safeOutputPath = resolveUaPath(
-    projectRoot,
-    ...relative(uaDir, absoluteOutputPath).split(sep).filter(Boolean),
-  );
+  // The caller owns these CLI artifacts; they may live outside the project
+  // data directory. Their paths were already checked for symlink components.
+  const safeOutputPath = absoluteOutputPath;
 
   // Create tree-sitter plugin with all configs that have WASM grammars
   const tsConfigs = builtinLanguageConfigs.filter(c => c.treeSitter);
