@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.985.0
+version: 1.986.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10180,17 +10180,17 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle específico de gestión de recursos dentro del alcance de #5.
 
 
-### 465. El build WASM Dart fija la toolchain, pero conserva una discrepancia ISC/MIT [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 465. El build WASM Dart fija la toolchain y alinea la licencia del paquete vendorizado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md`, `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json` y `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/LICENSE`.
 
-**Evidencia:** La receta vigente fija `tree-sitter-cli@0.26.9` y documenta la toolchain, por lo que el problema de versión flotante identificado originalmente está corregido. En cuanto a la licencia, el upstream integró [PR #27 — Add MIT license](https://github.com/UserNobody14/tree-sitter-dart/pull/27), cuyo cambio añadió un archivo LICENSE con texto MIT; el mantenedor confirmó en el hilo que lo añadiría. Sin embargo, el `package.json` actual del repositorio upstream continúa declarando `"license": "ISC"`. La vista de paquete publicada también conserva ISC, mientras el repositorio GitHub identifica MIT. La comprobación adicional del estado upstream confirma que el repositorio sigue en `version: 1.0.0` y su `package.json` continúa declarando `license: ISC` (blob `0f65fa5d4223306e5313cccc94fa9f833ba1195a`); npm sigue mostrando una única versión publicada, `1.0.0`, sin una versión posterior que corrija esos metadatos. El código fuente sí recibió cambios posteriores: el último commit consultado es `0038280b774b65c1b89ba7fec50624d8baed9fe1`, del 2026-10-18, pero esa actividad no modifica la versión publicada ni su metadata. Por tanto, no hay evidencia nueva que permita cerrar la discrepancia ISC/MIT. En el paquete vendorizado, `"license": "SEE LICENSE IN LICENSE"` referencia correctamente el archivo local conforme a la sintaxis documentada por npm para licencias personalizadas, pero no resuelve por sí sola la discrepancia de los metadatos upstream.
+**Evidencia:** La receta fija `tree-sitter-cli@0.26.9`, por lo que la reproducibilidad de la toolchain está corregida. El repositorio fuente upstream incorporó [PR #27 — Add MIT license](https://github.com/UserNobody14/tree-sitter-dart/pull/27), que añadió un archivo LICENSE con texto MIT. El manifiesto upstream conserva `"license": "ISC"` (blob `0f65fa5d4223306e5313cccc94fa9f833ba1195a`) y el tarball npm histórico `tree-sitter-dart@1.0.0` también publica ese metadato; esa discrepancia corresponde a la publicación npm histórica. El paquete vendorizado de Understand-Anything se construye desde la fuente GitHub que incluye el LICENSE MIT, no desde el tarball npm. Se corrigió su `package.json` a `"license": "MIT"`, coherente con el archivo LICENSE distribuido, y se actualizó BUILD.md para explicar la procedencia y distinguir ambos artefactos. Blobs resultantes: manifiesto `2fb1c16ad2c149557e422e7e4eb27a3b5b8146b9`; BUILD `a05db747cc9c16a9f3691f5d550f126a366afaf2`. La validación del manifiesto dentro del tarball empaquetado queda pendiente.
 
-**Impacto:** La reconstrucción del WASM es reproducible respecto a la versión de CLI fijada. Permanece una ambigüedad verificable entre los metadatos ISC del paquete upstream y el texto MIT incorporado en su repositorio; no debe atribuirse una licencia inequívoca al paquete upstream ni cerrar la revisión legal basándose solo en el archivo LICENSE.
+**Impacto:** La reconstrucción del WASM es reproducible respecto a la versión de CLI fijada. El paquete vendorizado declara ahora MIT y distribuye el LICENSE MIT correspondiente a la fuente GitHub. El metadato ISC del tarball npm histórico se conserva como información de esa publicación y no se propaga al paquete local. Falta comprobar que el tarball generado conserva el manifiesto y el LICENSE coherentes.
 
 **Clasificación:** P2.
 
-**Acción propuesta:** Obtener del mantenedor una corrección de los metadatos upstream o una confirmación inequívoca de la licencia aplicable al paquete publicado, y registrar la versión/tarball al que corresponde. No cambiar la declaración de licencia del paquete vendorizado a `MIT` hasta resolver esa discrepancia. La fijación de `tree-sitter-cli@0.26.9` y la receta actual ya satisfacen el criterio de reproducibilidad.
+**Acción propuesta:** Ejecutar el staging/empaquetado del paquete vendorizado y verificar en el tarball `package.json.license === "MIT"` y la presencia del LICENSE MIT. La fijación de `tree-sitter-cli@0.26.9`, la receta y la alineación de licencia ya están implementadas; el cierre depende de esa validación técnica.
 
 **Relación con hallazgos anteriores:** Detalle de reproducibilidad y licenciamiento del paquete Dart dentro del alcance de #5.
 
@@ -11121,9 +11121,9 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/mcp/tests/remote-dashboard-snapshot.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/mcp/tests/viewer-runtime.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md` | Inspección integral de contenido registrada (A.52); reproducibilidad/licencia en #465 | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/LICENSE` | Cotejo de licencia registrado (A.52); metadatos divergentes en #465 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/LICENSE` | Licencia MIT cotejada con el manifiesto vendorizado; validación del tarball en #465 | No |
 | `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/README.md` | Inspección integral de contenido registrada (A.52) | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json` | Cotejo de manifiesto registrado (A.52); licencia en #465 y ABI en #466 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json` | Manifiesto declara MIT coherente con LICENSE; validación del tarball en #465 y ABI en #466 | No |
 | `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/tree-sitter-dart.wasm` | Inspección binaria estática ampliada (A.52); validación semántica independiente pendiente | Sí |
 | `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/.swift-grammar-pin` | Cotejo de pin registrado (A.52); procedencia en #468 | No |
 | `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/BUILD.md` | Inspección integral de contenido registrada (A.52); reproducibilidad/procedencia en #468 | No |
@@ -11929,7 +11929,7 @@ Se amplió la revisión de los dos paquetes WASM pendientes y de su integración
 
 | Superficie | Resultado de inspección | Estado / trazabilidad |
 | --- | --- | --- |
-| Paquete WASM Dart | Manifiesto, README, BUILD, licencia y binario cotejados | ABI #466; licencia y reproducibilidad #465; validación semántica pendiente #467. |
+| Paquete WASM Dart | Manifiesto y BUILD actualizados; LICENSE MIT cotejado | Licencia y receta implementadas en #465; validación del tarball pendiente; ABI #466 y validación semántica #467 conservan su trazabilidad. |
 | Paquete WASM Swift | Manifiesto, README, BUILD, licencia, pin y binario cotejados | ABI #469; procedencia/reconstrucción #468; validación semántica pendiente #470. |
 | Core: dependencias y cargador | Versiones, resolución de rutas, carga y degradación cotejadas | Descripción ABI frente a runtime: #466 y #469; comportamiento no ejecutado. |
 | Configuración y extractores | Registro de Dart/Swift en configs y extractores cotejado | Integración declarativa presente; no acredita parseo funcional. |
