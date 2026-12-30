@@ -117,7 +117,6 @@ jobs:
         run: |
           set -euo pipefail
           UA_DIR_NAME="${{ steps.source.outputs.ua_dir }}"
-          mkdir -p "$UA_PROJECT_ROOT/$UA_DIR_NAME"
           node scripts/generation/generate-graph.mjs \
             --project-root "$UA_PROJECT_ROOT" \
             --output "$UA_PROJECT_ROOT/$UA_DIR_NAME/knowledge-graph.json" \

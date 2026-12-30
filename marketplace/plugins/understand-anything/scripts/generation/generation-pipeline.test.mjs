@@ -6,6 +6,7 @@ import {
   mkdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -68,9 +69,13 @@ function generateGraph(commitSha) {
   return JSON.parse(readFileSync(graphPath, "utf8"));
 }
 
+let externalRoot;
+
 afterEach(() => {
   if (projectRoot) rmSync(projectRoot, { recursive: true, force: true });
+  if (externalRoot) rmSync(externalRoot, { recursive: true, force: true });
   projectRoot = undefined;
+  externalRoot = undefined;
 });
 
 describe("graph generation pipeline", () => {
@@ -241,4 +246,32 @@ describe("graph generation pipeline", () => {
     expect(existsSync(join(projectRoot, ".ua", "latest.json"))).toBe(false);
     expect(existsSync(join(projectRoot, ".ua", "generations"))).toBe(false);
   }, 30_000);
+
+  it.each([".ua", ".understand-anything"])(
+    "rejects a symlinked %s output root before writing outside the project",
+    (dataDirName) => {
+      const commitSha = createProject();
+      externalRoot = mkdtempSync(join(tmpdir(), "ua-generation-external-"));
+      symlinkSync(
+        externalRoot,
+        join(projectRoot, dataDirName),
+        process.platform === "win32" ? "junction" : "dir",
+      );
+      const outputPath = join(projectRoot, dataDirName, "knowledge-graph.json");
+
+      expect(() => execFileSync(process.execPath, [
+        generatorPath,
+        "--project-root", projectRoot,
+        "--output", outputPath,
+        "--commit", commitSha,
+        "--ref", "main",
+      ], {
+        cwd: pluginRoot,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        env: { ...process.env, GITHUB_REPOSITORY: "" },
+      })).toThrow(/symbolic links are not allowed/);
+      expect(existsSync(join(externalRoot, "knowledge-graph.json"))).toBe(false);
+    },
+  );
 });

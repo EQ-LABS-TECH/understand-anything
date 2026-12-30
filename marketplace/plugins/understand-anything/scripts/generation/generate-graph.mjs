@@ -17,6 +17,8 @@ const {
   TreeSitterPlugin,
   builtinLanguageConfigs,
   createIgnoreFilter,
+  resolveUaDir,
+  resolveUaPath,
   validateGraph,
 } = await import(pathToFileURL(corePath).href);
 
@@ -67,6 +69,8 @@ function slug(value) {
 const args = parseArgs(process.argv.slice(2));
 const projectRoot = resolve(args["project-root"]);
 const outputPath = resolve(args.output);
+const uaDir = resolveUaDir(projectRoot);
+const safeOutputPath = resolveUaPath(projectRoot, relative(uaDir, outputPath));
 const currentCommit = git(["rev-parse", "HEAD"], projectRoot);
 if (currentCommit !== args.commit) {
   throw new Error(`Requested commit ${args.commit} does not match checked-out commit ${currentCommit}`);
@@ -209,8 +213,8 @@ graph.tour = graph.layers.slice(0, 10).map((layer, index) => ({
 const validation = validateGraph(graph);
 if (!validation.success) throw new Error(`Generated graph is invalid: ${validation.fatal ?? "unknown validation error"}`);
 
-mkdirSync(resolve(outputPath, ".."), { recursive: true });
-writeFileSync(outputPath, JSON.stringify(graph, null, 2) + "\n", "utf8");
+mkdirSync(resolve(safeOutputPath, ".."), { recursive: true });
+writeFileSync(safeOutputPath, JSON.stringify(graph, null, 2) + "\n", "utf8");
 process.stdout.write(JSON.stringify({
   project: projectName,
   ref: args.ref,
@@ -221,5 +225,5 @@ process.stdout.write(JSON.stringify({
   layers: graph.layers.length,
   tourSteps: graph.tour.length,
   imports: importMetrics,
-  output: outputPath,
+  output: safeOutputPath,
 }, null, 2) + "\n");
