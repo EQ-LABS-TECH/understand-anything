@@ -344,6 +344,7 @@ describe("graph generation pipeline", () => {
     }
     expect(failure).toBeDefined();
     expect(String(failure.stderr)).toContain("symbolic links are not allowed");
+    expect(existsSync(join(projectRoot, ".ua", "latest.json"))).toBe(false);
     expect(readFileSync(externalOverlay, "utf8")).toBe("preserve-external-content");
   });
 

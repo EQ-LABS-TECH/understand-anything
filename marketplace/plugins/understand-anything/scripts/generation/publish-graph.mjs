@@ -61,6 +61,8 @@ const uaDir = resolveUaDir(projectRoot);
 const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowledge-graph.json");
 const safeGraphPath = resolveUaPath(projectRoot, relative(uaDir, graphPath));
 const graph = JSON.parse(await readFile(safeGraphPath, "utf8"));
+const uaDirectory = dirname(safeGraphPath);
+const overlayPath = resolveUaPath(projectRoot, relative(uaDir, join(uaDirectory, "diff-overlay.json")));
 const previousGeneration = loadLatestGeneration(projectRoot);
 const completedAt = new Date().toISOString();
 const trigger = process.env.GITHUB_EVENT_NAME ?? "manual";
@@ -121,9 +123,7 @@ const diffOverlay = {
   changedNodeIds,
   affectedNodeIds: [...affectedNodeIds].sort(),
 };
-const uaDirectory = dirname(safeGraphPath);
 const serializedOverlay = JSON.stringify(diffOverlay, null, 2) + "\n";
-const overlayPath = resolveUaPath(projectRoot, relative(uaDir, join(uaDirectory, "diff-overlay.json")));
 const generationOverlayPath = resolveUaPath(projectRoot, "generations", manifest.generationId, "diff-overlay.json");
 writeFileSync(overlayPath, serializedOverlay, "utf8");
 writeFileSync(generationOverlayPath, serializedOverlay, "utf8");
