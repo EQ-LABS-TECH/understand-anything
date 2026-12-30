@@ -1,7 +1,7 @@
 import ignore, { type Ignore } from "ignore";
-import { readFileSync, existsSync } from "node:fs";
+import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { resolveUaDir } from "./persistence/index.js";
+import { resolveUaDir, resolveUaPath } from "./persistence/index.js";
 
 /**
  * Hardcoded default ignore patterns matching the project-scanner agent's
@@ -78,6 +78,22 @@ export interface IgnoreFilter {
   isIgnored(relativePath: string): boolean;
 }
 
+function readIgnoreFile(path: string): string | null {
+  try {
+    const entry = lstatSync(path);
+    if (entry.isSymbolicLink()) {
+      throw new Error("Unsafe UA data path: symbolic links are not allowed");
+    }
+    if (!entry.isFile()) {
+      throw new Error("Unsafe UA data path: ignore path is not a regular file");
+    }
+    return readFileSync(path, "utf-8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
 /**
  * Creates an IgnoreFilter that merges hardcoded defaults with user-defined
  * patterns from .understandignore files and CLI-provided exclude patterns.
@@ -96,18 +112,14 @@ export function createIgnoreFilter(projectRoot: string, extraPatterns: string[] 
   ig.add(DEFAULT_IGNORE_PATTERNS);
 
   // Layer 2: <ua-dir>/.understandignore
-  const projectIgnorePath = join(resolveUaDir(projectRoot), ".understandignore");
-  if (existsSync(projectIgnorePath)) {
-    const content = readFileSync(projectIgnorePath, "utf-8");
-    ig.add(content);
-  }
+  const projectIgnorePath = resolveUaPath(projectRoot, ".understandignore");
+  const projectIgnore = readIgnoreFile(projectIgnorePath);
+  if (projectIgnore !== null) ig.add(projectIgnore);
 
-  // Layer 3: .understandignore at project root
+  // Layer 3: .understandignore at project root; do not follow file symlinks.
   const rootIgnorePath = join(projectRoot, ".understandignore");
-  if (existsSync(rootIgnorePath)) {
-    const content = readFileSync(rootIgnorePath, "utf-8");
-    ig.add(content);
-  }
+  const rootIgnore = readIgnoreFile(rootIgnorePath);
+  if (rootIgnore !== null) ig.add(rootIgnore);
 
   // Layer 4: CLI --exclude patterns (highest priority)
   if (extraPatterns.length > 0) {

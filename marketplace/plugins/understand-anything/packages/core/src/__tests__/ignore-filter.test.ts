@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { createIgnoreFilter, DEFAULT_IGNORE_PATTERNS } from "../ignore-filter";
-import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync, rmSync, mkdtempSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -213,6 +213,32 @@ describe("IgnoreFilter", () => {
       expect(filter.isIgnored("node_modules/foo.js")).toBe(true);
       expect(filter.isIgnored("src/index.ts")).toBe(false);
       expect(filter.isIgnored("docs/README.md")).toBe(false);
+    });
+  });
+
+  describe("createIgnoreFilter with linked ignore files", () => {
+    it.skipIf(process.platform === "win32")("rejects a symlinked UA .understandignore file", () => {
+      const externalDir = mkdtempSync(join(tmpdir(), "ua-ignore-external-"));
+      const externalFile = join(externalDir, "ignore.txt");
+      writeFileSync(externalFile, "outside/\n");
+      symlinkSync(externalFile, join(testDir, ".understand-anything", ".understandignore"), "file");
+      try {
+        expect(() => createIgnoreFilter(testDir)).toThrow(/symbolic links are not allowed/);
+      } finally {
+        rmSync(externalDir, { recursive: true, force: true });
+      }
+    });
+
+    it.skipIf(process.platform === "win32")("rejects a symlinked project-root .understandignore file", () => {
+      const externalDir = mkdtempSync(join(tmpdir(), "ua-ignore-external-"));
+      const externalFile = join(externalDir, "ignore.txt");
+      writeFileSync(externalFile, "outside/\n");
+      symlinkSync(externalFile, join(testDir, ".understandignore"), "file");
+      try {
+        expect(() => createIgnoreFilter(testDir)).toThrow(/symbolic links are not allowed/);
+      } finally {
+        rmSync(externalDir, { recursive: true, force: true });
+      }
     });
   });
 });
