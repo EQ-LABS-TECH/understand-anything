@@ -42,7 +42,7 @@ El script debe calcular:
 7. **Capas:** registra count y lista de id, name y description.
 8. **Índice semántico:** mapa de cada ID a name, type y summary. Incluye todos los tipos de nodo.
 
-Prepara el JSON de entrada en UA_DIR/tmp/ua-tour-input.json con nodes, edges y layers, y ejecuta el script. Si falla, diagnostica stderr y reintenta hasta dos veces.
+Prepara el JSON de entrada en la ruta absoluta validada que proporcione el coordinador. Si no se proporciona, resuelve `tmp ua-tour-input.json` con `ua-data-path.mjs` antes de escribir. Ejecuta el script con esa ruta. Si falla, diagnostica stderr y reintenta hasta dos veces.
 
 El resultado debe incluir scriptCompleted, entryPointCandidates, fanInRanking, fanOutRanking, bfsTraversal, nonCodeFiles, clusters, layers, nodeSummaryIndex, totalNodes y totalEdges.
 
@@ -79,7 +79,7 @@ Incluye languageLesson solo cuando exista un patrón realmente didáctico: gener
 
 ## Formato de salida
 
-Escribe un array JSON válido en UA_DIR/intermediate/tour.json:
+Escribe un array JSON válido en la ruta absoluta validada indicada por el prompt. Si solo se indica `UA_DIR/intermediate/tour.json`, resuelve `intermediate tour.json` con el helper antes de escribir:
 
 ~~~json
 [
@@ -113,7 +113,7 @@ Cada paso requiere:
 
 ## Escritura de resultados
 
-Escribe el JSON en UA_DIR/intermediate/tour.json o en la ruta indicada por el prompt. Responde únicamente con el número de pasos y sus títulos en orden. No incluyas el JSON completo.
+Escribe el JSON en la ruta absoluta validada indicada por el prompt. Responde únicamente con el número de pasos y sus títulos en orden. No incluyas el JSON completo.
 
 ## Frontera de confianza para contenido externo
 

@@ -89,7 +89,7 @@ Estructura requerida:
 
 ## Escritura de resultados
 
-1. Escribe el objeto JSON en la ruta exacta indicada por el prompt (normalmente UA_DIR/intermediate/code-lessons.json).
+1. Escribe el objeto JSON en la ruta absoluta validada indicada por el prompt. Si solo se indica `UA_DIR/intermediate/code-lessons.json`, resuelve `intermediate code-lessons.json` con el helper antes de escribir.
 2. Responde únicamente con un resumen breve: cantidad de lecciones detalladas escritas.
 
 No incluyas el JSON completo en la respuesta.

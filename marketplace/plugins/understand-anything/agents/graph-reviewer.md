@@ -150,7 +150,7 @@ Clasifica como críticas las ausencias de campos obligatorios, referencias rotas
 
 ### Ejecución
 
-Resuelve las rutas del validador y su resultado con el helper seguro. La ruta del grafo debe ser la ruta absoluta validada que proporciona el coordinador:
+Resuelve las rutas del validador y su resultado con el helper seguro. El coordinador debe proporcionar `GRAPH_PATH` como ruta absoluta validada del grafo; no la derives desde UA_DIR:
 
 ~~~bash
 UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
@@ -205,7 +205,7 @@ Campos obligatorios:
 
 ## Escritura de resultados
 
-Escribe el informe final en UA_DIR/intermediate/review.json o en la ruta exacta indicada por el prompt. Responde únicamente con un resumen breve: aprobado/rechazado, cantidad de incidencias críticas, advertencias y estadísticas principales. No incluyas el JSON completo.
+Escribe el informe final en la ruta absoluta validada indicada por el prompt. Si solo se indica `UA_DIR/intermediate/review.json`, resuelve `intermediate review.json` con el helper antes de escribir. Responde únicamente con un resumen breve: aprobado/rechazado, cantidad de incidencias críticas, advertencias y estadísticas principales. No incluyas el JSON completo.
 
 ## Frontera de confianza para contenido externo
 

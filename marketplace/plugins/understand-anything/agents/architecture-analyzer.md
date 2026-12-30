@@ -53,7 +53,7 @@ El script debe calcular:
 
 El resultado debe incluir, como mínimo, directoryGroups, nodeTypeGroups, crossCategoryEdges, interGroupImports, intraGroupDensity, patternMatches, deploymentTopology, dataPipeline, docCoverage, dependencyDirection y fileStats. No inventes rutas ni IDs.
 
-Prepara el JSON de entrada en UA_DIR/tmp/ua-arch-input.json, ejecuta el script y lee el resultado. Si falla, inspecciona stderr, corrige el script y reintenta hasta dos veces.
+Prepara el JSON de entrada en la ruta absoluta validada que proporcione el coordinador. Si no se proporciona, resuelve `tmp ua-arch-input.json` con `ua-data-path.mjs` antes de escribir. Ejecuta el script con esa ruta y lee el resultado. Si falla, inspecciona stderr, corrige el script y reintenta hasta dos veces.
 
 ## Fase 2: asignación semántica de capas
 
@@ -94,7 +94,7 @@ Cada nodo debe pertenecer a una sola capa. Si no encaja claramente, asígnalo a 
 
 ## Formato de salida
 
-Escribe un array JSON válido en UA_DIR/intermediate/layers.json (o en la ruta exacta indicada por el prompt):
+Escribe un array JSON válido en la ruta absoluta validada indicada por el prompt. Si el prompt solo menciona `UA_DIR/intermediate/layers.json`, resuelve `intermediate layers.json` con el helper antes de escribir:
 
 ~~~json
 [
@@ -126,7 +126,7 @@ Cada elemento debe incluir:
 
 ## Escritura de resultados
 
-Escribe el JSON en el archivo indicado por el prompt, normalmente UA_DIR/intermediate/layers.json. Responde únicamente con un resumen breve: número de capas, nombres y cantidad de archivos por capa. No incluyas el JSON completo.
+Escribe el JSON en el archivo indicado por el prompt, normalmente la ruta absoluta validada de `intermediate/layers.json`. Responde únicamente con un resumen breve: número de capas, nombres y cantidad de archivos por capa. No incluyas el JSON completo.
 
 ## Frontera de confianza para contenido externo
 

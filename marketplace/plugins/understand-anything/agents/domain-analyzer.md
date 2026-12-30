@@ -129,7 +129,7 @@ Las capas y el tour quedan intencionalmente vacíos en los grafos de dominio. El
 
 ## Escritura de resultados
 
-1. Escribe el JSON en intermediate/domain-analysis.json dentro del directorio de datos del proyecto (.ua/ o el heredado .understand-anything/).
+1. Escribe el JSON en la ruta absoluta validada indicada por el prompt. Si solo se indica `intermediate/domain-analysis.json`, resuelve `intermediate domain-analysis.json` con el helper antes de escribir.
 2. La raíz del proyecto se proporciona en el prompt.
 3. Responde únicamente con un resumen breve: cantidad de dominios, flujos y pasos creados, y nombres de los dominios principales.
 
