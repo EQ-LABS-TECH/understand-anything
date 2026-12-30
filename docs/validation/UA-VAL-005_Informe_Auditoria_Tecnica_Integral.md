@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.984.0
+version: 1.985.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -9265,7 +9265,7 @@ La pertenencia múltiple es compatible con el modelo actual: el filtro de capas 
 
 **Evidencia de remediación (2026-12-28):** `ExplainContext` expone `layers`; `buildExplainContext()` conserva todas las capas del nodo y `formatExplainPrompt()` las presenta. `explain-builder.test.ts` verifica la pertenencia simultánea a dos capas y su inclusión en el prompt. Validación local comunicada por el usuario mediante `node scripts/validate.mjs`: código de salida 0; 2.263 pruebas aprobadas, 21 omitidas y 0 fallidas.
 
-### 421. Los parsers de .gitignore alteran patrones válidos al recortar espacios escapados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 421. Los parsers de .gitignore alteran patrones válidos al recortar espacios escapados [CORREGIDO]
 
 **Archivos:** `packages/core/src/ignore-generator.ts`, función `parseGitignorePatterns()`; `skills/understand-domain/extract-domain-context.py`, función `parse_gitignore()`.
 
@@ -9283,16 +9283,16 @@ Las pruebas del generador cubren comentarios, líneas vacías, patrones por defe
 2. Añadir una prueba con un patrón `foo\ ` y comprobar que el texto generado conserva exactamente la barra inversa y el espacio final.
 3. Añadir pruebas para líneas con espacios iniciales/finales y escapes, comparando la semántica de la sugerencia con la del patrón original.
 
-**Evidencia de remediación (2026-12-28):** ambos parsers aplican `_strip_unescaped_trailing_spaces()` para conservar los espacios finales escapados. `ignore-generator.test.ts` cubre el generador TypeScript y `tests/skill/domain/test_extract_domain_context.py` contiene `test_gitignore_preserves_escaped_trailing_spaces` para el parser Python. La validación `node scripts/validate.mjs` comunicada por el usuario no ejecuta las suites Python; el workflow CI se amplía para ejecutar esta suite. Validación Python y CI pendientes.
+**Evidencia de remediación (2026-12-30):** ambos parsers conservan los espacios finales escapados. `ignore-generator.test.ts` aprobó 55/55 pruebas y `test_gitignore_preserves_escaped_trailing_spaces` aprobó dentro de las suites Python de dominio y conocimiento (52/52 en conjunto, sin fallos ni omisiones), ejecutadas en Docker Dev/Linux. CI y QA independiente quedan reservados para el cierre global.
 
 
-### 422. El resolvedor de wikilinks fusiona rutas que sólo difieren por mayúsculas [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 422. El resolvedor de wikilinks fusiona rutas que sólo difieren por mayúsculas [CORREGIDO]
 
 **Archivo:** `skills/understand-knowledge/parse-knowledge-base.py`, función `build_name_to_stem_map()`; consumidor: `resolve_wikilink()`.
 
-El mapa de resolución convierte las rutas relativas completas a minúsculas (`name_map[stem.lower()] = stem`) para admitir referencias sin distinción de mayúsculas. Sin embargo, sólo detecta ambigüedad para los nombres base mediante `basename_counts`; no registra colisiones de las rutas completas después de aplicar `lower()`.
+El mapa de resolución original convertía las rutas relativas completas a minúsculas (`name_map[stem.lower()] = stem`) para admitir referencias sin distinción de mayúsculas, pero no registraba colisiones de rutas completas después de aplicar `lower()`. La implementación corregida prioriza coincidencias exactas y sólo permite fallback case-insensitive cuando la ruta completa o el basename no son ambiguos.
 
-En un sistema de archivos sensible a mayúsculas pueden coexistir, por ejemplo, `guides/API.md` y `guides/api.md`. Ambas rutas producen la misma clave `guides/api`; la segunda asignación sobrescribe la primera según el orden de recorrido de `rglob()`. Después, `resolve_wikilink()` convierte también el destino a minúsculas y resuelve el enlace a una de las dos páginas sin advertir que la ruta es ambigua. La relación puede apuntar a un artículo distinto del pretendido y el resultado puede variar entre sistemas de archivos u órdenes de enumeración.
+En un sistema de archivos sensible a mayúsculas pueden coexistir `guides/API.md` y `guides/api.md`. La implementación anterior podía colapsarlas en una sola clave y resolver el enlace a una página arbitraria. La regresión `test_case_distinct_full_paths_resolve_only_by_exact_case` aprobó en Linux, verificando que las rutas se resuelven por coincidencia exacta y que no se selecciona una variante arbitraria cuando existe ambigüedad. La suite Python `test_extract_domain_context` + `test_parse_knowledge_base` aprobó 52/52, sin fallos ni omisiones. CI y QA independiente quedan reservados para el cierre global.
 
 El comentario de `build_name_to_stem_map()` afirma que las rutas relativas completas siempre son únicas, pero la normalización case-insensitive invalida esa garantía. Las pruebas cubren nombres base ambiguos y detección de archivos de infraestructura con distinta capitalización, pero no colisiones de rutas completas que sólo difieren por mayúsculas.
 
