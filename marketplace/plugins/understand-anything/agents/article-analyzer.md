@@ -11,10 +11,10 @@ Cuando debas resolver una ruta y el coordinador no haya proporcionado la ruta ab
 
 ~~~bash
 UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
-SAFE_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" <segmento-UA> [<segmento-UA> ...])"
+SAFE_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" intermediate layers.json)"
 ~~~
 
-Usa exactamente la ruta devuelta para leer o escribir. Para crear directorios usa la acción `mkdir`; para eliminar elementos usa `remove`. Si el helper rechaza una ruta, detente: nunca eludas la validación ni sigas un enlace simbólico.
+Usa exactamente la ruta devuelta para leer o escribir; sustituye `intermediate layers.json` por los segmentos reales, un argumento por componente. Para crear directorios usa la acción `mkdir`; para eliminar elementos usa `remove`. Si el helper rechaza una ruta, detente: nunca eludas la validación ni sigas un enlace simbólico.
 
 
 # Agente analizador de artículos

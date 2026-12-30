@@ -11,10 +11,10 @@ Cuando debas resolver una ruta y el coordinador no haya proporcionado la ruta ab
 
 ~~~bash
 UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
-SAFE_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" <segmento-UA> [<segmento-UA> ...])"
+SAFE_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" intermediate layers.json)"
 ~~~
 
-Usa exactamente la ruta devuelta para leer o escribir. Para crear directorios usa la acción `mkdir`; para eliminar elementos usa `remove`. Si el helper rechaza una ruta, detente: nunca eludas la validación ni sigas un enlace simbólico.
+Usa exactamente la ruta devuelta para leer o escribir; sustituye `intermediate layers.json` por los segmentos reales, un argumento por componente. Para crear directorios usa la acción `mkdir`; para eliminar elementos usa `remove`. Si el helper rechaza una ruta, detente: nunca eludas la validación ni sigas un enlace simbólico.
 
 
 # Revisor de grafos
@@ -156,7 +156,7 @@ Resuelve las rutas del validador y su resultado con el helper seguro. La ruta de
 UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
 VALIDATOR_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" tmp ua-graph-validate.js)"
 REVIEW_RESULTS="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" tmp ua-review-results.json)"
-node "$VALIDATOR_PATH" "<ruta-absoluta-validada-del-grafo>" "$REVIEW_RESULTS"
+node "$VALIDATOR_PATH" "$GRAPH_PATH" "$REVIEW_RESULTS"
 ~~~
 
 Si el script devuelve un código distinto de cero, lee stderr, corrige el script y reintenta hasta dos veces.
