@@ -24,6 +24,16 @@ REPO_DIR="${UA_DIR:-$HOME/.understand-anything/repo}"
 PLUGIN_LINK="$HOME/.understand-anything-plugin"
 PLUGIN_ROOT=""
 
+# Resolve installer overrides to absolute paths once. Symlink targets are
+# interpreted relative to the link's parent, not the installer's cwd.
+if [[ "$REPO_DIR" != /* ]]; then
+  REPO_DIR="$PWD/$REPO_DIR"
+fi
+if [[ -n "${UA_SKILLS_DIR:-}" && "$UA_SKILLS_DIR" != /* ]]; then
+  UA_SKILLS_DIR="$PWD/$UA_SKILLS_DIR"
+  export UA_SKILLS_DIR
+fi
+
 # Platform table — id|skills-target-dir|style
 # style "per-skill": one symlink per skill into the target dir
 # style "folder":    one symlink for the whole skills/ dir into the target,
@@ -293,6 +303,22 @@ link_plugin_root() {
   fi
 }
 
+# Convert an absolute filesystem path to a file URI, percent-encoding UTF-8
+# bytes outside the URI path's unreserved set. A slash remains a separator.
+file_uri() {
+  local path="$1" byte char encoded=""
+  while IFS= read -r byte; do
+    [[ -z "$byte" ]] && continue
+    printf -v char '%b' "\\x$byte"
+    if [[ "$byte" == "2f" || "$char" =~ ^[A-Za-z0-9._~-]$ ]]; then
+      encoded+="$char"
+    else
+      encoded+="%${byte^^}"
+    fi
+  done < <(printf '%s' "$path" | LC_ALL=C od -An -v -tx1 | tr ' ' '\\n' | sed '/^$/d')
+  printf 'file://%s\\n' "$encoded"
+}
+
 sha256_file() {
   if command -v sha256sum >/dev/null 2>&1; then
     sha256sum "$1" | awk '{print $1}'
@@ -333,7 +359,7 @@ cmd_install() {
     while IFS= read -r agent_md; do
       [[ -n "$agent_md" ]] || continue
       [[ -n "$resources" ]] && resources+=$',\n'
-      resources+="    \"file://$agent_md\""
+      resources+="    \"$(file_uri "$agent_md")\""
     done < <(find "$plugin_root/agents" -maxdepth 1 -type f -name '*.md' | LC_ALL=C sort)
 
     local agent_json="$HOME/.kiro/agents/understand.json"
@@ -355,7 +381,7 @@ cmd_install() {
 {
   "name": "understand",
   "description": "Analyze codebase into interactive knowledge graph — Understand Anything",
-  "prompt": "file://$plugin_root/skills/understand/SKILL.md",
+  "prompt": "$(file_uri "$plugin_root/skills/understand/SKILL.md")",
   "tools": ["read", "write", "shell", "grep", "glob", "code", "subagent"],
   "resources": [
 $resources

@@ -1,11 +1,11 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.12.4
+version: 0.12.5
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-27
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Plan de remediación técnica y validación de calidad
@@ -1547,3 +1547,22 @@ Las correcciones base de vista activa (#34) y localización (#50) permanecen en 
 
 El overlay conserva los IDs de nodos eliminados para que el control Diff detecte el cambio; la lista del Dashboard sigue limitada a nodos del grafo actual, por lo que los IDs ausentes no se convierten en destinos de navegación. Los nodos supervivientes conectados en cualquiera de las dos topologías sí se incluyen como afectados.
 
+
+
+### 6.70. Portabilidad de rutas de instalación y URI de recursos Kiro (#383 y #412)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-383-412 |
+| Hallazgos de origen | #383 — los URI `file://` de prompt y recursos Kiro no codificaban espacios, caracteres reservados ni Unicode; #412 — los overrides relativos `UA_DIR` y `UA_SKILLS_DIR` se interpretaban desde el directorio de trabajo y podían generar enlaces rotos al desinstalar desde otro directorio. |
+| Prioridad original | P3 para ambos hallazgos. |
+| Componentes | `install.sh`, `install.ps1` y `infrastructure/test-harness/install/platform-table-consistency.test.mjs`. |
+| Causa raíz | Los instaladores concatenaban rutas sin convertirlas a URI de archivo y conservaban overrides relativos, aunque los destinos de enlaces simbólicos se resuelven respecto al directorio padre del enlace. |
+| Solución implementada | Bash convierte los overrides relativos a rutas absolutas respecto del directorio de invocación y codifica cada byte UTF-8 no permitido en la ruta URI, manteniendo las barras como separadores. PowerShell normaliza ambos overrides mediante `System.IO.Path.GetFullPath()` y genera URI con `System.Uri.AbsoluteUri`, que escapa los caracteres reservados y Unicode. Se amplía el harness para impedir regresiones en ambas plataformas. |
+| Criterios de aceptación | `UA_DIR` y `UA_SKILLS_DIR` relativos se resuelven de forma estable antes de clonar o crear enlaces; instalación y desinstalación desde directorios de trabajo diferentes usan el mismo destino absoluto; URI Kiro para prompt y recursos representan correctamente rutas con espacios, `#`, `?` y caracteres Unicode; los URI pueden volver a convertirse a las rutas originales. |
+| Relación con otros hallazgos | La protección de destinos personalizados #447 permanece en §6.41 y la limpieza de enlaces huérfanos #448 en §6.42. Este bloque no duplica sus remediaciones; las rutas absolutas normalizadas estabilizan los destinos que consumen esas funciones. |
+| Pruebas | Se añadieron dos regresiones al harness de instaladores para verificar la normalización de overrides y el uso de conversores URI en Bash y PowerShell. Ejecución local pendiente. |
+| Evidencia | Cambios de implementación y regresiones preparados en la rama autorizada; la evidencia de ejecución se incorporará después de sincronizar y ejecutar el harness desde la raíz del repositorio. |
+| Estado por hallazgo | #383: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]; #412: [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]. |
+| Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La corrección y las regresiones están incorporadas; falta ejecutar el harness en el checkout sincronizado. |
+| Revisión QA | Pendiente |

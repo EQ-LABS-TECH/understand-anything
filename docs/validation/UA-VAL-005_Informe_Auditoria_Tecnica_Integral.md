@@ -1,11 +1,11 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.983.0
+version: 1.984.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Informe de auditoría técnica integral del repositorio
@@ -8460,13 +8460,15 @@ El defecto afecta tanto a funciones y métodos como a tipos, porque `extractFunc
 **Referencias de implementación:** `go-extractor.ts`, `isExported()` comprueba exclusivamente el intervalo ASCII 65–90 y es utilizada por `extractFunction()`, `extractMethod()` y la extracción de tipos; `packages/core/src/plugins/extractors/__tests__/go-extractor.test.ts`, pruebas de exportación limitadas a identificadores ASCII. Se añadió una prueba de regresión específica; la validación focalizada local quedó aprobada el 2026-12-28: las siete suites aprobaron con 244/244 pruebas y 0 fallos.
 
 
-### 383. Los instaladores generan URI file inválidas para la configuración del agente Kiro cuando las rutas contienen caracteres reservados [PENDIENTE]
+### 383. Los instaladores generan URI file inválidas para la configuración del agente Kiro cuando las rutas contienen caracteres reservados [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivos:** `install.sh`, bloque de generación de `~/.kiro/agents/understand.json`; `install.ps1`, función `ConvertTo-FileUri()` y bloque de configuración Kiro.
 
 Ambos instaladores construyen los URI del prompt y de los recursos Kiro concatenando directamente rutas locales después del esquema `file://`. En PowerShell, `ConvertTo-FileUri()` únicamente sustituye barras invertidas por barras; en Bash, el prompt y cada recurso se interpolan directamente como `file://$plugin_root/...` y `file://$agent_md`. Ninguna implementación aplica el percent-encoding requerido por la sintaxis URI a espacios ni a caracteres reservados como `#` y `?`, ni codifica los caracteres no ASCII como octetos UTF-8.
 
 Cuando el repositorio se instala en una ruta válida que contiene esos caracteres —por ejemplo, un directorio de usuario con espacios o un `UA_DIR` personalizado—, el JSON generado contiene valores que no representan correctamente la ruta del archivo. Kiro puede no localizar el prompt principal o los recursos del agente, aunque los enlaces de Skills se hayan creado correctamente. El problema afecta a ambas plataformas porque las dos implementaciones construyen los URI sin codificación.
+
+**Corrección implementada:** ambos instaladores convierten las rutas de prompt y recursos Kiro en URI de archivo mediante codificación de bytes UTF-8 (Bash) o `System.Uri` (PowerShell), preservando separadores y escapando espacios, caracteres reservados y caracteres no ASCII. Se incorporó cobertura de regresión al harness; la validación de ejecución queda pendiente.
 
 **Clasificación:** generación incorrecta de URI de recursos Kiro en rutas locales con espacios o caracteres reservados, P3.
 
@@ -9076,7 +9078,7 @@ Astro copia el contenido de `public/` al artefacto estático. Por tanto, los rec
 
 
 **Revalidación visual y estructural 2026-12-22:** se inspeccionaron las imágenes PNG/JPG y los iconos. Los dos GIF muestran, en su primer fotograma, capturas del Dashboard sobre el proyecto de demostración microservices-demo. Se recorrieron sus estructuras completas: `overview-domain.gif` contiene 142 fotogramas de 200 ms (28,4 s) y `overview-structural.gif` contiene 210 fotogramas de 200 ms (42 s), ambos de 1000×571 px. No se decodificaron ni compararon visualmente los píxeles de todos los fotogramas; la brecha de inspección visual de la animación permanece abierta. No se identificó un hallazgo independiente adicional.
-### 412. Los instaladores no normalizan las rutas relativas de UA_DIR y UA_SKILLS_DIR [PENDIENTE]
+### 412. Los instaladores no normalizan las rutas relativas de UA_DIR y UA_SKILLS_DIR [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
 **Archivo:** `install.sh`, resolución de `REPO_DIR`, `resolve_plugin_root()`, `skills_root()`, `safe_link()` y `link_plugin_root()`.
 
@@ -9088,6 +9090,8 @@ El comentario de uso documenta `UA_DIR` como override del destino del clon, sin 
 
 
 **Extensión revalidada 2026-12-22 — UA_SKILLS_DIR:** ambos instaladores también conservan literalmente el override `UA_SKILLS_DIR`. Si se instala con un valor relativo desde un directorio de trabajo y luego se desinstala desde otro, `unlink_skills()` / `Remove-SkillLink()` vuelve a resolver ese mismo valor relativo desde el nuevo directorio. La desinstalación busca otro destino y deja los enlaces originales sin retirar. En PowerShell, `New-Junction()` convierte el destino para compararlo, pero `Remove-SkillLink()` sigue recibiendo la ruta relativa sin normalizar. El README pide reutilizar el mismo valor al desinstalar, pero no exige que sea absoluto ni que se use el mismo directorio de trabajo.
+
+**Corrección implementada:** los overrides relativos `UA_DIR` y `UA_SKILLS_DIR` se convierten a rutas absolutas al iniciar ambos instaladores, antes de clonar, resolver el plugin o crear/eliminar enlaces. Esto evita que el destino de los enlaces dependa del directorio de trabajo de instalación o desinstalación. Se incorporó cobertura de regresión al harness; la validación de ejecución queda pendiente.
 
 **Clasificación:** defecto de instalación por resolución incorrecta de rutas relativas, P3.
 

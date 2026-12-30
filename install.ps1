@@ -27,6 +27,13 @@ $RepoDir    = if ($env:UA_DIR)      { $env:UA_DIR }      else { Join-Path $HOME 
 $PluginLink = Join-Path $HOME '.understand-anything-plugin'
 $script:PluginRoot = $null
 
+# Resolve relative overrides once so link targets remain stable across
+# installation and uninstallation from different working directories.
+$RepoDir = [System.IO.Path]::GetFullPath($RepoDir)
+if ($env:UA_SKILLS_DIR) {
+    $env:UA_SKILLS_DIR = [System.IO.Path]::GetFullPath($env:UA_SKILLS_DIR)
+}
+
 # Platform table - Target = skills directory; Style = "per-skill" | "folder"
 $Platforms = [ordered]@{
     gemini      = @{ Target = (Join-Path $HOME '.agents\skills');             Style = 'per-skill' }
@@ -327,8 +334,10 @@ function New-PluginRootLink {
 }
 
 function ConvertTo-FileUri([string]$Path) {
-    # Produce a forward-slashed file URI (Windows: file:///C:/path/...).
-    return 'file:///' + ($Path -replace '\\', '/')
+    # System.Uri applies correct escaping for spaces, reserved and Unicode
+    # characters while preserving Windows drive and UNC file URI semantics.
+    $fullPath = [System.IO.Path]::GetFullPath($Path)
+    return ([System.Uri]::new($fullPath)).AbsoluteUri
 }
 
 function Get-FileSha256([string]$Path) {
@@ -517,8 +526,10 @@ function New-PluginRootLink {
 }
 
 function ConvertTo-FileUri([string]$Path) {
-    # Produce a forward-slashed file URI (Windows: file:///C:/path/...).
-    return 'file:///' + ($Path -replace '\\', '/')
+    # System.Uri applies correct escaping for spaces, reserved and Unicode
+    # characters while preserving Windows drive and UNC file URI semantics.
+    $fullPath = [System.IO.Path]::GetFullPath($Path)
+    return ([System.Uri]::new($fullPath)).AbsoluteUri
 }
 
 function Get-FileSha256([string]$Path) {

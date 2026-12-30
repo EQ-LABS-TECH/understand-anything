@@ -195,6 +195,22 @@ describe('installer platform table consistency', () => {
     expect(installPs1).toContain('UA_FORCE_UNINSTALL_SHARED');
   });
 
+  it('normalizes relative installer and skills overrides before creating links', () => {
+    expect(installSh).toContain('REPO_DIR="$PWD/$REPO_DIR"');
+    expect(installSh).toContain('UA_SKILLS_DIR="$PWD/$UA_SKILLS_DIR"');
+    expect(installPs1).toContain('[System.IO.Path]::GetFullPath($RepoDir)');
+    expect(installPs1).toContain('[System.IO.Path]::GetFullPath($env:UA_SKILLS_DIR)');
+  });
+
+  it('encodes Kiro file URIs instead of concatenating raw filesystem paths', () => {
+    expect(installSh).toContain('file_uri()');
+    expect(installSh).toContain('LC_ALL=C od -An -v -tx1');
+    expect(installSh).toContain('$(file_uri "$agent_md")');
+    expect(installSh).toContain('$(file_uri "$plugin_root/skills/understand/SKILL.md")');
+    expect(installPs1).toContain('[System.Uri]::new($fullPath)).AbsoluteUri');
+    expect(installPs1).not.toContain("return 'file:///' + ($Path -replace");
+  });
+
   it('shared-target detection includes the effective UA_SKILLS_DIR override', () => {
     const shSharedTarget = installSh.match(/is_shared_skills_target\(\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
     const psSharedTarget = installPs1.match(/function Test-SharedSkillsTarget\([\s\S]*?\n\}/)?.[0] ?? '';
