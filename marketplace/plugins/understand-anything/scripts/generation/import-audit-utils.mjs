@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { assertNoSymlinkComponents } from "../../hooks/ua-data-path.mjs";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 const require = createRequire(import.meta.url);
@@ -265,7 +266,10 @@ function resolvePythonImport(record, importer, projectRoot, fileSet) {
 
 
 function readJson(path) {
-  try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; }
+  try { return JSON.parse(readFileSync(assertNoSymlinkComponents(path), "utf8")); } catch (error) {
+    if (/symbolic links are not allowed|escapes the project/.test(error.message)) throw error;
+    return null;
+  }
 }
 
 function collectWorkspacePackages(root) {
@@ -294,7 +298,8 @@ function loadTsConfig(filePath, projectRoot) {
   while (current.startsWith(projectRoot)) {
     const configPath = ["tsconfig.json", "jsconfig.json"].map(name => join(current, name)).find(existsSync);
     if (configPath) {
-      const config = ts.readConfigFile(configPath, ts.sys.readFile);
+      const safeConfigPath = assertNoSymlinkComponents(configPath);
+      const config = ts.readConfigFile(safeConfigPath, ts.sys.readFile);
       if (!config.error) {
         const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, dirname(configPath), undefined, configPath);
         return { options: { allowJs: true, ...parsed.options }, configPath };

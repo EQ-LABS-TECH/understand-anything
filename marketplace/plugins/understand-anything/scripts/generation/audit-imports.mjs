@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import {
   readFileSync, readdirSync, mkdirSync, writeFileSync,
 } from "node:fs";
+import { assertNoSymlinkComponents } from "../../hooks/ua-data-path.mjs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { collectWorkspacePackages, loadTsConfig, TS_EXTENSIONS, collectTsImports, fileCandidates, isAuditableSourceFile, resolvePythonImport, resolveTypeScriptImport } from "./import-audit-utils.mjs";
@@ -12,7 +13,7 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const pluginRoot = resolve(scriptDir, "../..");
 const require = createRequire(join(pluginRoot, "package.json"));
 const corePath = require.resolve("@understand-anything/core");
-const { LanguageRegistry, PluginRegistry, TreeSitterPlugin, builtinLanguageConfigs, createIgnoreFilter } =
+const { LanguageRegistry, PluginRegistry, TreeSitterPlugin, builtinLanguageConfigs, createIgnoreFilter, assertSafeProjectPath } =
   await import(pathToFileURL(corePath).href);
 
 
@@ -50,6 +51,7 @@ function walk(directory, root, ignoreFilter, files) {
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
+  const safeOutputPath = assertNoSymlinkComponents(args.output);
   const projectRoot = resolve(args["project-root"]);
   const outputPath = resolve(args.output);
   const commit = git(["rev-parse", "HEAD"], projectRoot);
@@ -73,7 +75,8 @@ function main() {
     const configCache = new Map();
 
     for (const file of sourceFiles) {
-      const content = readFileSync(file.absolute, "utf8");
+      const safeSourcePath = assertSafeProjectPath(projectRoot, file.absolute);
+      const content = readFileSync(safeSourcePath, "utf8");
       if (TS_EXTENSIONS.has(extname(file.absolute))) {
         auditedFiles.add(file.relativePath);
         let config = configCache.get(file.absolute);
@@ -124,9 +127,10 @@ function main() {
         .map(cause => [cause, records.filter(x => x.cause === cause).length])),
       imports: records,
     };
-    mkdirSync(dirname(outputPath), { recursive: true });
-    writeFileSync(outputPath, JSON.stringify(report, null, 2) + "\n", "utf8");
-    process.stdout.write(JSON.stringify({ output: outputPath, commit, ...counts }, null, 2) + "\n");
+    mkdirSync(dirname(safeOutputPath), { recursive: true });
+    const verifiedOutputPath = assertNoSymlinkComponents(safeOutputPath);
+    writeFileSync(verifiedOutputPath, JSON.stringify(report, null, 2) + "\n", "utf8");
+    process.stdout.write(JSON.stringify({ output: verifiedOutputPath, commit, ...counts }, null, 2) + "\n");
   });
 }
 

@@ -10,6 +10,7 @@ import {
   loadLatestGeneration,
   resolveUaDir,
   resolveUaPath,
+  assertSafeProjectPath,
 } from "@understand-anything/core";
 
 function git(args, cwd) {
@@ -75,7 +76,8 @@ const commitSha = process.env.UA_SOURCE_SHA ?? process.env.GITHUB_SHA
 const requestedRef = process.env.UA_SOURCE_REF ?? process.env.GITHUB_REF_NAME
   ?? git(["branch", "--show-current"], projectRoot) ?? "HEAD";
 const packagePath = new URL("../../packages/core/package.json", import.meta.url);
-const packageJson = JSON.parse(await readFile(packagePath, "utf8"));
+const safePackagePath = assertSafeProjectPath(projectRoot, packagePath);
+const packageJson = JSON.parse(await readFile(safePackagePath, "utf8"));
 const manifest = publishGeneration(projectRoot, graph, {
   repository: repositoryIdentity(projectRoot),
   requestedRef: requestedRef || "HEAD",
@@ -125,8 +127,10 @@ const diffOverlay = {
 };
 const serializedOverlay = JSON.stringify(diffOverlay, null, 2) + "\n";
 const generationOverlayPath = resolveUaPath(projectRoot, "generations", manifest.generationId, "diff-overlay.json");
-writeFileSync(overlayPath, serializedOverlay, "utf8");
-writeFileSync(generationOverlayPath, serializedOverlay, "utf8");
+const verifiedOverlayPath = resolveUaPath(projectRoot, "diff-overlay.json");
+const verifiedGenerationOverlayPath = resolveUaPath(projectRoot, "generations", manifest.generationId, "diff-overlay.json");
+writeFileSync(verifiedOverlayPath, serializedOverlay, "utf8");
+writeFileSync(verifiedGenerationOverlayPath, serializedOverlay, "utf8");
 const removed = pruneGenerations(projectRoot, retention);
 process.stdout.write(JSON.stringify({
   manifest,

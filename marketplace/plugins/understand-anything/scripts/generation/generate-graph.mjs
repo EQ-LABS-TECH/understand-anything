@@ -19,6 +19,7 @@ const {
   createIgnoreFilter,
   resolveUaDir,
   resolveUaPath,
+  assertSafeProjectPath,
   validateGraph,
 } = await import(pathToFileURL(corePath).href);
 
@@ -142,7 +143,8 @@ function addResolvedImport(importerPath, imported, resolution) {
 }
 
 for (const file of sourceFiles) {
-  const content = readFileSync(file.absolute, "utf8");
+  const safeSourcePath = assertSafeProjectPath(projectRoot, file.absolute);
+  const content = readFileSync(safeSourcePath, "utf8");
   const analysis = plugins.analyzeFile(file.absolute, content);
   if (!analysis) continue;
   const language = plugins.getLanguageForFile(file.relativePath) ?? "unknown";
@@ -214,7 +216,8 @@ const validation = validateGraph(graph);
 if (!validation.success) throw new Error(`Generated graph is invalid: ${validation.fatal ?? "unknown validation error"}`);
 
 mkdirSync(resolve(safeOutputPath, ".."), { recursive: true });
-writeFileSync(safeOutputPath, JSON.stringify(graph, null, 2) + "\n", "utf8");
+const verifiedOutputPath = resolveUaPath(projectRoot, relative(uaDir, safeOutputPath));
+writeFileSync(verifiedOutputPath, JSON.stringify(graph, null, 2) + "\n", "utf8");
 process.stdout.write(JSON.stringify({
   project: projectName,
   ref: args.ref,
@@ -225,5 +228,5 @@ process.stdout.write(JSON.stringify({
   layers: graph.layers.length,
   tourSteps: graph.tour.length,
   imports: importMetrics,
-  output: safeOutputPath,
+  output: verifiedOutputPath,
 }, null, 2) + "\n");
