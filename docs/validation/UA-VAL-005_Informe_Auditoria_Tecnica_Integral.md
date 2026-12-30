@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.987.0
+version: 1.988.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10388,7 +10388,7 @@ Las cuatro Skills enumeran los tipos de nodo como familias de código, no-code y
 
 **Archivo:** `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md`, matriz de compatibilidad y resultados de las pruebas de OpenAI, Microsoft y DeepSeek.
 
-UA-VAL-003 incluye información específica de una cuenta personal y de un entorno local: plan de ChatGPT, porcentajes y fechas/horas de restablecimiento de cuotas de proveedores, mensajes de límite de uso asociados a esa cuenta y una ruta absoluta de Windows que contiene el nombre del perfil local. El repositorio es público, por lo que estos datos quedan expuestos fuera del contexto de validación original.
+En la versión que originó el hallazgo, UA-VAL-003 incluía información específica de una cuenta y un entorno local: plan contratado, porcentajes y fechas/horas de restablecimiento de cuotas, mensajes internos de límite de uso y una ruta absoluta de Windows con el nombre del perfil local. El repositorio es público, por lo que esos datos quedaban expuestos fuera del contexto de validación original. La redacción inicial omitió los datos de cuenta y rutas identificables; una segunda inspección detectó un código interno residual en la evidencia de Grok CLI, que también se eliminó en esta actualización.
 
 Estos detalles no son necesarios para demostrar la compatibilidad del plugin. La evidencia puede conservar el resultado técnico como «bloqueado por límite de uso del proveedor» o «no verificable por acceso disponible», sin publicar el plan contratado, saldos, fechas de restablecimiento ni rutas locales identificables.
 
@@ -10403,7 +10403,7 @@ Estos detalles no son necesarios para demostrar la compatibilidad del plugin. La
 3. Revisar el resto de UA-VAL-003 y los informes relacionados para retirar tokens, identificadores personales, rutas locales y detalles de cuenta que no sean necesarios para la evidencia técnica.
 4. Mantener los resultados de compatibilidad y sus límites sin atribuirlos a una cuenta identificable.
 
-**Evidencia:** inspección directa de UA-VAL-003 en la rama documental actual y comprobación de que el repositorio es público. No se modificó UA-VAL-003 ni ningún otro archivo.
+**Evidencia:** redacción aplicada en UA-VAL-003; se omitieron los detalles de plan, saldo, restablecimiento, dirección loopback, ruta local y ruta interna de sesión. La segunda inspección detectó y eliminó el código interno residual de límite de uso en la evidencia de Grok CLI. La búsqueda estática posterior no encuentra los patrones sensibles concretos revisados. La validación Markdownlint sobre esta versión sigue pendiente; #477 conserva el estado [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN].
 
 ### 478. El benchmark publica una URL de esquema de un repositorio ajeno [CORREGIDO]
 
@@ -10575,7 +10575,7 @@ La evidencia de inspección ya existía en A.34, A.38, A.39, A.40, A.42 y A.43; 
 
 La fila de DeepSeek Harness termina con la secuencia literal `\\n` seguida de la fila Anthropic / Claude Code, en lugar de un salto de línea Markdown real. Ambos registros quedan concatenados en una sola línea física y el segundo delimitador de fila forma parte del contenido de la misma fila. La matriz deja de representar de manera fiable los cuatro campos declarados en su encabezado para esos dos registros.
 
-La discrepancia se confirma en el contenido versionado: la secuencia escapada aparece una sola vez, entre los resultados de DeepSeek Harness y Claude Code. No es una limitación de la vista del informe ni un estado funcional de los hosts.
+La discrepancia se confirmó en la versión que originó el hallazgo: la secuencia escapada aparecía entre los resultados de DeepSeek Harness y Claude Code. La versión actual de UA-VAL-003 contiene dos filas físicas independientes, cada una con cuatro columnas; no queda una secuencia literal `\\n` entre esos registros. No es una limitación de la vista del informe ni un estado funcional de los hosts.
 
 **Impacto:** el renderizado y la lectura automatizada de la matriz pueden interpretar incorrectamente la fila de DeepSeek y absorber el registro de Claude Code como celdas adicionales, degradando la trazabilidad de la evidencia por plataforma.
 
@@ -10587,7 +10587,7 @@ La discrepancia se confirma en el contenido versionado: la secuencia escapada ap
 2. Volver a comprobar que DeepSeek Harness y Claude Code sean filas independientes con cuatro columnas cada una.
 3. Conservar el contenido y los estados de evidencia originales; la corrección de formato no cambia la conclusión funcional de ninguna plataforma.
 
-**Evidencia:** sección 3 de UA-VAL-003; la secuencia literal aparece entre las dos filas y no se encontraron otras secuencias `\\n` en ese documento. No se modificó el documento fuente.
+**Evidencia:** sección 3 de UA-VAL-003; DeepSeek Harness y Claude Code ocupan filas físicas independientes con cuatro celdas cada una y no hay una secuencia literal `\\n` entre ellas. Se conserva el contenido y los estados de compatibilidad originales. La comprobación Markdownlint previa de A.56 cubrió 118 archivos; la validación posterior de #477 se ejecutará sobre la versión actualizada.
 
 
 ### 487. El anexo A.9 contradice los estados de cobertura de la matriz A.3 [CORREGIDO]
@@ -11983,7 +11983,7 @@ La evidencia de validación de remediaciones se resume aquí por resultado vigen
 | Integridad de generaciones y diff incremental (#64–#66) | Pipeline de generación: 4/4; Core remoto: 19/19; Viewer: 18 aprobadas, 2 omitidas y 0 fallidas; build de Viewer aprobado. | Validación focalizada aprobada para los tres hallazgos. | CI y QA independiente pendientes. |
 | Importers de lockfiles (#410) | El cotejo de ambos lockfiles confirma los importers de ambos workspaces; las instalaciones congeladas terminaron sin modificar los lockfiles. | Diagnóstico original no reproducible. | No acredita por sí solo la integridad de todas las dependencias ni sustituye los controles de cadena de suministro. |
 | Integridad documental de la matriz (#484–#487) | Cotejo estructural de las filas UA-ARC/UA-CON afectadas, conservación de las dos filas que requieren revisión adicional para WASM y separación de las filas de compatibilidad de plataformas; Markdownlint aprobó 118/118 archivos en ese corte. | Validación documental aprobada; #484–#487 se mantienen corregidos. | No equivale a CI ni QA independiente; la validación semántica de WASM permanece pendiente. |
-| Evidencia pública de compatibilidad (#477) | Se redactaron datos de cuenta y entorno local en UA-VAL-003; la inspección posterior no encontró los patrones sensibles concretos revisados. | Redacción aplicada. | El Markdownlint 118/118 corresponde al corte anterior a la redacción; la validación posterior permanece pendiente y #477 no se declara validado. |
+| Evidencia pública de compatibilidad (#477) | Se redactaron datos de cuenta y entorno local; una segunda inspección detectó y eliminó un código interno de límite de uso residual en la evidencia de Grok CLI. La búsqueda estática posterior no encuentra los patrones sensibles revisados. | Redacción aplicada e inspección estática posterior completada. | Markdownlint sobre esta versión permanece pendiente; #477 no se declara validado. |
 
 Las suites integrales también incluyen las regresiones de Figma y ELK incorporadas antes del corte de validación. Los resultados anteriores se atribuyen únicamente al árbol efectivamente probado; no se extrapolan a cambios posteriores. La validación CI remota y la revisión QA independiente siguen siendo controles separados.
 
