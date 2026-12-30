@@ -6,6 +6,55 @@ import { saveGraph, loadGraph, saveDomainGraph, saveMeta, loadMeta, saveFingerpr
 import type { KnowledgeGraph, AnalysisMeta } from "../types.js";
 import type { FingerprintStore } from "../fingerprint.js";
 
+const sampleGraph: KnowledgeGraph = {
+  version: "1.0.0",
+  project: {
+    name: "test-project",
+    languages: ["typescript"],
+    frameworks: ["vitest"],
+    description: "A test project",
+    analyzedAt: "2026-03-14T00:00:00.000Z",
+    gitCommitHash: "abc123",
+  },
+  nodes: [
+    {
+      id: "node-1",
+      type: "file",
+      name: "index.ts",
+      filePath: "src/index.ts",
+      lineRange: [1, 50],
+      summary: "Entry point",
+      tags: ["entry"],
+      complexity: "simple",
+    },
+  ],
+  edges: [
+    {
+      source: "node-1",
+      target: "node-1",
+      type: "imports",
+      direction: "forward",
+      weight: 0.8,
+    },
+  ],
+  layers: [
+    {
+      id: "layer-1",
+      name: "Core",
+      description: "Core layer",
+      nodeIds: ["node-1"],
+    },
+  ],
+  tour: [
+    {
+      order: 1,
+      title: "Start here",
+      description: "Begin with the entry point",
+      nodeIds: ["node-1"],
+    },
+  ],
+};
+
 describe("persistence", () => {
   let tempDir: string;
 
@@ -17,54 +66,7 @@ describe("persistence", () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  const sampleGraph: KnowledgeGraph = {
-    version: "1.0.0",
-    project: {
-      name: "test-project",
-      languages: ["typescript"],
-      frameworks: ["vitest"],
-      description: "A test project",
-      analyzedAt: "2026-03-14T00:00:00.000Z",
-      gitCommitHash: "abc123",
-    },
-    nodes: [
-      {
-        id: "node-1",
-        type: "file",
-        name: "index.ts",
-        filePath: "src/index.ts",
-        lineRange: [1, 50],
-        summary: "Entry point",
-        tags: ["entry"],
-        complexity: "simple",
-      },
-    ],
-    edges: [
-      {
-        source: "node-1",
-        target: "node-1",
-        type: "imports",
-        direction: "forward",
-        weight: 0.8,
-      },
-    ],
-    layers: [
-      {
-        id: "layer-1",
-        name: "Core",
-        description: "Core layer",
-        nodeIds: ["node-1"],
-      },
-    ],
-    tour: [
-      {
-        order: 1,
-        title: "Start here",
-        description: "Begin with the entry point",
-        nodeIds: ["node-1"],
-      },
-    ],
-  };
+
 
   const sampleMeta: AnalysisMeta = {
     lastAnalyzedAt: "2026-03-14T00:00:00.000Z",
