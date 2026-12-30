@@ -180,6 +180,25 @@ describe("import audit fixtures", () => {
   });
 
 describe("audit-imports path safety", () => {
+
+  it("rejects a symlinked workspace packages directory before traversal", () => {
+    const projectRoot = mkdtempSync(join(tmpdir(), "ua-import-audit-project-"));
+    const externalRoot = mkdtempSync(join(tmpdir(), "ua-import-audit-external-"));
+    try {
+      const workspaceRoot = join(projectRoot, "marketplace", "plugins", "understand-anything");
+      mkdirSync(workspaceRoot, { recursive: true });
+      writeFileSync(join(workspaceRoot, "package.json"), JSON.stringify({ name: "workspace" }));
+      writeFileSync(join(workspaceRoot, "pnpm-workspace.yaml"), "packages: [packages/*]");
+      symlinkSync(externalRoot, join(workspaceRoot, "packages"), process.platform === "win32" ? "junction" : "dir");
+
+      expect(() => collectWorkspacePackages(projectRoot))
+        .toThrow(/symbolic links are not allowed/);
+    } finally {
+      rmSync(projectRoot, { recursive: true, force: true });
+      rmSync(externalRoot, { recursive: true, force: true });
+    }
+  });
+
   it.skipIf(process.platform === "win32")("rejects a symlinked output path before writing the report", () => {
     const projectRoot = mkdtempSync(join(tmpdir(), "ua-import-audit-project-"));
     const externalRoot = mkdtempSync(join(tmpdir(), "ua-import-audit-external-"));
