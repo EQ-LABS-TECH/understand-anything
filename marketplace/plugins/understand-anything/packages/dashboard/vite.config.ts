@@ -11,7 +11,7 @@ import {
   type GraphFreshnessInput,
   type GraphFreshnessResult,
 } from "../core/src/staleness";
-import { resolveUaPath } from "../core/src/persistence/index";
+import { assertSafeProjectPath, resolveUaPath } from "../core/src/persistence/index";
 
 // Generate a one-time token when the server process starts.
 // This token is printed to the terminal and must be in the URL
@@ -42,8 +42,10 @@ function findGraphFile(fileName: string): string | null {
 function sidecarFileCandidates(fileName: string): string[] {
   const graphFile = findGraphFile("knowledge-graph.json");
   if (!graphFile) return [];
+  const projectRoot = projectRootFromGraphFile(graphFile);
+  const candidate = path.join(path.dirname(graphFile), fileName);
   try {
-    return [resolveUaPath(projectRootFromGraphFile(graphFile), fileName)];
+    return [assertSafeProjectPath(projectRoot, candidate)];
   } catch {
     return [];
   }
@@ -530,7 +532,7 @@ export function createDataEndpointsMiddleware(
       for (const candidate of configCandidates) {
         if (fs.existsSync(candidate)) {
           try {
-            const raw = JSON.parse(fs.readFileSync(resolveUaPath(projectRootFromGraphFile(candidate), path.basename(candidate)), "utf-8"));
+            const raw = JSON.parse(fs.readFileSync(assertSafeProjectPath(projectRootFromGraphFile(candidate), candidate), "utf-8"));
             sendJson(res, 200, raw);
             return;
           } catch {
@@ -556,7 +558,7 @@ export function createDataEndpointsMiddleware(
       for (const candidate of lessonsCandidates) {
         if (!fs.existsSync(candidate)) continue;
         try {
-          const raw = fs.readFileSync(resolveUaPath(projectRootFromGraphFile(candidate), path.basename(candidate)), "utf-8");
+          const raw = fs.readFileSync(assertSafeProjectPath(projectRootFromGraphFile(candidate), candidate), "utf-8");
           res.setHeader("Content-Type", "application/json");
           res.end(raw);
         } catch {
@@ -592,7 +594,7 @@ export function createDataEndpointsMiddleware(
       // We convert those to relative paths (src/auth.ts) so the developer's
       // home directory and company directory layout are not leaked.
       try {
-        const safeCandidate = resolveUaPath(projectRootFromGraphFile(candidate), path.basename(candidate));
+        const safeCandidate = assertSafeProjectPath(projectRootFromGraphFile(candidate), candidate);
         const raw = JSON.parse(fs.readFileSync(safeCandidate, "utf-8")) as {
           nodes?: Array<Record<string, unknown>>;
           [key: string]: unknown;
