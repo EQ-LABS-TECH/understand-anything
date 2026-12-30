@@ -1458,7 +1458,10 @@ def main() -> None:
                 candidate_temp.replace(candidate_path)
             except Exception:
                 if temporary_created:
-                    resolve_ua_path(project_root, "intermediate", candidate_temp_name).unlink(missing_ok=True)
+                    try:
+                        resolve_ua_path(project_root, "intermediate", candidate_temp_name).unlink(missing_ok=True)
+                    except OSError:
+                        pass
                 raise
             validator = Path(__file__).resolve().with_name("validate-incremental-symbols.mjs")
             result = subprocess.run(["node", str(validator), str(project_root)], check=False)

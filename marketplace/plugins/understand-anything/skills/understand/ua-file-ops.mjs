@@ -51,7 +51,7 @@ export function createUaFileOps(projectRoot) {
       temporaryFdOpen = false;
       const verifiedTarget = resolvePath(path);
       renameSync(safeTemp, verifiedTarget);
-      return JSON.parse(readFileSync(verifiedTarget, 'utf-8'));
+      return JSON.parse(readFileSync(resolvePath(path), 'utf-8'));
     } catch (error) {
       if (temporaryFdOpen) {
         try {
