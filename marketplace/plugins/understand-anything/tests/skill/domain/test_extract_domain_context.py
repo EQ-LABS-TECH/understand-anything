@@ -219,7 +219,7 @@ class TestPortablePathSerialization(unittest.TestCase):
             self.assertNotIn("prefixxx/target.ts", paths)
             self.assertIn("prefix/x/target.ts", paths)
             self.assertNotIn("prefix/recursive.ts", paths)
-            self.assertIn("prefix/x/recursive.ts", paths)
+            self.assertNotIn("prefix/x/recursive.ts", paths)
             self.assertNotIn("prefixx/recursive.ts", paths)
             self.assertNotIn("nested/target.ts", paths)
             self.assertNotIn("nested/x/y/target.ts", paths)
