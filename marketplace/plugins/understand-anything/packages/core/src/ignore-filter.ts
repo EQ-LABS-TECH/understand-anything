@@ -1,7 +1,7 @@
 import ignore, { type Ignore } from "ignore";
 import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { resolveUaDir, resolveUaPath } from "./persistence/index.js";
+import { resolveUaPath } from "./persistence/index.js";
 
 /**
  * Hardcoded default ignore patterns matching the project-scanner agent's
