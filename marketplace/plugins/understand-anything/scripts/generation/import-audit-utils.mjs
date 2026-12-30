@@ -282,10 +282,11 @@ function collectWorkspacePackages(root) {
     const workspaceFile = join(parentDir, "pnpm-workspace.yaml");
     if (!existsSync(workspaceFile)) continue;
     const packagesDir = join(parentDir, "packages");
-    if (!existsSync(packagesDir)) continue;
-    for (const entry of readdirSync(packagesDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const safePackagesDir = assertNoSymlinkComponents(packagesDir);
+    if (!existsSync(safePackagesDir)) continue;
+    for (const entry of readdirSync(safePackagesDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       if (!entry.isDirectory()) continue;
-      const manifestPath = join(packagesDir, entry.name, "package.json");
+      const manifestPath = join(safePackagesDir, entry.name, "package.json");
       const manifest = readJson(manifestPath);
       if (manifest?.name) packages.set(manifest.name, { root: dirname(manifestPath), manifest });
     }
