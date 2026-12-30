@@ -147,11 +147,9 @@ class TestPortablePathSerialization(unittest.TestCase):
         root = Path(tempfile.mkdtemp(prefix="ua-domain-escaped-space-")).resolve()
         try:
             (root / ".gitignore").write_text(r"foo\ " + "\n", encoding="utf-8")
-            (root / "foo ").write_text("", encoding="utf-8")
-            (root / "foo").write_text("", encoding="utf-8")
-            paths = edc.scan_file_tree(root, edc.parse_gitignore(root))
-            self.assertNotIn("foo ", paths)
-            self.assertIn("foo", paths)
+            rules = edc.parse_gitignore(root)
+            self.assertTrue(edc.is_ignored("foo ", rules))
+            self.assertFalse(edc.is_ignored("foo", rules))
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
