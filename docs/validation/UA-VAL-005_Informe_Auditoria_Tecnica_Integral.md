@@ -10180,17 +10180,17 @@ El contrato remoto admite cualquier serialización JSON válida cuyo checksum co
 **Relación con hallazgos anteriores:** Detalle específico de gestión de recursos dentro del alcance de #5.
 
 
-### 465. El build WASM Dart no fija tree-sitter-cli y conserva una discrepancia ISC/MIT [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
+### 465. El build WASM Dart fija la toolchain, pero conserva una discrepancia ISC/MIT [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN]
 
-**Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md`.
+**Archivos:** `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md`, `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json` y `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/LICENSE`.
 
-**Evidencia:** La receta recomienda `tree-sitter-cli@latest`, por lo que el compilador puede variar entre reconstrucciones. El mismo documento registra que el upstream declara `ISC` en metadatos mientras el archivo LICENSE distribuido indica MIT; la discrepancia no está resuelta antes de publicar.
+**Evidencia:** La receta vigente fija `tree-sitter-cli@0.26.9` y documenta la toolchain, por lo que el problema de versión flotante identificado originalmente está corregido. En cuanto a la licencia, el upstream integró [PR #27 — Add MIT license](https://github.com/UserNobody14/tree-sitter-dart/pull/27), cuyo cambio añadió un archivo LICENSE con texto MIT; el mantenedor confirmó en el hilo que lo añadiría. Sin embargo, el `package.json` actual del repositorio upstream continúa declarando `"license": "ISC"`. La vista de paquete publicada también conserva ISC, mientras el repositorio GitHub identifica MIT. En el paquete vendorizado, `"license": "SEE LICENSE IN LICENSE"` referencia correctamente el archivo local conforme a la sintaxis documentada por npm para licencias personalizadas, pero no resuelve por sí sola la discrepancia de los metadatos upstream.
 
-**Impacto:** El artefacto no tiene una receta de build completamente reproducible y su licencia declarada no queda determinada de forma inequívoca a partir de los materiales versionados.
+**Impacto:** La reconstrucción del WASM es reproducible respecto a la versión de CLI fijada. Permanece una ambigüedad verificable entre los metadatos ISC del paquete upstream y el texto MIT incorporado en su repositorio; no debe atribuirse una licencia inequívoca al paquete upstream ni cerrar la revisión legal basándose solo en el archivo LICENSE.
 
 **Clasificación:** P2.
 
-**Acción propuesta:** Fijar una versión exacta de `tree-sitter-cli`, registrar la toolchain y resolver la licencia upstream aplicable contrastando la fuente original antes de distribuir.
+**Acción propuesta:** Obtener del mantenedor una corrección de los metadatos upstream o una confirmación inequívoca de la licencia aplicable al paquete publicado, y registrar la versión/tarball al que corresponde. No cambiar la declaración de licencia del paquete vendorizado a `MIT` hasta resolver esa discrepancia. La fijación de `tree-sitter-cli@0.26.9` y la receta actual ya satisfacen el criterio de reproducibilidad.
 
 **Relación con hallazgos anteriores:** Detalle de reproducibilidad y licenciamiento del paquete Dart dentro del alcance de #5.
 
