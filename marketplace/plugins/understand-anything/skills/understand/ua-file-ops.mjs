@@ -41,11 +41,11 @@ export function createUaFileOps(projectRoot) {
     const safeTarget = resolvePath(path);
     const tempName = `${basename(safeTarget)}.tmp-${randomUUID()}`;
     const safeTemp = resolvePath(join(dirname(safeTarget), tempName));
-    writeFileSync(safeTemp, `${JSON.stringify(value, null, 2)}\n`, {
-      encoding: 'utf-8',
-      flag: 'wx',
-    });
     try {
+      writeFileSync(safeTemp, `${JSON.stringify(value, null, 2)}\n`, {
+        encoding: 'utf-8',
+        flag: 'wx',
+      });
       const verifiedTarget = resolvePath(path);
       renameSync(safeTemp, verifiedTarget);
       return JSON.parse(readFileSync(verifiedTarget, 'utf-8'));
