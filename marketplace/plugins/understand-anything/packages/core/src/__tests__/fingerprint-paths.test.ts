@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildFingerprintStore } from "../fingerprint.js";
 
-let projectRoot;
-let externalRoot;
+let projectRoot: string | undefined;
+let externalRoot: string | undefined;
 
 afterEach(() => {
   if (projectRoot) rmSync(projectRoot, { recursive: true, force: true });
