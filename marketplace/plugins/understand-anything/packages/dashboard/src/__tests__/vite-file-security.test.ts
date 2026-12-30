@@ -112,6 +112,7 @@ describe("dashboard file path security", () => {
     const external = path.join(path.dirname(root), `${path.basename(root)}-secret.ts`);
     fs.writeFileSync(external, "PRIVATE OUTSIDE CONTENT");
     try {
+      fs.rmSync(path.join(root, "src", "a.ts"), { force: true });
       try {
         fs.symlinkSync(external, path.join(root, "src", "a.ts"), "file");
       } catch {
