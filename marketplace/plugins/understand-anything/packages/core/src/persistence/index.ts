@@ -226,7 +226,7 @@ export function loadGraph(
 }
 
 export function saveMeta(projectRoot: string, meta: AnalysisMeta): void {
-  const dir = ensureDir(projectRoot);
+  ensureDir(projectRoot);
   writeFileSync(resolveUaPath(projectRoot, META_FILE), JSON.stringify(meta, null, 2), "utf-8");
 }
 
@@ -237,7 +237,7 @@ export function loadMeta(projectRoot: string): AnalysisMeta | null {
 }
 
 export function saveFingerprints(projectRoot: string, store: FingerprintStore): void {
-  const dir = ensureDir(projectRoot);
+  ensureDir(projectRoot);
   writeFileSync(resolveUaPath(projectRoot, FINGERPRINT_FILE), JSON.stringify(store, null, 2), "utf-8");
 }
 
@@ -254,7 +254,7 @@ export function loadFingerprints(projectRoot: string): FingerprintStore | null {
 const DEFAULT_CONFIG: ProjectConfig = { autoUpdate: false, outputLanguage: "en" };
 
 export function saveConfig(projectRoot: string, config: ProjectConfig): void {
-  const dir = ensureDir(projectRoot);
+  ensureDir(projectRoot);
   writeFileSync(resolveUaPath(projectRoot, CONFIG_FILE), JSON.stringify(config, null, 2), "utf-8");
 }
 
