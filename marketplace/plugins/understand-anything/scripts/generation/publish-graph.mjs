@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve, basename, dirname, join, relative } from "node:path";
 import { writeFileSync } from "node:fs";
+import { assertNoSymlinkComponents } from "../../hooks/ua-data-path.mjs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
@@ -63,7 +64,8 @@ const graphPath = resolve(projectRoot, process.env.UA_GRAPH_PATH ?? ".ua/knowled
 const safeGraphPath = resolveUaPath(projectRoot, relative(uaDir, graphPath));
 const graph = JSON.parse(await readFile(safeGraphPath, "utf8"));
 const uaDirectory = dirname(safeGraphPath);
-const overlayPath = resolveUaPath(projectRoot, relative(uaDir, join(uaDirectory, "diff-overlay.json")));
+const overlayRelativePath = relative(uaDir, join(uaDirectory, "diff-overlay.json"));
+const overlayPath = resolveUaPath(projectRoot, overlayRelativePath);
 const previousGeneration = loadLatestGeneration(projectRoot);
 const completedAt = new Date().toISOString();
 const trigger = process.env.GITHUB_EVENT_NAME ?? "manual";
@@ -75,8 +77,8 @@ const commitSha = process.env.UA_SOURCE_SHA ?? process.env.GITHUB_SHA
   ?? git(["rev-parse", "HEAD"], projectRoot) ?? graph.project.gitCommitHash;
 const requestedRef = process.env.UA_SOURCE_REF ?? process.env.GITHUB_REF_NAME
   ?? git(["branch", "--show-current"], projectRoot) ?? "HEAD";
-const packagePath = new URL("../../packages/core/package.json", import.meta.url);
-const safePackagePath = assertSafeProjectPath(projectRoot, packagePath);
+const packagePath = fileURLToPath(new URL("../../packages/core/package.json", import.meta.url));
+const safePackagePath = assertNoSymlinkComponents(packagePath);
 const packageJson = JSON.parse(await readFile(safePackagePath, "utf8"));
 const manifest = publishGeneration(projectRoot, graph, {
   repository: repositoryIdentity(projectRoot),
@@ -127,7 +129,7 @@ const diffOverlay = {
 };
 const serializedOverlay = JSON.stringify(diffOverlay, null, 2) + "\n";
 const generationOverlayPath = resolveUaPath(projectRoot, "generations", manifest.generationId, "diff-overlay.json");
-const verifiedOverlayPath = resolveUaPath(projectRoot, "diff-overlay.json");
+const verifiedOverlayPath = resolveUaPath(projectRoot, overlayRelativePath);
 const verifiedGenerationOverlayPath = resolveUaPath(projectRoot, "generations", manifest.generationId, "diff-overlay.json");
 writeFileSync(verifiedOverlayPath, serializedOverlay, "utf8");
 writeFileSync(verifiedGenerationOverlayPath, serializedOverlay, "utf8");

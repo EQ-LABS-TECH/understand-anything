@@ -53,7 +53,6 @@ function main() {
   const args = parseArgs(process.argv.slice(2));
   const safeOutputPath = assertNoSymlinkComponents(args.output);
   const projectRoot = resolve(args["project-root"]);
-  const outputPath = resolve(args.output);
   const commit = git(["rev-parse", "HEAD"], projectRoot);
   if (commit !== args.commit) throw new Error(`Requested commit ${args.commit} does not match checked-out commit ${commit}`);
 
