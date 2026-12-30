@@ -5,6 +5,8 @@ import {
 import {
   existsSync,
   mkdirSync,
+  closeSync,
+  openSync,
   readFileSync,
   readdirSync,
   renameSync,
@@ -91,14 +93,22 @@ function atomicJson(projectRoot: string, pathParts: string[], value: unknown): v
     `${pathParts[pathParts.length - 1]}.${process.pid}.${randomUUID()}.tmp`,
   ];
   const temporaryPath = resolveUaPath(projectRoot, ...temporaryParts);
+  const temporaryFd = openSync(temporaryPath, "wx");
+  let temporaryFdOpen = true;
   try {
-    writeFileSync(temporaryPath, JSON.stringify(value, null, 2) + "\n", {
-      encoding: "utf-8",
-      flag: "wx",
-    });
+    writeFileSync(temporaryFd, JSON.stringify(value, null, 2) + "\n", "utf-8");
+    closeSync(temporaryFd);
+    temporaryFdOpen = false;
     const verifiedTargetPath = resolveUaPath(projectRoot, ...pathParts);
     renameSync(temporaryPath, verifiedTargetPath);
   } catch (error) {
+    if (temporaryFdOpen) {
+      try {
+        closeSync(temporaryFd);
+      } catch {
+        // Preserve the original write/rename error.
+      }
+    }
     try {
       rmSync(resolveUaPath(projectRoot, ...temporaryParts), { force: true });
     } catch {

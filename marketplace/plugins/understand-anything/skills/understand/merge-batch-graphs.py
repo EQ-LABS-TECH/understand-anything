@@ -1444,15 +1444,22 @@ def main() -> None:
             candidate_path = resolve_ua_path(project_root, "intermediate", "incremental-edge-candidates.json")
             candidate_temp_name = f"{candidate_path.name}.tmp-{uuid4().hex}"
             candidate_temp = resolve_ua_path(project_root, "intermediate", candidate_temp_name)
-            with candidate_temp.open("x", encoding="utf-8") as temp_file:
-                json.dump({
-                    "baseCommit": plan["baseCommit"],
-                    "headCommit": plan["headCommit"],
-                    "edges": dangling_candidates,
-                }, temp_file, indent=2, ensure_ascii=False)
-            candidate_temp = resolve_ua_path(project_root, "intermediate", candidate_temp_name)
-            candidate_path = resolve_ua_path(project_root, "intermediate", "incremental-edge-candidates.json")
-            candidate_temp.replace(candidate_path)
+            temporary_created = False
+            try:
+                with candidate_temp.open("x", encoding="utf-8") as temp_file:
+                    temporary_created = True
+                    json.dump({
+                        "baseCommit": plan["baseCommit"],
+                        "headCommit": plan["headCommit"],
+                        "edges": dangling_candidates,
+                    }, temp_file, indent=2, ensure_ascii=False)
+                candidate_temp = resolve_ua_path(project_root, "intermediate", candidate_temp_name)
+                candidate_path = resolve_ua_path(project_root, "intermediate", "incremental-edge-candidates.json")
+                candidate_temp.replace(candidate_path)
+            except Exception:
+                if temporary_created:
+                    resolve_ua_path(project_root, "intermediate", candidate_temp_name).unlink(missing_ok=True)
+                raise
             validator = Path(__file__).resolve().with_name("validate-incremental-symbols.mjs")
             result = subprocess.run(["node", str(validator), str(project_root)], check=False)
             if result.returncode != 0:

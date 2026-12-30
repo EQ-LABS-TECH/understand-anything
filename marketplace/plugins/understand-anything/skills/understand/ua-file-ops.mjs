@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import {
+  closeSync,
   existsSync,
   mkdirSync,
+  openSync,
   readFileSync,
   readdirSync,
   realpathSync,
@@ -41,16 +43,28 @@ export function createUaFileOps(projectRoot) {
     const safeTarget = resolvePath(path);
     const tempName = `${basename(safeTarget)}.tmp-${randomUUID()}`;
     const safeTemp = resolvePath(join(dirname(safeTarget), tempName));
+    const temporaryFd = openSync(safeTemp, 'wx');
+    let temporaryFdOpen = true;
     try {
-      writeFileSync(safeTemp, `${JSON.stringify(value, null, 2)}\n`, {
-        encoding: 'utf-8',
-        flag: 'wx',
-      });
+      writeFileSync(temporaryFd, `${JSON.stringify(value, null, 2)}\n`, 'utf-8');
+      closeSync(temporaryFd);
+      temporaryFdOpen = false;
       const verifiedTarget = resolvePath(path);
       renameSync(safeTemp, verifiedTarget);
       return JSON.parse(readFileSync(verifiedTarget, 'utf-8'));
     } catch (error) {
-      rmSync(safeTemp, { force: true });
+      if (temporaryFdOpen) {
+        try {
+          closeSync(temporaryFd);
+        } catch {
+          // Preserve the original write/rename error.
+        }
+      }
+      try {
+        rmSync(resolvePath(safeTemp), { force: true });
+      } catch {
+        // Preserve the original write/rename error.
+      }
       throw error;
     }
   }

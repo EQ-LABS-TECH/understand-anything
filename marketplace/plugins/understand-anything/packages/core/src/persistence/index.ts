@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, unlinkSync, lstatSync, realpathSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, unlinkSync, lstatSync, realpathSync, openSync, closeSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { join, isAbsolute, relative, basename, resolve, sep, win32 } from "node:path";
 import type { KnowledgeGraph, AnalysisMeta, ProjectConfig } from "../types.js";
@@ -178,14 +178,24 @@ export function saveGraph(projectRoot: string, graph: KnowledgeGraph): void {
   const temporaryName = `.${GRAPH_FILE}.${process.pid}.${randomUUID()}.tmp`;
   const temporaryPath = resolveUaPath(projectRoot, temporaryName);
 
+  const temporaryFd = openSync(temporaryPath, "wx");
+  let temporaryFdOpen = true;
   try {
-    writeFileSync(temporaryPath, JSON.stringify(sanitised, null, 2), { encoding: "utf-8", flag: "wx" });
+    writeFileSync(temporaryFd, JSON.stringify(sanitised, null, 2), "utf-8");
+    closeSync(temporaryFd);
+    temporaryFdOpen = false;
     const verifiedTargetPath = resolveUaPath(projectRoot, GRAPH_FILE);
     renameSync(temporaryPath, verifiedTargetPath);
   } catch (error) {
+    if (temporaryFdOpen) {
+      try {
+        closeSync(temporaryFd);
+      } catch {
+        // Preserve the original write/rename error.
+      }
+    }
     try {
-      const safeTemporaryPath = resolveUaPath(projectRoot, temporaryName);
-      if (existsSync(safeTemporaryPath)) unlinkSync(safeTemporaryPath);
+      unlinkSync(resolveUaPath(projectRoot, temporaryName));
     } catch {
       // Preserve the original write/rename error.
     }
@@ -288,16 +298,29 @@ export function saveDomainGraph(projectRoot: string, graph: KnowledgeGraph): voi
     );
   }
 
-  const dir = ensureDir(projectRoot);
-  const targetPath = resolveUaPath(projectRoot, DOMAIN_GRAPH_FILE);
-  const temporaryPath = join(dir, `.${DOMAIN_GRAPH_FILE}.${process.pid}.${randomUUID()}.tmp`);
+  ensureDir(projectRoot);
+  resolveUaPath(projectRoot, DOMAIN_GRAPH_FILE);
+  const temporaryName = `.${DOMAIN_GRAPH_FILE}.${process.pid}.${randomUUID()}.tmp`;
+  const temporaryPath = resolveUaPath(projectRoot, temporaryName);
+  const temporaryFd = openSync(temporaryPath, "wx");
+  let temporaryFdOpen = true;
 
   try {
-    writeFileSync(temporaryPath, JSON.stringify(sanitised, null, 2), "utf-8");
-    renameSync(temporaryPath, targetPath);
+    writeFileSync(temporaryFd, JSON.stringify(sanitised, null, 2), "utf-8");
+    closeSync(temporaryFd);
+    temporaryFdOpen = false;
+    const verifiedTargetPath = resolveUaPath(projectRoot, DOMAIN_GRAPH_FILE);
+    renameSync(temporaryPath, verifiedTargetPath);
   } catch (error) {
+    if (temporaryFdOpen) {
+      try {
+        closeSync(temporaryFd);
+      } catch {
+        // Preserve the original write/rename error.
+      }
+    }
     try {
-      if (existsSync(temporaryPath)) unlinkSync(temporaryPath);
+      unlinkSync(resolveUaPath(projectRoot, temporaryName));
     } catch {
       // Preserve the original write/rename error.
     }
