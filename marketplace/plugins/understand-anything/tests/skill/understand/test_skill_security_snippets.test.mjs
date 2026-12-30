@@ -38,8 +38,10 @@ describe('skill command hardening', () => {
     assertNotMatches(content, /\bcd <(?:dashboard-dir|plugin-root)>/, 'Cambio de directorio');
     assertNotMatches(content, /GRAPH_DIR=<project-dir>/, 'Variable GRAPH_DIR');
     assertMatches(content, /PROJECT_DIR=\$\(pwd -P\)/, 'Resolución de PROJECT_DIR');
-    assertMatches(content, /UA_DIR="\$PROJECT_DIR\/\.understand-anything"/, 'Resolución de UA_DIR');
-    assertMatches(content, /\[ ! -f "\$UA_DIR\/knowledge-graph\.json" \]/, 'Guard de grafo');
+    assertMatches(content, /UA_PATH_HELPER="[^"]*ua-data-path\.mjs"/, 'Helper de rutas UA');
+    assertMatches(content, /UA_DIR="\$\(node "\$UA_PATH_HELPER" resolve "\$PROJECT_DIR"\)"/, 'Resolución de UA_DIR');
+    assertMatches(content, /UA_GRAPH="\$\(node "\$UA_PATH_HELPER" resolve "\$PROJECT_DIR" knowledge-graph\.json\)"/, 'Resolución de grafo');
+    assertMatches(content, /\[ ! -f "\$UA_GRAPH" \]/, 'Guard de grafo');
     assertMatches(content, /DASHBOARD_DIR="\$PLUGIN_ROOT\/packages\/dashboard"/, 'Resolución de DASHBOARD_DIR');
     assertMatches(content, /: "\$\{PLUGIN_ROOT:\?Ejecuta primero el paso 3 para definir PLUGIN_ROOT\}"/, 'Guard de PLUGIN_ROOT');
     assertMatches(content, /: "\$\{PROJECT_DIR:\?Ejecuta primero el paso 1 para definir PROJECT_DIR\}"/, 'Guard de PROJECT_DIR');
