@@ -11929,7 +11929,7 @@ Se amplió la revisión de los dos paquetes WASM pendientes y de su integración
 
 | Superficie | Resultado de inspección | Estado / trazabilidad |
 | --- | --- | --- |
-| Paquete WASM Dart | Manifiesto y BUILD actualizados; LICENSE MIT cotejado | Licencia y receta implementadas en #465; validación del tarball pendiente; ABI #466 y validación semántica #467 conservan su trazabilidad. |
+| Paquete WASM Dart | Manifiesto, BUILD y LICENSE MIT cotejados; tarball validado | Licencia y receta implementadas y empaquetado validado en #465; ABI #466 y validación semántica #467 conservan su trazabilidad. |
 | Paquete WASM Swift | Manifiesto, README, BUILD, licencia, pin y binario cotejados | ABI #469; procedencia/reconstrucción #468; validación semántica pendiente #470. |
 | Core: dependencias y cargador | Versiones, resolución de rutas, carga y degradación cotejadas | Descripción ABI frente a runtime: #466 y #469; comportamiento no ejecutado. |
 | Configuración y extractores | Registro de Dart/Swift en configs y extractores cotejado | Integración declarativa presente; no acredita parseo funcional. |
