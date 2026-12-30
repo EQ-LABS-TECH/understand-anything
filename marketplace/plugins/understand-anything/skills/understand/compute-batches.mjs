@@ -49,7 +49,7 @@ try {
 } catch {
   core = await import(pathToFileURL(resolve(PLUGIN_ROOT, 'packages/core/dist/index.js')).href);
 }
-const { TreeSitterPlugin, PluginRegistry, builtinLanguageConfigs, registerAllParsers, resolveUaDir } = core;
+const { TreeSitterPlugin, PluginRegistry, builtinLanguageConfigs, registerAllParsers, resolveUaPath } = core;
 
 import Graph from 'graphology';
 import louvain from 'graphology-communities-louvain';
@@ -602,8 +602,7 @@ async function main() {
   const scanResultPath = scanResultValue ? resolve(scanResultValue) : null;
   const outputPath = outputValue ? resolve(outputValue) : null;
 
-  const uaDir = resolveUaDir(projectRoot);
-  const scanPath = scanResultPath ?? join(uaDir, 'intermediate', 'scan-result.json');
+  const scanPath = scanResultPath ?? resolveUaPath(projectRoot, 'intermediate', 'scan-result.json');
   if (!existsSync(scanPath)) {
     process.stderr.write(`Error: scan-result.json not found at ${scanPath}\n`);
     process.exit(1);
@@ -787,7 +786,7 @@ async function main() {
     batches: finalBatches,
   };
 
-  const outPath = outputPath ?? join(uaDir, 'intermediate', 'batches.json');
+  const outPath = outputPath ?? resolveUaPath(projectRoot, 'intermediate', 'batches.json');
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, JSON.stringify(output, null, 2), 'utf-8');
   const batchSizes = finalBatches.map(b => b.files.length);
