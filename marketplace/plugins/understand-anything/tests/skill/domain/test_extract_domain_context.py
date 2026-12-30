@@ -193,7 +193,7 @@ class TestPortablePathSerialization(unittest.TestCase):
         root = Path(tempfile.mkdtemp(prefix="ua-domain-double-star-positions-")).resolve()
         try:
             (root / ".gitignore").write_text(
-                "a/**b/c\nprefix**x/target.ts\nnested/**/target.ts\n",
+                "a/**b/c\nprefix**x/target.ts\nprefix**/recursive.ts\nnested/**/target.ts\n",
                 encoding="utf-8",
             )
             for relative in (
@@ -201,6 +201,9 @@ class TestPortablePathSerialization(unittest.TestCase):
                 "a/x/b/c",
                 "prefixxx/target.ts",
                 "prefix/x/target.ts",
+                "prefix/recursive.ts",
+                "prefix/x/recursive.ts",
+                "prefixx/recursive.ts",
                 "nested/target.ts",
                 "nested/x/y/target.ts",
                 "nested/x/y/visible.ts",
@@ -215,6 +218,9 @@ class TestPortablePathSerialization(unittest.TestCase):
             self.assertIn("a/x/b/c", paths)
             self.assertNotIn("prefixx/target.ts", paths)
             self.assertIn("prefix/x/target.ts", paths)
+            self.assertNotIn("prefix/recursive.ts", paths)
+            self.assertNotIn("prefix/x/recursive.ts", paths)
+            self.assertNotIn("prefixx/recursive.ts", paths)
             self.assertNotIn("nested/target.ts", paths)
             self.assertNotIn("nested/x/y/target.ts", paths)
             self.assertIn("nested/x/y/visible.ts", paths)
