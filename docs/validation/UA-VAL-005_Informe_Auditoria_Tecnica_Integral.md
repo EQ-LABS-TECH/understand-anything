@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.993.0
+version: 1.994.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -11410,7 +11410,7 @@ Se revisaron change-classifier, búsqueda por embeddings, filtro/generador de ex
 
 - `topDirectories()` normaliza separadores Windows solo cuando el proceso corre en Windows. La diferencia con rutas Windows suministradas a un proceso POSIX no se eleva a hallazgo: esta pasada no acreditó que el contrato de `ChangeAnalysis` admita rutas con separadores no nativos.
 - `SemanticSearchEngine` no valida dimensiones ni componentes finitos de los vectores. La discrepancia dimensional ya está en #84; la ausencia de validación de `NaN`/`Infinity` se incorpora a ese mismo hallazgo por pertenecer al contrato de validación de entradas. El `score` de salida es `1 - similarity`, coherente con `SearchResult` (0 = mejor coincidencia; 1 = peor), por lo que no constituye un defecto.
-- `createIgnoreFilter()` valida ahora el `.understandignore` del directorio UA mediante `resolveUaPath()` y rechaza enlaces en el `.understandignore` de la raíz mediante `lstatSync()`. `scripts/ua-data-path.mjs` centraliza la resolución, creación y eliminación segura; `ua-file-ops.mjs` aplica lectura y escritura atómica segura en el flujo incremental, normalización, poda y exclusiones. Los agentes/Skills y los scripts de escaneo, lotes, extractores, fingerprinting, generación y publicación validan los artefactos UA; Core y los extractores rechazan symlinks en archivos fuente. Se añadieron pruebas para estos límites, todavía pendientes de ejecución. Se mantiene dentro del alcance de #176, sin crear un hallazgo independiente.
+- `createIgnoreFilter()` valida ahora el `.understandignore` del directorio UA mediante `resolveUaPath()` y rechaza enlaces en el `.understandignore` de la raíz mediante `lstatSync()`. `scripts/ua-data-path.mjs` centraliza la resolución, creación y eliminación segura; `ua-file-ops.mjs` aplica lectura y escritura atómica segura en el flujo incremental, normalización, poda y exclusiones. Los agentes/Skills y los scripts de escaneo, lotes, extractores, fingerprinting, generación y publicación validan los artefactos UA; Core y los extractores rechazan symlinks en archivos fuente. `merge-batch-graphs.py` usa temporales UUID con creación exclusiva. Se añadieron pruebas para estos límites, todavía pendientes de ejecución. Se mantiene dentro del alcance de #176, sin crear un hallazgo independiente.
 - `ignore-generator` inspecciona directorios directos y genera sugerencias comentadas, no exclusiones activas; su alcance no se interpreta como defecto. La normalización de patrones `.gitignore` permanece en #421.
 - `parsePluginConfig()` mantiene las observaciones ya registradas en #159; esta pasada no demuestra un efecto independiente de la validación superficial de campos internos.
 - `staleness.ts` usa `execFile` sin shell, limita timeout/buffer y distingue cambios staged, unstaged y untracked. No se detectó una discrepancia nueva.
