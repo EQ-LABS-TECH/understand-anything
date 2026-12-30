@@ -3211,7 +3211,8 @@ No se identificó una prueba del extractor de dominio que compare el resultado c
 
 1. Reutilizar el motor `ignore` de Core o implementar el orden/negación de reglas con semántica Git completa.
 2. Añadir pruebas con patrones positivos/negados, coincidencia exacta de componentes (`build` frente a `building`), patrones anclados y re-inclusión de archivos cuando sus directorios padre no están excluidos; comprobar también que no se re-incluyen descendientes de un directorio excluido.
-3. Comparar el conjunto extraído con `git check-ignore`/`git ls-files` para los casos soportados.
+3. Verificar que `**` solo cruce separadores en las posiciones especiales de Git: al inicio o después de un separador cuando va seguido de `/`, y después de un separador cuando queda al final; fuera de ellas debe comportarse como `*` (por ejemplo, `a/**b/c.ts` coincide con `a/xb/c.ts`, no con `a/x/b/c.ts`).
+4. Comparar el conjunto extraído con `git check-ignore`/`git ls-files` para los casos soportados.
 
 **Referencias de implementación:** `skills/understand-domain/extract-domain-context.py`, `parse_gitignore()` y `is_ignored()`; `packages/core/src/ignore-filter.ts`, motor de reglas de exclusión usado por el escáner Core.
 
