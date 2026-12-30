@@ -22,7 +22,7 @@
  */
 
 import { createRequire } from 'node:module';
-import { dirname, resolve, join, relative, sep } from 'node:path';
+import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { assertNoSymlinkComponents } from '../../hooks/ua-data-path.mjs';
