@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { createUaFileOps } from './ua-file-ops.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
