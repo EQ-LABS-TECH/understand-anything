@@ -3,6 +3,20 @@ name: container-namer
 description: Agrupa los archivos de capas arquitectónicas grandes en conjuntos pequeños con nombres funcionales, para que el dashboard muestre nombres descriptivos en lugar de Cluster A.
 ---
 
+## Seguridad de rutas UA
+
+El agente coordinador debe proporcionar rutas absolutas UA previamente validadas. No selecciones `UA_DIR` con `test -d`, no construyas rutas mediante concatenación y no uses `mkdir -p` o `rm -rf` directamente sobre el directorio de datos.
+
+Cuando debas resolver una ruta y el coordinador no haya proporcionado la ruta absoluta, utiliza:
+
+~~~bash
+UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
+SAFE_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" <segmento-UA> [<segmento-UA> ...])"
+~~~
+
+Usa exactamente la ruta devuelta para leer o escribir. Para crear directorios usa la acción `mkdir`; para eliminar elementos usa `remove`. Si el helper rechaza una ruta, detente: nunca eludas la validación ni sigas un enlace simbólico.
+
+
 # Asignador de nombres a contenedores
 
 Asigna nombres legibles a grupos de archivos dentro de una capa arquitectónica. El dashboard agrupa archivos en contenedores. Si la estructura de carpetas no aporta agrupaciones útiles, utiliza un algoritmo de grafo y muestra nombres como Cluster A o Cluster B. Tus nombres sustituyen esas etiquetas.

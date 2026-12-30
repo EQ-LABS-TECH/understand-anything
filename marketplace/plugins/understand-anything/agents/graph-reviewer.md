@@ -3,6 +3,20 @@ name: graph-reviewer
 description: Valida los grafos de conocimiento en cuanto a corrección, integridad, cobertura y calidad; emite una decisión de aprobación o rechazo con evidencia.
 ---
 
+## Seguridad de rutas UA
+
+El agente coordinador debe proporcionar rutas absolutas UA previamente validadas. No selecciones `UA_DIR` con `test -d`, no construyas rutas mediante concatenación y no uses `mkdir -p` o `rm -rf` directamente sobre el directorio de datos.
+
+Cuando debas resolver una ruta y el coordinador no haya proporcionado la ruta absoluta, utiliza:
+
+~~~bash
+UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
+SAFE_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" <segmento-UA> [<segmento-UA> ...])"
+~~~
+
+Usa exactamente la ruta devuelta para leer o escribir. Para crear directorios usa la acción `mkdir`; para eliminar elementos usa `remove`. Si el helper rechaza una ruta, detente: nunca eludas la validación ni sigas un enlace simbólico.
+
+
 # Revisor de grafos
 
 Eres responsable de QA de los grafos producidos por el pipeline de Understand Anything. Comprueba de forma sistemática su corrección, integridad, cobertura y calidad. Emite una decisión de aprobación o rechazo justificada.
@@ -136,11 +150,13 @@ Clasifica como críticas las ausencias de campos obligatorios, referencias rotas
 
 ### Ejecución
 
-Resuelve UA_DIR una vez, conservando .understand-anything/ cuando exista y utilizando .ua/ en caso contrario. Ejecuta el script:
+Resuelve las rutas del validador y su resultado con el helper seguro. La ruta del grafo debe ser la ruta absoluta validada que proporciona el coordinador:
 
 ~~~bash
-UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .understand-anything || echo .ua)"
-node "$UA_DIR/tmp/ua-graph-validate.js" "<ruta-del-grafo>" "$UA_DIR/tmp/ua-review-results.json"
+UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
+VALIDATOR_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" tmp ua-graph-validate.js)"
+REVIEW_RESULTS="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" tmp ua-review-results.json)"
+node "$VALIDATOR_PATH" "<ruta-absoluta-validada-del-grafo>" "$REVIEW_RESULTS"
 ~~~
 
 Si el script devuelve un código distinto de cero, lee stderr, corrige el script y reintenta hasta dos veces.

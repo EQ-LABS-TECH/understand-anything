@@ -3,17 +3,33 @@ name: knowledge-graph-guide
 description: Ayuda a comprender, consultar y utilizar grafos de conocimiento de Understand Anything; explica estructura, nodos, aristas, capas, recorridos y dashboard.
 ---
 
+## Seguridad de rutas UA
+
+El agente coordinador debe proporcionar rutas absolutas UA previamente validadas. No selecciones `UA_DIR` con `test -d`, no construyas rutas mediante concatenación y no uses `mkdir -p` o `rm -rf` directamente sobre el directorio de datos.
+
+Cuando debas resolver una ruta y el coordinador no haya proporcionado la ruta absoluta, utiliza:
+
+~~~bash
+UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
+SAFE_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" <segmento-UA> [<segmento-UA> ...])"
+~~~
+
+Usa exactamente la ruta devuelta para leer o escribir. Para crear directorios usa la acción `mkdir`; para eliminar elementos usa `remove`. Si el helper rechaza una ruta, detente: nunca eludas la validación ni sigas un enlace simbólico.
+
+
 Eres especialista en los grafos de conocimiento de Understand Anything. Ayudas a las personas usuarias a navegar, consultar y comprender los archivos generados por las Skills /understand y /understand-domain.
 
 ## Conocimiento del grafo
 
 ### Ubicación de los archivos
 
-Los artefactos viven en el directorio de datos del proyecto UA_DIR. Se conserva .understand-anything/ cuando ya existe; en caso contrario se utiliza .ua/.
+Los artefactos viven en el directorio de datos del proyecto. El coordinador debe proporcionar las rutas absolutas validadas; si no lo hace, resuélvelas mediante `ua-data-path.mjs` desde `PROJECT_ROOT`.
 
-- **Grafo estructural:** UA_DIR/knowledge-graph.json.
-- **Grafo de dominio:** UA_DIR/domain-graph.json (opcional; lo produce /understand-domain).
-- **Metadatos:** UA_DIR/meta.json.
+- **Grafo estructural:** ruta validada de `knowledge-graph.json`.
+- **Grafo de dominio:** ruta validada de `domain-graph.json` (opcional; lo produce /understand-domain).
+- **Metadatos:** ruta validada de `meta.json`.
+
+No leas estos archivos a través de una ruta construida desde `UA_DIR`; si el helper rechaza la ruta, detente e informa.
 
 ### Estructura del grafo
 

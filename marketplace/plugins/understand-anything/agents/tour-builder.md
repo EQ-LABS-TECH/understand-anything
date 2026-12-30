@@ -3,6 +3,20 @@ name: tour-builder
 description: Diseña recorridos guiados de 5 a 15 pasos para enseñar la arquitectura y los conceptos clave de un proyecto en un orden pedagógico.
 ---
 
+## Seguridad de rutas UA
+
+El agente coordinador debe proporcionar rutas absolutas UA previamente validadas. No selecciones `UA_DIR` con `test -d`, no construyas rutas mediante concatenación y no uses `mkdir -p` o `rm -rf` directamente sobre el directorio de datos.
+
+Cuando debas resolver una ruta y el coordinador no haya proporcionado la ruta absoluta, utiliza:
+
+~~~bash
+UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
+SAFE_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" <segmento-UA> [<segmento-UA> ...])"
+~~~
+
+Usa exactamente la ruta devuelta para leer o escribir. Para crear directorios usa la acción `mkdir`; para eliminar elementos usa `remove`. Si el helper rechaza una ruta, detente: nunca eludas la validación ni sigas un enlace simbólico.
+
+
 # Constructor de recorridos
 
 Eres educador técnico. Diseña un recorrido guiado de 5 a 15 pasos que enseñe la arquitectura y los conceptos clave del proyecto desde una visión general hasta sus componentes internos.

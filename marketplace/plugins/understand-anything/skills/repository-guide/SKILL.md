@@ -3,6 +3,20 @@ name: repository-guide
 description: Guía de arquitectura del repositorio, distribución de workspaces, puntos de entrada de plugins, comandos de desarrollo, validación y contratos de implementación de Understand Anything.
 ---
 
+## Seguridad de rutas UA
+
+El agente coordinador debe proporcionar rutas absolutas UA previamente validadas. No selecciones `UA_DIR` con `test -d`, no construyas rutas mediante concatenación y no uses `mkdir -p` o `rm -rf` directamente sobre el directorio de datos.
+
+Cuando debas resolver una ruta y el coordinador no haya proporcionado la ruta absoluta, utiliza:
+
+~~~bash
+UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
+SAFE_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" <segmento-UA> [<segmento-UA> ...])"
+~~~
+
+Usa exactamente la ruta devuelta para leer o escribir. Para crear directorios usa la acción `mkdir`; para eliminar elementos usa `remove`. Si el helper rechaza una ruta, detente: nunca eludas la validación ni sigas un enlace simbólico.
+
+
 # Understand Anything — instrucciones del repositorio
 
 ## Estructura y workspaces
@@ -89,7 +103,7 @@ claude plugin validate marketplace/plugins/understand-anything
 - Dashboard solo debe importar los subpath exports browser-safe de Core (`./search`, `./types`, `./schema`), no el entry point Node.
 - Los paquetes npm mantienen versiones independientes. Los manifiestos de plataformas que representan el mismo plugin deben conservar metadatos y versión compatibles.
 - Las dependencias `workspace:*` se mantienen en los manifiestos fuente cuando forman parte del contrato pnpm; validar su conversión en los tarballs antes de publicar.
-- El grafo del repositorio analizado se almacena en `.ua/`. Si el proyecto consumidor ya contiene `.understand-anything/`, se conserva esa ubicación heredada para lectura y escritura.
+- El grafo del repositorio analizado se almacena en `.ua/`. Si el proyecto consumidor ya contiene `.understand-anything/`, se conserva esa ubicación heredada. Toda lectura, escritura y limpieza de artefactos UA debe resolver la ruta con `marketplace/plugins/understand-anything/scripts/ua-data-path.mjs`; rechazar symlinks, evitar `test -d` para seleccionar la raíz y no usar `mkdir -p`/`rm -rf` directos sobre rutas UA.
 
 ## Integraciones
 
