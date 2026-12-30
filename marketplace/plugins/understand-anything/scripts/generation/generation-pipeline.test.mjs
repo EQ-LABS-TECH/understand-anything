@@ -259,18 +259,25 @@ describe("graph generation pipeline", () => {
       );
       const outputPath = join(projectRoot, dataDirName, "knowledge-graph.json");
 
-      expect(() => execFileSync(process.execPath, [
-        generatorPath,
-        "--project-root", projectRoot,
-        "--output", outputPath,
-        "--commit", commitSha,
-        "--ref", "main",
-      ], {
-        cwd: pluginRoot,
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "pipe"],
-        env: { ...process.env, GITHUB_REPOSITORY: "" },
-      })).toThrow(/symbolic links are not allowed/);
+      let failure;
+      try {
+        execFileSync(process.execPath, [
+          generatorPath,
+          "--project-root", projectRoot,
+          "--output", outputPath,
+          "--commit", commitSha,
+          "--ref", "main",
+        ], {
+          cwd: pluginRoot,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+          env: { ...process.env, GITHUB_REPOSITORY: "" },
+        });
+      } catch (error) {
+        failure = error;
+      }
+      expect(failure).toBeDefined();
+      expect(String(failure.stderr)).toContain("symbolic links are not allowed");
       expect(existsSync(join(externalRoot, "knowledge-graph.json"))).toBe(false);
     },
   );
@@ -285,19 +292,26 @@ describe("graph generation pipeline", () => {
     rmSync(graphPath);
     symlinkSync(externalGraph, graphPath, "file");
 
-    expect(() => execFileSync(process.execPath, [publisherPath], {
-      cwd: pluginRoot,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      env: {
-        ...process.env,
-        GITHUB_REPOSITORY: "",
-        UA_PROJECT_ROOT: projectRoot,
-        UA_GRAPH_PATH: ".ua/knowledge-graph.json",
-        UA_SOURCE_REF: "main",
-        UA_SOURCE_SHA: commitSha,
-      },
-    })).toThrow(/symbolic links are not allowed/);
+    let failure;
+    try {
+      execFileSync(process.execPath, [publisherPath], {
+        cwd: pluginRoot,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        env: {
+          ...process.env,
+          GITHUB_REPOSITORY: "",
+          UA_PROJECT_ROOT: projectRoot,
+          UA_GRAPH_PATH: ".ua/knowledge-graph.json",
+          UA_SOURCE_REF: "main",
+          UA_SOURCE_SHA: commitSha,
+        },
+      });
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).toBeDefined();
+    expect(String(failure.stderr)).toContain("symbolic links are not allowed");
     expect(readFileSync(externalGraph, "utf8")).toBe("not-json");
   });
 
@@ -310,19 +324,26 @@ describe("graph generation pipeline", () => {
     const overlayPath = join(projectRoot, ".ua", "diff-overlay.json");
     symlinkSync(externalOverlay, overlayPath, "file");
 
-    expect(() => execFileSync(process.execPath, [publisherPath], {
-      cwd: pluginRoot,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      env: {
-        ...process.env,
-        GITHUB_REPOSITORY: "",
-        UA_PROJECT_ROOT: projectRoot,
-        UA_GRAPH_PATH: ".ua/knowledge-graph.json",
-        UA_SOURCE_REF: "main",
-        UA_SOURCE_SHA: commitSha,
-      },
-    })).toThrow(/symbolic links are not allowed/);
+    let failure;
+    try {
+      execFileSync(process.execPath, [publisherPath], {
+        cwd: pluginRoot,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        env: {
+          ...process.env,
+          GITHUB_REPOSITORY: "",
+          UA_PROJECT_ROOT: projectRoot,
+          UA_GRAPH_PATH: ".ua/knowledge-graph.json",
+          UA_SOURCE_REF: "main",
+          UA_SOURCE_SHA: commitSha,
+        },
+      });
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).toBeDefined();
+    expect(String(failure.stderr)).toContain("symbolic links are not allowed");
     expect(readFileSync(externalOverlay, "utf8")).toBe("preserve-external-content");
   });
 
