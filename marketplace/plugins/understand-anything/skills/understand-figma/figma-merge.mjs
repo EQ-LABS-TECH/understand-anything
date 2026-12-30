@@ -32,8 +32,6 @@ if (!result.success || !result.data) {
   process.exit(1);
 }
 
-const graphPath = resolveUaPath(projectRoot, "knowledge-graph.json");
-const metaPath = resolveUaPath(projectRoot, "meta.json");
 const verifiedGraphPath = resolveUaPath(projectRoot, "knowledge-graph.json");
 const verifiedMetaPath = resolveUaPath(projectRoot, "meta.json");
 writeFileSync(verifiedGraphPath, JSON.stringify(result.data, null, 2));

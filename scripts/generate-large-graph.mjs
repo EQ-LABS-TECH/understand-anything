@@ -283,7 +283,6 @@ const graph = {
 const projectRoot = process.cwd();
 const outDir = resolveUaDir(projectRoot);
 mkdirSync(outDir, { recursive: true });
-const outPath = resolveUaPath(projectRoot, "knowledge-graph.json");
 const verifiedOutPath = resolveUaPath(projectRoot, "knowledge-graph.json");
 writeFileSync(verifiedOutPath, JSON.stringify(graph, null, 2));
 

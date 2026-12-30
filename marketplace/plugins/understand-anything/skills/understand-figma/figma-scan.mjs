@@ -77,7 +77,7 @@ const manifest = {
 const interDir = resolveUaPath(projectRoot, "intermediate");
 mkdirSync(interDir, { recursive: true });
 const manifestPath = resolveUaPath(projectRoot, "intermediate", "scan-manifest.json");
-writeFileSync(resolveUaPath(projectRoot, "intermediate", "scan-manifest.json"), JSON.stringify(manifest, null, 2));
+writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 
 const count = (t) => nodes.filter((n) => n.type === t).length;
 console.error(
