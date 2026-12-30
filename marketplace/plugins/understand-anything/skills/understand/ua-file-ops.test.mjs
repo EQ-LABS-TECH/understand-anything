@@ -37,7 +37,7 @@ describe('UA file operations', () => {
     expect(readFileSync(join(externalRoot, 'outside.json'), 'utf-8')).toBe('{"external":true}');
   });
 
-  it('rejects a symlinked target file before overwriting its external target', () => {
+  it.skipIf(process.platform === 'win32')('rejects a symlinked target file before overwriting its external target', () => {
     projectRoot = mkdtempSync(join(tmpdir(), 'ua-file-ops-project-'));
     externalRoot = mkdtempSync(join(tmpdir(), 'ua-file-ops-external-'));
     mkdirSync(join(projectRoot, '.ua'));
