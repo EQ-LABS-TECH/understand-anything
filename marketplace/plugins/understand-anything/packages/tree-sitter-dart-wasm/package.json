@@ -10,7 +10,7 @@
     "LICENSE",
     "README.md"
   ],
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/EQ-LABS-TECH/understand-anything.git",
