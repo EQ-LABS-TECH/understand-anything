@@ -30,8 +30,8 @@ head -c 30 tree-sitter-dart.wasm | xxd | head -1
 
 - Fuente de la gramática: UserNobody14/tree-sitter-dart, versión 1.0.0; grammar.js permanece sin cambios y solo se regenera el artefacto WASM.
 - Compilación: `tree-sitter-cli@0.26.9` y wasi-sdk-29-arm64-macos.
-- Archivo de licencia: texto MIT, copyright UserNobody14 y otros (2020–2023).
-- **Revisión requerida antes de publicar:** el package.json del repositorio upstream declara ISC, mientras que su archivo LICENSE contiene texto de licencia MIT. Este paquete incluye el LICENSE upstream y utiliza SEE LICENSE IN LICENSE en su manifiesto para no contradecir los metadatos del paquete original. Confirma los metadatos de licencia antes de publicar.
+- Licencia del código fuente vendorizado: MIT, según el archivo LICENSE del repositorio upstream incorporado mediante PR #27; copyright UserNobody14 y otros (2020–2023).
+- El manifiesto de este paquete declara `MIT`, coherente con el texto de licencia que se distribuye junto al WASM. El metadato `ISC` que conserva el tarball npm histórico `tree-sitter-dart@1.0.0` corresponde a esa publicación y no se reutiliza como declaración de licencia de este paquete vendorizado, que se construye desde la fuente GitHub con licencia MIT.
 
 ## Cuándo retirar este paquete
 
