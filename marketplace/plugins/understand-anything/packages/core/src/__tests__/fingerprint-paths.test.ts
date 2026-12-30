@@ -16,15 +16,16 @@ afterEach(() => {
 
 describe("fingerprint source path safety", () => {
   it.skipIf(process.platform === "win32")("rejects a source file symlink before reading its external target", () => {
-    projectRoot = mkdtempSync(join(tmpdir(), "ua-fingerprint-project-"));
+    const projectRootPath = mkdtempSync(join(tmpdir(), "ua-fingerprint-project-"));
+    projectRoot = projectRootPath;
     externalRoot = mkdtempSync(join(tmpdir(), "ua-fingerprint-external-"));
-    mkdirSync(join(projectRoot, "src"));
+    mkdirSync(join(projectRootPath, "src"));
     const externalFile = join(externalRoot, "outside.ts");
     writeFileSync(externalFile, "export const outside = true;");
-    symlinkSync(externalFile, join(projectRoot, "src", "linked.ts"), "file");
+    symlinkSync(externalFile, join(projectRootPath, "src", "linked.ts"), "file");
 
     expect(() => buildFingerprintStore(
-      projectRoot,
+      projectRootPath,
       ["src/linked.ts"],
       {} as never,
       "commit-sha",
