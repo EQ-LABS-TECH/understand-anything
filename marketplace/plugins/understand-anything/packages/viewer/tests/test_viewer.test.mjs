@@ -522,18 +522,21 @@ syncBuiltinESMExports();
   }, 15_000);
 
   it("rejects a symlinked generations directory when reading history", async () => {
-    const externalHistory = join(dirname(root), `${basename(root)}-external-generations`);
+    const linkedRoot = setupProject(".ua");
+    const linkedViewer = await startViewer(linkedRoot);
+    const externalHistory = join(dirname(linkedRoot), `${basename(linkedRoot)}-external-generations`);
     mkdirSync(externalHistory, { recursive: true });
     try {
-      symlinkSync(externalHistory, join(root, ".ua", "generations"), process.platform === "win32" ? "junction" : "dir");
-      const response = await fetch(`${base()}/graph-history.json?token=${viewer.token}`);
+      symlinkSync(externalHistory, join(linkedRoot, ".ua", "generations"), process.platform === "win32" ? "junction" : "dir");
+      const response = await fetch(`http://127.0.0.1:${linkedViewer.port}/graph-history.json?token=${linkedViewer.token}`);
       expect(response.status).toBe(500);
       expect(await response.text()).not.toContain("external-generations");
     } finally {
-      rmSync(join(root, ".ua", "generations"), { recursive: true, force: true });
+      linkedViewer.proc.kill();
+      rmSync(linkedRoot, { recursive: true, force: true });
       rmSync(externalHistory, { recursive: true, force: true });
     }
-  });
+  }, 15_000);
 
   it("falls back to legacy .understand-anything/ projects", async () => {
     const legacyRoot = setupProject(".understand-anything");
