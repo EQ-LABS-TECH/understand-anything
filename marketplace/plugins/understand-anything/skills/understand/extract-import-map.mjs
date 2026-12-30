@@ -40,7 +40,7 @@
  */
 
 import { createRequire } from 'node:module';
-import { dirname, resolve, join, posix, isAbsolute } from 'node:path';
+import { dirname, resolve, join, posix, isAbsolute, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { assertNoSymlinkComponents } from '../../hooks/ua-data-path.mjs';
@@ -1979,7 +1979,7 @@ async function main() {
   const absoluteOutputPath = assertNoSymlinkComponents(outputPath);
   const inputRaw = readFileSync(absoluteInputPath, 'utf-8');
   const input = JSON.parse(inputRaw);
-  const { projectRoot, files, analysisPaths } = input;
+  const { projectRoot } = input;
 
   if (!projectRoot || !Array.isArray(files)) {
     throw new Error('Invalid input: must contain projectRoot and files array');
