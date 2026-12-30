@@ -193,13 +193,13 @@ class TestPortablePathSerialization(unittest.TestCase):
         root = Path(tempfile.mkdtemp(prefix="ua-domain-double-star-positions-")).resolve()
         try:
             (root / ".gitignore").write_text(
-                "a/**b/c\nprefix**/target.ts\nnested/**/target.ts\n",
+                "a/**b/c\nprefix**x/target.ts\nnested/**/target.ts\n",
                 encoding="utf-8",
             )
             for relative in (
                 "a/xb/c",
                 "a/x/b/c",
-                "prefixx/target.ts",
+                "prefixxx/target.ts",
                 "prefix/x/target.ts",
                 "nested/target.ts",
                 "nested/x/y/target.ts",
