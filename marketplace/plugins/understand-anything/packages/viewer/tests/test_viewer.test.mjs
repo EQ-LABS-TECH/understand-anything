@@ -498,9 +498,12 @@ syncBuiltinESMExports();
     rmSync(join(linkedRoot, ".ua"), { recursive: true, force: true });
     symlinkSync(externalDir, join(linkedRoot, ".ua"), process.platform === "win32" ? "junction" : "dir");
 
-    await expect(startViewer(linkedRoot)).rejects.toThrow(/symbolic links are not allowed/);
-    rmSync(linkedRoot, { recursive: true, force: true });
-    rmSync(externalDir, { recursive: true, force: true });
+    try {
+      await expect(startViewer(linkedRoot)).rejects.toThrow(/symbolic links are not allowed/);
+    } finally {
+      rmSync(linkedRoot, { recursive: true, force: true });
+      rmSync(externalDir, { recursive: true, force: true });
+    }
   }, 15_000);
 
   it.skipIf(process.platform === "win32")("rejects a symlinked graph file at startup", async () => {
