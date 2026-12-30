@@ -275,7 +275,7 @@ describe("graph generation pipeline", () => {
     },
   );
 
-  it("rejects a symlinked graph input before reading outside the project", () => {
+  it.skipIf(process.platform === "win32")("rejects a symlinked graph input before reading outside the project", () => {
     const commitSha = createProject();
     generateGraph(commitSha);
     externalRoot = mkdtempSync(join(tmpdir(), "ua-generation-external-"));
