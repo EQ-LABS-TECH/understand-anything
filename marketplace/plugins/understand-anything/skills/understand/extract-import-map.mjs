@@ -40,7 +40,7 @@
  */
 
 import { createRequire } from 'node:module';
-import { dirname, resolve, join, posix, isAbsolute, relative, sep } from 'node:path';
+import { dirname, resolve, join, posix, isAbsolute, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { assertNoSymlinkComponents } from '../../hooks/ua-data-path.mjs';
@@ -2150,7 +2150,7 @@ async function main() {
   writeFileSync(absoluteOutputPath, JSON.stringify(output, null, 2), 'utf-8');
 
   if (!existsSync(absoluteOutputPath)) {
-    throw new Error(`output file missing after write: ${safeOutputPath}`);
+    throw new Error(`output file missing after write: ${absoluteOutputPath}`);
   }
 
   process.stderr.write(
