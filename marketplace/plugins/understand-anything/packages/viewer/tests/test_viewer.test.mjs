@@ -490,6 +490,48 @@ syncBuiltinESMExports();
     rmSync(join(root, ".ua", "code-lessons.json"));
   });
 
+  it("rejects a symlinked UA data directory at startup", async () => {
+    const linkedRoot = setupProject(".ua");
+    const externalDir = join(dirname(linkedRoot), `${basename(linkedRoot)}-external-ua`);
+    mkdirSync(externalDir, { recursive: true });
+    writeFileSync(join(externalDir, "knowledge-graph.json"), JSON.stringify(fixtureGraph(git(linkedRoot, "rev-parse", "HEAD"))));
+    rmSync(join(linkedRoot, ".ua"), { recursive: true, force: true });
+    symlinkSync(externalDir, join(linkedRoot, ".ua"), process.platform === "win32" ? "junction" : "dir");
+
+    await expect(startViewer(linkedRoot)).rejects.toThrow(/symbolic links are not allowed/);
+    rmSync(linkedRoot, { recursive: true, force: true });
+    rmSync(externalDir, { recursive: true, force: true });
+  }, 15_000);
+
+  it.skipIf(process.platform === "win32")("rejects a symlinked graph file at startup", async () => {
+    const linkedRoot = setupProject(".ua");
+    const externalGraph = join(dirname(linkedRoot), `${basename(linkedRoot)}-external-graph.json`);
+    writeFileSync(externalGraph, JSON.stringify(fixtureGraph(git(linkedRoot, "rev-parse", "HEAD"))));
+    rmSync(join(linkedRoot, ".ua", "knowledge-graph.json"), { force: true });
+    symlinkSync(externalGraph, join(linkedRoot, ".ua", "knowledge-graph.json"), "file");
+
+    try {
+      await expect(startViewer(linkedRoot)).rejects.toThrow(/symbolic links are not allowed/);
+    } finally {
+      rmSync(linkedRoot, { recursive: true, force: true });
+      rmSync(externalGraph, { force: true });
+    }
+  }, 15_000);
+
+  it("rejects a symlinked generations directory when reading history", async () => {
+    const externalHistory = join(dirname(root), `${basename(root)}-external-generations`);
+    mkdirSync(externalHistory, { recursive: true });
+    try {
+      symlinkSync(externalHistory, join(root, ".ua", "generations"), process.platform === "win32" ? "junction" : "dir");
+      const response = await fetch(`${base()}/graph-history.json?token=${viewer.token}`);
+      expect(response.status).toBe(500);
+      expect(await response.text()).not.toContain("external-generations");
+    } finally {
+      rmSync(join(root, ".ua", "generations"), { recursive: true, force: true });
+      rmSync(externalHistory, { recursive: true, force: true });
+    }
+  });
+
   it("falls back to legacy .understand-anything/ projects", async () => {
     const legacyRoot = setupProject(".understand-anything");
     const legacyViewer = await startViewer(legacyRoot);
