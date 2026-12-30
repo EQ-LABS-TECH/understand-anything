@@ -9,7 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { resolveUaDir, resolveUaPath } from '../../hooks/ua-data-path.mjs';
 
 export function createUaFileOps(projectRoot) {
@@ -20,7 +20,8 @@ export function createUaFileOps(projectRoot) {
     const absolutePath = resolve(path);
     const relativePath = relative(uaDir, absolutePath);
     if (
-      relativePath === '..'
+      isAbsolute(relativePath)
+      || relativePath === '..'
       || relativePath.startsWith(`..${sep}`)
       || relativePath.startsWith(sep)
     ) {
