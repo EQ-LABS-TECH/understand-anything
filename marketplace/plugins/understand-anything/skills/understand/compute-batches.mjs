@@ -9,8 +9,8 @@
  *     [--scan-result=<path>] [--output=<path>]
  *
  * Input/output live under the project's data dir (`.ua/`, or legacy
- * `.understand-anything/` when that directory already exists — resolved by
- * core's resolveUaDir):
+ * `.understand-anything/` when that directory already exists — validated by
+ * core's resolveUaPath):
  *   Input:  <ua-dir>/intermediate/scan-result.json
  *   Output: <ua-dir>/intermediate/batches.json
  *
