@@ -326,11 +326,10 @@ function stableGenerationJson(value: unknown): string {
   return JSON.stringify(value) ?? "null";
 }
 
-function readGeneration(graphDir: string, generationId: string) {
+function readGeneration(projectRoot: string, generationId: string) {
   if (!GENERATION_ID_PATTERN.test(generationId)) {
     throw Object.assign(new Error("Invalid generation ID"), { statusCode: 400 });
   }
-  const projectRoot = path.dirname(graphDir);
   const graphPath = resolveUaPath(projectRoot, "generations", generationId, "knowledge-graph.json");
   const manifestPath = resolveUaPath(projectRoot, "generations", generationId, "manifest.json");
   if (!fs.existsSync(graphPath) || !fs.existsSync(manifestPath)) {
