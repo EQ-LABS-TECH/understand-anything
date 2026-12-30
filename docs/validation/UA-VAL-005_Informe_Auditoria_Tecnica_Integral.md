@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.981.0
+version: 1.982.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -30,7 +30,7 @@ Este informe registra el estado observado y propone acciones de remediación. No
 | Validación local | No ejecutada |
 | Modificaciones de producto | No realizadas durante la auditoría |
 
-El snapshot de inspección integral corresponde al commit `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`; en ese corte, la rama estaba 497 commits por delante de `main` y 0 por detrás, con base común `4360e6ec2f6ddabd284f8f59344f2c5d613490c2`. En el corte histórico `77f183d0ae7eea70d2401ac15b2bb244a783542f`, la rama estaba 626 commits por delante y 0 por detrás. Al corte de la auditoría (2026-12-23), la comparación del árbol de producto con el commit auditado, excluyendo el informe, indicaba que los 608 blobs conservaban las mismas rutas y SHA. Esa equivalencia dejó de ser vigente: la revalidación de `main` en `80900960529f7e0b25902b3fd03126276cd9e90f` detecta divergencia respecto del snapshot y 38 archivos distintos del informe con diferencias; el detalle y el alcance pendiente se registran en A.41. La búsqueda histórica de PR abiertas para la rama auditada no devolvió resultados.
+El snapshot de inspección integral corresponde al commit `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`; en ese corte, la rama estaba 497 commits por delante de `main` y 0 por detrás, con base común `4360e6ec2f6ddabd284f8f59344f2c5d613490c2`. En el corte histórico `77f183d0ae7eea70d2401ac15b2bb244a783542f`, la rama estaba 626 commits por delante y 0 por detrás. Al corte de la auditoría (2026-12-23), la comparación del árbol de producto con el commit auditado, excluyendo el informe, indicaba que los 608 blobs conservaban las mismas rutas y SHA. Esa equivalencia dejó de ser vigente: la revalidación de `main` en `80900960529f7e0b25902b3fd03126276cd9e90f` detecta divergencia respecto del snapshot y 38 archivos distintos del informe con diferencias; el detalle y el alcance pendiente se registran en A.32. La búsqueda histórica de PR abiertas para la rama auditada no devolvió resultados.
 
 ### 2.1. Calidad de la evidencia
 
@@ -115,7 +115,7 @@ La inspección estática de `install.sh` e `install.ps1` cubre los identificador
 
 Los planes e índices deben reflejar el estado real de la implementación y distinguir evidencia estática de validación ejecutada. Se identificaron casos de documentación desactualizada y la omisión de `UA-VAL-004` en el índice de `docs/engineering/README.md`, aunque figura en `docs/validation/README.md`. El hallazgo #399 también comprende el comentario obsoleto de `TreeSitterConfigSchema` y la guía del agente `file-analyzer`, que no reflejan el registro vigente de extractores Swift y Kotlin. El hallazgo #413 comprende además las afirmaciones duplicadas de UA-IMP-002 y UA-IMP-004 sobre la ausencia de campos que ya existen en el manifiesto OpenAI. El hallazgo #8 se revalidó: el mínimo Node.js ya está declarado en los manifiestos, pero cuatro guías del plugin siguen publicando `>=22` frente al requisito actual `>=26`. El hallazgo #482 identifica que la reparación ELK no elimina hijos huérfanos en niveles anidados.
 
-En el snapshot histórico del commit auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, el inventario Git contó 114 archivos Markdown, mientras `scripts/lint-markdown.mjs` informó 113 versionados en tres grupos. La diferencia pertenece a ese corte y no se clasifica como defecto hasta identificar el archivo o criterio de inclusión que explica el recuento. El inventario de la rama documental actual contiene 115 archivos Markdown, reconciliados en A.60; son árboles y cortes distintos.
+En el snapshot histórico del commit auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, el inventario Git contó 114 archivos Markdown, mientras `scripts/lint-markdown.mjs` informó 113 versionados en tres grupos. La diferencia pertenece a ese corte y no se clasifica como defecto hasta identificar el archivo o criterio de inclusión que explica el recuento. El inventario de la rama documental actual contiene 115 archivos Markdown, reconciliados en A.36; son árboles y cortes distintos.
 
 ### 4.9. CI y evidencia de ejecución
 
@@ -236,7 +236,7 @@ Esta auditoría es una revisión estática del commit indicado, complementada co
 
 Los bloqueos prioritarios incluyen la validación de los paquetes distribuidos desde consumidores limpios, la sanitización de rutas externas y el acceso mediante symlinks fuera del proyecto, la pérdida de `kind` en Core, la aceptación de IDs de nodo duplicados, la pérdida de aristas paralelas en comparaciones, las colisiones de IDs de tokens Figma, el aislamiento de sidecars y la preservación de restricciones de protección de ramas. También deben corregirse los contratos de metadatos cualificados y el índice documental incompleto. El consumo de cuota REST debe reducirse para evitar degradación de disponibilidad. Los riesgos de Tree-sitter, licencias WASM, reproducibilidad y seguridad de dependencias requieren pruebas o revisión especializada antes de considerarse cerrados.
 
-**Cierre de la revisión documental:** la reconciliación final de la rama fuente `qa/close-ai-provider-quota-campaign`, commit `754af786c49d7a8534598d365d741ed6d350ef72`, confirma 611 archivos rastreados y 115 archivos Markdown. Las 611 rutas están cubiertas entre la matriz base A.3 y la matriz delta A.49; no se identificaron rutas actuales sin cobertura. La matriz conserva 607 archivos con inspección prevista completada en el snapshot base y dos binarios WASM con validación semántica pendiente. Los cambios posteriores del inventario se cotejaron en A.49; A.60 reconcilia los 115 Markdown y A.61 los enlaces internos. Se corrigió la discrepancia de A.10 registrada en #487. No se añaden hallazgos ni anexos por esta reconciliación.
+**Cierre de la revisión documental:** la reconciliación final de la rama fuente `qa/close-ai-provider-quota-campaign`, commit `754af786c49d7a8534598d365d741ed6d350ef72`, confirma 611 archivos rastreados y 115 archivos Markdown. Las 611 rutas están cubiertas entre la matriz base A.3 y la matriz delta A.33; no se identificaron rutas actuales sin cobertura. La matriz conserva 607 archivos con inspección prevista completada en el snapshot base y dos binarios WASM con validación semántica pendiente. Los cambios posteriores del inventario se cotejaron en A.33; A.36 reconcilia los 115 Markdown y A.37 los enlaces internos. Se corrigió la discrepancia de A.9 registrada en #487. No se añaden hallazgos ni anexos por esta reconciliación.
 
 El estado global `in-progress` se mantiene porque el informe también registra remediaciones y validaciones técnicas/operativas no ejecutadas. La revisión documental queda cerrada en el alcance estático descrito; esto no cierra hallazgos de producto ni las validaciones semánticas Dart/Swift. Cualquier validación posterior debe actualizar este informe con el SHA examinado y evidencia reproducible, sin convertir hallazgos pendientes en resultados exitosos por inferencia.
 
@@ -10515,9 +10515,9 @@ Un patrón vacío satisface `startsWith("")` para cualquier ruta. Si aparece en 
 
 ### 484. La matriz de cobertura mantuvo pendientes documentos ya cotejados en anexos anteriores [CORREGIDO]
 
-**Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, matriz de cobertura A.3 y su versión intermedia; evidencia previa en A.53, A.62, A.63, A.65, A.68 y A.69.
+**Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, matriz de cobertura A.3 y su versión intermedia; evidencia previa en A.34, A.38, A.39, A.40, A.42 y A.43.
 
-Una versión intermedia de la matriz de cobertura clasificó como «Metadatos verificados; contenido pendiente» varios contratos y especificaciones de arquitectura. Sin embargo, antes de esa reconciliación intermedia ya existían cotejos directos de contenido: UA-CON-001 en A.53; UA-CON-002 en A.62; UA-CON-003 a UA-CON-006 en A.63; UA-ARC-006 en A.65; UA-ARC-003, UA-ARC-004 y UA-ARC-011 en A.68; y UA-ARC-001, UA-ARC-005 y UA-ARC-007 a UA-ARC-010 y UA-ARC-012 en A.69.
+Una versión intermedia de la matriz de cobertura clasificó como «Metadatos verificados; contenido pendiente» varios contratos y especificaciones de arquitectura. Sin embargo, antes de esa reconciliación intermedia ya existían cotejos directos de contenido: UA-CON-001 en A.34; UA-CON-002 en A.38; UA-CON-003 a UA-CON-006 en A.39; UA-ARC-006 en A.40; UA-ARC-003, UA-ARC-004 y UA-ARC-011 en A.42; y UA-ARC-001, UA-ARC-005 y UA-ARC-007 a UA-ARC-010 y UA-ARC-012 en A.43.
 
 La matriz de esa revisión conservaba esos documentos como pendientes pese a que las pasadas anteriores describen el alcance, las fuentes contrastadas y sus resultados. Esto contradice el historial de cobertura y puede provocar que se repita trabajo ya realizado o que se interprete incorrectamente el avance de la auditoría. La inspección de contenido tampoco equivale a aceptación normativa ni a validación funcional: por ejemplo, UA-CON-006 continúa en estado `proposed`, UA-ARC-003 conserva fases pendientes y UA-ARC-004 declara pendiente la navegación relacional dedicada.
 
@@ -10527,11 +10527,11 @@ La matriz de esa revisión conservaba esos documentos como pendientes pese a que
 
 **Acciones propuestas:**
 
-1. Reconciliar la matriz de cobertura con las inspecciones de contenido ya documentadas en A.53, A.62, A.63, A.65, A.68 y A.69.
+1. Reconciliar la matriz de cobertura con las inspecciones de contenido ya documentadas en A.34, A.38, A.39, A.40, A.42 y A.43.
 2. Sustituir en A.3 los estados genéricos de estos documentos por el anexo que acredita su cotejo.
 3. Mantener como pendientes únicamente los documentos cuyo contenido no tenga una inspección acreditada, sin inferir aceptación o validación funcional a partir del cotejo documental.
 
-**Evidencia:** tablas de A.53, A.62, A.63, A.65, A.68 y A.69, contrastadas con la versión intermedia de la matriz de cobertura y su reconciliación posterior en A.78/A.79. No se modificaron documentos fuente, contratos, implementación ni pruebas.
+**Evidencia:** tablas de A.34, A.38, A.39, A.40, A.42 y A.43, contrastadas con la versión intermedia de la matriz de cobertura y su reconciliación posterior en A.50/A.51. No se modificaron documentos fuente, contratos, implementación ni pruebas.
 
 
 ### 485. La matriz A.3 contiene filas de arquitectura y contratos fuera de la estructura tabular [CORREGIDO]
@@ -10540,7 +10540,7 @@ La matriz de esa revisión conservaba esos documentos como pendientes pese a que
 
 La matriz A.3 presenta 17 filas de especificaciones UA-ARC y contratos UA-CON con el texto descriptivo fuera de las columnas: las filas comienzan sin el delimitador inicial y contienen dos separadores consecutivos antes de la ruta. En consecuencia, la descripción queda como texto suelto y las celdas no corresponden a los encabezados «Archivo», «Estado» y «¿Requiere revisión adicional?». Esto afecta a UA-ARC-001 y UA-ARC-003 a UA-ARC-012, y a UA-CON-001 a UA-CON-006.
 
-La evidencia de inspección ya existía en A.53, A.62, A.63, A.65, A.68 y A.69; el defecto no invalida esos cotejos, pero impide que A.3 los represente correctamente como filas de la matriz. Es una deficiencia de presentación y trazabilidad del propio informe, no un hallazgo sobre la implementación ni un anexo adicional.
+La evidencia de inspección ya existía en A.34, A.38, A.39, A.40, A.42 y A.43; el defecto no invalida esos cotejos, pero impide que A.3 los represente correctamente como filas de la matriz. Es una deficiencia de presentación y trazabilidad del propio informe, no un hallazgo sobre la implementación ni un anexo adicional.
 
 **Impacto:** la matriz de cobertura pierde integridad estructural para 17 documentos y puede inducir a interpretar sus estados como contenido huérfano o filas incompletas.
 
@@ -10576,25 +10576,25 @@ La discrepancia se confirma en el contenido versionado: la secuencia escapada ap
 **Evidencia:** sección 3 de UA-VAL-003; la secuencia literal aparece entre las dos filas y no se encontraron otras secuencias `\\n` en ese documento. No se modificó el documento fuente.
 
 
-### 487. El anexo A.10 contradice los estados de cobertura de la matriz A.3 [CORREGIDO]
+### 487. El anexo A.9 contradice los estados de cobertura de la matriz A.3 [CORREGIDO]
 
-**Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, anexos A.3 y A.10.
+**Archivo:** `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md`, anexos A.3 y A.9.
 
-A.10 afirma que seis filas de manifiestos, documentación de build y pruebas de integración relacionadas con Dart y Swift permanecen marcadas «Sí» en A.3, además de los dos binarios WASM. Sin embargo, la matriz A.3 contiene exactamente dos filas con «Sí»: los archivos `tree-sitter-dart.wasm` y `tree-sitter-swift.wasm`. Las filas de manifiestos, documentación de build y demás archivos relacionados están marcadas «No». El propio resumen de cobertura confirma 607 rutas sin revisión adicional y dos que sí la requieren.
+A.9 afirma que seis filas de manifiestos, documentación de build y pruebas de integración relacionadas con Dart y Swift permanecen marcadas «Sí» en A.3, además de los dos binarios WASM. Sin embargo, la matriz A.3 contiene exactamente dos filas con «Sí»: los archivos `tree-sitter-dart.wasm` y `tree-sitter-swift.wasm`. Las filas de manifiestos, documentación de build y demás archivos relacionados están marcadas «No». El propio resumen de cobertura confirma 607 rutas sin revisión adicional y dos que sí la requieren.
 
-La discrepancia no se explica por una diferencia de alcance: A.3 define «Sí» como contenido material aún no inspeccionado suficientemente. A.10 mezcla esa condición de inspección documental con validaciones funcionales pendientes —carga de los módulos y pruebas de extracción bajo `web-tree-sitter@0.27.3`— que no cambian por sí mismas el estado de inspección directa de los manifiestos, documentos o pruebas. La validación semántica de los dos binarios continúa pendiente y está correctamente reflejada en las dos filas «Sí».
+La discrepancia no se explica por una diferencia de alcance: A.3 define «Sí» como contenido material aún no inspeccionado suficientemente. A.9 mezcla esa condición de inspección documental con validaciones funcionales pendientes —carga de los módulos y pruebas de extracción bajo `web-tree-sitter@0.27.3`— que no cambian por sí mismas el estado de inspección directa de los manifiestos, documentos o pruebas. La validación semántica de los dos binarios continúa pendiente y está correctamente reflejada en las dos filas «Sí».
 
-**Impacto:** el anexo A.10 comunica un estado de cobertura que no existe en la matriz normativa del informe. Esto genera cifras contradictorias y confunde la inspección documental completada con la validación operativa no ejecutada.
+**Impacto:** el anexo A.9 comunica un estado de cobertura que no existe en la matriz normativa del informe. Esto genera cifras contradictorias y confunde la inspección documental completada con la validación operativa no ejecutada.
 
 **Clasificación:** inconsistencia interna de cobertura y de interpretación de estados documentales, P3.
 
 **Acciones propuestas:**
 
-1. Corregir la afirmación de A.10 para que refleje las dos únicas filas «Sí» de A.3.
+1. Corregir la afirmación de A.9 para que refleje las dos únicas filas «Sí» de A.3.
 2. Mantener separadas las tareas de inspección documental y las validaciones funcionales pendientes de carga y extracción.
 3. No cambiar a «Sí» las filas de archivos ya inspeccionados solo porque sus pruebas no se hayan ejecutado.
 
-**Evidencia:** A.3, definición de la columna «¿Requiere revisión adicional?» y filas de los paquetes WASM Dart/Swift; resumen de cobertura (607 «No», 2 «Sí»); A.10. **Corrección aplicada en esta actualización:** A.10 se ajusta para separar inspección documental completada de validación funcional pendiente; las únicas filas «Sí» son los dos binarios WASM. No se ejecutaron pruebas ni se modificaron archivos fuente del producto.
+**Evidencia:** A.3, definición de la columna «¿Requiere revisión adicional?» y filas de los paquetes WASM Dart/Swift; resumen de cobertura (607 «No», 2 «Sí»); A.9. **Corrección aplicada en esta actualización:** A.9 se ajusta para separar inspección documental completada de validación funcional pendiente; las únicas filas «Sí» son los dos binarios WASM. No se ejecutaron pruebas ni se modificaron archivos fuente del producto.
 
 ### 488. La plantilla de bug report ofrece Node 22.6 como ejemplo pese al mínimo vigente Node 26 [CORREGIDO]
 
@@ -10629,7 +10629,7 @@ La discrepancia es distinta del hallazgo #8: aquel registra requisitos inferiore
 
 #### A.1. Criterio de registro
 
-La matriz de tres columnas se reconstruye contra el árbol Git del commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, árbol `d305cfd0f9758651fd081ecfaedd033eb08ebfdc`. El inventario contiene **609 archivos (blobs)** —608 archivos distintos del informe y el propio informe— y el árbol no está truncado. El árbol completo contiene 733 entradas: 609 blobs, 0 gitlinks/submódulos, 0 symlinks y 0 archivos con modo ejecutable. Los 20 recursos binarios corresponden a 5 PNG, 2 ICO, 8 WOFF2, 1 JPG, 2 GIF y 2 WASM. La comparación del árbol Git correspondiente al corte de auditoría (2026-12-23) con el commit de código auditado, excluyendo este informe, no mostraba diferencias de rutas ni de SHA en los 609 archivos de aquel snapshot. La comparación posterior de `main` con ese commit detecta 38 archivos distintos del informe con diferencias; por ello, las 609 filas de esta matriz siguen describiendo el snapshot auditado y no constituyen un inventario actualizado de `main`. El alcance de la divergencia y la revalidación pendiente se registran en A.41.
+La matriz de tres columnas se reconstruye contra el árbol Git del commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4`, árbol `d305cfd0f9758651fd081ecfaedd033eb08ebfdc`. El inventario contiene **609 archivos (blobs)** —608 archivos distintos del informe y el propio informe— y el árbol no está truncado. El árbol completo contiene 733 entradas: 609 blobs, 0 gitlinks/submódulos, 0 symlinks y 0 archivos con modo ejecutable. Los 20 recursos binarios corresponden a 5 PNG, 2 ICO, 8 WOFF2, 1 JPG, 2 GIF y 2 WASM. La comparación del árbol Git correspondiente al corte de auditoría (2026-12-23) con el commit de código auditado, excluyendo este informe, no mostraba diferencias de rutas ni de SHA en los 609 archivos de aquel snapshot. La comparación posterior de `main` con ese commit detecta 38 archivos distintos del informe con diferencias; por ello, las 609 filas de esta matriz siguen describiendo el snapshot auditado y no constituyen un inventario actualizado de `main`. El alcance de la divergencia y la revalidación pendiente se registran en A.32.
 
 - **Columna «Estado»:** describe únicamente el grado o tipo de inspección del archivo. No contiene números, títulos ni diagnósticos de hallazgos.
 - **Inspección directa registrada:** archivo textual o estructurado leído directamente; las referencias a hallazgos y las observaciones específicas se documentan en las secciones individuales del catálogo de hallazgos.
@@ -10649,82 +10649,82 @@ La matriz de tres columnas se reconstruye contra el árbol Git del commit de có
 | WASM con instrucciones decodificadas y estructura inspeccionada; validación semántica independiente pendiente | 2 |
 | Total del inventario | 609 |
 
-**Cobertura del inventario: 100.00 %.** Los 589 archivos textuales/estructurados tienen inspección directa acreditada. Se inspeccionaron visualmente 8 imágenes e iconos; los dos PNG de overview son idénticos (mismo SHA Git), los iconos de homepage son coherentes entre PNG/ICO y el favicon del Dashboard representa una A. No se identificó un defecto visual independiente. Los 2 GIF de homepage se decodificaron íntegramente y se inspeccionaron mediante hojas de contacto de todos los fotogramas y muestras ampliadas: 142/210 fotogramas, 200 ms por fotograma, 28,4/42 s, sin corrupción visual o estructural observada; la transición de `overview-domain.gif` al tema oscuro es coherente con la interfaz. Ambos conservan `disposal=1` en todos los fotogramas y se decodificaron hasta el trailer sin bytes sobrantes. Las 8 fuentes WOFF2 se decodificaron con FontTools; todas las tablas superaron la verificación de checksums. Se verificaron familia, nombres, fabricante, licencia URL, glifos y ejes variables: Mazzard H es la tipografía vigente; DM Serif Display, Geist, Inter y JetBrains Mono permanecen declaradas pero no se usan en el CSS actual. Los metadatos de seis fuentes apuntan a SIL OFL, pero el repositorio no contiene el texto/aviso de licencia de esas fuentes; las dos Mazzard H no incluyen URL ni descripción de licencia en sus tablas `name`, por lo que permanecen los hallazgos #440 y #441. Los 2 WASM Dart y Swift se inspeccionaron estructuralmente y se decodificaron sus 204.407 instrucciones (A.7–A.8); sigue pendiente la validación semántica independiente de tipos de pila, bloques y destinos de control. La evidencia de redistribución de las ocho fuentes WOFF2 sigue incompleta: seis declaran URL OFL sin aviso/licencia local y dos Mazzard H no acreditan licencia webfont (#440, #441).
+**Cobertura del inventario: 100.00 %.** Los 589 archivos textuales/estructurados tienen inspección directa acreditada. Se inspeccionaron visualmente 8 imágenes e iconos; los dos PNG de overview son idénticos (mismo SHA Git), los iconos de homepage son coherentes entre PNG/ICO y el favicon del Dashboard representa una A. No se identificó un defecto visual independiente. Los 2 GIF de homepage se decodificaron íntegramente y se inspeccionaron mediante hojas de contacto de todos los fotogramas y muestras ampliadas: 142/210 fotogramas, 200 ms por fotograma, 28,4/42 s, sin corrupción visual o estructural observada; la transición de `overview-domain.gif` al tema oscuro es coherente con la interfaz. Ambos conservan `disposal=1` en todos los fotogramas y se decodificaron hasta el trailer sin bytes sobrantes. Las 8 fuentes WOFF2 se decodificaron con FontTools; todas las tablas superaron la verificación de checksums. Se verificaron familia, nombres, fabricante, licencia URL, glifos y ejes variables: Mazzard H es la tipografía vigente; DM Serif Display, Geist, Inter y JetBrains Mono permanecen declaradas pero no se usan en el CSS actual. Los metadatos de seis fuentes apuntan a SIL OFL, pero el repositorio no contiene el texto/aviso de licencia de esas fuentes; las dos Mazzard H no incluyen URL ni descripción de licencia en sus tablas `name`, por lo que permanecen los hallazgos #440 y #441. Los 2 WASM Dart y Swift se inspeccionaron estructuralmente y se decodificaron sus 204.407 instrucciones (A.6–A.7); sigue pendiente la validación semántica independiente de tipos de pila, bloques y destinos de control. La evidencia de redistribución de las ocho fuentes WOFF2 sigue incompleta: seis declaran URL OFL sin aviso/licencia local y dos Mazzard H no acreditan licencia webfont (#440, #441).
 
-El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos ni duplicados de numeración. Los 488 tienen prioridad registrada: P0=0, P1=7, P2=71, P3=395 y P4=15. La matriz A.3 contiene 609 rutas únicas: 607 no requieren revisión adicional y 2 sí (los módulos WASM Dart y Swift, pendientes de validación semántica independiente). El recuento de «Sí» citado en A.35 corresponde al corte de esa revisión y no al estado actual de la matriz. La comparación del árbol Git al corte de auditoría (2026-12-23) confirmó la equivalencia con el commit d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4. La revalidación posterior de `main` detectó 38 archivos distintos del informe con diferencias respecto de ese snapshot; véase A.41.
+El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos ni duplicados de numeración. Los 488 tienen prioridad registrada: P0=0, P1=7, P2=71, P3=395 y P4=15. La matriz A.3 contiene 609 rutas únicas: 607 no requieren revisión adicional y 2 sí (los módulos WASM Dart y Swift, pendientes de validación semántica independiente). El recuento de «Sí» citado en A.31 corresponde al corte de esa revisión y no al estado actual de la matriz. La comparación del árbol Git al corte de auditoría (2026-12-23) confirmó la equivalencia con el commit d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4. La revalidación posterior de `main` detectó 38 archivos distintos del informe con diferencias respecto de ese snapshot; véase A.32.
 
 #### A.3. Matriz completa
 
 | Archivo | Estado | ¿Requiere revisión adicional? |
 | --- | --- | --- |
-| `.agents/plugins/marketplace.json` | Cotejo de manifiesto y política registrado (A.74); hallazgo #413 | No |
-| `.claude-plugin/marketplace.json` | Cotejo de marketplace y origen del plugin registrado (A.74) | No |
-| `.claude-plugin/plugin.json` | Cotejo de rutas de Skills/agentes y metadatos registrado (A.74) | No |
-| `.copilot-plugin/plugin.json` | Cotejo de rutas y versión de plataforma registrado (A.74) | No |
-| `.cursor-plugin/plugin.json` | Cotejo de rutas y versión de plataforma registrado (A.74) | No |
+| `.agents/plugins/marketplace.json` | Cotejo de manifiesto y política registrado (A.47); hallazgo #413 | No |
+| `.claude-plugin/marketplace.json` | Cotejo de marketplace y origen del plugin registrado (A.47) | No |
+| `.claude-plugin/plugin.json` | Cotejo de rutas de Skills/agentes y metadatos registrado (A.47) | No |
+| `.copilot-plugin/plugin.json` | Cotejo de rutas y versión de plataforma registrado (A.47) | No |
+| `.cursor-plugin/plugin.json` | Cotejo de rutas y versión de plataforma registrado (A.47) | No |
 | `.github/ISSUE_TEMPLATE/bug_report.yml` | Cotejo de plantilla registrado; directorio heredado en #362, idioma en #405 y ejemplo de Node 22 incompatible con el mínimo `>=26` en #488 | No |
 | `.github/ISSUE_TEMPLATE/config.yml` | Cotejo de idioma y enlaces de contacto registrado; #405 | No |
 | `.github/ISSUE_TEMPLATE/feature_request.yml` | Cotejo de idioma y campos registrado; #405 | No |
 | `.github/ISSUE_TEMPLATE/question.yml` | Cotejo de idioma y campos registrado; #405 | No |
-| `.github/PULL_REQUEST_TEMPLATE.md` | Inspección y cotejo de validación y staging registrados (A.72) | No |
-| `.github/plugin/plugin.json` | Cotejo de rutas y versión de plataforma registrado (A.74) | No |
-| `.github/workflows/ci.yml` | Disparador PR y matriz Ubuntu/Windows con Node 26 cotejados (A.32); cobertura de suites en A.95; límites en #436 y #472 | No |
-| `.github/workflows/deploy-homepage.yml` | Cotejo de generación y despliegue registrado (A.69); variables remotas en #406 | No |
+| `.github/PULL_REQUEST_TEMPLATE.md` | Inspección y cotejo de validación y staging registrados (A.45) | No |
+| `.github/plugin/plugin.json` | Cotejo de rutas y versión de plataforma registrado (A.47) | No |
+| `.github/workflows/ci.yml` | Disparador PR y matriz Ubuntu/Windows con Node 26 cotejados (A.30); cobertura de suites en A.55; límites en #436 y #472 | No |
+| `.github/workflows/deploy-homepage.yml` | Cotejo de generación y despliegue registrado (A.43); variables remotas en #406 | No |
 | `.github/workflows/lock-merged-pr-branch.yml` | Cotejo de permisos y preservación de protección registrado; #7 y #10 | No |
-| `.github/workflows/ua-graph-generation.yml` | Cotejo de publicación y revalidación registrado (A.69 y A.75); #443–#449 | No |
+| `.github/workflows/ua-graph-generation.yml` | Cotejo de publicación y revalidación registrado (A.43 y A.48); #443–#449 | No |
 | `.gitignore` | Inspección directa registrada | No |
-| `.markdownlint-cli2.jsonc` | Inspección directa registrada (A.95) | No |
+| `.markdownlint-cli2.jsonc` | Inspección directa registrada (A.55) | No |
 | `.vscode/extensions.json` | Inspección directa registrada | No |
-| `CODE_OF_CONDUCT.md` | Revisión de alcance y canal de denuncia registrada (A.72) | No |
-| `CONTRIBUTING.md` | Cotejo de requisitos, comandos y proceso de cambios registrado (A.72) | No |
+| `CODE_OF_CONDUCT.md` | Revisión de alcance y canal de denuncia registrada (A.45) | No |
+| `CONTRIBUTING.md` | Cotejo de requisitos, comandos y proceso de cambios registrado (A.45) | No |
 | `LICENSE` | Inspección directa registrada | No |
-| `README.md` | Cotejo de capacidades, instalación y límites de validación registrado (A.72) | No |
-| `SECURITY.md` | Revisión de divulgación responsable y canales registrada (A.72) | No |
+| `README.md` | Cotejo de capacidades, instalación y límites de validación registrado (A.45) | No |
+| `SECURITY.md` | Revisión de divulgación responsable y canales registrada (A.45) | No |
 | `assets/hero.png` | Inspección del contenido registrada | No |
 | `assets/overview.png` | Inspección del contenido registrada | No |
 | `benchmarks/tests/test_large_repo_benchmark.test.mjs` | Inspección directa registrada | No |
 | `benchmarks/tests/test_large_repo_report_schema.test.mjs` | Inspección directa registrada | No |
-| `docs/benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md` | Inspección integral de contenido registrada (A.79) | No |
+| `docs/benchmarks/UA-RUN-001_Procedimiento_Benchmark_Monorepos_Grandes.md` | Inspección integral de contenido registrada (A.51) | No |
 | `docs/benchmarks/large-repo-report-1.0.0.schema.json` | Cotejo de esquema histórico registrado; suite desfasada en #107 y URL canónica ajena en #478 | No |
 | `docs/benchmarks/large-repo-report-1.1.0.schema.json` | Cotejo de esquema vigente registrado; cobertura de suite en #107 y URL canónica ajena en #478 | No |
 | `docs/benchmarks/samples/understand-anything-pr587-full-sample.json` | Cotejo de muestra histórica frente al esquema registrado en #478 | No |
-| `docs/engineering/README.md` | Cotejo de índice y referencias con docs/validation/README.md registrado (A.94); omisión de VAL-004/005 en #473 | No |
-| `docs/engineering/UA-STD-001_Estandar_Documental.md` | Inspección integral de contenido registrada (A.77 y A.79) | No |
-| `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md` | Inspección integral de contenido registrada (A.79); estado de avance en #474 | No |
-| `docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md` | Inspección integral de contenido registrada (A.77); granularidad del checklist en #413 | No |
-| `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md` | Inspección integral de contenido registrada (A.79) | No |
-| `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md` | Inspección integral de contenido registrada (A.77); vigencia documental en #413 | No |
-| `docs/engineering/specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md` | Cotejo de contenido registrado (A.69): Etapas, disparadores y publicación cotejados; diferencia entre workflow interno y plantilla explicada. | No |
-| `docs/engineering/specs/UA-ARC-003_Arquitectura_Inspector_Contextual_Nodos.md` | Cotejo de contenido registrado (A.68): Tipos, controles y estado por fases cotejados; fases posteriores pendientes. | No |
-| `docs/engineering/specs/UA-ARC-004_Arquitectura_Explorador_Diferencias_Navegacion_Relacional.md` | Cotejo de contenido registrado (A.68): Navegación relacional dedicada confirmada como pendiente; no equivale a implementación completada. | No |
-| `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` | Cotejo de contenido registrado (A.69): Estado histórico y actual reconciliados; Node `>=22` frente a manifiestos `>=26` en #8; manifiesto OpenAI en #413; staging e instalación externa pendientes. | No |
-| `docs/engineering/specs/UA-ARC-006_Arquitectura_Analisis_Multilenguaje.md` | Cotejo de contenido registrado (A.65): Registro, despacho, degradación e idioma de salida cotejados. | No |
-| `docs/engineering/specs/UA-ARC-007_Arquitectura_Grafo_Dominio.md` | Cotejo de contenido registrado (A.69): Modelo, pipeline y persistencia cotejados; brecha de persistencia en #32. | No |
-| `docs/engineering/specs/UA-ARC-008_Arquitectura_Bases_Conocimiento.md` | Cotejo de contenido registrado (A.69): Parser, fusión, agente y límites de entrada cotejados. | No |
-| `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md` | Cotejo de contenido registrado (A.69): Reparación, temas y layout asíncrono cotejados; hijos huérfanos anidados en #482. | No |
-| `docs/engineering/specs/UA-ARC-010_Arquitectura_Procesamiento_Semantico_Lotes.md` | Cotejo de contenido registrado (A.69): Fases, artefactos y límites de batching cotejados. | No |
-| `docs/engineering/specs/UA-ARC-011_Arquitectura_Integracion_Figma.md` | Cotejo de contenido registrado (A.68): Pipeline, actualización incremental y fusión cotejados; defectos en #105, #106 y #113. | No |
-| `docs/engineering/specs/UA-ARC-012_Arquitectura_Busqueda_Semantica.md` | Cotejo de contenido registrado (A.69): Contrato y puntuación cotejados; validación dimensional en #84. | No |
-| `docs/engineering/specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md` | Cotejo de contenido registrado (A.53): Reglas, escenarios y criterios cotejados; omisión cuantitativa A1–A10 registrada en #479. | No |
-| `docs/engineering/specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md` | Cotejo de contenido registrado (A.62): Reglas, matrices y límites cotejados; colisión de identidades registrada en #480. | No |
-| `docs/engineering/specs/UA-CON-003_Contrato_Exclusion_Archivos.md` | Cotejo de contenido registrado (A.63): Precedencia, sintaxis y alcance cotejados con Core y generador. | No |
-| `docs/engineering/specs/UA-CON-004_Contrato_Resultados_Analisis_No_Soportados.md` | Cotejo de contenido registrado (A.63): Semántica de estados cotejada; brechas de esquema y URL en #478. | No |
-| `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md` | Cotejo de contenido registrado (A.63): Tipos, enumeraciones y validación cotejados; discrepancias existentes conservadas. | No |
-| `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md` | Cotejo de contenido registrado (A.63): Semántica y estado cotejados; precedencia defectuosa en #481. | No |
-| `docs/engineering/templates/UA-graph-generation.yml` | Cotejo de plantilla portable registrado (A.69 y A.75); #233 y #443 | No |
+| `docs/engineering/README.md` | Cotejo de índice y referencias con docs/validation/README.md registrado (A.54); omisión de VAL-004/005 en #473 | No |
+| `docs/engineering/UA-STD-001_Estandar_Documental.md` | Inspección integral de contenido registrada (A.49 y A.51) | No |
+| `docs/engineering/plans/UA-IMP-001_Plan_Implementacion_Exploracion_Global_Simbolos.md` | Inspección integral de contenido registrada (A.51); estado de avance en #474 | No |
+| `docs/engineering/plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md` | Inspección integral de contenido registrada (A.49); granularidad del checklist en #413 | No |
+| `docs/engineering/plans/UA-IMP-003_Plan_Cierre_Migracion_TP_MONOREPO.md` | Inspección integral de contenido registrada (A.51) | No |
+| `docs/engineering/plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md` | Inspección integral de contenido registrada (A.49); vigencia documental en #413 | No |
+| `docs/engineering/specs/UA-ARC-001_Arquitectura_Generacion_Publicacion_Grafo.md` | Cotejo de contenido registrado (A.43): Etapas, disparadores y publicación cotejados; diferencia entre workflow interno y plantilla explicada. | No |
+| `docs/engineering/specs/UA-ARC-003_Arquitectura_Inspector_Contextual_Nodos.md` | Cotejo de contenido registrado (A.42): Tipos, controles y estado por fases cotejados; fases posteriores pendientes. | No |
+| `docs/engineering/specs/UA-ARC-004_Arquitectura_Explorador_Diferencias_Navegacion_Relacional.md` | Cotejo de contenido registrado (A.42): Navegación relacional dedicada confirmada como pendiente; no equivale a implementación completada. | No |
+| `docs/engineering/specs/UA-ARC-005_Arquitectura_Distribucion_Independiente.md` | Cotejo de contenido registrado (A.43): Estado histórico y actual reconciliados; Node `>=22` frente a manifiestos `>=26` en #8; manifiesto OpenAI en #413; staging e instalación externa pendientes. | No |
+| `docs/engineering/specs/UA-ARC-006_Arquitectura_Analisis_Multilenguaje.md` | Cotejo de contenido registrado (A.40): Registro, despacho, degradación e idioma de salida cotejados. | No |
+| `docs/engineering/specs/UA-ARC-007_Arquitectura_Grafo_Dominio.md` | Cotejo de contenido registrado (A.43): Modelo, pipeline y persistencia cotejados; brecha de persistencia en #32. | No |
+| `docs/engineering/specs/UA-ARC-008_Arquitectura_Bases_Conocimiento.md` | Cotejo de contenido registrado (A.43): Parser, fusión, agente y límites de entrada cotejados. | No |
+| `docs/engineering/specs/UA-ARC-009_Arquitectura_Visualizacion_Layout_Temas.md` | Cotejo de contenido registrado (A.43): Reparación, temas y layout asíncrono cotejados; hijos huérfanos anidados en #482. | No |
+| `docs/engineering/specs/UA-ARC-010_Arquitectura_Procesamiento_Semantico_Lotes.md` | Cotejo de contenido registrado (A.43): Fases, artefactos y límites de batching cotejados. | No |
+| `docs/engineering/specs/UA-ARC-011_Arquitectura_Integracion_Figma.md` | Cotejo de contenido registrado (A.42): Pipeline, actualización incremental y fusión cotejados; defectos en #105, #106 y #113. | No |
+| `docs/engineering/specs/UA-ARC-012_Arquitectura_Busqueda_Semantica.md` | Cotejo de contenido registrado (A.43): Contrato y puntuación cotejados; validación dimensional en #84. | No |
+| `docs/engineering/specs/UA-CON-001_Contrato_Filtros_Navegacion_Grafo.md` | Cotejo de contenido registrado (A.34): Reglas, escenarios y criterios cotejados; omisión cuantitativa A1–A10 registrada en #479. | No |
+| `docs/engineering/specs/UA-CON-002_Contrato_Proteccion_Simbolos_Incrementales.md` | Cotejo de contenido registrado (A.38): Reglas, matrices y límites cotejados; colisión de identidades registrada en #480. | No |
+| `docs/engineering/specs/UA-CON-003_Contrato_Exclusion_Archivos.md` | Cotejo de contenido registrado (A.39): Precedencia, sintaxis y alcance cotejados con Core y generador. | No |
+| `docs/engineering/specs/UA-CON-004_Contrato_Resultados_Analisis_No_Soportados.md` | Cotejo de contenido registrado (A.39): Semántica de estados cotejada; brechas de esquema y URL en #478. | No |
+| `docs/engineering/specs/UA-CON-005_Contrato_Esquema_Grafo_Conocimiento.md` | Cotejo de contenido registrado (A.39): Tipos, enumeraciones y validación cotejados; discrepancias existentes conservadas. | No |
+| `docs/engineering/specs/UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md` | Cotejo de contenido registrado (A.39): Semántica y estado cotejados; precedencia defectuosa en #481. | No |
+| `docs/engineering/templates/UA-graph-generation.yml` | Cotejo de plantilla portable registrado (A.43 y A.48); #233 y #443 | No |
 | `docs/validation/README.md` | Cotejo de inventario e índice; UA-VAL-001 y UA-VAL-002 figuran como referencias históricas junto con UA-VAL-003 a UA-VAL-005 | No |
-| `docs/validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md` | Inspección integral de contenido registrada (A.94) | No |
-| `docs/validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md` | Inspección integral de contenido registrada (A.94) | No |
-| `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md` | Inspección integral de contenido registrada (A.94); defectos de contenido en #477 y #486 | No |
-| `docs/validation/UA-VAL-004_Informe_Diagnostico_Build_Windows_Esbuild.md` | Inspección integral de contenido registrada (A.94) | No |
+| `docs/validation/UA-VAL-001_Informe_Auditoria_Evidencia_Fuente.md` | Inspección integral de contenido registrada (A.54) | No |
+| `docs/validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md` | Inspección integral de contenido registrada (A.54) | No |
+| `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md` | Inspección integral de contenido registrada (A.54); defectos de contenido en #477 y #486 | No |
+| `docs/validation/UA-VAL-004_Informe_Diagnostico_Build_Windows_Esbuild.md` | Inspección integral de contenido registrada (A.54) | No |
 | `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md` | Inspección directa registrada | No |
-| `eslint.config.mjs` | Inspección directa registrada (A.95); alcance de lint relacionado con #436 | No |
+| `eslint.config.mjs` | Inspección directa registrada (A.55); alcance de lint relacionado con #436 | No |
 | `homepage/.gitignore` | Inspección directa registrada | No |
 | `homepage/.vscode/extensions.json` | Inspección directa registrada | No |
 | `homepage/.vscode/launch.json` | Inspección directa registrada | No |
-| `homepage/README.md` | Cotejo de estructura, estilos y comandos registrado (A.59) | No |
-| `homepage/astro.config.mjs` | `site` y `base` cotejados con despliegue documentado (A.95) | No |
-| `homepage/package.json` | Manifiesto y runtime cotejados (A.95) | No |
+| `homepage/README.md` | Cotejo de estructura, estilos y comandos registrado (A.35) | No |
+| `homepage/astro.config.mjs` | `site` y `base` cotejados con despliegue documentado (A.55) | No |
+| `homepage/package.json` | Manifiesto y runtime cotejados (A.55) | No |
 | `homepage/public/.gitkeep` | Inspección directa registrada | No |
 | `homepage/public/assets/egonexai/egonex-logo.png` | Inspección del contenido registrada | No |
 | `homepage/public/favicon.ico` | Inspección del contenido registrada | No |
@@ -10754,43 +10754,43 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `homepage/src/layouts/Layout.astro` | Inspección directa registrada | No |
 | `homepage/src/pages/index.astro` | Inspección directa registrada | No |
 | `homepage/src/styles/global.css` | Inspección directa registrada | No |
-| `homepage/tsconfig.json` | Configuración TypeScript cotejada (A.95) | No |
+| `homepage/tsconfig.json` | Configuración TypeScript cotejada (A.55) | No |
 | `infrastructure/qa/graph-comparison.test.mjs` | Inspección directa registrada | No |
 | `infrastructure/test-harness/install/platform-table-consistency.test.mjs` | Inspección directa registrada | No |
 | `install.ps1` | Inspección directa registrada | No |
 | `install.sh` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/.claude-plugin/plugin.json` | Cotejo de metadatos y capacidades Claude registrado (A.74) | No |
-| `marketplace/plugins/understand-anything/.devin-plugin/plugin.json` | Cotejo de metadatos Devin registrado (A.74); staging no lo coteja en #403 | No |
+| `marketplace/plugins/understand-anything/.claude-plugin/plugin.json` | Cotejo de metadatos y capacidades Claude registrado (A.47) | No |
+| `marketplace/plugins/understand-anything/.devin-plugin/plugin.json` | Cotejo de metadatos Devin registrado (A.47); staging no lo coteja en #403 | No |
 | `marketplace/plugins/understand-anything/LICENSE` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/README.md` | Cotejo de documentación portable y distribución registrado (A.71) | No |
-| `marketplace/plugins/understand-anything/agents/architecture-analyzer.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/article-analyzer.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/assemble-reviewer.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/code-lesson-writer.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/container-namer.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/design-analyzer.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/domain-analyzer.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/file-analyzer.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/graph-reviewer.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/knowledge-graph-guide.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/project-scanner.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/agents/tour-builder.md` | Inspección integral de contenido registrada (A.94) | No |
+| `marketplace/plugins/understand-anything/README.md` | Cotejo de documentación portable y distribución registrado (A.44) | No |
+| `marketplace/plugins/understand-anything/agents/architecture-analyzer.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/article-analyzer.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/assemble-reviewer.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/code-lesson-writer.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/container-namer.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/design-analyzer.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/domain-analyzer.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/file-analyzer.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/graph-reviewer.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/knowledge-graph-guide.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/project-scanner.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/agents/tour-builder.md` | Inspección integral de contenido registrada (A.54) | No |
 | `marketplace/plugins/understand-anything/assets/icon.svg` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/docs/README.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/docs/architecture/README.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/docs/contracts/README.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/docs/development/README.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/docs/installation/README.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/docs/operations/README.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/hooks.json` | Cotejo de eventos y destinos de hooks registrado (A.74 y A.75) | No |
-| `marketplace/plugins/understand-anything/hooks/auto-update-prompt.md` | Cotejo de flujo incremental y helpers registrado (A.75) | No |
-| `marketplace/plugins/understand-anything/hooks/hooks.json` | Cotejo de eventos y destinos de hooks registrado (A.74 y A.75) | No |
+| `marketplace/plugins/understand-anything/docs/README.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/docs/architecture/README.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/docs/contracts/README.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/docs/development/README.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/docs/installation/README.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/docs/operations/README.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/hooks.json` | Cotejo de eventos y destinos de hooks registrado (A.47 y A.48) | No |
+| `marketplace/plugins/understand-anything/hooks/auto-update-prompt.md` | Cotejo de flujo incremental y helpers registrado (A.48) | No |
+| `marketplace/plugins/understand-anything/hooks/hooks.json` | Cotejo de eventos y destinos de hooks registrado (A.47 y A.48) | No |
 | `marketplace/plugins/understand-anything/hooks/post-tool-use-auto-update.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/hooks/session-start-stale-check.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/package.json` | Manifiesto, runtime y scripts cotejados (A.95) | No |
+| `marketplace/plugins/understand-anything/package.json` | Manifiesto, runtime y scripts cotejados (A.55) | No |
 | `marketplace/plugins/understand-anything/packages/core/LICENSE` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/README.md` | Cotejo de APIs públicas y runtime registrado (A.71) | No |
-| `marketplace/plugins/understand-anything/packages/core/package.json` | Manifiesto, runtime y dependencias cotejados (A.85 y A.95); ABI en #466 y #469 | No |
+| `marketplace/plugins/understand-anything/packages/core/README.md` | Cotejo de APIs públicas y runtime registrado (A.44) | No |
+| `marketplace/plugins/understand-anything/packages/core/package.json` | Manifiesto, runtime y dependencias cotejados (A.52 y A.55); ABI en #466 y #469 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/change-classifier.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/config-schema.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/__tests__/domain-normalize.test.ts` | Inspección directa registrada | No |
@@ -10852,7 +10852,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/csharp.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/css.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/csv.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/languages/configs/dart.ts` | Cotejo de registro y ruta WASM registrado (A.85) | No |
+| `marketplace/plugins/understand-anything/packages/core/src/languages/configs/dart.ts` | Cotejo de registro y ruta WASM registrado (A.52) | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/docker-compose.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/dockerfile.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/env.ts` | Inspección directa registrada | No |
@@ -10860,7 +10860,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/go.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/graphql.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/html.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/languages/configs/index.ts` | Cotejo de inclusión en configuraciones integradas registrado (A.85) | No |
+| `marketplace/plugins/understand-anything/packages/core/src/languages/configs/index.ts` | Cotejo de inclusión en configuraciones integradas registrado (A.52) | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/java.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/javascript.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/jenkinsfile.ts` | Inspección directa registrada | No |
@@ -10883,7 +10883,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/scala.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/shell.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/sql.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/languages/configs/swift.ts` | Cotejo de registro y ruta WASM registrado (A.85) | No |
+| `marketplace/plugins/understand-anything/packages/core/src/languages/configs/swift.ts` | Cotejo de registro y ruta WASM registrado (A.52) | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/terraform.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/toml.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/languages/configs/typescript.ts` | Inspección directa registrada | No |
@@ -10925,7 +10925,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/csharp-extractor.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/dart-extractor.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/go-extractor.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/index.ts` | Cotejo de registro de extractores registrado (A.85); cobertura de extractores en #399 | No |
+| `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/index.ts` | Cotejo de registro de extractores registrado (A.52); cobertura de extractores en #399 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/java-extractor.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/kotlin-extractor.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/extractors/php-extractor.ts` | Inspección directa registrada | No |
@@ -10956,18 +10956,18 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/symbol-scopes.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/symbol-scopes.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.test.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.ts` | Cotejo de resolución/carga de gramáticas registrado (A.85); ciclo de parser en #399 | No |
+| `marketplace/plugins/understand-anything/packages/core/src/plugins/tree-sitter-plugin.ts` | Cotejo de resolución/carga de gramáticas registrado (A.52); ciclo de parser en #399 | No |
 | `marketplace/plugins/understand-anything/packages/core/src/schema.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/search.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/search.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/staleness.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/types.test.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/core/src/types.ts` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/core/tsconfig.json` | Configuración TypeScript cotejada (A.95) | No |
-| `marketplace/plugins/understand-anything/packages/core/vitest.config.ts` | Inclusión de pruebas Core cotejada con script del paquete (A.95) | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/DEMO.md` | Cotejo de preparación de datos y endpoints registrado (A.71) | No |
+| `marketplace/plugins/understand-anything/packages/core/tsconfig.json` | Configuración TypeScript cotejada (A.55) | No |
+| `marketplace/plugins/understand-anything/packages/core/vitest.config.ts` | Inclusión de pruebas Core cotejada con script del paquete (A.55) | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/DEMO.md` | Cotejo de preparación de datos y endpoints registrado (A.44) | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/index.html` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/package.json` | Manifiesto, runtime y scripts cotejados (A.95) | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/package.json` | Manifiesto, runtime y scripts cotejados (A.55) | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/public/favicon.ico` | Inspección del contenido registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/public/favicon.svg` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/public/knowledge-graph.json` | Inspección directa registrada | No |
@@ -11092,40 +11092,40 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/dashboard/src/utils/viewport-measurements.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/src/vite-env.d.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/dashboard/tsconfig.app.json` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/tsconfig.json` | Referencias de proyecto TypeScript cotejadas (A.95) | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/vite.config.demo.ts` | Configuración de build demo y aliases cotejada (A.95) | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/vite.config.ts` | Configuración de desarrollo, middleware y resolución de datos cotejada (A.95) | No |
-| `marketplace/plugins/understand-anything/packages/dashboard/vitest.config.ts` | Inclusión Vitest y prueba Node separada cotejadas (A.95) | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/tsconfig.json` | Referencias de proyecto TypeScript cotejadas (A.55) | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/vite.config.demo.ts` | Configuración de build demo y aliases cotejada (A.55) | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/vite.config.ts` | Configuración de desarrollo, middleware y resolución de datos cotejada (A.55) | No |
+| `marketplace/plugins/understand-anything/packages/dashboard/vitest.config.ts` | Inclusión Vitest y prueba Node separada cotejadas (A.55) | No |
 | `marketplace/plugins/understand-anything/packages/mcp/LICENSE` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/mcp/README.md` | Cotejo de instalación, configuración y runtime registrado (A.71) | No |
+| `marketplace/plugins/understand-anything/packages/mcp/README.md` | Cotejo de instalación, configuración y runtime registrado (A.44) | No |
 | `marketplace/plugins/understand-anything/packages/mcp/bin/understand-anything-mcp.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/mcp/lib/changed-files.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/mcp/lib/remote-dashboard-snapshot.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/mcp/lib/viewer-runtime.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/mcp/package.json` | Manifiesto, runtime, binario y scripts cotejados (A.95) | No |
+| `marketplace/plugins/understand-anything/packages/mcp/package.json` | Manifiesto, runtime, binario y scripts cotejados (A.55) | No |
 | `marketplace/plugins/understand-anything/packages/mcp/tests/changed-files.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/mcp/tests/remote-dashboard-snapshot.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/mcp/tests/viewer-runtime.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md` | Inspección integral de contenido registrada (A.85); reproducibilidad/licencia en #465 | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/LICENSE` | Cotejo de licencia registrado (A.85); metadatos divergentes en #465 | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/README.md` | Inspección integral de contenido registrada (A.85) | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json` | Cotejo de manifiesto registrado (A.85); licencia en #465 y ABI en #466 | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/tree-sitter-dart.wasm` | Inspección binaria estática ampliada (A.85); validación semántica independiente pendiente | Sí |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/.swift-grammar-pin` | Cotejo de pin registrado (A.85); procedencia en #468 | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/BUILD.md` | Inspección integral de contenido registrada (A.85); reproducibilidad/procedencia en #468 | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/LICENSE` | Cotejo de licencia registrado (A.85) | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/README.md` | Inspección integral de contenido registrada (A.85) | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/package.json` | Cotejo de manifiesto registrado (A.85); ABI en #469 | No |
-| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/tree-sitter-swift.wasm` | Inspección binaria estática ampliada (A.85); validación semántica independiente pendiente | Sí |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/BUILD.md` | Inspección integral de contenido registrada (A.52); reproducibilidad/licencia en #465 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/LICENSE` | Cotejo de licencia registrado (A.52); metadatos divergentes en #465 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/README.md` | Inspección integral de contenido registrada (A.52) | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/package.json` | Cotejo de manifiesto registrado (A.52); licencia en #465 y ABI en #466 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm/tree-sitter-dart.wasm` | Inspección binaria estática ampliada (A.52); validación semántica independiente pendiente | Sí |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/.swift-grammar-pin` | Cotejo de pin registrado (A.52); procedencia en #468 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/BUILD.md` | Inspección integral de contenido registrada (A.52); reproducibilidad/procedencia en #468 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/LICENSE` | Cotejo de licencia registrado (A.52) | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/README.md` | Inspección integral de contenido registrada (A.52) | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/package.json` | Cotejo de manifiesto registrado (A.52); ABI en #469 | No |
+| `marketplace/plugins/understand-anything/packages/tree-sitter-swift-wasm/tree-sitter-swift.wasm` | Inspección binaria estática ampliada (A.52); validación semántica independiente pendiente | Sí |
 | `marketplace/plugins/understand-anything/packages/viewer/LICENSE` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/viewer/README.md` | Cotejo de distribución y uso registrado (A.71) | No |
+| `marketplace/plugins/understand-anything/packages/viewer/README.md` | Cotejo de distribución y uso registrado (A.44) | No |
 | `marketplace/plugins/understand-anything/packages/viewer/bin/viewer.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/packages/viewer/build.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/packages/viewer/package.json` | Manifiesto, runtime, binario y scripts cotejados (A.95) | No |
+| `marketplace/plugins/understand-anything/packages/viewer/package.json` | Manifiesto, runtime, binario y scripts cotejados (A.55) | No |
 | `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/plugin.json` | Cotejo de metadatos del plugin portable registrado (A.74) | No |
-| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.96); #410 no reproducible | No |
-| `marketplace/plugins/understand-anything/pnpm-workspace.yaml` | Workspace, allowBuilds y política de antigüedad cotejados (A.95) | No |
+| `marketplace/plugins/understand-anything/plugin.json` | Cotejo de metadatos del plugin portable registrado (A.47) | No |
+| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.56); #410 no reproducible | No |
+| `marketplace/plugins/understand-anything/pnpm-workspace.yaml` | Workspace, allowBuilds y política de antigüedad cotejados (A.55) | No |
 | `marketplace/plugins/understand-anything/scripts/generation/audit-imports.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/audit-imports.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/fixtures/import-audit/python/app/__init__.py` | Inspección directa registrada | No |
@@ -11145,69 +11145,69 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/scripts/release/stage-packages.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/release/verify-package.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/release/verify-package.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/repository-guide/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/skills/understand-chat/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/skills/understand-diff/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/skills/understand-domain/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
+| `marketplace/plugins/understand-anything/skills/repository-guide/SKILL.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/skills/understand-chat/SKILL.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/skills/understand-dashboard/SKILL.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/skills/understand-diff/SKILL.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/skills/understand-domain/SKILL.md` | Inspección integral de contenido registrada (A.54) | No |
 | `marketplace/plugins/understand-anything/skills/understand-domain/extract-domain-context.py` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-explain/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/skills/understand-figma/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
+| `marketplace/plugins/understand-anything/skills/understand-explain/SKILL.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/skills/understand-figma/SKILL.md` | Inspección integral de contenido registrada (A.54) | No |
 | `marketplace/plugins/understand-anything/skills/understand-figma/figma-merge.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand-figma/figma-scan.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-knowledge/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
+| `marketplace/plugins/understand-anything/skills/understand-knowledge/SKILL.md` | Inspección integral de contenido registrada (A.54) | No |
 | `marketplace/plugins/understand-anything/skills/understand-knowledge/merge-knowledge-graph.py` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand-knowledge/parse-knowledge-base.py` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand-onboard/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
-| `marketplace/plugins/understand-anything/skills/understand/SKILL.md` | Inspección integral de contenido registrada (A.94) | No |
+| `marketplace/plugins/understand-anything/skills/understand-onboard/SKILL.md` | Inspección integral de contenido registrada (A.54) | No |
+| `marketplace/plugins/understand-anything/skills/understand/SKILL.md` | Inspección integral de contenido registrada (A.54) | No |
 | `marketplace/plugins/understand-anything/skills/understand/build-fingerprints.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/compute-batches.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/extract-import-map.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/extract-structure-result.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/extract-structure.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/finalize-incremental.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand/frameworks/django.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/frameworks/express.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/frameworks/fastapi.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/frameworks/flask.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/frameworks/gin.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/frameworks/nextjs.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/frameworks/rails.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/frameworks/react.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/frameworks/spring.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/frameworks/vue.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
+| `marketplace/plugins/understand-anything/skills/understand/frameworks/django.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/frameworks/express.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/frameworks/fastapi.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/frameworks/flask.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/frameworks/gin.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/frameworks/nextjs.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/frameworks/rails.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/frameworks/react.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/frameworks/spring.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/frameworks/vue.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
 | `marketplace/plugins/understand-anything/skills/understand/generate-ignore.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/cpp.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/csharp.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/css.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/dockerfile.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/go.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/graphql.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/html.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/java.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/javascript.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/json.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/kotlin.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/markdown.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/php.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/protobuf.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/python.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/ruby.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/rust.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/scala.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/shell.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/sql.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93); carga efectiva condicionada por #174 | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/swift.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/terraform.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/typescript.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/languages/yaml.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/locales/en.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/locales/ja.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/locales/ko.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/locales/ru.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/locales/vi.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/locales/zh-TW.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
-| `marketplace/plugins/understand-anything/skills/understand/locales/zh.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.93) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/cpp.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/csharp.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/css.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/dockerfile.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/go.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/graphql.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/html.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/java.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/javascript.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/json.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/kotlin.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/markdown.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/php.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/protobuf.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/python.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/ruby.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/rust.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/scala.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/shell.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/sql.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53); carga efectiva condicionada por #174 | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/swift.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/terraform.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/typescript.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/languages/yaml.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/locales/en.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/locales/ja.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/locales/ko.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/locales/ru.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/locales/vi.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/locales/zh-TW.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
+| `marketplace/plugins/understand-anything/skills/understand/locales/zh.md` | Revisión de contenido del conjunto de fragmentos de contexto (A.53) | No |
 | `marketplace/plugins/understand-anything/skills/understand/merge-batch-graphs.py` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/merge-subdomain-graphs.py` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/skills/understand/normalize-tour.mjs` | Inspección directa registrada | No |
@@ -11252,20 +11252,20 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_skill_graph_freshness.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_skill_security_snippets.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/tests/skill/understand/test_symbol_evidence_matrix.test.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/tsconfig.json` | Configuración TypeScript cotejada (A.95) | No |
-| `marketplace/plugins/understand-anything/vitest.config.ts` | Alcance de suite del plugin cotejado con scripts recursivos (A.95) | No |
-| `package.json` | Manifiesto raíz, packageManager, runtime y scripts cotejados (A.95) | No |
-| `pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.96); #410 no reproducible | No |
-| `pnpm-workspace.yaml` | Workspace, allowBuilds y política de antigüedad cotejados (A.95) | No |
+| `marketplace/plugins/understand-anything/tsconfig.json` | Configuración TypeScript cotejada (A.55) | No |
+| `marketplace/plugins/understand-anything/vitest.config.ts` | Alcance de suite del plugin cotejado con scripts recursivos (A.55) | No |
+| `package.json` | Manifiesto raíz, packageManager, runtime y scripts cotejados (A.55) | No |
+| `pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.56); #410 no reproducible | No |
+| `pnpm-workspace.yaml` | Workspace, allowBuilds y política de antigüedad cotejados (A.55) | No |
 | `scripts/benchmark-large-repo.mjs` | Inspección directa registrada | No |
 | `scripts/compare-knowledge-graphs.mjs` | Inspección directa registrada | No |
 | `scripts/copy-dashboard-demo.mjs` | Inspección directa registrada | No |
 | `scripts/generate-large-graph.mjs` | Inspección directa registrada | No |
 | `scripts/lib/benchmark-stage-worker.mjs` | Inspección directa registrada | No |
 | `scripts/lib/large-repo-benchmark.mjs` | Inspección directa registrada | No |
-| `scripts/lint-markdown.mjs` | Resolución de pnpm, lotes y salida cotejados estáticamente (A.95); Windows en #139 | No |
-| `tsconfig.json` | Configuración TypeScript cotejada (A.95) | No |
-| `vitest.config.ts` | Alcance de suite raíz cotejado con `package.json` y CI (A.95); dependencia Python en #404 | No |
+| `scripts/lint-markdown.mjs` | Resolución de pnpm, lotes y salida cotejados estáticamente (A.55); Windows en #139 | No |
+| `tsconfig.json` | Configuración TypeScript cotejada (A.55) | No |
+| `vitest.config.ts` | Alcance de suite raíz cotejado con `package.json` y CI (A.55); dependencia Python en #404 | No |
 
 #### A.4. Inspección completa de fuentes WOFF2
 Se recuperaron los ocho archivos del artefacto de despliegue de GitHub Actions y se verificó que cada SHA Git blob coincide exactamente con el archivo de la rama auditada. Los ocho WOFF2 se decodificaron con FontTools y se cargaron todas sus tablas; `TTFont(checkChecksums=2)` terminó sin errores en los ocho archivos. Se leyeron tablas `name`, `OS/2`, `head`, `maxp`, `cmap` y `fvar` cuando correspondía.
@@ -11283,12 +11283,12 @@ Se recuperaron los ocho archivos del artefacto de despliegue de GitHub Actions y
 
 Las ocho fuentes tienen `fsType=0`, que no impone restricciones de embedding en el campo OS/2; esto no acredita por sí mismo permiso de redistribución. Las seis fuentes con URL OFL no incluyen texto de licencia ni aviso de copyright en sus tablas de nombre, y no existe un archivo de licencia OFL en `homepage/public/fonts/`. Las dos Mazzard H no incluyen descripción ni URL de licencia en sus tablas de nombre y el vendor ID está vacío. Se mantienen los hallazgos #440 y #441: no se cierra la cuestión de los derechos de redistribución solo por decodificar los metadatos.
 
-#### A.6. Procedencia y verificación cruzada de binarios
+#### A.5. Procedencia y verificación cruzada de binarios
 La inspección de fuentes e imágenes se realizó sobre el artefacto `github-pages` (21.946.610 bytes), generado por el workflow run 51131684788, exitoso, a partir de `main` en el commit `4ee60bd126853fa7cf99f8b0fb79f3e394a90979`. Aunque el artefacto procede de `main`, los diez recursos inspeccionados se compararon mediante Git blob SHA con la rama `qa/close-ai-provider-quota-campaign`; los diez hashes coinciden exactamente, por lo que los bytes inspeccionados son idénticos a los de los archivos auditados. No se extrapola esta coincidencia a otros archivos del artefacto ni al resto del árbol de código. La comparación recursiva de los árboles Git entre el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4` (árbol `d305cfd0f9758651fd081ecfaedd033eb08ebfdc`) y el HEAD de QA `d65d5dde7f8512291cf8187ab29a6a99878bce1d` (árbol `d65d5dde7f8512291cf8187ab29a6a99878bce1d`) confirma 609 blobs en ambos árboles y exactamente una diferencia de ruta/SHA: este propio informe. Los otros 608 archivos del producto y documentación mantienen los mismos paths y Git blob SHA; no hay archivos añadidos, eliminados ni modificados fuera del informe.
 
-Los ocho WOFF2 superaron la decodificación y verificación de checksums. Los dos GIF se decodificaron y revisaron visualmente en toda su secuencia. No se registraron hallazgos nuevos por integridad o presentación de estos diez recursos. Se mantienen #440 y #441 por evidencia insuficiente de licenciamiento/redistribución, no por defectos de decodificación. Los dos WASM ya cuentan con decodificación de instrucciones a nivel de opcode (A.8); la validación semántica de tipos de pila, bloques y destinos de control sigue pendiente. No se confunden con los diez recursos de fuentes e imágenes ya inspeccionados.
+Los ocho WOFF2 superaron la decodificación y verificación de checksums. Los dos GIF se decodificaron y revisaron visualmente en toda su secuencia. No se registraron hallazgos nuevos por integridad o presentación de estos diez recursos. Se mantienen #440 y #441 por evidencia insuficiente de licenciamiento/redistribución, no por defectos de decodificación. Los dos WASM ya cuentan con decodificación de instrucciones a nivel de opcode (A.7); la validación semántica de tipos de pila, bloques y destinos de control sigue pendiente. No se confunden con los diez recursos de fuentes e imágenes ya inspeccionados.
 
-#### A.7. Revalidación estructural de módulos WASM
+#### A.6. Revalidación estructural de módulos WASM
 Se recuperaron ambos módulos directamente desde la rama auditada y se recorrieron todas las secciones binarias hasta el EOF. Los dos presentan magic `\0asm`, versión 1, longitudes de sección dentro de los límites del archivo y custom sections `dylink.0`, `name`, `producers` y `target_features`. Se verificaron imports, exports, conteo de funciones, límites de cada cuerpo, declaraciones de locales y opcode final `end`; el número de cuerpos coincide con el número de declaraciones de función.
 
 - `tree-sitter-dart.wasm`: 765.060 bytes; 5 imports; exporta `tree_sitter_dart` y `__wasm_apply_data_relocs`; 10 funciones y 10 cuerpos; cuerpos de 2 a 21.373 bytes; sección data de 726.176 bytes; SHA Git blob `4154b05abcb7ed2e1e32c9abe6fae65f700ad322`.
@@ -11296,7 +11296,7 @@ Se recuperaron ambos módulos directamente desde la rama auditada y se recorrier
 
 No se encontraron secciones truncadas, límites de cuerpo inconsistentes ni bytes posteriores al último trailer/EOF. Esta revisión confirma estructura y límites de cuerpos, pero no valida tipos de pila, compatibilidad de bloques ni destinos de control. El siguiente apartado documenta la decodificación de opcodes y mantiene esa validación semántica como pendiente.
 
-#### A.8. Decodificación de instrucciones WASM
+#### A.7. Decodificación de instrucciones WASM
 Se recuperaron de nuevo los dos blobs desde la rama auditada y se decodificaron las instrucciones de cada cuerpo de función, incluidos los operandos inmediatos de control de flujo, llamadas, accesos a memoria, constantes y referencias. Se recuperaron además los nombres del custom section `name` y se contabilizaron instrucciones por cuerpo. Los dos módulos pudieron recorrerse íntegramente sin encontrar opcodes desconocidos ni prefijos de instrucciones no soportados por el decodificador empleado.
 
 - **Dart:** 10/10 cuerpos decodificados; 15.781 instrucciones; funciones identificadas, entre ellas `tree_sitter_dart`, `ts_lex` y las funciones del external scanner. No se observaron errores de límites ni operandos inmediatos fuera del cuerpo.
@@ -11304,34 +11304,34 @@ Se recuperaron de nuevo los dos blobs desde la rama auditada y se decodificaron 
 
 **Alcance y limitación:** la decodificación identifica opcodes y consume sus operandos; no equivale a una validación formal del módulo ni a una interpretación semántica completa. No se ejecutó un validador WASM independiente y no se comprobaron tipos de pila, firmas de bloques, consistencia de ramas ni compatibilidad de imports con el runtime de producción. Por ello, ambas filas siguen marcadas «Sí» hasta completar esa validación.
 
-#### A.9. Verificación externa de licencias tipográficas
+#### A.8. Verificación externa de licencias tipográficas
 La página oficial de Pepper Type Foundry identifica Mazzard H como una familia comercial y ofrece licencias separadas para Desktop, Web, App, Digital Ad, Ebook y OEM; las páginas de producto muestran estilos individuales desde USD 30. Esto confirma que el uso como fuente web requiere comprobar la licencia aplicable, pero no demuestra que el proyecto carezca de una licencia adquirida: el repositorio no contiene factura, certificado ni archivo de licencia que permita acreditarla. Fuente: [Pepper Type Foundry — Mazzard H](https://pprtype.com/fonts/mazzard-h).
 
 Para Geist, el repositorio upstream de Vercel declara SIL Open Font License 1.1. Para JetBrains Mono, el repositorio oficial de Google Fonts publica el texto OFL 1.1 y los titulares de copyright. Para Inter, el repositorio oficial de rsms declara OFL 1.1 y distribuye el texto de licencia; Google Fonts identifica también Inter bajo licencia OFL. Para DM Serif Display, Google Fonts mantiene la familia en el directorio OFL y el upstream dm-fonts declara que todas sus fuentes están licenciadas bajo SIL OFL. Fuentes: [Vercel — Geist font README](https://github.com/vercel/geist-font/blob/main/readme.md), [Google Fonts — JetBrains Mono OFL](https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/OFL.txt), [Inter — licencia oficial](https://github.com/rsms/inter/blob/master/LICENSE.txt), [Google Fonts — Inter metadata](https://github.com/google/fonts/blob/main/ofl/inter/METADATA.pb) y [googlefonts/dm-fonts — licencia](https://github.com/googlefonts/dm-fonts#license). Los metadatos internos de los WOFF2 apuntan a OFL, pero el repositorio auditado no incluye los avisos/licencias correspondientes junto a los activos; la obligación concreta debe comprobarse por cada familia y versión upstream. No se cierra #441 hasta incorporar o verificar los avisos completos y su procedencia.
 
 La matriz mantiene «Sí» para los ocho WOFF2, el CSS que los declara y el archivo raíz `LICENSE`: decodificar el binario no acredita por sí mismo derechos de redistribución ni cumplimiento de las condiciones de atribución. No se afirma que exista infracción; la conclusión es que la evidencia del repositorio es insuficiente. El barrido recursivo de nombres `LICENSE`, `LICENCE`, `NOTICE`, `COPYRIGHT` y `THIRD-PARTY` confirmó que no existe un aviso o licencia de terceros bajo `homepage`; este cotejo refuerza la evidencia de #462 y no constituye un hallazgo independiente.
 
-#### A.10. Compatibilidad WASM y runtime de Tree-sitter
+#### A.9. Compatibilidad WASM y runtime de Tree-sitter
 Se contrastaron los manifiestos del workspace y las pruebas de integración. `packages/core/package.json` fija `web-tree-sitter: ^0.27.3`; los dos paquetes WASM declaran en su descripción que sus binarios usan la ABI moderna para `web-tree-sitter@^0.26`. Los manifiestos y la documentación de build de Dart y Swift describen compatibilidad con `web-tree-sitter@^0.26`, mientras Core resuelve `web-tree-sitter@0.27.3`. La diferencia de rango no demuestra por sí sola incompatibilidad binaria; sí impide dar por acreditada la compatibilidad sin validar la carga y el parseo con el runtime efectivo.
 
 A.3 mantiene «No» para los manifiestos, documentos de build y archivos de pruebas ya inspeccionados, porque la inspección documental de esos archivos está completa. Solo los dos binarios WASM permanecen con «Sí»: su validación semántica independiente —incluidas carga, compatibilidad ABI efectiva, instanciación y parseo de muestras— no se ha realizado. No se ejecutaron suites ni se modificaron los paquetes.
 
-#### A.11. Revalidación del checksum de snapshots MCP
+#### A.10. Revalidación del checksum de snapshots MCP
 Se contrastaron `packages/core/src/generations/remote.ts`, `packages/core/src/generations/remote.test.ts`, `packages/mcp/lib/remote-dashboard-snapshot.mjs`, `packages/mcp/tests/remote-dashboard-snapshot.test.mjs` y el manifiesto MCP. El lector remoto calcula SHA-256 sobre el texto íntegro recibido (`graphText`), compara ese digest con `manifest.graphSha256` y después analiza el JSON. El snapshot MCP recibe únicamente el objeto ya parseado y escribe una nueva representación con `JSON.stringify(graph, null, 2) + "\\n"`; no conserva ni recibe el texto original validado.
 
 La prueba de snapshot calcula el checksum a partir de esa misma representación pretty-printed con LF y verifica el resultado tras volver a escribirla. Por tanto, demuestra el caso canónico, pero no cubre un grafo JSON compacto o con CRLF cuyo checksum sea válido sobre sus bytes originales. En esos casos, la reserialización cambia los bytes y el checksum publicado deja de corresponder al archivo materializado. Esto confirma el hallazgo #452; no se ejecutaron las suites en el entorno de auditoría. La matriz A.3 registra la revisión directa de los archivos de implementación/prueba y el manifiesto MCP. No se modificó código de producto.
 
-#### A.12. Revisión del runtime y contrato de herramientas MCP
+#### A.11. Revisión del runtime y contrato de herramientas MCP
 Se revisaron el ejecutable MCP, las utilidades de resolución de Viewer y detección de cambios, sus suites y el README del paquete. `resolveViewerPaths` prioriza el override explícito, luego la dependencia npm instalada y finalmente el fallback del workspace; `getMissingViewerArtifacts` exige `bin/viewer.mjs`, `dist/index.html` y `bin/dist/staleness.js`. Sus pruebas cubren precedencia, fallback, variable de entorno y distribución incompleta. `changedFiles` usa salida NUL de Git, rutas relativas al proyecto, excluye `.ua` y `.understand-anything`, y rechaza refs con forma de opción; las pruebas cubren subproyectos, nombres no ASCII, staged, untracked y base ref.
 
 La herramienta `understand_remote_dashboard` declara `readOnlyHint: true`, pero crea directorios temporales, escribe snapshots y `latest.json`, mantiene raíces en memoria y lanza un proceso Viewer. El servidor intenta limpiar procesos y directorios al salir; la eliminación de directorios es best-effort. La anotación no representa correctamente estos efectos locales, confirmando el hallazgo #451. Las pruebas de `viewer-runtime` verifican resolución de rutas y presencia de artefactos, pero no prueban el ciclo de vida del servidor ni las anotaciones MCP. La revisión fue estática; no se ejecutaron suites en este corte.
 
-#### A.14. Revisión cruzada de instaladores y distribución portable
+#### A.12. Revisión cruzada de instaladores y distribución portable
 Se revisaron `install.sh`, `install.ps1`, la prueba `platform-table-consistency.test.mjs`, el manifiesto npm raíz del plugin y la guía de instalación portable. Las tablas de plataformas y la prueba estática contrastan IDs, orden, destinos y estilos de enlace entre Bash y PowerShell; también comprueban coherencia de rutas de paquetes, dependencias publicables, orden de release, referencias de README y separación de proveedores. El script Bash usa `git pull --ff-only`, canonicaliza destinos y evita reemplazar enlaces ajenos; PowerShell inspecciona reparse points, canonicaliza destinos y verifica ownership de configuraciones Kiro mediante SHA-256.
 
 La prueba no ejecuta los instaladores en sus sistemas operativos ni simula operaciones reales de junction/symlink. Se mantienen los hallazgos ya registrados: #442 (modo Git 100644 impide invocar `install.sh` directamente), #447 (detección incompleta de destinos compartidos definidos mediante `UA_SKILLS_DIR`), #412 (normalización de override relativo) y #448 (limpieza de enlaces huérfanos). La revisión estática no aporta un defecto independiente nuevo; la ejecución multiplataforma queda fuera de este corte.
 
-#### A.15. Cotejo del staging y validación estructural de paquetes distribuibles
+#### A.13. Cotejo del staging y validación estructural de paquetes distribuibles
 
 El flujo de release separa el empaquetado verificable de la publicación efectiva. `stage-packages.mjs` exige seleccionar de forma excluyente `dry-run` o `confirm-stage`, valida los workspaces y las versiones, y empaqueta seis paquetes en orden de dependencias. El modo `confirm-stage` envía los paquetes al registry de staging mediante `npm stage publish`; no ejecuta la aprobación ni la publicación live. No se ejecutó ninguno de los modos.
 
@@ -11348,37 +11348,37 @@ Persisten las siguientes brechas y defectos, ya registrados:
 
 El staging y la inspección de tarballs no sustituyen una validación de consumidor limpio. No se ejecutaron scripts, pruebas, staging ni publicación durante esta revisión; no se añade un hallazgo nuevo ni se duplica la trazabilidad existente.
 
-#### A.16. Revisión de importación Figma
+#### A.14. Revisión de importación Figma
 Se revisaron el adaptador REST, sus tipos, parser documental, extractor de tokens, thumbnails, merger y suites asociadas. El adaptador restringe el fileKey mediante `parseFileKey`, transmite `FIGMA_TOKEN` solo en `X-Figma-Token` y evita incluirlo en mensajes de error. El parser crea nodos para páginas, frames, componentes, component sets, instancias y variantes; el extractor conecta IDs locales de estilos con claves publicadas y atribuye estilos de capas anidadas al ancestro estructural. El merger aplica enriquecimiento por ID, reconstruye capas/tour y valida el grafo.
 
 Se revalidan hallazgos existentes: #14/#85 por colisiones de `slug(s.name)` que fusionan estilos distintos; #155 porque el fallo del endpoint de estilos se degrada a lista vacía en el escaneo y puede eliminar tokens; #156 por cobertura limitada de estructuras/tipos del árbol Figma; #381 porque el extractor consulta estilos publicados, no Variables Figma, pese al comentario que sugiere ambas fuentes; y #430 por falta de regla/pruebas de resolución de parches duplicados y orden de lotes. La API no documenta scopes en el mensaje de configuración y el constructor muestra `export FIGMA_TOKEN=...`, instrucción POSIX que no sirve en PowerShell. Las pruebas cubren casos nominales, pero no las condiciones negativas indicadas. Revisión estática; no se ejecutaron suites.
 
-#### A.17. Revalidación del pipeline de importación Figma
+#### A.15. Revalidación del pipeline de importación Figma
 Se inspeccionaron los ejecutables `figma-scan.mjs` y `figma-merge.mjs` y la Skill que los coordina. El escaneo obtiene el documento, compara `figmaVersion`, crea un manifiesto estructural y trata las miniaturas como opcionales. Se confirman las brechas registradas: un fallo de `fetchStyles()` se convierte en estilos vacíos (#155); no se limpia/versiona el conjunto de lotes antes de generar un manifiesto nuevo; la fusión lee todos los `analysis-batch-*.json` de forma no determinista (#430); y las escrituras finales de grafo y metadatos son operaciones separadas no atómicas. La ruta UP_TO_DATE también reescribe el grafo directamente al refrescar miniaturas, y la llamada de renderizado agrupa todas las pantallas en una única petición, con fallo total silencioso si el endpoint rechaza la carga. Se mantiene #379 por renovación incondicional de URLs, pese a la vigencia documentada más larga y al coste de cuota.
 
 La Skill permite continuar si falla un lote, pero la implementación no valida/filtra los resultados por conjunto de lotes de la ejecución actual. Su limpieza final usa `find`/`rm -rf`, incompatible con PowerShell; esta brecha multiplataforma ya está documentada. No se ejecutaron scripts ni pruebas; revisión estática.
 
-#### A.18. Revisión del parser y merger de bases de conocimiento
+#### A.16. Revisión del parser y merger de bases de conocimiento
 Se revisaron `parse-knowledge-base.py`, `merge-knowledge-graph.py`, la Skill y la suite Python. El parser detecta wikis Karpathy, extrae frontmatter, headings, wikilinks y bloques de código, construye IDs de artículos/temas y genera el manifiesto. El merger ordena los lotes, omite JSON inválido con advertencia, normaliza tipos, deduplica entidades y aristas, repara referencias y construye capas/tour. La prueba cubre nombres de infraestructura con mayúsculas, prefijos `wiki/` y compatibilidad del layout en minúsculas.
 
 Se revalidan riesgos previos: `rglob()`, `is_file()` y `read_text()` siguen enlaces simbólicos en artículos; el recorrido de `raw/` usa `is_file()`/`stat()` sin excluir enlaces; los IDs de topic derivan de un slug no único; la fusión carga todos los lotes previos del directorio sin vincularlos a la ejecución del manifiesto actual y aplica heurísticas por subcadena/contenido para ubicar entidades huérfanas. La suite no cubre symlinks, colisiones de topic, lotes obsoletos ni errores de lectura. La Skill ordena limpieza con `rm -rf`, no portable a PowerShell. No se ejecutó la suite; revisión estática.
 
-#### A.19. Revisión de extracción de contexto de dominio
+#### A.17. Revisión de extracción de contexto de dominio
 Se revisaron `extract-domain-context.py` y la Skill que lo invoca. El escáner aplica límites de profundidad, archivos por directorio, total, muestras, líneas, puntos de entrada y tamaño de salida; excluye enlaces simbólicos durante el recorrido principal y respeta una conversión simplificada de `.gitignore`. Se confirma que `extract_metadata()` procesa una lista fija de manifiestos/README con `exists()` y `read_text()` sin rechazar symlinks ni validar que el destino permanezca dentro del proyecto, reproduciendo el riesgo #97 ya documentado. La prueba de seguridad del scanner no debe confundirse con esa ruta separada de metadatos.
 
 La Skill diferencia derivación desde un grafo existente y exploración completa, limita diffs al proyecto en monorepos y redirige worktrees temporales a la raíz principal salvo override. No se encontró una suite dedicada para `extract-domain-context.py`; la revisión fue estática. No se identificó hallazgo independiente nuevo.
 
-#### A.20. Revisión de persistencia y generaciones locales
+#### A.18. Revisión de persistencia y generaciones locales
 Se revisaron `persistence/index.ts`, sus pruebas y el módulo de generaciones con su suite. `saveGraph()` valida el candidato y utiliza archivo temporal más rename; los demás sidecars (`meta.json`, fingerprints, config y domain graph) se escriben directamente. La selección de `.understand-anything`/`.ua`, la creación de directorio y los loaders no rechazan enlaces simbólicos. `sanitiseFilePaths()` usa `startsWith(projectRoot)` sin comprobar límite de segmento, por lo que prefijos de directorio hermanos pueden clasificarse erróneamente como internos; la ruta relativa resultante requiere revisión del hallazgo #434.
 
 El módulo de generaciones valida esquema/procedencia/timestamps, serializa con checksum, verifica read-after-write antes de mover `latest.json`, valida manifiestos al leer y conserva latest al podar. Sin embargo, los accesos a `generations/`, `latest.json`, manifiestos y grafos siguen enlaces simbólicos; la suite no cubre esos escenarios. Permanecen #444 (procedencia no identifica SHA del analizador), #446 (paginación del historial remoto) y #449 (retención inválida degradada por el publicador). No se ejecutaron pruebas; revisión estática.
 
-#### A.21. Revisión de contratos de Core, fingerprints y búsqueda
+#### A.19. Revisión de contratos de Core, fingerprints y búsqueda
 Se revisaron `schema.ts`, `types.ts`, `fingerprint.ts`, `search.ts` y las suites asociadas. El esquema define 27 tipos de nodo y 38 tipos de arista, normaliza alias según `kind`, autocorrige campos y valida nodos/aristas individualmente; no se observa una comprobación de unicidad de `node.id` dentro de `validateGraph`, por lo que los IDs repetidos pueden sobrevivir a la validación. Los tipos TypeScript y los enums Zod se contrastaron y mantienen el mismo inventario visible.
 
 Los fingerprints clasifican conservadoramente cambios sin análisis estructural o con ownership incompleto, distinguen identidad qualified/legacy y comparan firmas, imports/exports; las pruebas cubren múltiples casos de funciones/clases, pero no sustituyen la validación de parsers por lenguaje. La búsqueda fuzzy usa OR entre términos y `searchExact` realiza coincidencia literal sobre nombre, qualifiedName, ID y basename; `toLocaleLowerCase()` no fija locale, manteniendo #394. Se revalidan #232/#419 (límites de fingerprint), #353/#394 (semántica/locale de búsqueda) y las limitaciones de integridad de grafo. No se ejecutaron suites; revisión estática.
 
-#### A.22. Revisión de construcción y enriquecimiento del grafo
+#### A.20. Revisión de construcción y enriquecimiento del grafo
 
 Se revisaron el constructor, normalizador, clasificador arquitectónico, detector de capas, generadores de tour/lecciones y las suites asociadas. Las observaciones técnicas se contrastaron con el registro principal para evitar duplicados:
 
@@ -11390,7 +11390,7 @@ Se revisaron el constructor, normalizador, clasificador arquitectónico, detecto
 
 La revisión fue estática; no se ejecutaron suites. Esta matriz conserva la trazabilidad de las áreas examinadas y no sustituye los hallazgos numerados.
 
-#### A.23. Revisión de clasificación de cambios, búsqueda semántica e ignore
+#### A.21. Revisión de clasificación de cambios, búsqueda semántica e ignore
 
 Se revisaron change-classifier, búsqueda por embeddings, filtro/generador de exclusiones, staleness, plugin discovery y sus pruebas.
 
@@ -11403,7 +11403,7 @@ Se revisaron change-classifier, búsqueda por embeddings, filtro/generador de ex
 
 La revisión fue estática; no se ejecutaron pruebas.
 
-#### A.24. Revisión de registros de lenguajes, frameworks y extractores
+#### A.22. Revisión de registros de lenguajes, frameworks y extractores
 
 Se revisaron los registros y schemas de lenguajes/frameworks, el registro de plugins y el contrato/helper común de extractores.
 
@@ -11411,11 +11411,11 @@ Se revisaron los registros y schemas de lenguajes/frameworks, el registro de plu
 - `FrameworkRegistry.detectFrameworks()` conserva los riesgos de búsqueda por subcadena y selección de manifiestos ya registrados en #157, #163, #363 y #418.
 - `PluginRegistry.register()` permite que un registro posterior tome prioridad para un mismo lenguaje; la suite `plugin-registry.test.ts` comprueba explícitamente ese comportamiento. No se clasifica como defecto sin un contrato que exija rechazar o arbitrar de otra forma esos registros.
 - `traverse()` es recursivo sobre nodos AST de Tree-sitter, cuya estructura es acíclica; la ausencia de un límite adicional no demuestra por sí sola un fallo alcanzable en el contrato examinado.
-- El inventario de 42 lenguajes y 10 frameworks se coteja por separado en A.27–A.29; esta pasada no valida individualmente todos sus patrones.
+- El inventario de 42 lenguajes y 10 frameworks se coteja por separado en A.25–A.27; esta pasada no valida individualmente todos sus patrones.
 
 No se identificó un hallazgo independiente nuevo. La revisión fue estática y no se ejecutaron pruebas.
 
-#### A.25. Revisión del motor Tree-sitter y evidencia de símbolos
+#### A.23. Revisión del motor Tree-sitter y evidencia de símbolos
 
 Se revisaron la carga de gramáticas, extracción, scopes, evidencia y cobertura.
 
@@ -11425,49 +11425,49 @@ Se revisaron la carga de gramáticas, extracción, scopes, evidencia y cobertura
 
 No se detectó un hallazgo independiente nuevo en esta pasada. No se ejecutaron pruebas ni se validó el ABI en runtime.
 
-#### A.26. Revisión comparativa de los 13 extractores de lenguaje
+#### A.24. Revisión comparativa de los 13 extractores de lenguaje
 Se revisaron los 13 extractores y sus suites: C/C++, C#, Dart, Go, Java, Kotlin, PHP, Python, Ruby, Rust, Scala, Swift y TypeScript/JavaScript. La cobertura nominal de las suites varía entre 22 y 48 casos para la mayoría, pero la suite específica de TypeScript contiene únicamente tres pruebas (clase, abstract class y export), pese a que su extractor implementa también funciones, imports, exports y call graph. Esto deja una brecha de regresión relevante; se conserva el hallazgo #433 y se actualiza A.3.
 
 Los extractores comparten un modelo sintáctico, no una resolución semántica interarchivo. No expanden macros/preprocesador ni resuelven de forma general overloads, herencia, traits/interfaces, aliases, autoload, dispatch dinámico, imports condicionales o módulos externos. Se registran límites concretos por lenguaje en A.3: C++ qualifier de métodos, C# reducción de using, Go simplificación de receiver/export, Dart library directives, Python nested/dynamic semantics, Ruby metaprogramming, Rust macros/associated types, Scala givens/macros y Swift traversal recursivo. Estas limitaciones deben interpretarse como cobertura funcional del grafo, no como defectos automáticamente bloqueantes.
 
 Los tests Dart y Swift inicializan el runtime y cargan gramáticas WASM; ambos quedan pendientes de ejecución real en el tip auditado por la discrepancia de ABI/runtime documentada en #5. Los otros tests se inspeccionaron estáticamente; no se afirma ejecución. La suite de TypeScript es manifiestamente menor que el resto y no cubre las principales rutas del extractor.
 
-#### A.27. Revisión de los registros de framework y catálogo de lenguajes
+#### A.25. Revisión de los registros de framework y catálogo de lenguajes
 Se contrastaron los 42 registros builtin de lenguaje y 10 frameworks. Los arrays de exportación/importación coinciden con las declaraciones inspeccionadas, sin duplicados aparentes en el catálogo. No se encontraron suites específicas bajo src/languages/ para verificar sistemáticamente el catálogo, la detección, los entry points o layer hints; la validación depende de consumidores superiores.
 
 Las definiciones son declarativas y la detección real depende del FrameworkRegistry ya revisado: keywords por substring sobre contenido de manifiestos y primer archivo coincidente. Términos como react, vue, nuxt, starlette y uvicorn pueden producir falsos positivos si no se valida dependencia directa/activa. Los entry points son convenciones parciales: Next.js omite app/page y route handlers; React omite variantes habituales como main.jsx; Rails depende de Gemfile; Spring limita clases de entrada Java y no contempla Kotlin; Vue no incluye configuración/entrypoint Nuxt. Los layer hints describen convenciones de directorios, no estructura verificada.
 
 No se elevan estas limitaciones a nuevos defectos de severidad por sí solas; se actualiza A.3 con el alcance y las superficies no cubiertas para evitar considerar los 52 archivos como verificados por la mera presencia de tipos TypeScript.
 
-#### A.28. Revisión de configuraciones de lenguajes y formatos (parte 1)
+#### A.26. Revisión de configuraciones de lenguajes y formatos (parte 1)
 Se inspeccionaron las configuraciones de lenguajes de código y formatos no-code. Se detectó que C reutiliza `tree-sitter-cpp` como gramática para `.c`/`.h` y no dispone de extractor C dedicado; Lua declara reconocimiento y conceptos pero no `treeSitter`, por lo que no ofrece extracción estructural de símbolos. Dart y Swift referencian correctamente los paquetes WASM locales, pero su análisis estructural queda condicionado por la compatibilidad runtime pendiente (#5).
 
 Las configs JSON Schema y Kubernetes contienen TODO explícito: no tienen extensión/filename propios ni detección por contenido, por lo que los archivos se clasifican como JSON/YAML genérico. Varias listas de `entryPoints` no cubren todas las variantes admitidas en `filenames` (Docker Compose `.yaml`, Makefile GNU/lowercase, OpenAPI JSON); GitHub Actions solo declara `.yml` en filePatterns. Env mantiene una lista de filenames cerrada que no cubre todos los sufijos habituales `.env.*`. Se registran estas discrepancias en A.3 como límites de clasificación/heurística; no se les atribuye impacto de seguridad sin evidencia.
 
-#### A.29. Revisión de configuraciones restantes de lenguajes (parte 2)
+#### A.27. Revisión de configuraciones restantes de lenguajes (parte 2)
 Se completó una segunda pasada sobre configuraciones de Java, JavaScript, Kotlin, Python, TypeScript, PowerShell, Protobuf, Shell, SQL, Terraform, TOML, XML y YAML. Los registros sin `treeSitter` reconocen extensiones y conceptos, pero no implican extracción AST: PowerShell, Protobuf, Shell, SQL, Terraform, TOML y XML no declaran grammar en sus configs. Esto debe distinguirse de soporte de lenguaje para clasificación/knowledge y soporte de extracción estructural.
 
 Las configs TypeScript/JavaScript declaran grammars, pero los entry points y patrones de test son convenciones incompletas. Kotlin clasifica `.kts` como Kotlin general, incluyendo build scripts. YAML y JSON no tienen reclasificación por contenido para Kubernetes, Docker Compose y JSON Schema; estos últimos dos configs tienen TODO explícito. Los patrones de entrada y test de Java/Python/TypeScript son heurísticos, no descubrimiento exhaustivo. No se crean nuevos hallazgos por cada omisión aislada; se actualizan descripciones en A.3 y se mantienen referencias #433 y otras previas donde corresponden.
 
-#### A.30. Reconciliación de referencias del extractor Figma
+#### A.28. Reconciliación de referencias del extractor Figma
 La relectura de `parse/tokens.ts` confirma el defecto canónico #85: `slug()` elimina todo carácter fuera de `[a-z0-9]` y `extractTokens()` deduplica por el ID derivado del slug. Dos estilos distintos pueden converger en el mismo ID (incluidos nombres no ASCII que producen slug vacío), fusionando nodos y relaciones. La suite `tokens.test.ts` cubre la resolución de claves y estilos anidados, pero no colisiones ni nombres multilingües. La referencia #14 se retiró por duplicación exacta de #85; se corrige A.3 para citar solo el registro activo y no reabrir un duplicado.
 
-#### A.31. Revisión directa de parsers no-code de Core
+#### A.29. Revisión directa de parsers no-code de Core
 Se relevaron los 12 parsers registrados por `registerAllParsers`. La implementación es deliberadamente heurística, no un parser completo de cada gramática. Los riesgos transversales más relevantes son el conteo de llaves sin lexical awareness en GraphQL/Protobuf/Terraform/Shell, regex sobre SQL/Markdown/Makefile, y la resolución de líneas YAML/JSON mediante escáneres propios. Se conservan las limitaciones explícitas de alcance y los hallazgos existentes (#70, #74, #204, #205, #215, #374, #377, #391); no se crean hallazgos duplicados sin demostrar impacto adicional.
 
 Se detectaron límites concretos para casos de entrada: `FROM --platform=...` no encaja en el parser Dockerfile; shell no interpreta heredocs y se registra también como parser de Jenkinsfile aunque el DSL sea Groovy; GraphQL y Protobuf no ignoran comentarios/strings al buscar cierres; Terraform tampoco maneja lexicalmente strings/heredocs; Markdown no cubre paréntesis anidados en destinos de enlaces; YAML puede localizar una clave repetida en la primera aparición y asignar rangos de línea incorrectos. Estas observaciones quedan trazadas en A.3.
 
-#### A.32. Revisión de disparadores y cobertura efectiva de CI
+#### A.30. Revisión de disparadores y cobertura efectiva de CI
 
 El workflow vigente `.github/workflows/ci.yml` declara únicamente el evento `pull_request`, sin filtro de ramas, y no declara `push`, `workflow_dispatch` ni `schedule`. Por tanto, un push directo a `main` o a una rama QA no dispara este workflow; la validación depende de una PR. La consulta histórica de ejecuciones asociadas a la rama y al commit auditado no aportó evidencia CI para ese corte, lo que no demuestra que el workflow falle.
 
-La matriz actual se limita a Ubuntu y Windows con Node.js 26. El job instala los dos workspaces y ejecuta lint, lint Markdown, preparación de datos demo, pruebas del workspace raíz, build de homepage, builds de Skill/Dashboard/Viewer, pruebas de Core y del workspace del plugin, pruebas auxiliares Python y empaquetado MCP/Viewer. El paso de preparación demo usa el runner Node desde Dashboard; las suites raíz y del plugin se ejecutan en sus respectivos directorios de trabajo. El alcance declarado por las configuraciones se detalla en A.95.
+La matriz actual se limita a Ubuntu y Windows con Node.js 26. El job instala los dos workspaces y ejecuta lint, lint Markdown, preparación de datos demo, pruebas del workspace raíz, build de homepage, builds de Skill/Dashboard/Viewer, pruebas de Core y del workspace del plugin, pruebas auxiliares Python y empaquetado MCP/Viewer. El paso de preparación demo usa el runner Node desde Dashboard; las suites raíz y del plugin se ejecutan en sus respectivos directorios de trabajo. El alcance declarado por las configuraciones se detalla en A.55.
 
 El workflow no incorpora una instalación de los tarballs en un consumidor limpio (#472), ni resuelve la cobertura ESLint del workspace distribuible (#436). Los permisos y pins de Actions mantienen la trazabilidad de #7. No se ejecutó el workflow ni se modificó su configuración.
 
 **Resultado:** se actualiza la descripción del workflow para reflejar sus disparadores y matriz vigentes. No se incorpora un hallazgo nuevo independiente.
 
-#### A.35. Revisión complementaria de Dashboard y Viewer
+#### A.31. Revisión complementaria de Dashboard y Viewer
 Se reexaminaron directamente el store de Dashboard, las vistas estructural y de dominio, el cálculo de contenedores, filtros, helpers de layout, exportación y el servidor Viewer, contrastando implementación y pruebas relevantes.
 
 **Dashboard y layouts.** El store mantiene índices separados para navegación (primera capa) y pertenencia (todas las capas), evitando que el filtro multi-layer herede accidentalmente la semántica first-match. Los cambios de capa/proyección/filtros invalidan caches de contenedores y foco pendiente. En Stage 2, cada contenedor captura su propio error; el guard descarta resultados de una ejecución sustituida y se exige posición para cada hijo devuelto. `applyElkLayout` relanza en modo estricto y en modo normal produce fallback vacío acompañado de issue fatal; las métricas DEV se emiten desde finally. Se mantienen las referencias previas #62 (estado de tour/layout), #66 (exportación y posiciones relativas) y #53 (mensajes de exportación); esta pasada no acredita una regresión nueva independiente.
@@ -11478,7 +11478,7 @@ Se reexaminaron directamente el store de Dashboard, las vistas estructural y de 
 
 **Matriz A.3.** Se actualizan 13 filas con evidencia directa de este bloque; se conservan las 609 filas y los 18 «Sí». No se añade hallazgo nuevo ni se cierra un pendiente por falta de evidencia suficiente.
 
-#### A.41. Reconciliación del snapshot auditado con main
+#### A.32. Reconciliación del snapshot auditado con main
 Se comparó el commit de código auditado `d0f26cc8e2a94adb2e56c63db5a4049f9628c3e4` con `main` en `80900960529f7e0b25902b3fd03126276cd9e90f`. El grafo de commits informa estado divergente: `main` contiene 8 commits que no estaban en el snapshot y el commit auditado conserva 497 commits que no están en `main`. Para medir diferencias de contenido se compararon directamente los árboles Git completos, no el listado de archivos del endpoint de comparación de commits (que en ramas divergentes usa la base común). El árbol auditado contiene 609 blobs y el de `main` 611: hay 37 blobs modificados, 2 archivos añadidos y ninguno eliminado. Uno de los blobs modificados es este informe; excluyéndolo, 38 archivos del repositorio presentan diferencias (36 modificados y 2 añadidos). Por tanto, ya no es correcto afirmar que el árbol actual de producto coincide íntegramente con el snapshot auditado.
 
 Entre los archivos que requieren cotejo actualizado se encuentran los manifiestos raíz y del plugin, los manifiestos Core/MCP/Viewer, los README de instalación/desarrollo, las Skills de guía del repositorio y Figma, workflows, lockfiles, el ejecutable MCP y componentes del Dashboard. La comparación de commits identifica diferencias de contenido, pero no determina por sí sola si cada cambio introduce, resuelve o modifica un hallazgo.
@@ -11487,7 +11487,7 @@ Entre los archivos que requieren cotejo actualizado se encuentran los manifiesto
 
 La matriz A.3 y sus 609 rutas continúan siendo evidencia del snapshot `d0f26cc`; no se actualizan sus conteos ni se afirma que cubra los cambios posteriores. Los dos archivos añadidos que no están en esa matriz son `.gitattributes` y `marketplace/plugins/understand-anything/scripts/validate.mjs`. La revisión del workflow actual confirma que la matriz de CI quedó en Node 26 y que el template `docs/engineering/templates/UA-graph-generation.yml` también usa Node 26; ambos coinciden con los manifiestos. El cotejo individual de los 38 archivos distintos del informe se documenta en la matriz delta–la revisión de archivos añadidos; la reconciliación de contenido de este conjunto queda completada, sin que ello equivalga a ejecutar las pruebas o workflows afectados. No se ejecutaron pruebas, no se modificó código de producto y no se creó PR.
 
-#### A.49. Matriz delta de archivos distintos entre el snapshot y main
+#### A.33. Matriz delta de archivos distintos entre el snapshot y main
 
 La matriz A.3 conserva su alcance histórico de 609 rutas en `d0f26cc`. Para no mezclar ese inventario con el árbol actual, esta matriz delta registra por separado los 38 archivos de producto/documentación que cambiaron o se añadieron en `main` respecto del snapshot, excluyendo el propio informe. Todos fueron cotejados estáticamente; «sin hallazgo nuevo» no significa validación dinámica.
 
@@ -11532,7 +11532,7 @@ La matriz A.3 conserva su alcance histórico de 609 rutas en `d0f26cc`. Para no 
 | `.gitattributes` | Cotejado (añadido) | Normalización de texto a LF; no formaba parte del snapshot. |
 | `marketplace/plugins/understand-anything/scripts/validate.mjs` | Cotejado (añadido) | Ejecuta build y después tests, con propagación de código de salida y soporte Windows; la revisión de archivos añadidos. |
 
-#### A.53. Cotejo de UA-CON-001 con la implementación de filtros
+#### A.34. Cotejo de UA-CON-001 con la implementación de filtros
 
 Se cotejó la semántica común de filtros descrita por UA-CON-001 con `matchesNodeFilters()`, `matchesEdgeFilters()`, `filterKnowledgeGraph()` y `filter-contract.ts`. La implementación combina grupos independientes mediante AND, trata la selección vacía como neutral y conserva únicamente aristas cuyos extremos permanecen visibles. No se declara validado el conjunto completo de escenarios de navegación, concurrencia y proyecciones globales: el contrato está `proposed` y sus escenarios no se ejecutaron en esta revisión.
 
@@ -11546,7 +11546,7 @@ La inspección documental sí detectó la omisión cuantitativa de A1–A10 en e
 
 No se modificó el contrato ni la implementación. No se ejecutaron pruebas.
 
-#### A.59. Cotejo de la guía de homepage con su configuración de despliegue
+#### A.35. Cotejo de la guía de homepage con su configuración de despliegue
 
 Se cotejó `homepage/README.md` con `homepage/package.json`, `homepage/astro.config.mjs` y los archivos de estructura, estilos y tipografía que la guía presenta como parte del sitio.
 
@@ -11554,7 +11554,7 @@ Se cotejó `homepage/README.md` con `homepage/package.json`, `homepage/astro.con
 - La estructura descrita en el README corresponde a los directorios y recursos presentes. La configuración Astro fija `site` y `base` para el despliegue en GitHub Pages; esta configuración también se cotejó con el workflow de publicación.
 - El cotejo acredita correspondencia estática entre guía, manifiesto y configuración, no la ejecución de los comandos ni el resultado del despliegue.
 
-**Resultado:** no se identificó una discrepancia documental independiente. El prompt de actualización automática se excluye de este anexo porque su cotejo con los helpers y el flujo incremental está cubierto en A.75.
+**Resultado:** no se identificó una discrepancia documental independiente. El prompt de actualización automática se excluye de este anexo porque su cotejo con los helpers y el flujo incremental está cubierto en A.48.
 
 | Documento / fuente | Resultado / trazabilidad |
 | --- | --- |
@@ -11562,23 +11562,23 @@ Se cotejó `homepage/README.md` con `homepage/package.json`, `homepage/astro.con
 | `homepage/package.json` y `homepage/astro.config.mjs` | Scripts, `site` y `base` cotejados con la guía y el despliegue documentado. |
 
 
-#### A.60. Reconciliación del inventario documental Markdown
+#### A.36. Reconciliación del inventario documental Markdown
 
-Se contrastó el árbol Git recursivo de la rama con las matrices de inspección y los bloques A.35, A.49, A.53, A.59, A.62, A.63, A.65, A.66, A.68, A.69, A.71–A.74, A.77–A.79, A.85 y A.93–A.95. El inventario contiene 115 archivos Markdown. La distribución por áreas es:
+Se contrastó el árbol Git recursivo de la rama con las matrices de inspección y los bloques A.31, A.33, A.34, A.35, A.38, A.39, A.40, A.41, A.42, A.43, A.44–A.47, A.49–A.51, A.52 y A.53–A.55. El inventario contiene 115 archivos Markdown. La distribución por áreas es:
 
 | Área | Archivos Markdown | Cobertura documental |
 | --- | ---: | --- |
-| Raíz del repositorio y plantilla de PR | 5 | README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT y plantilla cotejados en A.72. |
-| `docs/benchmarks` | 1 | Procedimiento UA-RUN-001 cotejado en A.79. |
-| `docs/engineering` | 23 | Contratos cotejados en A.62–A.63; especificaciones en A.65 y A.68–A.69; estándar y planes en A.79. |
-| `docs/validation` | 6 | README e informes UA-VAL-001..004 cotejados en A.94; UA-VAL-005 es este informe. |
-| `homepage` | 1 | README de sitio cotejado en A.59. |
-| README del plugin | 1 | Cotejado en A.71. |
-| Agentes | 12 | Inspección de contenido y consistencia transversal sintetizadas en A.94. |
-| Documentación portable del plugin | 6 | Consistencia de los índices y requisitos sintetizada en A.94. |
-| Hooks | 1 | Prompt de actualización automática cotejado en A.75. |
-| Documentación de paquetes | 8 | READMEs, DEMO y BUILD cotejados en A.71. |
-| Skills, guías de lenguaje/framework y localización | 51 | Skills y agentes sintetizados en A.94; fragmentos de lenguaje, framework y localización en A.93. |
+| Raíz del repositorio y plantilla de PR | 5 | README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT y plantilla cotejados en A.45. |
+| `docs/benchmarks` | 1 | Procedimiento UA-RUN-001 cotejado en A.51. |
+| `docs/engineering` | 23 | Contratos cotejados en A.38–A.39; especificaciones en A.40 y A.42–A.43; estándar y planes en A.51. |
+| `docs/validation` | 6 | README e informes UA-VAL-001..004 cotejados en A.54; UA-VAL-005 es este informe. |
+| `homepage` | 1 | README de sitio cotejado en A.35. |
+| README del plugin | 1 | Cotejado en A.44. |
+| Agentes | 12 | Inspección de contenido y consistencia transversal sintetizadas en A.54. |
+| Documentación portable del plugin | 6 | Consistencia de los índices y requisitos sintetizada en A.54. |
+| Hooks | 1 | Prompt de actualización automática cotejado en A.48. |
+| Documentación de paquetes | 8 | READMEs, DEMO y BUILD cotejados en A.44. |
+| Skills, guías de lenguaje/framework y localización | 51 | Skills y agentes sintetizados en A.54; fragmentos de lenguaje, framework y localización en A.53. |
 | **Total** | **115** | **Inventario Markdown reconciliado.** |
 
 No se encontraron archivos `.mdx`, `.rst`, `.txt` o `.adoc` adicionales. El único HTML identificado en el árbol es `marketplace/plugins/understand-anything/packages/dashboard/index.html`, un recurso de la aplicación y no un documento de contenido. El catálogo documental contempla ADR y RFC como tipos disponibles, pero el árbol actual no contiene documentos de esos tipos; UA-STD-001 no exige crear tipos o directorios sin contenido que lo justifique.
@@ -11588,19 +11588,19 @@ Esta reconciliación confirma cobertura del inventario, no ejecución de pruebas
 
 La reconciliación de identificadores confirma que `UA-ARC-002` solo aparece en `UA-IMP-004`, que documenta su reclasificación histórica como `UA-CON-006`; no se encontraron referencias a `UA-IMP-005`, `UA-CON-007` ni `UA-VAL-006`. Tampoco existen documentos UA-ADR o UA-RFC en el árbol actual: el catálogo y las guías los contemplan como tipos/patrones disponibles, no como documentos concretos que deban existir. Esta comprobación no justifica crear documentos vacíos ni registrar un hallazgo.
 
-#### A.61. Integridad de enlaces y destinos internos del inventario documental
+#### A.37. Integridad de enlaces y destinos internos del inventario documental
 
-Se revisaron los enlaces Markdown inline y las referencias relativas de los 115 archivos Markdown inventariados en A.60. Los destinos internos se resolvieron contra el árbol Git, normalizando segmentos de ruta, directorios, anchors y query strings.
+Se revisaron los enlaces Markdown inline y las referencias relativas de los 115 archivos Markdown inventariados en A.36. Los destinos internos se resolvieron contra el árbol Git, normalizando segmentos de ruta, directorios, anchors y query strings.
 
 No se detectaron destinos relativos rotos. Las dos referencias relativas identificadas en `UA-CON-005` y `UA-RUN-001` resuelven respectivamente a `UA-CON-006_Contrato_Clasificacion_Arquitectonica_Portable.md` y `large-repo-report-1.1.0.schema.json`, ambos presentes en el árbol. Tampoco se encontraron definiciones de enlaces de referencia Markdown ni destinos de fragmento en enlaces Markdown o HTML.
 
 **Límites:** no se verificó la disponibilidad HTTP(S) de destinos externos ni se ejecutó un renderer Markdown. El resultado acredita la resolución estática de destinos internos detectables, no la validez de todas las construcciones posibles del formato.
 
-**Resultado:** no se identificó un hallazgo nuevo. A.61 conserva la conclusión de integridad de enlaces internos; A.3 mantiene la cobertura por archivo y A.60 el inventario documental.
+**Resultado:** no se identificó un hallazgo nuevo. A.37 conserva la conclusión de integridad de enlaces internos; A.3 mantiene la cobertura por archivo y A.36 el inventario documental.
 
 ### Grupo II — Inspección técnica y evidencia de implementación
 
-#### A.62. Cotejo integral de UA-CON-002 con la implementación y matriz de pruebas
+#### A.38. Cotejo integral de UA-CON-002 con la implementación y matriz de pruebas
 
 Se cotejaron las ocho reglas de decisión, los límites de publicación, los tipos de evidencia, los adaptadores de cobertura y las pruebas de matriz de símbolos. Esta pasada fue estática; no ejecutó las suites.
 
@@ -11625,7 +11625,7 @@ Se cotejaron las ocho reglas de decisión, los límites de publicación, los tip
 
 No se modificaron el contrato, la implementación ni las pruebas. El único cambio es el registro de #480 y esta matriz en UA-VAL-005.
 
-#### A.63. Cotejo ampliado de los contratos CON-003 a CON-006
+#### A.39. Cotejo ampliado de los contratos CON-003 a CON-006
 
 Se amplió la revisión de UA-CON-003 a UA-CON-006 contra sus fuentes de Core, scripts, esquemas y pruebas. El cotejo fue estático y no ejecutó pruebas ni benchmarks.
 
@@ -11649,7 +11649,7 @@ Se amplió la revisión de UA-CON-003 a UA-CON-006 contra sus fuentes de Core, s
 
 No se detectó un hallazgo nuevo independiente en este bloque. Se actualizó la matriz de inspección y se mantuvo la trazabilidad a #478, #479 y hallazgos previos de esquema. No se modificaron contratos, código ni pruebas.
 
-#### A.65. Cotejo de UA-ARC-006 con los registros de lenguajes
+#### A.40. Cotejo de UA-ARC-006 con los registros de lenguajes
 
 Se cotejó UA-ARC-006 con los registros de lenguaje, el registro de extractores, el registro de parsers no-code, las lecciones de lenguaje y la Skill `understand`.
 
@@ -11673,7 +11673,7 @@ Se cotejó UA-ARC-006 con los registros de lenguaje, el registro de extractores,
 
 No se detectó un hallazgo nuevo independiente. Se completa el cotejo de UA-ARC-006; no se modificaron la especificación ni la implementación y no se ejecutaron pruebas.
 
-#### A.66. Cotejo de precedencia entre reglas locales y evidencia semántica
+#### A.41. Cotejo de precedencia entre reglas locales y evidencia semántica
 
 Se revisó la sección 5.2 de UA-CON-006 contra el orden efectivo de decisión de `classifyArchitectureNodes()` y los casos de prueba disponibles.
 
@@ -11693,7 +11693,7 @@ La discrepancia se registra como hallazgo #481. No se modificaron el contrato, e
 
 No se modificó implementación ni documentación normativa. Solo se registró la discrepancia en UA-VAL-005.
 
-#### A.68. Cotejo complementario de inspector, Diff y Figma
+#### A.42. Cotejo complementario de inspector, Diff y Figma
 
 Se revisaron las afirmaciones de las especificaciones UA-ARC-003, UA-ARC-004 y UA-ARC-011 contra los componentes, el store y los scripts actuales. Se distinguieron los comportamientos implementados de los pendientes explícitamente declarados y de los defectos ya registrados.
 
@@ -11714,7 +11714,7 @@ Se revisaron las afirmaciones de las especificaciones UA-ARC-003, UA-ARC-004 y U
 No se detectó un hallazgo nuevo independiente. No se modificaron las especificaciones, la implementación ni las pruebas; no se ejecutaron suites.
 
 
-#### A.69. Cotejo de las especificaciones de arquitectura restantes
+#### A.43. Cotejo de las especificaciones de arquitectura restantes
 
 Se completó el cotejo estático de UA-ARC-001, UA-ARC-005 y UA-ARC-007 a UA-ARC-010, y se amplió la comprobación de UA-ARC-012 contra los workflows, scripts, persistencia, utilidades de layout, batching y motores de búsqueda citados. No se ejecutaron pruebas ni se modificaron fuentes de producto.
 
@@ -11745,9 +11745,9 @@ Se completó el cotejo estático de UA-ARC-001, UA-ARC-005 y UA-ARC-007 a UA-ARC
 | `docs/engineering/specs/UA-ARC-012_Arquitectura_Busqueda_Semantica.md` | Cotejo de contrato de búsqueda | Separación de motores y puntuación coherentes; dimensiones en #84. |
 | `embedding-search.ts` y `embedding-search.test.ts` | Cotejo de cálculo y cobertura | Vectores de dimensiones distintas no validados; hallazgo existente #84. |
 
-No se modificaron especificaciones, workflows, scripts, componentes ni pruebas. La única modificación de esta actualización es UA-VAL-005: el hallazgo #482 y la matriz A.69.
+No se modificaron especificaciones, workflows, scripts, componentes ni pruebas. La única modificación de esta actualización es UA-VAL-005: el hallazgo #482 y la matriz A.43.
 
-#### A.71. Cotejo de documentación portable y READMEs de paquetes
+#### A.44. Cotejo de documentación portable y READMEs de paquetes
 
 Se completó la lectura comparativa de los índices y guías portables del plugin, los README de Core, Dashboard DEMO, MCP y Viewer, y la documentación de reconstrucción/consumo de las gramáticas WASM Dart y Swift. Se contrastaron sus instrucciones con los manifiestos, scripts y rutas distribuidas. La revisión fue estática.
 
@@ -11777,9 +11777,9 @@ Se completó la lectura comparativa de los índices y guías portables del plugi
 | `packages/tree-sitter-swift-wasm/BUILD.md` | Cotejo de pin, procedencia y reconstrucción | Fuente y commit fijados; observaciones de artefacto/procedencia existentes, sin duplicar. |
 | `packages/tree-sitter-swift-wasm/README.md` | Cotejo de función y consumo | Dependencia interna de Core, sin API pública independiente. |
 
-No se modificaron los READMEs ni los manifiestos. La única modificación es UA-VAL-005, con la matriz de inspección A.71 y la referencia al hallazgo existente #8.
+No se modificaron los READMEs ni los manifiestos. La única modificación es UA-VAL-005, con la matriz de inspección A.44 y la referencia al hallazgo existente #8.
 
-#### A.72. Cotejo de gobierno, contribución y guía principal del repositorio
+#### A.45. Cotejo de gobierno, contribución y guía principal del repositorio
 
 Se revisaron el README raíz, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY y la plantilla de Pull Request. Se contrastaron las instrucciones de validación, distribución y plataformas con los manifiestos, scripts de instalación y staging, índices de validación y ramas remotas existentes. La revisión fue estática y no ejecutó comandos de validación.
 
@@ -11793,7 +11793,7 @@ Se revisaron el README raíz, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY y la plant
 
 
 
-#### A.73. Cotejo de Skills, agentes y referencias cruzadas
+#### A.46. Cotejo de Skills, agentes y referencias cruzadas
 
 Se revisaron los puntos de entrada de las diez Skills, los doce prompts de agentes y los manifiestos de descubrimiento del repositorio y del plugin. Se cotejaron nombres, rutas, referencias a otros agentes/Skills, ubicación de scripts auxiliares y las convenciones compartidas de directorio de datos. La revisión fue estática; no se ejecutaron Skills, agentes ni pruebas.
 
@@ -11807,7 +11807,7 @@ Se revisaron los puntos de entrada de las diez Skills, los doce prompts de agent
 **Resultado:** no se identificó un hallazgo nuevo independiente; las relaciones y límites descritos complementan la matriz A.3 sin duplicar sus registros por archivo.
 
 
-#### A.74. Cotejo de manifiestos de integración y descubrimiento por plataforma
+#### A.47. Cotejo de manifiestos de integración y descubrimiento por plataforma
 
 Se cotejaron los manifiestos de integración del repositorio y del plugin distribuible con los directorios reales de Skills, agentes, hooks y metadatos del paquete. La revisión fue estática; no se instalaron plugins ni se ejecutaron validadores específicos de cada host.
 
@@ -11833,9 +11833,9 @@ Se cotejaron los manifiestos de integración del repositorio y del plugin distri
 | `marketplace/plugins/understand-anything/hooks.json` y `hooks/hooks.json` | Cotejo de eventos y destinos | Ambos apuntan a scripts existentes; compatibilidad de eventos por host no ejecutada. |
 | `marketplace/plugins/understand-anything/hooks/` | Cotejo de destinos declarados | Scripts referenciados presentes; ejecución funcional pendiente de validación específica del host. |
 
-No se detectó un hallazgo nuevo independiente en la paridad estática de manifiestos. No se modificaron manifiestos, Skills, agentes ni hooks; esta actualización añade únicamente la matriz A.74 a UA-VAL-005.
+No se detectó un hallazgo nuevo independiente en la paridad estática de manifiestos. No se modificaron manifiestos, Skills, agentes ni hooks; esta actualización añade únicamente la matriz A.47 a UA-VAL-005.
 
-#### A.75. Revalidación de hooks de actualización y automatización de generaciones
+#### A.48. Revalidación de hooks de actualización y automatización de generaciones
 
 Se cotejaron los scripts de hooks, su prompt operativo, las pruebas asociadas y los workflows de generación remota frente a los hallazgos ya registrados. La revisión fue estática: no se ejecutaron hooks, workflows ni pruebas.
 
@@ -11850,49 +11850,49 @@ Se cotejaron los scripts de hooks, su prompt operativo, las pruebas asociadas y 
 **Resultado:** no se identificó un hallazgo nuevo independiente. Las limitaciones y defectos observados quedan trazados en #16, #89, #103, #104, #444, #446 y #450; la matriz A.3 conserva la cobertura por archivo.
 ### Grupo III — Cotejo documental, normativo y de gobierno
 
-#### A.77. Revisión de vigencia de los registros de migración documental
+#### A.49. Revisión de vigencia de los registros de migración documental
 
-Se profundizó el cotejo de contenido de UA-IMP-002 y UA-IMP-004, que la matriz previa había dejado con revisión integral de contenido pendiente. Se contrastaron sus estados y afirmaciones sobre el manifiesto OpenAI con el estado estático documentado en A.74.
+Se profundizó el cotejo de contenido de UA-IMP-002 y UA-IMP-004, que la matriz previa había dejado con revisión integral de contenido pendiente. Se contrastaron sus estados y afirmaciones sobre el manifiesto OpenAI con el estado estático documentado en A.47.
 
 - **UA-IMP-002:** el inventario de 113 archivos se identifica expresamente como línea base histórica; no se interpreta como conteo actual. La lista de tareas conserva separadas otras validaciones pendientes, pero combina en una sola casilla la corrección de campos del manifiesto y la validación de instalación desde ChatGPT Desktop y Codex CLI.
-- **UA-IMP-004:** la fila sobre README y traducciones heredadas presenta como vigente que `.agents/plugins/marketplace.json` carece de `policy.installation`, `policy.authentication` y `category`. A.74 confirma que los campos están presentes en el manifiesto examinado. El registro no etiqueta esa carencia como observación histórica ni actualiza su causa; la validación funcional de instalación sigue pendiente y no se considera demostrada por la presencia de los campos.
+- **UA-IMP-004:** la fila sobre README y traducciones heredadas presenta como vigente que `.agents/plugins/marketplace.json` carece de `policy.installation`, `policy.authentication` y `category`. A.47 confirma que los campos están presentes en el manifiesto examinado. El registro no etiqueta esa carencia como observación histórica ni actualiza su causa; la validación funcional de instalación sigue pendiente y no se considera demostrada por la presencia de los campos.
 - **UA-STD-001:** los criterios de calidad documental exigen exactitud de rutas, estados y distinción entre hechos implementados y validaciones ejecutadas. La discrepancia de UA-IMP-004 incumple ese criterio de vigencia y trazabilidad; se registra en el hallazgo #413.
 - **Límite:** no se ejecutó instalación en ChatGPT Desktop ni Codex CLI, no se modificaron los planes ni el manifiesto y no se infiere compatibilidad funcional.
 
 | Documento / recurso | Estado de inspección | Resultado / trazabilidad |
 | --- | --- | --- |
 | `UA-IMP-002`, secciones 2, 7 y 8 | Cotejo de línea base, checklist y criterio de cierre | Los 113 archivos se identifican como inventario histórico; la corrección del manifiesto y la validación de instalación permanecen agrupadas en una casilla pendiente. #413. |
-| `UA-IMP-004`, sección 3 | Cotejo de vigencia de afirmaciones de migración | La carencia de campos OpenAI está obsoleta frente al manifiesto cotejado en A.74. #413. |
+| `UA-IMP-004`, sección 3 | Cotejo de vigencia de afirmaciones de migración | La carencia de campos OpenAI está obsoleta frente al manifiesto cotejado en A.47. #413. |
 | `UA-STD-001`, sección 9 | Cotejo de criterios normativos de calidad | Exige exactitud de rutas/estados y distinguir implementación de validación ejecutada. |
 | `.agents/plugins/marketplace.json` | Cotejo estático de campos declarados | Los campos citados por UA-IMP-004 están presentes; instalación funcional no validada. |
 
-El cotejo de A.77 aporta evidencia adicional al hallazgo #413: confirma que UA-IMP-004 conserva la afirmación obsoleta y que UA-IMP-002 agrupa la corrección del manifiesto con la validación funcional. No se modificaron los documentos fuente, el manifiesto ni la implementación.
+El cotejo de A.49 aporta evidencia adicional al hallazgo #413: confirma que UA-IMP-004 conserva la afirmación obsoleta y que UA-IMP-002 agrupa la corrección del manifiesto con la validación funcional. No se modificaron los documentos fuente, el manifiesto ni la implementación.
 
-#### A.78. Reconciliación de la matriz de cobertura con los cotejos previos de contratos y arquitectura
+#### A.50. Reconciliación de la matriz de cobertura con los cotejos previos de contratos y arquitectura
 
-Se revisó la coherencia interna entre la matriz A.3, la comprobación de metadatos YAML del catálogo de ingeniería, la matriz de inspección previa y las pasadas de contenido A.53, A.62, A.63, A.65, A.68 y A.69. La revisión se limitó a la trazabilidad documental; no se repitieron pruebas ni se modificaron fuentes de producto.
+Se revisó la coherencia interna entre la matriz A.3, la comprobación de metadatos YAML del catálogo de ingeniería, la matriz de inspección previa y las pasadas de contenido A.34, A.38, A.39, A.40, A.42 y A.43. La revisión se limitó a la trazabilidad documental; no se repitieron pruebas ni se modificaron fuentes de producto.
 
 La comprobación de metadatos confirmó en los 22 documentos del catálogo inspeccionado la correspondencia entre el identificador YAML y el prefijo del nombre, así como la presencia de `title`, `version`, `status`, `owner`, `created` y `updated`. Este control acredita estructura de metadatos, no vigencia semántica ni aceptación del contenido; los estados de contenido se determinan exclusivamente por los cotejos específicos y la matriz A.3.
 
-- **Contratos:** UA-CON-001 tiene cotejo de contenido en A.53; UA-CON-002 en A.62; UA-CON-003 a UA-CON-006 en A.63. la matriz previa los había mantenido como «contenido pendiente», pese a esas evidencias.
-- **Arquitectura:** UA-ARC-006 fue cotejada en A.65; UA-ARC-003, UA-ARC-004 y UA-ARC-011 en A.68; UA-ARC-001, UA-ARC-005, UA-ARC-007, UA-ARC-008, UA-ARC-009, UA-ARC-010 y UA-ARC-012 en A.69. la matriz previa también las mantenía como pendientes.
+- **Contratos:** UA-CON-001 tiene cotejo de contenido en A.34; UA-CON-002 en A.38; UA-CON-003 a UA-CON-006 en A.39. la matriz previa los había mantenido como «contenido pendiente», pese a esas evidencias.
+- **Arquitectura:** UA-ARC-006 fue cotejada en A.40; UA-ARC-003, UA-ARC-004 y UA-ARC-011 en A.42; UA-ARC-001, UA-ARC-005, UA-ARC-007, UA-ARC-008, UA-ARC-009, UA-ARC-010 y UA-ARC-012 en A.43. la matriz previa también las mantenía como pendientes.
 - **Estados que siguen abiertos:** el cotejo de contenido no implica que el documento esté aceptado ni que el comportamiento esté validado. UA-CON-006 permanece `proposed`; UA-ARC-003 mantiene fases 2–5 pendientes y UA-ARC-004 mantiene pendiente la navegación relacional dedicada. Los hallazgos #32, #78, #84, #105, #106, #113, #478, #479, #480, #481 y #482 conservan su trazabilidad.
 - **Corrección de matrices:** A.3 ahora identifica el anexo que acredita la inspección de cada contrato/especificación. la reconciliación posterior reemplaza los estados de contenido pendiente por el cotejo previo correspondiente. Los documentos sin evidencia de inspección integral permanecen pendientes.
 - **Resultado:** la contradicción de cobertura se registra en el hallazgo #484. No se identificó un defecto técnico nuevo independiente en esta reconciliación.
 
 | Documento / recurso | Estado de inspección | Resultado / trazabilidad |
 | --- | --- | --- |
-| `UA-CON-001` | Cotejo de contenido registrado (A.53) | Reglas, escenarios y criterios cotejados; #479. |
-| `UA-CON-002` | Cotejo de contenido registrado (A.62) | Reglas y matrices cotejadas; #480. |
-| `UA-CON-003` a `UA-CON-006` | Cotejo de contenido registrado (A.63) | Contratos contrastados con implementación; #478, #481 y hallazgos de esquema existentes. |
-| `UA-ARC-001`, `UA-ARC-005`, `UA-ARC-007` a `UA-ARC-010`, `UA-ARC-012` | Cotejo de contenido registrado (A.69) | Arquitectura, etapas, pipeline, persistencia, layout, batching y búsqueda cotejados. |
-| `UA-ARC-003`, `UA-ARC-004`, `UA-ARC-011` | Cotejo de contenido registrado (A.68) | Inspector, navegación Diff y Figma cotejados; pendientes funcionales conservados. |
-| `UA-ARC-006` | Cotejo de contenido registrado (A.65) | Registro multilenguaje, extractores y resolución del idioma cotejados. |
+| `UA-CON-001` | Cotejo de contenido registrado (A.34) | Reglas, escenarios y criterios cotejados; #479. |
+| `UA-CON-002` | Cotejo de contenido registrado (A.38) | Reglas y matrices cotejadas; #480. |
+| `UA-CON-003` a `UA-CON-006` | Cotejo de contenido registrado (A.39) | Contratos contrastados con implementación; #478, #481 y hallazgos de esquema existentes. |
+| `UA-ARC-001`, `UA-ARC-005`, `UA-ARC-007` a `UA-ARC-010`, `UA-ARC-012` | Cotejo de contenido registrado (A.43) | Arquitectura, etapas, pipeline, persistencia, layout, batching y búsqueda cotejados. |
+| `UA-ARC-003`, `UA-ARC-004`, `UA-ARC-011` | Cotejo de contenido registrado (A.42) | Inspector, navegación Diff y Figma cotejados; pendientes funcionales conservados. |
+| `UA-ARC-006` | Cotejo de contenido registrado (A.40) | Registro multilenguaje, extractores y resolución del idioma cotejados. |
 | A.3 y su reconciliación posterior | Reconciliación de estados de cobertura | Se corrige la clasificación pendiente que contradecía los anexos anteriores; #484. |
 
 No se modificaron contratos, especificaciones, código, workflows ni pruebas. La única modificación es UA-VAL-005.
 
-#### A.79. Inspección de contenido de estándar, planes y procedimiento de benchmark
+#### A.51. Inspección de contenido de estándar, planes y procedimiento de benchmark
 
 Se completó la lectura integral de cuatro documentos cuya matriz anterior registraba principalmente cotejos de estado o metadatos, y se reconciliaron los resultados con los anexos posteriores que ya habían profundizado UA-IMP-002 y UA-IMP-004. La revisión fue documental y estática; no se ejecutaron comandos, benchmarks, pruebas ni validaciones de producto.
 
@@ -11900,9 +11900,9 @@ Se completó la lectura integral de cuatro documentos cuya matriz anterior regis
 - **UA-IMP-001:** se revisaron los objetivos, modos, proyecciones globales y por capa, reglas de estado, representación visual y puntos de implementación. El estado propuesto y la implementación parcial no se presentan como cierre; la discrepancia de avance ya está trazada en #474. No se duplica.
 - **UA-IMP-003:** se revisaron las diez fases, criterios AC-01–AC-10, registro de ejecución, hitos y reglas de autorización. El propio documento identifica como histórica la línea base de diciembre de 2026 y exige revalidar la evidencia antes de cerrar tareas. No se interpreta el registro histórico como estado actual ni se detecta una contradicción independiente.
 - **UA-RUN-001:** se revisaron alcance y exclusiones del benchmark, instrucciones de ejecución, límites de concurrencia y artefactos, reproducibilidad, receta TensorFlow, plan comunitario y códigos de salida. El procedimiento delimita que no mide ejecución de LLM, tokens, costes, generación de grafo ni renderizado; identifica el esquema 1.1.0. La brecha de cobertura de la suite permanece en #107 y la URL canónica ajena en #478. Las advertencias sobre datos sensibles en artefactos conservados están expresadas.
-- **Reconciliación:** UA-IMP-002 y UA-IMP-004 ya cuentan con cotejo de contenido en A.77 y el defecto de vigencia #413. La descripción inicial sobre UA-IMP-004 debe leerse como observación del corte de esa pasada, no como afirmación vigente después de A.77.
+- **Reconciliación:** UA-IMP-002 y UA-IMP-004 ya cuentan con cotejo de contenido en A.49 y el defecto de vigencia #413. La descripción inicial sobre UA-IMP-004 debe leerse como observación del corte de esa pasada, no como afirmación vigente después de A.49.
 - **Resultado:** no se incorpora un hallazgo nuevo. Se actualizan las filas de la matriz previa para que indiquen la inspección de contenido acreditada y la trazabilidad correcta, sin convertir anexos en hallazgos ni inferir aceptación, implementación o validación funcional.
-#### A.85. Inspección documental y binaria ampliada de las gramáticas WASM Dart y Swift
+#### A.52. Inspección documental y binaria ampliada de las gramáticas WASM Dart y Swift
 
 Se amplió la revisión de los dos paquetes WASM pendientes y de su integración declarativa en Core. Se leyeron los manifiestos, READMEs, instrucciones de reconstrucción, licencias, pin de gramática, configuración de lenguajes, registro de extractores y cargador de Tree-sitter. También se decodificaron estáticamente ambos binarios para inventariar su cabecera, secciones, secciones personalizadas, imports y exports. No se instanciaron módulos, no se ejecutó código WASM, no se corrieron pruebas ni se validó la carga con `web-tree-sitter`.
 
@@ -11922,7 +11922,7 @@ Se amplió la revisión de los dos paquetes WASM pendientes y de su integración
 
 No se modificaron paquetes, binarios, licencias, configuraciones, pruebas ni implementación. La única modificación es UA-VAL-005.
 
-#### A.93. Síntesis de consistencia de los fragmentos de contexto
+#### A.53. Síntesis de consistencia de los fragmentos de contexto
 
 Se consolidan los resultados de la revisión de diez fragmentos de frameworks, veinticuatro fragmentos de lenguajes y siete guías de localización. Los inventarios individuales no se conservan como anexos separados: la matriz A.3 mantiene la trazabilidad por archivo y esta síntesis conserva las conclusiones transversales.
 
@@ -11932,9 +11932,9 @@ Se consolidan los resultados de la revisión de diez fragmentos de frameworks, v
 - **Localización:** las siete guías mantienen una estructura común para tags, resúmenes, terminología y nombres de capas. Los contratos tipan los tags como cadenas y no se identificó una restricción que invalide etiquetas localizadas. La existencia de las guías no demuestra su selección efectiva durante la generación de prompts (#174).
 - **Convenciones dependientes de versión:** algunos ejemplos, como `middleware.ts` en Next.js, dependen de convenciones o versiones que los fragmentos no fijan. No se eleva esa variabilidad a defecto inequívoco sin una versión objetivo documentada.
 
-**Resultado:** la revisión no añade un hallazgo independiente. A.93 conserva la síntesis de compatibilidad, límites y excepciones; A.3 mantiene la cobertura por ruta. Los inventarios separados se retiran por ser redundantes como anexos autónomos.
+**Resultado:** la revisión no añade un hallazgo independiente. A.53 conserva la síntesis de compatibilidad, límites y excepciones; A.3 mantiene la cobertura por ruta. Los inventarios separados se retiran por ser redundantes como anexos autónomos.
 
-#### A.94. Síntesis de consistencia entre Skills, agentes, documentación portable e informes de validación
+#### A.54. Síntesis de consistencia entre Skills, agentes, documentación portable e informes de validación
 
 La revisión conjunta de las diez Skills, doce agentes, seis páginas de documentación portable y los informes UA-VAL-001 a UA-VAL-004 permite conservar las conclusiones transversales sin mantener cuatro inventarios de inspección separados. La matriz A.3 conserva la trazabilidad individual de cada archivo; este anexo recoge únicamente relaciones, límites y discrepancias relevantes.
 
@@ -11945,21 +11945,21 @@ La revisión conjunta de las diez Skills, doce agentes, seis páginas de documen
 - **Integridad de la evidencia histórica:** UA-VAL-001 conserva el carácter histórico de sus defectos y el modelo de evidencia; UA-VAL-002 identifica una muestra histórica de benchmark `degraded`, con 20 archivos omitidos y sin invocación de LLM, y delimita expresamente que no representa el rendimiento actual; esa limitación está documentada y no constituye por sí sola un hallazgo. UA-VAL-003 diferencia descubrimiento, instalación e invocación, con exposición de datos en #477 y una fila Markdown concatenada en #486; UA-VAL-004 presenta el workaround de esbuild como específico del entorno, sin afirmar una corrección duradera. El índice de validación enlaza UA-VAL-001 y UA-VAL-002 como referencias históricas, además de UA-VAL-003 a UA-VAL-005; no se confirma una omisión en ese índice. La omisión de UA-VAL-004/005 en el índice de ingeniería permanece en #473.
 - **Límite de inspección:** el cotejo fue documental y estático. No se ejecutaron Skills, agentes, instalaciones, pruebas ni validaciones de plataforma. La inspección de contenido no cierra hallazgos ni convierte los estados históricos en evidencia actual.
 
-**Resultado:** no se añade un hallazgo nuevo. A.94 sustituye las descripciones y tablas de inventario independientes por una síntesis de relaciones y límites; A.3 conserva la cobertura por archivo y la referencia al anexo consolidado. Los hallazgos #8, #107, #108, #399, #408, #471, #473, #476, #477, #478 y #486 mantienen su numeración y trazabilidad.
+**Resultado:** no se añade un hallazgo nuevo. A.54 sustituye las descripciones y tablas de inventario independientes por una síntesis de relaciones y límites; A.3 conserva la cobertura por archivo y la referencia al anexo consolidado. Los hallazgos #8, #107, #108, #399, #408, #471, #473, #476, #477, #478 y #486 mantienen su numeración y trazabilidad.
 
-#### A.95. Síntesis de contratos declarados de workspace, calidad y validación
+#### A.55. Síntesis de contratos declarados de workspace, calidad y validación
 
 Esta síntesis conserva las conclusiones que afectan la interpretación de los contratos de instalación, calidad y validación. La matriz A.3 mantiene la cobertura por ruta; este anexo no registra una secuencia de archivos revisados ni presume ejecución de los comandos.
 
 - **Entorno y workspaces:** los manifiestos raíz y del plugin declaran `pnpm@12.30.1`, Node.js `>=26` y scripts separados para sus respectivos ámbitos. Los archivos de workspace conservan `minimumReleaseAge: 1440`, exclusiones y políticas de instalación. La separación entre ambos workspaces descrita en CONTRIBUTING.md coincide con sus manifiestos; la declaración no demuestra que una instalación real resuelva correctamente todas las dependencias.
-- **Integridad de lockfiles:** ambos lockfiles conservan el formato v9 y la referencia de pnpm. El diagnóstico de importers ausentes (#410) se descarta: la revisión inicial leyó solo el documento de arranque y A.96 confirma los importers del documento de proyecto, las instalaciones congeladas y los hashes sin cambios.
+- **Integridad de lockfiles:** ambos lockfiles conservan el formato v9 y la referencia de pnpm. El diagnóstico de importers ausentes (#410) se descarta: la revisión inicial leyó solo el documento de arranque y A.56 confirma los importers del documento de proyecto, las instalaciones congeladas y los hashes sin cambios.
 - **Alcance de calidad:** ESLint y markdownlint declaran reglas y exclusiones concretas; el script de lint Markdown enumera archivos versionados y divide la invocación en lotes. La cobertura de ESLint sobre el workspace distribuible sigue trazada en #436 y la resolución de pnpm en Windows en #139. La presencia de configuración no acredita que CI ejecute todas las superficies previstas.
 - **Fronteras de las suites:** la configuración Vitest raíz limita su alcance a benchmarks e infraestructura; no equivale a ejecutar las suites del plugin. El script de pruebas del plugin incorpora recursión hacia paquetes, mientras Core y Dashboard tienen configuraciones propias. Las pruebas de preparación de datos del Dashboard usan el runner nativo de Node y no forman parte del patrón Vitest del paquete. Los defectos conocidos de ese preparador permanecen en #101 y #438; la dependencia de Python 3 en la suite de infraestructura y su omisión en los requisitos documentados permanecen en #404.
 - **Build y despliegue:** las configuraciones Vite distinguen el servidor de desarrollo del modo demo, y Astro declara los valores de sitio/base para GitHub Pages. Son contratos de configuración; no prueban builds correctos, artefactos completos ni despliegues funcionales.
-- **Resultado y límite:** no se identifica un defecto independiente adicional. Las discrepancias ya tienen trazabilidad en #101, #139, #404, #436 y #438. La conclusión histórica de #410 queda supersedida por el cotejo multi-documento y las instalaciones congeladas registrados en A.96. Esta síntesis no acredita CI ni QA independiente.
+- **Resultado y límite:** no se identifica un defecto independiente adicional. Las discrepancias ya tienen trazabilidad en #101, #139, #404, #436 y #438. La conclusión histórica de #410 queda supersedida por el cotejo multi-documento y las instalaciones congeladas registrados en A.56. Esta síntesis no acredita CI ni QA independiente.
 
 
-#### A.96. Evidencia técnica consolidada de remediaciones y revalidación
+#### A.56. Evidencia técnica consolidada de remediaciones y revalidación
 
 La evidencia de validación de remediaciones se resume aquí por resultado vigente. Los detalles operativos, comandos, estados por hallazgo y seguimiento de QA se mantienen en UA-IMP-005; no se conserva una secuencia de intentos ni un diario de commits en este informe.
 
