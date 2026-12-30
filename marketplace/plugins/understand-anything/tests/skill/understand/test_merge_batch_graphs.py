@@ -1695,6 +1695,59 @@ class TestUaDirResolution(unittest.TestCase):
         self.assertFalse((self.tmp / ".ua" / "intermediate" / "assembled-graph.json").exists())
 
 
+@unittest.skipIf(sys.platform == "win32", "Symlink permissions are validated in the Linux container")
+class TestSymlinkBatchInputs(unittest.TestCase):
+    """End-to-end rejection of symlinked batch inputs and intermediate dirs."""
+
+    def setUp(self) -> None:
+        import tempfile
+        self.tmp = Path(tempfile.mkdtemp(prefix="ua-mbg-symlink-"))
+        self.intermediate = self.tmp / ".ua" / "intermediate"
+        self.intermediate.mkdir(parents=True)
+
+    def tearDown(self) -> None:
+        import shutil
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _run(self) -> tuple[int, str]:
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(_MODULE_PATH), str(self.tmp)],
+            capture_output=True, text=True,
+        )
+        return result.returncode, result.stderr
+
+    def test_rejects_discovered_symlinked_batch_file(self) -> None:
+        import tempfile
+        import shutil
+        outside = Path(tempfile.mkdtemp(prefix="ua-mbg-outside-"))
+        try:
+            external_batch = outside / "batch-1.json"
+            external_batch.write_text('{"nodes":[],"edges":[]}', encoding="utf-8")
+            (self.intermediate / "batch-1.json").symlink_to(external_batch)
+            rc, stderr = self._run()
+            self.assertNotEqual(rc, 0)
+            self.assertIn("symbolic links are not allowed", stderr)
+            self.assertFalse((self.intermediate / "assembled-graph.json").exists())
+        finally:
+            shutil.rmtree(outside, ignore_errors=True)
+
+    def test_rejects_symlinked_intermediate_directory(self) -> None:
+        import tempfile
+        import shutil
+        outside = Path(tempfile.mkdtemp(prefix="ua-mbg-outside-intermediate-"))
+        try:
+            (outside / "batch-1.json").write_text('{"nodes":[],"edges":[]}', encoding="utf-8")
+            shutil.rmtree(self.intermediate)
+            self.intermediate.symlink_to(outside, target_is_directory=True)
+            rc, stderr = self._run()
+            self.assertNotEqual(rc, 0)
+            self.assertIn("symbolic links are not allowed", stderr)
+            self.assertFalse((outside / "assembled-graph.json").exists())
+        finally:
+            shutil.rmtree(outside, ignore_errors=True)
+
+
 class TestIncrementalEdgeCandidates(unittest.TestCase):
     def test_preserves_only_current_normalized_dangling_edges(self) -> None:
         source = _file_node("src/b.ts", id="demo:file:src/b.ts")

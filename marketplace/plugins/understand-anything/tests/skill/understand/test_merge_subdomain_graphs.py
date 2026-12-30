@@ -185,5 +185,50 @@ class TestCrossRunRecovery(unittest.TestCase):
             self.assertEqual(msg.load_pending_structural_edges(missing), [])
 
 
+@unittest.skipIf(sys.platform == "win32", "Symlink permissions are validated in the Linux container")
+class TestSymlinkSubdomainInputs(unittest.TestCase):
+    """End-to-end rejection of discovered and explicit symlink graph inputs."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="ua-subdomain-symlink-"))
+        self.ua_dir = self.tmp / ".ua"
+        self.ua_dir.mkdir(parents=True)
+
+    def tearDown(self) -> None:
+        import shutil
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _run(self, *inputs: str) -> tuple[int, str]:
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(_MODULE_PATH), str(self.tmp), *inputs],
+            capture_output=True, text=True,
+        )
+        return result.returncode, result.stderr
+
+    def _external_graph(self) -> Path:
+        outside = self.tmp.parent / f"{self.tmp.name}-outside.json"
+        outside.write_text(json.dumps(_graph([_node("domain:outside")], [])), encoding="utf-8")
+        self.addCleanup(lambda: outside.unlink(missing_ok=True))
+        return outside
+
+    def test_rejects_discovered_symlink_graph(self) -> None:
+        external = self._external_graph()
+        (self.ua_dir / "auth-knowledge-graph.json").symlink_to(external)
+        rc, stderr = self._run()
+        self.assertNotEqual(rc, 0)
+        self.assertIn("symbolic links are not allowed", stderr)
+        self.assertFalse((self.ua_dir / "knowledge-graph.json").exists())
+
+    def test_rejects_explicit_symlink_graph(self) -> None:
+        external = self._external_graph()
+        link = self.ua_dir / "auth-knowledge-graph.json"
+        link.symlink_to(external)
+        rc, stderr = self._run(str(link))
+        self.assertNotEqual(rc, 0)
+        self.assertIn("symbolic links are not allowed", stderr)
+        self.assertFalse((self.ua_dir / "knowledge-graph.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
