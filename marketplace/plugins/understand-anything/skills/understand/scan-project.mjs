@@ -95,7 +95,7 @@ try {
   core = await import(pathToFileURL(resolve(pluginRoot, 'packages/core/dist/index.js')).href);
 }
 
-const { createIgnoreFilter } = core;
+const { createIgnoreFilter, resolveUaDir } = core;
 
 // ---------------------------------------------------------------------------
 // Language detection
