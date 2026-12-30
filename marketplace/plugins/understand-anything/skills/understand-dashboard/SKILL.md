@@ -30,11 +30,9 @@ Inicia el dashboard de Understand Anything para visualizar el grafo de conocimie
      exit 1
    fi
 
-   if [ -d "$PROJECT_DIR/.understand-anything" ]; then
-     UA_DIR="$PROJECT_DIR/.understand-anything"
-   else
-     UA_DIR="$PROJECT_DIR/.ua"
-   fi
+   UA_PATH_HELPER="<SKILL_DIR>/../../scripts/ua-data-path.mjs"
+   UA_DIR="$(node "$UA_PATH_HELPER" resolve "$PROJECT_DIR")"
+   UA_GRAPH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_DIR" knowledge-graph.json)"
    ~~~
 
 2. Comprueba que $UA_DIR/knowledge-graph.json existe en el directorio del proyecto. Si no existe, indica:
@@ -46,7 +44,7 @@ Inicia el dashboard de Understand Anything para visualizar el grafo de conocimie
    Utiliza Bash para comprobarlo:
 
    ~~~bash
-   if [ ! -f "$UA_DIR/knowledge-graph.json" ]; then
+   if [ ! -f "$UA_GRAPH" ]; then
      echo "No se encontró un grafo de conocimiento. Ejecuta /understand primero para analizar este proyecto."
      exit 1
    fi

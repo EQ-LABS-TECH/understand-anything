@@ -34,7 +34,7 @@ El JSON del grafo tiene esta estructura:
 
 ## Instrucciones
 
-1. **Resuelve el grafo de datos UA de forma segura.** Define `PROJECT_ROOT="$(pwd -P)"` y ejecuta `node "<SKILL_DIR>/../../scripts/ua-data-path.mjs" resolve "$PROJECT_ROOT" knowledge-graph.json`; utiliza exactamente la ruta devuelta para leerlo. No selecciones la raíz con `test -d` ni sigas enlaces simbólicos. Si el helper rechaza la ruta o el archivo no existe, detente e informa; si no existe el grafo, indica que primero debe ejecutarse /understand.
+1. **Resuelve el grafo de datos UA de forma segura.** Define `PROJECT_ROOT="$(pwd -P)"` y `UA_PATH_HELPER="<SKILL_DIR>/../../scripts/ua-data-path.mjs"`; resuelve `UA_DIR="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT")"` y `UA_GRAPH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" knowledge-graph.json)"`. Utiliza exactamente `UA_GRAPH` para leer el grafo. No selecciones la raíz con `test -d` ni sigas enlaces simbólicos. Si el helper rechaza la ruta o el archivo no existe, detente e informa; si no existe el grafo, indica que primero debe ejecutarse /understand.
 
 2. **Obtén la lista de archivos modificados** (todavía NO leas el grafo):
    - Si hay cambios sin commit: git diff --name-only.
@@ -74,7 +74,7 @@ El JSON del grafo tiene esta estructura:
    - **Evaluación de riesgos:** utiliza complexity, número de aristas entre capas y alcance del impacto (cantidad de componentes afectados).
    - Sugiere qué revisar con especial atención y qué problemas potenciales existen.
 
-8. **Escribe la superposición del diff para el dashboard:** después del análisis, escribe $UA_DIR/diff-overlay.json para visualizar los componentes modificados y afectados. El archivo contiene:
+8. **Escribe la superposición del diff para el dashboard:** después del análisis, resuelve la ruta de `diff-overlay.json` mediante `node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" diff-overlay.json` y escribe únicamente en la ruta devuelta para visualizar los componentes modificados y afectados. El archivo contiene:
 
    ~~~json
    {

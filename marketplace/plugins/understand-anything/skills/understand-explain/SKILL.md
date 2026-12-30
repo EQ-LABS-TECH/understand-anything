@@ -35,7 +35,7 @@ El JSON del grafo tiene esta estructura:
 
 ## Instrucciones
 
-1. **Resuelve el grafo de datos UA de forma segura.** Define `PROJECT_ROOT="$(pwd -P)"` y ejecuta `node "<SKILL_DIR>/../../scripts/ua-data-path.mjs" resolve "$PROJECT_ROOT" knowledge-graph.json`; utiliza exactamente la ruta devuelta para leerlo. No selecciones la raíz con `test -d` ni sigas enlaces simbólicos. Si el helper rechaza la ruta o el archivo no existe, detente e informa; si no existe el grafo, indica que primero debe ejecutarse /understand.
+1. **Resuelve el grafo de datos UA de forma segura.** Define `PROJECT_ROOT="$(pwd -P)"` y `UA_PATH_HELPER="<SKILL_DIR>/../../scripts/ua-data-path.mjs"`; resuelve `UA_DIR="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT")"` y `UA_GRAPH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" knowledge-graph.json)"`. Utiliza exactamente `UA_GRAPH` para leer el grafo. No selecciones la raíz con `test -d` ni sigas enlaces simbólicos. Si el helper rechaza la ruta o el archivo no existe, detente e informa; si no existe el grafo, indica que primero debe ejecutarse /understand.
 
 2. **Comprueba la vigencia del grafo antes de utilizar contexto derivado de él:**
    - Lee project.gitCommitHash de los metadatos como GRAPH_COMMIT_RAW. Resuélvelo como commit antes de utilizarlo en cualquier diff; compara con git rev-parse HEAD e inspecciona los cambios confirmados y del árbol de trabajo limitados al proyecto:
