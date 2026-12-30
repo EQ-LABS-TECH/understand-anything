@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, rmSync, existsSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { saveGraph, loadGraph, saveMeta, loadMeta, saveFingerprints, loadFingerprints, saveConfig, loadConfig, resolveUaDirName, resolveUaPath } from "./index.js";
+import { saveGraph, loadGraph, saveDomainGraph, saveMeta, loadMeta, saveFingerprints, loadFingerprints, saveConfig, loadConfig, resolveUaDirName, resolveUaPath } from "./index.js";
 import type { KnowledgeGraph, AnalysisMeta } from "../types.js";
 import type { FingerprintStore } from "../fingerprint.js";
 
@@ -273,6 +273,16 @@ describe("legacy .understand-anything compatibility", () => {
     writeFileSync(external, "{}", "utf-8");
     symlinkSync(external, join(tempDir, ".ua", "knowledge-graph.json"), "file");
     expect(() => loadGraph(tempDir)).toThrow(/symbolic links are not allowed/);
+  });
+
+  it.runIf(process.platform !== "win32")("rejects a symlinked domain graph file on save", () => {
+    mkdirSync(join(tempDir, ".ua"));
+    const external = join(tempDir, "external-domain-graph.json");
+    writeFileSync(external, "{}", "utf-8");
+    symlinkSync(external, join(tempDir, ".ua", "domain-graph.json"), "file");
+
+    expect(() => saveDomainGraph(tempDir, sampleGraph))
+      .toThrow(/symbolic links are not allowed/);
   });
 
   it("rejects paths that escape the selected UA data directory", () => {
