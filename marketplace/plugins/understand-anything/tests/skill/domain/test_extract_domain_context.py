@@ -189,6 +189,38 @@ class TestPortablePathSerialization(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_gitignore_double_star_is_recursive_only_in_git_supported_positions(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="ua-domain-double-star-positions-")).resolve()
+        try:
+            (root / ".gitignore").write_text(
+                "a/**b/c\nprefix**/target.ts\nnested/**/target.ts\n",
+                encoding="utf-8",
+            )
+            for relative in (
+                "a/xb/c",
+                "a/x/b/c",
+                "prefixx/target.ts",
+                "prefix/x/target.ts",
+                "nested/target.ts",
+                "nested/x/y/target.ts",
+                "nested/x/y/visible.ts",
+            ):
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("", encoding="utf-8")
+
+            paths = edc.scan_file_tree(root, edc.parse_gitignore(root))
+
+            self.assertNotIn("a/xb/c", paths)
+            self.assertIn("a/x/b/c", paths)
+            self.assertNotIn("prefixx/target.ts", paths)
+            self.assertIn("prefix/x/target.ts", paths)
+            self.assertNotIn("nested/target.ts", paths)
+            self.assertNotIn("nested/x/y/target.ts", paths)
+            self.assertIn("nested/x/y/visible.ts", paths)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_gitignore_loads_rules_from_deep_nested_directories(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="ua-domain-deep-ignore-")).resolve()
         try:
