@@ -26,13 +26,18 @@ function graphFileCandidates(fileName: string): string[] {
     process.cwd(),
     path.resolve(process.cwd(), "../../.."),
   ];
-  return roots.flatMap((root) => {
-    try {
-      return [resolveUaPath(root, fileName)];
-    } catch {
-      return [];
-    }
-  });
+  return roots.flatMap((root) =>
+    [".ua", ".understand-anything"].flatMap((directory) => {
+      try {
+        // Select the data directory by the graph file that actually exists.
+        // A stale legacy directory must not shadow a current .ua graph.
+        const candidate = path.join(root, directory, fileName);
+        return [assertSafeProjectPath(root, candidate)];
+      } catch {
+        return [];
+      }
+    }),
+  );
 }
 
 function findGraphFile(fileName: string): string | null {
