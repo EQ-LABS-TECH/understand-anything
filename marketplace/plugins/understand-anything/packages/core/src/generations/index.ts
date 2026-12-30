@@ -83,13 +83,27 @@ function digest(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
-function atomicJson(path: string, value: unknown): void {
-  const temporary = `${path}.${process.pid}.${randomUUID()}.tmp`;
+function atomicJson(projectRoot: string, pathParts: string[], value: unknown): void {
+  if (pathParts.length === 0) throw new Error("Atomic UA path cannot be empty");
+  resolveUaPath(projectRoot, ...pathParts);
+  const temporaryParts = [
+    ...pathParts.slice(0, -1),
+    `${pathParts[pathParts.length - 1]}.${process.pid}.${randomUUID()}.tmp`,
+  ];
+  const temporaryPath = resolveUaPath(projectRoot, ...temporaryParts);
   try {
-    writeFileSync(temporary, JSON.stringify(value, null, 2) + "\n", "utf-8");
-    renameSync(temporary, path);
+    writeFileSync(temporaryPath, JSON.stringify(value, null, 2) + "\n", {
+      encoding: "utf-8",
+      flag: "wx",
+    });
+    const verifiedTargetPath = resolveUaPath(projectRoot, ...pathParts);
+    renameSync(temporaryPath, verifiedTargetPath);
   } catch (error) {
-    rmSync(temporary, { force: true });
+    try {
+      rmSync(resolveUaPath(projectRoot, ...temporaryParts), { force: true });
+    } catch {
+      // Preserve the original write/rename error.
+    }
     throw error;
   }
 }
@@ -151,7 +165,7 @@ export function publishGeneration(
 
   try {
     writeFileSync(resolveUaPath(projectRoot, GENERATIONS_DIR, generationId, "knowledge-graph.json"), serializedGraph, "utf-8");
-    atomicJson(resolveUaPath(projectRoot, GENERATIONS_DIR, generationId, "manifest.json"), manifest);
+    atomicJson(projectRoot, [GENERATIONS_DIR, generationId, "manifest.json"], manifest);
 
     // Read-after-write verification must pass before latest can move.
     const stored = readFileSync(resolveUaPath(projectRoot, GENERATIONS_DIR, generationId, "knowledge-graph.json"), "utf-8");
@@ -171,9 +185,9 @@ export function publishGeneration(
       : null;
     writeGenerationIndex(projectRoot, pointer);
     try {
-      atomicJson(latestPath, pointer);
+      atomicJson(projectRoot, [LATEST_FILE], pointer);
     } catch (error) {
-      rmSync(destination, { recursive: true, force: true });
+      rmSync(resolveUaPath(projectRoot, GENERATIONS_DIR, generationId), { recursive: true, force: true });
       try {
         writeGenerationIndex(projectRoot, previousPointer);
       } catch (indexError) {
@@ -184,7 +198,7 @@ export function publishGeneration(
     return manifest;
   } catch (error) {
     // An incomplete generation is not addressable through latest.
-    rmSync(destination, { recursive: true, force: true });
+    rmSync(resolveUaPath(projectRoot, GENERATIONS_DIR, generationId), { recursive: true, force: true });
     throw error;
   }
 }
@@ -307,7 +321,7 @@ export function writeGenerationIndex(
     latest,
     generations,
   };
-  atomicJson(resolveUaPath(projectRoot, GENERATIONS_DIR, INDEX_FILE), index);
+  atomicJson(projectRoot, [GENERATIONS_DIR, INDEX_FILE], index);
   return index;
 }
 
