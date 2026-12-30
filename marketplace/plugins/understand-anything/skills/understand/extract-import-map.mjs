@@ -2147,7 +2147,7 @@ async function main() {
     importMap,
   };
 
-  writeFileSync(safeOutputPath, JSON.stringify(output, null, 2), 'utf-8');
+  writeFileSync(absoluteOutputPath, JSON.stringify(output, null, 2), 'utf-8');
 
   if (!existsSync(absoluteOutputPath)) {
     throw new Error(`output file missing after write: ${safeOutputPath}`);
