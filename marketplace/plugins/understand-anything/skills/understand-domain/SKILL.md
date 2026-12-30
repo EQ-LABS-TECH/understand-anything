@@ -44,10 +44,11 @@ Utiliza PROJECT_ROOT en todas las fases posteriores.
 **Resuelve el directorio de datos UA_DIR** una sola vez y reutilízalo para todas las lecturas y escrituras:
 
 ~~~bash
-UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .understand-anything || echo .ua)"
+UA_PATH_HELPER="$SKILL_DIR/../../scripts/ua-data-path.mjs"
+UA_DIR="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT")"
 ~~~
 
-Se conserva .understand-anything/ si ya existe; en caso contrario se utiliza .ua/. Como cada fase puede ejecutarse en una shell nueva, vuelve a resolver UA_DIR con la misma expresión si es necesario.
+Se conserva .understand-anything/ si ya existe; en caso contrario se utiliza .ua/. Como cada fase puede ejecutarse en una shell nueva, vuelve a resolver UA_DIR con el helper seguro. Antes de cada escritura, resuelve la ruta completa con el helper; no uses concatenación de rutas UA.
 
 **Resuelve la raíz del plugin:** no asumas que está dos niveles por encima de la ruta textual de la Skill. En muchas instalaciones ~/.agents/skills/understand-domain es un enlace simbólico. Prioriza las rutas proporcionadas por el host y después los enlaces universales, la ruta real de la Skill y las ubicaciones habituales de clonación.
 

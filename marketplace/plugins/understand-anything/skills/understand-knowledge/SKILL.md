@@ -27,7 +27,7 @@ Señales de detección: index.md, varios archivos Markdown con wikilinks y, opci
 1. Determina el directorio de destino:
    - Si se proporcionó una ruta, utilízala.
    - En caso contrario, utiliza el directorio de trabajo actual.
-   - Resuelve UA_DIR una sola vez: conserva .understand-anything/ cuando exista en el destino; en caso contrario utiliza .ua/.
+   - Resuelve UA_DIR con el helper seguro: `UA_PATH_HELPER="$SKILL_DIR/../../scripts/ua-data-path.mjs"` y `UA_DIR="$(node "$UA_PATH_HELPER" resolve "$TARGET_DIR")"`. No uses `test -d` para seleccionar la raíz.
 
 2. Ejecuta el script de detección incluido en esta Skill:
 
@@ -103,10 +103,8 @@ Lee el informe de fusión de stderr y comunica nodos, aristas, capas, pasos de t
 
 ~~~bash
 TARGET_DIR="<TARGET_DIR>"
-UA_DIR="$TARGET_DIR/$([ -d "$TARGET_DIR/.understand-anything" ] && echo .understand-anything || echo .ua)"
-if [ -n "$TARGET_DIR" ] && [ -d "$UA_DIR/intermediate" ]; then
-  rm -rf "$UA_DIR/intermediate"
-fi
+UA_PATH_HELPER="$SKILL_DIR/../../scripts/ua-data-path.mjs"
+node "$UA_PATH_HELPER" remove "$TARGET_DIR" intermediate
 ~~~
 
 1. Comunica artículos, entidades, temas, afirmaciones, fuentes, aristas, capas y pasos de tour.

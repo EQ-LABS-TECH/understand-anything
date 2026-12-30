@@ -25,9 +25,13 @@ Utiliza exclusivamente extract-structure.mjs. No escribas un extractor alternati
 
 Utiliza el índice original del lote en todos los nombres temporales para evitar colisiones entre agentes concurrentes. Resuelve UA_DIR una sola vez y reutilízalo:
 
-~~~bash
-UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .understand-anything || echo .ua)"
-cat > "$UA_DIR/tmp/ua-file-analyzer-input-<batchIndex>.json" << 'ENDJSON'
+~~~
+UA_PATH_HELPER="<SKILL_DIR>/../../scripts/ua-data-path.mjs"
+UA_DIR="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT")"
+node "$UA_PATH_HELPER" mkdir "$PROJECT_ROOT" tmp
+INPUT_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" tmp "ua-file-analyzer-input-<batchIndex>.json")"
+OUTPUT_PATH="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" tmp "ua-file-extract-results-<batchIndex>.json")"
+cat > "$INPUT_PATH" << 'ENDJSON'
 {
   "projectRoot": "<project-root>",
   "batchFiles": [
@@ -65,8 +69,8 @@ Reglas:
 
 ~~~bash
 node "<SKILL_DIR>/extract-structure.mjs" \
-  "$UA_DIR/tmp/ua-file-analyzer-input-<batchIndex>.json" \
-  "$UA_DIR/tmp/ua-file-extract-results-<batchIndex>.json"
+  "$INPUT_PATH" \
+  "$OUTPUT_PATH"
 ~~~
 
 Si devuelve un código distinto de cero, informa stderr y DETENTE. No uses un extractor manual como fallback.

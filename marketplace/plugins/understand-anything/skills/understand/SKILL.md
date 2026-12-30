@@ -49,14 +49,7 @@ fi
 
 ### 0.2 Resolver UA_DIR
 
-Resuelve el directorio una sola vez y reutilízalo en todas las fases:
-
-~~~bash
-UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .understand-anything || echo .ua)"
-mkdir -p "$UA_DIR/intermediate" "$UA_DIR/tmp"
-~~~
-
-Conserva .understand-anything/ si ya existe; en caso contrario utiliza .ua/. No migres ni elimines datos heredados durante el análisis.
+No selecciones el directorio con `test -d` ni crees subdirectorios con `mkdir -p`: ambas operaciones pueden seguir un enlace simbólico. Resuelve y prepara UA_DIR de forma segura inmediatamente después de localizar PLUGIN_ROOT en el paso 0.3. Conserva .understand-anything/ si ya existe; en caso contrario utiliza .ua/. No migres ni elimines datos heredados durante el análisis.
 
 ### 0.3 Resolver PLUGIN_ROOT
 
@@ -85,6 +78,17 @@ done
 ~~~
 
 Si PLUGIN_ROOT no se encuentra, informa las rutas comprobadas y DETENTE. No inventes una ruta alternativa.
+
+Resuelve UA_DIR y crea únicamente los directorios necesarios mediante el helper seguro:
+
+~~~bash
+UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
+UA_DIR="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT")"
+node "$UA_PATH_HELPER" mkdir "$PROJECT_ROOT" intermediate
+node "$UA_PATH_HELPER" mkdir "$PROJECT_ROOT" tmp
+~~~
+
+Para cada archivo o subdirectorio UA que vayas a leer, escribir o eliminar, obtén antes su ruta mediante el helper `resolve`; para eliminar un directorio utiliza `remove`. No construyas rutas UA con concatenación ni ejecutes `mkdir -p` o `rm -rf` sobre ellas.
 
 ### 0.4 Preparar Core
 

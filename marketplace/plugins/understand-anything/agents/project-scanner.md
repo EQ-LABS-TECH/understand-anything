@@ -44,14 +44,16 @@ Si un manifiesto falta o no se puede interpretar, deja el campo correspondiente 
 
 Ejecuta el script incluido scan-project.mjs. Enumera archivos mediante git ls-files cuando sea posible y recurre a un recorrido de directorios si el proyecto no es Git. Aplica exclusiones predeterminadas (incluidos `.ua/` y `.understand-anything/`), `.understandignore` y `--exclude-analysis-data`; asigna language y fileCategory, cuenta líneas y estima complejidad.
 
-Resuelve UA_DIR una sola vez: conserva .understand-anything/ cuando exista; en caso contrario utiliza .ua/.
+Resuelve UA_DIR y prepara el directorio temporal mediante el helper seguro:
 
 ~~~bash
-UA_DIR="$PROJECT_ROOT/$([ -d "$PROJECT_ROOT/.understand-anything" ] && echo .understand-anything || echo .ua)"
-mkdir -p "$UA_DIR/tmp"
+UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
+UA_DIR="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT")"
+node "$UA_PATH_HELPER" mkdir "$PROJECT_ROOT" tmp
+SCAN_OUTPUT="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" tmp ua-scan-files.json)"
 node "$PLUGIN_ROOT/skills/understand/scan-project.mjs" \
   "$PROJECT_ROOT" \
-  "$UA_DIR/tmp/ua-scan-files.json" \
+  "$SCAN_OUTPUT" \
   --exclude-analysis-data
 ~~~
 
@@ -74,7 +76,9 @@ Si el script falla, diagnostica stderr y reintenta hasta dos veces. No sustituya
 Después del paso B, ejecuta extract-import-map.mjs. Utiliza exactamente el array files producido por el escáner, sin modificarlo:
 
 ~~~bash
-cat > "$UA_DIR/tmp/ua-import-map-input.json" << 'ENDJSON'
+UA_IMPORT_INPUT="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" tmp ua-import-map-input.json)"
+UA_IMPORT_OUTPUT="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" tmp ua-import-map-output.json)"
+cat > "$UA_IMPORT_INPUT" << 'ENDJSON'
 {
   "projectRoot": "<raíz-absoluta-del-proyecto>",
   "files": []
@@ -82,8 +86,8 @@ cat > "$UA_DIR/tmp/ua-import-map-input.json" << 'ENDJSON'
 ENDJSON
 
 node "$PLUGIN_ROOT/skills/understand/extract-import-map.mjs" \
-  "$UA_DIR/tmp/ua-import-map-input.json" \
-  "$UA_DIR/tmp/ua-import-map-output.json"
+  "$UA_IMPORT_INPUT" \
+  "$UA_IMPORT_OUTPUT"
 ~~~
 
 El script utiliza Tree-sitter y resolutores específicos para extraer imports internos. No reimplementes sus patrones. Las dependencias externas se omiten; los archivos no-code y los lenguajes no soportados pueden tener arrays vacíos.

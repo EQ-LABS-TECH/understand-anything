@@ -20,14 +20,22 @@ Analiza un archivo de Figma y produce un grafo de conocimiento de diseño en el 
 
 1. Analiza ARGUMENTS para obtener una URL de Figma o una clave de archivo y el parámetro opcional --language <idioma>.
 2. Resuelve PROJECT_ROOT como el directorio de trabajo actual.
-3. Resuelve UA_DIR una sola vez y reutilízalo para todas las lecturas y escrituras: conserva .understand-anything/ cuando ya exista; en caso contrario utiliza .ua/.
-4. Resuelve PLUGIN_ROOT y comprueba que Core esté compilado. Si falta packages/core/dist/figma/index.js, ejecuta:
+3. Resuelve PLUGIN_ROOT y comprueba que Core esté compilado. Si falta packages/core/dist/figma/index.js, ejecuta:
 
 ~~~bash
 cd "$PLUGIN_ROOT" && pnpm install --frozen-lockfile && pnpm --filter @understand-anything/core build
 ~~~
 
-1. Crea UA_DIR/intermediate.
+4. Resuelve UA_DIR y crea el directorio intermedio con el helper seguro:
+
+~~~bash
+UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
+UA_DIR="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT")"
+node "$UA_PATH_HELPER" mkdir "$PROJECT_ROOT" intermediate
+INTER="$(node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" intermediate)"
+~~~
+
+Antes de escribir cada lote, resuelve su ruta exacta con `node "$UA_PATH_HELPER" resolve "$PROJECT_ROOT" intermediate analysis-batch-N.json`. No uses rutas UA concatenadas ni `mkdir -p`/`rm -rf` directos.
 
 ## Fase 1: obtener y analizar datos (determinista)
 
@@ -69,7 +77,6 @@ El script combina scan-manifest.json y analysis-batch-*.json, ejecuta mergeDesig
 1. Limpia los archivos intermedios excepto scan-manifest.json:
 
 ~~~bash
-INTER="$UA_DIR/intermediate"
 find "$INTER" -mindepth 1 -maxdepth 1 -not -name 'scan-manifest.json' -exec rm -rf {} +
 ~~~
 
