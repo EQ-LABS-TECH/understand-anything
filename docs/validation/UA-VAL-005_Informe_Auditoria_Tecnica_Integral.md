@@ -9043,7 +9043,7 @@ La verificación local con pnpm 12.30.1 reconoció dos proyectos en la raíz y s
 
 **Disposición:** no se regenera ningún lockfile ni se añade una validación correctiva por este diagnóstico. Si se incorpora una herramienta propia de inspección, deberá procesar documentos YAML múltiples y validar el último documento para el grafo del proyecto. La revisión QA puede confirmar la evidencia, pero no existe un defecto de importers reproducible en el corte cotejado.
 
-**Referencias:** UA-IMP-005, §6.3; evidencia de inspección e instalaciones congeladas registrada en la misma sección.
+**Referencias:** A.55, cotejo multi-documento de ambos lockfiles e instalaciones congeladas.
 
 ### 411. El sitio publica aproximadamente 20,8 MB de recursos estáticos sin uso en el código actual [PENDIENTE]
 
