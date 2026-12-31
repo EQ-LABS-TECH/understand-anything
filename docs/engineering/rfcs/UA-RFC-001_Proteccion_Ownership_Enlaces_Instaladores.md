@@ -1,7 +1,7 @@
 ---
 id: UA-RFC-001
 title: Protección de ownership e integridad de enlaces en los instaladores
-version: 0.1.5
+version: 0.1.6
 status: proposed
 owner: Mantenedores de Understand Anything
 created: 2026-12-30
@@ -151,6 +151,7 @@ Ejemplo ilustrativo; los identificadores y rutas no son evidencia de una ejecuci
 ~~~ini
 format=1
 link_path=%2Fhome%2Fuser%2F.agents%2Fskills%2Fexample
+staging_path=%2Fhome%2Fuser%2F.agents%2Fskills%2F.ua-stage-7f3a%2Flink
 link_kind=symlink
 link_category=per-skill
 target_path=%2Fhome%2Fuser%2F.understand-anything%2Frepo%2Fskills%2Fexample
@@ -163,6 +164,8 @@ created_utc=2026-12-30T00%3A00%3A00.0000000Z
 ~~~
 
 El esquema final debe especificar formalmente:
+
+- semántica y obligatoriedad de `staging_path` para registros creados por el protocolo de staging, incluida su ausencia esperada después de una publicación final satisfactoria;
 
 - conjunto cerrado de claves permitidas;
 - claves obligatorias y opcionales por versión y plataforma;
@@ -246,7 +249,7 @@ Bajo el bloqueo común:
 
 No se debe crear un registro para un enlace preexistente, aunque su destino sea idéntico al esperado.
 
-**Protocolo candidato para creación:** preparar el symlink o reparse point en un directorio temporal privado situado en el mismo sistema de archivos/volumen que la ruta final; obtener la identidad del objeto preparado; publicar atómicamente un registro que contenga la ruta final y esa identidad; y, finalmente, mover el objeto preparado a la ruta final mediante una operación atómica que falle si ya existe cualquier entrada. El movimiento debe preservar la identidad capturada. Si la operación no está disponible o no se puede demostrar que cumple esas condiciones, la plataforma no puede usar este protocolo. La publicación anticipada del registro puede dejar un registro huérfano si el proceso se interrumpe antes del movimiento; el tratamiento de esos registros debe seguir §9.3 y nunca autoriza eliminar un objeto que aparezca después en la ruta final.
+**Protocolo candidato para creación:** preparar el symlink o reparse point en un directorio temporal privado situado en el mismo sistema de archivos/volumen que la ruta final; obtener la identidad del objeto preparado; publicar atómicamente un registro que contenga la ruta final y esa identidad; y, finalmente, mover el objeto preparado a la ruta final mediante una operación atómica que falle si ya existe cualquier entrada. El movimiento debe preservar la identidad capturada. Si la operación no está disponible o no se puede demostrar que cumple esas condiciones, la plataforma no puede usar este protocolo. La publicación anticipada del registro puede dejar un registro huérfano si el proceso se interrumpe antes del movimiento. El registro debe incluir la ruta absoluta del objeto de staging (`staging_path`) además de la ruta final e identidad esperada. La recuperación debe seguir §9.1.3 y §9.3; la existencia de ese registro nunca autoriza eliminar un objeto distinto que aparezca después en la ruta final.
 
 #### 9.1.1 Preparación de staging en Windows
 
@@ -278,6 +281,17 @@ En Linux, `RENAME_NOREPLACE` requiere soporte del sistema de archivos; si la pri
 
 El staging debe ser inaccesible a otros usuarios y procesos no confiables según el modelo de amenaza que se defina. La protección frente a procesos del mismo usuario que puedan modificar deliberadamente esos directorios no se presume.
 
+#### 9.1.3 Recuperación de una creación interrumpida
+
+La recuperación se ejecuta bajo el bloqueo común y valida primero el registro completo, incluida la ruta final, `staging_path`, categoría, tipo, destino e identidad:
+
+- **Ruta final presente y coincidente:** clasificar el enlace como `OWNED`. La ruta de staging debería estar ausente; si existe cualquier entrada allí, no eliminarla automáticamente y reportar inconsistencia.
+- **Ruta final ausente y staging presente con identidad coincidente:** corresponde potencialmente a una interrupción posterior a la publicación del registro y anterior al movimiento final. No completar automáticamente la instalación. Retirar el objeto de staging solo mediante la primitiva de eliminación segura validada para esa plataforma; después, eliminar el registro. Si la eliminación segura no está disponible, conservar ambos y advertir.
+- **Ruta final ausente y staging ausente:** tratar el registro como huérfano y retirarlo únicamente bajo bloqueo, después de comprobar ambas ausencias.
+- **Ruta final presente con identidad distinta, staging presente con identidad distinta, o ambas rutas presentes:** no inferir propiedad ni borrar ninguna entrada. Conservar el registro y los objetos para diagnóstico manual.
+
+La recuperación nunca debe seguir symlinks al inspeccionar las rutas ni convertir un registro pendiente en autorización para eliminar la ruta final. En POSIX, la eliminación de staging conserva la limitación de sustitución del nombre documentada en §9.1.2; si el modelo de amenaza incluye procesos hostiles del mismo UID, debe fallar de forma conservadora.
+
 ### 9.2 Actualización
 
 La actualización solo puede actuar sobre un enlace \`OWNED\`. Antes de reemplazarlo, debe volver a comprobarse su identidad y utilizarse un procedimiento de sustitución que no pueda eliminar un objeto diferente por una carrera de nombres. El flujo directo «crear en destino final → consultar identidad → publicar registro» queda descartado como protocolo suficiente porque permite registrar un objeto sustituido por otro proceso.
@@ -294,7 +308,7 @@ La desinstalación debe:
 4. Eliminar únicamente los objetos que continúen siendo \`OWNED\`.
 5. Conservar y advertir ante estados \`FOREIGN\`, registros corruptos o identidad no verificable.
 6. Eliminar el registro después de haber retirado correctamente el enlace.
-7. Tratar los registros huérfanos de forma independiente y bajo bloqueo.
+7. Tratar los registros huérfanos de forma independiente y bajo bloqueo, aplicando primero la reconciliación de `staging_path` definida en §9.1.3.
 
 \`UA_FORCE_UNINSTALL_SHARED=1\` puede expresar consentimiento para retirar un destino compartido que sea propiedad del instalador, pero nunca elimina la obligación de verificar ownership. No autoriza la eliminación de enlaces ajenos o no verificables.
 
@@ -492,7 +506,7 @@ El diseño podrá aprobarse para implementación cuando:
 | D-10 | Directorios compartidos y sincronizados | Alcance de soporte y detección de semánticas no confiables | Definir exclusiones y mensajes de diagnóstico. |
 | D-11 | Reconciliación documental | Separación entre #447 (destinos compartidos), #448 (enlaces huérfanos) y #489 (ownership inferido) | Resuelta documentalmente en UA-VAL-005 y UA-IMP-005; mantenerla en futuras revisiones. |
 | D-12 | Creación sin ventana de atribución | Preparación privada, captura de identidad, registro previo y publicación final sin reemplazo | Prototipos en Linux, macOS, Windows PowerShell 5.1 y 7; pruebas de interrupción y sustitución concurrente. |
-| D-13 | Publicación exclusiva y rollback de staging | Primitiva atómica sin reemplazo para registros; limpieza segura del objeto preparado cuando falle una fase previa a la publicación final | Demostrar que nunca se sobrescribe un registro preexistente y que el rollback no elimina un objeto sustituido; si no puede demostrarse, conservar y advertir. |\n| D-14 | Creación del reparse point de staging en Windows | `CreateSymbolicLinkW` para symlinks; directorio vacío exclusivo + `FSCTL_SET_REPARSE_POINT` para junctions; requisitos de privilegio, handle e identidad | Prototipos en Windows PowerShell 5.1 y 7 que demuestren creación exclusiva, apertura del propio objeto, captura de identidad y renombrado por handle sin sustitución ni pérdida de identidad. |\n| D-15 | Creación y publicación POSIX por descriptores | `mkdirat`, `symlinkat`, `fstatat(AT_SYMLINK_NOFOLLOW)`, `readlinkat`, `renameat2(RENAME_NOREPLACE)` y `renameatx_np(RENAME_EXCL)` | Prototipos Linux/macOS que demuestren exclusión en creación y publicación, preservación de identidad, anclaje de directorios, comportamiento ante `EXDEV` y soporte del volumen; documentar explícitamente la carrera residual frente a procesos del mismo UID. |
+| D-13 | Publicación exclusiva y rollback de staging | Primitiva atómica sin reemplazo para registros; limpieza segura del objeto preparado cuando falle una fase previa a la publicación final | Demostrar que nunca se sobrescribe un registro preexistente y que el rollback no elimina un objeto sustituido; si no puede demostrarse, conservar y advertir. |\n| D-14 | Creación del reparse point de staging en Windows | `CreateSymbolicLinkW` para symlinks; directorio vacío exclusivo + `FSCTL_SET_REPARSE_POINT` para junctions; requisitos de privilegio, handle e identidad | Prototipos en Windows PowerShell 5.1 y 7 que demuestren creación exclusiva, apertura del propio objeto, captura de identidad y renombrado por handle sin sustitución ni pérdida de identidad. |\n| D-16 | Recuperación de staging interrumpido | Persistir `staging_path` en el registro y reconciliar ruta final, staging e identidad bajo bloqueo | Probar interrupciones antes y después del renombrado, colisiones, staging sustituido y registro huérfano en Linux, macOS y Windows; nunca eliminar una entrada cuya identidad no coincida. |\n| D-15 | Creación y publicación POSIX por descriptores | `mkdirat`, `symlinkat`, `fstatat(AT_SYMLINK_NOFOLLOW)`, `readlinkat`, `renameat2(RENAME_NOREPLACE)` y `renameatx_np(RENAME_EXCL)` | Prototipos Linux/macOS que demuestren exclusión en creación y publicación, preservación de identidad, anclaje de directorios, comportamiento ante `EXDEV` y soporte del volumen; documentar explícitamente la carrera residual frente a procesos del mismo UID. |
 
 Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer en el RFC.
 
