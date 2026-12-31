@@ -11,7 +11,7 @@ updated: 2026-12-30
 # Protección de ownership e integridad de enlaces en los instaladores
 
 **Estado:** Propuesto; pendiente de revisión técnica y validación experimental.  
-**Hallazgo relacionado:** #447 — §6.41 de UA-VAL-005.  
+**Hallazgo relacionado:** #447 — §6.41 de UA-VAL-005, como contexto de ciclo de vida de destinos compartidos; no representa por sí mismo el defecto de ownership descrito en este RFC.  
 **Remediación relacionada:** UA-REM-447 en UA-IMP-005.  
 **Componentes afectados:** \`install.sh\`, \`install.ps1\` y el harness de instaladores.  
 **Objetivo:** establecer un mecanismo verificable y conservador para que los instaladores solo actualicen o eliminen enlaces que ellos mismos hayan creado y cuya identidad siga siendo la registrada.
@@ -33,7 +33,7 @@ No declara implementado ni validado ningún mecanismo descrito aquí.
 
 ## 2. Contexto y alcance del problema
 
-Las pruebas manuales descritas durante el análisis de #447 reprodujeron que los instaladores podían retirar enlaces ajenos cuando sus destinos estaban dentro del árbol del plugin. Se observaron casos con symlinks POSIX, incluido un enlace colgante, y junctions de Windows. La coincidencia del destino con una ruta del repositorio se utilizaba como indicio de propiedad, aunque el instalador no había creado necesariamente el enlace.
+Durante validaciones adicionales de los instaladores se reprodujo que podían retirar enlaces ajenos cuando sus destinos estaban dentro del árbol del plugin. Se observaron casos con symlinks POSIX, incluido un enlace colgante, y junctions de Windows. La coincidencia del destino con una ruta del repositorio se utilizaba como indicio de propiedad, aunque el instalador no había creado necesariamente el enlace. Estas reproducciones son evidencia técnica complementaria y no deben atribuirse retrospectivamente al hallazgo #447 sin ampliar y verificar su registro en UA-VAL-005.
 
 La inspección del código también identificó los siguientes puntos de riesgo:
 
@@ -48,7 +48,21 @@ La inspección del código también identificó los siguientes puntos de riesgo:
 
 La coincidencia de destino, nombre, categoría o ubicación no es una prueba de ownership. Tampoco debe adoptarse automáticamente un enlace preexistente que coincida con el destino que el instalador habría creado.
 
-### 2.1 Relación con el registro existente de la remediación
+### 2.1 Distinción respecto del hallazgo #447
+
+UA-VAL-005 identifica el #447 específicamente como un defecto de detección de directorios compartidos configurados mediante `UA_SKILLS_DIR`: al desinstalar una plataforma, la detección no reconoce que otras plataformas utilizan el mismo destino personalizado. Su escenario, impacto y acciones propuestas se refieren a la compartición entre plataformas, no a la atribución de propiedad de cada enlace.
+
+Las reproducciones adicionales de enlaces ajenos descritas en este RFC tratan una condición diferente: el instalador puede inferir que un enlace le pertenece por su destino, aunque otro actor lo haya creado. Ambos problemas afectan al ciclo de vida de enlaces y pueden interactuar, pero sus causas raíz y criterios de aceptación no son intercambiables.
+
+Por tanto:
+
+- #447 conserva su definición vigente en UA-VAL-005.
+- Este RFC propone un mecanismo de ownership que puede proteger las operaciones de instalación y desinstalación, pero no reemplaza la detección de destinos compartidos entre plataformas.
+- No se debe declarar #447 corregido únicamente por implementar el registro de ownership.
+- Si se decide incorporar las reproducciones de enlaces ajenos como hallazgo formal, primero debe ampliarse UA-VAL-005 con evidencia reproducible y una clasificación no duplicada. Hasta entonces, el alcance adicional de este RFC permanece como propuesta técnica sustentada por validaciones complementarias, no como un hallazgo numerado nuevo.
+
+
+### 2.2 Relación con el registro existente de la remediación
 
 La entrada §6.41 de UA-IMP-005 consultada durante la elaboración de este RFC describe una causa raíz y una solución relacionadas con la detección de destinos personalizados mediante \`UA_SKILLS_DIR\`. Esa descripción no cubre por sí sola los escenarios de enlaces ajenos reproducidos durante el análisis de ownership.
 
