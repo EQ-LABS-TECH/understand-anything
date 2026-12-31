@@ -10628,6 +10628,36 @@ La discrepancia es distinta del hallazgo #8: aquel registra requisitos inferiore
 
 **Evidencia:** `.github/ISSUE_TEMPLATE/bug_report.yml`, campo `os`; `package.json` raíz y `marketplace/plugins/understand-anything/package.json`, ambos con `engines.node: >=26`; `CONTRIBUTING.md`, requisito Node.js 26 o superior. Validación mediante inspección estática del YAML y cotejo de manifiestos.
 
+### 489. Los instaladores eliminan o sustituyen enlaces ajenos al inferir ownership por su destino [PENDIENTE]
+
+**Archivos:** `install.sh` (`safe_link`, `remove_managed_link`, `unlink_skills` y `link_plugin_root`) e `install.ps1` (`New-Junction`, `Remove-Reparse`, `Remove-SkillLink` y `New-PluginRootLink`).
+
+Las operaciones de instalación y desinstalación no disponen de una prueba persistente de que cada enlace candidato haya sido creado por el instalador. En su lugar, determinadas rutas aceptan o eliminan enlaces al comprobar que su destino coincide con una ruta esperada dentro del árbol de Understand-Anything. Esa coincidencia no acredita quién creó el enlace ni si el objeto actual es el mismo que se instaló originalmente.
+
+**Reproducciones controladas:**
+
+- **Bash:** la desinstalación eliminó symlinks ajenos que apuntaban a rutas internas del checkout, incluidos un enlace a `skills/__pycache__` y un enlace colgante a `skills/deleted-skill`.
+- **PowerShell:** la desinstalación eliminó un junction ajeno cuyo destino era una Skill válida del checkout.
+- **Instalación:** la inspección de `New-Junction` identificó que también puede sustituir un junction preexistente sin acreditar que pertenece al instalador.
+- **Raíz universal:** `link_plugin_root` y `New-PluginRootLink`, junto con la retirada forzada de la raíz compartida, utilizan el mismo modelo de inferencia por destino; deben quedar cubiertos por la misma corrección, aunque la reproducción funcional documentada se limita a los casos anteriores.
+
+**Impacto:** una instalación o desinstalación puede retirar o reemplazar enlaces creados por el usuario u otro programa. El efecto es destructivo sobre entradas ajenas y no depende de que el destino esté compartido mediante `UA_SKILLS_DIR`; por tanto, no es el defecto descrito en #447. Tampoco es el problema de limpieza de enlaces obsoletos de #448: aquí el enlace puede ser válido y pertenecer a un tercero.
+
+**Clasificación:** atribución incorrecta de ownership y eliminación/sustitución de enlaces ajenos, P2.
+
+**Acciones propuestas:**
+
+1. No inferir ownership por nombre, categoría, ubicación ni coincidencia del destino.
+2. Introducir un registro persistente interoperable Bash/PowerShell, asociado a la ruta del enlace y a la identidad del objeto creado.
+3. Conservar enlaces preexistentes, sin registro, con registro inválido o cuya identidad no coincida; no adoptarlos automáticamente.
+4. Proteger enlaces individuales, carpetas completas y la raíz universal del plugin, incluidos los caminos de instalación, actualización y desinstalación.
+5. Resolver las decisiones de identidad y eliminación segura del RFC UA-RFC-001 mediante prototipos y pruebas en las plataformas objetivo.
+6. Añadir pruebas negativas que demuestren que enlaces ajenos válidos, colgantes y sustituidos no se eliminan ni reemplazan.
+
+**Evidencia:** en la validación controlada de Bash se observó la eliminación de los dos symlinks ajenos descritos; en PowerShell, la salida de la prueba confirmó: `REPRODUCIDO: el instalador eliminó el junction ajeno.` La prueba de Windows no pudo crear un symlink colgante por falta de privilegios (`WinError 1314`); ese caso se cubrió en Bash y no se atribuye a Windows. La limpieza de los artefactos temporales de ambas pruebas fue confirmada. No se implementó la solución ni se ejecutó una matriz completa de plataformas, concurrencia o TOCTOU.
+
+**Referencias:** UA-RFC-001, secciones 2, 3, 8, 9, 11 y 14; `install.sh`; `install.ps1`; funciones indicadas arriba. La solución permanece pendiente de diseño validado e implementación.
+
 ## Anexo A. Matriz de cobertura por archivo
 
 **Estado de cobertura :** el árbol Git recursivo de la rama contiene 609 archivos y todos tienen una fila en esta matriz. Se revisaron directamente 589 archivos textuales/estructurados y los 20 recursos binarios identificados: 8 imágenes/iconos inspeccionados visualmente; 2 GIF decodificados y revisados fotograma por fotograma; 8 WOFF2 decodificados, con tablas y checksums verificados; y 2 WASM inspeccionados estructuralmente. En los WASM se inspeccionó la estructura y se decodificaron los opcodes; permanece pendiente la validación semántica de tipos de pila, bloques y destinos de control. La matriz contiene 609 filas de archivos, sin rutas ausentes ni duplicadas. La revisión semántica de los dos módulos WASM sigue abierta.

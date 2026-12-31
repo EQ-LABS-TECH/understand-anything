@@ -1,7 +1,7 @@
 ---
 id: UA-IMP-005
 title: Plan de remediación técnica y validación de calidad
-version: 0.12.24
+version: 0.12.25
 status: in-progress
 owner: Mantenedores de Understand Anything
 ---
@@ -1013,6 +1013,8 @@ La validación cubre el subconjunto de reglas de formato de referencias necesari
 
 La detección conservadora considera compartido cualquier destino personalizado aplicado globalmente a la tabla de plataformas; no intenta inferir qué plataformas están instaladas porque los instaladores no mantienen un registro de instalaciones activas.
 
+**Separación de alcance:** #447 conserva exclusivamente la detección de destinos compartidos configurados mediante `UA_SKILLS_DIR`. La atribución de propiedad de cada enlace es un defecto independiente registrado en UA-VAL-005 como #489 y seguido en UA-REM-489 (§6.71). UA-RFC-001 define la propuesta técnica común; implementar su registro de ownership no sustituye ni cierra por sí solo #447.
+
 
 ### 6.42. Ciclo de vida integral de enlaces y checkout en los instaladores (#99, #131, #335, #336, #442 y #448)
 
@@ -1563,6 +1565,26 @@ El overlay conserva los IDs de nodos eliminados para que el control Diff detecte
 | Estado | [IMPLEMENTADO - PENDIENTE DE VALIDACIÓN] La implementación está registrada; falta ejecutar y documentar la validación de aceptación. |
 | Revisión QA | Pendiente |
 
+
+### 6.71. Ownership verificable y protección de enlaces ajenos en los instaladores (#489)
+
+| Campo | Registro |
+| --- | --- |
+| ID de remediación | UA-REM-489 |
+| Hallazgo de origen | #489 — los instaladores eliminan o sustituyen enlaces ajenos al inferir ownership por su destino |
+| Prioridad original | P2 |
+| Componente | `install.sh`, `install.ps1`, registro persistente de ownership y harness de instaladores |
+| Vigencia | Confirmado mediante reproducciones controladas: Bash eliminó symlinks ajenos (incluido uno colgante) cuyo destino estaba dentro del checkout; PowerShell eliminó un junction ajeno hacia una Skill válida. La instalación también presenta riesgo de sustituir un junction preexistente. |
+| Causa raíz | Los instaladores deducen la propiedad a partir de la ruta o destino esperado. No mantienen un registro persistente que vincule el enlace creado con la identidad del objeto del filesystem; por ello no distinguen de forma fiable un enlace propio de otro creado por el usuario o un tercero. |
+| Solución prevista | Diseñar e implementar el mecanismo interoperable de ownership propuesto en [UA-RFC-001](../rfcs/UA-RFC-001_Proteccion_Ownership_Enlaces_Instaladores.md). El registro debe cubrir enlaces individuales, carpetas completas y raíz universal; no debe adoptar enlaces preexistentes y debe rechazar operaciones destructivas cuando no pueda verificar identidad. |
+| Criterios de aceptación | No eliminar ni reemplazar enlaces ajenos aunque apunten a rutas válidas del checkout; conservar enlaces sin registro, con registro inválido o con identidad distinta; proteger enlaces colgantes; aplicar el mismo contrato a Bash y PowerShell y a las tres categorías de enlaces; no permitir que `UA_FORCE_UNINSTALL_SHARED=1` omita ownership; fallar de forma segura ante identidad o eliminación no verificable. |
+| Pruebas | Reproducciones negativas en Bash y PowerShell ya documentadas en UA-VAL-005 #489. Pendientes: interoperabilidad del registro, identidad POSIX/Windows, sustitución concurrente, eliminación segura, interrupciones, concurrencia y matriz Bash 3.2 / PowerShell 5.1 / PowerShell 7. |
+| Evidencia | La reproducción Bash eliminó symlinks ajenos hacia `skills/__pycache__` y `skills/deleted-skill` (colgante). La reproducción PowerShell confirmó la eliminación de un junction ajeno hacia una Skill válida. Windows no cubrió symlink colgante por `WinError 1314`; no se forzó elevación. La limpieza de los artefactos temporales de prueba fue confirmada. No hay implementación de la solución ni validación completa. |
+| Estado por hallazgo | #489: [PENDIENTE]. |
+| Estado | [PENDIENTE] La causa está reproducida; el diseño contiene decisiones técnicas abiertas y la remediación no se ha implementado. |
+| Revisión QA | Pendiente |
+
+UA-REM-489 es independiente de UA-REM-447 (#447, destinos compartidos personalizados) y UA-REM-099-131-335-336-442-448 (#448, limpieza de enlaces huérfanos). Comparten instaladores y ciclo de vida, pero no causa raíz ni criterios de aceptación. UA-RFC-001 es la propuesta técnica de referencia y permanece en estado `proposed`; sus mecanismos candidatos no se consideran validados.
 
 ## 7. Convención de registro de evidencia y estado
 

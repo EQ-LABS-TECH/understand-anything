@@ -1,18 +1,18 @@
 ---
 id: UA-RFC-001
 title: Protección de ownership e integridad de enlaces en los instaladores
-version: 0.1.0
+version: 0.1.1
 status: proposed
 owner: Mantenedores de Understand Anything
 created: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Protección de ownership e integridad de enlaces en los instaladores
 
 **Estado:** Propuesto; pendiente de revisión técnica y validación experimental.  
-**Hallazgo relacionado:** #447 — §6.41 de UA-VAL-005, como contexto de ciclo de vida de destinos compartidos; no representa por sí mismo el defecto de ownership descrito en este RFC.  
-**Remediación relacionada:** UA-REM-447 en UA-IMP-005.  
+**Hallazgos relacionados:** #447 (destinos compartidos personalizados), #448 (limpieza de enlaces huérfanos) y #489 (ownership inferido por destino), con causas raíz y criterios de aceptación independientes.  
+**Remediación relacionada:** UA-REM-489 en UA-IMP-005; UA-REM-447 conserva su alcance específico de destinos compartidos.  
 **Componentes afectados:** \`install.sh\`, \`install.ps1\` y el harness de instaladores.  
 **Objetivo:** establecer un mecanismo verificable y conservador para que los instaladores solo actualicen o eliminen enlaces que ellos mismos hayan creado y cuya identidad siga siendo la registrada.
 
@@ -56,17 +56,18 @@ Las reproducciones adicionales de enlaces ajenos descritas en este RFC tratan un
 
 Por tanto:
 
-- #447 conserva su definición vigente en UA-VAL-005.
-- Este RFC propone un mecanismo de ownership que puede proteger las operaciones de instalación y desinstalación, pero no reemplaza la detección de destinos compartidos entre plataformas.
-- No se debe declarar #447 corregido únicamente por implementar el registro de ownership.
-- Si se decide incorporar las reproducciones de enlaces ajenos como hallazgo formal, primero debe ampliarse UA-VAL-005 con evidencia reproducible y una clasificación no duplicada. Hasta entonces, el alcance adicional de este RFC permanece como propuesta técnica sustentada por validaciones complementarias, no como un hallazgo numerado nuevo.
+- #447 conserva su definición vigente en UA-VAL-005 y su remediación específica UA-REM-447.
+- #448 conserva el defecto de limpieza de enlaces huérfanos y sus criterios propios.
+- Las reproducciones de eliminación/sustitución de enlaces ajenos se registran separadamente como #489 en UA-VAL-005 y UA-REM-489 en UA-IMP-005.
+- Este RFC es la propuesta técnica de UA-REM-489. Sus mecanismos candidatos no sustituyen la corrección de #447 ni la de #448.
+- No se debe declarar ninguno de esos tres hallazgos corregido por implementar una solución que atienda únicamente a los otros.
 
 
 ### 2.2 Relación con el registro existente de la remediación
 
 La entrada §6.41 de UA-IMP-005 consultada durante la elaboración de este RFC describe una causa raíz y una solución relacionadas con la detección de destinos personalizados mediante \`UA_SKILLS_DIR\`. Esa descripción no cubre por sí sola los escenarios de enlaces ajenos reproducidos durante el análisis de ownership.
 
-Antes de implementar, debe reconciliarse el alcance de §6.41 con la evidencia vigente de UA-VAL-005 y este RFC. No se debe asumir que la corrección de la resolución de destinos personalizados resuelve también la atribución de propiedad de cada enlace.
+La reconciliación queda establecida en UA-IMP-005: §6.41/UA-REM-447 conserva el alcance de destinos compartidos y §6.71/UA-REM-489 sigue el defecto independiente de ownership. No se debe asumir que la corrección de la resolución de destinos personalizados resuelve también la atribución de propiedad de cada enlace.
 
 Este RFC no sustituye UA-VAL-005 como fuente de hallazgos ni UA-IMP-005 como documento de seguimiento.
 
