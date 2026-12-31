@@ -11,7 +11,7 @@ const workflow = readFileSync(workflowPath, "utf8");
 
 describe("Understand Anything graph generation workflow contract", () => {
   it("pins every external action to a full commit SHA", () => {
-    const refs = [...workflow.matchAll(/^\s*uses:\s*[^@\s]+@([^\s#]+)/gm)]
+    const refs = [...workflow.matchAll(/^\s*-?\s*uses:\s*[^@\s]+@([^\s#]+)/gm)]
       .map((match) => match[1]);
 
     expect(refs.length).toBeGreaterThan(0);
