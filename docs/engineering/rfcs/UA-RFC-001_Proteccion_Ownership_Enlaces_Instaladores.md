@@ -252,7 +252,7 @@ El staging debe ser inaccesible a otros usuarios y procesos no confiables según
 
 ### 9.2 Actualización
 
-La actualización solo puede actuar sobre un enlace \`OWNED\`. Antes de reemplazarlo, debe volver a comprobarse su identidad y utilizarse un procedimiento de sustitución que no pueda eliminar un objeto diferente por una carrera de nombres.
+La actualización solo puede actuar sobre un enlace \`OWNED\`. Antes de reemplazarlo, debe volver a comprobarse su identidad y utilizarse un procedimiento de sustitución que no pueda eliminar un objeto diferente por una carrera de nombres. El flujo directo «crear en destino final → consultar identidad → publicar registro» queda descartado como protocolo suficiente porque permite registrar un objeto sustituido por otro proceso.
 
 El enlace nuevo debe prepararse y registrar su identidad antes de publicarse en la ruta final, conforme al protocolo candidato de §9.1. La sustitución del enlace anterior añade una segunda operación destructiva: no se considera resuelta por el simple hecho de que la creación del nuevo enlace use staging. El protocolo debe demostrar cómo se retira o aparta el enlace anterior \`OWNED\`, cómo se publica el nuevo sin reemplazar una entrada concurrente y cómo se recupera cada interrupción sin perder ni borrar un objeto ajeno. Hasta validar esas operaciones, la actualización debe fallar de forma conservadora.
 
@@ -451,8 +451,8 @@ El diseño podrá aprobarse para implementación cuando:
 | D-08 | Protocolo de actualización | Orden de creación, cuarentena, reemplazo y publicación del registro | Pruebas de interrupción en cada frontera. |
 | D-09 | Bloqueo común | \`mkdir\` y \`CreateDirectoryW\` o API equivalente | Pruebas de exclusión mutua entre implementaciones. |
 | D-10 | Directorios compartidos y sincronizados | Alcance de soporte y detección de semánticas no confiables | Definir exclusiones y mensajes de diagnóstico. |
-| D-12 | Creación sin ventana de atribución | Preparación privada, captura de identidad, registro previo y publicación final sin reemplazo | Prototipos en Linux, macOS, Windows PowerShell 5.1 y 7; pruebas de interrupción y sustitución concurrente. |
 | D-11 | Reconciliación documental | Separación entre #447 (destinos compartidos), #448 (enlaces huérfanos) y #489 (ownership inferido) | Resuelta documentalmente en UA-VAL-005 y UA-IMP-005; mantenerla en futuras revisiones. |
+| D-12 | Creación sin ventana de atribución | Preparación privada, captura de identidad, registro previo y publicación final sin reemplazo | Prototipos en Linux, macOS, Windows PowerShell 5.1 y 7; pruebas de interrupción y sustitución concurrente. |
 
 Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer en el RFC.
 
