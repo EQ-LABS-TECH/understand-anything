@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.1008.0
+version: 1.1009.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 ---
@@ -10584,7 +10584,7 @@ La discrepancia se confirmó en la versión que originó el hallazgo: la secuenc
 2. Volver a comprobar que DeepSeek Harness y Claude Code sean filas independientes con cuatro columnas cada una.
 3. Conservar el contenido y los estados de evidencia originales; la corrección de formato no cambia la conclusión funcional de ninguna plataforma.
 
-**Evidencia:** sección 3 de UA-VAL-003; DeepSeek Harness y Claude Code ocupan filas físicas independientes con cuatro celdas cada una y no hay una secuencia literal `\\n` entre ellas. Se conserva el contenido y los estados de compatibilidad originales. La comprobación Markdownlint previa de A.56 cubrió 118 archivos; la validación posterior de #477 se ejecutará sobre la versión actualizada.
+**Evidencia:** sección 3 de UA-VAL-003; DeepSeek Harness y Claude Code ocupan filas físicas independientes con cuatro celdas cada una y no hay una secuencia literal `\\n` entre ellas. Se conserva el contenido y los estados de compatibilidad originales. 
 
 
 ### 487. El anexo A.9 contradice los estados de cobertura de la matriz A.3 [CORREGIDO]
@@ -10682,7 +10682,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `.github/workflows/ci.yml` | Disparador PR y matriz Ubuntu/Windows con Node 26 cotejados (A.30); cobertura de suites en A.55; límites en #436 y #472 | No |
 | `.github/workflows/deploy-homepage.yml` | Cotejo de generación y despliegue registrado (A.43); variables remotas en #406 | No |
 | `.github/workflows/lock-merged-pr-branch.yml` | Cotejo de permisos y preservación de protección registrado; #7 y #10 | No |
-| `.github/workflows/ua-graph-generation.yml` | Cotejo de publicación registrado (A.43 y A.48); contrato y aislamiento revalidados en A.61; protección server-side de `ua-graphs` pendiente (#443) | No |
+| `.github/workflows/ua-graph-generation.yml` | Cotejo de publicación registrado (A.43 y A.48); contrato y aislamiento revalidados en A.58; protección server-side de `ua-graphs` pendiente (#443) | No |
 | `.gitignore` | Inspección directa registrada | No |
 | `.markdownlint-cli2.jsonc` | Inspección directa registrada (A.55) | No |
 | `.vscode/extensions.json` | Inspección directa registrada | No |
@@ -10728,7 +10728,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `docs/validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md` | Inspección integral de contenido registrada (A.54) | No |
 | `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md` | Inspección integral de contenido registrada (A.54); defectos de contenido en #477 y #486 | No |
 | `docs/validation/UA-VAL-004_Informe_Diagnostico_Build_Windows_Esbuild.md` | Inspección integral de contenido registrada (A.54) | No |
-| `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md` | Inspección directa; evidencia de ejecución Docker/Linux y revalidación de #176 registrada en A.58; validación Markdown 118/118 sin incidencias en A.62 | No |
+| `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md` | Inspección directa; evidencia de escenarios de symlink en Docker/Linux registrada en A.57 | No |
 | `eslint.config.mjs` | Inspección directa registrada (A.55); alcance de lint relacionado con #436 | No |
 | `homepage/.gitignore` | Inspección directa registrada | No |
 | `homepage/.vscode/extensions.json` | Inspección directa registrada | No |
@@ -11135,7 +11135,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/packages/viewer/package.json` | Manifiesto, runtime, binario y scripts cotejados (A.55) | No |
 | `marketplace/plugins/understand-anything/packages/viewer/tests/test_viewer.test.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/plugin.json` | Cotejo de metadatos del plugin portable registrado (A.47) | No |
-| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Importers del documento de proyecto cotejados (A.56); #410 no reproducible | No |
+| `marketplace/plugins/understand-anything/pnpm-lock.yaml` | Importers de ambos workspaces cotejados; #410 no reproducible | No |
 | `marketplace/plugins/understand-anything/pnpm-workspace.yaml` | Workspace, allowBuilds y política de antigüedad cotejados (A.55) | No |
 | `marketplace/plugins/understand-anything/scripts/generation/audit-imports.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/audit-imports.test.mjs` | Inspección directa registrada | No |
@@ -11148,7 +11148,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/scripts/generation/fixtures/import-audit/typescript/legacy.cjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/fixtures/import-audit/typescript/main.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/generate-graph.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/scripts/generation/generation-pipeline.test.mjs` | Suite revalidada en A.61 (8/8); incluye procedencia del SHA del analizador (#444) | No |
+| `marketplace/plugins/understand-anything/scripts/generation/generation-pipeline.test.mjs` | Suite validada en A.58 (8/8); incluye procedencia del SHA del analizador (#444) | No |
 | `marketplace/plugins/understand-anything/scripts/generation/import-audit-utils.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/release/run-command.mjs` | Inspección directa registrada | No |
@@ -11963,168 +11963,53 @@ La revisión conjunta de las diez Skills, doce agentes, seis páginas de documen
 Esta síntesis conserva las conclusiones que afectan la interpretación de los contratos de instalación, calidad y validación. La matriz A.3 mantiene la cobertura por ruta; este anexo no registra una secuencia de archivos revisados ni presume ejecución de los comandos.
 
 - **Entorno y workspaces:** los manifiestos raíz y del plugin declaran `pnpm@12.30.1`, Node.js `>=26` y scripts separados para sus respectivos ámbitos. Los archivos de workspace conservan `minimumReleaseAge: 1440`, exclusiones y políticas de instalación. La separación entre ambos workspaces descrita en CONTRIBUTING.md coincide con sus manifiestos; la declaración no demuestra que una instalación real resuelva correctamente todas las dependencias.
-- **Integridad de lockfiles:** ambos lockfiles conservan el formato v9 y la referencia de pnpm. El diagnóstico de importers ausentes (#410) se descarta: la revisión inicial leyó solo el documento de arranque y A.56 confirma los importers del documento de proyecto, las instalaciones congeladas y los hashes sin cambios.
+- **Integridad de lockfiles:** ambos lockfiles conservan el formato v9 y la referencia de pnpm. El diagnóstico de importers ausentes (#410) se descarta: la revisión inicial leyó solo el documento de arranque y el cotejo de ambos documentos YAML confirma los importers de los dos workspaces; las instalaciones congeladas finalizaron sin modificar los lockfiles ni sus hashes.
 - **Alcance de calidad:** ESLint y markdownlint declaran reglas y exclusiones concretas; el script de lint Markdown enumera archivos versionados y divide la invocación en lotes. La cobertura de ESLint sobre el workspace distribuible sigue trazada en #436 y la resolución de pnpm en Windows en #139. La presencia de configuración no acredita que CI ejecute todas las superficies previstas.
 - **Fronteras de las suites:** la configuración Vitest raíz limita su alcance a benchmarks e infraestructura; no equivale a ejecutar las suites del plugin. El script de pruebas del plugin incorpora recursión hacia paquetes, mientras Core y Dashboard tienen configuraciones propias. Las pruebas de preparación de datos del Dashboard usan el runner nativo de Node y no forman parte del patrón Vitest del paquete. Los defectos conocidos de ese preparador permanecen en #101 y #438; la dependencia de Python 3 en la suite de infraestructura y su omisión en los requisitos documentados permanecen en #404.
 - **Build y despliegue:** las configuraciones Vite distinguen el servidor de desarrollo del modo demo, y Astro declara los valores de sitio/base para GitHub Pages. Son contratos de configuración; no prueban builds correctos, artefactos completos ni despliegues funcionales.
-- **Resultado y límite:** no se identifica un defecto independiente adicional. Las discrepancias ya tienen trazabilidad en #101, #139, #404, #436 y #438. La conclusión histórica de #410 queda supersedida por el cotejo multi-documento y las instalaciones congeladas registrados en A.56. Esta síntesis no acredita CI ni QA independiente.
+- **Resultado y límite:** no se identifica un defecto independiente adicional. Las discrepancias ya tienen trazabilidad en #101, #139, #404, #436 y #438. La conclusión histórica de #410 queda supersedida por el cotejo multi-documento y las instalaciones congeladas descritas en este apartado. Esta síntesis no acredita CI ni QA independiente.
 
 
-#### A.56. Evidencia técnica consolidada de remediaciones y revalidación
+#### A.56. Verificación del contenido distribuido del paquete WASM Dart (#465)
 
-La evidencia de validación de remediaciones se resume aquí por resultado vigente. Los detalles operativos, comandos, estados por hallazgo y seguimiento de QA se mantienen en UA-IMP-005; no se conserva una secuencia de intentos ni un diario de commits en este informe.
+El artefacto npm del paquete `tree-sitter-dart-wasm` satisface las tres condiciones verificadas: el manifiesto incluido declara `license: MIT`, el tarball contiene `package/LICENSE` y el archivo distribuido corresponde al texto íntegro de la licencia MIT estándar. La comprobación se realizó sobre el contenido extraído del tarball, no únicamente sobre el árbol fuente.
 
-| Ámbito | Comprobaciones y resultados observados | Estado | Qué no demuestra |
-| --- | --- | --- | --- |
-| Validación integral del plugin y suite raíz | Suite raíz: 138 aprobadas y 1 omitida; Core: 1.197 aprobadas y 4 omitidas; Dashboard: 391 aprobadas y 2 omitidas; Viewer: 18 aprobadas y 2 omitidas; MCP: 29 aprobadas; plugin: 707 aprobadas y 13 omitidas. ESLint sin incidencias; Markdownlint 118/118; builds de paquetes y TypeScript correctos; `node scripts/validate.mjs` terminó con código 0. | Aprobada en el árbol ejecutado. | Las pruebas omitidas no cuentan como aprobadas; no acredita CI ni QA independiente. |
-| Integridad de generaciones y diff incremental (#64–#66) | Pipeline 4/4; Core remoto 19/19; Viewer 18 aprobadas, 2 omitidas y 0 fallidas; build de Viewer aprobado. | Tres hallazgos con validación focalizada aprobada. | No acredita ejecución CI ni revisión QA independiente. |
-| Importers de lockfiles (#410) | Ambos lockfiles contienen los importers de sus workspaces; las instalaciones congeladas finalizaron sin modificar los lockfiles. | Diagnóstico original no reproducible. | No acredita integridad completa de dependencias ni cobertura de cadena de suministro. |
-| Integridad documental de la matriz (#484–#487) | Se cotejaron las filas UA-ARC/UA-CON afectadas, se conservaron las dos filas WASM que requieren revisión adicional y se separaron las filas de compatibilidad de plataformas; Markdownlint validó 118/118 archivos. | Correcciones documentales verificadas. | No acredita CI, QA independiente ni validación semántica de WASM. |
-| Evidencia pública de compatibilidad (#477) | Se redactaron datos de cuenta y rutas locales; se eliminó un código interno residual de Grok CLI; la búsqueda estática posterior no encontró los patrones sensibles revisados. Markdownlint validó 118/118 archivos. | Redacción y lint documental verificados. | No acredita CI ni QA independiente. |
+**Criterio verificado:** coincidencia entre metadato de licencia, archivo de licencia empaquetado y contenido legal distribuido. Esta evidencia acredita la coherencia del artefacto local; no sustituye una revisión jurídica de la procedencia upstream ni afecta a la compatibilidad ABI de los módulos.
 
-Las suites integrales también incluyen las regresiones de Figma y ELK incorporadas antes del corte de validación. Los resultados anteriores se atribuyen únicamente al árbol efectivamente probado; no se extrapolan a cambios posteriores. La validación CI remota y la revisión QA independiente siguen siendo controles separados.
+#### A.57. Matriz de pruebas de aislamiento de rutas y enlaces simbólicos (#176)
 
+La validación en Docker/Linux cubrió los escenarios de enlaces simbólicos que pueden quedar omitidos en Windows por privilegios o diferencias de soporte. La suite integral terminó con 2.392 pruebas aprobadas, 1 omitida y 0 fallidas, sobre 148 archivos.
 
-#### A.57. Validación del tarball y cierre técnico de licencia MIT Dart (#465)
+| Suite / archivo | Escenarios verificados | Resultado |
+| --- | --- | ---: |
+| `packages/viewer/tests/test_viewer.test.mjs` | Symlinks en archivo fuente, directorio padre, raíz de datos UA, archivo de grafo y directorio `generations` | 23/23 |
+| `tests/skill/understand/ua-ops-paths.test.mjs` | Directorios intermedios y destinos enlazados en operaciones de datos UA | 6/6 |
+| `scripts/ua-data-path.test.mjs` | Raíces UA enlazadas, directorio intermedio, protección de raíz y creación segura | 5/5 |
+| `tests/skill/understand/artifact-cli-paths.test.mjs` | Directorios de entrada/salida enlazados en scan-project y extractores | 3/3 |
+| `tests/skill/figma/figma-data-dir.test.mjs` | Rechazo de raíces `.ua` y legacy enlazadas | 2/2 |
+| `scripts/generation/generation-pipeline.test.mjs` | Raíz UA de salida, grafo de entrada y destino de overlay enlazados | 8/8 |
+| `tests/skill/understand/test_scan_project.test.mjs` | Symlink externo tracked omitido sin fingerprintar bytes del destino | 43/43 |
+| `scripts/generation/audit-imports.test.mjs` | Rechazo de salida enlazada antes de escribir el informe | 16/16 |
 
-Se ejecutó en Windows, desde la raíz del repositorio, la validación del paquete mediante `npm pack --json` en `marketplace/plugins/understand-anything/packages/tree-sitter-dart-wasm`. El resultado confirmó las tres condiciones del criterio de aceptación:
+Las suites focalizadas adicionales de CLI y seguridad aprobaron 124/124; `test_prepare_incremental` aprobó 69/69. Estos resultados están incluidos en la suite integral y no se suman de nuevo. La prueba omitida corresponde a `src/__tests__/worktree-redirect.test.mjs` y no se contabiliza como aprobada.
 
-- El manifiesto extraído de `package/package.json` declara `license: MIT`.
-- El inventario del tarball contiene `package/LICENSE`.
-- El contenido extraído de `package/LICENSE` incluye `Permission is hereby granted` y corresponde al texto íntegro de la licencia MIT estándar, cotejado además con el archivo LICENSE del repositorio.
+**Conclusión técnica:** los escenarios de symlink enumerados quedan cubiertos por pruebas ejecutadas en Linux. La suite no registró fallos. La evidencia no acredita por sí sola CI remota ni QA independiente.
 
-La salida final del comando fue: `PASS: manifiesto MIT y LICENSE MIT presentes en el tarball.` La comprobación cubre el artefacto realmente empaquetado, no solo los archivos fuente. El intento previo de extracción falló porque se reutilizó una variable de ruta después de cambiar de directorio; no representa un defecto del paquete y quedó subsanado al generar una ruta nueva en la ejecución satisfactoria.
+#### A.58. Matriz de validación de aislamiento y procedencia del workflow de generación (#7, #10, #443 y #444)
 
-**Resultado:** #465 queda técnicamente [CORREGIDO]. La alineación del manifiesto, la presencia del archivo y su contenido están demostrados en el tarball. La QA independiente y CI global continúan reservadas para el cierre global; no se ejecutaron en esta validación. No se añade un hallazgo nuevo ni se modifica la conclusión de #466, #467, #469 o #470.
+La validación integral del plugin en Docker/Linux terminó con código 0: 150 archivos, 2.401 pruebas aprobadas, 1 omitida y 0 fallidas. Los builds de paquetes, TypeScript y producción finalizaron correctamente. Vite/Rolldown emitió advertencias no bloqueantes sobre configuración futura, tamaño de chunks y preservación de directivas de módulo.
 
-#### A.58. Validación integral en Docker/Linux y cierre técnico de #176
-
- se ejecutó la suite integral desde la raíz del workspace del plugin, dentro del contenedor Docker existente, mediante `pnpm test`. La ejecución terminó sin fallos. El resultado comunicado por el usuario fue:
-
-| Superficie | Archivos | Resultado |
-| --- | ---: | ---: |
-| Core | 54 | 1.205 aprobadas |
-| Dashboard | 48 | 393 aprobadas |
-| Viewer | 1 | 23 aprobadas |
-| MCP | 7 | 29 aprobadas |
-| Skills y scripts del plugin | 38 | 742 aprobadas, 1 omitida |
-| **Total** | **148** | **2.392 aprobadas, 1 omitida, 0 fallidas** |
-
-La omisión corresponde a un test de `src/__tests__/worktree-redirect.test.mjs`; no se registra como aprobado ni se relaciona con #176. No hubo pruebas fallidas.
-
-**Cobertura de symlinks ejecutada en Docker/Linux:**
-
-| Suite / archivo | Evidencia ejecutada |
-| --- | --- |
-| `packages/viewer/tests/test_viewer.test.mjs` | Rechazo de symlink en archivo fuente, directorio padre, raíz de datos UA, archivo de grafo y directorio `generations`; suite completa 23/23 aprobada. |
-| `tests/skill/understand/ua-ops-paths.test.mjs` | 6/6 aprobadas: directorios intermedios enlazados en prepare, finalize, normalize-tour y validación de símbolos; grafo enlazado en prune; destino `.understandignore` enlazado en generate-ignore. |
-| `scripts/ua-data-path.test.mjs` | 5/5 aprobadas: raíces UA enlazadas, directorio intermedio enlazado, protección de la raíz y creación segura. |
-| `tests/skill/understand/artifact-cli-paths.test.mjs` | 3/3 aprobadas: rechazo de directorio de salida o entrada enlazado en scan-project y extractores. |
-| `tests/skill/figma/figma-data-dir.test.mjs` | 2/2 aprobadas: rechazo de raíces `.ua` y legacy enlazadas. |
-| `scripts/generation/generation-pipeline.test.mjs` | 8/8 aprobadas, incluidos rechazos de raíz UA de salida, grafo de entrada y destino de overlay enlazados. |
-| `tests/skill/understand/test_scan_project.test.mjs` | 43/43 aprobadas; el caso Git-tracked outbound symlink omite el enlace y no fingerprinta los bytes del destino. |
-| `scripts/generation/audit-imports.test.mjs` | 16/16 aprobadas; incluye rechazo de salida enlazada antes de escribir el informe. |
-
-Como verificación focalizada previa a la suite integral, las cuatro suites de CLI y seguridad (`test_scan_project`, `test_extract_import_map`, `test_extract_structure_cli` y `test_skill_security_snippets`) pasaron 124/124. `test_prepare_incremental` pasó 69/69. Estos resultados están incluidos en el total integral y no se suman de nuevo.
-
-**Resultado:** la evidencia ejecutada cubre en Linux los escenarios de symlink que el entorno Windows puede omitir por privilegios y confirma la suite completa sin fallos. #176 queda técnicamente [CORREGIDO] y la fila de UA-IMP-005 §6.30 registra la misma evidencia. La revisión QA independiente y CI remota siguen siendo controles globales pendientes; no se afirma que se hayan ejecutado ni se confunden con la validación técnica local.
-
-La matriz A.3 conserva su alcance como inventario del snapshot auditado; su fila del propio UA-VAL-005 se actualiza para enlazar esta evidencia. Esta matriz complementaria registra las suites y superficies ejecutadas en el árbol actual sin reinterpretar las 609 filas históricas como un inventario actualizado del checkout.
-
-
-#### A.59. Revalidación integral en Docker de workflows y procedencia (#7, #10, #443 y #444)
-
- se ejecutó `pnpm run validate` dentro del contenedor Docker existente, desde `/workspace/marketplace/plugins/understand-anything`, tras sincronizar el checkout local con la rama `docs/ua-val-005-documentary-findings`. El comando terminó con código de salida 0.
-
-| Superficie | Archivos | Resultado |
-| --- | ---: | ---: |
-| Core | 54 | 1.205 aprobadas |
-| Dashboard | 48 | 393 aprobadas |
-| Viewer | 1 | 23 aprobadas |
-| MCP | 7 | 29 aprobadas |
-| Skills y scripts del plugin | 38 | 742 aprobadas, 1 omitida |
-| **Total** | **148** | **2.392 aprobadas, 1 omitida, 0 fallidas** |
-
-La compilación de paquetes, la comprobación TypeScript y el build de producción también finalizaron correctamente. Vite/Rolldown emitió advertencias de compatibilidad futura de configuración, tamaño de chunks y directiva de módulo; no produjeron errores ni alteraron el código de salida.
-
-**Cobertura focalizada incluida en la ejecución:**
-
-| Suite | Resultado | Relación |
+| Suite | Resultado | Propiedad verificada |
 | --- | ---: | --- |
-| `branch-protection-payload.test.mjs` | 2/2 | #10: preservación de usuarios, equipos y aplicaciones en el payload. |
-| `generation-pipeline.test.mjs` | 8/8 | #7/#443/#444: pipeline de generación, validaciones de publicación y procedencia. |
-| `generations.test.ts` | 23/23 | #444: esquema y procedencia de generaciones. |
-| `remote.test.ts` | 19/19 | #444: lectura de generaciones publicadas y compatibilidad. |
+| `validate-storage-branch.test.mjs` | 5/5 | Rama dedicada, colisiones con source/default, formato inválido e identidad ausente (#443) |
+| `ua-graph-workflow.test.mjs` | 4/4 | SHA completos de Actions, permisos, checkouts sin credenciales persistidas y orden del guard (#7) |
+| `generation-pipeline.test.mjs` | 8/8 | Pipeline y conservación del SHA real del analizador en el manifiesto (#7/#443/#444) |
+| `generations.test.ts` | 23/23 | Esquema y procedencia de generaciones (#444) |
+| `remote.test.ts` | 19/19 | Lectura de generaciones publicadas y compatibilidad (#444) |
+| `branch-protection-payload.test.mjs` | 2/2 | Preservación de usuarios, equipos y aplicaciones en el payload (#10) |
 
-**Control remoto de la rama de almacenamiento:** la salida de GitHub CLI aportada para esta validación informa que la colección de rulesets está vacía (`[]`) y que la consulta de protección clásica de `ua-graphs` responde `404 Branch not protected`. Por tanto, se confirma la ausencia de protección efectiva en esa rama. El job generador conserva `contents: write`, aunque el workflow valida que el destino sea distinto de la rama fuente y de la rama por defecto. Esa validación de destino no equivale a una restricción de permisos del token.
+La inspección del workflow confirma cuatro referencias `uses` fijadas a SHA completos, `contents: read` global, `contents: write` limitado al job generador, dos checkouts con `persist-credentials: false` y ejecución del guard antes del publicador. La validación rechaza destinos iguales a la rama fuente o a la rama por defecto.
 
-**Resultado:** la implementación y las pruebas locales de #7, #10 y #444 quedan validadas en Docker; #443 tiene validación automatizada local de su separación de ramas, pero no puede cerrarse el control de seguridad remoto mientras `ua-graphs` siga sin protección. No se afirma ejecución CI remota: la consulta de ejecuciones `push` para el tip comprobado devolvió cero resultados. La integración GitHub disponible para esta sesión permite leer reglas, pero no crear ni actualizar branch protection/rulesets; la configuración remota requiere una operación administrativa con permisos de escritura. No se modifica `main`, no se crea PR ni se realiza merge.
+**Límite de seguridad remoto:** la rama `ua-graphs` no tiene protección clásica y el repositorio no tiene rulesets. La validación del destino en el workflow no restringe por sí misma el alcance del token `contents: write`. Por tanto, #443 conserva una brecha de protección server-side. No se acredita ejecución CI remota ni QA independiente.
 
-La omisión de una prueba de la suite integral se conserva como omitida y no se contabiliza como aprobación. Las advertencias de Vite/Rolldown se registran como no bloqueantes. UA-IMP-005 §6.32 contiene el seguimiento operativo y el estado por hallazgo.
-
-
-#### A.60. Endurecimiento comprobable del aislamiento de la rama de almacenamiento (#7, #443 y #444)
-
-Después de la validación integral registrada en A.59 se completó una revisión de la cobertura de pruebas y se detectó que el paso inline de aislamiento de ramas del workflow no tenía una prueba unitaria directa. También faltaba una aserción explícita en el test de pipeline que demostrara que el manifiesto conservaba el SHA de analizador suministrado por el workflow.
-
-Se añadieron los siguientes cambios en la rama de trabajo:
-
-- \`scripts/generation/validate-storage-branch.mjs\`: extrae la validación a un helper ejecutable. Rechaza nombres de rama inválidos, identidad fuente ausente, rama por defecto ausente y cualquier destino que coincida con source o default.
-- \`scripts/generation/validate-storage-branch.test.mjs\`: incorpora cinco casos para destino dedicado válido, colisión con source, colisión con default, nombre inválido y entradas de identidad ausentes.
-- \`tests/skill/understand/ua-graph-workflow.test.mjs\`: incorpora cuatro controles estáticos sobre SHA completos de acciones, permisos de workflow/job, checkouts sin credenciales persistidas y ejecución del guard antes del publicador.
-- \`scripts/generation/generation-pipeline.test.mjs\`: inyecta un SHA de analizador conocido y exige que el manifiesto conserve exactamente ese valor.
-- \`.github/workflows/ua-graph-generation.yml\`: invoca el helper después del checkout del analizador y antes de la generación/publicación; aclara que el permiso \`contents: write\` del job tiene alcance de repositorio y que la protección server-side debe restringir el ref de almacenamiento.
-
-La inspección estática del workflow confirmó cuatro referencias \`uses\` fijadas a SHA completos, \`contents: read\` en el ámbito global, \`contents: write\` limitado al job generador, dos checkouts con \`persist-credentials: false\` y el guard ubicado antes de la ejecución de \`publish-graph.mjs\`. Un smoke test aislado del helper ejecutado con Node 22 aceptó el destino dedicado y rechazó las colisiones source/default y un nombre inválido. Este smoke test no sustituye la suite Vitest.
-
-**Estado de validación:** estos cambios se incorporaron después de la ejecución integral de A.59. Las cinco pruebas nuevas del helper, las cuatro comprobaciones estáticas del workflow y la nueva aserción del SHA todavía requieren ejecución mediante \`pnpm run validate\` en el contenedor Docker del proyecto. No se atribuye a esos cambios el resultado anterior de 2.392 pruebas.
-
-**Control remoto:** la evidencia de GitHub CLI aportada confirma que \`ua-graphs\` no tiene protección clásica (HTTP 404, \`Branch not protected\`) y que no hay rulesets. El conector GitHub disponible para esta sesión permite lecturas, pero no ofrece operaciones para crear o modificar branch protection/rulesets. La API de GitHub exige permisos administrativos para actualizar protección de ramas; la configuración no se marca como aplicada. [Documentación oficial de GitHub: actualización de protección de ramas](https://docs.github.com/en/rest/branches/branch-protection).
-
-**Resultado:** #443 dispone ahora de un guard reutilizable y pruebas específicas, pero su validación de ejecución queda pendiente y el control remoto sigue abierto. #444 tiene una aserción explícita de procedencia añadida, pendiente de ejecución. #7 incorpora una prueba estática del contrato del workflow. #10 conserva la evidencia previa de preservación de \`apps\` en el payload. No se afirma CI ni QA independiente y no se crea PR ni se realiza merge.
-
-
-#### A.61. Revalidación Docker posterior de aislamiento y procedencia (#7, #10, #443 y #444)
-
- se ejecutó nuevamente `pnpm run validate` en el contenedor Docker existente, desde `/workspace/marketplace/plugins/understand-anything`, después de sincronizar el checkout con la rama `docs/ua-val-005-documentary-findings`. El proceso terminó con código de salida 0.
-
-| Superficie | Archivos | Resultado |
-| --- | ---: | ---: |
-| Core | 54 | 1.205 aprobadas |
-| Dashboard | 48 | 393 aprobadas |
-| Viewer | 1 | 23 aprobadas |
-| MCP | 7 | 29 aprobadas |
-| Skills y scripts | 40 | 751 aprobadas, 1 omitida |
-| **Total** | **150** | **2.401 aprobadas, 1 omitida, 0 fallidas** |
-
-La compilación de paquetes, la comprobación TypeScript y el build de producción finalizaron correctamente. Vite/Rolldown emitió advertencias no bloqueantes sobre la futura configuración nativa, tamaño de chunks y preservación de una directiva de módulo.
-
-**Pruebas nuevas revalidadas:**
-
-- `validate-storage-branch.test.mjs`: 5/5; valida rama dedicada, colisiones con source/default, formato inválido e identidad ausente.
-- `ua-graph-workflow.test.mjs`: 4/4; verifica SHA completos de acciones, alcance de permisos, checkouts sin credenciales persistidas y orden del guard.
-- `generation-pipeline.test.mjs`: 8/8; incluye la conservación del SHA real del analizador en el manifiesto.
-- `branch-protection-payload.test.mjs`: 2/2; preservación de usuarios, equipos y aplicaciones en el payload.
-
-Los mensajes de error impresos por `validate-storage-branch.mjs` corresponden a subprocesos invocados por pruebas negativas; las aserciones esperaban esos rechazos y la suite terminó aprobada. No son fallos de la validación.
-
-**Límite remoto:** se mantiene la evidencia de que `ua-graphs` no tiene protección clásica y el repositorio no tiene rulesets. La validación de que la rama de almacenamiento difiere de source/default no sustituye una regla de servidor que impida escrituras no autorizadas. La configuración administrativa remota no se ha aplicado ni se afirma como resuelta. Tampoco se registran ejecuciones CI remotas ni revisión independiente de QA.
-
-**Resultado:** la revalidación técnica en Docker de #7, #10, #443 y #444 queda aprobada. #443 permanece parcialmente abierto por la ausencia de protección remota de `ua-graphs`; CI y QA independiente continúan pendientes. No se añade un hallazgo nuevo.
-
-
-#### A.62. Revalidación documental Markdown
-
-Después de corregir el prefijo de lista ordenada en `marketplace/plugins/understand-anything/skills/understand-figma/SKILL.md`, el usuario sincronizó el commit `e4fc8bffe91106500ac2c24c1f8ff2b453ee7ba4` en el checkout local y ejecutó `pnpm lint:md` desde la raíz del repositorio.
-
-| Grupo | Archivos validados | Incidencias |
-| --- | ---: | ---: |
-| 1 | 47/47 | 0 |
-| 2 | 39/39 | 0 |
-| 3 | 32/32 | 0 |
-| **Total** | **118/118** | **0** |
-
-La primera ejecución posterior a la sincronización había detectado una única incidencia MD029 en la línea 29 de la Skill de Figma. La corrección cambió el prefijo `4.` por `1.`, de acuerdo con el estilo configurado. La segunda ejecución validó los tres grupos completos sin incidencias y terminó con estado `OK`.
-
-**Resultado:** la validación documental Markdown del árbol sincronizado queda aprobada para los 118 archivos seleccionados. Esta evidencia no acredita CI remota ni QA independiente. Los dos archivos locales eliminados y el archivo no rastreado `.agents/skills.json` se conservaron fuera de esta corrección y no se modificaron.
-
+**Conclusión técnica:** las pruebas locales de #7, #10 y #444 están aprobadas; la guardia de separación de ramas de #443 también está probada, pero no sustituye la protección remota de `ua-graphs`.
