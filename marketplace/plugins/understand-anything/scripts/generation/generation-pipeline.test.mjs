@@ -106,6 +106,7 @@ describe("graph generation pipeline", () => {
         UA_GRAPH_PATH: ".ua/knowledge-graph.json",
         UA_SOURCE_REF: "main",
         UA_SOURCE_SHA: commitSha,
+        UA_ANALYZER_COMMIT_SHA: "a".repeat(40),
         UA_GENERATION_RETENTION: "1",
         UA_ANALYSIS_MODE: "incremental",
         UA_ANALYSIS_STARTED_AT: "2026-12-06T00:00:00.000Z",
@@ -124,6 +125,7 @@ describe("graph generation pipeline", () => {
     expect(manifest.repository).toBe("example/project");
     expect(manifest.requestedRef).toBe("main");
     expect(manifest.commitSha).toBe(commitSha);
+    expect(manifest.analyzerCommitSha).toBe("a".repeat(40));
     expect(manifest.schemaVersion).toBe(graph.version);
     expect(manifest.mode).toBe("incremental");
     expect(manifest.startedAt).toBe("2026-12-06T00:00:00.000Z");
