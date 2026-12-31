@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.1002.0
+version: 1.1003.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12064,3 +12064,24 @@ La compilación de paquetes, la comprobación TypeScript y el build de producci�
 **Resultado:** la implementación y las pruebas locales de #7, #10 y #444 quedan validadas en Docker; #443 tiene validación automatizada local de su separación de ramas, pero no puede cerrarse el control de seguridad remoto mientras `ua-graphs` siga sin protección. No se afirma ejecución CI remota: la consulta de ejecuciones `push` para el tip comprobado devolvió cero resultados. La integración GitHub disponible para esta sesión permite leer reglas, pero no crear ni actualizar branch protection/rulesets; la configuración remota requiere una operación administrativa con permisos de escritura. No se modifica `main`, no se crea PR ni se realiza merge.
 
 La omisión de una prueba de la suite integral se conserva como omitida y no se contabiliza como aprobación. Las advertencias de Vite/Rolldown se registran como no bloqueantes. UA-IMP-005 §6.32 contiene el seguimiento operativo y el estado por hallazgo.
+
+
+#### A.60. Endurecimiento comprobable del aislamiento de la rama de almacenamiento (#7, #443 y #444)
+
+Después de la validación integral registrada en A.59 se completó una revisión de la cobertura de pruebas y se detectó que el paso inline de aislamiento de ramas del workflow no tenía una prueba unitaria directa. También faltaba una aserción explícita en el test de pipeline que demostrara que el manifiesto conservaba el SHA de analizador suministrado por el workflow.
+
+Se añadieron los siguientes cambios en la rama de trabajo:
+
+- \`scripts/generation/validate-storage-branch.mjs\`: extrae la validación a un helper ejecutable. Rechaza nombres de rama inválidos, identidad fuente ausente, rama por defecto ausente y cualquier destino que coincida con source o default.
+- \`scripts/generation/validate-storage-branch.test.mjs\`: incorpora cinco casos para destino dedicado válido, colisión con source, colisión con default, nombre inválido y entradas de identidad ausentes.
+- \`tests/skill/understand/ua-graph-workflow.test.mjs\`: incorpora cuatro controles estáticos sobre SHA completos de acciones, permisos de workflow/job, checkouts sin credenciales persistidas y ejecución del guard antes del publicador.
+- \`scripts/generation/generation-pipeline.test.mjs\`: inyecta un SHA de analizador conocido y exige que el manifiesto conserve exactamente ese valor.
+- \`.github/workflows/ua-graph-generation.yml\`: invoca el helper después del checkout del analizador y antes de la generación/publicación; aclara que el permiso \`contents: write\` del job tiene alcance de repositorio y que la protección server-side debe restringir el ref de almacenamiento.
+
+La inspección estática del workflow confirmó cuatro referencias \`uses\` fijadas a SHA completos, \`contents: read\` en el ámbito global, \`contents: write\` limitado al job generador, dos checkouts con \`persist-credentials: false\` y el guard ubicado antes de la ejecución de \`publish-graph.mjs\`. Un smoke test aislado del helper ejecutado con Node 22 aceptó el destino dedicado y rechazó las colisiones source/default y un nombre inválido. Este smoke test no sustituye la suite Vitest.
+
+**Estado de validación:** estos cambios se incorporaron después de la ejecución integral de A.59. Las cinco pruebas nuevas del helper, las cuatro comprobaciones estáticas del workflow y la nueva aserción del SHA todavía requieren ejecución mediante \`pnpm run validate\` en el contenedor Docker del proyecto. No se atribuye a esos cambios el resultado anterior de 2.392 pruebas.
+
+**Control remoto:** la evidencia de GitHub CLI aportada confirma que \`ua-graphs\` no tiene protección clásica (HTTP 404, \`Branch not protected\`) y que no hay rulesets. El conector GitHub disponible para esta sesión permite lecturas, pero no ofrece operaciones para crear o modificar branch protection/rulesets. La API de GitHub exige permisos administrativos para actualizar protección de ramas; la configuración no se marca como aplicada. [Documentación oficial de GitHub: actualización de protección de ramas](https://docs.github.com/en/rest/branches/branch-protection).
+
+**Resultado:** #443 dispone ahora de un guard reutilizable y pruebas específicas, pero su validación de ejecución queda pendiente y el control remoto sigue abierto. #444 tiene una aserción explícita de procedencia añadida, pendiente de ejecución. #7 incorpora una prueba estática del contrato del workflow. #10 conserva la evidencia previa de preservación de \`apps\` en el payload. No se afirma CI ni QA independiente y no se crea PR ni se realiza merge.
