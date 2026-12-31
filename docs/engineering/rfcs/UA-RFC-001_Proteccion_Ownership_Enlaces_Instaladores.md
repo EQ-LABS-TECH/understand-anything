@@ -1,7 +1,7 @@
 ---
 id: UA-RFC-001
 title: Protección de ownership e integridad de enlaces en los instaladores
-version: 0.1.3
+version: 0.1.4
 status: proposed
 owner: Mantenedores de Understand Anything
 created: 2026-12-30
@@ -248,6 +248,17 @@ No se debe crear un registro para un enlace preexistente, aunque su destino sea 
 
 **Protocolo candidato para creación:** preparar el symlink o reparse point en un directorio temporal privado situado en el mismo sistema de archivos/volumen que la ruta final; obtener la identidad del objeto preparado; publicar atómicamente un registro que contenga la ruta final y esa identidad; y, finalmente, mover el objeto preparado a la ruta final mediante una operación atómica que falle si ya existe cualquier entrada. El movimiento debe preservar la identidad capturada. Si la operación no está disponible o no se puede demostrar que cumple esas condiciones, la plataforma no puede usar este protocolo. La publicación anticipada del registro puede dejar un registro huérfano si el proceso se interrumpe antes del movimiento; el tratamiento de esos registros debe seguir §9.3 y nunca autoriza eliminar un objeto que aparezca después en la ruta final.
 
+#### 9.1.1 Preparación de staging en Windows
+
+La creación del objeto de staging debe ser exclusiva y no debe reutilizar una ruta preexistente:
+
+- **Symlink:** evaluar `CreateSymbolicLinkW` directamente sobre un nombre aleatorio dentro del directorio privado de staging. La creación debe fallar ante una colisión; no se debe borrar ni reutilizar el objeto que ya ocupe esa ruta. Deben probarse las modalidades de creación disponibles en Windows PowerShell 5.1 y 7, incluidos los requisitos de privilegio y la creación de enlaces colgantes.
+- **Junction:** evaluar la creación exclusiva de un directorio vacío de staging y la aplicación del reparse point mediante `FSCTL_SET_REPARSE_POINT` sobre un handle de ese directorio. La operación requiere validar que el handle corresponde al directorio vacío creado por esta ejecución, que el volumen admite reparse points y que el tag y los datos usados son los de un junction. No debe aplicarse el control a una ruta reabierta sin verificar su identidad.
+- **Ambos tipos:** después de crear el objeto, abrir el propio reparse point con `CreateFileW` y `FILE_FLAG_OPEN_REPARSE_POINT`; para el junction, incluir `FILE_FLAG_BACKUP_SEMANTICS`. Obtener la identidad desde ese handle y mantenerlo abierto durante el renombrado por handle. El handle de origen debe disponer del acceso requerido para renombrar (incluido `DELETE`) y los modos de compartición deben probarse explícitamente: pueden bloquear o permitir operaciones concurrentes de apertura, renombrado y eliminación.
+- **Publicación:** usar `SetFileInformationByHandle(FileRenameInfo)` con `ReplaceIfExists = FALSE` y un `RootDirectory` anclado al directorio padre final. Probar que la operación mueve el reparse point, no el destino, y que conserva su identidad. La documentación de la API no sustituye estas pruebas.
+
+La secuencia «crear por ruta, cerrar, reabrir más tarde y asumir que sigue siendo el mismo objeto» no se considera suficiente frente a sustitución concurrente. El directorio privado reduce la superficie de interferencia, pero no constituye una defensa frente a procesos del mismo usuario que puedan modificarlo deliberadamente.
+
 El staging debe ser inaccesible a otros usuarios y procesos no confiables según el modelo de amenaza que se defina. La protección frente a procesos del mismo usuario que puedan modificar deliberadamente esos directorios no se presume.
 
 ### 9.2 Actualización
@@ -401,7 +412,7 @@ Las pruebas deben ejecutarse sobre los entornos reales previstos. Un análisis e
 | Área | Casos mínimos | Plataformas |
 | --- | --- | --- |
 | Registro interoperable | Crear en Bash y leer en PowerShell; crear en PowerShell y leer en Bash; campos duplicados, truncados, desconocidos y codificación inválida; colisión con registro de destino preexistente sin sobrescribirlo | Linux, Windows |
-| Publicación Windows | `FileRenameInfo` desde handle del reparse point; `ReplaceIfExists = FALSE`; destino relativo a handle del directorio padre; destino preexistente y dos publicadores concurrentes; preservar identidad de symlink y junction | Windows PowerShell 5.1 y 7 |
+| Creación de staging Windows | `CreateSymbolicLinkW` para symlink; directorio vacío exclusivo + `FSCTL_SET_REPARSE_POINT` para junction; colisión de nombre, privilegios, apertura del propio reparse point e identidad | Windows PowerShell 5.1 y 7 |\n| Publicación Windows | `FileRenameInfo` desde handle del reparse point con acceso `DELETE`; `ReplaceIfExists = FALSE`; destino relativo a handle del directorio padre; modos de compartición; destino preexistente y dos publicadores concurrentes; preservar identidad de symlink y junction | Windows PowerShell 5.1 y 7 |
 | Rutas | Espacios, Unicode, caracteres reservados, rutas relativas normalizadas, UNC y prefijos extendidos | Linux, macOS, Windows |
 | Ownership | Enlace propio intacto, enlace ajeno al destino esperado, enlace ajeno dentro del checkout, registro ausente y registro manipulado | Todas |
 | Identidad POSIX | Symlink válido, dangling symlink, sustitución por otro symlink y reutilización potencial de inode | Linux, macOS |
@@ -464,7 +475,7 @@ El diseño podrá aprobarse para implementación cuando:
 | D-10 | Directorios compartidos y sincronizados | Alcance de soporte y detección de semánticas no confiables | Definir exclusiones y mensajes de diagnóstico. |
 | D-11 | Reconciliación documental | Separación entre #447 (destinos compartidos), #448 (enlaces huérfanos) y #489 (ownership inferido) | Resuelta documentalmente en UA-VAL-005 y UA-IMP-005; mantenerla en futuras revisiones. |
 | D-12 | Creación sin ventana de atribución | Preparación privada, captura de identidad, registro previo y publicación final sin reemplazo | Prototipos en Linux, macOS, Windows PowerShell 5.1 y 7; pruebas de interrupción y sustitución concurrente. |
-| D-13 | Publicación exclusiva y rollback de staging | Primitiva atómica sin reemplazo para registros; limpieza segura del objeto preparado cuando falle una fase previa a la publicación final | Demostrar que nunca se sobrescribe un registro preexistente y que el rollback no elimina un objeto sustituido; si no puede demostrarse, conservar y advertir. |
+| D-13 | Publicación exclusiva y rollback de staging | Primitiva atómica sin reemplazo para registros; limpieza segura del objeto preparado cuando falle una fase previa a la publicación final | Demostrar que nunca se sobrescribe un registro preexistente y que el rollback no elimina un objeto sustituido; si no puede demostrarse, conservar y advertir. |\n| D-14 | Creación del reparse point de staging en Windows | `CreateSymbolicLinkW` para symlinks; directorio vacío exclusivo + `FSCTL_SET_REPARSE_POINT` para junctions; requisitos de privilegio, handle e identidad | Prototipos en Windows PowerShell 5.1 y 7 que demuestren creación exclusiva, apertura del propio objeto, captura de identidad y renombrado por handle sin sustitución ni pérdida de identidad. |
 
 Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer en el RFC.
 
@@ -498,7 +509,9 @@ Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer
 - POSIX \`lstat\` y metadatos de archivos: https://pubs.opengroup.org/onlinepubs/9699919799/functions/lstat.html
 - Linux \`renameat2\`: https://man7.org/linux/man-pages/man2/rename.2.html
 - Microsoft \`CreateFileW\`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-createfilew
-- Microsoft \`GetFileInformationByHandleEx\`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-getfileinformationbyhandleex
+- Microsoft \`GetFileInformationByHandleEx\`: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-createsymboliclinkw
+- Microsoft `FSCTL_SET_REPARSE_POINT`: https://learn.microsoft.com/windows/win32/api/winioctl/ni-winioctl-fsctl_set_reparse_point
+- Microsoft `GetFileInformationByHandleEx`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-getfileinformationbyhandleex
 - Microsoft \`SetFileInformationByHandle\`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle
 - Microsoft \`FILE_RENAME_INFO\` (\`ReplaceIfExists\`, \`RootDirectory\`): https://learn.microsoft.com/windows/win32/api/winbase/ns-winbase-file_rename_info
 - Microsoft \`FILE_INFO_BY_HANDLE_CLASS\` (\`FileRenameInfo\`): https://learn.microsoft.com/windows/win32/api/minwinbase/ne-minwinbase-file_info_by_handle_class
