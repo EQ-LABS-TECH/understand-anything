@@ -1,0 +1,477 @@
+---
+id: UA-RFC-001
+title: Protección de ownership e integridad de enlaces en los instaladores
+version: 0.1.0
+status: proposed
+owner: Mantenedores de Understand Anything
+created: 2026-12-30
+updated: 2026-12-30
+---
+
+# Protección de ownership e integridad de enlaces en los instaladores
+
+**Estado:** Propuesto; pendiente de revisión técnica y validación experimental.  
+**Hallazgo relacionado:** #447 — §6.41 de UA-VAL-005.  
+**Remediación relacionada:** UA-REM-447 en UA-IMP-005.  
+**Componentes afectados:** \`install.sh\`, \`install.ps1\` y el harness de instaladores.  
+**Objetivo:** establecer un mecanismo verificable y conservador para que los instaladores solo actualicen o eliminen enlaces que ellos mismos hayan creado y cuya identidad siga siendo la registrada.
+
+## 1. Propósito
+
+Este RFC propone un diseño común para gestionar la propiedad de enlaces creados por los instaladores Bash y PowerShell. Busca evitar que una instalación, actualización o desinstalación elimine, sustituya o adopte enlaces creados por el usuario u otros programas.
+
+La coincidencia entre la ruta o el destino esperado y los valores del proyecto no demuestra que un enlace pertenezca al instalador. La propiedad debe derivarse de un registro creado por el propio instalador después de crear el enlace y de verificar la identidad del objeto creado.
+
+El documento separa:
+
+- requisitos de seguridad que el diseño debe satisfacer;
+- mecanismos candidatos para cumplirlos;
+- limitaciones conocidas de los sistemas de archivos y plataformas;
+- decisiones pendientes de prototipos y pruebas.
+
+No declara implementado ni validado ningún mecanismo descrito aquí.
+
+## 2. Contexto y alcance del problema
+
+Las pruebas manuales descritas durante el análisis de #447 reprodujeron que los instaladores podían retirar enlaces ajenos cuando sus destinos estaban dentro del árbol del plugin. Se observaron casos con symlinks POSIX, incluido un enlace colgante, y junctions de Windows. La coincidencia del destino con una ruta del repositorio se utilizaba como indicio de propiedad, aunque el instalador no había creado necesariamente el enlace.
+
+La inspección del código también identificó los siguientes puntos de riesgo:
+
+| Plataforma | Función | Riesgo observado |
+| --- | --- | --- |
+| Bash | \`safe_link\` | Acepta un enlace con destino esperado sin comprobar quién lo creó. |
+| Bash | \`remove_managed_link\` | Puede inferir propiedad por la ubicación o destino del enlace. |
+| Bash | \`link_plugin_root\` | Conserva enlaces preexistentes sin registrar su procedencia. |
+| PowerShell | \`New-Junction\` | Puede aceptar o reemplazar un reparse point sin acreditar ownership. |
+| PowerShell | \`Remove-Reparse\` | Puede inferir propiedad a partir del destino. |
+| PowerShell | \`New-PluginRootLink\` | Conserva enlaces preexistentes sin registrar su procedencia. |
+
+La coincidencia de destino, nombre, categoría o ubicación no es una prueba de ownership. Tampoco debe adoptarse automáticamente un enlace preexistente que coincida con el destino que el instalador habría creado.
+
+### 2.1 Relación con el registro existente de la remediación
+
+La entrada §6.41 de UA-IMP-005 consultada durante la elaboración de este RFC describe una causa raíz y una solución relacionadas con la detección de destinos personalizados mediante \`UA_SKILLS_DIR\`. Esa descripción no cubre por sí sola los escenarios de enlaces ajenos reproducidos durante el análisis de ownership.
+
+Antes de implementar, debe reconciliarse el alcance de §6.41 con la evidencia vigente de UA-VAL-005 y este RFC. No se debe asumir que la corrección de la resolución de destinos personalizados resuelve también la atribución de propiedad de cada enlace.
+
+Este RFC no sustituye UA-VAL-005 como fuente de hallazgos ni UA-IMP-005 como documento de seguimiento.
+
+## 3. Objetivos
+
+- Distinguir enlaces creados por el instalador de enlaces preexistentes o sustituidos por terceros.
+- Aplicar el mismo contrato lógico desde Bash y PowerShell.
+- Proteger los enlaces individuales de Skills, los enlaces de carpetas completas y el enlace de raíz universal del plugin.
+- Conservar de forma predeterminada cualquier enlace cuya propiedad no pueda demostrarse.
+- Impedir que \`UA_FORCE_UNINSTALL_SHARED=1\` autorice la eliminación de enlaces sin ownership válido.
+- Detectar sustituciones del objeto, no solo coincidencias de ruta o destino.
+- Gestionar fallos parciales, concurrencia y registros huérfanos de forma conservadora.
+- Hacer verificables las decisiones mediante pruebas reproducibles en las plataformas soportadas.
+
+## 4. Fuera de alcance
+
+- Inferir o reconstruir automáticamente la propiedad de enlaces creados por versiones antiguas del instalador.
+- Adoptar enlaces preexistentes, aunque apunten al destino esperado.
+- Eliminar archivos o directorios reales que no sean el enlace registrado.
+- Resolver automáticamente bloqueos abandonados.
+- Garantizar protección absoluta frente a un administrador local, un proceso privilegiado o un atacante que pueda modificar simultáneamente el directorio y los metadatos del usuario.
+- Declarar soporte para sistemas de archivos de red o sincronizados sin pruebas específicas de sus primitivas de atomicidad e identidad.
+
+## 5. Superficie protegida
+
+El mecanismo debe cubrir todas las clases siguientes:
+
+| Categoría | Bash | PowerShell | Ejemplo de alcance |
+| --- | --- | --- | --- |
+| Skill individual por plataforma | \`safe_link\`, \`unlink_skills\` | creación de enlace y \`Remove-SkillLink\` | Un enlace por Skill y plataforma. |
+| Carpeta completa de Skills | \`safe_link\`, \`unlink_skills\`, estilo folder | creación de enlace y \`Remove-SkillLink\` | Enlace de una carpeta de Skills completa. |
+| Raíz universal del plugin | \`link_plugin_root\`, \`remove_managed_link\` | \`New-PluginRootLink\`, \`Remove-Reparse\` | \`.understand-anything-plugin\`. |
+
+La clasificación del registro debe diferenciar al menos estas categorías: \`per-skill\`, \`skills-folder\` y \`plugin-root\`. El tipo físico debe diferenciar \`symlink\` y \`junction\`, cuando aplique.
+
+La lista es una obligación de cobertura, no una afirmación de que todas las funciones actuales tengan ya un comportamiento uniforme.
+
+## 6. Modelo de ownership
+
+Cada ruta candidata se clasifica en uno de estos estados:
+
+| Estado | Condición | Acción permitida |
+| --- | --- | --- |
+| \`ABSENT\` | No existe un enlace en la ruta. | Crear el enlace y registrar su identidad. |
+| \`OWNED\` | Existe un registro válido y la ruta, categoría, tipo, destino e identidad coinciden con el objeto actual. | Actualizar o eliminar mediante el procedimiento seguro aprobado. |
+| \`FOREIGN\` | Existe un objeto sin registro válido, con registro ausente, corrupto o incompatible, o con identidad distinta. | Conservarlo y advertir; no adoptarlo, sustituirlo ni eliminarlo. |
+
+Un registro huérfano —registro existente sin enlace en la ruta— es un caso de mantenimiento independiente. Solo puede limpiarse después de comprobar, bajo el bloqueo correspondiente, que la ruta sigue ausente y que el registro corresponde exactamente a ella.
+
+Las transiciones automáticas de \`FOREIGN\` a \`OWNED\` están prohibidas. La coincidencia del destino esperado nunca basta para adoptar un enlace.
+
+## 7. Registro persistente común
+
+### 7.1 Ubicación
+
+Se propone almacenar los registros fuera de \`UA_DIR\` y \`UA_SKILLS_DIR\`, para que sobrevivan a cambios de checkout, destinos personalizados y desinstalaciones:
+
+~~~text
+~/.understand-anything/
+  ownership/
+    v1/
+      <sha256-de-ruta-normalizada>.owner
+~~~
+
+La ubicación definitiva debe resolverse de forma coherente en cada plataforma y respetar el directorio de datos del usuario. La propuesta anterior es una ubicación conceptual; todavía debe decidirse si se incorpora una variable de entorno o una convención específica para Windows y XDG.
+
+El directorio de ownership debe tener permisos restrictivos para el usuario que ejecuta el instalador. En POSIX se evaluará modo equivalente a \`0700\` para el directorio y \`0600\` para los registros. En Windows se debe definir y probar una ACL que limite la modificación a la identidad de usuario correspondiente. No basta con asumir que los permisos heredados son adecuados.
+
+### 7.2 Un registro por enlace
+
+Se propone un archivo independiente por enlace. Esto reduce el alcance de una escritura interrumpida y evita que una actualización parcial de un inventario global invalide todos los enlaces.
+
+El nombre del archivo se deriva mediante SHA-256 de la representación canónica de la ruta absoluta del enlace. El hash sirve para localizar el registro; no acredita ownership. El contenido debe incluir la ruta original normalizada y validarse contra la ruta solicitada para detectar colisiones, registros copiados o manipulados.
+
+### 7.3 Formato interoperable propuesto
+
+Se propone un formato de texto UTF-8 sin BOM, versionado, con una clave por línea y valores codificados en porcentaje sobre bytes UTF-8. Es una alternativa candidata para evitar dependencias de \`jq\`, módulos externos o variantes de Base64.
+
+Ejemplo ilustrativo; los identificadores y rutas no son evidencia de una ejecución:
+
+~~~ini
+format=1
+link_path=%2Fhome%2Fuser%2F.agents%2Fskills%2Fexample
+link_kind=symlink
+link_category=per-skill
+target_path=%2Fhome%2Fuser%2F.understand-anything%2Frepo%2Fskills%2Fexample
+target_normalized=%2Fhome%2Fuser%2F.understand-anything%2Frepo%2Fskills%2Fexample
+platform=linux
+identity_scheme=posix-dev-ino
+identity_device=2049
+identity_inode=1234567
+created_utc=2026-12-30T00%3A00%3A00.0000000Z
+~~~
+
+El esquema final debe especificar formalmente:
+
+- conjunto cerrado de claves permitidas;
+- claves obligatorias y opcionales por versión y plataforma;
+- rechazo de claves duplicadas, desconocidas o ausentes;
+- rechazo de líneas truncadas, codificación inválida y valores fuera de límites;
+- reglas exactas de escape, mayúsculas/minúsculas de dígitos hexadecimales y tratamiento de bytes reservados;
+- terminadores de línea aceptados;
+- comparación ordinal de nombres de campo;
+- comportamiento ante versiones futuras o desconocidas.
+
+No se debe parsear el archivo como código shell ni evaluarlo con \`source\`. Los datos nunca deben ejecutarse.
+
+### 7.4 Normalización y hash de rutas
+
+El hash debe calcularse sobre una representación canónica definida por plataforma:
+
+- POSIX: ruta absoluta con separadores POSIX, sin convertir mayúsculas a minúsculas.
+- Windows: ruta absoluta con reglas explícitas para letras de unidad, separadores, prefijos extendidos, rutas UNC y comparación de nombres.
+
+No se debe aplicar una normalización que resuelva el destino del symlink cuando lo que se identifica es la ruta del propio enlace. La normalización léxica de ruta y la resolución física son operaciones distintas.
+
+Debe probarse que Bash y PowerShell calculan el mismo hash para una misma ruta Windows representada de forma equivalente. Las diferencias de normalización que no puedan resolverse inequívocamente deben provocar rechazo seguro, no la selección de otro registro.
+
+Herramientas candidatas para SHA-256:
+
+- Bash: \`sha256sum\` o \`shasum -a 256\`, detectando disponibilidad y formato de salida.
+- PowerShell 5.1 y 7: API .NET \`SHA256\`.
+
+La implementación deberá probar rutas con espacios, Unicode, caracteres reservados, rutas UNC y prefijos extendidos.
+
+## 8. Identidad del objeto
+
+La identidad se obtiene del propio enlace o reparse point, no del destino al que conduce.
+
+### 8.1 POSIX
+
+La propuesta utiliza \`lstat\` y la combinación:
+
+- \`st_dev\`: dispositivo que contiene la entrada.
+- \`st_ino\`: inode del propio symlink.
+
+No debe utilizarse una operación que siga el enlace, como \`stat\` sin una modalidad equivalente a \`lstat\`, para identificar el objeto.
+
+La combinación dispositivo/inode puede reutilizarse después de eliminar un objeto. Por tanto, no es un identificador histórico infalible. Se pueden registrar metadatos adicionales, como tiempos de creación o cambio con la mayor resolución disponible, únicamente como corroboración.
+
+Deben prototiparse las diferencias entre GNU/Linux y macOS/BSD, incluidas las herramientas disponibles y sus formatos. Si no puede obtenerse o verificarse la identidad con semántica conocida, la operación destructiva debe rechazarse.
+
+### 8.2 Windows
+
+La propuesta es abrir el reparse point sin seguirlo mediante \`CreateFileW\` y las banderas adecuadas:
+
+- \`FILE_FLAG_OPEN_REPARSE_POINT\`;
+- \`FILE_FLAG_BACKUP_SEMANTICS\` para directorios cuando sea necesario.
+
+A partir del handle, obtener \`FILE_ID_INFO\` mediante \`GetFileInformationByHandleEx(FileIdInfo)\`, conservando:
+
+- \`VolumeSerialNumber\`;
+- \`FileId\` de 128 bits.
+
+La lectura de identidad debe operar sobre el enlace o junction, no sobre su destino. La documentación de Windows advierte que los identificadores pueden reutilizarse; deben tratarse como identidad del objeto observado, no como prueba histórica absoluta.
+
+En PowerShell 5.1 y 7 se evaluará un helper .NET con P/Invoke para \`CreateFileW\`, \`GetFileInformationByHandleEx\` y \`CloseHandle\`. El diseño no se considerará compatible hasta probar symlinks y junctions reales en ambas versiones.
+
+### 8.3 Metadatos de corroboración
+
+El registro puede incluir plataforma creadora, fecha UTC y tiempos del objeto disponibles. Estos valores sirven para diagnóstico y corroboración, no sustituyen la identidad física ni autorizan por sí solos una eliminación.
+
+## 9. Ciclo de vida del registro y del enlace
+
+### 9.1 Instalación
+
+Bajo el bloqueo común:
+
+1. Resolver la ruta absoluta del enlace y su categoría.
+2. Inspeccionar la entrada sin seguir el enlace.
+3. Si no existe, clasificarla como \`ABSENT\`.
+4. Si existe, localizar y validar el registro correspondiente.
+5. Si no existe registro válido o no coincide la identidad, clasificar como \`FOREIGN\`, conservar y advertir.
+6. Si el registro y el objeto coinciden, clasificar como \`OWNED\` y permitir la actualización mediante el procedimiento seguro.
+7. Para crear un enlace nuevo, utilizar una operación que no sustituya silenciosamente una entrada preexistente.
+8. Obtener la identidad del enlace recién creado.
+9. Publicar el registro de forma atómica.
+10. Si falla la publicación, retirar únicamente el enlace recién creado y solo si aún puede verificarse que es el mismo objeto; si no puede demostrarse, conservarlo sin registro y advertir.
+
+No se debe crear un registro para un enlace preexistente, aunque su destino sea idéntico al esperado.
+
+Un fallo del proceso entre la creación del enlace y la publicación del registro puede dejar un enlace sin registro. Ese enlace pasa a ser \`FOREIGN\` y se conserva. La recuperación automática por coincidencia de destino está prohibida.
+
+### 9.2 Actualización
+
+La actualización solo puede actuar sobre un enlace \`OWNED\`. Antes de reemplazarlo, debe volver a comprobarse su identidad y utilizarse un procedimiento de sustitución que no pueda eliminar un objeto diferente por una carrera de nombres.
+
+La creación del nuevo enlace y la publicación de su registro deben tener un orden definido para que cualquier interrupción deje un estado conservador. El protocolo exacto depende del mecanismo seguro de sustitución que se valide en cada plataforma.
+
+### 9.3 Desinstalación
+
+La desinstalación debe:
+
+1. Enumerar candidatos de las tres categorías protegidas.
+2. Resolver su registro por la ruta normalizada.
+3. Validar versión, ruta, categoría, tipo, destino e identidad.
+4. Eliminar únicamente los objetos que continúen siendo \`OWNED\`.
+5. Conservar y advertir ante estados \`FOREIGN\`, registros corruptos o identidad no verificable.
+6. Eliminar el registro después de haber retirado correctamente el enlace.
+7. Tratar los registros huérfanos de forma independiente y bajo bloqueo.
+
+\`UA_FORCE_UNINSTALL_SHARED=1\` puede expresar consentimiento para retirar un destino compartido que sea propiedad del instalador, pero nunca elimina la obligación de verificar ownership. No autoriza la eliminación de enlaces ajenos o no verificables.
+
+## 10. Publicación atómica y bloqueo
+
+### 10.1 Registro
+
+La publicación candidata utiliza un archivo temporal creado de forma exclusiva dentro del mismo directorio de ownership, escritura completa y cierre, seguido de renombrado atómico al nombre definitivo. Debe evitar sobrescribir un registro inesperado y comprobar los errores de escritura, cierre y renombrado.
+
+La semántica de reemplazo atómico debe probarse en los sistemas de archivos soportados. No se debe asumir que el comportamiento es idéntico en volúmenes de red o carpetas sincronizadas.
+
+### 10.2 Bloqueo entre instaladores
+
+Bash y PowerShell deben coordinarse mediante un bloqueo común, ubicado junto al estado de ownership y creado de forma exclusiva.
+
+Candidatos:
+
+- POSIX: creación atómica de un directorio mediante \`mkdir\`.
+- Windows: creación exclusiva de directorio mediante \`CreateDirectoryW\` o una API .NET cuya semántica se pruebe.
+
+El bloqueo debe tener espera limitada y metadatos mínimos del propietario, como PID, plataforma y hora de adquisición. No debe eliminarse automáticamente por antigüedad o por asumir que el PID ya no existe.
+
+El bloqueo coordina instaladores cooperantes. No impide que otro proceso modifique directamente las rutas de enlace.
+
+### 10.3 Recuperación manual
+
+Un bloqueo abandonado requiere intervención explícita:
+
+1. Comprobar que no quedan instaladores activos que utilicen ese bloqueo.
+2. Inspeccionar los metadatos del propietario.
+3. Verificar que el bloqueo corresponde al estado de ownership esperado.
+4. Retirar exclusivamente el directorio de bloqueo abandonado.
+5. No modificar enlaces ni registros durante esta recuperación.
+
+La recuperación debe documentarse como procedimiento separado; no se incorporará una heurística automática de expiración.
+
+## 11. Eliminación segura y carreras TOCTOU
+
+### 11.1 Problema
+
+La secuencia «inspeccionar ruta, comparar identidad y eliminar por nombre» tiene una ventana TOCTOU: otro proceso puede sustituir el enlace entre la comprobación y la eliminación.
+
+Un bloqueo de instalador no cierra esa ventana frente a procesos externos que no respeten el bloqueo.
+
+### 11.2 POSIX: cuarentena mediante operación nativa
+
+Una alternativa candidata consiste en:
+
+1. Crear un directorio de cuarentena privado en el mismo sistema de archivos.
+2. Mover atómicamente el nombre del enlace candidato a un nombre temporal único, sin sobrescribir un objeto existente.
+3. Inspeccionar el objeto movido mediante \`lstat\`.
+4. Comparar tipo, destino e identidad con el registro.
+5. Eliminarlo únicamente si coincide.
+6. Si no coincide, intentar restaurarlo solo cuando la restauración no sobrescriba otro objeto; de lo contrario, conservarlo en cuarentena y advertir.
+
+El movimiento debe operar sobre el symlink, no sobre su destino. No se debe tratar un \`mv\` genérico como garantía de operación atómica sin reemplazo.
+
+Candidatos de primitivas:
+
+- Linux: \`renameat2\` con \`RENAME_NOREPLACE\`, si está disponible y el sistema de archivos lo soporta.
+- macOS: \`renamex_np\` o \`renameatx_np\` con \`RENAME_EXCL\`, sujeto a disponibilidad y semántica de la versión del sistema.
+
+La implementación debe verificar la disponibilidad de la primitiva antes de permitir la eliminación. Si no existe una operación sin reemplazo con semántica probada, debe fallar de forma segura. Se evaluará un helper nativo pequeño para encapsular estas operaciones sin depender de herramientas de shell con semánticas variables.
+
+La cuarentena reduce la carrera entre inspección y eliminación, pero no equivale a una operación POSIX estándar de unlink por identidad de inode. No se debe afirmar protección absoluta frente a un actor con capacidad concurrente para modificar los directorios involucrados.
+
+### 11.3 Windows: eliminación mediante handle
+
+La alternativa candidata es:
+
+1. Abrir el reparse point con \`CreateFileW\`, usando \`FILE_FLAG_OPEN_REPARSE_POINT\` y las banderas necesarias para directorios.
+2. Obtener la identidad desde el handle.
+3. Compararla con el registro.
+4. Marcar la eliminación mediante \`SetFileInformationByHandle\` y la clase de información de disposición correspondiente.
+5. Cerrar el handle y comprobar el resultado.
+
+Debe verificarse el acceso \`DELETE\`, el comportamiento con junctions y symlinks, y la compatibilidad con Windows PowerShell 5.1. No se considerará suficiente una secuencia de cmdlets que vuelva a resolver la ruta después de verificarla.
+
+### 11.4 Regla de cierre
+
+Si la plataforma no proporciona una operación cuya semántica permita cumplir el nivel de protección requerido, el instalador debe conservar el enlace y emitir una advertencia accionable. No debe degradarse silenciosamente a una eliminación por ruta que reintroduzca la carrera.
+
+## 12. Compatibilidad
+
+El diseño debe considerar como línea base propuesta:
+
+| Entorno | Compatibilidad a demostrar |
+| --- | --- |
+| macOS | Bash 3.2, versión distribuida por el sistema. |
+| Linux | Bash 3.2 o superior, según las dependencias reales del instalador. |
+| Windows | Windows PowerShell 5.1. |
+| Windows | PowerShell 7 como entorno adicional. |
+
+Estas versiones son objetivos de prueba propuestos, no una declaración de compatibilidad ya verificada. Se debe comprobar la sintaxis y las APIs disponibles en cada entorno.
+
+El contrato de registro debe ser legible por ambas implementaciones. Los detalles de identidad y eliminación pueden ser específicos de plataforma, siempre que preserven los mismos estados y reglas de seguridad.
+
+## 13. Fallos y comportamiento conservador
+
+| Situación | Comportamiento requerido |
+| --- | --- |
+| Registro inexistente y enlace existente | Conservar enlace; clasificar \`FOREIGN\`. |
+| Registro corrupto o versión desconocida | Conservar enlace y advertir. |
+| Ruta del registro distinta de la ruta consultada | Rechazar registro y conservar enlace. |
+| Tipo o categoría distintos | Rechazar registro y conservar enlace. |
+| Destino distinto | No actualizar ni eliminar; conservar y advertir. |
+| Identidad no disponible | No eliminar ni adoptar. |
+| Identidad distinta | Clasificar \`FOREIGN\`; conservar. |
+| Fallo al publicar el registro | Retirar solo el enlace recién creado si su identidad sigue verificándose; de lo contrario, conservar y advertir. |
+| Fallo al retirar enlace | Conservar registro y reportar el fallo. |
+| Registro huérfano | Limpiar solo tras comprobar ausencia bajo bloqueo. |
+| Bloqueo ocupado | Esperar hasta el límite y abortar sin cambios destructivos. |
+| Bloqueo aparentemente abandonado | No recuperarlo automáticamente. |
+| Primitiva de eliminación segura no disponible | Conservar enlace y advertir. |
+
+Los mensajes deben identificar la ruta afectada y la causa sin exponer información sensible del usuario.
+
+## 14. Matriz de validación propuesta
+
+Las pruebas deben ejecutarse sobre los entornos reales previstos. Un análisis estático del código no sustituye la prueba funcional de instalación y desinstalación.
+
+| Área | Casos mínimos | Plataformas |
+| --- | --- | --- |
+| Registro interoperable | Crear en Bash y leer en PowerShell; crear en PowerShell y leer en Bash; campos duplicados, truncados, desconocidos y codificación inválida | Linux, Windows |
+| Rutas | Espacios, Unicode, caracteres reservados, rutas relativas normalizadas, UNC y prefijos extendidos | Linux, macOS, Windows |
+| Ownership | Enlace propio intacto, enlace ajeno al destino esperado, enlace ajeno dentro del checkout, registro ausente y registro manipulado | Todas |
+| Identidad POSIX | Symlink válido, dangling symlink, sustitución por otro symlink y reutilización potencial de inode | Linux, macOS |
+| Identidad Windows | Symlink y junction; sustitución del reparse point; identidad obtenida desde el handle | Windows PowerShell 5.1 y 7 |
+| Categorías | Skill individual, carpeta completa de Skills y raíz universal del plugin | Todas |
+| Ciclo de vida | Instalar, actualizar, desinstalar, interrumpir entre creación y registro y recuperar registro huérfano | Todas |
+| Concurrencia | Dos instaladores simultáneos, bloqueo ocupado, fallo durante publicación y bloqueo abandonado | Linux, Windows; macOS cuando aplique |
+| TOCTOU | Sustitución concurrente entre inspección y eliminación; confirmar que el objeto sustituto nunca se elimina | Todas |
+| Destinos compartidos | \`UA_SKILLS_DIR\` personalizado y \`UA_FORCE_UNINSTALL_SHARED=1\` con enlaces propios y ajenos | Todas |
+| Regresión | No eliminar archivos, carpetas reales ni enlaces no registrados | Todas |
+
+Las pruebas deben registrar los objetos antes y después, incluyendo tipo, destino e identidad cuando esté disponible. La limpieza de artefactos temporales debe limitarse a los creados por la propia prueba y comprobar su pertenencia antes de retirarlos.
+
+### 14.1 Evidencia ya disponible y límites
+
+Durante el análisis se reprodujo la eliminación de enlaces ajenos en Bash y de un junction ajeno en PowerShell. También se comprobó que el harness existente no cubría de forma funcional el ownership persistente ni las carreras de eliminación.
+
+No se han validado todavía:
+
+- el formato interoperable del registro;
+- la normalización y el hash cruzado de rutas;
+- la lectura de identidad POSIX en las versiones objetivo;
+- el P/Invoke de identidad y eliminación en PowerShell 5.1;
+- la cuarentena POSIX con operación atómica sin reemplazo;
+- la eliminación desde handle en Windows;
+- la concurrencia y los escenarios de interrupción.
+
+La prueba de Windows no cubrió un symlink colgante por limitaciones de privilegios del entorno usado. No debe afirmarse cobertura de ese caso en Windows hasta ejecutarlo en un entorno que permita crearlo sin alterar la configuración de seguridad.
+
+## 15. Criterios de aceptación del diseño
+
+El diseño podrá aprobarse para implementación cuando:
+
+1. Las tres categorías de enlaces estén cubiertas por un contrato común.
+2. Bash y PowerShell puedan leer y validar el mismo formato de registro.
+3. Un enlace preexistente nunca sea adoptado automáticamente.
+4. La identidad se obtenga del enlace o reparse point y no de su destino.
+5. La sustitución del enlace por un objeto diferente impida su eliminación.
+6. Las operaciones destructivas fallen de forma segura cuando no pueda verificarse ownership.
+7. El bloqueo coordine ambas implementaciones y no tenga recuperación automática.
+8. La publicación del registro y el manejo de fallos parciales estén probados.
+9. Los escenarios TOCTOU se hayan probado con las primitivas nativas seleccionadas.
+10. La matriz de compatibilidad incluya Bash 3.2 y Windows PowerShell 5.1.
+11. \`UA_FORCE_UNINSTALL_SHARED=1\` no omita la comprobación de ownership.
+12. La discrepancia entre la descripción actual de §6.41 en UA-IMP-005 y la evidencia vigente de #447 esté reconciliada.
+
+## 16. Decisiones pendientes
+
+| ID | Decisión | Alternativas o trabajo requerido | Condición para resolver |
+| --- | --- | --- | --- |
+| D-01 | Ubicación multiplataforma del registro | Directorio de datos del usuario, XDG en POSIX y ubicación equivalente en Windows | Probar resolución estable y permisos. |
+| D-02 | Formato interoperable definitivo | Texto versionado con percent-encoding u otro formato igualmente portable | Prototipo cruzado Bash 3.2 / PowerShell 5.1. |
+| D-03 | Canonicalización de rutas | Reglas específicas POSIX y Windows, incluidas UNC y prefijos extendidos | Matriz de equivalencia y rechazo de ambigüedades. |
+| D-04 | Identidad POSIX | \`lstat\`, dispositivo/inode y metadatos de corroboración | Prototipos Linux y macOS. |
+| D-05 | Identidad Windows | \`FILE_ID_INFO\` desde handle del reparse point | Prototipo en Windows PowerShell 5.1 y 7. |
+| D-06 | Eliminación POSIX | Helper nativo con \`renameat2\` / \`renamex_np\` sin reemplazo | Verificar disponibilidad y comportamiento por sistema de archivos. |
+| D-07 | Eliminación Windows | \`SetFileInformationByHandle\` sobre el reparse point abierto | Probar symlink y junction, permisos y compatibilidad. |
+| D-08 | Protocolo de actualización | Orden de creación, cuarentena, reemplazo y publicación del registro | Pruebas de interrupción en cada frontera. |
+| D-09 | Bloqueo común | \`mkdir\` y \`CreateDirectoryW\` o API equivalente | Pruebas de exclusión mutua entre implementaciones. |
+| D-10 | Directorios compartidos y sincronizados | Alcance de soporte y detección de semánticas no confiables | Definir exclusiones y mensajes de diagnóstico. |
+| D-11 | Reconciliación documental | Correspondencia entre §6.41, evidencia #447 y alcance de este RFC | Revisión de UA-VAL-005 y UA-IMP-005, sin duplicar hallazgos. |
+
+Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer en el RFC.
+
+## 17. Riesgos y limitaciones
+
+- Los identificadores de archivos pueden reutilizarse después de la eliminación; el diseño debe limitar el intervalo entre verificación y operación destructiva.
+- Las primitivas de renombrado y eliminación varían entre sistemas operativos y sistemas de archivos.
+- Los bloqueos solo coordinan procesos que respetan el protocolo.
+- Un proceso con privilegios suficientes puede alterar los registros, permisos o enlaces.
+- Los directorios sincronizados o de red pueden no ofrecer las mismas garantías de atomicidad, exclusión e identidad que un sistema de archivos local.
+- La cuarentena POSIX no es una garantía universal de eliminación por identidad; debe validarse la resistencia a sustitución concurrente.
+- El P/Invoke de Windows aumenta la complejidad de interoperabilidad y exige pruebas en Windows PowerShell 5.1.
+- Los enlaces creados por versiones anteriores carecen de registro verificable y deberán conservarse, salvo intervención manual documentada del usuario.
+
+## 18. Plan de trabajo derivado
+
+1. Reconciliar la descripción de #447 en UA-VAL-005 y UA-IMP-005 con la evidencia reproducida.
+2. Prototipar el formato de registro y el hash de rutas en Bash 3.2 y PowerShell 5.1.
+3. Prototipar identidad POSIX y Windows del propio enlace.
+4. Prototipar eliminación segura con primitivas nativas en cada plataforma.
+5. Validar bloqueo compartido, publicación atómica y recuperación ante interrupciones.
+6. Ejecutar la matriz de pruebas sobre los entornos reales, incluido el contenedor Docker existente para los escenarios Linux.
+7. Resolver las decisiones pendientes y someter el RFC a revisión.
+8. Una vez aprobado, actualizar UA-IMP-005 con tareas concretas y ejecutar la remediación.
+9. Incorporar a UA-VAL-005 únicamente evidencia técnica autónoma y verificable de los resultados.
+
+## 19. Referencias
+
+- UA-VAL-005 — Informe de auditoría técnica integral, hallazgo #447, §6.41.
+- UA-IMP-005 — Plan de remediación técnica y validación de calidad, entrada UA-REM-447.
+- POSIX \`lstat\` y metadatos de archivos: https://pubs.opengroup.org/onlinepubs/9699919799/functions/lstat.html
+- Linux \`renameat2\`: https://man7.org/linux/man-pages/man2/rename.2.html
+- Microsoft \`CreateFileW\`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-createfilew
+- Microsoft \`GetFileInformationByHandleEx\`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-getfileinformationbyhandleex
+- Microsoft \`SetFileInformationByHandle\`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle
+- Microsoft \`FILE_ID_INFO\`: https://learn.microsoft.com/windows/win32/api/winbase/ns-winbase-file_id_info
+
