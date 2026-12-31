@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.1005.0
+version: 1.1006.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10731,7 +10731,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `docs/validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md` | Inspección integral de contenido registrada (A.54) | No |
 | `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md` | Inspección integral de contenido registrada (A.54); defectos de contenido en #477 y #486 | No |
 | `docs/validation/UA-VAL-004_Informe_Diagnostico_Build_Windows_Esbuild.md` | Inspección integral de contenido registrada (A.54) | No |
-| `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md` | Inspección directa; evidencia de ejecución Docker/Linux y revalidación de #176 registrada en A.58 | No |
+| `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md` | Inspección directa; evidencia de ejecución Docker/Linux y revalidación de #176 registrada en A.58; validación Markdown 118/118 sin incidencias en A.62 | No |
 | `eslint.config.mjs` | Inspección directa registrada (A.55); alcance de lint relacionado con #436 | No |
 | `homepage/.gitignore` | Inspección directa registrada | No |
 | `homepage/.vscode/extensions.json` | Inspección directa registrada | No |
