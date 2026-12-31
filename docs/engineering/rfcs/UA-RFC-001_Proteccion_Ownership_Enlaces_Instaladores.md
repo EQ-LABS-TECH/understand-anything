@@ -1,7 +1,7 @@
 ---
 id: UA-RFC-001
 title: Protección de ownership e integridad de enlaces en los instaladores
-version: 0.1.2
+version: 0.1.3
 status: proposed
 owner: Mantenedores de Understand Anything
 created: 2026-12-30
@@ -274,9 +274,13 @@ La desinstalación debe:
 
 ### 10.1 Registro
 
-La publicación candidata utiliza un archivo temporal creado de forma exclusiva dentro del mismo directorio de ownership, escritura completa y cierre, seguido de renombrado atómico al nombre definitivo. Debe evitar sobrescribir un registro inesperado y comprobar los errores de escritura, cierre y renombrado.
+La publicación candidata utiliza un archivo temporal creado de forma exclusiva dentro del mismo directorio de ownership, escritura completa y cierre, seguido de una operación atómica **sin reemplazo** hacia el nombre definitivo. Atomicidad y exclusión son propiedades distintas: un renombrado atómico que sustituya un destino existente no satisface este requisito.
 
-La semántica de reemplazo atómico debe probarse en los sistemas de archivos soportados. No se debe asumir que el comportamiento es idéntico en volúmenes de red o carpetas sincronizadas.
+La primitiva debe garantizar que un registro preexistente —incluido uno huérfano, corrupto o inesperado— nunca sea sobrescrito ni sustituido. La creación del temporal también debe ser exclusiva y no seguir enlaces preexistentes. Deben comprobarse los errores de creación, escritura, cierre y publicación.
+
+Se evaluarán primitivas específicas por plataforma, como `renameat2(RENAME_NOREPLACE)` en Linux, `renamex_np`/`renameatx_np(RENAME_EXCL)` en macOS y una operación Win32 de movimiento en el mismo volumen que falle si el destino existe. Estas menciones son candidatas, no una selección aprobada. Debe demostrarse su semántica en los sistemas de archivos soportados; si no puede garantizarse la publicación atómica sin reemplazo, el instalador debe fallar de forma segura.
+
+No se debe asumir que el comportamiento es idéntico en volúmenes de red o carpetas sincronizadas.
 
 ### 10.2 Bloqueo entre instaladores
 
@@ -375,7 +379,7 @@ El contrato de registro debe ser legible por ambas implementaciones. Los detalle
 | Destino distinto | No actualizar ni eliminar; conservar y advertir. |
 | Identidad no disponible | No eliminar ni adoptar. |
 | Identidad distinta | Clasificar \`FOREIGN\`; conservar. |
-| Fallo al publicar el registro | Retirar solo el enlace recién creado si su identidad sigue verificándose; de lo contrario, conservar y advertir. |
+| Fallo al publicar el registro | El enlace final todavía no debe haberse publicado. Retirar el objeto de staging únicamente mediante una operación de limpieza segura ya validada; una comprobación de identidad seguida de eliminación por nombre no basta. Si no puede limpiarse con seguridad, conservarlo en el directorio privado de staging y advertir. |
 | Fallo al retirar enlace | Conservar registro y reportar el fallo. |
 | Registro huérfano | Limpiar solo tras comprobar ausencia bajo bloqueo. |
 | Bloqueo ocupado | Esperar hasta el límite y abortar sin cambios destructivos. |
@@ -390,13 +394,13 @@ Las pruebas deben ejecutarse sobre los entornos reales previstos. Un análisis e
 
 | Área | Casos mínimos | Plataformas |
 | --- | --- | --- |
-| Registro interoperable | Crear en Bash y leer en PowerShell; crear en PowerShell y leer en Bash; campos duplicados, truncados, desconocidos y codificación inválida | Linux, Windows |
+| Registro interoperable | Crear en Bash y leer en PowerShell; crear en PowerShell y leer en Bash; campos duplicados, truncados, desconocidos y codificación inválida; colisión con registro de destino preexistente sin sobrescribirlo | Linux, Windows |
 | Rutas | Espacios, Unicode, caracteres reservados, rutas relativas normalizadas, UNC y prefijos extendidos | Linux, macOS, Windows |
 | Ownership | Enlace propio intacto, enlace ajeno al destino esperado, enlace ajeno dentro del checkout, registro ausente y registro manipulado | Todas |
 | Identidad POSIX | Symlink válido, dangling symlink, sustitución por otro symlink y reutilización potencial de inode | Linux, macOS |
 | Identidad Windows | Symlink y junction; sustitución del reparse point; identidad obtenida desde el handle | Windows PowerShell 5.1 y 7 |
 | Categorías | Skill individual, carpeta completa de Skills y raíz universal del plugin | Todas |
-| Ciclo de vida | Instalar, actualizar, desinstalar, interrumpir entre creación y registro y recuperar registro huérfano | Todas |
+| Ciclo de vida | Instalar, actualizar, desinstalar, interrumpir entre staging, captura de identidad, publicación exclusiva del registro y movimiento final; recuperar registro huérfano; sustituir el objeto de staging antes de publicarlo | Todas |
 | Concurrencia | Dos instaladores simultáneos, bloqueo ocupado, fallo durante publicación y bloqueo abandonado | Linux, Windows; macOS cuando aplique |
 | TOCTOU | Sustitución concurrente entre inspección y eliminación; confirmar que el objeto sustituto nunca se elimina | Todas |
 | Destinos compartidos | \`UA_SKILLS_DIR\` personalizado y \`UA_FORCE_UNINSTALL_SHARED=1\` con enlaces propios y ajenos | Todas |
@@ -453,6 +457,7 @@ El diseño podrá aprobarse para implementación cuando:
 | D-10 | Directorios compartidos y sincronizados | Alcance de soporte y detección de semánticas no confiables | Definir exclusiones y mensajes de diagnóstico. |
 | D-11 | Reconciliación documental | Separación entre #447 (destinos compartidos), #448 (enlaces huérfanos) y #489 (ownership inferido) | Resuelta documentalmente en UA-VAL-005 y UA-IMP-005; mantenerla en futuras revisiones. |
 | D-12 | Creación sin ventana de atribución | Preparación privada, captura de identidad, registro previo y publicación final sin reemplazo | Prototipos en Linux, macOS, Windows PowerShell 5.1 y 7; pruebas de interrupción y sustitución concurrente. |
+| D-13 | Publicación exclusiva y rollback de staging | Primitiva atómica sin reemplazo para registros; limpieza segura del objeto preparado cuando falle una fase previa a la publicación final | Demostrar que nunca se sobrescribe un registro preexistente y que el rollback no elimina un objeto sustituido; si no puede demostrarse, conservar y advertir. |
 
 Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer en el RFC.
 
