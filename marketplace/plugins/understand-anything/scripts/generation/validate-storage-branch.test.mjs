@@ -8,7 +8,11 @@ const scriptPath = resolve(
   "validate-storage-branch.mjs",
 );
 
-function validate({ storage = "ua-graphs", source = "main", defaultBranch = "main" } = {}) {
+function validate({
+  storage = "ua-graphs",
+  source = "main",
+  defaultBranch = "main",
+} = {}) {
   return execFileSync(process.execPath, [scriptPath], {
     encoding: "utf8",
     env: {
@@ -20,28 +24,37 @@ function validate({ storage = "ua-graphs", source = "main", defaultBranch = "mai
   });
 }
 
+function failureOutput(options) {
+  try {
+    validate(options);
+    return "";
+  } catch (error) {
+    return String(error.stderr ?? error.message);
+  }
+}
+
 describe("graph storage branch isolation", () => {
   it("accepts a valid dedicated storage branch", () => {
     expect(validate()).toContain("ua-graphs");
   });
 
   it("rejects a storage branch equal to the source branch", () => {
-    expect(() => validate({ storage: "feature/source", source: "feature/source" }))
-      .toThrow(/must differ from both source and default branches/);
+    expect(failureOutput({ storage: "feature/source", source: "feature/source" }))
+      .toContain("must differ from both source and default branches");
   });
 
   it("rejects a storage branch equal to the default branch", () => {
-    expect(() => validate({ storage: "main", source: "release", defaultBranch: "main" }))
-      .toThrow(/must differ from both source and default branches/);
+    expect(failureOutput({ storage: "main", source: "release", defaultBranch: "main" }))
+      .toContain("must differ from both source and default branches");
   });
 
   it("rejects malformed branch names", () => {
-    expect(() => validate({ storage: "refs/heads/ua-graphs" }))
-      .toThrow(/STORAGE_BRANCH is not a valid Git branch name/);
+    expect(failureOutput({ storage: "refs/heads/ua-graphs" }))
+      .toContain("STORAGE_BRANCH is not a valid Git branch name");
   });
 
   it("rejects missing source or default branch identity", () => {
-    expect(() => validate({ source: "" })).toThrow(/SOURCE_REF is required/);
-    expect(() => validate({ defaultBranch: "" })).toThrow(/DEFAULT_BRANCH is required/);
+    expect(failureOutput({ source: "" })).toContain("SOURCE_REF is required");
+    expect(failureOutput({ defaultBranch: "" })).toContain("DEFAULT_BRANCH is required");
   });
 });
