@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.1003.0
+version: 1.1004.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12085,3 +12085,32 @@ La inspección estática del workflow confirmó cuatro referencias \`uses\` fija
 **Control remoto:** la evidencia de GitHub CLI aportada confirma que \`ua-graphs\` no tiene protección clásica (HTTP 404, \`Branch not protected\`) y que no hay rulesets. El conector GitHub disponible para esta sesión permite lecturas, pero no ofrece operaciones para crear o modificar branch protection/rulesets. La API de GitHub exige permisos administrativos para actualizar protección de ramas; la configuración no se marca como aplicada. [Documentación oficial de GitHub: actualización de protección de ramas](https://docs.github.com/en/rest/branches/branch-protection).
 
 **Resultado:** #443 dispone ahora de un guard reutilizable y pruebas específicas, pero su validación de ejecución queda pendiente y el control remoto sigue abierto. #444 tiene una aserción explícita de procedencia añadida, pendiente de ejecución. #7 incorpora una prueba estática del contrato del workflow. #10 conserva la evidencia previa de preservación de \`apps\` en el payload. No se afirma CI ni QA independiente y no se crea PR ni se realiza merge.
+
+
+#### A.61. Revalidación Docker posterior de aislamiento y procedencia (#7, #10, #443 y #444)
+
+El 2026-12-30 se ejecutó nuevamente `pnpm run validate` en el contenedor Docker existente, desde `/workspace/marketplace/plugins/understand-anything`, después de sincronizar el checkout con la rama `docs/ua-val-005-documentary-findings`. El proceso terminó con código de salida 0.
+
+| Superficie | Archivos | Resultado |
+| --- | ---: | ---: |
+| Core | 54 | 1.205 aprobadas |
+| Dashboard | 48 | 393 aprobadas |
+| Viewer | 1 | 23 aprobadas |
+| MCP | 7 | 29 aprobadas |
+| Skills y scripts | 40 | 751 aprobadas, 1 omitida |
+| **Total** | **150** | **2.401 aprobadas, 1 omitida, 0 fallidas** |
+
+La compilación de paquetes, la comprobación TypeScript y el build de producción finalizaron correctamente. Vite/Rolldown emitió advertencias no bloqueantes sobre la futura configuración nativa, tamaño de chunks y preservación de una directiva de módulo.
+
+**Pruebas nuevas revalidadas:**
+
+- `validate-storage-branch.test.mjs`: 5/5; valida rama dedicada, colisiones con source/default, formato inválido e identidad ausente.
+- `ua-graph-workflow.test.mjs`: 4/4; verifica SHA completos de acciones, alcance de permisos, checkouts sin credenciales persistidas y orden del guard.
+- `generation-pipeline.test.mjs`: 8/8; incluye la conservación del SHA real del analizador en el manifiesto.
+- `branch-protection-payload.test.mjs`: 2/2; preservación de usuarios, equipos y aplicaciones en el payload.
+
+Los mensajes de error impresos por `validate-storage-branch.mjs` corresponden a subprocesos invocados por pruebas negativas; las aserciones esperaban esos rechazos y la suite terminó aprobada. No son fallos de la validación.
+
+**Límite remoto:** se mantiene la evidencia de que `ua-graphs` no tiene protección clásica y el repositorio no tiene rulesets. La validación de que la rama de almacenamiento difiere de source/default no sustituye una regla de servidor que impida escrituras no autorizadas. La configuración administrativa remota no se ha aplicado ni se afirma como resuelta. Tampoco se registran ejecuciones CI remotas ni revisión independiente de QA.
+
+**Resultado:** la revalidación técnica en Docker de #7, #10, #443 y #444 queda aprobada. #443 permanece parcialmente abierto por la ausencia de protección remota de `ua-graphs`; CI y QA independiente continúan pendientes. No se añade un hallazgo nuevo.
