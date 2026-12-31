@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.1007.0
+version: 1.1008.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 ---
@@ -12128,16 +12128,3 @@ La primera ejecución posterior a la sincronización había detectado una única
 
 **Resultado:** la validación documental Markdown del árbol sincronizado queda aprobada para los 118 archivos seleccionados. Esta evidencia no acredita CI remota ni QA independiente. Los dos archivos locales eliminados y el archivo no rastreado `.agents/skills.json` se conservaron fuera de esta corrección y no se modificaron.
 
-
-#### A.63. Normalización de fechas y separación de evidencia y estado
-
-Se revisó el documento completo para retirar fechas editoriales y referencias de calendario que describían cuándo se redactó o ejecutó una inspección. Se eliminaron los campos temporales del frontmatter y la fila de fecha de corte. La trazabilidad técnica se conserva mediante commits, nombres de pruebas, resultados y referencias cruzadas; no depende de fechas de redacción.
-
-En A.56 se corrigió la estructura que repetía la misma conclusión en las columnas de evidencia y resultado. La tabla ahora separa:
-- **Comprobaciones y resultados observados:** datos verificables de suites, cotejos y herramientas.
-- **Estado:** conclusión concisa de cada ámbito.
-- **Qué no demuestra:** límites de alcance, especialmente la diferencia entre validación local, CI y QA independiente.
-
-En las matrices A.33–A.55, «Estado de inspección» identifica la acción o profundidad del cotejo y «Resultado / trazabilidad» registra lo observado y su relación con hallazgos. Se mantienen como columnas distintas porque cumplen funciones diferentes.
-
-Las cadenas con formato de fecha que permanecen en ejemplos técnicos de rutas o timestamps son datos de ejemplo del comportamiento auditado, no fechas editoriales del informe.
