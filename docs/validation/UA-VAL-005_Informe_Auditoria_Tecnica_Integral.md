@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.1000.0
+version: 1.1001.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -10731,7 +10731,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `docs/validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md` | Inspección integral de contenido registrada (A.54) | No |
 | `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md` | Inspección integral de contenido registrada (A.54); defectos de contenido en #477 y #486 | No |
 | `docs/validation/UA-VAL-004_Informe_Diagnostico_Build_Windows_Esbuild.md` | Inspección integral de contenido registrada (A.54) | No |
-| `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md` | Inspección directa registrada | No |
+| `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md` | Inspección directa; evidencia de ejecución Docker/Linux y revalidación de #176 registrada en A.58 | No |
 | `eslint.config.mjs` | Inspección directa registrada (A.55); alcance de lint relacionado con #436 | No |
 | `homepage/.gitignore` | Inspección directa registrada | No |
 | `homepage/.vscode/extensions.json` | Inspección directa registrada | No |
@@ -11999,3 +11999,37 @@ Se ejecutó en Windows, desde la raíz del repositorio, la validación del paque
 La salida final del comando fue: `PASS: manifiesto MIT y LICENSE MIT presentes en el tarball.` La comprobación cubre el artefacto realmente empaquetado, no solo los archivos fuente. El intento previo de extracción falló porque se reutilizó una variable de ruta después de cambiar de directorio; no representa un defecto del paquete y quedó subsanado al generar una ruta nueva en la ejecución satisfactoria.
 
 **Resultado:** #465 queda técnicamente [CORREGIDO]. La alineación del manifiesto, la presencia del archivo y su contenido están demostrados en el tarball. La QA independiente y CI global continúan reservadas para el cierre global; no se ejecutaron en esta validación. No se añade un hallazgo nuevo ni se modifica la conclusión de #466, #467, #469 o #470.
+
+#### A.58. Validación integral en Docker/Linux y cierre técnico de #176
+
+El 2026-12-30 se ejecutó la suite integral desde la raíz del workspace del plugin, dentro del contenedor Docker existente, mediante `pnpm test`. La ejecución terminó sin fallos. El resultado comunicado por el usuario fue:
+
+| Superficie | Archivos | Resultado |
+| --- | ---: | ---: |
+| Core | 54 | 1.205 aprobadas |
+| Dashboard | 48 | 393 aprobadas |
+| Viewer | 1 | 23 aprobadas |
+| MCP | 7 | 29 aprobadas |
+| Skills y scripts del plugin | 38 | 742 aprobadas, 1 omitida |
+| **Total** | **148** | **2.392 aprobadas, 1 omitida, 0 fallidas** |
+
+La omisión corresponde a un test de `src/__tests__/worktree-redirect.test.mjs`; no se registra como aprobado ni se relaciona con #176. No hubo pruebas fallidas.
+
+**Cobertura de symlinks ejecutada en Docker/Linux:**
+
+| Suite / archivo | Evidencia ejecutada |
+| --- | --- |
+| `packages/viewer/tests/test_viewer.test.mjs` | Rechazo de symlink en archivo fuente, directorio padre, raíz de datos UA, archivo de grafo y directorio `generations`; suite completa 23/23 aprobada. |
+| `tests/skill/understand/ua-ops-paths.test.mjs` | 6/6 aprobadas: directorios intermedios enlazados en prepare, finalize, normalize-tour y validación de símbolos; grafo enlazado en prune; destino `.understandignore` enlazado en generate-ignore. |
+| `scripts/ua-data-path.test.mjs` | 5/5 aprobadas: raíces UA enlazadas, directorio intermedio enlazado, protección de la raíz y creación segura. |
+| `tests/skill/understand/artifact-cli-paths.test.mjs` | 3/3 aprobadas: rechazo de directorio de salida o entrada enlazado en scan-project y extractores. |
+| `tests/skill/figma/figma-data-dir.test.mjs` | 2/2 aprobadas: rechazo de raíces `.ua` y legacy enlazadas. |
+| `scripts/generation/generation-pipeline.test.mjs` | 8/8 aprobadas, incluidos rechazos de raíz UA de salida, grafo de entrada y destino de overlay enlazados. |
+| `tests/skill/understand/test_scan_project.test.mjs` | 43/43 aprobadas; el caso Git-tracked outbound symlink omite el enlace y no fingerprinta los bytes del destino. |
+| `scripts/generation/audit-imports.test.mjs` | 16/16 aprobadas; incluye rechazo de salida enlazada antes de escribir el informe. |
+
+Como verificación focalizada previa a la suite integral, las cuatro suites de CLI y seguridad (`test_scan_project`, `test_extract_import_map`, `test_extract_structure_cli` y `test_skill_security_snippets`) pasaron 124/124. `test_prepare_incremental` pasó 69/69. Estos resultados están incluidos en el total integral y no se suman de nuevo.
+
+**Resultado:** la evidencia ejecutada cubre en Linux los escenarios de symlink que el entorno Windows puede omitir por privilegios y confirma la suite completa sin fallos. #176 queda técnicamente [CORREGIDO] y la fila de UA-IMP-005 §6.30 registra la misma evidencia. La revisión QA independiente y CI remota siguen siendo controles globales pendientes; no se afirma que se hayan ejecutado ni se confunden con la validación técnica local.
+
+La matriz A.3 conserva su alcance como inventario del snapshot auditado; su fila del propio UA-VAL-005 se actualiza para enlazar esta evidencia. Esta matriz complementaria registra las suites y superficies ejecutadas en el árbol actual sin reinterpretar las 609 filas históricas como un inventario actualizado del checkout.
