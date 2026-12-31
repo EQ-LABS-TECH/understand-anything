@@ -26,7 +26,7 @@ Analiza un archivo de Figma y produce un grafo de conocimiento de diseño en el 
 cd "$PLUGIN_ROOT" && pnpm install --frozen-lockfile && pnpm --filter @understand-anything/core build
 ~~~
 
-4. Resuelve UA_DIR y crea el directorio intermedio con el helper seguro:
+1. Resuelve UA_DIR y crea el directorio intermedio con el helper seguro:
 
 ~~~bash
 UA_PATH_HELPER="$PLUGIN_ROOT/scripts/ua-data-path.mjs"
