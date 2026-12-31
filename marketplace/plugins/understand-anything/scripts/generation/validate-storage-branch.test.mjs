@@ -49,7 +49,7 @@ describe("graph storage branch isolation", () => {
   });
 
   it("rejects malformed branch names", () => {
-    expect(failureOutput({ storage: "refs/heads/ua-graphs" }))
+    expect(failureOutput({ storage: "bad..branch" }))
       .toContain("STORAGE_BRANCH is not a valid Git branch name");
   });
 
