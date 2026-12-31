@@ -3,7 +3,10 @@
 Este directorio contiene los planes de ingeniería y las especificaciones técnicas mantenidas para Understand Anything.
 
 - `plans/`: planes de implementación y ejecución.
-- `specs/`: especificaciones técnicas y de producto que definen el comportamiento y el diseño previstos. Los documentos identificados siguen la nomenclatura `UA-TIPO-NNN_Titulo_Descriptivo.md`.
+- `specs/`: especificaciones técnicas y de producto que definen el comportamiento y el diseño previstos.
+- `rfcs/`: propuestas de cambios técnicos sujetas a revisión antes de su aprobación.
+
+Los documentos identificados siguen la nomenclatura `UA-TIPO-NNN_Titulo_Descriptivo.md`.
 
 Estos documentos conservan el historial de ingeniería y el contexto de diseño. No sustituyen la implementación vigente, los contratos de los paquetes ni la documentación operativa normativa de las demás secciones de `docs/`.
 
@@ -108,6 +111,10 @@ Los manifiestos de migración, listas de verificación de ramas y registros de c
 - [UA-IMP-002 — Plan de auditoría y migración de documentación heredada](plans/UA-IMP-002_Plan_Migracion_Documentacion_Heredada.md)
 - [UA-IMP-004 — Registro de migración de diseños y planes heredados](plans/UA-IMP-004_Registro_Migracion_Documentacion_Heredada.md)
 - [UA-IMP-005 — Plan de remediación técnica y validación de calidad](plans/UA-IMP-005_Plan_Remediacion_Tecnica_Validacion_Calidad.md)
+
+## Solicitudes de comentarios
+
+- [UA-RFC-001 — Protección de ownership e integridad de enlaces en los instaladores](rfcs/UA-RFC-001_Proteccion_Ownership_Enlaces_Instaladores.md): propuesta para proteger enlaces de Skills y la raíz universal del plugin mediante ownership verificable; pendiente de revisión y validación experimental.
 
 ## Documentos identificados
 
