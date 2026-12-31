@@ -1,7 +1,7 @@
 ---
 id: UA-RFC-001
 title: Protección de ownership e integridad de enlaces en los instaladores
-version: 0.1.4
+version: 0.1.5
 status: proposed
 owner: Mantenedores de Understand Anything
 created: 2026-12-30
@@ -259,6 +259,23 @@ La creación del objeto de staging debe ser exclusiva y no debe reutilizar una r
 
 La secuencia «crear por ruta, cerrar, reabrir más tarde y asumir que sigue siendo el mismo objeto» no se considera suficiente frente a sustitución concurrente. El directorio privado reduce la superficie de interferencia, pero no constituye una defensa frente a procesos del mismo usuario que puedan modificarlo deliberadamente.
 
+#### 9.1.2 Preparación y publicación de staging POSIX
+
+El protocolo candidato para Linux y macOS debe anclar las operaciones a descriptores de directorio y evitar la resolución repetida de rutas absolutas:
+
+1. Abrir el directorio padre final y conservar su descriptor durante toda la operación. La resolución de sus componentes debe rechazar symlinks donde el contrato requiera directorios reales; no basta con aplicar `O_NOFOLLOW` únicamente al último componente si los directorios antecesores también pueden ser sustituidos. Se debe definir y probar el recorrido componente a componente mediante descriptores.
+2. Crear dentro del directorio padre un subdirectorio temporal de nombre impredecible mediante creación exclusiva (por ejemplo, `mkdirat` con reintento ante `EEXIST`) y permisos restrictivos equivalentes a `0700`. Al ser hijo del directorio final, el staging queda en el mismo sistema de archivos que el destino. No se debe aceptar un staging ubicado en otro montaje ni recurrir a copiar y borrar ante `EXDEV`.
+3. Abrir el subdirectorio creado y conservar su descriptor. Crear el symlink mediante `symlinkat(target, staging_dirfd, stage_name)`. La operación no valida ni sigue el destino; por tanto, permite enlaces colgantes. Si el nombre ya existe, debe fallar sin sobrescribirlo. No reutilizar una entrada preexistente.
+4. Obtener tipo, destino e identidad del propio symlink mediante `fstatat(staging_dirfd, stage_name, ..., AT_SYMLINK_NOFOLLOW)` y `readlinkat`. No usar `stat` ni una lectura que siga el enlace.
+5. Publicar el registro de ownership mediante la operación exclusiva definida en §10.1. Si la publicación falla, no mover el symlink a su ubicación final.
+6. Publicar el enlace con `renameat2(staging_dirfd, stage_name, final_parent_dirfd, final_name, RENAME_NOREPLACE)` en Linux, o `renameatx_np(..., RENAME_EXCL)` en macOS. La operación debe fallar si el destino ya existe. No usar `renameat` ordinario como fallback, porque puede reemplazar la entrada de destino.
+7. Tras el éxito, volver a inspeccionar la entrada final sin seguirla y comparar tipo, destino e identidad con los valores capturados en staging. Esta comprobación detecta discrepancias observables, pero no elimina por sí sola una carrera posterior ni convierte el renombrado en una operación por identidad.
+8. Retirar el subdirectorio temporal únicamente cuando esté vacío. Si la limpieza falla, conservar el estado restante y advertir; no recorrer ni eliminar contenido inesperado.
+
+**Límite de identidad y amenaza:** POSIX no proporciona una operación portable equivalente a renombrar un symlink directamente desde un descriptor de ese inode. Entre `fstatat` y `renameat2`/`renameatx_np`, un proceso con capacidad para modificar el directorio de staging podría sustituir la entrada. El subdirectorio privado con permisos restrictivos reduce la exposición a otros usuarios y el bloqueo coordina instaladores cooperantes, pero no aísla frente a procesos maliciosos con el mismo UID. El diseño no debe afirmar que esa carrera está eliminada. Si el modelo de amenaza exige protección frente a un proceso hostil del mismo usuario, este protocolo POSIX no satisface por sí solo ese requisito y se necesita otra frontera de aislamiento o una decisión explícita de alcance.
+
+En Linux, `RENAME_NOREPLACE` requiere soporte del sistema de archivos; si la primitiva o el flag no están disponibles, se debe abortar sin fallback destructivo. En macOS, `RENAME_EXCL` depende de `VOL_CAP_INT_RENAME_EXCL`; debe consultarse la capacidad del volumen y probarse la operación real. La igualdad de `st_dev` es una comprobación auxiliar, no sustituye el resultado de la operación: un cambio de montaje puede producir `EXDEV`, que obliga a abortar.
+
 El staging debe ser inaccesible a otros usuarios y procesos no confiables según el modelo de amenaza que se defina. La protección frente a procesos del mismo usuario que puedan modificar deliberadamente esos directorios no se presume.
 
 ### 9.2 Actualización
@@ -415,7 +432,7 @@ Las pruebas deben ejecutarse sobre los entornos reales previstos. Un análisis e
 | Creación de staging Windows | `CreateSymbolicLinkW` para symlink; directorio vacío exclusivo + `FSCTL_SET_REPARSE_POINT` para junction; colisión de nombre, privilegios, apertura del propio reparse point e identidad | Windows PowerShell 5.1 y 7 |\n| Publicación Windows | `FileRenameInfo` desde handle del reparse point con acceso `DELETE`; `ReplaceIfExists = FALSE`; destino relativo a handle del directorio padre; modos de compartición; destino preexistente y dos publicadores concurrentes; preservar identidad de symlink y junction | Windows PowerShell 5.1 y 7 |
 | Rutas | Espacios, Unicode, caracteres reservados, rutas relativas normalizadas, UNC y prefijos extendidos | Linux, macOS, Windows |
 | Ownership | Enlace propio intacto, enlace ajeno al destino esperado, enlace ajeno dentro del checkout, registro ausente y registro manipulado | Todas |
-| Identidad POSIX | Symlink válido, dangling symlink, sustitución por otro symlink y reutilización potencial de inode | Linux, macOS |
+| Creación y publicación POSIX | Subdirectorio temporal exclusivo en el padre final; `symlinkat`; `fstatat(AT_SYMLINK_NOFOLLOW)`; `readlinkat`; `renameat2(RENAME_NOREPLACE)` o `renameatx_np(RENAME_EXCL)`; destino preexistente; `EXDEV`; sustitución del nombre de staging entre inspección y renombrado | Linux, macOS |\n| Identidad POSIX | Symlink válido, dangling symlink, sustitución por otro symlink y reutilización potencial de inode; comparar identidad antes y después del renombrado | Linux, macOS |
 | Identidad Windows | Symlink y junction; sustitución del reparse point; identidad obtenida desde el handle | Windows PowerShell 5.1 y 7 |
 | Categorías | Skill individual, carpeta completa de Skills y raíz universal del plugin | Todas |
 | Ciclo de vida | Instalar, actualizar, desinstalar, interrumpir entre staging, captura de identidad, publicación exclusiva del registro y movimiento final; recuperar registro huérfano; sustituir el objeto de staging antes de publicarlo | Todas |
@@ -475,7 +492,7 @@ El diseño podrá aprobarse para implementación cuando:
 | D-10 | Directorios compartidos y sincronizados | Alcance de soporte y detección de semánticas no confiables | Definir exclusiones y mensajes de diagnóstico. |
 | D-11 | Reconciliación documental | Separación entre #447 (destinos compartidos), #448 (enlaces huérfanos) y #489 (ownership inferido) | Resuelta documentalmente en UA-VAL-005 y UA-IMP-005; mantenerla en futuras revisiones. |
 | D-12 | Creación sin ventana de atribución | Preparación privada, captura de identidad, registro previo y publicación final sin reemplazo | Prototipos en Linux, macOS, Windows PowerShell 5.1 y 7; pruebas de interrupción y sustitución concurrente. |
-| D-13 | Publicación exclusiva y rollback de staging | Primitiva atómica sin reemplazo para registros; limpieza segura del objeto preparado cuando falle una fase previa a la publicación final | Demostrar que nunca se sobrescribe un registro preexistente y que el rollback no elimina un objeto sustituido; si no puede demostrarse, conservar y advertir. |\n| D-14 | Creación del reparse point de staging en Windows | `CreateSymbolicLinkW` para symlinks; directorio vacío exclusivo + `FSCTL_SET_REPARSE_POINT` para junctions; requisitos de privilegio, handle e identidad | Prototipos en Windows PowerShell 5.1 y 7 que demuestren creación exclusiva, apertura del propio objeto, captura de identidad y renombrado por handle sin sustitución ni pérdida de identidad. |
+| D-13 | Publicación exclusiva y rollback de staging | Primitiva atómica sin reemplazo para registros; limpieza segura del objeto preparado cuando falle una fase previa a la publicación final | Demostrar que nunca se sobrescribe un registro preexistente y que el rollback no elimina un objeto sustituido; si no puede demostrarse, conservar y advertir. |\n| D-14 | Creación del reparse point de staging en Windows | `CreateSymbolicLinkW` para symlinks; directorio vacío exclusivo + `FSCTL_SET_REPARSE_POINT` para junctions; requisitos de privilegio, handle e identidad | Prototipos en Windows PowerShell 5.1 y 7 que demuestren creación exclusiva, apertura del propio objeto, captura de identidad y renombrado por handle sin sustitución ni pérdida de identidad. |\n| D-15 | Creación y publicación POSIX por descriptores | `mkdirat`, `symlinkat`, `fstatat(AT_SYMLINK_NOFOLLOW)`, `readlinkat`, `renameat2(RENAME_NOREPLACE)` y `renameatx_np(RENAME_EXCL)` | Prototipos Linux/macOS que demuestren exclusión en creación y publicación, preservación de identidad, anclaje de directorios, comportamiento ante `EXDEV` y soporte del volumen; documentar explícitamente la carrera residual frente a procesos del mismo UID. |
 
 Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer en el RFC.
 
@@ -507,7 +524,11 @@ Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer
 - UA-VAL-005 — Informe de auditoría técnica integral, hallazgo #447, §6.41.
 - UA-IMP-005 — Plan de remediación técnica y validación de calidad, entrada UA-REM-447.
 - POSIX \`lstat\` y metadatos de archivos: https://pubs.opengroup.org/onlinepubs/9699919799/functions/lstat.html
-- Linux \`renameat2\`: https://man7.org/linux/man-pages/man2/rename.2.html
+- Linux \`renameat2\`: https://pubs.opengroup.org/onlinepubs/9699919799/functions/symlinkat.html
+- POSIX `fstatat`: https://pubs.opengroup.org/onlinepubs/9699919799/functions/fstatat.html
+- macOS `renameatx_np` y `RENAME_EXCL`: https://keith.github.io/xcode-man-pages/rename.2.html
+- macOS `VOL_CAP_INT_RENAME_EXCL`: https://developer.apple.com/documentation/foundation/urlresourcevalues/volumesupportsexclusiverenaming
+- Linux `renameat2`: https://man7.org/linux/man-pages/man2/rename.2.html
 - Microsoft \`CreateFileW\`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-createfilew
 - Microsoft \`GetFileInformationByHandleEx\`: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-createsymboliclinkw
 - Microsoft `FSCTL_SET_REPARSE_POINT`: https://learn.microsoft.com/windows/win32/api/winioctl/ni-winioctl-fsctl_set_reparse_point
