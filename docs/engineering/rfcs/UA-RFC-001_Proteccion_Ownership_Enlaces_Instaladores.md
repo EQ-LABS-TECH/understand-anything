@@ -401,6 +401,7 @@ Las pruebas deben ejecutarse sobre los entornos reales previstos. Un análisis e
 | Área | Casos mínimos | Plataformas |
 | --- | --- | --- |
 | Registro interoperable | Crear en Bash y leer en PowerShell; crear en PowerShell y leer en Bash; campos duplicados, truncados, desconocidos y codificación inválida; colisión con registro de destino preexistente sin sobrescribirlo | Linux, Windows |
+| Publicación Windows | `FileRenameInfo` desde handle del reparse point; `ReplaceIfExists = FALSE`; destino relativo a handle del directorio padre; destino preexistente y dos publicadores concurrentes; preservar identidad de symlink y junction | Windows PowerShell 5.1 y 7 |
 | Rutas | Espacios, Unicode, caracteres reservados, rutas relativas normalizadas, UNC y prefijos extendidos | Linux, macOS, Windows |
 | Ownership | Enlace propio intacto, enlace ajeno al destino esperado, enlace ajeno dentro del checkout, registro ausente y registro manipulado | Todas |
 | Identidad POSIX | Symlink válido, dangling symlink, sustitución por otro symlink y reutilización potencial de inode | Linux, macOS |
