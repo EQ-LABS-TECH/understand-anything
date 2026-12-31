@@ -15,7 +15,7 @@ on:
         default: main
         type: string
 
-# GITHUB_TOKEN grants repository-scoped write access to this job; branch separation is enforced before storage checkout/push.
+# The generator job needs repository-scoped write access; server-side protection must constrain the storage ref.
 permissions:
   contents: read
 
@@ -64,22 +64,6 @@ jobs:
           echo "ref=$REQUESTED_REF" >> "$GITHUB_OUTPUT"
           echo "ua_dir=$UA_DIR_NAME" >> "$GITHUB_OUTPUT"
 
-      - name: Validate storage branch isolation
-        env:
-          STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}
-          SOURCE_REF: ${{ steps.source.outputs.ref }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          set -euo pipefail
-          if ! git check-ref-format --branch "$STORAGE_BRANCH" >/dev/null; then
-            echo "::error::Invalid graph storage branch: $STORAGE_BRANCH" >&2
-            exit 1
-          fi
-          if [ "$STORAGE_BRANCH" = "$SOURCE_REF" ] || [ "$STORAGE_BRANCH" = "$DEFAULT_BRANCH" ]; then
-            echo "::error::Graph storage branch must differ from both source and default branches." >&2
-            exit 1
-          fi
-
       - name: Checkout Understand Anything analyzer
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -87,6 +71,14 @@ jobs:
           ref: ${{ vars.UA_ANALYZER_REF || 'main' }}
           path: understand-anything
           persist-credentials: false
+
+      - name: Validate storage branch isolation
+        working-directory: understand-anything/marketplace/plugins/understand-anything
+        env:
+          STORAGE_BRANCH: ${{ vars.UA_GRAPH_STORAGE_BRANCH || 'ua-graphs' }}
+          SOURCE_REF: ${{ steps.source.outputs.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: node scripts/generation/validate-storage-branch.mjs
 
       - name: Resolve analyzer commit
         id: analyzer
