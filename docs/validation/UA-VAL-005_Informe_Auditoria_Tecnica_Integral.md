@@ -10682,7 +10682,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `.github/workflows/ci.yml` | Disparador PR y matriz Ubuntu/Windows con Node 26 cotejados (A.30); cobertura de suites en A.55; límites en #436 y #472 | No |
 | `.github/workflows/deploy-homepage.yml` | Cotejo de generación y despliegue registrado (A.43); variables remotas en #406 | No |
 | `.github/workflows/lock-merged-pr-branch.yml` | Cotejo de permisos y preservación de protección registrado; #7 y #10 | No |
-| `.github/workflows/ua-graph-generation.yml` | Cotejo estático de publicación (A.43 y A.48); protección server-side de `ua-graphs` pendiente (#443). Las pruebas y el estado de remediación constan en UA-IMP-005 §6.32 | No |
+| `.github/workflows/ua-graph-generation.yml` | Inspección estática de publicación y aislamiento de ramas (A.43 y A.48); protección server-side de `ua-graphs` no configurada (#443) | No |
 | `.gitignore` | Inspección directa registrada | No |
 | `.markdownlint-cli2.jsonc` | Inspección directa registrada (A.55) | No |
 | `.vscode/extensions.json` | Inspección directa registrada | No |
@@ -10728,7 +10728,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `docs/validation/UA-VAL-002_Informe_Benchmark_Understand_Anything_PR587.md` | Inspección integral de contenido registrada (A.54) | No |
 | `docs/validation/UA-VAL-003_Registro_Compatibilidad_Plataformas_IA.md` | Inspección integral de contenido registrada (A.54); defectos de contenido en #477 y #486 | No |
 | `docs/validation/UA-VAL-004_Informe_Diagnostico_Build_Windows_Esbuild.md` | Inspección integral de contenido registrada (A.54) | No |
-| `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md` | Inspección directa del informe; la ejecución de pruebas de aislamiento de rutas y symlinks corresponde a UA-IMP-005 §6.30 (#176) | No |
+| `docs/validation/UA-VAL-005_Informe_Auditoria_Tecnica_Integral.md` | Inspección directa del contenido y las referencias del informe | No |
 | `eslint.config.mjs` | Inspección directa registrada (A.55); alcance de lint relacionado con #436 | No |
 | `homepage/.gitignore` | Inspección directa registrada | No |
 | `homepage/.vscode/extensions.json` | Inspección directa registrada | No |
@@ -11148,7 +11148,7 @@ El informe contiene 488 hallazgos individuales numerados (#1–#488), sin huecos
 | `marketplace/plugins/understand-anything/scripts/generation/fixtures/import-audit/typescript/legacy.cjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/fixtures/import-audit/typescript/main.ts` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/generate-graph.mjs` | Inspección directa registrada | No |
-| `marketplace/plugins/understand-anything/scripts/generation/generation-pipeline.test.mjs` | Suite y procedencia del SHA del analizador verificadas en la remediación UA-IMP-005 §6.32 (#444) | No |
+| `marketplace/plugins/understand-anything/scripts/generation/generation-pipeline.test.mjs` | Inspección directa de la suite y de los casos que verifican la procedencia del SHA del analizador (#444); existencia de pruebas no implica ejecución | No |
 | `marketplace/plugins/understand-anything/scripts/generation/import-audit-utils.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/generation/publish-graph.mjs` | Inspección directa registrada | No |
 | `marketplace/plugins/understand-anything/scripts/release/run-command.mjs` | Inspección directa registrada | No |
