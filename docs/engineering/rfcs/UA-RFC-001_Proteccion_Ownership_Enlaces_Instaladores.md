@@ -1,7 +1,7 @@
 ---
 id: UA-RFC-001
 title: Protección de ownership e integridad de enlaces en los instaladores
-version: 0.1.1
+version: 0.1.2
 status: proposed
 owner: Mantenedores de Understand Anything
 created: 2026-12-30
@@ -238,24 +238,23 @@ Bajo el bloqueo común:
 
 1. Resolver la ruta absoluta del enlace y su categoría.
 2. Inspeccionar la entrada sin seguir el enlace.
-3. Si no existe, clasificarla como \`ABSENT\`.
-4. Si existe, localizar y validar el registro correspondiente.
-5. Si no existe registro válido o no coincide la identidad, clasificar como \`FOREIGN\`, conservar y advertir.
-6. Si el registro y el objeto coinciden, clasificar como \`OWNED\` y permitir la actualización mediante el procedimiento seguro.
-7. Para crear un enlace nuevo, utilizar una operación que no sustituya silenciosamente una entrada preexistente.
-8. Obtener la identidad del enlace recién creado.
-9. Publicar el registro de forma atómica.
-10. Si falla la publicación, retirar únicamente el enlace recién creado y solo si aún puede verificarse que es el mismo objeto; si no puede demostrarse, conservarlo sin registro y advertir.
+3. Si existe, localizar y validar el registro correspondiente. Si no existe un registro válido o no coincide la identidad, clasificar como \`FOREIGN\`, conservar y advertir.
+4. Si el registro y el objeto coinciden, clasificar como \`OWNED\` y permitir la actualización mediante el procedimiento seguro.
+5. Si la entrada no existe, clasificarla como \`ABSENT\`. No crear el enlace directamente en la ruta final y consultar su identidad después: esa secuencia deja una ventana en la que otro proceso puede sustituirlo antes de que se publique el registro.
+6. Evaluar el protocolo candidato de preparación en staging descrito a continuación. La implementación solo podrá usarlo si demuestra creación del enlace, captura de identidad, publicación del registro y movimiento final sin reemplazo en cada plataforma objetivo.
+7. Si no puede garantizarse el movimiento final sin reemplazo, conservar el estado y fallar de forma segura; no degradar a creación o sustitución por ruta.
 
 No se debe crear un registro para un enlace preexistente, aunque su destino sea idéntico al esperado.
 
-Un fallo del proceso entre la creación del enlace y la publicación del registro puede dejar un enlace sin registro. Ese enlace pasa a ser \`FOREIGN\` y se conserva. La recuperación automática por coincidencia de destino está prohibida.
+**Protocolo candidato para creación:** preparar el symlink o reparse point en un directorio temporal privado situado en el mismo sistema de archivos/volumen que la ruta final; obtener la identidad del objeto preparado; publicar atómicamente un registro que contenga la ruta final y esa identidad; y, finalmente, mover el objeto preparado a la ruta final mediante una operación atómica que falle si ya existe cualquier entrada. El movimiento debe preservar la identidad capturada. Si la operación no está disponible o no se puede demostrar que cumple esas condiciones, la plataforma no puede usar este protocolo. La publicación anticipada del registro puede dejar un registro huérfano si el proceso se interrumpe antes del movimiento; el tratamiento de esos registros debe seguir §9.3 y nunca autoriza eliminar un objeto que aparezca después en la ruta final.
+
+El staging debe ser inaccesible a otros usuarios y procesos no confiables según el modelo de amenaza que se defina. La protección frente a procesos del mismo usuario que puedan modificar deliberadamente esos directorios no se presume.
 
 ### 9.2 Actualización
 
 La actualización solo puede actuar sobre un enlace \`OWNED\`. Antes de reemplazarlo, debe volver a comprobarse su identidad y utilizarse un procedimiento de sustitución que no pueda eliminar un objeto diferente por una carrera de nombres.
 
-La creación del nuevo enlace y la publicación de su registro deben tener un orden definido para que cualquier interrupción deje un estado conservador. El protocolo exacto depende del mecanismo seguro de sustitución que se valide en cada plataforma.
+El enlace nuevo debe prepararse y registrar su identidad antes de publicarse en la ruta final, conforme al protocolo candidato de §9.1. La sustitución del enlace anterior añade una segunda operación destructiva: no se considera resuelta por el simple hecho de que la creación del nuevo enlace use staging. El protocolo debe demostrar cómo se retira o aparta el enlace anterior \`OWNED\`, cómo se publica el nuevo sin reemplazar una entrada concurrente y cómo se recupera cada interrupción sin perder ni borrar un objeto ajeno. Hasta validar esas operaciones, la actualización debe fallar de forma conservadora.
 
 ### 9.3 Desinstalación
 
@@ -436,7 +435,7 @@ El diseño podrá aprobarse para implementación cuando:
 9. Los escenarios TOCTOU se hayan probado con las primitivas nativas seleccionadas.
 10. La matriz de compatibilidad incluya Bash 3.2 y Windows PowerShell 5.1.
 11. \`UA_FORCE_UNINSTALL_SHARED=1\` no omita la comprobación de ownership.
-12. La discrepancia entre la descripción actual de §6.41 en UA-IMP-005 y la evidencia vigente de #447 esté reconciliada.
+12. La separación entre #447, #448 y #489 esté reflejada de forma consistente en UA-VAL-005 y UA-IMP-005.
 
 ## 16. Decisiones pendientes
 
@@ -452,7 +451,8 @@ El diseño podrá aprobarse para implementación cuando:
 | D-08 | Protocolo de actualización | Orden de creación, cuarentena, reemplazo y publicación del registro | Pruebas de interrupción en cada frontera. |
 | D-09 | Bloqueo común | \`mkdir\` y \`CreateDirectoryW\` o API equivalente | Pruebas de exclusión mutua entre implementaciones. |
 | D-10 | Directorios compartidos y sincronizados | Alcance de soporte y detección de semánticas no confiables | Definir exclusiones y mensajes de diagnóstico. |
-| D-11 | Reconciliación documental | Correspondencia entre §6.41, evidencia #447 y alcance de este RFC | Revisión de UA-VAL-005 y UA-IMP-005, sin duplicar hallazgos. |
+| D-12 | Creación sin ventana de atribución | Preparación privada, captura de identidad, registro previo y publicación final sin reemplazo | Prototipos en Linux, macOS, Windows PowerShell 5.1 y 7; pruebas de interrupción y sustitución concurrente. |
+| D-11 | Reconciliación documental | Separación entre #447 (destinos compartidos), #448 (enlaces huérfanos) y #489 (ownership inferido) | Resuelta documentalmente en UA-VAL-005 y UA-IMP-005; mantenerla en futuras revisiones. |
 
 Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer en el RFC.
 
