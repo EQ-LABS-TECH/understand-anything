@@ -278,7 +278,13 @@ La publicación candidata utiliza un archivo temporal creado de forma exclusiva 
 
 La primitiva debe garantizar que un registro preexistente —incluido uno huérfano, corrupto o inesperado— nunca sea sobrescrito ni sustituido. La creación del temporal también debe ser exclusiva y no seguir enlaces preexistentes. Deben comprobarse los errores de creación, escritura, cierre y publicación.
 
-Se evaluarán primitivas específicas por plataforma, como `renameat2(RENAME_NOREPLACE)` en Linux, `renamex_np`/`renameatx_np(RENAME_EXCL)` en macOS y una operación Win32 de movimiento en el mismo volumen que falle si el destino existe. Estas menciones son candidatas, no una selección aprobada. Debe demostrarse su semántica en los sistemas de archivos soportados; si no puede garantizarse la publicación atómica sin reemplazo, el instalador debe fallar de forma segura.
+Se evaluarán primitivas específicas por plataforma:
+
+- **Linux:** `renameat2(RENAME_NOREPLACE)`. La operación debe fallar si el destino existe; el kernel y el sistema de archivos deben soportar el flag. Un error por flag no soportado no autoriza a usar `renameat`/`rename` ordinario como fallback.
+- **macOS:** `renamex_np`/`renameatx_np(RENAME_EXCL)`. La documentación indica que `RENAME_EXCL` depende de la capacidad del volumen (`VOL_CAP_INT_RENAME_EXCL`) y devuelve `EEXIST` si el destino existe. Deben comprobarse tanto la capacidad del volumen como el comportamiento real con los objetos de staging previstos.
+- **Windows:** `MoveFileExW` sin `MOVEFILE_REPLACE_EXISTING` es candidato para no reemplazar el destino. El staging y destino deben estar en el mismo volumen; no se debe habilitar `MOVEFILE_COPY_ALLOWED`, porque convertiría el movimiento entre volúmenes en copia y borrado. La documentación de la API describe la opción de reemplazo y el movimiento de archivos/directorios, pero no basta para dar por demostradas atomicidad, semántica con symlink/junction ni preservación de identidad. Esos puntos requieren prototipo en Windows PowerShell 5.1 y 7.
+
+Estas menciones son candidatas, no una selección aprobada. Debe demostrarse la semántica de no reemplazo, atomicidad y preservación de identidad en los sistemas de archivos soportados; si no puede garantizarse la publicación atómica sin reemplazo, el instalador debe fallar de forma segura.
 
 No se debe asumir que el comportamiento es idéntico en volúmenes de red o carpetas sincronizadas.
 
@@ -341,13 +347,13 @@ La cuarentena reduce la carrera entre inspección y eliminación, pero no equiva
 
 La alternativa candidata es:
 
-1. Abrir el reparse point con \`CreateFileW\`, usando \`FILE_FLAG_OPEN_REPARSE_POINT\` y las banderas necesarias para directorios.
-2. Obtener la identidad desde el handle.
-3. Compararla con el registro.
-4. Marcar la eliminación mediante \`SetFileInformationByHandle\` y la clase de información de disposición correspondiente.
+1. Abrir el reparse point con \`CreateFileW\`, usando \`FILE_FLAG_OPEN_REPARSE_POINT\` y \`FILE_FLAG_BACKUP_SEMANTICS\` cuando se trate de directorios.
+2. Obtener la identidad y el tag del reparse point desde el handle.
+3. Compararlos con el registro y con el tipo esperado.
+4. Marcar para eliminación el objeto abierto mediante \`SetFileInformationByHandle\` y la clase de disposición correspondiente, solicitando el acceso \`DELETE\` al abrirlo.
 5. Cerrar el handle y comprobar el resultado.
 
-Debe verificarse el acceso \`DELETE\`, el comportamiento con junctions y symlinks, y la compatibilidad con Windows PowerShell 5.1. No se considerará suficiente una secuencia de cmdlets que vuelva a resolver la ruta después de verificarla.
+Debe distinguirse entre eliminar el objeto de filesystem (la entrada symlink/junction) y eliminar únicamente sus datos de reparse point mediante \`FSCTL_DELETE_REPARSE_POINT\`; no son operaciones intercambiables. El prototipo debe demostrar que la operación seleccionada elimina el objeto correcto sin tocar el destino, tanto para symlinks como junctions, y debe cubrir permisos, handles abiertos y compatibilidad con Windows PowerShell 5.1. No se considerará suficiente una secuencia de cmdlets que vuelva a resolver la ruta después de verificarla.
 
 ### 11.4 Regla de cierre
 
@@ -419,7 +425,7 @@ No se han validado todavía:
 - la lectura de identidad POSIX en las versiones objetivo;
 - el P/Invoke de identidad y eliminación en PowerShell 5.1;
 - la cuarentena POSIX con operación atómica sin reemplazo;
-- la eliminación desde handle en Windows;
+- la eliminación desde handle en Windows, distinguiendo eliminación del objeto frente a eliminación exclusiva del tag reparse;
 - la concurrencia y los escenarios de interrupción.
 
 La prueba de Windows no cubrió un symlink colgante por limitaciones de privilegios del entorno usado. No debe afirmarse cobertura de ese caso en Windows hasta ejecutarlo en un entorno que permita crearlo sin alterar la configuración de seguridad.
