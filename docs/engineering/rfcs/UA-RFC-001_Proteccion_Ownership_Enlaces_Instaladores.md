@@ -282,7 +282,7 @@ Se evaluarán primitivas específicas por plataforma:
 
 - **Linux:** `renameat2(RENAME_NOREPLACE)`. La operación debe fallar si el destino existe; el kernel y el sistema de archivos deben soportar el flag. Un error por flag no soportado no autoriza a usar `renameat`/`rename` ordinario como fallback.
 - **macOS:** `renamex_np`/`renameatx_np(RENAME_EXCL)`. La documentación indica que `RENAME_EXCL` depende de la capacidad del volumen (`VOL_CAP_INT_RENAME_EXCL`) y devuelve `EEXIST` si el destino existe. Deben comprobarse tanto la capacidad del volumen como el comportamiento real con los objetos de staging previstos.
-- **Windows:** `MoveFileExW` sin `MOVEFILE_REPLACE_EXISTING` es candidato para no reemplazar el destino. El staging y destino deben estar en el mismo volumen; no se debe habilitar `MOVEFILE_COPY_ALLOWED`, porque convertiría el movimiento entre volúmenes en copia y borrado. La documentación de la API describe la opción de reemplazo y el movimiento de archivos/directorios, pero no basta para dar por demostradas atomicidad, semántica con symlink/junction ni preservación de identidad. Esos puntos requieren prototipo en Windows PowerShell 5.1 y 7.
+- **Windows:** se priorizará evaluar `SetFileInformationByHandle` con `FileRenameInfo` y `FILE_RENAME_INFO.ReplaceIfExists = FALSE`. El origen se abriría como el propio reparse point mediante `CreateFileW` + `FILE_FLAG_OPEN_REPARSE_POINT` (y `FILE_FLAG_BACKUP_SEMANTICS` para directorios); el destino se resolvería mediante un handle abierto al directorio padre en `RootDirectory` y un nombre relativo. La documentación establece que el renombrado falla si el destino existe y que el movimiento permanece dentro del mismo volumen. `MoveFileExW` sin `MOVEFILE_REPLACE_EXISTING` queda como alternativa secundaria, no como primera elección. Ninguna de estas referencias demuestra por sí sola atomicidad observable, preservación de identidad del reparse point ni comportamiento correcto con symlink/junction: esos puntos requieren prototipo en Windows PowerShell 5.1 y 7.
 
 Estas menciones son candidatas, no una selección aprobada. Debe demostrarse la semántica de no reemplazo, atomicidad y preservación de identidad en los sistemas de archivos soportados; si no puede garantizarse la publicación atómica sin reemplazo, el instalador debe fallar de forma segura.
 
@@ -499,5 +499,7 @@ Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer
 - Microsoft \`CreateFileW\`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-createfilew
 - Microsoft \`GetFileInformationByHandleEx\`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-getfileinformationbyhandleex
 - Microsoft \`SetFileInformationByHandle\`: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle
+- Microsoft \`FILE_RENAME_INFO\` (\`ReplaceIfExists\`, \`RootDirectory\`): https://learn.microsoft.com/windows/win32/api/winbase/ns-winbase-file_rename_info
+- Microsoft \`FILE_INFO_BY_HANDLE_CLASS\` (\`FileRenameInfo\`): https://learn.microsoft.com/windows/win32/api/minwinbase/ne-minwinbase-file_info_by_handle_class
 - Microsoft \`FILE_ID_INFO\`: https://learn.microsoft.com/windows/win32/api/winbase/ns-winbase-file_id_info
 
