@@ -1,7 +1,7 @@
 ---
 id: UA-VAL-005
 title: Informe de auditoría técnica integral del repositorio
-version: 1.1001.0
+version: 1.1002.0
 status: in-progress
 owner: Mantenedores de Understand Anything
 created: 2026-12-19
@@ -12033,3 +12033,34 @@ Como verificación focalizada previa a la suite integral, las cuatro suites de C
 **Resultado:** la evidencia ejecutada cubre en Linux los escenarios de symlink que el entorno Windows puede omitir por privilegios y confirma la suite completa sin fallos. #176 queda técnicamente [CORREGIDO] y la fila de UA-IMP-005 §6.30 registra la misma evidencia. La revisión QA independiente y CI remota siguen siendo controles globales pendientes; no se afirma que se hayan ejecutado ni se confunden con la validación técnica local.
 
 La matriz A.3 conserva su alcance como inventario del snapshot auditado; su fila del propio UA-VAL-005 se actualiza para enlazar esta evidencia. Esta matriz complementaria registra las suites y superficies ejecutadas en el árbol actual sin reinterpretar las 609 filas históricas como un inventario actualizado del checkout.
+
+
+#### A.59. Revalidación integral en Docker de workflows y procedencia (#7, #10, #443 y #444)
+
+El 2026-12-30 se ejecutó `pnpm run validate` dentro del contenedor Docker existente, desde `/workspace/marketplace/plugins/understand-anything`, tras sincronizar el checkout local con la rama `docs/ua-val-005-documentary-findings`. El comando terminó con código de salida 0.
+
+| Superficie | Archivos | Resultado |
+| --- | ---: | ---: |
+| Core | 54 | 1.205 aprobadas |
+| Dashboard | 48 | 393 aprobadas |
+| Viewer | 1 | 23 aprobadas |
+| MCP | 7 | 29 aprobadas |
+| Skills y scripts del plugin | 38 | 742 aprobadas, 1 omitida |
+| **Total** | **148** | **2.392 aprobadas, 1 omitida, 0 fallidas** |
+
+La compilación de paquetes, la comprobación TypeScript y el build de producción también finalizaron correctamente. Vite/Rolldown emitió advertencias de compatibilidad futura de configuración, tamaño de chunks y directiva de módulo; no produjeron errores ni alteraron el código de salida.
+
+**Cobertura focalizada incluida en la ejecución:**
+
+| Suite | Resultado | Relación |
+| --- | ---: | --- |
+| `branch-protection-payload.test.mjs` | 2/2 | #10: preservación de usuarios, equipos y aplicaciones en el payload. |
+| `generation-pipeline.test.mjs` | 8/8 | #7/#443/#444: pipeline de generación, validaciones de publicación y procedencia. |
+| `generations.test.ts` | 23/23 | #444: esquema y procedencia de generaciones. |
+| `remote.test.ts` | 19/19 | #444: lectura de generaciones publicadas y compatibilidad. |
+
+**Control remoto de la rama de almacenamiento:** la salida de GitHub CLI aportada para esta validación informa que la colección de rulesets está vacía (`[]`) y que la consulta de protección clásica de `ua-graphs` responde `404 Branch not protected`. Por tanto, se confirma la ausencia de protección efectiva en esa rama. El job generador conserva `contents: write`, aunque el workflow valida que el destino sea distinto de la rama fuente y de la rama por defecto. Esa validación de destino no equivale a una restricción de permisos del token.
+
+**Resultado:** la implementación y las pruebas locales de #7, #10 y #444 quedan validadas en Docker; #443 tiene validación automatizada local de su separación de ramas, pero no puede cerrarse el control de seguridad remoto mientras `ua-graphs` siga sin protección. No se afirma ejecución CI remota: la consulta de ejecuciones `push` para el tip comprobado devolvió cero resultados. La integración GitHub disponible para esta sesión permite leer reglas, pero no crear ni actualizar branch protection/rulesets; la configuración remota requiere una operación administrativa con permisos de escritura. No se modifica `main`, no se crea PR ni se realiza merge.
+
+La omisión de una prueba de la suite integral se conserva como omitida y no se contabiliza como aprobación. Las advertencias de Vite/Rolldown se registran como no bloqueantes. UA-IMP-005 §6.32 contiene el seguimiento operativo y el estado por hallazgo.
