@@ -1,7 +1,7 @@
 ---
 id: UA-RFC-001
 title: Protección de ownership e integridad de enlaces en los instaladores
-version: 0.1.7
+version: 0.1.8
 status: proposed
 owner: Mantenedores de Understand Anything
 created: 2026-12-30
@@ -129,18 +129,25 @@ Se propone almacenar los registros fuera de \`UA_DIR\` y \`UA_SKILLS_DIR\`, para
 ~/.understand-anything/
   ownership/
     v1/
-      <sha256-de-ruta-normalizada>.owner
+      <sha256-de-ruta-normalizada>/
+        <record-id>.owner
+  transactions/
+    v1/
+      <transaction-id>/
+        <sequence>-<event-id>.evt
 ~~~
 
 La ubicación definitiva debe resolverse de forma coherente en cada plataforma y respetar el directorio de datos del usuario. La propuesta anterior es una ubicación conceptual; todavía debe decidirse si se incorpora una variable de entorno o una convención específica para Windows y XDG.
 
 El directorio de ownership debe tener permisos restrictivos para el usuario que ejecuta el instalador. En POSIX se evaluará modo equivalente a \`0700\` para el directorio y \`0600\` para los registros. En Windows se debe definir y probar una ACL que limite la modificación a la identidad de usuario correspondiente. No basta con asumir que los permisos heredados son adecuados.
 
-### 7.2 Un registro por enlace
+### 7.2 Registros inmutables por generación
 
-Se propone un archivo independiente por enlace. Esto reduce el alcance de una escritura interrumpida y evita que una actualización parcial de un inventario global invalide todos los enlaces.
+Se propone un directorio por ruta normalizada, localizado mediante SHA-256, y uno o más registros inmutables identificados por un ID de generación/transacción. El hash sirve para localizar el directorio; no acredita ownership. Cada registro incluye la ruta original normalizada y debe validarse contra la ruta solicitada para detectar colisiones, registros copiados o manipulados.
 
-El nombre del archivo se deriva mediante SHA-256 de la representación canónica de la ruta absoluta del enlace. El hash sirve para localizar el registro; no acredita ownership. El contenido debe incluir la ruta original normalizada y validarse contra la ruta solicitada para detectar colisiones, registros copiados o manipulados.
+La publicación de una generación nueva se realiza con creación exclusiva y publicación atómica sin reemplazo. No se sobrescribe el registro anterior. Durante una actualización pueden coexistir el registro anterior y el candidato nuevo: el registro vigente se determina validando cuál coincide con el objeto que ocupa la ruta final, no por orden lexicográfico, fecha de creación ni un puntero mutable. Si ninguno o más de uno coincide de forma inequívoca, el estado es INCONSISTENT y se aborta.
+
+El registro candidato incluye la identidad del objeto nuevo y su ruta de staging; después de la publicación final, esa ruta debe estar ausente. La existencia de un registro candidato no autoriza a tratarlo como ownership confirmado mientras el objeto final no coincida. Los registros antiguos se conservan hasta que la transacción esté confirmada y la limpieza de sus objetos se haya resuelto de forma segura. La política de retención/archivo y la detección de identidades reutilizadas siguen pendientes de validación.
 
 ### 7.3 Formato interoperable propuesto
 
@@ -312,11 +319,11 @@ El protocolo candidato debe separar tres objetos y sus estados: enlace anterior,
 1. Adquirir el bloqueo común y reconciliar cualquier transacción previa. Si existe un estado pendiente o inconsistente, abortar sin iniciar una segunda transacción.
 2. Inspeccionar la entrada final sin seguirla y validar que es OWNED con el registro confirmado vigente. Capturar la identidad observada y no basar ninguna operación destructiva únicamente en ruta o destino.
 3. Preparar el enlace nuevo en staging mediante §9.1.1 o §9.1.2. Capturar su tipo, destino e identidad. No publicarlo todavía en la ruta final.
-4. Crear un journal de transacción mediante publicación exclusiva, sin reemplazar el registro vigente. Debe identificar la ruta final, la ruta de staging nueva, la ubicación de cuarentena propuesta para el enlace anterior, las identidades anterior y nueva y la fase de la transacción. La codificación y las transiciones permitidas deben formar parte del esquema versionado; no se permite inferir la fase por la mera presencia de archivos.
+4. Crear un directorio de transacción exclusivo y publicar el evento inicial mediante creación exclusiva y publicación atómica sin reemplazo. El journal identifica la ruta final, staging nuevo, cuarentena propuesta, identidades anterior y nueva y la transacción. Las fases se registran como eventos inmutables encadenados; no se sobrescribe un archivo de estado.
 5. Retirar el enlace anterior de la ruta final únicamente mediante una operación que actúe sobre el objeto cuya identidad fue validada y que no pueda desplazar una entrada sustituta. Si no existe una primitiva demostrada con esas propiedades en la plataforma, abortar antes de modificar la ruta final.
 6. Verificar el objeto retirado en cuarentena antes de permitir cualquier limpieza. Si la identidad no coincide con la anterior registrada, no eliminarlo ni tratarlo como propio. Conservarlo y marcar la transacción como inconsistente.
 7. Publicar el enlace nuevo en la ruta final mediante una operación atómica sin reemplazo. Verificar después tipo, destino e identidad. Una entrada que aparezca en la ruta final durante la ventana de publicación no debe sobrescribirse.
-8. Confirmar el nuevo registro de ownership mediante una transición atómica y versionada que no sobrescriba registros inesperados. El registro anterior no debe perderse hasta que el enlace nuevo y la nueva identidad estén confirmados.
+8. El registro inmutable del enlace nuevo, publicado antes del movimiento final, pasa a ser el candidato coincidente cuando el objeto nuevo queda publicado y verificado en la ruta final. Registrar esa observación mediante un evento nuevo; no reemplazar el registro anterior ni un puntero activo. El registro anterior se conserva para recuperación y diagnóstico.
 9. Retirar el enlace anterior en cuarentena y los metadatos de transacción solo mediante operaciones seguras y después de verificar que cada objeto coincide con la identidad registrada. Si alguna fase no puede completarse de forma segura, conservar los artefactos y advertir.
 
 Esta secuencia es un modelo de fases, no una afirmación de que exista hoy una transacción atómica que abarque filesystem y registro. La publicación del enlace y la confirmación del registro son operaciones separadas; el journal debe permitir detectar interrupciones, pero no puede convertir por sí solo una secuencia insegura en una operación segura.
@@ -331,6 +338,20 @@ RENAME_EXCHANGE/RENAME_SWAP no se adopta como solución general: intercambia las
 
 En ambas familias, la ruta de cuarentena debe estar en el mismo volumen/sistema de archivos cuando la primitiva lo requiera, ser exclusiva y estar registrada antes de cualquier movimiento. La cuarentena no es permiso para borrar: el objeto movido debe volver a compararse con la identidad anterior. Si no puede demostrarse que el objeto movido es el anterior OWNED, se conserva.
 
+#### 9.2.4 Journal append-only y confirmación
+
+El journal no debe modelarse como un único archivo cuyo campo de fase se modifica en cada transición. Esa estrategia exige reemplazar un registro existente y contradice el requisito de publicación sin reemplazo. Se propone un directorio exclusivo por transacción y eventos inmutables numerados:
+
+- Cada evento contiene versión de esquema, ID de transacción, secuencia, tipo de evento, identidades esperadas, rutas implicadas y hash del evento anterior.
+- Cada evento se prepara en un archivo temporal exclusivo y se publica con una operación atómica sin reemplazo en el mismo directorio. Un evento ya publicado nunca se modifica.
+- La secuencia solo avanza bajo el bloqueo común. Un salto, duplicado, hash de cadena inválido, archivo truncado o evento desconocido invalida la transacción y obliga a conservar los objetos.
+- Se registran intenciones antes de operaciones filesystem y resultados después. Si hay interrupción entre la operación y el evento de resultado, la recuperación compara las identidades observadas en ruta final, staging y cuarentena con la intención durable; no reanuda una operación destructiva por la sola presencia de un archivo.
+- La escritura debe definir barreras de durabilidad: vaciar el contenido del evento antes de publicarlo y sincronizar el directorio después de publicar cuando la plataforma lo permita. Las APIs concretas y su semántica ante pérdida de energía deben validarse por plataforma/filesystem; atomicidad de nombre no equivale a durabilidad.
+- El directorio y sus eventos deben tener permisos/ACL restrictivos. El journal detecta interrupciones y estados contradictorios, pero no protege frente a un proceso hostil con la misma identidad de usuario que pueda alterar tanto el filesystem como los registros.
+
+La coexistencia de registros de ownership se resuelve sin un puntero mutable: el candidato nuevo se publica como registro inmutable antes de mover el objeto y solo se considera vigente si la ruta final contiene exactamente el objeto cuya identidad describe. El registro anterior permanece disponible durante la transacción. Si la ruta final está ausente, ocupada por otro objeto o no coincide inequívocamente con un único registro, no se declara una generación activa.
+
+El journal y los registros de ownership cumplen funciones distintas: el registro vincula una ruta con una identidad de objeto; el journal describe las fases y la recuperación de una transacción. Ninguno sustituye al otro. La eliminación de eventos o generaciones antiguas no forma parte de la confirmación y requiere una política de retención independiente, todavía pendiente.
 #### 9.2.3 Recuperación de interrupciones
 
 La recuperación se ejecuta bajo bloqueo, lee el journal y comprueba cada ruta sin seguir enlaces. No debe reanudar automáticamente una fase destructiva si el estado observado no coincide exactamente con una transición permitida.
@@ -366,7 +387,7 @@ La desinstalación debe:
 
 ### 10.1 Registro
 
-La publicación candidata utiliza un archivo temporal creado de forma exclusiva dentro del mismo directorio de ownership, escritura completa y cierre, seguido de una operación atómica **sin reemplazo** hacia el nombre definitivo. Atomicidad y exclusión son propiedades distintas: un renombrado atómico que sustituya un destino existente no satisface este requisito.
+Cada registro inmutable se publica como archivo temporal creado de forma exclusiva dentro del directorio de la ruta correspondiente, con escritura completa y cierre, seguido de una operación atómica **sin reemplazo** hacia un nombre de generación único. Los eventos del journal siguen el mismo patrón en su directorio de transacción. Atomicidad y exclusión son propiedades distintas: un renombrado atómico que sustituya un destino existente no satisface este requisito.
 
 La primitiva debe garantizar que un registro preexistente —incluido uno huérfano, corrupto o inesperado— nunca sea sobrescrito ni sustituido. La creación del temporal también debe ser exclusiva y no seguir enlaces preexistentes. Deben comprobarse los errores de creación, escritura, cierre y publicación.
 
@@ -502,7 +523,7 @@ Las pruebas deben ejecutarse sobre los entornos reales previstos. Un análisis e
 | Identidad Windows | Symlink y junction; sustitución del reparse point; identidad obtenida desde el handle | Windows PowerShell 5.1 y 7 |
 | Categorías | Skill individual, carpeta completa de Skills y raíz universal del plugin | Todas |
 | Ciclo de vida | Instalar, actualizar, desinstalar, interrumpir entre staging, captura de identidad, publicación exclusiva del registro y movimiento final; recuperar registro huérfano; sustituir el objeto de staging antes de publicarlo | Todas |
-| Actualización transaccional | Actualizar solo OWNED; entrada FOREIGN concurrente; colisión de cuarentena; sustitución entre comprobación y retirada; interrupción antes/después de cuarentena, publicación nueva y confirmación del registro; recuperación sin sobrescribir ni eliminar objetos ajenos | Linux, macOS, Windows PowerShell 5.1 y 7 |
+| Actualización transaccional | Actualizar solo OWNED; entrada FOREIGN concurrente; colisión de cuarentena; sustitución entre comprobación y retirada; interrupción antes/después de cuarentena, publicación nueva y publicación de eventos journal y registros por generación, confirmación del registro; recuperación sin sobrescribir ni eliminar objetos ajenos | Linux, macOS, Windows PowerShell 5.1 y 7 |
 | Concurrencia | Dos instaladores simultáneos, bloqueo ocupado, fallo durante publicación y bloqueo abandonado | Linux, Windows; macOS cuando aplique |
 | TOCTOU | Sustitución concurrente entre inspección y eliminación; confirmar que el objeto sustituto nunca se elimina | Todas |
 | Destinos compartidos | \`UA_SKILLS_DIR\` personalizado y \`UA_FORCE_UNINSTALL_SHARED=1\` con enlaces propios y ajenos | Todas |
@@ -564,6 +585,7 @@ El diseño podrá aprobarse para implementación cuando:
 | D-15 | Creación y publicación POSIX por descriptores | `mkdirat`, `symlinkat`, `fstatat(AT_SYMLINK_NOFOLLOW)`, `readlinkat`, `renameat2(RENAME_NOREPLACE)` y `renameatx_np(RENAME_EXCL)` | Prototipos Linux/macOS que demuestren exclusión en creación y publicación, preservación de identidad, anclaje de directorios, comportamiento ante `EXDEV` y soporte del volumen; documentar explícitamente la carrera residual frente a procesos del mismo UID. |
 | D-16 | Recuperación de staging interrumpido | Persistir `staging_path` en el registro y reconciliar ruta final, staging e identidad bajo bloqueo | Probar interrupciones antes y después del renombrado, colisiones, staging sustituido y registro huérfano en Linux, macOS y Windows; nunca eliminar una entrada cuya identidad no coincida. |
 | D-17 | Actualización transaccional de enlaces OWNED | Journal versionado, preparación del enlace nuevo, retirada verificable del anterior, cuarentena, publicación sin reemplazo, confirmación del registro y recuperación conservadora | Demostrar en Linux, macOS, Windows PowerShell 5.1 y 7 que ninguna entrada ajena puede desplazarse, sobrescribirse ni eliminarse ante carreras e interrupciones; si no se demuestra, deshabilitar la actualización en esa plataforma. |
+| D-18 | Journal append-only y generaciones de ownership | Eventos inmutables encadenados, registros por generación sin puntero mutable, selección por identidad observada en ruta final, durabilidad y retención | Probar publicación exclusiva, detección de eventos truncados/duplicados, recuperación tras cada frontera de escritura y coherencia de generaciones en Linux, macOS, Windows PowerShell 5.1 y 7. Si no se puede determinar una única generación vigente, fallar como INCONSISTENT. |
 
 Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer en el RFC.
 
