@@ -502,6 +502,7 @@ Las pruebas deben ejecutarse sobre los entornos reales previstos. Un análisis e
 | Identidad Windows | Symlink y junction; sustitución del reparse point; identidad obtenida desde el handle | Windows PowerShell 5.1 y 7 |
 | Categorías | Skill individual, carpeta completa de Skills y raíz universal del plugin | Todas |
 | Ciclo de vida | Instalar, actualizar, desinstalar, interrumpir entre staging, captura de identidad, publicación exclusiva del registro y movimiento final; recuperar registro huérfano; sustituir el objeto de staging antes de publicarlo | Todas |
+| Actualización transaccional | Actualizar solo OWNED; entrada FOREIGN concurrente; colisión de cuarentena; sustitución entre comprobación y retirada; interrupción antes/después de cuarentena, publicación nueva y confirmación del registro; recuperación sin sobrescribir ni eliminar objetos ajenos | Linux, macOS, Windows PowerShell 5.1 y 7 |
 | Concurrencia | Dos instaladores simultáneos, bloqueo ocupado, fallo durante publicación y bloqueo abandonado | Linux, Windows; macOS cuando aplique |
 | TOCTOU | Sustitución concurrente entre inspección y eliminación; confirmar que el objeto sustituto nunca se elimina | Todas |
 | Destinos compartidos | \`UA_SKILLS_DIR\` personalizado y \`UA_FORCE_UNINSTALL_SHARED=1\` con enlaces propios y ajenos | Todas |
