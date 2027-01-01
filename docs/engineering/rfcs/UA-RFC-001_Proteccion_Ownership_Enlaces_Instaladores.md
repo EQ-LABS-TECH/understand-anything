@@ -1,7 +1,7 @@
 ---
 id: UA-RFC-001
 title: Protección de ownership e integridad de enlaces en los instaladores
-version: 0.1.8
+version: 0.1.9
 status: proposed
 owner: Mantenedores de Understand Anything
 created: 2026-12-30
@@ -343,6 +343,8 @@ En ambas familias, la ruta de cuarentena debe estar en el mismo volumen/sistema 
 El journal no debe modelarse como un único archivo cuyo campo de fase se modifica en cada transición. Esa estrategia exige reemplazar un registro existente y contradice el requisito de publicación sin reemplazo. Se propone un directorio exclusivo por transacción y eventos inmutables numerados:
 
 - Cada evento contiene versión de esquema, ID de transacción, secuencia, tipo de evento, identidades esperadas, rutas implicadas y hash del evento anterior.
+- El conjunto inicial de tipos de evento debe ser cerrado y versionado: BEGIN, NEW_STAGED, OLD_QUARANTINE_INTENT, OLD_QUARANTINED, NEW_PUBLISH_INTENT, NEW_PUBLISHED, OWNERSHIP_CONFIRMED, OLD_CLEANUP_INTENT, OLD_CLEANED, ABORTED y RECOVERY_REQUIRED. Cada tipo solo puede aparecer desde estados predecesores definidos; eventos fuera de orden invalidan la transacción.
+- BEGIN registra la identidad anterior validada y el ID del registro anterior; NEW_STAGED registra la identidad y ruta del candidato nuevo. Los eventos de intención se publican antes de cada operación filesystem; los eventos de resultado solo después de volver a inspeccionar y comparar la identidad. ABORTED solo es válido si no queda ningún objeto temporal sin resolver; en otro caso debe registrarse RECOVERY_REQUIRED.
 - Cada evento se prepara en un archivo temporal exclusivo y se publica con una operación atómica sin reemplazo en el mismo directorio. Un evento ya publicado nunca se modifica.
 - La secuencia solo avanza bajo el bloqueo común. Un salto, duplicado, hash de cadena inválido, archivo truncado o evento desconocido invalida la transacción y obliga a conservar los objetos.
 - Se registran intenciones antes de operaciones filesystem y resultados después. Si hay interrupción entre la operación y el evento de resultado, la recuperación compara las identidades observadas en ruta final, staging y cuarentena con la intención durable; no reanuda una operación destructiva por la sola presencia de un archivo.
