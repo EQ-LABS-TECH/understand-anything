@@ -1,11 +1,11 @@
 ---
 id: UA-RFC-001
 title: Protección de ownership e integridad de enlaces en los instaladores
-version: 0.1.6
+version: 0.1.7
 status: proposed
 owner: Mantenedores de Understand Anything
 created: 2026-12-30
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Protección de ownership e integridad de enlaces en los instaladores
@@ -294,9 +294,59 @@ La recuperación nunca debe seguir symlinks al inspeccionar las rutas ni convert
 
 ### 9.2 Actualización
 
-La actualización solo puede actuar sobre un enlace \`OWNED\`. Antes de reemplazarlo, debe volver a comprobarse su identidad y utilizarse un procedimiento de sustitución que no pueda eliminar un objeto diferente por una carrera de nombres. El flujo directo «crear en destino final → consultar identidad → publicar registro» queda descartado como protocolo suficiente porque permite registrar un objeto sustituido por otro proceso.
+La actualización es una transacción distinta de la creación inicial. Solo puede comenzar cuando la ruta final se clasifica como OWNED; una coincidencia de destino no permite actualizar un enlace FOREIGN. Antes de preparar cambios se deben validar, bajo el bloqueo común, el registro completo y la identidad actual del enlace.
 
-El enlace nuevo debe prepararse y registrar su identidad antes de publicarse en la ruta final, conforme al protocolo candidato de §9.1. La sustitución del enlace anterior añade una segunda operación destructiva: no se considera resuelta por el simple hecho de que la creación del nuevo enlace use staging. El protocolo debe demostrar cómo se retira o aparta el enlace anterior \`OWNED\`, cómo se publica el nuevo sin reemplazar una entrada concurrente y cómo se recupera cada interrupción sin perder ni borrar un objeto ajeno. Hasta validar esas operaciones, la actualización debe fallar de forma conservadora.
+Estados de entrada:
+
+| Estado | Condición | Comportamiento |
+| --- | --- | --- |
+| ABSENT | La ruta final no contiene una entrada. | Tratar como creación nueva; no reconstruir ownership a partir de registros antiguos sin reconciliar su estado. |
+| OWNED | El objeto final coincide con el registro vigente en ruta, categoría, tipo, destino e identidad. | Puede iniciar el protocolo de actualización, sujeto a primitivas seguras demostradas. |
+| FOREIGN | Hay una entrada, pero falta un registro válido o no coincide alguno de sus atributos. | No modificar, mover, reemplazar ni eliminar la entrada; advertir y abortar. |
+| INCONSISTENT | Registro y filesystem presentan estados contradictorios, staging/cuarentena inesperados o una transacción previa incompleta. | No iniciar otra actualización; conservar los objetos y registros para recuperación explícita. |
+
+El protocolo candidato debe separar tres objetos y sus estados: enlace anterior, enlace nuevo preparado y registro de ownership. El registro debe poder distinguir el estado confirmado de una transacción de actualización y conservar suficientes rutas e identidades para recuperar una interrupción. No se debe sobrescribir el registro vigente con el estado nuevo antes de que el objeto final nuevo esté publicado y verificado.
+
+#### 9.2.1 Secuencia transaccional candidata
+
+1. Adquirir el bloqueo común y reconciliar cualquier transacción previa. Si existe un estado pendiente o inconsistente, abortar sin iniciar una segunda transacción.
+2. Inspeccionar la entrada final sin seguirla y validar que es OWNED con el registro confirmado vigente. Capturar la identidad observada y no basar ninguna operación destructiva únicamente en ruta o destino.
+3. Preparar el enlace nuevo en staging mediante §9.1.1 o §9.1.2. Capturar su tipo, destino e identidad. No publicarlo todavía en la ruta final.
+4. Crear un journal de transacción mediante publicación exclusiva, sin reemplazar el registro vigente. Debe identificar la ruta final, la ruta de staging nueva, la ubicación de cuarentena propuesta para el enlace anterior, las identidades anterior y nueva y la fase de la transacción. La codificación y las transiciones permitidas deben formar parte del esquema versionado; no se permite inferir la fase por la mera presencia de archivos.
+5. Retirar el enlace anterior de la ruta final únicamente mediante una operación que actúe sobre el objeto cuya identidad fue validada y que no pueda desplazar una entrada sustituta. Si no existe una primitiva demostrada con esas propiedades en la plataforma, abortar antes de modificar la ruta final.
+6. Verificar el objeto retirado en cuarentena antes de permitir cualquier limpieza. Si la identidad no coincide con la anterior registrada, no eliminarlo ni tratarlo como propio. Conservarlo y marcar la transacción como inconsistente.
+7. Publicar el enlace nuevo en la ruta final mediante una operación atómica sin reemplazo. Verificar después tipo, destino e identidad. Una entrada que aparezca en la ruta final durante la ventana de publicación no debe sobrescribirse.
+8. Confirmar el nuevo registro de ownership mediante una transición atómica y versionada que no sobrescriba registros inesperados. El registro anterior no debe perderse hasta que el enlace nuevo y la nueva identidad estén confirmados.
+9. Retirar el enlace anterior en cuarentena y los metadatos de transacción solo mediante operaciones seguras y después de verificar que cada objeto coincide con la identidad registrada. Si alguna fase no puede completarse de forma segura, conservar los artefactos y advertir.
+
+Esta secuencia es un modelo de fases, no una afirmación de que exista hoy una transacción atómica que abarque filesystem y registro. La publicación del enlace y la confirmación del registro son operaciones separadas; el journal debe permitir detectar interrupciones, pero no puede convertir por sí solo una secuencia insegura en una operación segura.
+
+#### 9.2.2 Cuarentena y límites por plataforma
+
+**POSIX (Linux/macOS):** una secuencia de fstatat(..., AT_SYMLINK_NOFOLLOW) seguida de renameat2(RENAME_NOREPLACE) o renameatx_np(RENAME_EXCL) sigue siendo vulnerable a sustitución del nombre entre la comprobación y el renombrado. Las primitivas sin reemplazo protegen el nombre de destino de cuarentena, pero no condicionan el movimiento a que el objeto de origen conserve el inode comprobado. Por tanto, un proceso concurrente con capacidad de modificar el directorio podría hacer que se moviera una entrada ajena. Verificar la identidad después detecta el caso, pero no deshace el desplazamiento ni demuestra que sea seguro restaurarla. La restauración solo puede intentarse si la ruta original está ausente y mediante una operación sin reemplazo; si está ocupada, el objeto se conserva en cuarentena y se informa. No se debe eliminar ni sobrescribir la entrada que ocupe la ruta original.
+
+RENAME_EXCHANGE/RENAME_SWAP no se adopta como solución general: intercambia las entradas que existan en el momento de la operación, por lo que una sustitución ajena ocurrida después de la comprobación puede acabar desplazada a staging. Aunque el intercambio sea atómico, no acredita ownership del objeto intercambiado ni autoriza su eliminación. Tampoco resuelve por sí solo la confirmación coordinada del registro. Solo podría reconsiderarse con una especificación de recuperación que conserve y proteja cualquier objeto desplazado, y con un modelo de amenaza explícito.
+
+**Windows:** evaluar el renombrado del reparse point anterior mediante un handle abierto con FILE_FLAG_OPEN_REPARSE_POINT y acceso DELETE, usando SetFileInformationByHandle(FileRenameInfo) con ReplaceIfExists = FALSE y destino relativo a un handle del directorio padre de cuarentena. Debe demostrarse que el handle sigue refiriéndose al propio symlink/junction validado, que el renombrado mueve ese objeto y que no sustituye una entrada preexistente en cuarentena. No se debe asumir que abrir el objeto, comprobar su identidad y renombrarlo por handle ofrece automáticamente todas esas garantías: probar comportamiento ante unlink/sustitución concurrente, modos de compartición y symlinks/junctions en Windows PowerShell 5.1 y 7.
+
+En ambas familias, la ruta de cuarentena debe estar en el mismo volumen/sistema de archivos cuando la primitiva lo requiera, ser exclusiva y estar registrada antes de cualquier movimiento. La cuarentena no es permiso para borrar: el objeto movido debe volver a compararse con la identidad anterior. Si no puede demostrarse que el objeto movido es el anterior OWNED, se conserva.
+
+#### 9.2.3 Recuperación de interrupciones
+
+La recuperación se ejecuta bajo bloqueo, lee el journal y comprueba cada ruta sin seguir enlaces. No debe reanudar automáticamente una fase destructiva si el estado observado no coincide exactamente con una transición permitida.
+
+| Estado observado | Acción conservadora |
+| --- | --- |
+| Enlace anterior en ruta final y enlace nuevo en staging; identidad anterior coincide | La retirada no ocurrió. Puede abandonarse la actualización y limpiar staging solo mediante eliminación segura validada; de lo contrario conservarlo. |
+| Enlace anterior en cuarentena con identidad coincidente; ruta final ausente; enlace nuevo en staging coincidente | La retirada ocurrió, pero la publicación nueva no. Restaurar el anterior solo si la ruta final sigue ausente y la restauración es atómica sin reemplazo; si no, conservar ambos y advertir. |
+| Enlace nuevo en ruta final con identidad coincidente; anterior en cuarentena con identidad coincidente | La publicación nueva ocurrió. Completar la confirmación del registro solo si el journal y todos los objetos coinciden exactamente; la limpieza del anterior sigue siendo una fase separada. |
+| Ruta final ocupada por identidad desconocida o distinta | No sobrescribir, mover ni eliminar la entrada. Conservar journal, staging y cuarentena. |
+| Objeto de cuarentena con identidad distinta de la anterior registrada | No eliminar ni restaurar automáticamente. Marcar inconsistencia y conservar. |
+| Registro/journal ausente, corrupto o contradictorio con los objetos | No inferir la fase ni ownership. Conservar los objetos y requerir diagnóstico manual. |
+
+No se debe completar automáticamente una actualización que dejó la ruta final ausente: esa decisión podría convertir una interrupción en sustitución de una entrada creada por otro proceso. La recuperación debe priorizar preservar todos los objetos, incluso si requiere intervención manual y deja temporalmente el enlace anterior fuera de su ubicación.
+
+Hasta que las primitivas de retirada y recuperación estén demostradas en cada plataforma, la actualización debe permanecer deshabilitada o fallar de forma conservadora. No se permite degradar a Remove-Item, unlink o renombrado por ruta después de una comprobación de identidad si esa secuencia no cierra la carrera identificada.
 
 ### 9.3 Desinstalación
 
@@ -512,6 +562,7 @@ El diseño podrá aprobarse para implementación cuando:
 | D-14 | Creación del reparse point de staging en Windows | `CreateSymbolicLinkW` para symlinks; directorio vacío exclusivo + `FSCTL_SET_REPARSE_POINT` para junctions; requisitos de privilegio, handle e identidad | Prototipos en Windows PowerShell 5.1 y 7 que demuestren creación exclusiva, apertura del propio objeto, captura de identidad y renombrado por handle sin sustitución ni pérdida de identidad. |
 | D-15 | Creación y publicación POSIX por descriptores | `mkdirat`, `symlinkat`, `fstatat(AT_SYMLINK_NOFOLLOW)`, `readlinkat`, `renameat2(RENAME_NOREPLACE)` y `renameatx_np(RENAME_EXCL)` | Prototipos Linux/macOS que demuestren exclusión en creación y publicación, preservación de identidad, anclaje de directorios, comportamiento ante `EXDEV` y soporte del volumen; documentar explícitamente la carrera residual frente a procesos del mismo UID. |
 | D-16 | Recuperación de staging interrumpido | Persistir `staging_path` en el registro y reconciliar ruta final, staging e identidad bajo bloqueo | Probar interrupciones antes y después del renombrado, colisiones, staging sustituido y registro huérfano en Linux, macOS y Windows; nunca eliminar una entrada cuya identidad no coincida. |
+| D-17 | Actualización transaccional de enlaces OWNED | Journal versionado, preparación del enlace nuevo, retirada verificable del anterior, cuarentena, publicación sin reemplazo, confirmación del registro y recuperación conservadora | Demostrar en Linux, macOS, Windows PowerShell 5.1 y 7 que ninguna entrada ajena puede desplazarse, sobrescribirse ni eliminarse ante carreras e interrupciones; si no se demuestra, deshabilitar la actualización en esa plataforma. |
 
 Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer en el RFC.
 
@@ -523,6 +574,7 @@ Ninguna alternativa de esta tabla se considera aprobada por el hecho de aparecer
 - Un proceso con privilegios suficientes puede alterar los registros, permisos o enlaces.
 - Los directorios sincronizados o de red pueden no ofrecer las mismas garantías de atomicidad, exclusión e identidad que un sistema de archivos local.
 - La cuarentena POSIX no es una garantía universal de eliminación por identidad; debe validarse la resistencia a sustitución concurrente.
+- La actualización POSIX por nombre conserva una carrera entre la comprobación del inode y el renombrado; la cuarentena puede desplazar temporalmente una entrada sustituida, por lo que no debe presentarse como protección completa frente a procesos concurrentes del mismo UID.
 - El P/Invoke de Windows aumenta la complejidad de interoperabilidad y exige pruebas en Windows PowerShell 5.1.
 - Los enlaces creados por versiones anteriores carecen de registro verificable y deberán conservarse, salvo intervención manual documentada del usuario.
 
